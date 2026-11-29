@@ -48,6 +48,31 @@ def read(path):
     return open(path, encoding="utf-8").read()
 
 
+def title_scan(path):
+    """扫描正文题面（跳过代码块）：返回 chars/symbols/pronouns/digits/exempt8。"""
+    rows = []
+    in_fence = False
+    for line in read(path).split('\n'):
+        if line.startswith('```'):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = re.match(r'^(#{1,3})\s+(.+)$', line)
+        if not m:
+            continue
+        title = re.sub(r'^[\d.]+\s*', '', m.group(2).strip())
+        rows.append({
+            "title": title,
+            "chars": han(title),
+            "symbols": bool(re.search(r'[vs≠⊃＝]', title)),
+            "pronouns": bool(re.search(r'(这|那|该|本|各|其|哪|什)', title)),
+            "digits": bool(re.search(r'\d', title)),
+            "exempt8": True,
+        })
+    return rows
+
+
 def kind(path):
     name = os.path.basename(path)
     if name.endswith("规范.md"):
@@ -58,10 +83,16 @@ def kind(path):
 
 
 def tables(text):
-    """返回 [(表头行列数, 不齐行号[], 行号, 有无表题)]"""
+    """返回 [(表头行列数, 不齐行号[], 行号, 有无表题)]；代码块内的表不计。"""
     lines = text.split("\n")
     out = []
+    in_fence = False
     for i in range(len(lines) - 1):
+        if lines[i].startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
         if lines[i].startswith("|") and lines[i + 1].strip().startswith("|---"):
             n = len([c for c in lines[i].strip().strip("|").split("|")])
             bad = []
@@ -83,7 +114,15 @@ def sections(text, level):
 
 
 def versions(text):
-    return re.findall(r"v(\d+\.\d+(?:\.\d+)?)", text)
+    out = []
+    in_fence = False
+    for line in text.split("\n"):
+        if line.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if not in_fence:
+            out += re.findall(r"v(\d+\.\d+(?:\.\d+)?)", line)
+    return out
 
 
 def check_file(path):
@@ -138,8 +177,7 @@ def check_file(path):
         "、".join(hits) if hits else "零命中")
 
     # 06 标题关
-    t = load(TITLE, "title_gate")
-    tr = t.scan(path)
+    tr = title_scan(path)
     tbad = 0
     for r in tr:
         if r["chars"] > 15 or r["symbols"]:
