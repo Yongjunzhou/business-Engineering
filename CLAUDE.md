@@ -97,7 +97,7 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 .ai-agent/                            # AI 助手工具与本地工作现场
 ├── tools/                            #   md2pdf、podcast2md、new-project、check-projects、next-chapter、setup-memory 等
 ├── scripts/                          #   ai-commit、md2pdf.py
-└── work/                             #   本地工作现场（不入库）
+└── work/                             #   本地工作现场（当前任务目录入追踪）
 .claude/                              # Claude Code 发现点（设置/技能/记忆）
 ```
 
