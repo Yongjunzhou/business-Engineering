@@ -1,0 +1,191 @@
+# -*- coding: utf-8 -*-
+"""生成执行单：从规则集第二部分抽出 A.1 与 A.2，写成一份可直接交给 agent 的单子。
+
+用法：
+  python 生成-执行单.py <规则集.md> <件名> <受审文件> [输出.md] [--note "补充参数"]
+
+  --note 可以写本轮特有的一行参数，例如「文档类型：研究报告；相关方：主笔、评审、读者」。
+
+输出：
+  一份 Markdown，含四节：提示词、动作表、执行回执、核对记录。
+  回执表已经把动作原文预先填好，其他列留空；agent 只填后半。
+
+退出码：生成成功 0；读不到 A.1 或 A.2 1；用法错 2。
+"""
+import hashlib
+import io
+import os
+import re
+import sys
+
+
+def cells(line):
+    return [c.strip() for c in line.strip().strip('|').split('|')]
+
+
+def parse_tables(path):
+    lines = io.open(path, encoding='utf-8').read().splitlines()
+    tables = []
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if line.startswith('|') and i + 1 < len(lines):
+            sep = lines[i + 1].strip()
+            if re.match(r'^\|[\s:\-|]+\|$', sep):
+                header = cells(line)
+                rows = []
+                i += 2
+                while i < len(lines) and lines[i].strip().startswith('|'):
+                    rows.append(cells(lines[i]))
+                    i += 1
+                tables.append((header, rows))
+                continue
+        i += 1
+    return tables
+
+
+def column(header, names):
+    for idx, name in enumerate(header):
+        for want in names:
+            if want in name:
+                return idx
+    return None
+
+
+def find_action_table(tables):
+    for header, rows in tables:
+        num = column(header, ('序号',))
+        action = column(header, ('执行动作', '这一条查什么'))
+        if num is not None and action is not None:
+            return header, rows, num, action
+    return None
+
+
+def find_receipt_header(tables):
+    for header, _ in tables:
+        if column(header, ('动作原文',)) is not None and column(header, ('证据位置',)) is not None:
+            return header
+    return None
+
+
+def fingerprint(path):
+    return hashlib.md5(io.open(path, 'rb').read()).hexdigest()[:8]
+
+
+def table_line(values):
+    return '| ' + ' | '.join(values) + ' |'
+
+
+def main(argv):
+    note = ''
+    if '--note' in argv:
+        i = argv.index('--note')
+        if i + 1 >= len(argv):
+            print('--note 后面要跟一句参数。')
+            return 2
+        note = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
+    if len(argv) not in (3, 4):
+        print(__doc__)
+        return 2
+
+    rule_path, piece, target = argv[0], argv[1], argv[2]
+    output = argv[3] if len(argv) == 4 else os.path.splitext(target)[0] + '-执行单.md'
+
+    if not os.path.exists(rule_path):
+        print('读不到规则集：%s' % rule_path)
+        return 2
+    if not os.path.exists(target):
+        print('读不到受审文件：%s' % target)
+        return 2
+
+    title_line = io.open(rule_path, encoding='utf-8').read().splitlines()[0].strip()
+    title = title_line.lstrip('# ').strip()
+    tables = parse_tables(rule_path)
+    action_table = find_action_table(tables)
+    if action_table is None:
+        print('规则集里找不到第二部分 A.1 动作表：%s' % rule_path)
+        return 1
+    header, rows, num_col, action_col = action_table
+    actions = []
+    for row in rows:
+        if len(row) <= max(num_col, action_col):
+            continue
+        number = row[num_col].strip()
+        if not number.isdigit():
+            continue
+        actions.append((int(number), row[action_col].strip()))
+    actions.sort()
+    if not actions:
+        print('A.1 动作表里没有可用行。')
+        return 1
+
+    receipt_header = find_receipt_header(tables)
+    if receipt_header is None:
+        print('规则集里找不到第二部分 A.2 执行回执表头：%s' % rule_path)
+        return 1
+    # 标准六列；如果规则集的表头缺列，按标准补。
+    want = ['序号', '动作原文', '适用判定', '证据位置', '不适用理由', '发现与处置']
+    receipt_cols = [name for name in want]
+    # 以规则集表头为底，按标准列名对齐；缺的补上，多的不要。
+    header_names = [h for h in receipt_header]
+    for name in want:
+        if name not in header_names:
+            header_names.append(name)
+    receipt_cols = want
+
+    action_table_md = [table_line(header)]
+    action_table_md.append('|' + '---|' * len(header))
+    for row in rows:
+        if len(row) < len(header):
+            row = row + [''] * (len(header) - len(row))
+        action_table_md.append(table_line(row[:len(header)]))
+
+    receipt_md = [table_line(receipt_cols)]
+    receipt_md.append('|' + '---|' * len(receipt_cols))
+    for number, text in actions:
+        receipt_md.append(table_line([str(number), text, '', '', '', '']))
+
+    lines = []
+    lines.append('# 执行单 · %s' % piece)
+    lines.append('')
+    lines.append('- 规则集：%s（%s）' % (title, fingerprint(rule_path)))
+    lines.append('- 动作数：%d' % len(actions))
+    lines.append('- 受审文件：%s（%s）' % (target, fingerprint(target)))
+    lines.append('- 回执：本文件第三节')
+    lines.append('- 状态：待执行')
+    lines.append('')
+    lines.append('## 一、提示词')
+    lines.append('')
+    lines.append('你是这份执行单的执行者。只按《%s》第一部分工作：不另立标准，不代笔，不改动受审文件，不替确认人点头。' % title)
+    lines.append('本轮对象：%s。' % piece)
+    if note:
+        lines.append(note)
+    lines.append('')
+    lines.append('第一步：核对本文件第二节的 %d 行动作与第三节回执的行数、序号、动作原文；不对就停下。' % len(actions))
+    lines.append('第二步：逐行填写第三节：适用判定、证据位置、不适用理由、发现与处置。')
+    lines.append('第三步：交回本文件；不要改写第二节。')
+    lines.append('')
+    lines.append('动作原文从第二节逐字照抄，不合并行、不改写。只有勾选没有证据的，按没有执行处理。')
+    lines.append('')
+    lines.append('## 二、动作表')
+    lines.append('')
+    lines.extend(action_table_md)
+    lines.append('')
+    lines.append('## 三、执行回执')
+    lines.append('')
+    lines.extend(receipt_md)
+    lines.append('')
+    lines.append('## 四、核对记录')
+    lines.append('')
+    lines.append('（待核对）')
+    lines.append('')
+
+    os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
+    io.open(output, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
+    print(output)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
