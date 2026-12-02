@@ -48,7 +48,7 @@
 | 按 41／42／43 规则集逐条执行、填写执行回执、核对执行单 | `execution-sheet` | 不手工复制表格；不拿规则符合性审查代替 |
 | 拿一份规则文档，审另一份目标文档是否符合 | `rule-conformance-review` | 不拿执行单代替 |
 | 拿需求文档，审方案是否满足需求 | `requirements-conformance-review` | 不拿规则符合性审查代替 |
-| 编制、撰写、修改一份文档 | 先读 `00-文档编制通用工具/00-文档编制/01-文档编制路由.md`；路由定走技能的交 `doc-authoring`；不走的按一般办理 | 不拿 `rule-conformance-review` 或 `execution-sheet` 代替；书稿章转 `next-chapter` |
+| 编制、撰写、修改一份文档 | `doc-authoring`；它读 `00-文档编制通用工具/00-文档编制/01-文档编制路由.md`，按类型与等级取做法、范例或一般方法 | 不拿 `rule-conformance-review` 或 `execution-sheet` 代替；书稿章转 `next-chapter` |
 | 教材逐章修订 | `next-chapter` | 不拿文风执行单代替 |
 
 主代理开工先看这张表；表里没有的任务，先问人，不自行发明技能。子代理由技能起，拿到的是整份执行单，不再选技能。
