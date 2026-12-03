@@ -5,6 +5,7 @@
 - [环境故障：DSH pwsh 沙箱全部命令失败（2026-09-22，已修）](env-dsh-pwsh-sandbox-acl.md) — 根因＝目录没有本用户的显式 `WRITE_DAC` ACE（ACE 全为继承）
 - [DSH 安装位置、版本与升级要点（2026-11-27 升到 0.2.2-rc.5）](dsh-install-and-upgrade.md) — CLI 在 npm 全局（macOS 2026-11-28 升 0.2.2-rc.5）、桌面版在 AppData；npm 11.19 起需 allow-scripts；旧 v3 会话 migration-required
 - [定案：目录重排——项目提升到顶层、主线降为 `20-eos-engineering`（2026-10-19）](project-directory-migration-2026-10-19.md) — 顶层改为业务工程化项目集：`10`~`14` 为独立项目，主线五目录收进 `20-eos-engineering/`
+- [文档编制工具：现行目录、手册编号与三条裁决（2026-12-03）](doc-tooling-layout.md) — 顶层不带编号；`00-指南手册` 七份正本；03、05–10、14–19 空置；编号不重排、改版记录不留、不放目录级 `CLAUDE.md`
 - [元流水线瘦身：删九份空占位产品数据（2026-10-20）](meta-pipeline-spec-downgrade-plan.md) — 用户令「删空的占位数据」
 - [元流水线改名：pl4pleos → pl4pl（2026-10-20）](meta-pipeline-rename-2026-10-20.md) — 目录与内部前缀统一改名，名字表达"开发流水线的流水线"；活引用全改，历史事实快照保留旧名
 - [30-eos 与 20-pl4eos 规范目录待修（2026-10-20 查出，未办）](pending-30-eos-link-fixes.md) — 30-eos 01 号规范 22 处链接深度多退一层＋1 处死链；30-eos 00 号 README 为旧稿
