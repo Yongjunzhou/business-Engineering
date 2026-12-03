@@ -10,6 +10,7 @@
 - [DSH 安装位置、版本与升级要点（2026-11-27 升到 0.2.2-rc.5）](dsh-install-and-upgrade.md) — CLI 在 npm 全局（macOS 2026-11-28 升 0.2.2-rc.5）、桌面版在 AppData；npm 11.19 起需 allow-scripts；旧 v3 会话 migration-required
 - [定案：目录重排——项目提升到顶层、主线降为 `20-eos-engineering`（2026-10-19）](project-directory-migration-2026-10-19.md) — 顶层改为业务工程化项目集：`10`~`14` 为独立项目，主线五目录收进 `20-eos-engineering/`
 - [文档编制工具：现行目录、手册编号与人类裁决（2026-12-03）](doc-tooling-layout.md) — 顶层不带编号；`00-指南手册` 九份正本；`04-风格范例` 七份，编号与对应手册同号（11／12／13／14／15／20，02 作业指南无对应手册）；03、05–10、16–19 空置；改版记录不留、不放目录级 `CLAUDE.md`
+- [通用指南质量等级固定优加（2026-12-03）](feedback-general-guide-quality-level.md) — 对通用指南的任何修订都按优加办理，包括第六、七阶段合并；以后不再逐次声明，开工登记直接写优加
 - [方法与概念解析报告：定位、六章骨架与三条裁决（2026-12-03）](feedback-method-concept-report-framework.md) — 澄清报告而非方法介绍；概念章六节、方法论章九节；依据打散、易混与误解分家、收尾判断清单；手册与范例同为 14 号
 - [元流水线瘦身：删九份空占位产品数据（2026-10-20）](meta-pipeline-spec-downgrade-plan.md) — 用户令「删空的占位数据」
 - [元流水线改名：pl4pleos → pl4pl（2026-10-20）](meta-pipeline-rename-2026-10-20.md) — 目录与内部前缀统一改名，名字表达"开发流水线的流水线"；活引用全改，历史事实快照保留旧名
