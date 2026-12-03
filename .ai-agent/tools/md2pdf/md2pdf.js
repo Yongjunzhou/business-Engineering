@@ -371,6 +371,8 @@ const css = `
     color: #444;
   }
   blockquote p { margin: 0.3em 0; }
+  blockquote p + p { margin-top: 1em; }
+  blockquote + blockquote { margin-top: 1em; }
 
   /* ---- 代码块 ---- */
   pre {
