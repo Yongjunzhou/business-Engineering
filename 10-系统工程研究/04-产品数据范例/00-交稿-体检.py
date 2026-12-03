@@ -25,10 +25,10 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-HYGIENE = os.path.join(BASE, "..", "文档通用编制工具", "01-文风优化-量尺.py")
-COLNAME = os.path.join(BASE, "..", "文档通用编制工具", "04-文风优化-列名-形式关.py")
-DUIJOU = os.path.join(BASE, "..", "文档通用编制工具", "03-文风优化-对偶-形式关.py")
-TITLE = os.path.join(os.path.dirname(BASE), "03-架构师是个怎样的物种", "05-文风优化-标题-形式关.py")
+HYGIENE = os.path.join(BASE, "..", "..", "文档编制工具", "03-形式扫描", "01-文风优化-量尺.py")
+COLNAME = os.path.join(BASE, "..", "..", "文档编制工具", "03-形式扫描", "04-文风优化-列名-形式关.py")
+DUIJOU = os.path.join(BASE, "..", "..", "文档编制工具", "03-形式扫描", "03-文风优化-对偶-形式关.py")
+TITLE = os.path.join(BASE, "..", "..", "文档编制工具", "03-形式扫描", "05-文风优化-标题-形式关.py")
 
 HAN = re.compile(r"[\u4e00-\u9fff]")
 
@@ -238,7 +238,7 @@ def check_file(path):
         miss = [w for w in want if w not in got]
         add("10", "册的六章名与序", "过" if not miss and len(got) == 6 else "不过",
             "六章%s" % ("齐" if not miss and len(got) == 6 else "缺 %s" % miss),
-            "照《产品数据规范编制规范》7.1 的章名与序改" if miss or len(got) != 6 else None)
+            "照《产品数据规范编制手册》7.1 的章名与序改" if miss or len(got) != 6 else None)
         app = sections(text, 2)
         add("11", "两个附录", "过" if "附录 A 现成示范" in app and "附录 B 版本记录" in app else "不过",
             "附录 A／B %s" % ("齐" if "附录 A 现成示范" in app and "附录 B 版本记录" in app else "缺"))

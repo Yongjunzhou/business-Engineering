@@ -52,6 +52,8 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 13-现代思维工具研究/                  # 项目：思维工具（激励相容）
 14-投资工程研究/                      # 项目：投资工程——材料准备期
 
+文档编制工具/                          # 共用：编制路由、指南、执行单、规则集与风格范例
+
 20-eos-engineering/                   # 项目：EOS 主线工程
 ├── 00-generalspec/                   #   通用方法论（独立于三个产品）
 │   ├── 00-doc-conventions.md
@@ -317,7 +319,7 @@ AOS 整体是一个**业务工程化项目集**——为各类业务建立基于
 | 新建独立项目 | `node .ai-agent/tools/new-project.js <名>`（`--dry-run` 只显示；编号自动顺延，`PROJECTS.md` 的一行需人工补） |
 | 核对／设置记忆加载点 | `node .ai-agent/tools/setup-memory.js --check`；写入用 `node .ai-agent/tools/setup-memory.js`，改后重启会话 |
 | 教材逐章修订开工 | `node .ai-agent/tools/next-chapter.js [--chapter N] [--check]`，或技能 `/next-chapter` |
-| 编制文档（研究报告、书稿章、产品数据、产品数据规范、培训教材） | 技能 `/doc-authoring`；它读 `00-文档编制通用工具/00-文档编制/01-文档编制路由.md`，按类型与等级取做法、范例或一般方法。只在方向、内容、交付三处停 |
+| 编制文档（研究报告、书稿章、产品数据、产品数据规范、培训教材） | 技能 `/doc-authoring`；它读 `文档编制工具/00-指南手册/01-文档编制路由说明.md`，按类型与等级取做法、范例或一般方法。只在方向、内容、交付三处停 |
 | Markdown → PDF | `node .ai-agent/tools/md2pdf/md2pdf.js <md路径> [输出.pdf]`；首次使用先在 `.ai-agent/tools/md2pdf/` 下 `npm install` |
 | 播客／访谈转写 | 在 `.ai-agent/tools/podcast2md/` 下 `pip install -r requirements.txt`，再 `python podcast2md.py "<链接或本地音频>" -o <输出目录>` |
 | AI 标识提交 | `.ai-agent/scripts/ai-commit.sh "<message>"` |
