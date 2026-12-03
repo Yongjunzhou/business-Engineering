@@ -1,0 +1,155 @@
+---
+name: memory-archive
+description: MEMORY.md 的旧条目归档索引；会话不加载，查旧事时在这里检索
+metadata:
+  node_type: memory
+  type: reference
+  originSessionId: 9293bf7a-ddd3-4406-9613-d8a60ef4b983
+  modified: 2026-12-03T14:20:06.744Z
+---
+
+# 记忆索引·归档
+
+> `MEMORY.md` 的旧条目归档，收已收口的记录与历史定案。会话只加载 `MEMORY.md`，查旧事时在本文件检索；记忆正文仍在本目录。
+
+- [树级 vs 展开项（2026-09-10）](tree-level-vs-expansion-item.md) — 判一个节点该不该占树位：**展开项不占树位**（名称级预告/内联标签撑不起一层，展开项之间平级）
+- [分类视角 vs 页面视角（2026-09-10）](page-view-vs-classification-view-correspondence.md) — 两视角正交（③类单归属／功能表单多归属）；功能表单↔业务树⑤输出文档下的任务步骤
+- [业务定义类/业务引擎类 IPO＝产物二分（2026-09-10）](business-def-vs-engine-ipo-product-split.md) — 二分的是**产物去向**（配置方案组件 vs 前后端组件，01-pl4eos-spec §2.7.6）
+- [wft 旧版退役 · 打磨对象=试点（2026-09-04）](eos-wft-retirement-biz-pilots-canonical.md) — EOS 设计线只磨 eos-bizNN-*.md 试点；wft0?-biz-* 是旧版将退役，只作单向内容源
+- [链级层名更名：框架定义→框架、详细定义→方案（2026-08-28）](chain-layer-name-rename-2026-08-28.md) — 61 文件全链替换（含 eng 平台能力前缀＋标题后缀＋短名）
+- [链级术语清扫：规范化需求→规范化的相关方需求（2026-08-27，提交 5afb168）](chain-term-cleaning-spr-fullname.md) — 「来源＝相关方、加工程度＝规范化」全称化 55 文件；spr 缩写/节点 ID/文件名零迁移
+- [wft01-nfr 深审落地（2026-08-25）](wft01-nfr-deep-review.md) — 知识层三章重构 + 三准则评审落地（22 契约 v1.1：可复用性/可定义性/可验证性）+ 标题正名「规范化非功能需求…
+- [biz 链深审：四轮完成并提交](pending-biz-chain-deep-review.md) — 链级更名 spr2bpl／bpl2bpd／bpd2sfh ＋资产名更名并提交
+- [eng 链第四轮深审已完成（01857e5）](pending-eng-chain-deep-review.md) — 第四轮 A1~D1 修复 + NFR 分解设计定案（四类运算规则／分解到组件类型级）+ 约束包两包独立文件
+- [NFR 链深审第一轮已完成](nfr-chain-deep-review-round1.md) — F1~F7 七项全修复（两 SKILL 与 06 落后同步、02／05 模板重写、22 §6.3 契约更新
+- [eng 链 5 层「框架/详细」框架（定案）](eng-chain-five-layer-framework.md) — 01 业务框架[配置信息组+框架说明]／02 业务详细[操作活动定义]／03 功能框架[功能表单]／04 功能详细／05…
+- [biz 链分工「框架/详细」重述框架（已定案并实施）](biz-chain-summary-detail-framework.md) — s01 业务框架/s02 业务详细/s03 系统框架 一棵树；四问全裁，唯一真边界变更=Bn 组装执行上移 s01
+- [非主价值链 Step 框架三链统一（biz 为标准）](skill-step-framework-unify-biz-standard.md) — biz×3+eng×4+nfr×2 移除三角色表、Step End 单区、Step 2 内联处理表
+- [wft02-eng 对齐 biz 结构已完成](wft02-eng-align-to-biz-structure.md) — 知识层三章重构 + eng 链设计归属重构 DP1~DP5 + 「详细需求条目」→「配置信息组（框架说明）」正名
+- [wft03-eng 深审落地（v10.0/v1.14，2026-08-24）](wft03-eng-deep-review.md) — 标题全称正名「…系统需求框架定义 · 功能表单框架定义」＋ 链级 wft04-eng 标题正名 ＋ M1~M4 内部缺陷…
+- [wft04-eng 深审落地（v2.0/v1.9，2026-08-24）](wft04-eng-deep-review.md)
+- [wft05-eng 深审已落地（2026-08-25）](wft05-eng-deep-review.md)
+- [wft01-eng 知识层重构已完成](wft01-eng-align-to-biz-structure.md)
+- [wft05-eng 知识层重构已完成](wft05-eng-knowledge-layer-restructure.md)
+- [wft02-biz 知识层重构与审视修复](wft02-biz-v80-knowledge-layer-restructure.md)
+- [wft03-biz 知识层重构与审视修复](wft03-biz-v90-knowledge-layer-restructure.md)
+- [wft03-biz v10.9~v10.12 第二轮审视 + 数据文件分层定案](wft03-biz-v109-v1012-review.md)
+- [需求权威定义](requirement-definition-authoritative.md)
+- [or02 澄清设计](or02-clarify-question-list.md)
+- [or02 结构完整性扫描](or02-structural-completeness.md)
+- [or03 规范化内涵与规则已定案](or03-normalization-connotation.md)
+- [or 可读性审视模式](or-review-style-pattern.md)
+- [or01 知识层重构已关闭](or01-knowledge-layer-restructure-pending.md)
+- [CU 定义口径定稿](cu-four-element-caliber.md)
+- [架构基础概念与方法文档 v4.0](architecture-fundamentals-document-v2.md)
+- [or01 反馈回路 git 基线协议](or01-feedback-git-baseline-protocol.md)
+- [预处理链前置校验设计](preprocessing-prerequisite-check.md)
+- [业务层级术语标准化](business-hierarchy-terminology-standardization.md)
+- [EOS UI 模型与业务-引擎映射](eos-ui-model-business-engine-mapping.md)
+- [术语重构：引擎与业务](terminology-refactor-engine-business.md)
+- [91规范v4.0引擎重构](91-spec-v4-engine-restructure.md)
+- [EOS 引擎平台架构](eos_architecture_engines_platform.md)
+- [方法论核心内核（5条）](methodology-core-principles.md)
+- [需求符合性审查三层二维框架](requirements_conformance_3layer_2dim.md)
+- [SR-F架构末级节点识别方法](sr_f_architecture_identification.md)
+- [系统设计流水线完整规则](system_design_pipeline_rules.md)
+- [用户角色](user-role.md)
+- [反馈：主动规划](feedback-proactive-planning.md)
+- [符合性审查工作流](feedback-review-workflow.md)
+- [工作风格：先发现后修改](feedback-work-style.md)
+- [反馈：层级表联动审查](feedback-layer-table-as-authority.md)
+- [CLAUDE.md 不加章节号](feedback_claude_no_section_numbers.md)
+- [CLAUDE.md 定位](feedback-claude-role.md)
+- [对齐标注约定](alignment-annotation-convention.md)
+- [架构增量变更的资产优先原则](architecture_asset_priority.md)
+- [BA IPO 泛化](ba-ipo-generalization.md)
+- [BA两类产品类型](ba-two-product-types-output-product-role-scenario.md)
+- [输出产品架构锚定法与术语体系](ba_method_naming_output_product_anchoring.md)
+- [端到端业务分解框架](end_to_end_business_framework.md)
+- [端到端业务与跨域接口原则](end_to_end_cross_domain_principle.md)
+- [E2E 项目三类相关方驱动](e2e-project-stakeholder-definition.md)
+- [信息处理模式十三类](info_processing_classification_10_types.md)
+- [父子指标符合性审查方法](parent_child_indicator_conformance.md)
+- [流水线类系统需求推导](pipeline_class_derivation.md)
+- [产品形态分类框架](product_classification_framework.md)
+- [AI Skill 产品架构模式](pipeline_architecture_skill_leaf_node.md)
+- [产品关系重构完成](product_relationship_reframe_complete.md)
+- [业务架构层级结构](project_ba_hierarchy.md)
+- [系统设计准则 v2.0 修订完成](design_standards_v2_complete.md)
+- [系统设计准则优化说明](design_standards_optimization.md)
+- [术语统一：解决方案实体](terminology_solution_entity.md)
+- [文档风格规则确立](doc-style-rules-established.md)
+- [DevOps缺陷即知识资产](devops_bug_as_knowledge_asset.md)
+- [BA IPO 指代定义当前状态](ba-ipo-definition-current.md)
+- [规则提取颗粒度方法论](rule_granularity_methodology.md)
+- [语义段落聚类三标准](rule_paragraph_clustering_criteria.md)
+- [以可验证性驱动的规则提取](rule_verifiability_driven_extraction.md)
+- [EOS BA 五级层级与 23 号资产对应关系](ba-five-level-hierarchy.md)
+- [wft02 并行模型与派生需求全对称](wft02-parallel-model-derived-requirements.md)
+- [wft01~05 目的与目标框架](wft01-05-purpose-objective-framework.md)
+- [wft03 SR-F 三分支分类模式](wft03-srf-three-branch-classification.md)
+- [设计开发+资产维护两阶段分离模式](design-split-pattern.md)
+- [wft01a脑补信息与后续OR关系](wft01a-brainfill-vs-subsequent-or.md)
+- [wft01a重新设计：多OR收敛+业务确认](wft01a-redesign-multi-or-convergence.md)
+- [wft01-biz 场景引擎+菜单引擎角色澄清](wft01-biz-scene-menu-engine-clarification.md)
+- [wft02 自闭环重构完成](wft02-self-closed-refactor.md)
+- [wft01 三路径自闭环模型](wft01-self-closed-model.md)
+- [ORT00精确查重设计决策](or00-dedup-design-decisions.md)
+- [ORT关注行三类结构](or01-three-category-focus-rows.md)
+- [or01 语义切分对齐业务对象](or01-chunk-align-scene-business.md)
+- [切分文件三段结构+全链双轨](chunk-file-three-segment-dual-track.md)
+- [ORT Skill执行文档化模式](or-skill-design-patterns.md)
+- [三字段正交状态模型（v2简化版）](three-field-orthogonal-status-model.md)
+- [预处理链统一模型](preprocessing-chain-unified-model.md)
+- [切片确认标记机制](chunk-confirmation-marker.md)
+- [三字段简化推导过程](three-field-simplification.md)
+- [t01-or-clarify 单次通过模型](t01-or-clarify-single-pass-model.md)
+- [Skill 终结必荐后续原则](skill-action-output-principle.md)
+- [pre-t04 全自动执行模式](pre-t04-norm-full-automatic-mode.md)
+- [文档一致性三类问题](doc-consistency-three-issue-types.md)
+- [文档状态嵌入 + 变更记录表 → 通用规范 §3.5](embedded-state-tracking-general-spec.md)
+- [OR 基线单区+逐条状态机设计](or-baseline-single-zone-state-machine.md)
+- [OR 基线管理区精简](or-baseline-management-zone-simplification.md)
+- [wft01 v4.2 → 通用规范 v1.7 三条模式提取](wft01-feedback-cascade-to-generalspec.md)
+- [资产管理步骤设计模式](asset-management-step-pattern.md)
+- [wft02 v3.0 修订方案](wft02-revision-plan.md)
+- [wft02-eng §3.2 深入讨论](wft02-eng-3.2-deep-discussion.md)
+- [wft01-nfr/wft04-nfr v4.1 深度对齐91规范v4.8](wft01-nfr-wft04-nfr-v41-91-v48-deep-revision.md)
+- [Bn构件进度=文档序列完成度](bn-component-progress-document-sequence.md) — 构件端到端业务由 01→09 文档序列构成，进度两层聚合
+- [BA存在的本质原因](ba_existence_reason.md)
+- [状态文档子表映射](status-document-subtable-references.md)
+- [23号资产§11符合性修复](23-asset-sec11-conformance-fix.md)
+- [23号资产节点表单化+六级层级](23-asset-node-form-six-level.md)
+- [92-srf 悬空引用 wft03a（已解决）](pending-srf-wft03a-dangling-ref.md)
+- [wft01-eng 深审 + 全链术语正名](wft01-eng-deep-review-chain-term-renaming.md)
+- [定案：四五章章名成对改名 ＋ biz01abr 第四章重建（2026-09-18）](ch4-ch5-rename-and-abr-ch4-rebuild.md)
+- [定案：biz01abp 的业务文档只复用／新增，不合并（2026-09-21）](biz01abp-business-document-reuse-or-add.md)
+- [定案：审查 WBS 包下业务文档清单是否需补充＝两条判据（2026-09-21）](p-side-wbs-package-coverage-rule.md)
+- [ort00-textualize → or00-textualize：预处理链第一步纳入 93 五章骨架（2026-09-30）](or00-textualize-rewrite.md)
+- [ort01-chunk → or01-chunk：预处理链第二步重写（2026-10-08）](or01-chunk-rewrite.md)
+- [ort02-clarify → or02-clarify：预处理链第三步重写（2026-10-08）](or02-clarify-rewrite.md)
+
+## 未入索引的旧记忆文件
+
+- [2026-06-01-eos-pipeline-spec-optimization.md](2026-06-01-eos-pipeline-spec-optimization.md)
+- [a1-a2-ai-skill-separation.md](a1-a2-ai-skill-separation.md)
+- [delivery-framework-two-types.md](delivery-framework-two-types.md)
+- [directory-restructure-direction.md](directory-restructure-direction.md)
+- [eos-pipeline-ai-skill-standardization.md](eos-pipeline-ai-skill-standardization.md)
+- [or02-03-readability-revision-plan.md](or02-03-readability-revision-plan.md)
+- [or_spec_rule_conformance_pass.md](or_spec_rule_conformance_pass.md)
+- [pipeline-standards-revision-v35.md](pipeline-standards-revision-v35.md)
+- [pipeline_product_form_determination.md](pipeline_product_form_determination.md)
+- [pl4eos-spec-mission.md](pl4eos-spec-mission.md)
+- [product_form_classification_rule.md](product_form_classification_rule.md)
+- [project-revisions-complete.md](project-revisions-complete.md)
+- [two-tier-isomorphic-structure.md](two-tier-isomorphic-structure.md)
+- [wft01-biz-bn-23q-gap.md](wft01-biz-bn-23q-gap.md)
+- [wft01-biz-review-ort02-benchmark.md](wft01-biz-review-ort02-benchmark.md)
+- [wft01-biz-v169-purpose-objective-rewrite.md](wft01-biz-v169-purpose-objective-rewrite.md)
+- [wft01-biz-v171-ch4-restructure.md](wft01-biz-v171-ch4-restructure.md)
+- [wft01-biz-v21-91-v48-alignment.md](wft01-biz-v21-91-v48-alignment.md)
+- [wft02-biz-v241-conformance-review.md](wft02-biz-v241-conformance-review.md)
+- [wft02-biz-v38-review.md](wft02-biz-v38-review.md)
+- [wft02-biz-v61-91-v48-alignment.md](wft02-biz-v61-91-v48-alignment.md)
+- [wft03-biz-v51-91-v48-alignment.md](wft03-biz-v51-91-v48-alignment.md)

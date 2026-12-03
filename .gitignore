@@ -18,10 +18,10 @@ node_modules/
 .ai-agent/tools/md2pdf/temp/
 
 # AI 助手的本地工作现场（分析脚本、量尺输出、备份等）
-# 根目录工作现场不入库；本项目当前任务的临时目录固定并纳入追踪
-/.ai-agent/work/
+# 根工作现场默认不入库；仓库级任务的过程件按白名单入库
+/.ai-agent/work/*
+!/.ai-agent/work/文档编制通用指南重写/
 10-系统工程研究/.ai-agent/work/*
-!10-系统工程研究/.ai-agent/work/文档编制通用指南重写/
 
 # 成书构建：本机浏览器探测出的 puppeteer 配置（随机器而异，不进库）
 10-系统工程研究/03-架构师是个怎样的物种/成书/build/.puppeteer.local.json

@@ -66,7 +66,7 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 ├── 20-pl4eos/                        #   EOS 流水线
 └── 30-eos/                           #   EOS 产品本体
 
-.ai-agent/                            # AI 助手工具与本地工作现场
+.ai-agent/                            # AI 助手工具与本地工作现场（临时文件按任务放在 work/ 子目录，规则见其 README）
 .claude/                              # Claude Code 发现点（设置/技能/记忆）
 ```
 

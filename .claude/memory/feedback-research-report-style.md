@@ -2,7 +2,10 @@
 name: feedback-research-report-style
 description: 研究报告的布局、术语附录与风格范例选取定案（2026-12-03）
 metadata:
+  node_type: memory
   type: feedback
+  originSessionId: 9293bf7a-ddd3-4406-9613-d8a60ef4b983
+  modified: 2026-12-03T14:18:24.558Z
 ---
 
 # 研究报告的布局、术语附录与范例
@@ -30,7 +33,7 @@ metadata:
 
 - 必须取网上真实的优秀报告，不得自拟示意，不得取本仓库的报告。
 - 领域限计算机、网络、信息技术、AI；政治、文科、审计类不用。
-- 编号：研究报告范例为 05 号；《数学之美》为 00 号。
+- 编号：研究报告范例为 11 号，与 11-研究报告编制手册同号；《数学之美》为 00 号。
 
 ## 编制指南
 
