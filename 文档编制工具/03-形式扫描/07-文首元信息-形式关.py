@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""文首元信息形式关：查摘要前引用块里连续两行以上的同一段。
+"""文首元信息形式关：查文首引用块里连续两行以上的同一段。
 
 凭什么：《问题与方案报告编制手册》8.2 与《研究报告编制手册》8.2：
         文首版本、证据等级、边界、读法（或法规时点）逐项成段。
-查什么：第一个“摘要”标题之前，引用块内同一段落有 2 行以上非空的 “>” 行。
-        这类写法在 Markdown 里是一个段落，PDF 渲染后并成一块。
+查什么：标题后第一个引用块，以及第一个“摘要”标题之前的引用块，
+        同一段落内有 2 行以上非空的 “>” 行；列表项不计入。这类写法
+        在 Markdown 里是一个段落，PDF 渲染后并成一块；项与项之间
+        须有空 “>” 行。
 用法：python 07-文首元信息-形式关.py <md 文件或目录> [...]
 退出码：0 零命中；1 有命中；2 用法不对。
 """
@@ -17,8 +19,47 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 
-def check_file(path):
-    lines = open(path, encoding='utf-8', errors='ignore').read().splitlines()
+def is_list_item(content):
+    return re.match(r'^([-*+]|\d+[.)])\s+', content) is not None
+
+
+def split_paragraphs(block):
+    bad = []
+    para = []
+    for ln, s in block:
+        content = s[1:].strip()
+        if content and not is_list_item(content):
+            para.append((ln, content))
+        else:
+            if len(para) >= 2:
+                bad.append(para)
+            para = []
+    if len(para) >= 2:
+        bad.append(para)
+    return bad
+
+
+def top_block(lines):
+    """标题之后、第一个非引用行之前的引用块。"""
+    i = 0
+    n = len(lines)
+    while i < n and not lines[i].strip():
+        i += 1
+    if i < n and re.match(r'^#\s+', lines[i].strip()):
+        i += 1
+    while i < n and not lines[i].strip():
+        i += 1
+    if i >= n or not lines[i].strip().startswith('>'):
+        return []
+    block = []
+    while i < n and lines[i].strip().startswith('>'):
+        block.append((i + 1, lines[i].strip()))
+        i += 1
+    return block
+
+
+def before_abstract(lines):
+    """第一个“摘要”标题之前最多三十行内的引用块。"""
     abs_i = None
     for i, line in enumerate(lines[:120]):
         if re.match(r'^#{1,3}\s*摘要', line.strip()):
@@ -45,19 +86,19 @@ def check_file(path):
                 cur = []
     if cur:
         blocks.append(cur)
+    return blocks
+
+
+def check_file(path):
+    lines = open(path, encoding='utf-8', errors='ignore').read().splitlines()
     bad = []
-    for block in blocks:
-        para = []
-        for ln, s in block:
-            content = s[1:].strip()
-            if content:
-                para.append((ln, content))
-            else:
-                if len(para) >= 2:
-                    bad.append(para)
-                para = []
-        if len(para) >= 2:
-            bad.append(para)
+    seen = set()
+    for block in [top_block(lines)] + before_abstract(lines):
+        for para in split_paragraphs(block):
+            key = tuple(ln for ln, _ in para)
+            if key not in seen:
+                seen.add(key)
+                bad.append(para)
     return bad
 
 

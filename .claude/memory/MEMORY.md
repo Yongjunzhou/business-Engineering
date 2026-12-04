@@ -9,7 +9,10 @@
 - [环境故障：DSH pwsh 沙箱全部命令失败（2026-09-22，已修）](env-dsh-pwsh-sandbox-acl.md) — 根因＝目录没有本用户的显式 `WRITE_DAC` ACE（ACE 全为继承）
 - [DSH 安装位置、版本与升级要点（2026-11-27 升到 0.2.2-rc.5）](dsh-install-and-upgrade.md) — CLI 在 npm 全局（macOS 2026-11-28 升 0.2.2-rc.5）、桌面版在 AppData；npm 11.19 起需 allow-scripts；旧 v3 会话 migration-required
 - [定案：目录重排——项目提升到顶层、主线降为 `20-eos-engineering`（2026-10-19）](project-directory-migration-2026-10-19.md) — 顶层改为业务工程化项目集：`10`~`14` 为独立项目，主线五目录收进 `20-eos-engineering/`
-- [文档编制工具：现行目录、手册编号与人类裁决（2026-12-03）](doc-tooling-layout.md) — 顶层不带编号；`00-指南手册` 九份正本；`04-风格范例` 七份，编号与对应手册同号（11／12／13／14／15／20，02 作业指南无对应手册）；03、05–10、16–19 空置；改版记录不留、不放目录级 `CLAUDE.md`
+- [文档编制工具：现行目录、手册编号与人类裁决（2026-12-04）](doc-tooling-layout.md) — 顶层不带编号；`00-指南手册` 十份正本；`04-风格范例` 八份，编号与对应手册同号（11／12／13／14／15／16／20，02 作业指南无对应手册）；03、05–10、17–19 空置；改版记录不留、不放目录级 `CLAUDE.md`
+- [反馈：人类与AI共用 skill 的双读者判据（2026-12-04）](feedback-skill-dual-reader.md) — 同一份 skill 既便于人类阅读和理解，也便于AI执行，不能偏颇；手册 16 与范例 16 同号
+- [反馈：skill 类缺省质量等级取优秀（2026-12-04）](feedback-skill-default-quality-excellent.md) — 开工确认单按优秀提出；用户未说明或答“随便”按本类缺省登记；明说其他等级的按用户说的办
+- [反馈：16 号 skill 手册按作业指南风格写（2026-12-04）](feedback-skill-manual-workguide-style.md) — 范围—定义—要求—结果—活动；一句一个主语、一个“应”；避免单字名词和动词，单字关零命中
 - [通用指南质量等级固定优加（2026-12-03）](feedback-general-guide-quality-level.md) — 对通用指南的任何修订都按优加办理，包括第六、七阶段合并；以后不再逐次声明，开工登记直接写优加
 - [方法与概念解析报告：定位、六章骨架与三条裁决（2026-12-03）](feedback-method-concept-report-framework.md) — 澄清报告而非方法介绍；概念章六节、方法论章九节；依据打散、易混与误解分家、收尾判断清单；手册与范例同为 14 号
 - [元流水线瘦身：删九份空占位产品数据（2026-10-20）](meta-pipeline-spec-downgrade-plan.md) — 用户令「删空的占位数据」
