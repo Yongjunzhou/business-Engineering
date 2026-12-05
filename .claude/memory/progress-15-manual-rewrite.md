@@ -27,7 +27,7 @@ metadata:
 
 ## 未完项
 
-- 本轮提交号与记忆写回在收口后补记。
+- 本轮提交号与记忆写回已完成（提交 `37bbcdce`）。
 - 11 号、14 号手册的从头轮仍在进行，见 [[pending-research-report-manual-rewrite]]。
 - 通用指南术语重识别待办见 [[pending-guide-term-reidentification]]。
 
