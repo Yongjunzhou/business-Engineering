@@ -15,6 +15,7 @@
  * 【扫描范围】
  * - 仓库根下 `NN-<名>/` 的独立项目；
  * - `00-candidate-businesses/`（候选业务池，不是项目，但同样要求独立记忆）；
+ * - 跳过 `00-文档编制工具/`——共用工具目录，不是项目，不要求独立记忆；
  * - 跳过 `20-eos-engineering/`——主线工程块使用仓库根 `.claude/memory/`。
  *
  * 【退出码】有缺口 → 1；全齐 → 0
@@ -29,6 +30,7 @@ const REPO_ROOT = path.resolve(__dirname, '../..');
 const QUIET = process.argv.includes('--quiet');
 const MAINLINE = '20-eos-engineering';
 const CANDIDATES = '00-candidate-businesses';
+const TOOLING = '00-文档编制工具';
 
 // 一个条目合规 = claude-memory/ 存在 ＋ MEMORY.md 存在 ＋ 至少一份主记忆
 function problemsOf(dir) {
@@ -46,7 +48,7 @@ function problemsOf(dir) {
 const entries = fs.readdirSync(REPO_ROOT, { withFileTypes: true })
   .filter((e) => e.isDirectory())
   .map((e) => e.name)
-  .filter((name) => (/^\d{2}-/.test(name) && name !== MAINLINE) || name === CANDIDATES)
+  .filter((name) => ((/^\d{2}-/.test(name) && name !== MAINLINE && name !== TOOLING) || name === CANDIDATES))
   .sort();
 
 const lines = [];
