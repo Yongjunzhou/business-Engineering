@@ -25,10 +25,10 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-HYGIENE = os.path.join(BASE, "..", "..", "文档编制工具", "03-形式扫描", "01-文风优化-量尺.py")
-COLNAME = os.path.join(BASE, "..", "..", "文档编制工具", "03-形式扫描", "04-文风优化-列名-形式关.py")
-DUIJOU = os.path.join(BASE, "..", "..", "文档编制工具", "03-形式扫描", "03-文风优化-对偶-形式关.py")
-TITLE = os.path.join(BASE, "..", "..", "文档编制工具", "03-形式扫描", "05-文风优化-标题-形式关.py")
+HYGIENE = os.path.join(BASE, "..", "..", "00-文档编制工具", "03-形式扫描", "01-文风优化-量尺.py")
+COLNAME = os.path.join(BASE, "..", "..", "00-文档编制工具", "03-形式扫描", "04-文风优化-列名-形式关.py")
+DUIJOU = os.path.join(BASE, "..", "..", "00-文档编制工具", "03-形式扫描", "03-文风优化-对偶-形式关.py")
+TITLE = os.path.join(BASE, "..", "..", "00-文档编制工具", "03-形式扫描", "05-文风优化-标题-形式关.py")
 
 HAN = re.compile(r"[\u4e00-\u9fff]")
 
