@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 8004a65e-157b-4ef2-b907-2d6e9e94b977
-  modified: 2026-12-05T10:59:06.940Z
+  modified: 2026-12-05T11:01:50.540Z
 ---
 
 2026-12-05 用户提出：但凡作业指南之类的文档，都应有类似《文档编制通用指南》的附录，内容是阶段步骤清单、过程文档清单、过程文档模板范例；如果是调用本指南产生的，不再重复列举。
@@ -26,6 +26,6 @@ metadata:
 
 - 已写入《文档编制通用指南》5.12「作业指南类文档的附录要求」，检查清单为表5-6。
 - 草案与空白骨架在 `.ai-agent/work/作业指南附录要求/00-草案.md`。
-- 单字形式关 0 处；未提交、未推送。
+- 单字形式关 0 处；已提交 0bf2e4f3；未推送。
 
 相关：[[pending-guide-term-reidentification]]、[[doc-tooling-layout]]。
