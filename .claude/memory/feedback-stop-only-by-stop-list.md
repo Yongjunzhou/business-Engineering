@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: c5cba47a-68c7-4003-a883-82a9b96c34c0
-  modified: 2026-12-05T12:04:19.469Z
+  modified: 2026-12-05T13:33:36.190Z
 ---
 
 2026-12-05 从头轮写《研究报告编制手册》时，第一关九步交齐、展示件贴出后，我结束了回合，没有接着做第二关。用户问「你为什么停了」「后续怎么避免」。
@@ -19,4 +19,6 @@ metadata:
 4. 关口交齐不等于停：第一至第六关交齐后直接开下一关；只在第七关最终验收、转裁定、红线、对话收口结束回合。
 5. 每关开工先立关内清单，末行写「交件后接下一关」。
 
-相关：[[feedback-no-option-interaction]]、[[quality-level-step-review]]、[[pending-research-report-manual-rewrite]]。
+2026-12-05 已落入通用指南正本：5.5 关内清单末行写停点判定；表A-3-1 加示例；5.9 执行结果写「停点判定」并规定展示文本与下一步工具调用同回合；D-1-2 计划行与 D-1-3 结果行成对；5.11.4 开工确认单须列停点清单摘要；附录 C 开工提示词加停点句。以后按这几处办。
+
+相关：[[feedback-no-option-interaction]]、[[quality-level-step-review]]、[[pending-research-report-manual-rewrite]]、[[progress-general-guide-closeout-stop-fix]]。
