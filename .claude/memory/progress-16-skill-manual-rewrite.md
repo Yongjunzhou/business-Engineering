@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: ba5c637e-34ae-403b-b906-1672b47124f9
-  modified: 2026-12-05T12:12:31.940Z
+  modified: 2026-12-05T13:05:00.301Z
 ---
 
 2026-12-05 用户定：用《文档编制通用指南》重写 16 号《人类与AI共用skill编制手册》。等级良好，从头轮，四十九步按序做，每步六件过程文档当场写。
@@ -25,8 +25,8 @@ metadata:
 ## 状态与未完项
 
 - 七阶走完；关末审查判过程层符合（回执 GM-2026-12-06-01）。
-- 正本未替换；未提交、未推送。
-- 待用户终验；终验后：替换正本、抽十句复核、提交并双推、补记提交号。
+- 2026-12-06 用户终验同意；正本已替换，README 描述同步；抽十句复核十句四项全过。
+- 已提交 `0f9e4a7`，GitHub 与 Gitee 同哈希（推送时远端已续到 `bbb5f5c`，含本提交）。
 - 附录 B 未配填写范例；良好级不要求，优加级另配。
 
 相关：[[guide-appendix-requirement]]、[[quality-level-step-review]]、[[feedback-skill-manual-workguide-style]]、[[feedback-skill-dual-reader]]。
