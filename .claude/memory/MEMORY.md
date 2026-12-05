@@ -16,7 +16,7 @@
 - [待办：通用指南术语重识别（2026-12-05）](pending-guide-term-reidentification.md) — 6.1.7 已完成；表2-1 由 13 行改为 2 行（文档编制、质量等级级数），已写回；单字关 0 处；未提交；下一步 6.1.8／6.1.9 或 6.5／6.6
 - [定案：作业指南类文档的附录要求（2026-12-05）](guide-appendix-requirement.md) — 清单与模板分两个附录；表一只列有特有产出的步骤，其余指回 6.x 与 C.2-N；表二只列特有件＋每册一行通用件指针；已写入通用指南 5.12 与表5-6（十二项）；附录用字母，表用 表A-1-1，模板用 B-1
 - [定案：优秀加步末审查（2026-12-05）](quality-level-step-review.md) — 良好＝六件＋关末；优秀＝＋两停＋步末；优加＝＋七停；停点 0／2／7，审查 关末／步末＋关末／步末＋关末
-- [待办：按新版通用指南重写研究报告编制手册（2026-12-05）](pending-research-report-manual-rewrite.md) — 从头轮已走完 47 步，第 2 版正文与关末审查已出；正本未替换、未提交；待确认人收下后补 7-3/7-4
+- [待办：按新版通用指南重写研究报告编制手册（2026-12-05）](pending-research-report-manual-rewrite.md) — 从头轮四十九步全交、已交稿；第 2 版正本已替换并双推 cfa83d7；关末审查一条不符合（第一关后误停）已记偏差
 - [环境故障：DSH pwsh 沙箱全部命令失败（2026-09-22，已修）](env-dsh-pwsh-sandbox-acl.md) — 根因＝目录没有本用户的显式 `WRITE_DAC` ACE（ACE 全为继承）
 - [DSH 安装位置、版本与升级要点（2026-11-27 升到 0.2.2-rc.5）](dsh-install-and-upgrade.md) — CLI 在 npm 全局（macOS 2026-11-28 升 0.2.2-rc.5）、桌面版在 AppData；npm 11.19 起需 allow-scripts；旧 v3 会话 migration-required
 - [定案：目录重排——项目提升到顶层、主线降为 `20-eos-engineering`（2026-10-19）](project-directory-migration-2026-10-19.md) — 顶层改为业务工程化项目集：`10`~`14` 为独立项目，主线五目录收进 `20-eos-engineering/`
