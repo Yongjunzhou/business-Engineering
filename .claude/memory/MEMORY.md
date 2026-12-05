@@ -10,6 +10,7 @@
   - [原始需求处理链 or03 重写＋状态模型收口（2026-10-09）](or-chain-or03-rewrite-and-status-model.md) — `eos-ort03-norm`→`eos-or03-norm`（经 `eos-or03-x2norm`）（三支树／对话单轨／不引资产）＋链级定名（功能→业务
 - [定案：过程文档改名“文档审核依据研读记录”“分项展示”（2026-12-05）](term-rename-basis-record-and-display.md) — 旧名“依据理解”“三段展示”；第 4.5 步改“文档审核依据研读与表理解”；段号改项号；10-系统工程研究项目文件已同步，历史文件名保留
 - [通用指南正文精简（2026-12-05 完成）](general-guide-body-trim.md) — 四批：正文 23 指／3 删、批 2 三处、D 侧 R 249 指／2 删，C 侧 40+6 拆；D-2-9 十行、D-3-6-13 加范本栏；全文汉字 81070→75603；提交 `fa8846e`、`450cf86`、`3523709`、`43541b4`
+- [待办：通用指南术语重识别（2026-12-05）](pending-guide-term-reidentification.md) — 新会话按阶段一从架构清单重推表2-1；初判 2 术语／11 标签是假设，不照抄
 - [环境故障：DSH pwsh 沙箱全部命令失败（2026-09-22，已修）](env-dsh-pwsh-sandbox-acl.md) — 根因＝目录没有本用户的显式 `WRITE_DAC` ACE（ACE 全为继承）
 - [DSH 安装位置、版本与升级要点（2026-11-27 升到 0.2.2-rc.5）](dsh-install-and-upgrade.md) — CLI 在 npm 全局（macOS 2026-11-28 升 0.2.2-rc.5）、桌面版在 AppData；npm 11.19 起需 allow-scripts；旧 v3 会话 migration-required
 - [定案：目录重排——项目提升到顶层、主线降为 `20-eos-engineering`（2026-10-19）](project-directory-migration-2026-10-19.md) — 顶层改为业务工程化项目集：`10`~`14` 为独立项目，主线五目录收进 `20-eos-engineering/`
