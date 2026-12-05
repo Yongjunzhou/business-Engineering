@@ -33,6 +33,6 @@ metadata:
 
 - 附录 B 未配填写范例；良好级不要求，优加级另配。
 - 12 号产品数据规范编制手册仍是旧体，后续可同样重写。
-- 工作现场 `.ai-agent/work/13-产品数据范例编制手册重写/` 66 件、848K，待用户确认后清理。
+- 工作现场 `.ai-agent/work/13-产品数据范例编制手册重写/` 已于 2026-12-05 收口后删除（66 件、848K）；过程结论留在本记忆与提交 `0d20d70`、`ca11de1`。
 
 相关：[[doc-tooling-layout]]、[[progress-15-manual-rewrite]]、[[progress-16-skill-manual-rewrite]]、[[progress-method-concept-manual-rewrite]]。
