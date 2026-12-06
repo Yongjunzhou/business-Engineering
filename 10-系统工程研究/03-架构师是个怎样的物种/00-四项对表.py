@@ -16,9 +16,9 @@
 （`lens[len//2]`）、破折号计数（`——`）全部照抄；**本件只新增两项**：段长、
 带人带例占比。改动口径必须两处同改，否则两只脚本会给出两套数。
 
-判定线（手册 §3.6／风格参考 §6.12）：
+判定线（21 号手册 §3.6／《文风优化规则集》§9 表9-1／21 号范例 §6.12）：
     段长      每段 **≤200**（硬线，须 0 段越线）；段的长度只此一条，段中位、短段占比、
-              段 >150、成串一律废弃，不报不判（2026-11-25 用户令，见 §6.20.2）
+              段 >150、成串一律废弃，不报不判（2026-11-25 用户令，见《文风优化规则集》第 5 章）
     句长中位  ≤24（19~20 最好）
     带人带例  ≥15%（自查线）
     破折号    ≤10‰（书级红线）
@@ -107,6 +107,7 @@ def analyse(path):
         PARA_HARD = 200
     over200 = sum(1 for p in paras if han(p) > PARA_HARD)
     p_max = plens[-1] if plens else 0
+    p_med = plens[len(plens) // 2] if plens else 0
 
     sents = sorted(han(s) for s in re.split(r'。', text) if han(s) >= 2)
     s_med = sents[len(sents) // 2] if sents else 0
@@ -116,7 +117,7 @@ def analyse(path):
 
     dash = text.count('——')
 
-    return dict(total=total, n=len(paras), over200=over200, p_max=p_max,
+    return dict(total=total, n=len(paras), over200=over200, p_max=p_max, p_med=p_med,
                 s_med=s_med, s_max=s_max, hit=len(hit), dash=dash)
 
 
@@ -124,8 +125,8 @@ def report(path, title=None):
     r = analyse(path)
     print('【%s】' % (title or os.path.basename(path)))
     print('  散文 %d 汉字／%d 段' % (r['total'], r['n']))
-    print('  ① 段>200 %d 段（须 0）｜最长 %d（段的长度只守此一条）'
-          % (r['over200'], r['p_max']))
+    print('  ① 段>200 %d 段（须 0）｜段长中位 %d｜最长 %d（段的长度只守此一条）'
+          % (r['over200'], r['p_med'], r['p_max']))
     print('  ② 句长中位 %d（线 ≤24）｜最长句 %d' % (r['s_med'], r['s_max']))
     print('  ③ 带人带例 %d/%d = %.0f%%（线 ≥15%%）'
           % (r['hit'], r['n'], 100.0 * r['hit'] / max(1, r['n'])))

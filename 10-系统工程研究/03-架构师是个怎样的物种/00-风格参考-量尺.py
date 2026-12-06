@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""《架构师是个怎样的物种？》章级配比量尺（口径 v3）
+"""《架构师是个怎样的物种？》章级配比与四项基线量尺（口径 v3；红线按章长分 v3/v4）
 
-用途：章级语体配比与红线自查。**这是本书配比数字的单一量尺**——写作方与审查方共用，
+用途：章级语体配比、红线自查与四项基线。**这是本书配比数字的单一量尺**——写作方与审查方共用，
      口径变更必须先改本文件并在 `21-风格范例-架构师书稿` §3.3 留痕（"量法本身就是判据"）。
 
 口径 v3（2026-09-26 定；块边界与归类规则自 v2 起未变）
@@ -11,13 +11,16 @@
 - 块边界：**下一个任意级标题**（`##` 或 `###`）——案例进展块常插在幕中间，只认 `##` 会把
   紧随的论证节误并进"叙事"（v1 曾因此虚高 ch2 22.1／ch8 23.8／ch11 33 个百分点）。
 - 归类：章首（标题含"误解现场"）／案例进展（含"案例进展"）／论证（其余正文块）／
-  章末核心件（概念总图＋认知反转＋本章判据）／章末可压件（概念总图＋认知反转＋自查＋练习＋小结）。
-- 三口径：A＝判据＋可压件（旧表）／B＝判据移出红线（**v1.3 起为红线口径**）／
-  C＝再外移"自查＋练习"（拟迁附录 E，落地后可复算）。
-- 红线（v1.3）：章首 ≤4%／案例进展合计 ≤12% 且单块 ≤700 汉字／论证 ≥60%／
-  可压件 ≤22%／认知反转 硬线 ≤1000、提示线 ≤800；硬门＝同一概念点不得两处各讲一遍（人工判读）。
+  章末核心件（概念总图＋认知反转）／章末可压件（概念总图＋认知反转＋自查＋练习＋小结）。
+  本章判据块已于半长化撤除，`criteria` 仅兼容旧章。
+- 三口径：A＝旧表（含判据）／B＝可压件（总图＋认知反转＋自查＋练习＋小结）／
+  C＝再外移"自查＋练习"。
+- 红线：未半长化章按 v3（章首 4／案例 12／论证 60／可压件 22／反转 800·1000）；
+  半长化章按 v4（章首 8／案例 15／论证 55／可压件 25／反转 500·600）。半长化判定＝章主体 ≤11,000 汉字。
+- 四项基线（§3.4）：段长中位、句长中位（只以「。」断句）、明喻密度、术语化比喻密度。
+- 硬门＝同一概念点不得两处各讲一遍（人工判读）。
 
-用法：在本目录下 `python 00-风格参考-量尺.py`。
+用法：在本目录下 `python 00-风格参考-量尺.py`；`--pron 10` 出第10章指代逐条清单。
 """
 import os
 import re
@@ -160,8 +163,9 @@ print('中位：章首 {}%  案例 {}%  叙事 {}%  论证 {}%  核心尾件 {}%
 
 print()
 print('=== ② 三口径下的「章末件占比」 ===')
-print('口径 A＝判据＋可压件（旧）｜B＝判据移出红线（v1.3 红线口径）｜C＝再外移自查＋练习（拟迁附录 E）')
+print('口径 A＝旧表（含判据；判据块已撤，记 0）｜B＝可压件（总图＋认知反转＋自查＋练习＋小结）｜C＝再外移自查＋练习')
 print('章    A(旧)     B(现)     C(外移后)')
+press_line = lambda r: 25 if r.get('half') else 22
 over_b, over_c = [], []
 for r in rows:
     moved = r['selfcheck'] + r['exercise']
@@ -169,21 +173,21 @@ for r in rows:
     a = pc(r['map'] + r['reversal'] + r['criteria'] + r['selfcheck'] + r['exercise'] + r['summary'], r['tot'])
     b = pc(r['map'] + r['reversal'] + r['selfcheck'] + r['exercise'] + r['summary'], r['tot'])
     c = pc(r['map'] + r['reversal'] + r['summary'], newtot)
-    if b > 22:
-        over_b.append('ch%s %.1f%%' % (r['ch'], b))
-    if c > 22:
-        over_c.append('ch%s %.1f%%' % (r['ch'], c))
-    print('{}  {:>6.1f}%  {:>7.1f}%  {:>9.1f}%{}'.format(r['ch'], a, b, c, '  ←B 超线' if b > 22 else ''))
-print('口径B 超 22%：', '、'.join(over_b) if over_b else '无')
-print('口径C 超 22%：', '、'.join(over_c) if over_c else '无')
+    if b > press_line(r):
+        over_b.append('ch%s %.1f%%（线 %d）' % (r['ch'], b, press_line(r)))
+    if c > press_line(r):
+        over_c.append('ch%s %.1f%%（线 %d）' % (r['ch'], c, press_line(r)))
+    print('{}  {:>6.1f}%  {:>7.1f}%  {:>9.1f}%{}'.format(r['ch'], a, b, c, '  ←B 超线' if b > press_line(r) else ''))
+print('口径B 超可压件线：', '、'.join(over_b) if over_b else '无')
+print('口径C 超可压件线：', '、'.join(over_c) if over_c else '无')
 
 print()
 print('=== ③ 红线自查（超线项汇总） ===')
 print('口径：未半长化章按 v3（章首 4／案例 12／论证 60／可压件 22／反转 800·1000）；'
-      '已半长化章（每章 9,300 汉字级）按 v4（章首 8／案例 15／论证 55／可压件 25／反转 500·600）'
+      '半长化章（章主体 ≤11,000 汉字）按 v4（章首 8／案例 15／论证 55／可压件 25／反转 500·600）'
       '——**占比线必须随章长缩放**：同一段 600 字的开场，在 1.8 万的章里是 3.3%、在 9,300 的章里是 6.5%，'
       '不缩放就会把“成书后的正常章”误报成退步（2026-10-21 半长化改定，见 21-风格范例-架构师书稿 §6.1）')
-th = lambda r: (8, 15, 55, 25, 500, 600) if r.get('half') else (4, 12, 60, 22, 800, 1000)
+th = lambda r: (8, 15, 55, press_line(r), 500, 600) if r.get('half') else (4, 12, 60, press_line(r), 800, 1000)
 print('章首 >口径：', '、'.join('ch%s %.1f%%（线 %d）' % (r['ch'], pc(r['open'], r['tot']), th(r)[0])
                             for r in rows if pc(r['open'], r['tot']) > th(r)[0]) or '无')
 print('案例合计 >口径：', '、'.join('ch%s %.1f%%（线 %d）' % (r['ch'], pc(r['case'], r['tot']), th(r)[1])
@@ -295,7 +299,7 @@ for ch, dups in dup_detail:
 if not found:
     print('  无')
 print()
-print('注：长段连排只报不判（各章语体不同）；短段占比自 2026-11-25 起废弃，不再报（段落长度只守 200，见 §6.20.2）。')
+print('注：长段连排只报不判（各章语体不同）；短段占比自 2026-11-25 起废弃，不再报（段落长度只守 200，见《文风优化规则集》第 5 章）。')
 print('    断点五型的诊断与处方见 §6.17，本脚本只覆盖其中两型（重读的跨块重复、断线的节奏）。')
 
 # ─────────────────────────────────────────────────────────────────────
@@ -417,3 +421,89 @@ if '--pron' in sys.argv:
         print()
         print('ch{} 合计：A {} 句｜B {} 句｜C {} 段（与 ⑥ 同口径，未截断）'.format(_ch, n_a, n_b, n_c))
 
+
+# ─────────────────────────────────────────────────────────────────────
+# ⑦ 四项基线（§3.4）与术语化比喻（§3.5）——2026-12-06 补，口径见 21 号 §二
+#    段长／句长／带人带例／破折号：直接复用同目录 00-四项对表.py 的 analyse()，
+#    与手册尺同一口径；句只以「。」断。
+#    明喻：像／如同／好比／好像／仿佛／犹如／宛如／相当于／无异于／恰似／就像／似的；
+#          "像"作图像／想象等词素时不计。术语化比喻：§3.5 的 39 词表。
+#    密度分母＝章主体汉字（同 ①，剔参考文献与版本变更记录）。
+# ─────────────────────────────────────────────────────────────────────
+import importlib.util
+
+_spec = importlib.util.spec_from_file_location('four', os.path.join(BOOK, '00-四项对表.py'))
+_four = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_four)
+
+SIM = ['如同', '好比', '好像', '仿佛', '犹如', '宛如', '相当于', '无异于', '恰似', '就像', '似的', '像']
+SIM_SKIP = ['图像', '想象', '印象', '像素', '影像', '镜像', '偶像', '头像', '肖像', '画像',
+            '录像', '摄像', '像样', '像话', '不像话']
+TERMS = ('尺子 标尺 地基 基座 承重柱 闸门 免疫系统 流水线 工位 工件 法庭 地图 枢纽 锚点 '
+         '投影 抽屉 骨架 枝干 枝梢 叶节点 接缝 过滤器 门槛 镜照 杠杆 方向盘 承重件 '
+         '看门人 试金石 冰山 菜谱 掌舵 划桨 力量倍增器 磨边 分形 传送带 里程桩 收费站').split()
+
+
+def sim_count(t):
+    x = t
+    for w in SIM_SKIP:
+        x = x.replace(w, '')
+    return sum(x.count(w) for w in SIM)
+
+
+def term_count(t):
+    return sum(len(re.findall(w, t)) for w in TERMS)
+
+
+print()
+print('=== ⑦ 四项基线（§3.4）与术语化比喻（§3.5；段长／句长／带人／破折同 00-四项对表.py） ===')
+print('章  段中位  句中位  破折‰  明喻‰  术语化‰  带人例%')
+base_rows = []
+term_word_total = {w: 0 for w in TERMS}
+term_chapter_sets = []
+for ch, path in chapters(BOOK):
+    bodies = []
+    for h, body in blocks(path):
+        if any(k in h for k in SKIP):
+            continue
+        bodies.append(body)
+    body = '\n'.join(bodies)
+    total = han(body)
+    fr = _four.analyse(path)
+    simd = sim_count(body) / total * 1000 if total else 0
+    termd = term_count(body) / total * 1000 if total else 0
+    person = 100.0 * fr['hit'] / max(1, fr['n'])
+    dash = 1000.0 * fr['dash'] / max(1, fr['total'])
+    base_rows.append(dict(ch=ch, pmed=fr['p_med'], smed=fr['s_med'],
+                          dash=dash, simd=simd, termd=termd, person=person,
+                          total=total, term=term_count(body)))
+    cnt = 0
+    for w in TERMS:
+        c = len(re.findall(w, body))
+        term_word_total[w] += c
+        if c >= 3:
+            cnt += 1
+    term_chapter_sets.append((ch, cnt))
+    print('{}  {:>5d}  {:>6d}  {:>5.2f}  {:>5.2f}  {:>7.2f}  {:>6.0f}'.format(
+        ch, fr['p_med'], fr['s_med'], dash, simd, termd, person))
+
+bmed = lambda k: statistics.median([r[k] for r in base_rows])
+print('—' * 62)
+print('中位：段长 {:.0f}｜句长 {:.0f}｜破折 {:.2f}‰｜明喻 {:.2f}‰｜术语化 {:.2f}‰｜带人例 {:.0f}%'.format(
+    bmed('pmed'), bmed('smed'), bmed('dash'), bmed('simd'), bmed('termd'), bmed('person')))
+print('区间：段长 {:.0f}～{:.0f}｜句长 {:.0f}～{:.0f}｜破折 {:.2f}～{:.2f}‰｜明喻 {:.2f}～{:.2f}‰｜术语化 {:.2f}～{:.2f}‰｜带人例 {:.0f}～{:.0f}%'.format(
+    min(r['pmed'] for r in base_rows), max(r['pmed'] for r in base_rows),
+    min(r['smed'] for r in base_rows), max(r['smed'] for r in base_rows),
+    min(r['dash'] for r in base_rows), max(r['dash'] for r in base_rows),
+    min(r['simd'] for r in base_rows), max(r['simd'] for r in base_rows),
+    min(r['termd'] for r in base_rows), max(r['termd'] for r in base_rows),
+    min(r['person'] for r in base_rows), max(r['person'] for r in base_rows)))
+print('术语化比喻：命中 {} 次｜章主体汉字 {}｜全书密度 {:.2f}‰｜中位 {:.2f}‰'.format(
+    sum(r['term'] for r in base_rows), sum(r['total'] for r in base_rows),
+    sum(r['term'] for r in base_rows) / sum(r['total'] for r in base_rows) * 1000,
+    bmed('termd')))
+print('命中 ≥10 次的词：{} 个；单章并用 ≥3 次最多：{}'.format(
+    sum(1 for v in term_word_total.values() if v >= 10),
+    '／'.join('ch{} {} 套'.format(ch, n) for ch, n in sorted(term_chapter_sets, key=lambda x: -x[1])[:3])))
+print('词频前十五：' + '、'.join('{} {}'.format(w, c) for w, c in
+                              sorted(term_word_total.items(), key=lambda x: -x[1])[:15] if c))
