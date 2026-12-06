@@ -12,4 +12,4 @@ metadata:
 
 **Why:** 通用规则已在 01 号规则集；风格范例再留通用规则或通用例证，就是第二份维护，也会让读者把一本书的结果当成通用要求。
 
-**How to apply:** 21 号只留本书特有的章法（章首几问、旁注三档、固定量词、段池、体例豁免、块末推力）、本书读数与本书范例；通用规则与通用例证删，不写指针。表里的线、要求一律标「本书」，不写成通用。相关：[[feedback-style-example-no-rule-pointers]]、[[progress-21-rule-migration-to-01]]。
+**How to apply:** 52 号只留本书特有的章法（章首几问、旁注三档、固定量词、段池、体例豁免、块末推力）、本书读数与本书范例；通用规则与通用例证删，不写指针。表里的线、要求一律标「本书」，不写成通用。相关：[[feedback-style-example-no-rule-pointers]]、[[progress-21-rule-migration-to-01]]。
