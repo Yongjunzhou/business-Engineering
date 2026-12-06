@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 6a7f0ed2-e7c1-479d-800f-44985bd4d781
-  modified: 2026-12-06T08:22:40.223Z
+  modified: 2026-12-06T11:34:01.399Z
 ---
 
 2026-12-06 完成一轮，21 号风格范例与风格范例工具一并收口。
@@ -24,4 +24,6 @@ metadata:
 
 **待做**：其余范例按表扫：11／14／15／16 先减加粗，02／12 先挪括号；00／20 样本短，只作提示。
 
-**状态**：本轮改动未提交；开工前先看 `git status` 与 `git diff`。相关：[[feedback-style-example-no-rule-pointers]]、[[doc-tooling-layout]]、[[feedback-changelog-concise]]。
+**状态**：本轮已于 `c586e03` 提交；§七迁移见 [[progress-21-rule-migration-to-01]]。
+
+**2026-12-06 后续**：第七章重构后，布局模板的规则顺序改为框架与正文／标题核对／表达优化／通读与代理／对表读数，编号最多三段、子项用加粗小标；模板自身的「四 参考书用法」「九 模板用法」「一 范例分类」与自检第 7／14 项同批改；见 [[progress-21-ch7-restructure]]。相关：[[feedback-style-example-no-rule-pointers]]、[[doc-tooling-layout]]、[[feedback-changelog-concise]]。
