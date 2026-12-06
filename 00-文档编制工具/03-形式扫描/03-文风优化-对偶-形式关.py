@@ -188,7 +188,7 @@ def main(argv):
             print("  L%-5d %-14s %-22s %s" % (ln, rule, frag, head))
         out[name] = [{"line": ln, "rule": r, "sentence": s, "frag": f} for ln, r, s, f in hits]
     print("=" * 78)
-    print("合计命中 %d 处。判法：命中只说明这一句是那种形，改不改由人按《风格范例-架构师书稿》§6.21 总判定。" % total)
+    print("合计命中 %d 处。判法：命中只说明这一句是那种形，改不改由人按《文风优化规则集》第 2 章总判与第 3 章成串阈值定。" % total)
     if "--json" in argv:
         print(json.dumps(out, ensure_ascii=False, indent=1))
     return 0 if total == 0 else 1
