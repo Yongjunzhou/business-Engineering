@@ -76,7 +76,7 @@ console.log('  开工语    ：新开一个对话、工作目录选上面那个�
 console.log('                开工下一章');
 console.log(`                开工第${next}章`);
 if (doneN.includes(next)) {
-  console.log(`  ★ 提醒    ：第 ${next} 章入口状态为「已收工」——若确要重做，照《书稿逐章编制手册》四阶段走（手册对所有章一视同仁，无例外）。`);
+  console.log(`  ★ 提醒    ：第 ${next} 章入口状态为「已收工」——若确要重做，照《架构师书稿逐章编制手册》七关走（手册对所有章一视同仁，无例外）。`);
 }
 
 if (wantCheck) {
@@ -96,5 +96,5 @@ if (wantCheck) {
   const have = fs.existsSync(WORKSTYLE) ? fs.readdirSync(WORKSTYLE) : [];
   const missing = need.filter((x) => !have.includes(x));
   console.log(`  3) 复算脚本：在库两把尺子——${['00-风格参考-量尺.py', '00-三条线索-核对.py'].filter((x) => fs.existsSync(path.join(BOOK, x))).join('、') || '（缺失！）'}`);
-  console.log(`               .work-style/ 缺 ${missing.length} 个：${missing.length ? missing.join('、') : '无 ✓'}（按手册 §十一 的用途重建）`);
+  console.log(`               .work-style/ 缺 ${missing.length} 个：${missing.length ? missing.join('、') : '无 ✓'}（按手册 5.2 脚本清单的用途重建）`);
 }
