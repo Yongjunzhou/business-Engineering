@@ -97,6 +97,7 @@
 - [biz 链重编号（2026-09-16）](biz-chain-renumbering-2026-09-16.md) — 01a `stfr2rbpl`／01b `rbpl2pbpl`／02 `rbpl2rbpd`
 - [SKILL 指南编制规范 93 · 试点 biz01（2026-09-04 起）](eos-design-landing-spec-93-refactor.md) — 六章骨架 + 三条原则；去独立资产文档、R／P 拆分、阶段一可由两个并列任务分担同一份产品数据的两个视角
 - [链级更名：人类方案 → SKILL 指南（2026-09-15）](skill-guide-renaming-2026-09-15.md) — SKILL 指南 = 该任务 SKILL 的权威源（文件 `eos-wftNN-xxx.md`）
+- [反馈：临时文档纳入追踪范围（2026-12-07）](feedback-track-temp-docs.md) — 收口时先问是否入库；入库的加 `.gitignore` 白名单、同步 README、随正本提交；不删只留结论会丢停点、审查与读数的回查依据
 - [禁止选项式交互（2026-08-25）](feedback-no-option-interaction.md) — 全项目生效：讨论/确认一律自由散文（背景+问题+建议+理由），不用 AskUserQuestion 选项卡/选项卡片
 - [待办：记忆库 ba-* 术语更新](pending-memory-ba-bp-term.md)
 - [挂账：91 号反向修订（2026-09-22 启动）](pending-91-align-to-94.md) — 人类定「91 是过时的，按本文档等反向修订」，2026-09-15 的「不是现在」作废；勘查成单＝三块整节重写＋三块补正＋三处自相抵；**待点头＝范围批次、01 要不要一并拉齐**

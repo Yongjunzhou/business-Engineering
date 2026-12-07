@@ -22,6 +22,7 @@ node_modules/
 /.ai-agent/work/*
 !/.ai-agent/work/文档编制通用指南重写/
 !/.ai-agent/work/停点正本收口/
+!/.ai-agent/work/51手册重写/
 10-系统工程研究/.ai-agent/work/*
 
 # 成书构建：本机浏览器探测出的 puppeteer 配置（随机器而异，不进库）
