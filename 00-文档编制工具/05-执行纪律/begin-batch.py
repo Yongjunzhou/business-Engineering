@@ -35,6 +35,8 @@ def main() -> int:
     ap.add_argument("--input", action="append", default=[])
     ap.add_argument("--manifest", default="")
     ap.add_argument("--agent", default="主笔")
+    ap.add_argument("--semantic-review", action="store_true",
+                    help="本批要求语义审查回执；收工与门禁都核")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
@@ -122,6 +124,7 @@ def main() -> int:
         "nonce": nonce,
         "allowed_outputs": [args.output],
         "stop_attempts": 0,
+        "semantic_review_required": bool(args.semantic_review),
         "passed": False,
         "issued_at": now,
     }

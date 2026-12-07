@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -110,6 +111,27 @@ def main() -> int:
             text = ledger.read_text(encoding="utf-8", errors="replace")
             if "不过" in text:
                 problems.append("人工抽检有「不过」")
+
+    state_p = root / "批次状态.json"
+    required = False
+    if state_p.is_file():
+        try:
+            required = bool(json.loads(state_p.read_text(encoding="utf-8"))
+                            .get("semantic_review_required"))
+        except Exception:
+            pass
+    receipts = sorted(root.rglob("语义审查回执.md"))
+    if required and not receipts:
+        problems.append("要求语义审查，但没有回执")
+    checker = Path(__file__).resolve().parent / "11-审查回执核对.py"
+    for rp in receipts:
+        rr = subprocess.run(
+            [sys.executable, str(checker), str(rp), "--task-root", str(root)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+        if rr.returncode != 0:
+            problems.append(f"语义审查回执未过：{rp.relative_to(root)}")
 
     if problems:
         print("门禁未通过：")

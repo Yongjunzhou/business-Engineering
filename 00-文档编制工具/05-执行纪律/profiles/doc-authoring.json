@@ -1,6 +1,7 @@
 {
   "name": "doc-authoring",
   "description": "00 号文档编制族：D-1-1 至 D-1-6 六件过程文档",
+  "templates_file": "doc-authoring-templates.json",
   "steps": {
     "discover": "D-1-1-*.md",
     "id_from": "dir"

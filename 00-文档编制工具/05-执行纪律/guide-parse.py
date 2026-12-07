@@ -35,6 +35,7 @@ def parse_steps(guide_text: str) -> tuple[list[dict], str]:
 
     steps = []
     for ln, cells in t["rows"]:
+        criteria_text = ""
         if "Step" in " ".join(t["header"]):
             sid = row_get(cells, t["header"], "Step").strip()
             name = row_get(cells, t["header"], "名称").strip()
@@ -48,18 +49,19 @@ def parse_steps(guide_text: str) -> tuple[list[dict], str]:
             output = row_get(cells, t["header"], "产出").strip()
             raw_input = row_get(cells, t["header"], "输入").strip()
             inputs = [x.strip() for x in raw_input.replace("；", ";").split(";") if x.strip()]
+            criteria_text = row_get(cells, t["header"], "判据").strip()
         if not sid or not name:
             continue
+        criteria = {"line": ln, "quote": name}
+        if criteria_text:
+            criteria["clause"] = criteria_text
         steps.append({
             "id": sid,
             "name": name,
             "action": action,
             "inputs": inputs,
             "outputs": [output] if output else [],
-            "criteria": {
-                "line": ln,
-                "quote": name,
-            },
+            "criteria": criteria,
         })
     return steps, ""
 
@@ -94,11 +96,12 @@ def main() -> int:
     print(f"指纹 {fp}")
     print(f"步数 {len(steps)}")
     print("")
-    print("| 步号 | 名称 | 动作 | 产出 | 判据行 |")
+    print("| 步号 | 名称 | 动作 | 产出 | 判据 |")
     print("|---|---|---|---|---|")
     for s in steps:
+        crit = s["criteria"].get("clause") or s["criteria"]["line"]
         print(f"| {s['id']} | {s['name']} | {s['action']} | "
-              f"{'；'.join(s['outputs'])} | {s['criteria']['line']} |")
+              f"{'；'.join(s['outputs'])} | {crit} |")
 
     if not args.confirm:
         print("\n未加 --confirm，只打印，不落盘。")
