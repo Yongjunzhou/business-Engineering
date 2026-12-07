@@ -14,4 +14,6 @@ metadata:
 
 **How to apply:** 下一会话按 `.ai-agent/work/10手册-第二份/提示词.md` 开工。第一件是补表（八列，只收 5.1–5.7 的特有产出，表注指回 00 号第 6 章与附录 C），先交用户审，点头后落 10 号并升版；再 `guide-parse.py --confirm` 冻结、`begin-batch.py` 开工。环境已备：工作现场 `.ai-agent/work/10手册-第二份/`（入口文件、层归属、冻结快照、提示词、空台账）、档型 `00-文档编制工具/05-执行纪律/profiles/10-报告编制手册.json`（草稿，待回填指纹与计数）。不改 11–16 号与 00 号。
 
-相关：[[progress-general-guide-v3-pilot]]、[[reference-subagent-split-scheme]]、[[feedback-no-ask-to-continue]]。
+**2026-12-08 变更。** 00 号正本已升 v3.3（登记时是 v3.2、`7d987c40`），`冻结快照.md` 第一节的 00 号指纹与行数已过期，补完步骤表重冻时同批换掉。另见 [[fingerprint-newline-mismatch]]：本机工作树是 CRLF，快照记的是 LF 指纹，跨机核对前先读那条，否则会把换行差当成改版。
+
+相关：[[progress-general-guide-v3-pilot]]、[[reference-subagent-split-scheme]]、[[feedback-no-ask-to-continue]]、[[fingerprint-newline-mismatch]]。

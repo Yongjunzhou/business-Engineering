@@ -18,4 +18,6 @@ metadata:
 
 **遗留。** 料单 12 行回填待第四关补；质量等级级数、作业指南三类例、风险级修复成本例子三处悬空；05 README 旧称已随跨件改，其余历史样本判留；第二份符合契约的指南待跑。
 
-相关：[[progress-anti-laziness-protocol]]、[[reference-subagent-split-scheme]]、[[feedback-no-ask-to-continue]]、[[feedback-subagent-parallel-split]]。
+**2026-12-08 增补。** 架构清单升 v1.11：管控规则表增 P-10「契约通用」——审查机制与工具对契约通用，契约是冻结的步骤执行清单、档型与可解析的证据，符合这三样的作业指南共用同一套机制与工具，新增一族只加清单与档型、不改脚本判据；编号由用户裁定取 P-10，不取 P-11（v1.9 的 P-10 改版合规已移出规则表，视为释放）。00 号正本同批升 v3.3，7.1 增一段写明表7-1／表7-2 的脚本对作业指南通用。同日另定：**架构清单的内容由人定，增删改只在人要求时办**；通用指南重写或优化时只以清单为准核对、不连带改清单，核出不符的改指南或提请人改清单。清单 §6.2／§6.3 与 00 号 6.1.6 中原先「同批改」「记演化」的四处相抵已同批理顺。已收口的本轮 v3.0 试点稿不改，作冻结证据保留；档型 `profiles/00-通用指南.json` 的 `P: 6`／`C: 11` 是那份现场产出时的计数（分工三原则当时还是概念），亦不改。
+
+相关：[[progress-anti-laziness-protocol]]、[[reference-subagent-split-scheme]]、[[feedback-no-ask-to-continue]]、[[feedback-subagent-parallel-split]]、[[fingerprint-newline-mismatch]]。
