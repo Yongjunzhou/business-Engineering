@@ -1,0 +1,7 @@
+== 五查总跑 ==
+批次 语义毒样-优加｜模式 legacy｜角色 writer｜run 20261207T183437-aab49f
+
+步 第一关  通过  FAIL 0 / WARN 0
+
+批次合计：1 步，FAIL 0，WARN 0，未过 0 步
+台账 E:\mywork\business-engineering\.ai-agent\work\通用指南-语义毒样-优加\五查运行台账.jsonl
