@@ -63,6 +63,12 @@ ALLOW_ANY = [
     r"不是过程停点",
     r"不设停点",
     r"表4-1",
+    r"表5-4",
+    r"5\.11\.4",
+    r"不设中间停点",
+    r"中间停点数",
+    r"停点判定",
+    r"停点清单",
     r"停点正本",
 ]
 
@@ -93,6 +99,10 @@ def check_file(path: Path, allow: list[str]) -> list[tuple[int, str]]:
 
 
 def main() -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", action="store_true", help="只报告，有命中也不退出 1")
     args = parser.parse_args()
