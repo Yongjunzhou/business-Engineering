@@ -13,7 +13,7 @@ metadata:
 
 下游同步：指南手册 README、路由表6-3 与 6.6 与附录 C、04 表4-2 与 6.2 与附录 A、12／13 节名映射、根 CLAUDE.md。
 
-过程：五轮单路复审加三轮四维并行；回执只进台账；冻结版改版后旧回执作废，最终只复跑机械核对。教训与做法见 [[feedback-reading-record-verification]]；通用指南增补见 [[general-guide-readlog-amendment]]。
+提交 53651580，双推同哈希。过程：五轮单路复审加三轮四维并行；回执只进台账；冻结版改版后旧回执作废，最终只复跑机械核对。教训与做法见 [[feedback-reading-record-verification]]；通用指南增补见 [[general-guide-readlog-amendment]]。
 
 **Why:** 10 号是单章式文档编制手册共同内容的编法正本；通用指南的读据与审查条文是本轮暴露后补的。
 
