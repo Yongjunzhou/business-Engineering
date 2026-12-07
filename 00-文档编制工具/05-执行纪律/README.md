@@ -69,7 +69,7 @@
 ## 四 一份指南接入的四步
 
 1. **写步骤执行清单**。手册写在附录 A 表一，SKILL 写在第四章编号动作清单；栏目见 00 号 5.2 表A-1。
-2. **冻结清单**。`guide-parse.py --guide <指南> --profile <档型> --confirm`，生成 `manifests/<指南>.json`，记指南指纹。
+2. **冻结清单**。`guide-parse.py --guide <指南> --profile <档型> --confirm --confirmer <确认人>`，生成 `manifests/<指南>.json`，记指南指纹、确认人与日期。
 3. **配档型**。在 `profiles/` 写一份 JSON，声明证据角色、列名、阈值与步发现规则。现有 `doc-authoring` 与 `eos-wft06` 可照抄。
 4. **开工**。`begin-batch.py` 核指纹、发首卡、立 `批次状态.json`；优秀与优加加 `--semantic-review`。之后主笔只写本步目录，产出走 `publish.py`，收工由 Stop 钩子跑五查；有语义审查回执的，回执也核。
 

@@ -7,7 +7,8 @@
     2. 手册型：步号 / 步骤名称 / 动作 / 输入 / 产出 / 判据 / 证据落点
 
 用法：
-    python guide-parse.py --guide <指南路径> --profile <档型> [--out <文件>] [--confirm]
+    python guide-parse.py --guide <指南路径> --profile <档型> [--out <文件>]
+        [--confirm --confirmer <确认人>]
 
 不加 --confirm 只打印，不落盘。
 """
@@ -73,6 +74,7 @@ def main() -> int:
     ap.add_argument("--profile", required=True)
     ap.add_argument("--out", default="")
     ap.add_argument("--confirm", action="store_true")
+    ap.add_argument("--confirmer", default="")
     args = ap.parse_args()
 
     guide = Path(args.guide)
@@ -116,6 +118,7 @@ def main() -> int:
         },
         "profile": profile.get("name", args.profile),
         "confirmed_at": datetime.now().isoformat(timespec="seconds"),
+        "confirmed_by": args.confirmer.strip(),
         "steps": steps,
     }
     out = Path(args.out) if args.out else (
