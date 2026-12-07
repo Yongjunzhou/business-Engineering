@@ -78,7 +78,7 @@ def is_tracked(path: Path) -> bool:
     import subprocess
     r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--error-unmatch",
                         str(path.relative_to(ROOT))],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.returncode == 0
 
 
@@ -87,7 +87,7 @@ def link_hits(target: Path, task_root: Path) -> list[str]:
     rel = str(target.relative_to(ROOT)).replace("\\", "/")
     r = subprocess.run(["grep", "-rIl", "--exclude-dir=.git", "--exclude-dir=.ai-agent",
                         rel, str(ROOT)],
-                       capture_output=True, text=True, errors="replace")
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     return [x for x in r.stdout.splitlines() if x.strip()]
 
 
