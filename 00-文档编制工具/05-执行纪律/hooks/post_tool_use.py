@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""写入即查：D-1-1 写完查真，D-1-3/D-1-5 写完查落与咬。
+
+只回失败行，不改文件。无活动批次时放行。
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _hook_common import TOOL_DIR, active_state, ensure_stdio, is_under  # noqa: E402
+
+
+def main() -> int:
+    ensure_stdio()
+    try:
+        data = json.load(sys.stdin)
+    except Exception:
+        return 0
+
+    tool = data.get("tool_name", "")
+    if tool not in ("Write", "Edit", "NotebookEdit"):
+        return 0
+
+    inp = data.get("tool_input") or {}
+    raw = inp.get("file_path") or inp.get("notebook_path")
+    if not raw:
+        return 0
+
+    target = Path(raw).resolve()
+    _, st = active_state()
+    if not st:
+        return 0
+    if not is_under(target, Path(st["step_dir"])):
+        return 0
+
+    name = target.name
+    if name.startswith("D-1-1"):
+        checks = ["02-真查.py"]
+    elif name.startswith("D-1-2"):
+        checks = ["03-咬查.py"]
+    elif name.startswith("D-1-3") or name.startswith("D-1-5"):
+        checks = ["05-落查.py", "03-咬查.py"]
+    else:
+        return 0
+
+    import subprocess
+    fails = []
+    for check in checks:
+        cmd = [sys.executable, str(TOOL_DIR / check), st["step_dir"]]
+        if check != "02-真查.py":
+            cmd.append("--strict")
+        cmd += ["--profile", st.get("profile", "doc-authoring")]
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True,
+                               encoding="utf-8", errors="replace", timeout=60)
+        except Exception:
+            continue
+        for line in (r.stdout or "").splitlines():
+            if "[FAIL]" in line:
+                fails.append(f"{check} {line.strip()}")
+
+    if fails:
+        print("写入即查有失败，先改再继续：\n" + "\n".join(fails[:12]),
+              file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

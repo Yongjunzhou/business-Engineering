@@ -1,0 +1,67 @@
+{
+  "name": "eos-wft06",
+  "description": "EOS wft06 三路径双向追溯：过程件改名为研读/计划/结果/审核/展示/记录六件",
+  "steps": {
+    "discover": "研读记录.md",
+    "id_from": "dir"
+  },
+  "artifacts": {
+    "source": {
+      "glob": "研读记录.md",
+      "required_tables": [["文件路径", "原文引句"]]
+    },
+    "plan": {
+      "glob": "执行计划.md",
+      "required_tables": [["计划事项", "产出文档"]]
+    },
+    "result": {
+      "glob": "执行记录.md",
+      "required_tables": [["实际事项", "产出位置"]]
+    },
+    "audit": {
+      "glob": "审核记录.md",
+      "required_tables": [["文档名称", "审核判定"]]
+    },
+    "display": {
+      "glob": "展示.md",
+      "required_tables": [["展示项目", "文件指纹"]]
+    },
+    "record": {
+      "glob": "展示记录.md",
+      "required_tables": [["步骤编号"]]
+    }
+  },
+  "columns": {
+    "file": "文件路径",
+    "line": "行号",
+    "fp": "指纹",
+    "quote": "原文引句",
+    "retrieval": "检索记录",
+    "claim": "落实位置",
+    "plan_output": "产出文档",
+    "result_output": "产出位置",
+    "display_target": "内容落点",
+    "display_fp": "文件指纹",
+    "audit_doc": "文档名称",
+    "audit_count": "被审件数",
+    "record_step": "步骤编号"
+  },
+  "timing": {
+    "min_step_seconds": 60,
+    "mtime_tolerance_minutes": 10
+  },
+  "thresholds": {
+    "similarity": 0.8,
+    "quote_diversity": 0.5,
+    "time_collision": 0.3,
+    "specificity": 3
+  },
+  "manifest": {
+    "file": "20-eos-engineering/20-pl4eos/10-pl4eos-subpd-sysdev/10-wfsysdev-4-eos/eos-wft06-trace.md",
+    "step_regex": "^\\|\\s*(Start|[0-9]+|End)\\s*\\|\\s*([^|]+)\\|"
+  },
+  "batch": {
+    "spot_check_percent": 0.1,
+    "min_random": 3
+  }
+}

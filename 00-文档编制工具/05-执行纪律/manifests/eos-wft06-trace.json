@@ -1,0 +1,141 @@
+{
+  "guide": {
+    "path": "20-eos-engineering/20-pl4eos/10-pl4eos-subpd-sysdev/10-wfsysdev-4-eos/eos-wft06-trace.md",
+    "fp": "c14f0acb",
+    "lines": 501
+  },
+  "profile": "eos-wft06",
+  "confirmed_at": "2026-12-07T15:03:55",
+  "steps": [
+    {
+      "id": "Start",
+      "name": "批次与前置校验",
+      "action": "识别验证类型、范围和就绪门禁",
+      "inputs": [],
+      "outputs": [
+        "就绪/退出"
+      ],
+      "criteria": {
+        "line": 65,
+        "quote": "批次与前置校验"
+      }
+    },
+    {
+      "id": "1",
+      "name": "分析活动",
+      "action": "汇总批次范围内的验证证据",
+      "inputs": [],
+      "outputs": [
+        "分析报告"
+      ],
+      "criteria": {
+        "line": 66,
+        "quote": "分析活动"
+      }
+    },
+    {
+      "id": "2",
+      "name": "按需加载资产",
+      "action": "按 biz/eng/nfr 范围读取产品数据、约束包和决策记录",
+      "inputs": [],
+      "outputs": [
+        "上下文理解"
+      ],
+      "criteria": {
+        "line": 67,
+        "quote": "按需加载资产"
+      }
+    },
+    {
+      "id": "3",
+      "name": "分配与宿主约束验证",
+      "action": "按各路径真实层级检查唯一分配/唯一宿主",
+      "inputs": [],
+      "outputs": [
+        "通过率 + 明细"
+      ],
+      "criteria": {
+        "line": 68,
+        "quote": "分配与宿主约束验证"
+      }
+    },
+    {
+      "id": "4",
+      "name": "聚合合理性验证",
+      "action": "检查 N:1 聚合是否语义内聚",
+      "inputs": [],
+      "outputs": [
+        "验证结果"
+      ],
+      "criteria": {
+        "line": 69,
+        "quote": "聚合合理性验证"
+      }
+    },
+    {
+      "id": "5",
+      "name": "双向追溯验证",
+      "action": "Q1/Q2/Q3 三维度 + 四层标记",
+      "inputs": [],
+      "outputs": [
+        "追溯结果"
+      ],
+      "criteria": {
+        "line": 70,
+        "quote": "双向追溯验证"
+      }
+    },
+    {
+      "id": "6",
+      "name": "跨路径接口验证",
+      "action": "biz→eng 能力覆盖 + nfr→eng pa-eng 消费",
+      "inputs": [],
+      "outputs": [
+        "缺口清单"
+      ],
+      "criteria": {
+        "line": 71,
+        "quote": "跨路径接口验证"
+      }
+    },
+    {
+      "id": "7",
+      "name": "符合性分析完整率验证",
+      "action": "各路径方案节点符合性字段和指标一致性",
+      "inputs": [],
+      "outputs": [
+        "完整率报告"
+      ],
+      "criteria": {
+        "line": 72,
+        "quote": "符合性分析完整率验证"
+      }
+    },
+    {
+      "id": "8",
+      "name": "生成产出 + 追溯态推进",
+      "action": "追溯矩阵 + 验证报告 + pa-eng/SysReq-NFR 追溯态推进",
+      "inputs": [],
+      "outputs": [
+        "产出文件"
+      ],
+      "criteria": {
+        "line": 73,
+        "quote": "生成产出 + 追溯态推进"
+      }
+    },
+    {
+      "id": "End",
+      "name": "输出交互",
+      "action": "审查指引 + 行动清单",
+      "inputs": [],
+      "outputs": [
+        "行动清单"
+      ],
+      "criteria": {
+        "line": 74,
+        "quote": "输出交互"
+      }
+    }
+  ]
+}
