@@ -319,8 +319,9 @@ AOS 整体是一个**业务工程化项目集**——为各类业务建立基于
 | 核对／设置记忆加载点 | `node .ai-agent/tools/setup-memory.js --check`；写入用 `node .ai-agent/tools/setup-memory.js`，改后重启会话 |
 | 教材逐章修订开工 | `node .ai-agent/tools/next-chapter.js [--chapter N] [--check]`，或技能 `/next-chapter` |
 | 编制文档（研究报告、方法与概念解析报告、问题与方案报告、书稿章、产品数据、产品数据规范、培训教材、skill） | 技能 `/doc-authoring`；它读 `00-文档编制工具/00-指南手册/01-文档编制路由说明.md`，按类型与等级取做法、范例或一般方法。中间安排见《文档编制通用指南》表5-4；一般、合格不设中间确认 |
-| 编写或修订一份单章式报告编制手册 | 读 [10 号《报告编制手册编制指南》](00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md)，按单章式手册的共同件、调用件与验收办理；类型章法照各自手册 |
+| 编写或修订一份单章式手册 | 读 [10 号《报告编制手册编制指南》](00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md)，按单章式手册的共同内容、六样交付物与验收办理；报告类为主体，类型章法照各自手册 |
 | 停点正本检查 | `python 00-文档编制工具/03-形式扫描/08-停点正本-形式关.py`（有命中退出码 1；`--report` 只报告） |
+| 读据核对 | `python 00-文档编制工具/03-形式扫描/09-读据核对.py <含读据表的md文件>`（引句不在标称行段、指纹不符或行号不全，退出码 1；`--report` 只报告） |
 | Markdown → PDF | `node .ai-agent/tools/md2pdf/md2pdf.js <md路径> [输出.pdf]`；首次使用先在 `.ai-agent/tools/md2pdf/` 下 `npm install` |
 | 播客／访谈转写 | 在 `.ai-agent/tools/podcast2md/` 下 `pip install -r requirements.txt`，再 `python podcast2md.py "<链接或本地音频>" -o <输出目录>` |
 | AI 标识提交 | `.ai-agent/scripts/ai-commit.sh "<message>"` |
