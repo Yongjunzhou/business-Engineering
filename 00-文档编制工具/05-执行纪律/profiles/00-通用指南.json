@@ -1,0 +1,53 @@
+{
+  "name": "00-通用指南-v3试点",
+  "required_files": [
+    "入口文件.md",
+    "第一关/阅读记录.md",
+    "第一关/执行计划.md",
+    "第一关/第一关-产出.md",
+    "第一关/运行记录.md",
+    "第一关/分项展示.md",
+    "第一关/展示记录.md",
+    "第一关/过程文档审核记录.md",
+    "第一关/读者回执.md",
+    "第一关/审查拆分单.md",
+    "第一关/审查台账.md",
+    "第一关/审查回执汇总.md",
+    "manifests/00-v3.json",
+    "取证事件.jsonl"
+  ],
+  "read_file": "第一关/阅读记录.md",
+  "read_header": ["文件路径", "原文引句"],
+  "ledger_events": "取证事件.jsonl",
+  "output_file": "第一关/第一关-产出.md",
+  "count_prefixes": {
+    "C": 11,
+    "A": 5,
+    "P": 6,
+    "X": 3,
+    "T": 15,
+    "M": 6,
+    "E": 13
+  },
+  "self_check_section": "## 十二 自检表",
+  "self_check_count": 15,
+  "manifest": "manifests/00-v3.json",
+  "manifest_fp": "9039b22c",
+  "manifest_steps": 49,
+  "run_file": "第一关/运行记录.md",
+  "run_sections": [
+    "## 一 时间线",
+    "## 二 运行台账",
+    "## 三 执行结果",
+    "## 四 计划偏差",
+    "## 五 未完项",
+    "## 六 生成来源",
+    "## 七 工具不相容"
+  ],
+  "run_columns": ["run_id", "退出码", "失败行"],
+  "display_file": "第一关/分项展示.md",
+  "display_record": "第一关/展示记录.md",
+  "display_places": ["对话", "入口文件", "工作现场"],
+  "ledger_file": "第一关/审查台账.md",
+  "ledger_routes": ["代理读者", "A 形式与读数", "B 过程与回执", "C1", "C2"]
+}
