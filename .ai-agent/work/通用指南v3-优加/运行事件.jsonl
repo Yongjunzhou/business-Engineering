@@ -1,0 +1,7 @@
+{"event": "run", "run_id": "20261207T204834-0900", "tool": "09-读据核对", "command": "python3 00-文档编制工具/03-形式扫描/09-读据核对.py .ai-agent/work/通用指南v3-优加/第一关/阅读记录.md", "exit": 0, "fail": 0, "ts": "2026-12-07 20:48:34"}
+{"event": "run", "run_id": "20261207T205434-0901", "tool": "09-读据核对", "command": "同上，修复后复跑", "exit": 0, "fail": 0, "ts": "2026-12-07 20:54:34"}
+{"event": "run", "run_id": "20261207T205509-b24247", "tool": "00-五查总跑", "command": "python3 00-文档编制工具/05-执行纪律/00-五查总跑.py .ai-agent/work/通用指南v3-优加/第一关 --profile doc-authoring", "exit": 1, "fail": 7, "ts": "2026-12-07 20:55:09"}
+{"event": "run", "run_id": "20261207T205512-e6a431", "tool": "00-五查总跑", "command": "同上，复跑", "exit": 1, "fail": 7, "ts": "2026-12-07 20:55:12"}
+{"event": "run", "run_id": "20261207T205512-moban", "tool": "10-模板核对", "command": "python3 00-文档编制工具/05-执行纪律/10-模板核对.py .ai-agent/work/通用指南v3-优加/第一关 --step 1.1", "exit": 1, "fail": 4, "ts": "2026-12-07 20:55:12"}
+{"event": "run", "run_id": "20261207T210200-xingshi", "tool": "减面形式核", "command": "python3 .ai-agent/work/通用指南v3-优加/scripts/形式核.py --site .ai-agent/work/通用指南v3-优加", "exit": 0, "fail": 0, "ts": "2026-12-07 21:02:00"}
+{"event": "run", "run_id": "20261207T210800-engine", "tool": "16-形式核", "command": "python3 00-文档编制工具/05-执行纪律/16-形式核.py --site .ai-agent/work/通用指南v3-优加 --profile 00-文档编制工具/05-执行纪律/profiles/00-通用指南.json", "exit": 0, "fail": 0, "ts": "2026-12-07 21:08:00"}
