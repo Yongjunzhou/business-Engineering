@@ -1,0 +1,908 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""五查总跑：齐、真、咬、异、落一次跑完，出报告、落台账、给风险分。
+
+用法：
+    python 01-五查总跑.py <步目录> [--mode strict|legacy]
+    python 01-五查总跑.py --root <批次根目录> [--mode strict|legacy]
+    python 01-五查总跑.py 齐查|真查|咬查|异查|落查 <步目录> [该查原有参数]
+
+不带子查名时五查全跑；带子查名时只跑那一查，供写入时与发卡前的单点检查用。
+退出码：有 FAIL 为 1；全部通过为 0；用法错误为 2。"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+from 脚本底座 import (  # noqa: E402
+    FAIL, ROOT, SEC_RE, SKIP_WORDS, TOOL_DIR, WARN, Ledger,
+    bigrams, col, ensure_utf8, finding, find_table, find_task_root,
+    load_profile, mtime_dt, new_run_id, normalize, parse_ranges,
+    parse_start_end, parse_tables, read_text, resolve_file,
+    resolve_location, role_path, role_tables, row_get, row_has, sha8,
+    to_datetime,
+)
+
+
+
+
+
+def discover(root: Path, profile: dict) -> list[Path]:
+    return sorted({p.parent for p in root.rglob(profile["steps"]["discover"])})
+
+
+def run_one(step_dir: Path, ctx: dict) -> tuple[list[dict], str]:
+    out: list[dict] = []
+    for fn in (齐查_run, 真查_run, 咬查_run, 落查_run, 异查_run):
+        out.extend(fn(step_dir, ctx))
+    return out, Path(step_dir).name
+
+
+def main() -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    ensure_utf8()
+
+    if len(sys.argv) > 1 and sys.argv[1] in CHECKS:
+        name = sys.argv.pop(1)
+        return CHECKS[name]()
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step_dir", nargs="?")
+    ap.add_argument("--root")
+    ap.add_argument("--mode", choices=["strict", "legacy"], default="legacy")
+    ap.add_argument("--role", default="writer")
+    ap.add_argument("--batch", default="")
+    ap.add_argument("--agent", default="")
+    ap.add_argument("--snapshot-dir", default="")
+    ap.add_argument("--json-out", default="")
+    ap.add_argument("--profile", default="doc-authoring")
+    ap.add_argument("--no-ledger", action="store_true")
+    ap.add_argument("--no-09", action="store_true")
+    args = ap.parse_args()
+
+    profile = load_profile(args.profile)
+
+    if args.root:
+        root = Path(args.root).resolve()
+        steps = discover(root, profile)
+        task_root = find_task_root(root)
+    elif args.step_dir:
+        steps = [Path(args.step_dir).resolve()]
+        task_root = find_task_root(steps[0])
+    else:
+        ap.print_help()
+        return 2
+
+    if not steps:
+        print("未找到步目录（需含 D-1-1-*.md）")
+        return 2
+
+    ledger_path = task_root / "五查运行台账.jsonl"
+    ctx = {
+        "mode": args.mode,
+        "task_root": task_root,
+        "ledger_exists": ledger_path.is_file(),
+        "snapshot_dir": Path(args.snapshot_dir) if args.snapshot_dir else None,
+        "run09": not args.no_09,
+        "profile": profile,
+    }
+
+    by_step: dict[str, dict] = {}
+    for s in steps:
+        fs, step = run_one(s, ctx)
+        fails = sum(1 for f in fs if f["severity"] == FAIL)
+        warns = sum(1 for f in fs if f["severity"] == WARN)
+        by_step[step] = {
+            "pass": fails == 0,
+            "fail": fails,
+            "warn": warns,
+            "risk": fails * 10 + warns,
+            "findings": fs,
+        }
+
+    batch_fs = 异查_run_batch(steps, ctx)
+    reused = uniqueness(steps, profile)
+    for f in batch_fs + reused:
+        target = f.get("step")
+        if target in by_step:
+            by_step[target]["findings"].append(f)
+            by_step[target]["fail"] += 1 if f["severity"] == FAIL else 0
+            by_step[target]["warn"] += 1 if f["severity"] == WARN else 0
+            by_step[target]["risk"] = by_step[target]["fail"] * 10 + by_step[target]["warn"]
+        else:
+            by_step.setdefault("批次", {"pass": True, "fail": 0, "warn": 0,
+                                        "risk": 0, "findings": []})
+            by_step["批次"]["findings"].append(f)
+            by_step["批次"]["fail"] += 1 if f["severity"] == FAIL else 0
+            by_step["批次"]["warn"] += 1 if f["severity"] == WARN else 0
+            by_step["批次"]["risk"] = by_step["批次"]["fail"] * 10 + by_step["批次"]["warn"]
+
+    total_fail = sum(v["fail"] for v in by_step.values())
+    total_warn = sum(v["warn"] for v in by_step.values())
+    failed_steps = sum(1 for k, v in by_step.items() if k != "批次" and not v["pass"])
+    run_id = new_run_id()
+
+    report = {
+        "run_id": run_id,
+        "ts": datetime.now().isoformat(timespec="seconds"),
+        "mode": args.mode,
+        "profile": profile.get("name", args.profile),
+        "batch": args.batch,
+        "role": args.role,
+        "agent": args.agent,
+        "root": str(task_root),
+        "step_dirs": {Path(s).name: str(s) for s in steps},
+        "summary": {
+            "steps": len([k for k in by_step if k != "批次"]),
+            "failed_steps": failed_steps,
+            "fail": total_fail,
+            "warn": total_warn,
+            "pass": total_fail == 0,
+        },
+        "steps": by_step,
+    }
+
+    print("== 五查总跑 ==")
+    print(f"批次 {args.batch or '—'}｜模式 {args.mode}｜角色 {args.role}｜run {run_id}")
+    for step in sorted(by_step):
+        v = by_step[step]
+        mark = "通过" if v["pass"] else "未过"
+        label = "批次级" if step == "批次" else f"步 {step}"
+        print(f"\n{label}  {mark}  FAIL {v['fail']} / WARN {v['warn']}")
+        for f in v["findings"]:
+            loc = f.get("file") or ""
+            if f.get("line"):
+                loc += f":{f['line']}"
+            print(f"  [{f['severity']}] {f['check']} {f['rule']}：{f['detail']}"
+                  + (f"  ({loc})" if loc else ""))
+
+    print("\n批次合计："
+          f"{report['summary']['steps']} 步，"
+          f"FAIL {total_fail}，WARN {total_warn}，"
+          f"未过 {failed_steps} 步")
+
+    if args.json_out:
+        out = Path(args.json_out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, ensure_ascii=False, indent=2),
+                       encoding="utf-8")
+        print(f"报告写入 {out}")
+
+    if not args.no_ledger:
+        Ledger(ledger_path).append({
+            "run_id": run_id,
+            "ts": report["ts"],
+            "role": args.role,
+            "agent": args.agent,
+            "mode": args.mode,
+            "profile": profile.get("name", args.profile),
+            "batch": args.batch,
+            "root": str(task_root),
+            "exit": 0 if total_fail == 0 else 1,
+            "summary": report["summary"],
+            "steps": {
+                k: {"pass": v["pass"], "fail": v["fail"], "warn": v["warn"]}
+                for k, v in by_step.items()
+            },
+        })
+        print(f"台账 {ledger_path}")
+
+    return 0 if total_fail == 0 else 1
+
+
+# -------------------------------------------------------- -------- 齐查
+
+齐查_NAME = "齐查"
+PLACEHOLDERS = {"待补", "待填", "待复算", "TBD", "TODO", "未填", "空"}
+ROLES = ("source", "plan", "result", "audit", "display", "record")
+CARD_FIELDS = ("步号", "动作", "输入", "产出", "判据行", "禁止读项", "批次")
+
+
+def 齐查_run(step_dir, ctx: dict) -> list[dict]:
+    step = Path(step_dir).name
+    profile = ctx.get("profile") or load_profile()
+    out: list[dict] = []
+
+    for role in ROLES:
+        p = role_path(step_dir, profile, role)
+        if not p:
+            out.append(finding(step, 齐查_NAME, "missing_artifact",
+                               f"缺 {role}（{profile['artifacts'][role]['glob']}）",
+                               severity=FAIL))
+            continue
+        text = read_text(p)
+        if not text.strip():
+            out.append(finding(step, 齐查_NAME, "empty_file", f"{role} 为空",
+                               file=p.name, severity=FAIL))
+            continue
+        tables = parse_tables(text)
+        for cols in role_tables(profile, role):
+            if not find_table(tables, *cols):
+                out.append(finding(step, 齐查_NAME, "missing_table",
+                                   f"{role} 缺表头：{'／'.join(cols)}",
+                                   file=p.name, severity=FAIL))
+        for t in tables:
+            for ln, cells in t["rows"]:
+                for c in cells:
+                    if c.strip() in PLACEHOLDERS:
+                        out.append(finding(step, 齐查_NAME, "placeholder",
+                                           f"占位符「{c.strip()}」",
+                                           file=p.name, line=ln, severity=FAIL))
+
+    card = Path(step_dir) / "路由卡.md"
+    if not card.is_file():
+        out.append(finding(step, 齐查_NAME, "missing_card", "缺路由卡",
+                           severity=FAIL if ctx.get("mode") == "strict" else WARN))
+    else:
+        ct = read_text(card)
+        for key in CARD_FIELDS:
+            if key not in ct:
+                out.append(finding(step, 齐查_NAME, "card_field",
+                                   f"路由卡缺栏：{key}", file=card.name, severity=FAIL))
+        m = re.search(r"\|\s*动作\s*\|\s*([^|]+)\|", ct)
+        if m and re.search(r"[并及、+＋]|同时", m.group(1)):
+            out.append(finding(step, 齐查_NAME, "not_atomic",
+                               f"动作栏含并列：{m.group(1).strip()}",
+                               file=card.name, severity=FAIL))
+
+    p_audit = role_path(step_dir, profile, "audit")
+    if p_audit:
+        text = read_text(p_audit)
+        m = re.search(re.escape(col(profile, "audit_count")) + r"\s*[:：]?\s*(\d+)", text)
+        t = find_table(parse_tables(text), col(profile, "audit_doc"))
+        if m and t:
+            rows = [
+                r for r in t["rows"]
+                if "本记录" not in row_get(r[1], t["header"], col(profile, "audit_doc"))
+            ]
+            if int(m.group(1)) != len(rows):
+                out.append(finding(
+                    step, 齐查_NAME, "count_mismatch",
+                    f"被审件数 {m.group(1)} 与行数 {len(rows)} 不符",
+                    file=p_audit.name, line=t["line"], severity=FAIL,
+                ))
+
+    return out
+
+
+def 齐查_main() -> int:
+    ensure_utf8()
+    if len(sys.argv) < 2:
+        print("用法：python 01-五查总跑.py 齐查 <步目录> [--profile 档型]")
+        return 2
+    profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
+                           if "--profile" in sys.argv else None)
+    fs = 齐查_run(sys.argv[1], {"mode": "legacy", "profile": profile})
+    for f in fs:
+        print(f"[{f['severity']}] {f['rule']}：{f['detail']}")
+    print(f"合计 {len(fs)} 条")
+    return 1 if any(f["severity"] == FAIL for f in fs) else 0
+
+
+# -------------------------------------------------------- -------- 真查
+
+真查_NAME = "真查"
+真查_FP_RE = re.compile(r"^[0-9a-fA-F]{8}$")
+
+
+def read_evidence(step_dir, profile: dict):
+    p = role_path(step_dir, profile, "source")
+    if not p:
+        return [], None
+    t = find_table(
+        parse_tables(read_text(p)),
+        col(profile, "file"), col(profile, "quote"),
+    )
+    rows = []
+    if t:
+        for ln, cells in t["rows"]:
+            rows.append({
+                "line": ln,
+                "path": row_get(cells, t["header"], col(profile, "file")),
+                "spec": row_get(cells, t["header"], col(profile, "line")),
+                "fp": row_get(cells, t["header"], col(profile, "fp")),
+                "quote": row_get(cells, t["header"], col(profile, "quote"))
+                          .strip("「」“”\"' "),
+                "retrieval": (row_get(cells, t["header"], col(profile, "retrieval"))
+                              if row_has(t["header"], col(profile, "retrieval")) else ""),
+            })
+    return rows, p
+
+
+def step_claim(step_dir, profile: dict) -> str:
+    parts = [Path(step_dir).name]
+    p = role_path(step_dir, profile, "source")
+    if p:
+        parts.extend(read_text(p).splitlines()[:5])
+    card = Path(step_dir) / "路由卡.md"
+    if card.is_file():
+        ct = read_text(card)
+        for m in re.finditer(r"\|\s*(动作|判据行|产出)\s*\|\s*([^|]+)\|", ct):
+            parts.append(m.group(2))
+    return " ".join(parts)
+
+
+def _hit(quote: str, lines: list[str], ranges: list[tuple[int, int]]) -> bool:
+    for a, b in ranges:
+        seg = "\n".join(lines[a - 1:b])
+        if quote in seg or normalize(quote) in normalize(seg):
+            return True
+    return False
+
+
+def 真查_run(step_dir, ctx: dict) -> list[dict]:
+    step = Path(step_dir).name
+    profile = ctx.get("profile") or load_profile()
+    out: list[dict] = []
+    rows, src = read_evidence(step_dir, profile)
+    if src is None:
+        return [finding(step, 真查_NAME, "missing_evidence", "缺 source 件", severity=FAIL)]
+    if not rows:
+        return [finding(step, 真查_NAME, "no_read_rows", "读据表无行",
+                        file=src.name, severity=FAIL)]
+
+    claim = step_claim(step_dir, profile)
+
+    for r in rows:
+        path_text, quote = r["path"], r["quote"]
+        if quote in ("无", "—", "") and r["retrieval"].strip():
+            continue
+
+        p = resolve_file(path_text, [Path(step_dir)])
+        if not p:
+            out.append(finding(step, 真查_NAME, "file_not_found",
+                               f"文件找不到：{path_text}",
+                               file=src.name, line=r["line"], severity=FAIL))
+            continue
+
+        ranges = parse_ranges(r["spec"])
+        if not ranges:
+            out.append(finding(step, 真查_NAME, "bad_range",
+                               f"行号不可解析：{r['spec']}",
+                               file=src.name, line=r["line"], severity=FAIL))
+            continue
+
+        if not 真查_FP_RE.match(r["fp"]):
+            out.append(finding(step, 真查_NAME, "bad_fp",
+                               f"指纹不合八位：{r['fp'] or '空'}",
+                               file=src.name, line=r["line"], severity=FAIL))
+        else:
+            actual = sha8(p)
+            if actual.lower() != r["fp"].lower():
+                out.append(finding(step, 真查_NAME, "fp_mismatch",
+                                   f"指纹不符：记录 {r['fp']}，实际 {actual}",
+                                   file=src.name, line=r["line"], severity=FAIL))
+
+        if not _hit(quote, read_text(p).splitlines(), ranges):
+            out.append(finding(step, 真查_NAME, "quote_not_in_range",
+                               f"引句不在标称行段：{quote[:36]}",
+                               file=src.name, line=r["line"], severity=FAIL))
+
+        if quote and len(quote) >= 6 and not (bigrams(quote) & bigrams(claim)):
+            out.append(finding(step, 真查_NAME, "quote_irrelevant",
+                               f"引句与步骤无词面承接：{quote[:36]}",
+                               file=src.name, line=r["line"], severity=FAIL))
+
+    if ctx.get("run09", True):
+        cmd = [sys.executable,
+               str(ROOT / "00-文档编制工具" / "03-形式扫描" / "09-读据核对.py"),
+               str(src)]
+        snap = ctx.get("snapshot_dir")
+        if snap:
+            cmd += ["--snapshot-dir", str(snap)]
+        r = subprocess.run(cmd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            tail = [x for x in (r.stdout or "").strip().splitlines() if x][-3:]
+            out.append(finding(step, 真查_NAME, "check09",
+                               f"09 号退出 {r.returncode}：{' / '.join(tail)}",
+                               file=src.name, severity=FAIL))
+
+    return out
+
+
+def uniqueness(steps: list[Path], profile: dict | None = None) -> list[dict]:
+    """引句全批唯一。同一条款管多步的，须引不同句子或写指针，不得重抄。"""
+    profile = profile or load_profile()
+    seen: dict[tuple, list[tuple[str, int]]] = {}
+    for s in steps:
+        rows, _ = read_evidence(s, profile)
+        for r in rows:
+            q = normalize(r["quote"])
+            if not q or q in ("无", "—"):
+                continue
+            key = (q, normalize(r["spec"]), r["path"].strip())
+            seen.setdefault(key, []).append((Path(s).name, r["line"]))
+
+    out: list[dict] = []
+    for key, uses in seen.items():
+        names = {u[0] for u in uses}
+        if len(names) < 2:
+            continue
+        for st, ln in uses:
+            out.append(finding(st, 真查_NAME, "evidence_reused",
+                               f"同一引句被 {len(names)} 步复用：{key[0][:36]}",
+                               line=ln, severity=FAIL))
+    return out
+
+
+def 真查_main() -> int:
+    ensure_utf8()
+    if len(sys.argv) < 2:
+        print("用法：python 01-五查总跑.py 真查 <步目录> [--snapshot-dir DIR] [--profile 档型]")
+        return 2
+    profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
+                           if "--profile" in sys.argv else None)
+    ctx = {"run09": True, "mode": "legacy", "profile": profile}
+    if "--snapshot-dir" in sys.argv:
+        i = sys.argv.index("--snapshot-dir")
+        ctx["snapshot_dir"] = sys.argv[i + 1]
+    fs = 真查_run(sys.argv[1], ctx)
+    for f in fs:
+        print(f"[{f['severity']}] {f['rule']}：{f['detail']}")
+    print(f"合计 {len(fs)} 条")
+    return 1 if any(f["severity"] == FAIL for f in fs) else 0
+
+
+# -------------------------------------------------------- -------- 咬查
+
+咬查_NAME = "咬查"
+咬查_FP_RE = re.compile(r"^[0-9a-fA-F]{8}$")
+
+
+def _locations(step_dir, profile, role: str) -> list[tuple[int, str]]:
+    colname = {
+        "source": col(profile, "claim"),
+        "plan": col(profile, "plan_output"),
+        "result": col(profile, "result_output"),
+        "display": col(profile, "display_target"),
+    }.get(role)
+    if not colname:
+        return []
+    p = role_path(step_dir, profile, role)
+    if not p:
+        return []
+    t = find_table(parse_tables(read_text(p)), colname)
+    if not t:
+        return []
+    out = []
+    for ln, cells in t["rows"]:
+        v = row_get(cells, t["header"], colname)
+        if v and v not in SKIP_WORDS:
+            out.append((ln, v))
+    return out
+
+
+def _keys(step_dir, vals, task_root, base_file=None) -> dict[str, str]:
+    out = {}
+    for _, v in vals:
+        loc = resolve_location(v, step_dir, task_root, base_file=base_file)
+        if loc:
+            out[str(loc["path"].resolve())] = v
+    return out
+
+
+def 咬查_run(step_dir, ctx: dict) -> list[dict]:
+    step = Path(step_dir).name
+    profile = ctx.get("profile") or load_profile()
+    task_root = ctx.get("task_root") or find_task_root(step_dir)
+    out: list[dict] = []
+
+    d_src = role_path(step_dir, profile, "source")
+    d_plan = role_path(step_dir, profile, "plan")
+    d_res = role_path(step_dir, profile, "result")
+    d_aud = role_path(step_dir, profile, "audit")
+    d_disp = role_path(step_dir, profile, "display")
+    d_rec = role_path(step_dir, profile, "record")
+
+    k_src = _keys(step_dir, _locations(step_dir, profile, "source"),
+                  task_root, base_file=d_src)
+    k_plan = _keys(step_dir, _locations(step_dir, profile, "plan"), task_root)
+    k_res = _keys(step_dir, _locations(step_dir, profile, "result"), task_root)
+
+    if k_plan and k_res:
+        for key, raw in k_plan.items():
+            if key not in k_res:
+                out.append(finding(step, 咬查_NAME, "plan_result_mismatch",
+                                   f"计划产出未在结果记录出现：{raw}",
+                                   file=d_plan.name if d_plan else None,
+                                   severity=FAIL))
+    if k_src and k_res and not (set(k_src) & set(k_res)):
+        out.append(finding(step, 咬查_NAME, "evidence_output_mismatch",
+                           "源证落实落点与结果产出落点无交集",
+                           file=d_src.name if d_src else None, severity=FAIL))
+
+    timing = profile.get("timing", {})
+    min_seconds = timing.get("min_step_seconds", 60)
+    tolerance = timing.get("mtime_tolerance_minutes", 10) * 60
+
+    if ctx.get("mode") == "strict" and d_src and d_res:
+        t_src, t_res = mtime_dt(d_src), mtime_dt(d_res)
+        if (t_res - t_src).total_seconds() < min_seconds:
+            out.append(finding(step, 咬查_NAME, "too_fast",
+                               f"源证到迹证只隔 {(t_res - t_src).total_seconds():.0f} 秒",
+                               file=d_res.name, severity=FAIL))
+        artifacts = {str(p.resolve()) for p in
+                     (d_src, d_plan, d_res, d_aud, d_disp, d_rec) if p}
+        for key in set(k_plan) | set(k_res):
+            if key in artifacts:
+                continue
+            tp = mtime_dt(key)
+            if not (t_src <= tp <= t_res):
+                out.append(finding(step, 咬查_NAME, "mtime_order",
+                                   f"产出时间不在源证与迹证之间：{Path(key).name}",
+                                   file=d_res.name, severity=FAIL))
+        for p in (d_aud, d_disp, d_rec):
+            if p and mtime_dt(p) < t_res:
+                out.append(finding(step, 咬查_NAME, "mtime_order",
+                                   f"{p.name} 早于结果记录",
+                                   file=p.name, severity=FAIL))
+
+    if d_res:
+        text_res = read_text(d_res)
+        start, end = parse_start_end(text_res)
+        t_res = mtime_dt(d_res)
+        ds = to_datetime(start[0], start[1], fallback=t_res) if start else None
+        de = to_datetime(end[0], end[1], fallback=t_res) if end else None
+        if ds and de:
+            if ds >= de:
+                out.append(finding(step, 咬查_NAME, "time_reversed",
+                                   f"起止时间倒置：{start} 至 {end}",
+                                   file=d_res.name, severity=FAIL))
+            if ctx.get("mode") == "strict" and abs((ds - t_res).total_seconds()) > tolerance:
+                out.append(finding(step, 咬查_NAME, "time_mtime_gap",
+                                   f"记录开始 {start[1]} 与文件时间 {t_res:%H:%M} 相差超过 {tolerance // 60} 分钟",
+                                   file=d_res.name, severity=FAIL))
+        elif ctx.get("mode") == "strict":
+            out.append(finding(step, 咬查_NAME, "no_timestamp",
+                               "结果记录缺起止时间", file=d_res.name, severity=FAIL))
+
+    if d_disp:
+        target_col = col(profile, "display_target")
+        fp_col = col(profile, "display_fp")
+        t = find_table(parse_tables(read_text(d_disp)), target_col, fp_col)
+        if t:
+            for ln, cells in t["rows"]:
+                v = row_get(cells, t["header"], target_col)
+                fp = row_get(cells, t["header"], fp_col).strip()
+                if fp in ("不适用", ""):
+                    continue
+                if not 咬查_FP_RE.match(fp):
+                    out.append(finding(step, 咬查_NAME, "bad_fp",
+                                       f"指纹非八位：{fp}",
+                                       file=d_disp.name, line=ln, severity=FAIL))
+                    continue
+                loc = resolve_location(v, step_dir, task_root)
+                if not loc:
+                    out.append(finding(step, 咬查_NAME, "fp_target_missing",
+                                       f"指纹所指落点打不开：{v}",
+                                       file=d_disp.name, line=ln, severity=FAIL))
+                    continue
+                actual = sha8(loc["path"])
+                if actual.lower() != fp.lower():
+                    out.append(finding(step, 咬查_NAME, "fp_mismatch",
+                                       f"指纹不符：记录 {fp}，实际 {actual}",
+                                       file=d_disp.name, line=ln, severity=FAIL))
+
+    if d_rec:
+        id_col = col(profile, "record_step")
+        t = find_table(parse_tables(read_text(d_rec)), id_col)
+        if t and t["rows"]:
+            sid = row_get(t["rows"][0][1], t["header"], id_col).strip()
+            if sid and sid != step:
+                out.append(finding(step, 咬查_NAME, "step_id_mismatch",
+                                   f"记录步号 {sid} 与目录 {step} 不符",
+                                   file=d_rec.name, severity=FAIL))
+
+    return out
+
+
+def 咬查_main() -> int:
+    ensure_utf8()
+    if len(sys.argv) < 2:
+        print("用法：python 01-五查总跑.py 咬查 <步目录> [--strict] [--profile 档型]")
+        return 2
+    profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
+                           if "--profile" in sys.argv else None)
+    ctx = {"mode": "strict" if "--strict" in sys.argv else "legacy",
+           "profile": profile}
+    fs = 咬查_run(sys.argv[1], ctx)
+    for f in fs:
+        print(f"[{f['severity']}] {f['rule']}：{f['detail']}")
+    print(f"合计 {len(fs)} 条")
+    return 1 if any(f["severity"] == FAIL for f in fs) else 0
+
+
+# -------------------------------------------------------- -------- 落查
+
+落查_NAME = "落查"
+落查_FP_RE = re.compile(r"^[0-9a-fA-F]{8}$")
+CLAUSE_RE = re.compile(r"(^\d{2}\s*号|\d{2}\s*号\s*[§\d]|§|ISO|GB)")
+
+
+def looks_location(v: str) -> bool:
+    return bool(re.search(
+        r"(\.md\b|/|\\|D-1-|展示件|入口文件|临时|第[一二三四五六七八九十]+[节章]|第\d+关)",
+        v,
+    ))
+
+
+def is_clause_ref(v: str) -> bool:
+    return bool(CLAUSE_RE.search(v))
+
+
+def _parts(v: str) -> list[str]:
+    if SEC_RE.match(v):
+        return [v]
+    return [x.strip() for x in re.split(r"[、，;；]", v) if x.strip()]
+
+
+def _specs(profile):
+    return [
+        ("source", col(profile, "claim"), True),
+        ("plan", col(profile, "plan_output"), False),
+        ("result", col(profile, "result_output"), False),
+        ("display", col(profile, "display_target"), False),
+    ]
+
+
+def 落查_run(step_dir, ctx: dict) -> list[dict]:
+    step = Path(step_dir).name
+    profile = ctx.get("profile") or load_profile()
+    task_root = ctx.get("task_root") or find_task_root(step_dir)
+    out: list[dict] = []
+    d_src = role_path(step_dir, profile, "source")
+
+    for role, colname, base_source in _specs(profile):
+        p = role_path(step_dir, profile, role)
+        if not p:
+            continue
+        t = find_table(parse_tables(read_text(p)), colname)
+        if not t:
+            continue
+        for ln, cells in t["rows"]:
+            raw = row_get(cells, t["header"], colname)
+            if not raw or raw in SKIP_WORDS:
+                continue
+            for v in _parts(raw):
+                if v in SKIP_WORDS or is_clause_ref(v) or not looks_location(v):
+                    continue
+                loc = resolve_location(
+                    v, step_dir, task_root,
+                    base_file=(d_src if base_source else None),
+                )
+                if not loc:
+                    out.append(finding(
+                        step, 落查_NAME, "location_not_found",
+                        f"落点打不开：{v}", file=p.name, line=ln,
+                        severity=FAIL,
+                    ))
+
+    d_disp = role_path(step_dir, profile, "display")
+    if d_disp:
+        target_col = col(profile, "display_target")
+        fp_col = col(profile, "display_fp")
+        t = find_table(parse_tables(read_text(d_disp)), target_col, fp_col)
+        if t:
+            for ln, cells in t["rows"]:
+                v = row_get(cells, t["header"], target_col)
+                fp = row_get(cells, t["header"], fp_col).strip()
+                if fp in ("不适用", ""):
+                    continue
+                if not 落查_FP_RE.match(fp):
+                    out.append(finding(
+                        step, 落查_NAME, "bad_fp", f"指纹非八位：{fp}",
+                        file=d_disp.name, line=ln, severity=FAIL,
+                    ))
+                    continue
+                loc = resolve_location(v, step_dir, task_root)
+                if not loc:
+                    out.append(finding(
+                        step, 落查_NAME, "fp_target_missing",
+                        f"指纹所指落点打不开：{v}",
+                        file=d_disp.name, line=ln, severity=FAIL,
+                    ))
+                    continue
+                actual = sha8(loc["path"])
+                if actual.lower() != fp.lower():
+                    out.append(finding(
+                        step, 落查_NAME, "fp_mismatch",
+                        f"指纹不符：记录 {fp}，实际 {actual}",
+                        file=d_disp.name, line=ln, severity=FAIL,
+                    ))
+
+    if ctx.get("mode") == "strict" and not ctx.get("ledger_exists"):
+        out.append(finding(step, 落查_NAME, "no_ledger", "无运行台账（门禁会拦）",
+                           severity=WARN))
+
+    return out
+
+
+def 落查_main() -> int:
+    ensure_utf8()
+    if len(sys.argv) < 2:
+        print("用法：python 01-五查总跑.py 落查 <步目录> [--strict] [--profile 档型]")
+        return 2
+    profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
+                           if "--profile" in sys.argv else None)
+    ctx = {"mode": "strict" if "--strict" in sys.argv else "legacy",
+           "profile": profile}
+    fs = 落查_run(sys.argv[1], ctx)
+    for f in fs:
+        print(f"[{f['severity']}] {f['rule']}：{f['detail']}")
+    print(f"合计 {len(fs)} 条")
+    return 1 if any(f["severity"] == FAIL for f in fs) else 0
+
+
+# -------------------------------------------------------- -------- 异查
+
+异查_NAME = "异查"
+
+
+def _sig_lines(path) -> set[str]:
+    out = set()
+    for line in read_text(path).splitlines():
+        s = line.strip()
+        if not s or set(s) <= set("|-: "):
+            continue
+        s = re.sub(r"\d{4}-\d{2}-\d{2}", "", s)
+        s = re.sub(r"\d+\.\d+", "", s)
+        s = re.sub(r"\s+", "", s)
+        out.add(s)
+    return out
+
+
+def _jaccard(a: set[str], b: set[str]) -> float:
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def _quotes(step_dir, profile) -> list[str]:
+    p = role_path(step_dir, profile, "source")
+    if not p:
+        return []
+    t = find_table(
+        parse_tables(read_text(p)),
+        col(profile, "file"), col(profile, "quote"),
+    )
+    if not t:
+        return []
+    out = []
+    for _, cells in t["rows"]:
+        q = row_get(cells, t["header"], col(profile, "quote")).strip("「」“”\"' ")
+        if q and q not in ("无", "—"):
+            out.append(normalize(q))
+    return out
+
+
+def 异查_run_batch(steps: list[Path], ctx: dict) -> list[dict]:
+    profile = ctx.get("profile") or load_profile()
+    th = profile.get("thresholds", {})
+    sim_line = th.get("similarity", 0.8)
+    quote_div = th.get("quote_diversity", 0.5)
+    time_coll = th.get("time_collision", 0.3)
+    out: list[dict] = []
+
+    for role in profile.get("artifacts", {}):
+        sigs = {}
+        for s in steps:
+            p = role_path(s, profile, role)
+            if p:
+                sigs[Path(s).name] = _sig_lines(p)
+        names = list(sigs)
+        pairs = 0
+        for i in range(len(names)):
+            for j in range(i + 1, len(names)):
+                r = _jaccard(sigs[names[i]], sigs[names[j]])
+                if r >= sim_line:
+                    pairs += 1
+                    if pairs <= 10:
+                        out.append(finding(
+                            names[i], 异查_NAME, "similar_pair",
+                            f"{role} 件 {names[i]} 与 {names[j]} 相似度 {r:.2f}",
+                            severity=FAIL,
+                        ))
+        if pairs > 10:
+            out.append(finding(
+                "-", 异查_NAME, "similar_many",
+                f"{role} 件相似对共 {pairs} 对（仅列前 10）",
+                severity=FAIL,
+            ))
+
+    quotes = []
+    for s in steps:
+        quotes.extend(_quotes(s, profile))
+    if len(quotes) >= 3:
+        ratio = len(set(quotes)) / len(quotes)
+        if ratio < quote_div:
+            out.append(finding(
+                "-", 异查_NAME, "quote_diversity",
+                f"引句多样性 {ratio:.2f}（{len(set(quotes))}/{len(quotes)}）",
+                severity=FAIL,
+            ))
+
+    times = []
+    for s in steps:
+        p = role_path(s, profile, "result")
+        if not p:
+            continue
+        m = re.search(r"开始\s*([^\n；;]+)", read_text(p))
+        if m:
+            times.append(m.group(1).strip())
+    if len(times) >= 3:
+        top, n = Counter(times).most_common(1)[0]
+        if n / len(times) > time_coll:
+            out.append(finding(
+                "-", 异查_NAME, "timestamp_collision",
+                f"{n}/{len(times)} 步起止时间相同：{top}",
+                severity=FAIL,
+            ))
+
+    return out
+
+
+def 异查_run(step_dir, ctx: dict) -> list[dict]:
+    profile = ctx.get("profile") or load_profile()
+    step = Path(step_dir).name
+    th = profile.get("thresholds", {})
+    spec_min = th.get("specificity", 3)
+    out: list[dict] = []
+    for role in ("source", "plan"):
+        p = role_path(step_dir, profile, role)
+        if not p:
+            continue
+        text = read_text(p)
+        markers = sum([
+            step in text,
+            bool(re.search(r"\.md\b", text)),
+            bool(re.search(r"\b\d{2,4}\b", re.sub(re.escape(step), "", text))),
+            bool(re.search(r"[0-9a-f]{8}", text)),
+            bool(re.search(r"第[一二三四五六七八九十]+[节章]", text)),
+            bool(re.search(r"[一-鿿]{8,}", text)),
+        ])
+        if markers < spec_min:
+            out.append(finding(
+                step, 异查_NAME, "low_specificity",
+                f"{role} 件步特有信息 {markers}/6",
+                file=p.name, severity=WARN,
+            ))
+    return out
+
+
+def 异查_main() -> int:
+    ensure_utf8()
+    if len(sys.argv) < 2:
+        print("用法：python 01-五查总跑.py 异查 <批次根目录> [--profile 档型]")
+        return 2
+    profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
+                           if "--profile" in sys.argv else None)
+    root = Path(sys.argv[1])
+    glob = profile["steps"]["discover"]
+    steps = sorted({p.parent for p in root.rglob(glob)})
+    ctx = {"profile": profile}
+    fs = 异查_run_batch(steps, ctx) + [x for s in steps for x in 异查_run(s, ctx)]
+    for f in fs:
+        print(f"[{f['severity']}] {f['rule']}：{f['detail']}")
+    print(f"合计 {len(fs)} 条")
+    return 1 if any(f["severity"] == FAIL for f in fs) else 0
+
+CHECKS = {
+    "齐查": 齐查_main, "真查": 真查_main, "咬查": 咬查_main,
+    "异查": 异查_main, "落查": 落查_main,
+}
+
+
+if __name__ == "__main__":
+    sys.exit(main())

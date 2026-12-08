@@ -322,7 +322,7 @@ AOS 整体是一个**业务工程化项目集**——为各类业务建立基于
 | 编写或修订一份单章式文档编制手册 | 读 [10 号《报告编制手册编制指南》](00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md)，按单章式文档编制手册的共同内容、六样交付物与验收办理；报告类为主体，类型章法照各自手册 |
 | 停点正本检查 | `python 00-文档编制工具/03-形式扫描/08-停点正本-形式关.py`（有命中退出码 1；`--report` 只报告） |
 | 读据核对 | `python 00-文档编制工具/03-形式扫描/09-读据核对.py <含读据表的md文件>`（引句不在标称行段、指纹不符或行号不全，退出码 1；`--report` 只报告） |
-| 执行纪律（五查、毒样、开工、门禁） | 五查 `python 00-文档编制工具/05-执行纪律/00-五查总跑.py <步目录> [--profile 档型]`；毒样 `python 00-文档编制工具/05-执行纪律/09-毒样回归.py --poison <毒样根> --clean <干净步>`；开工 `python 00-文档编制工具/05-执行纪律/begin-batch.py --guide <指南> --profile <档型> --batch <批次> --task-root <根> --output <产出> --input <文件:行段>`；门禁 `python 00-文档编制工具/05-执行纪律/07-批次门禁.py --task-root <根> --batch <批次>` |
+| 执行纪律（五查、毒样、开工、门禁） | 五查 `python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py <步目录> [--profile 档型]`；毒样 `python 00-文档编制工具/05-执行纪律/01-工作脚本/08-毒样核对.py 回归 --poison <毒样根> --clean <干净步>`；开工 `python 00-文档编制工具/05-执行纪律/01-工作脚本/11-批次开工.py --guide <指南> --profile <档型> --batch <批次> --task-root <根> --output <产出> --input <文件:行段>`；门禁 `python 00-文档编制工具/05-执行纪律/01-工作脚本/10-门禁红牌.py 批次 --task-root <根> --batch <批次>` |
 | Markdown → PDF | `node .ai-agent/tools/md2pdf/md2pdf.js <md路径> [输出.pdf]`；首次使用先在 `.ai-agent/tools/md2pdf/` 下 `npm install` |
 | 播客／访谈转写 | 在 `.ai-agent/tools/podcast2md/` 下 `pip install -r requirements.txt`，再 `python podcast2md.py "<链接或本地音频>" -o <输出目录>` |
 | AI 标识提交 | `.ai-agent/scripts/ai-commit.sh "<message>"` |
