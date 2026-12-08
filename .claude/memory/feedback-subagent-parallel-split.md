@@ -14,4 +14,4 @@ metadata:
 
 **How to apply:** 发子代理前先写拆分单：每路一行，写范围、读入行段、禁止读项、产出上限、脚本安排；至少两路，能并行的同一批启动。按 `reference-subagent-split-scheme` 的两层拆法办：关末按维度三路，步末按文档拆只在三条件同时成立时做；单路超 90 秒、50k token、10 次调用，或同时承担两类以上任务，必须拆。每路各出回执，缺一路不算闭合；合并只汇总，不重判；两路结论相抵报确认人。审查前先冻结工作现场，代理只读冻结快照。
 
-**2026-12-08 复现。** 第一关盲审第一次起跑又整包发一路，提示只给文件路径、没给行段；发现后停止，改按判据维度三路。这条要搬进正本与脚本，见 [[pending-guide-subagent-split]]。相关：[[reference-subagent-split-scheme]]、[[progress-anti-laziness-protocol]]、[[feedback-pre-step-anti-laziness-warning]]。
+**2026-12-08 两次复现。** 第一关盲审第一次起跑整包发一路，发现后停、改三路。同日第三关定点复核又起单路，理由是「只改十几处」；实际仍要读 00 号多章，被停后改三路。两次根因相同：起代理前没先写拆分单、没过五条特征，凭「量小」或「怕重复读」选单路。这条必须搬进正本与脚本，见 [[pending-guide-subagent-split]]。相关：[[reference-subagent-split-scheme]]、[[progress-anti-laziness-protocol]]、[[feedback-pre-step-anti-laziness-warning]]。
