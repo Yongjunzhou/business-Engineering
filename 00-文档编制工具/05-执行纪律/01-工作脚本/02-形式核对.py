@@ -199,9 +199,9 @@ def main() -> int:
         s = dp.read_text(encoding="utf-8")
         places = sum(1 for k in prof.get("display_places", []) if k in s)
         if places == len(prof.get("display_places", [])):
-            ok("展示记录三处齐")
+            ok("展示记录落点齐")
         else:
-            bad(f"展示记录只 {places} 处")
+            bad(f"展示记录只 {places} 处落点")
         disp = site / prof["display_file"]
         if disp.is_file():
             h = hashlib.sha256(disp.read_bytes()).hexdigest()[:8]

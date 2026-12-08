@@ -47,9 +47,8 @@
   "display_file": "第三关/分项展示.md",
   "display_record": "第三关/展示记录.md",
   "display_places": [
-    "对话",
-    "入口文件",
-    "工作现场"
+    "文档",
+    "入口文件"
   ],
   "ledger_file": "第三关/审查台账.md",
   "ledger_routes": [],
