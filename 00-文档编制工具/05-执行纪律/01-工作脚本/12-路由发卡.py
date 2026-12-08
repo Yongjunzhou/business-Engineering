@@ -21,13 +21,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    TOOL_DIR, Ledger, artifact, ensure_utf8, find_task_root,
+    TOOL_DIR, Ledger, artifact, ensure_utf8, find_task_root, load_profile,
 )
 
 
-def find_step_dir(root: Path, step: str):
+def find_step_dir(root: Path, step: str, profile: dict | None = None):
+    glob = ((profile or {}).get("steps") or {}).get("discover", "*-产出.md")
     for p in root.rglob("*"):
-        if p.is_dir() and p.name == step and artifact(p, 1):
+        if p.is_dir() and p.name == step and (artifact(p, 1) or any(p.glob(glob))):
             return p
     return None
 
@@ -53,8 +54,10 @@ def main() -> int:
     if not task_root.is_dir():
         task_root = find_task_root(task_root)
 
+    prof = load_profile(args.profile)
+
     if args.prev:
-        prev_dir = find_step_dir(task_root, args.prev)
+        prev_dir = find_step_dir(task_root, args.prev, prof)
         if not prev_dir:
             print(f"找不到上一步目录：{args.prev}")
             return 2

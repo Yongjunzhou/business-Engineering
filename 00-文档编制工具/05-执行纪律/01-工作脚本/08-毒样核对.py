@@ -28,9 +28,9 @@ def main() -> int:
 
 # -------------------------------------------------------- -------- 回归
 
-def run(root: str, extra: list[str]) -> subprocess.CompletedProcess:
+def run(root: str, extra: list[str], profile: str = "doc-authoring") -> subprocess.CompletedProcess:
     cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-五查总跑.py"), "--root", root,
-           "--mode", "legacy", "--no-ledger", "--no-09"] + extra
+           "--mode", "legacy", "--no-ledger", "--no-09", "--profile", profile] + extra
     return subprocess.run(cmd, capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
 
@@ -41,9 +41,10 @@ def 回归_main() -> int:
     ap.add_argument("--poison", required=True)
     ap.add_argument("--clean", required=True)
     ap.add_argument("--min-covered", type=float, default=0.9)
+    ap.add_argument("--profile", default="doc-authoring")
     args = ap.parse_args()
 
-    p = run(args.poison, [])
+    p = run(args.poison, [], args.profile)
     p_fail = p.returncode != 0
     p_steps = 0
     p_bad = 0
@@ -56,7 +57,7 @@ def 回归_main() -> int:
 
     c = subprocess.run(
         [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-五查总跑.py"), args.clean,
-         "--mode", "legacy", "--no-ledger"],
+         "--mode", "legacy", "--no-ledger", "--profile", args.profile],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     c_ok = c.returncode == 0
@@ -88,6 +89,9 @@ CATALOG = {
     "T3_断言超引": "把事实句表一行的引句截短（断言超出引据）",
     "T4_占位未填": "把表内一格改成占位词（占位未填）",
     "T5_口径相抵": "把一处数量词改小（与前文口径相抵）",
+    "T6_缺块": "删掉一个改动块（缺块）",
+    "T7_改法空": "把一个改动块的改法格清空",
+    "T8_回退空": "把一个改动块的回退判据格清空",
 }
 
 
@@ -149,15 +153,47 @@ def apply_T5(lines, rng):
     return None
 
 
+def apply_T6(lines, rng):
+    cand = [i for i, s in enumerate(lines) if is_row(s) and cells(s) and cells(s)[0].startswith("B-")]
+    if not cand:
+        return None
+    i = rng.choice(cand)
+    lines[i] = ""
+    return i + 1, "删掉一个改动块"
+
+
+def apply_T7(lines, rng):
+    cand = [i for i, s in enumerate(lines) if is_row(s) and cells(s) and cells(s)[0].startswith("B-") and len(cells(s)) >= 8]
+    if not cand:
+        return None
+    i = rng.choice(cand)
+    cs = cells(lines[i])
+    cs[4] = ""
+    lines[i] = join(cs)
+    return i + 1, "改法格清空"
+
+
+def apply_T8(lines, rng):
+    cand = [i for i, s in enumerate(lines) if is_row(s) and cells(s) and cells(s)[0].startswith("B-") and len(cells(s)) >= 8]
+    if not cand:
+        return None
+    i = rng.choice(cand)
+    cs = cells(lines[i])
+    cs[6] = ""
+    lines[i] = join(cs)
+    return i + 1, "回退判据格清空"
+
+
 APPLY = {"T1_四问缺一": apply_T1, "T2_读据空格": apply_T2, "T3_断言超引": apply_T3,
-         "T4_占位未填": apply_T4, "T5_口径相抵": apply_T5}
+         "T4_占位未填": apply_T4, "T5_口径相抵": apply_T5,
+         "T6_缺块": apply_T6, "T7_改法空": apply_T7, "T8_回退空": apply_T8}
 
 
 def make(clean: Path, out_dir: Path, key: Path, seed: str) -> int:
     text = clean.read_text(encoding="utf-8")
     seed = seed or secrets.token_hex(8)
     rng = random.Random(seed)
-    kinds = rng.sample(list(CATALOG), 5)
+    kinds = rng.sample(list(CATALOG), len(CATALOG))
     lines = text.splitlines()
     defects = []
     for k in kinds:

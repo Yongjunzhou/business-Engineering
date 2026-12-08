@@ -67,6 +67,17 @@ def main() -> int:
         fails += 1
         print(f"[FAIL] {msg}")
 
+    # 0 档型完整度：缺组的档型不得静默放行
+    for group, keys in (
+        ("读据", ("read_file", "read_header")),
+        ("产出", ("output_file",)),
+        ("运行", ("run_file", "run_sections")),
+        ("展示", ("display_file", "display_record")),
+        ("台账", ("ledger_file",)),
+    ):
+        if not all(prof.get(k) for k in keys):
+            bad(f"档型缺{group}组：{'／'.join(keys)}")
+
     # 1 件齐
     for rel in prof.get("required_files", []):
         if (site / rel).is_file():

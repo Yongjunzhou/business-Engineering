@@ -52,11 +52,14 @@ def quote_and_retrieval(t: Table, row: list[str]) -> tuple[str, str]:
         v = row[i].strip() if i < len(row) else ""
         if h == "原文引句" or h == "引句":
             quote = v
-        elif "引句或检索记录" in h or h == "检索记录":
+        elif "引句或检索记录" in h:
             if v.startswith(("检索", "检索记录")):
                 retrieval = v
             else:
                 quote = v
+        elif h == "检索记录":
+            if v and v not in {"—", "-", "无"}:
+                retrieval = v
     return quote, retrieval
 
 
@@ -171,9 +174,9 @@ def main() -> int:
             reads = []
             for t in tables(rlines):
                 if is_read_table(t):
-                    reads.extend(t.rows)
+                    reads.extend((t, row) for _, row in t.rows)
             keys = set()
-            for _, row in reads:
+            for t, row in reads:
                 p = resolve(get(t, row, "文件路径"), rp.parent, root)
                 ranges = parse_ranges(get(t, row, "读到行号"))
                 if p and ranges:
