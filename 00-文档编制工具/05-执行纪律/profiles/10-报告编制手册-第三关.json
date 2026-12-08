@@ -1,0 +1,143 @@
+{
+  "name": "10-报告编制手册-第二份试点-第三关",
+  "_note": "第三关档型：由第一关档型换路径而来，一关一档。",
+  "required_files": [
+    "入口文件.md",
+    "层归属.md",
+    "第三关/阅读记录.md",
+    "第三关/执行计划.md",
+    "第三关/第三关-产出.md",
+    "第三关/运行记录.md",
+    "第三关/分项展示.md",
+    "第三关/展示记录.md",
+    "第三关/过程文档审核记录.md",
+    "第三关/审查台账.md",
+    "第三关/审查回执汇总.md",
+    "manifests/10-报告编制手册.json",
+    "取证事件.jsonl"
+  ],
+  "read_file": "第三关/阅读记录.md",
+  "read_header": [
+    "文件路径",
+    "原文引句"
+  ],
+  "ledger_events": "取证事件.jsonl",
+  "output_file": "第三关/第三关-产出.md",
+  "count_prefixes": {},
+  "self_check_section": "",
+  "self_check_count": 0,
+  "manifest": "manifests/10-报告编制手册.json",
+  "manifest_fp": "c3c3afde",
+  "manifest_steps": 14,
+  "run_file": "第三关/运行记录.md",
+  "run_sections": [
+    "## 一 时间线",
+    "## 二 运行台账",
+    "## 三 执行结果",
+    "## 四 计划偏差",
+    "## 五 未完项",
+    "## 六 生成来源",
+    "## 七 工具不相容"
+  ],
+  "run_columns": [
+    "run_id",
+    "退出码",
+    "失败行"
+  ],
+  "display_file": "第三关/分项展示.md",
+  "display_record": "第三关/展示记录.md",
+  "display_places": [
+    "对话",
+    "入口文件",
+    "工作现场"
+  ],
+  "ledger_file": "第三关/审查台账.md",
+  "ledger_routes": [],
+  "steps": {
+    "discover": "*-产出.md",
+    "id_from": "dir"
+  },
+  "artifacts": {
+    "source": {
+      "glob": "阅读记录.md",
+      "required_tables": [
+        [
+          "文件路径",
+          "原文引句"
+        ],
+        [
+          "材料名称",
+          "路径",
+          "行号"
+        ]
+      ]
+    },
+    "plan": {
+      "glob": "执行计划.md",
+      "required_tables": [
+        [
+          "计划事项",
+          "产出文档"
+        ]
+      ]
+    },
+    "result": {
+      "glob": "*-产出.md",
+      "required_tables": [
+        [
+          "步号",
+          "产出"
+        ]
+      ]
+    },
+    "audit": {
+      "glob": "过程文档审核记录.md",
+      "required_tables": [
+        [
+          "文档名称",
+          "审核判定"
+        ]
+      ]
+    },
+    "display": {
+      "glob": "分项展示.md",
+      "required_tables": [
+        [
+          "展示项目",
+          "文件指纹"
+        ]
+      ]
+    },
+    "record": {
+      "glob": "展示记录.md",
+      "required_tables": [
+        [
+          "步骤编号"
+        ]
+      ]
+    }
+  },
+  "columns": {
+    "file": "文件路径",
+    "line": "读到行号",
+    "fp": "指纹前八位",
+    "quote": "原文引句",
+    "retrieval": "检索记录",
+    "claim": "落实位置",
+    "plan_output": "产出文档",
+    "result_output": "产出位置",
+    "display_target": "内容落点",
+    "display_fp": "文件指纹",
+    "audit_doc": "文档名称",
+    "audit_count": "被审件数",
+    "record_step": "步骤编号"
+  },
+  "timing": {
+    "min_step_seconds": 60,
+    "mtime_tolerance_minutes": 10
+  },
+  "thresholds": {
+    "similarity": 0.8,
+    "quote_diversity": 0.5
+  }
+}

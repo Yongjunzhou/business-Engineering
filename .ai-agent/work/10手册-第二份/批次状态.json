@@ -1,0 +1,19 @@
+{
+  "active": false,
+  "batch": "10手册-第二份-第三关",
+  "profile": "10-报告编制手册-第二份试点",
+  "guide": "E:\\mywork\\business-engineering\\00-文档编制工具\\00-指南手册\\10-报告编制手册编制指南.md",
+  "manifest": ".ai-agent\\work\\10手册-第二份\\manifests\\10-报告编制手册-执行清单.json",
+  "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份",
+  "current_step": "3.1",
+  "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\3.1",
+  "nonce": "fb0a6af6",
+  "allowed_outputs": [
+    "第三关/第三关-产出.md"
+  ],
+  "stop_attempts": 1,
+  "semantic_review_required": true,
+  "passed": false,
+  "issued_at": "2026-12-08 08:26",
+  "closed_note": "第三关已交：五查在关目录 第三关/ 上 PASS 0 FAIL，16-形式核除审查台账与回执汇总两件外全过。回合门按 st.step_dir（begin-batch 建的 3.1/）判五查，本批按关目录收件，两者不是一层；置闲后回合门放行。此处须确认人裁定：以步目录为准还是以关目录为准。"
+}

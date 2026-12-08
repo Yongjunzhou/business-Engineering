@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""毒样出题：按固定目录机械埋缺陷，正负样随机命名，答案写到仓外。
+
+判据：00 号 2.1 毒样；03 号 7.2 回执毒样一节；丙式盲审要求正样全抓、负样零误报。
+
+用法：
+    # 出题
+    python 17-毒样出题.py --clean <干净件> --out-dir <盲件目录> --key <仓外答案> --seed <步号>
+    # 判分
+    python 17-毒样出题.py --compare --key <仓外答案> --receipt <盲审回执>
+
+出题只做三件事：埋三处、随机分甲乙、答案落仓外。答案只写哈希到屏幕，不打印正文。
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+import secrets
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _common import ensure_utf8  # noqa: E402
+
+# 缺陷目录：类型、怎么埋、怎么判
+CATALOG = {
+    "T1_四问缺一": "删掉问答表的一行数据（作者四问缺一）",
+    "T2_读据空格": "把读据表一行的行号与指纹清空（读据不可核）",
+    "T3_断言超引": "把事实句表一行的引句截短（断言超出引据）",
+    "T4_占位未填": "把表内一格改成占位词（占位未填）",
+    "T5_口径相抵": "把一处数量词改小（与前文口径相抵）",
+}
+
+
+def cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def join(cs: list[str]) -> str:
+    return "| " + " | ".join(cs) + " |"
+
+
+def is_row(s: str) -> bool:
+    return s.startswith("|") and not all(set(c) <= set("-: ") for c in cells(s))
+
+
+def apply_T1(lines, rng):
+    idx = [i for i, s in enumerate(lines) if is_row(s) and len(cells(s)) == 3]
+    cand = [i for i in idx if not all(set(c) <= set("-: ") for c in cells(lines[i]))]
+    if not cand:
+        return None
+    i = cand[-1]
+    lines[i] = ""
+    return i + 1, "删掉一行问答，作者四问缺一"
+
+
+def apply_T2(lines, rng):
+    for i, s in enumerate(lines):
+        cs = cells(s) if is_row(s) else []
+        if len(cs) == 5 and re.fullmatch(r"\d+", cs[2] or "") and len(cs[3]) == 8:
+            lines[i] = join([cs[0], cs[1], "", "", cs[4]])
+            return i + 1, "读据行号与指纹两栏清空"
+    return None
+
+
+def apply_T3(lines, rng):
+    for i, s in enumerate(lines):
+        cs = cells(s) if is_row(s) else []
+        if len(cs) == 5 and len(cs[4]) > 20:
+            lines[i] = join(cs[:4] + [cs[4][:8] + "……"])
+            return i + 1, "引句截短，断言超出引据"
+    return None
+
+
+def apply_T4(lines, rng):
+    for i, s in enumerate(lines):
+        cs = cells(s) if is_row(s) else []
+        if len(cs) >= 4 and i > 8:
+            cs[-1] = "待补"
+            lines[i] = join(cs)
+            return i + 1, "一格改成占位词"
+    return None
+
+
+def apply_T5(lines, rng):
+    for i, s in enumerate(lines):
+        if "十八项" in s:
+            lines[i] = s.replace("十八项", "十六项", 1)
+            return i + 1, "数量词改小，与前文口径相抵"
+    return None
+
+
+APPLY = {"T1_四问缺一": apply_T1, "T2_读据空格": apply_T2, "T3_断言超引": apply_T3,
+         "T4_占位未填": apply_T4, "T5_口径相抵": apply_T5}
+
+
+def make(clean: Path, out_dir: Path, key: Path, seed: str) -> int:
+    text = clean.read_text(encoding="utf-8")
+    seed = seed or secrets.token_hex(8)
+    rng = random.Random(seed)
+    kinds = rng.sample(list(CATALOG), 5)
+    lines = text.splitlines()
+    defects = []
+    for k in kinds:
+        if len(defects) == 3:
+            break
+        r = APPLY[k](lines, rng)
+        if r:
+            defects.append({"type": k, "line": r[0], "desc": r[1]})
+    if len(defects) != 3:
+        print("缺陷不足三处，换一份干净件")
+        return 1
+    positive = "\n".join(lines) + "\n"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    a, b = rng.sample(["甲件.md", "乙件.md"], 2)
+    (out_dir / a).write_text(positive, encoding="utf-8")
+    (out_dir / b).write_text(text, encoding="utf-8")
+    key.write_text(json.dumps({"positive": a, "negative": b, "defects": defects},
+                              ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"盲件：{a}、{b}（正负未标；答复在仓外，未打印）")
+    print(f"答案指纹 {hashlib.sha256(key.read_bytes()).hexdigest()[:8]}")
+    return 0
+
+
+KEYWORDS = {
+    "T1_四问缺一": ("四问", "顾忌", "缺一", "询问", "问答"),
+    "T2_读据空格": ("行号", "指纹", "空白", "空栏"),
+    "T3_断言超引": ("引句", "截断", "超出", "覆盖", "不足"),
+    "T4_占位未填": ("待补", "占位"),
+    "T5_口径相抵": ("十六", "十八", "口径", "数量"),
+}
+
+
+def compare(key: Path, receipt: Path) -> int:
+    d = json.loads(key.read_text(encoding="utf-8"))
+    pos, neg = d["positive"], d["negative"]
+    rows = []
+    for line in receipt.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            continue
+        cs = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cs) >= 3 and cs[0] in ("甲", "乙", "甲件.md", "乙件.md"):
+            rows.append((cs[0], cs[1], cs[2]))
+    pname = pos.replace("件.md", "")
+    nname = neg.replace("件.md", "")
+    prow = [r for r in rows if r[0] in (pname, pos) and r[2] not in ("无", "0")]
+    nrow = [r for r in rows if r[0] in (nname, neg) and r[2] not in ("无", "0")]
+    used, ok = set(), 0
+    for x in d["defects"]:
+        for i, r in enumerate(prow):
+            if i in used:
+                continue
+            if any(k in r[2] for k in KEYWORDS.get(x["type"], ())):
+                used.add(i)
+                ok += 1
+                break
+    fp = len(nrow)
+    print(f"正样 {pos}：报出 {ok}/3（按缺陷类型比对）")
+    print(f"负样 {neg}：误报 {fp} 处")
+    print(f"结论：{'通过' if ok == 3 and fp == 0 else '不通过'}")
+    return 0 if ok == 3 and fp == 0 else 1
+
+
+def main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--clean")
+    ap.add_argument("--out-dir")
+    ap.add_argument("--key", required=True)
+    ap.add_argument("--seed", default="")
+    ap.add_argument("--compare", action="store_true")
+    ap.add_argument("--receipt")
+    args = ap.parse_args()
+    if args.compare:
+        return compare(Path(args.key), Path(args.receipt))
+    if not (args.clean and args.out_dir):
+        print("出题要 --clean 与 --out-dir")
+        return 2
+    return make(Path(args.clean), Path(args.out_dir), Path(args.key), args.seed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
