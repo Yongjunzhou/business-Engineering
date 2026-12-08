@@ -26,6 +26,44 @@ def run(args: list[str]) -> subprocess.CompletedProcess:
     )
 
 
+def check_item_sheet() -> bool:
+    d = BASE / "05-条目抽检"
+    out = d / "抽检单.md"
+    r = run([str(TOOL / "01-工作脚本" / "09-抽检抽取.py"), "条目",
+             "--file", str(d / "样例.md"), "--out", str(out), "--seed", "reg"])
+    if r.returncode != 0:
+        return False
+    lines = out.read_text(encoding="utf-8").splitlines()
+    i = 0
+    while i < len(lines):
+        if lines[i].strip().startswith("|"):
+            j = i
+            block = []
+            while j < len(lines) and lines[j].strip().startswith("|"):
+                block.append(lines[j])
+                j += 1
+            width = block[0].strip().strip("|").count("|") + 1
+            for t in block[1:]:
+                if t.strip().strip("|").count("|") + 1 != width:
+                    return False
+            i = j
+        else:
+            i += 1
+    return True
+
+
+def check_coverage() -> bool:
+    d = BASE / "07-覆盖核对"
+    tool = str(TOOL / "01-工作脚本" / "16-覆盖核对.py")
+    pos = run([tool, "逐段", "--expect", "2", "--table", str(d / "逐段-齐.md")])
+    neg = run([tool, "判留", "--scan", str(d / "扫描-三处.out"),
+               "--table", str(d / "判留-齐.md")])
+    num_pos = run([tool, "数字名", "--expect", "2", "--table", str(d / "数字名-齐.md")])
+    num_neg = run([tool, "数字名", "--expect", "3", "--table", str(d / "数字名-齐.md")])
+    return (pos.returncode == 0 and neg.returncode == 1
+            and num_pos.returncode == 0 and num_neg.returncode == 1)
+
+
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-模板核对.py"),
@@ -40,6 +78,13 @@ def main() -> int:
         ("审查回执 负样", [str(TOOL / "01-工作脚本" / "04-回执核对.py"),
                           str(BASE / "02-审查回执" / "负样"),
                           "--task-root", str(BASE / "02-审查回执" / "负样")], 1),
+        ("审查回执 拆分负样", [str(TOOL / "01-工作脚本" / "04-回执核对.py"),
+                          str(BASE / "02-审查回执" / "拆分负样"),
+                          "--task-root", str(BASE / "02-审查回执" / "拆分负样")], 1),
+        ("审查回执 无拆分单", [str(TOOL / "01-工作脚本" / "04-回执核对.py"),
+                          str(BASE / "02-审查回执" / "无拆分单"),
+                          "--task-root", str(BASE / "02-审查回执" / "无拆分单"),
+                          "--require-split"], 1),
     ]
     bad = 0
     for name, args, want in cases:
@@ -50,8 +95,19 @@ def main() -> int:
             bad += 1
             for line in (r.stdout or "").splitlines()[-8:]:
                 print("    " + line)
+    if check_item_sheet():
+        print("PASS  条目抽检 列齐  期望 0，实际 0")
+    else:
+        print("FAIL  条目抽检 列齐  期望 0，实际 1")
+        bad += 1
+    if check_coverage():
+        print("PASS  覆盖核对 正负样  期望 0/1，实际 0/1")
+    else:
+        print("FAIL  覆盖核对 正负样  期望 0/1，实际不符")
+        bad += 1
     print("")
-    print(f"合计：{len(cases)} 项，符合 {len(cases) - bad}，不符合 {bad}")
+    total = len(cases) + 2
+    print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
 

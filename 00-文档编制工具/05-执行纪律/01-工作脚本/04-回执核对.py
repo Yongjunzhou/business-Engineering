@@ -2,11 +2,13 @@
 # -*- coding: utf-8 -*-
 """审查回执核对：语义审查到底做没做，用回执、读迹与毒样三样核。
 
-它核四件事：
+它核六件事：
     1. 回执七段齐：户头、核对项、发现清单、毒样、读迹、结论。
     2. 每条发现的位置打不开、档位不在四值内、判据空着，记 FAIL。
     3. 毒样三处必须全报出；少一处，这一路审查不算闭合。
     4. 读迹里的 read_id 必须在取证事件台账里找得到；没有台账按未读。
+    5. 有审查拆分单时，每路检查项至少三条；加 --require-split 时缺单即失败。
+    6. 给 --poison-key 时核出题凭证：seed、候选与干净件指纹、缺陷三处，候选件实算指纹要对上。
 
 用法：
     python 04-回执核对.py <回执文件或步目录> [--task-root <根>]
@@ -18,6 +20,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -29,6 +32,30 @@ from 脚本底座 import ensure_utf8, find_task_root, parse_tables, read_text  #
 REQUIRED_SECTIONS = ("户头", "核对项", "发现清单", "毒样", "读迹", "结论")
 DISPOSITIONS = {"退回", "补正", "判留", "转裁定"}
 EMPTY_WORDS = {"通过", "未发现", "无问题", "已查", "无", ""}
+CHECK_MARKS = re.compile(r"[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]")
+
+
+def count_checks(cell: str) -> int:
+    """数一路的检查项。先认圈号；没有圈号按分号、顿号切；仍只有一段按一条算。
+
+    不按逗号切：一条检查项里常带逗号，按逗号切会把一条数成两条。
+    """
+    s = cell.strip()
+    if not s:
+        return 0
+    marks = CHECK_MARKS.findall(s)
+    if marks:
+        return len(marks)
+    parts = [p for p in re.split(r"[；;、]", s) if p.strip()]
+    return len(parts) if len(parts) > 1 else 1
+
+
+def find_split_sheet(step: Path, task_root: Path) -> Path | None:
+    for p in (step / "审查拆分单.md", task_root / "审查拆分单.md",
+              step.parent / "审查拆分单.md"):
+        if p.is_file():
+            return p
+    return None
 
 
 def table_by_header(tables, *cols):
@@ -94,6 +121,10 @@ def main() -> int:
     ap.add_argument("--task-root", default="")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--require-split", action="store_true")
+    ap.add_argument("--poison-key", default="")
+    ap.add_argument("--poison-dir", default="")
+    ap.add_argument("--require-poison-key", action="store_true")
     args = ap.parse_args()
 
     target = Path(args.target)
@@ -128,12 +159,13 @@ def main() -> int:
     if run_id and not ledger_runs:
         fails.append("没有运行台账，run_id 无法核")
 
-    check = table_by_header(tables, "件名", "层", "项")
+    check = table_by_header(tables, "件名", "层次", "项目") or table_by_header(tables, "件名", "层", "项")
     if check is None:
         fails.append("缺核对项表")
     else:
+        item_col = "项目" if "项目" in check["header"] else "项"
         for r in rows_of(check):
-            if not get(r, check["header"], "件名") or not get(r, check["header"], "项"):
+            if not get(r, check["header"], "件名") or not get(r, check["header"], item_col):
                 fails.append("核对项有空行")
             for c in r:
                 if c.strip() in EMPTY_WORDS:
@@ -191,6 +223,64 @@ def main() -> int:
         if not (task_root / "语义毒样" / name).is_file():
             fails.append(f"缺语义毒样：语义毒样/{name}")
 
+    poison_status = "未核"
+    if args.poison_key:
+        pk = Path(args.poison_key)
+        if not pk.is_file():
+            fails.append(f"毒样凭证不存在：{pk}")
+            poison_status = "缺"
+        else:
+            try:
+                d = json.loads(read_text(pk))
+            except json.JSONDecodeError:
+                fails.append(f"毒样凭证不是 JSON：{pk}")
+                d = {}
+            if not d:
+                poison_status = "缺"
+            else:
+                for k in ("seed", "candidate_fp", "negative_fp"):
+                    if not d.get(k):
+                        fails.append(f"毒样凭证缺 {k}")
+                if len(d.get("defects", [])) != 3:
+                    fails.append("毒样凭证缺陷不是三处")
+                pdir = Path(args.poison_dir) if args.poison_dir else task_root / "语义毒样"
+                pos = pdir / str(d.get("positive", ""))
+                if not pos.is_file():
+                    fails.append(f"毒样候选件不存在：{pos}")
+                else:
+                    fp = hashlib.sha256(pos.read_bytes()).hexdigest()[:8]
+                    if fp != d.get("candidate_fp"):
+                        fails.append(f"候选件指纹不符：{fp} 对 {d.get('candidate_fp')}")
+                poison_status = "缺" if any("毒样凭证" in f or "候选件" in f for f in fails) else "齐"
+    elif args.require_poison_key:
+        fails.append("要求毒样凭证但没给 --poison-key")
+        poison_status = "缺"
+
+    split_status = "未拆分"
+    split = find_split_sheet(step, task_root)
+    if split is None:
+        if args.require_split:
+            fails.append("要求拆分但缺审查拆分单")
+            split_status = "缺"
+    else:
+        st = parse_tables(read_text(split))
+        sh = table_by_header(st, "路次", "检查项") or table_by_header(st, "路", "检查项")
+        if sh is None:
+            fails.append("拆分单缺路次与检查项表")
+            split_status = "缺"
+        else:
+            srows = rows_of(sh)
+            if not srows:
+                fails.append("拆分单没有路")
+            for r in srows:
+                route = get(r, sh["header"], "路次") or get(r, sh["header"], "路")
+                n = count_checks(get(r, sh["header"], "检查项"))
+                if n < 3:
+                    fails.append(f"拆分单 {route or '未署名'} 检查项不足三条（{n}）")
+            if "未分配件" not in read_text(split):
+                fails.append("拆分单缺覆盖核对行（未分配件）")
+            split_status = "缺" if any(f.startswith("拆分单") for f in fails) else "齐"
+
     if args.json:
         print(json.dumps({"receipt": str(receipt), "fails": fails},
                          ensure_ascii=False, indent=1))
@@ -203,6 +293,8 @@ def main() -> int:
         print(f"| 段落 | {'齐' if not any(f.startswith('缺段落') for f in fails) else '缺'} |")
         print(f"| 发现 | {'可核' if not any('发现' in f for f in fails) else '有问题'} |")
         print(f"| 毒样 | {'全报出' if not any('毒样' in f for f in fails) else '有漏报'} |")
+        print(f"| 毒样凭证 | {poison_status} |")
+        print(f"| 拆分 | {split_status} |")
         print(f"| 读迹 | {'可核' if not any('read_id' in f or '读迹' in f for f in fails) else '有问题'} |")
         print("")
         if fails:

@@ -7,7 +7,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import random
+import re
 import secrets
 import sys
 from datetime import datetime
@@ -207,9 +209,150 @@ def 随机_main() -> int:
     print(f"抽检单 {out}")
     return 0
 
+# -------------------------------------------------------- -------- 条目
+
+SEP = re.compile(r"^\|?[\s:|-]+\|?$")
+LIST = re.compile(r"^([-*+]|\d+\.)\s+(.*)$")
+
+
+def esc(text: str) -> str:
+    return text.replace("|", "\\|")
+
+
+def iter_items(path: Path) -> list[dict]:
+    """把一份 Markdown 拆成可判条目：表行、列表项与段首断言。
+
+    表行跳过表头与分隔行；列表项逐条算；段首断言取每段第一个句号、分号、叹号或问号前的话。
+    """
+    lines = path.read_text(encoding="utf-8").splitlines()
+    items: list[dict] = []
+    i = 0
+    in_code = False
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith("```"):
+            in_code = not in_code
+            i += 1
+            continue
+        if in_code or not s:
+            i += 1
+            continue
+        if s.startswith("|"):
+            j = i
+            block = []
+            while j < len(lines) and lines[j].strip().startswith("|"):
+                block.append((j + 1, lines[j]))
+                j += 1
+            data = block[2:] if len(block) >= 2 and SEP.match(block[1][1].strip()) else block[1:]
+            for ln, row in data:
+                cells = [c.strip() for c in row.strip().strip("|").split("|")]
+                if any(cells):
+                    items.append({"kind": "表行", "line": ln, "text": "；".join(cells)[:80]})
+            i = j
+            continue
+        m = LIST.match(s)
+        if m:
+            items.append({"kind": "列表项", "line": i + 1, "text": m.group(2).strip()[:80]})
+            i += 1
+            continue
+        if s.startswith(("#", ">", "![", "---")):
+            i += 1
+            continue
+        j = i
+        para = []
+        while j < len(lines):
+            t = lines[j].strip()
+            if not t or t.startswith(("#", "|", ">", "```")) or LIST.match(t):
+                break
+            para.append(t)
+            j += 1
+        text = " ".join(para).strip()
+        if text:
+            first = re.split(r"[。；！？]", text)[0].strip()
+            if first:
+                items.append({"kind": "段首", "line": i + 1, "text": first[:80]})
+        i = j if j > i else i + 1
+    return items
+
+
+def 条目_main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--file", action="append", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--ledger", default="")
+    ap.add_argument("--percent", type=float, default=0.20)
+    ap.add_argument("--min", type=int, default=3)
+    ap.add_argument("--max", type=int, default=30)
+    ap.add_argument("--seed", default="")
+    ap.add_argument("--reason", default="首签")
+    args = ap.parse_args()
+
+    pool: list[dict] = []
+    for f in [Path(x) for x in args.file]:
+        if not f.is_file():
+            print(f"文件不存在：{f}")
+            return 2
+        for it in iter_items(f):
+            it["file"] = str(f).replace("\\", "/")
+            it["id"] = f"A{len(pool) + 1:03d}"
+            pool.append(it)
+    if not pool:
+        print("没有可判条目")
+        return 2
+
+    n = max(args.min, math.ceil(len(pool) * args.percent))
+    n = min(n, args.max, len(pool))
+    seed = args.seed or secrets.token_hex(8)
+    rng = random.Random(seed)
+    picked = rng.sample(pool, n)
+    picked.sort(key=lambda x: (x["file"], x["line"]))
+    listing = "\n".join(f'{it["id"]}\t{it["file"]}\t{it["line"]}' for it in pool)
+    pool_fp = hashlib.sha256(listing.encode("utf-8")).hexdigest()[:8]
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    lines = ["# 抽检单（条目随机抽取）", "",
+             f"抽取时刻 {now}；条目 {len(pool)} 条，抽 {n} 条"
+             f"（{args.percent:.0%}，向上取整，最少 {args.min} 最多 {args.max}）；"
+             f"候选清单指纹 `{pool_fp}`；随机种子 `{seed}`；本签性质：{args.reason}。", "",
+             "## 一 抽中条目", "",
+             "| 序 | 条目号 | 类型 | 位置 | 原文摘句 | 稿里对不对 | 回执报没报 | 偷懒类型 | 证据 | 处置 | 签字 |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for k, it in enumerate(picked, 1):
+        lines.append(f'| {k} | {it["id"]} | {it["kind"]} | {it["file"]}:{it["line"]} '
+                     f'| {esc(it["text"])} |  |  |  |  |  |  |')
+    lines += ["", "## 二 退回告警", "",
+              "| 条目号 | 偷懒类型 | 证据 | 改法 | 下一轮起跑前读 |", "|---|---|---|---|---|",
+              "|  |  |  |  |  |",
+              "", "## 三 候选条目", "",
+              "| 条目号 | 类型 | 位置 | 原文摘句 |", "|---|---|---|---|"]
+    for it in pool:
+        lines.append(f'| {it["id"]} | {it["kind"]} | {it["file"]}:{it["line"]} | {esc(it["text"])} |')
+    lines += ["", "结论只写符合或不符合。抽号由脚本定，判与签字由确认人给。", ""]
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines), encoding="utf-8")
+
+    rec = {"event": "draw_items", "at": now, "pool": len(pool), "pool_fp": pool_fp,
+           "seed": seed, "n": n, "picked": [it["id"] for it in picked],
+           "out": str(out).replace("\\", "/"), "reason": args.reason}
+    if args.ledger:
+        lp = Path(args.ledger)
+        lp.parent.mkdir(parents=True, exist_ok=True)
+        with open(lp, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    print(f"条目 {len(pool)} 条，抽 {n} 条，清单指纹 {pool_fp}，种子 {seed}")
+    print("、".join(it["id"] for it in picked))
+    print(f"抽检单 {out}")
+    return 0
+
+
 子命令 = {
     "风险": 风险_main,
     "随机": 随机_main,
+    "条目": 条目_main,
 }
 
 

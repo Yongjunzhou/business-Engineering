@@ -3,151 +3,149 @@
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
-  - [第二份试点：10 号（2026-12-07）](pending-second-guide.md) — 5.8 十四步与合并清单已冻；三关关级做完，用户判按优加重做；1.1 样板已验，1.2 起待续
-  - [通用指南代码化梳理与 05 重构（2026-12-08）](progress-guide-codeification.md) — 05 按 P-13 收成十五个自含脚本（01-工作脚本），引擎与数据设施顺排 02～06；待扩七关规格
-  - [挂账：通用指南代码化（2026-12-08）](pending-guide-codeification.md) — 分类表与三脚本已落，P-13 已裁；待裁 00 指纹重签、快照核、档型参数与试点旧读据
-  - [步骤表归属三层口径（2026-12-08）](pending-step-table-ownership.md) — 通用步归 00 号、调用者只收特有步；00 号 5.2／9.1 与 04 号 5.1.2／6.2 三处正本待补
-  - [方案：子代理抽点三段（2026-12-07）](pending-subagent-spot-check.md) — 代码随机抽、子代理只复现、确认人判与签；未实现
-  - [方案：语义毒样（2026-12-07）](pending-semantic-poison.md) — 按缺陷类型埋三处、混批盲化、事后比对 3/3；未实现
-  - [通用指南全文重写（2026-12-07 起）](progress-general-guide-rewrite.md) — 优秀级；以分工三原则重组；下一会话从开工单与第一关起
-  - [防 AI 偷懒执行协议落地（2026-12-07）](progress-anti-laziness-protocol.md) — 五查脚本与三钩子；wft06 第二档型试点（干净零 FAIL、偷懒 8 FAIL）；毒样 48/48；5.12／5.13、5.11 检查三原则与执行纪律六处已落（00 号 v1.3、`fd53f488`；03 号 v2.12）；提交 `c6283d83`、`9adf05b4`、`7e83dab4`、`017cc7a9`、`c8419224`、`649cbc2c`；01／04 号已指向 5.13
-  - [反馈：偷懒点要在动笔前警告主代理（2026-12-07）](feedback-pre-step-anti-laziness-warning.md) — 事后审查不够；卡片加「本步反偷懒点」，从审查台账带出上一轮同关发现；系统性落点 5.1 与 05 号两脚本
-  - [反馈：子代理任务先拆再并行（2026-12-07）](feedback-subagent-parallel-split.md) — 先写拆分单，再同批启动多路；2026-12-08 两次复现，起代理前先写拆分单；单路超 90 秒／50k 必拆；每路一份回执，缺一路不算闭合
-  - [挂账：子代理拆分未先立单（2026-12-08）](pending-guide-subagent-split.md) — 第一关盲审单路起跑，P-09 第五特征未过；R-14 五件待落 5.1／7.2／7.1／05／S7
-  - [挂账：毒样由 AI 手做而非 08 出题（2026-12-08）](pending-guide-poison-code.md) — 三关语义毒样均手做；B-14 出题归代码、04 核凭证、08 目录按档型拆
-  - [通用指南 v3.5 修订第一、二关已签（2026-12-08）](progress-general-guide-v35.md) — 三件产出、毒样 3/3、第二关样本与 T-01 至 T-06；第三关改动清单 13 块已立
-  - [反馈：不要替用户做决定（2026-12-08）](feedback-no-substitute-decisions.md) — 抽检的分档、编号、抽第几号与关口闭合由确认人定；AI 只备料，不代抽、不代判、不代签
-  - [反馈：阶段内不要每步问「继续」（2026-12-07）](feedback-no-ask-to-continue.md) — 一次授权做到阶段停点；只有停点、红线、转裁定、缺料才停
-  - [通用指南语义毒样与拆分核对（2026-12-07 收工交接）](progress-general-guide-poison-split.md) — 第一、二关闭合；正本未动；现场入库；下一机从第二关停点或第三关 3.1 接
-  - [通用指南定点修订（2026-12-07）](progress-general-guide-targeted-revision.md) — 七项：表9-1 四册、表5-1 至 5-9 顺次、第 5 章题名、5.11.1 去重、文首三段、表0-1 章目、附录 D 范例注；4,838 行、指纹 `afa4c11b`；提交 `66f5ab53`
-  - [10 号第 4 版重写（2026-12-07）](progress-10-manual-guide.md) — 663 行、指纹 `1fd0930b`；术语两条、附录分两层、6.1 十八项；毒样 3/3、首轮 12 项修正轮全落地；正本已替换未提交；读者终读未做
-  - [00 号 v2.1 增设 3.6 作业指南贯彻（2026-12-07）](general-guide-36-workguide-division.md) — 3.6 五处与三层、验收一项；三轮盲审、毒样 3/3；指纹 `b86a4063`；49 步清单重冻；可用性三条
-  - [通用指南补执行纪律与两层拆法（2026-12-07）](general-guide-execution-discipline.md) — 4821 行、指纹 `5dbac0e9`；5.5／5.9／5.11.5／5.11.6／A-3-1／D-2-6；关末三路、步末按文档、评审包、路由卡片；提交 `1b4927fd`
-  - [11 号手册第 3 版重写（2026-12-07）](progress-11-manual-rewrite.md) — 优秀，已收口；正本 843 行、指纹 `9ca0d263`；六章两附录、术语 18 条；关末四路与复审闭合；提交 `9d33d385`，双推同哈希
-  - [已取代：七路步末审查拆分（2026-12-07）](pending-review-split-plan.md) — 旧七路方案作废；两层拆法已写入通用指南 5.11.6，下一本手册照此执行
-  - [00 号 v3.0 试点交付（2026-12-07 收口；2026-12-08 增补）](progress-general-guide-v3-pilot.md) — 正本替换、双推 `0fc9e11`、六项 3 达 3 未达；2026-12-08 架构清单 v1.11 增 P-10 契约通用、00 号同批升 v3.3
-- [通用：子代理拆分方案（2026-12-07）](reference-subagent-split-scheme.md) — 超 90 秒、50k token 或 10 次调用即记录；按件、按维度、按输入范围三轴拆；给出每路契约与不拆情形
-- [跨机指纹换行差（2026-12-08）](fingerprint-newline-mismatch.md) — 读据与快照指纹按原始字节算；本机 CRLF、已入库证据是 LF，跨机核对前先读这条；三处哈希未归一，待用户定
-  - [04／00 共享段补调用与交接与逐阶表（2026-12-06）](progress-0402-shared-section.md) — 00 §5.2.1 四步、04 §5.2.1 逐阶表；00 开轮优加、中途降优秀；50／52 对齐；2026-12-07 补 11～16 六张逐阶表、培训教材总览调用与交接、00 附录 A 五列，未决清零
-  - [52／50 编制手册补调用与交接与逐阶表（2026-12-06）](progress-21-20-manual-call-interface.md) — 52 提交 4d92119 双推、50 提交 a58f8d6 未推；补四步、逐阶表、停点清单、六样与十三项；下一步 04／10 与 11～16
-  - [风格范例按模板重排收口（2026-12-06）](progress-style-examples-template-alignment.md) — 02、11–16、50 八份补齐六节结构与逐例出处；02 标准层改用本地 15288 中英对照；路由与 12 号手册指针同步；提交 6b6d9a9、a3d63b5，双推同哈希
-  - [01 号规则集卷内重构（2026-12-06）](progress-01-ruleset-restructure.md) — 升 v1.23；表4-1 31→24 行；6.1 五块重排；第7章改位置索引；第8/9章分节；第11章移施工单 §〇、§9 口径移形式扫描 README；另立 00 号规则集薄模板，02／03 已对齐，02 一致性修补（句中位 27→21），03 一致性修补；执行单 8 处同步；量尺零破线、句中位 24 与线持平；本轮定分类按运行单元、十章程目与题名，两模板各加一条规则；01 已改 v2.0、A.1 46 条、通用指南与施工单指针同步；七份手册已扫；改动未提交
-  - [52 号 §七判据迁入 01 号规则集（2026-12-06）](progress-21-rule-migration-to-01.md) — 01 升 v1.22，新增 §4.5／§4.6／§4.7、表4-1 九行与量测口径；52 删 7.1.1／7.1.3／7.2.1／7.2.3／7.2.6／7.2.7／7.2.9／7.5.3 与表7-4/5/6/7/8/10/12，只留样本、读数与本书判据，全文不留规则集指针；52 号手册表3-8 重排、重号 3-8 改 3-9；01 读数零破线；改动未提交
-  - [52 号第七章按工序重构（2026-12-06）](progress-21-ch7-restructure.md) — 7.1～7.5 工序线；表7-1～7-10 样本与要求分家；删比喻读数、「全书 5 段」、「句长 19～30」；51 内与手册、全书框架、逐章手册、三条线索、腔台账等指针同步；布局模板规则顺序与三段编号同步；量尺零破线，单字 1／对偶 8／标题 9 均判留；改动未提交
-  - [反馈：风格范例只留本书专用内容（2026-12-06）](feedback-style-example-book-specific-only.md) — 通用规则与通用例证删，52 只留本书章法、读数与范例；表里的线标「本书」
-  - [反馈：补规则洞的表不留（2026-12-06）](feedback-no-workaround-tables.md) — 表7-8 固定量词多余；按规则做就没有这些问题；先补 01，再谈样本
-  - [52 号风格范例模板与基线重采（2026-12-06）](progress-21-style-template-and-rebase.md) — v4 线、样本重采、布局模板与规则集 §1.1；表6-2 调用卡；52 回改已完成并按 1 起顺延编号（加粗 0.5／括号 0／对偶 8 判留）；其余范例待扫；改动未提交
-  - [13 号手册第 2 版重写（2026-12-05）](progress-13-manual-rewrite.md) — 通用指南七阶 49 步，六章＋附录 A/B，正本 1504 行、632 句；关末首轮 25 条、补正 24 条、复审符合；已替换，提交 `0d20d70`，双推同哈希；工作现场已删（66 件）
-  - [12 号手册第 3 版重写收口（2026-12-07）](progress-12-manual-rewrite.md) — 按 10 号第 2 版重写为优秀，六章三十八节＋附录 A/B，正本 1072 行、指纹 `d297f020`；十处实质改动；单字 0、列名 0、覆盖 490 对 490；用户「替换，收口」；提交 `9fda11b2` 双推同哈希；二十一条术语与 01～05 重排挂账
-  - [通用指南收口与停点判定补正（2026-12-05）](progress-general-guide-closeout-stop-fix.md) — 十二处改动落地，良好＋裁剪；正本 4671 行、指纹 `eaba50a8`；验证十二处拦截、同步审计零必修；提交 `dd8f14d` 双推同哈希；手册指针维持现状，工作现场已删（13 件）
-  - [14 号手册第 2 版重写（2026-12-06）](progress-method-concept-manual-rewrite.md) — 从头轮 49 步走完，六章＋附录 A/B，概念六节、方法九节；正本已提交 ff919be；关末复审通过；外部 A.1c 引用待改
-  - [16 号 skill 编制手册重写（2026-12-06）](progress-16-skill-manual-rewrite.md) — 通用指南七阶 49 步走完，六章＋附录 A/B，正文 1135 行，扫描零命中；关末审查符合；正本已替换，提交 `0f9e4a7`，双推同哈希
-  - [过程文档模板范例（2026-12-05 交接）](progress-process-doc-templates.md) — 附录 A-C 已去 AI 味；D 已收口（八十件模板、八份范例、D.0 八十四行）；审核记录按不含本记录已定；10 项目旧名已同步（历史文件名保留）
-  - [通用指南去 AI 味文风优化（2026-12-05）](progress-general-guide-deai-sweep.md) — 正文七步读数：句中位 23→22、最长句 186→110、单字 6→0；2026-12-05 晚复扫附录 A-C，自指写全、量词补名，修 C.2 五十五行表列错位；工作现场已删（13 件）
-  - [记忆机制建设（2026-09-22）](progress-dsh-memory-mechanism.md) — 读写触发已写入 `AGENTS.md` §八、`CLAUDE.md` 命名规则纳入 `progress-`、本两份进度记忆与索引行同轮落地
-  - [15 号手册第 2 版重写收口（2026-12-06）](progress-15-manual-rewrite.md) — 四十九步走完，正本 970 行、指纹 `f8013093`；关末审查「符合」，五条跨件缺口闭合；11、14 号重写仍待
-  - [SKILL 指南规范与三份试点（2026-09-28 实查）](progress-93-skill-guide.md) — **实版次：93 第 83 版／abr 第 107 版／abp 第 45 版／cr 第 38 版**（文件在 `20-eos-engineering/20-pl4eos/10-pl4eos-subpd-sysdev/10-wfsysdev-…
-  - [原始需求处理链 or03 重写＋状态模型收口（2026-10-09）](or-chain-or03-rewrite-and-status-model.md) — `eos-ort03-norm`→`eos-or03-norm`（经 `eos-or03-x2norm`）（三支树／对话单轨／不引资产）＋链级定名（功能→业务
-- [定名：步骤执行清单（2026-12-07）](term-step-execution-checklist.md) — 作业指南随附的可执行步骤索引，不用「步骤单」
-- [定案：过程文档改名“文档审核依据研读记录”“分项展示”（2026-12-05）](term-rename-basis-record-and-display.md) — 旧名“依据理解”“三段展示”；第 4.5 步改“文档审核依据研读与表理解”；段号改项号；10-系统工程研究项目文件已同步，历史文件名保留
-- [通用指南正文精简（2026-12-05 完成）](general-guide-body-trim.md) — 四批：正文 23 指／3 删、批 2 三处、D 侧 R 249 指／2 删，C 侧 40+6 拆；D-2-9 十行、D-3-6-13 加范本栏；全文汉字 81070→75603；提交 `fa8846e`、`450cf86`、`3523709`、`43541b4`
-- [待办：通用指南术语重识别（2026-12-05）](pending-guide-term-reidentification.md) — 6.1.7 已完成；表2-1 由 13 行改为 2 行（文档编制、质量等级级数），已写回并推送 0bf2e4f3；单字关 0 处；工作现场已删，6.1.7 产出未保留；下一步 6.1.8／6.1.9 或 6.5／6.6
-- [定案：作业指南类文档的附录要求（2026-12-05）](guide-appendix-requirement.md) — 清单与模板分两个附录；表一只列有特有产出的步骤，其余指回 6.x 与 C.2-N；表二只列特有件＋每册一行通用件指针；已写入通用指南 5.12 与表5-6（现表5-9；十二项）；附录用字母，表用 表A-1-1，模板用 B-1
-- [定案：优秀加步末审查（2026-12-05）](quality-level-step-review.md) — 良好＝六件＋关末；优秀＝＋两停＋步末；优加＝＋七停；停点 0／2／7，审查 关末／步末＋关末／步末＋关末
-- [待办：按新版通用指南重写通用研究报告编制手册（2026-12-05）](pending-research-report-manual-rewrite.md) — 从头轮四十九步全交、已交稿；第 2 版正本已替换并双推 cfa83d7；关末审查一条不符合（第一关后误停）已记偏差；工作现场已删（63 件）
-- [环境故障：DSH pwsh 沙箱全部命令失败（2026-09-22，已修）](env-dsh-pwsh-sandbox-acl.md) — 根因＝目录没有本用户的显式 `WRITE_DAC` ACE（ACE 全为继承）
-- [DSH 安装位置、版本与升级要点（2026-11-27 升到 0.2.2-rc.5）](dsh-install-and-upgrade.md) — CLI 在 npm 全局（macOS 2026-11-28 升 0.2.2-rc.5）、桌面版在 AppData；npm 11.19 起需 allow-scripts；旧 v3 会话 migration-required
-- [定案：目录重排——项目提升到顶层、主线降为 `20-eos-engineering`（2026-10-19）](project-directory-migration-2026-10-19.md) — 顶层改为业务工程化项目集：`10`~`14` 为独立项目，主线五目录收进 `20-eos-engineering/`
-- [文档编制工具：现行目录、手册编号与人类裁决（2026-12-07）](doc-tooling-layout.md) — 顶层 00 号（`00-文档编制工具/`）；`00-指南手册` 十三份正本，路由说明 2026-12-07 改 01 号、通用指南改 00 号、10 号立《报告编制手册编制指南》（单章式手册共同件＋报告类增补；50 号《书稿编制手册编制指南》编书级手册、51《通用书稿逐章编制手册》类型可扩展、52《架构师》专属书级手册）；**51 号 2026-12-07 按 50 重写为优秀，六章＋A 至 D，949 行；附录 A 收类型档案与参数卡、B 收检查表，替换 50 的样章与旧章号并在 1.6 登记**；`04-风格范例` 九份，编号与对应手册同号（11／12／13／14／15／16／51／52；50 元层无范例，51 号范例为分类本）；02–03、05–09、17–49 空置；改版记录不留、不放目录级 `CLAUDE.md`
-- [定案：第六阶段增设单字、量词与指代专扫（2026-12-05）](sixth-stage-word-layer-step.md) — 落在 6.6.6 第四步；脚本只作筛子，候选字表逐处判单词还是词素；量词补名、指代点名；表6-6 的产出、判据、证据同加
-- [定案：附录整合为 A 模板包、B 阶段卡成品、C 运行件（2026-12-05）](appendix-regroup-a-b-c.md) — 过程文档清单在 C；七册、49 张步骤表；文档审核依据研读记录独立成件、过程文档审核记录、提示词照原文抄录；D 留给过程文档模板
-- [反馈：问题与方案报告章法——八块可落 4–6 章（2026-12-05）](feedback-report-chapter-model.md) — 缺省五章（问题与目标／现状与约束／方案设计／比选与推荐／实施与风险）；一矩阵一遍；章数读数带判据，八章为上限
-- [反馈：停不停只看停点清单（2026-12-05）](feedback-stop-only-by-stop-list.md) — 回合边界与展示完成都不是停点；展示记录与实际张贴同轮完成；结论只写「接步X-Y」并继续；已落入通用指南 5.5／5.9／D-1-2／D-1-3／5.11.4／附录 C
-- [反馈：按等级立停点清单（2026-12-05）](feedback-stop-list-by-level.md) — 每轮开工按质量等级立清单，逐处写停或不停；关口不等于停点；任务文字与表5-4 相抵先请裁定；落在通用指南 5.11.4
-- [反馈：收口必问对话收口与清理（2026-12-06）](feedback-closeout-dialog-and-cleanup.md) — 交付末先问「可以收口吗」；点头后按 6.7.4 报目录、件数、指针；清理是二值判据，不删算未完成并挂账；2026-12-05 已落入通用指南 6.7.4（收工五问、表C.2-7-4 三行、判例 7-8）
-- [反馈：人类与AI共用 skill 的双读者判据（2026-12-04）](feedback-skill-dual-reader.md) — 同一份 skill 既便于人类阅读和理解，也便于AI执行，不能偏颇；手册 16 与范例 16 同号
-- [反馈：skill 类缺省质量等级取优秀（2026-12-04）](feedback-skill-default-quality-excellent.md) — 开工确认单按优秀提出；用户未说明或答“随便”按本类缺省登记；明说其他等级的按用户说的办
-- [反馈：16 号 skill 手册按作业指南风格写（2026-12-04）](feedback-skill-manual-workguide-style.md) — 范围—定义—要求—结果—活动；一句一个主语、一个“应”；避免单字名词和动词，单字关零命中
-- [通用指南质量等级固定优加（2026-12-03）](feedback-general-guide-quality-level.md) — 对通用指南的任何修订都按优加办理，包括第六、七阶段合并；以后不再逐次声明，开工登记直接写优加
-- [方法与概念解析报告：定位、六章骨架与三条裁决（2026-12-03）](feedback-method-concept-report-framework.md) — 澄清报告而非方法介绍；概念章六节、方法论章九节；依据打散、易混与误解分家、收尾判断清单；手册与范例同为 14 号
-- [元流水线瘦身：删九份空占位产品数据（2026-10-20）](meta-pipeline-spec-downgrade-plan.md) — 用户令「删空的占位数据」
-- [元流水线改名：pl4pleos → pl4pl（2026-10-20）](meta-pipeline-rename-2026-10-20.md) — 目录与内部前缀统一改名，名字表达"开发流水线的流水线"；活引用全改，历史事实快照保留旧名
-- [30-eos 与 20-pl4eos 规范目录待修（2026-10-20 查出，未办）](pending-30-eos-link-fixes.md) — 30-eos 01 号规范 22 处链接深度多退一层＋1 处死链；30-eos 00 号 README 为旧稿
-- **系统工程研究项目（`10-系统工程研究` 教材书＋培训教材）**：记忆独立，在 `10-系统工程研究/claude-memory/`（`MEMORY.md` ＋ `教材项目.md`）——打磨教材时读/写该目录，**勿写本项目记忆**。
-  - **该目录下的引文纪律**（2026-09-23，跨项目通用）：`feedback-quote-original-and-chinese.md` — 引外文一律**原文＋中译并列**、并标一手／二手／形式化；中译不是引文，见不到条款文本写「未核」。**主项目做标准取证与复核时同样照此办**。
-- **投资工程研究（`14-投资工程研究`）**：记忆独立，见其 `claude-memory/`（`投资工程研究项目.md`）——2026-09-19 建区，产出型（材料准备 → 输出）。
-- **现代思维工具研究（`13-现代思维工具研究`）**：记忆独立，见其 `claude-memory/`（`现代思维工具研究项目.md`）——研究型。
-- **AI 部署研究（`11-AI部署研究`）**：记忆独立，见其 `claude-memory/`（`AI私有部署选型研究项目.md`）——2026-09-07 自 01 号迁出独立，研究型。
-- **健康主题研究（`12-健康研究报告`）**：记忆独立，见其 `claude-memory/`（`健康主题研究项目.md`）——研究型。
-- **候选业务池（00-candidate-businesses）**：记忆独立于本索引，存 `00-candidate-businesses/claude-memory/`——**不是项目**，是尚未立项为业务工程化项目的候选业务域（判据：是否需要继续深入研究，需要则移出独立为 `NN-<业务>工程化/` 项目）。**至此项目集内每个条目都有独立记忆。**
-- [定案：级名简称——只砍「E2E」保留「级」（2026-09-28）](level-name-abbreviations.md) — 三份试点内**首现写「全称（简称：X）」、其后用简称**
-- [定案：反馈通道单轨（2026-09-20，全链）](channel-single-track-ruling.md) — **线下标注轨退役**，确认收进轮内对话；91 v5.64 已落五处
-- [挂账：or 链同步缺口·批 2（2026-10-09）](pending-or-chain-batch2-migration.md) — 本轮逻辑收口只落 `or00~or03`＋状态文档＋README（`8631136f` 两仓已推）
-- [or 链四份指南表达通改＋or03 三支名/树名统一（2026-10-09）](or-chain-expression-and-naming-sweep.md) — `or00~or03` 纯表达通改（拆电报体／清口语与第二人称／删文件头内部指针）＋ or03 命名收口（文件头「第五步…
-- [or 链业务逻辑正确性审查（12 条）及修复（2026-10-09）](or-chain-logic-review-fixes.md) — 四份指南＋状态文档＋94/91 接口全审，12 条：or01 受理门槛状态值错（`已文本化`→`已切分`）
-- [or 链改名与版本续档（2026-10-10）](or-chain-rename-2026-10-10.md) — 四份指南文件名复原（`or00-textualize`／`or01-chunk`／`or02-clarify`／`or0…
-- [定案：试点为权威，93／94 与之对齐（2026-09-20）](eos-pilot-authority.md) — 人类定「应以 biz01abr 为权威，93 和 94 要与之对齐了」
-- [挂账：biz01abr 第七、八、九轮 ＋ 第 96~99 版（2026-09-23）](pending-biz01abr-ch5.md) — 第九轮删净 Y 侧退回（十二处 ＋ 图5-1 整张删）
-- [biz01abr 的分析只以 abr 自身为据（2026-09-21）](feedback-abr-only-scope.md) — 人类定「**不参考其他文档**」——判据只剩 abr 自己前后相抵，93／94 也出局
-- [91 附录A 两处自相抵（2026-09-20）](91-appendix-a-internal-conflicts.md) — §A.6.1 的 mermaid 画两条退回入边、§A.6.3 的 ASCII 只画一条（abr 第 67 版取两条）
-- [反馈：修订前先深挖每条发现（2026-09-20）](feedback-deepen-before-fix.md) — 授权修订≠照第一遍落笔
-- [定案：缺口归第五章 ＋ 第五章一节一个 Step、检验就地成文（2026-09-20）](skill-guide-ch4-ch5-boundary.md) — 缺口三分判法（要求已在第三章／检查与处置归第五章／第四章从来不该有）
-- [定案：治理内容从 biz 链去掉（2026-09-20）](biz-chain-governance-removed.md) — abr 四处已清；理由＝治理预置节点无需求锚点、由人类直写 `02-*.md`、不经流水线
-- [定案：第四章规则块与第三章表行的分家 ＋ 规则名取要素名（2026-09-26）](skill-guide-ch4-rule-ownership-rulings.md) — 两权威对撞靠**分类**解开：**类型判据**（正式／轻量、执行类／管理类）归**意义表**（93 §2.3 明写"仍写…
-- [定案：SKILL 指南第四章每步 ＝ 编号动作清单 ＋ 具名规则（2026-09-23）](skill-guide-ch4-process-and-rules.md) — 尺子：**过程＝做什么／按什么序／交出什么**，**规则＝凭什么判／跟谁比／分几档／怎么处置**
-- [定案：SKILL 指南第三／四章分家 ＝ 静态来历 vs 动态判定（2026-09-20）](skill-guide-ch3-ch4-split.md) — 尺子：**带动作的归第四章**（新建／合并／与已有节点比对），**不带动作的归第三章**（作定位与对账域
-- [md2pdf 锚点修复：slug 须与 GitHub 一致（2026-09-19）](md2pdf-anchor-slug-github-compat.md) — 根因＝`\s+`→`-` 压缩了连续空白而 GitHub 逐空格替换；改 `/ /g` ＋同名标题取 `slug-1`
-- [定案：第二章只立 X 的结构与语义，检验一律归第五章（2026-09-17）](ch2-structure-only-verify-in-ch5.md) — 判据「**看主语是谁**」：主语是 X 的归第二章，主语是本任务产出的归第五章；**第二三章的不对称是对的**
-- [定案：第三章的三条收法 ＋ abr 的 ⑤⑥⑦ 是「本任务产出」（2026-09-18）](ch3-y-tree-tables-and-rules.md) — 级语义表两章**反向收**；与 X 同指的末三级只注「同 X 树的同名节点」；Y 侧规则只收构建规则与形态边界
-- [定案：第三章成表、第二章收成一节 ＋ 93 的图表达规则（2026-09-18）](ch2-ch3-tabling-2026-09-18.md) — 第三章＝图3-1＋表3-1 意义＋表3-2 实现规则＋各级属性表；第二章＝图2-1＋表2-1＋两注
-- [挂账：01 相关方需求按 94 §2.1.1 重建（2026-09-17）](pending-01-align-to-94.md) — 人类定「后续要调整相关方需求中的功能需求部分，以符合当前的定义」；现行 01 是角色分片 → spr-NNN，无 ① 业务文档／② 任务节点 两级、无五个属性、状态取值也不合 91 的 `待处理`；启动须人类点头
-- [SKILL 指南第一章 §1.2／§1.3 三条写作判据（2026-09-17）](skill-guide-ch1-writing-criteria.md) — ①§1.2 该不该收某条＝「除了 §1.2，还有哪一章能说它」②§1.3 漏没漏项＝拿职责面清单对表③§1.3 该不该有…
-- [三形态定案：框架/概要/定义 ＋ 任务编号记号（2026-09-17）](chain-form-three-tiers-naming.md) — 框架＝根→枝梢／概要＝根→叶各级只到说明／定义＝概要＋各级详细定义；编号 `{路径}{对序号}{做哪几级}{视角}`
-- [95 号＝条目化/树形化/向后分配研究报告（2026-09-10）](95-product-data-itemization-tree-allocation-report.md) — 只取材外部权威
-- [反馈：变更记录要简洁 + 正文不留来历 + 规范类文档取消变更记录（2026-09-10/09-15）](feedback-changelog-concise.md) — 变更记录一行一条摘要、不写论证/不抄正文；**正文与标题不留日期·来历标记**、头注不堆叠内联变更史
-- [反馈：读据须可复现并过 09 号脚本（2026-12-07）](feedback-reading-record-verification.md) — 读据写全路径、起止行号、指纹与照原字引句；浅读写扫面，不得写成深读；交件前跑 `09-读据核对.py`，失败不交件；同类五坑（事实句、阅读记录缺列、审查预填、三处只贴路径、回执转述）各配措施
-- [通用指南增补读据核对与事实句表（2026-12-07）](general-guide-readlog-amendment.md) — 5.9、6.1.1、表4-1、表6-1、表8-1、C.2-1-1、D-1-1、D-3-1-1 与新增 D-3-1-14；新增过程文档一件「事实句表」；改后指纹 `b5dc46dd`
-- [反馈：风格范例不复述也不指向规则集（2026-12-06）](feedback-style-example-no-rule-pointers.md) — 与规则集重复的判据删除，不写“见规则集 §X”；只剩指针的小节整节删，编号留空
-- [反馈：写作三条同源规则（2026-09-15）](feedback-avoid-content-parentheses.md) — 都是「别让读者跳出当前句／当前时态」：①括号只放指针②交叉引用不作谓语③**正文只写「现在是什么」**（不写历史
-- [反馈：写完整句子、不写小标题（2026-09-22）](feedback-write-full-sentences.md) — 正文不许压缩成短语：主语／谓语／中心词一个不省、不用自造压缩词、动词不许名词化；**关系信息进列表或表**
-- [反馈：文首版本、证据等级、边界、读法逐项成段（2026-12-03）](feedback-header-metadata-paragraphs.md) — 不写成一个引用块里的连续四行；逐项成段后才不会在 PDF 里并成一段
-- [定案：术语判定与定义规则（2026-12-03）](feedback-term-determination-and-definition.md) — 三道测试（锚定、还原、伤害）、四类（术语、基础、标签、日常）、单列定义、标准定义在前不注来源、记录层不进表
-- [定案：审查轮次上限（2026-12-03）](feedback-review-round-limit.md) — 零退回即通过，步末每一步最多三轮，关末一轮加一轮修正复审；同一发现升级确认人，红线不受上限保护
-- [定名：检查分工三原则（简称检查三原则，2026-12-07）](feedback-review-three-layers.md) — 步骤检查用代码，语义检查用 AI，决策确认用人类
-- [定案：研究报告布局、术语附录与范例（2026-12-03）](feedback-research-report-style.md) — 按业界通用布局；2026-12-05 改为五章，研究方法与研究局限合为末章「方法与局限」；术语附录换两个锚点；范例必取网上真实技术报告（计算机／网络／IT／AI），研究报告范例为 11 号（与手册同号）；编制指南 11 号已立版（良好）
-- [本机取网页与 PDF 的可行路径（2026-12-03 实测）](reference-web-access-from-this-machine.md) — WebFetch 被挡；curl＋浏览器 UA 可通多数站点；GAO／NTRS 403；信通院 PDF 无字符映射
-- [反馈：代号白名单 X／Y／R树／P树 + 不用数字指代 + 每段自洽（2026-09-16）](feedback-code-whitelist-2026-09-16.md) — 正文只许四个代号；**圈号只留树图与级语义表**（阿拉伯数字不作指代）
-- [反馈：草稿不转 PDF（2026-09-10）](feedback-no-pdf-for-drafts.md) — 研究报告/草案类先只出 md，定稿后再 md2pdf；已有 PDF 的规范文档内容修改仍照常重生成
-- [94 号＝全链树权威](94-eos-sys-dev-dbs-tree-authority.md) — **四份产品数据文件名对照**（`01` 相关方需求／`02` R 树／`03` P 树／`04` 业务流程定义）
-- [页面四级模型（2026-09-16）](page-ui-four-levels.md) — 91 v5.62 首次把页面层级与业务流程树对齐：场景标签页↔④／窗口标签页↔⑤／表单标签页↔⑥／功能操作项↔⑦
-- [缺口按锚分类（2026-09-16）](gap-taxonomy-by-anchor.md) — 三类缺口各锚一处各归一个任务：引擎类锚用例场景→**biz01cr**
-- [biz 链重编号（2026-09-16）](biz-chain-renumbering-2026-09-16.md) — 01a `stfr2rbpl`／01b `rbpl2pbpl`／02 `rbpl2rbpd`
-- [SKILL 指南编制规范 93 · 试点 biz01（2026-09-04 起）](eos-design-landing-spec-93-refactor.md) — 六章骨架 + 三条原则；去独立资产文档、R／P 拆分、阶段一可由两个并列任务分担同一份产品数据的两个视角
-- [链级更名：人类方案 → SKILL 指南（2026-09-15）](skill-guide-renaming-2026-09-15.md) — SKILL 指南 = 该任务 SKILL 的权威源（文件 `eos-wftNN-xxx.md`）
-- [反馈：临时文档纳入追踪范围（2026-12-07）](feedback-track-temp-docs.md) — 收口时先问是否入库；入库的加 `.gitignore` 白名单、同步 README、随正本提交；不删只留结论会丢停点、审查与读数的回查依据
-- [禁止选项式交互（2026-08-25）](feedback-no-option-interaction.md) — 全项目生效：讨论/确认一律自由散文（背景+问题+建议+理由），不用 AskUserQuestion 选项卡/选项卡片
-- [反馈：对用户说人话（2026-12-08）](feedback-plain-language.md) — 一次只说一件、只问一件；先结论、日常用语、少编号少表格
-- [定名：作业指南为正名（2026-12-08）](term-workguide-canonical.md) — 指南、手册、专用指南、调用指南同指一类文档，统一用作业指南
+  - [第二份试点：10 号](pending-second-guide.md) — 5.8 十四步已冻；1.1 样板已验，1.2 起待续
+  - [通用指南代码化梳理与 05 重构](progress-guide-codeification.md) — 05 收成十五自含脚本；待扩七关规格
+  - [挂账：通用指南代码化](pending-guide-codeification.md) — 分类表与三脚本已落；待裁指纹重签与档型参数
+  - [步骤表归属三层口径](pending-step-table-ownership.md) — 通用步归 00 号；三处正本待补
+  - [方案：子代理抽点三段](pending-subagent-spot-check.md) — 代码随机抽、人判人签；未实现
+  - [方案：语义毒样](pending-semantic-poison.md) — 埋三处、混批盲化；未实现
+  - [通用指南全文重写](progress-general-guide-rewrite.md) — 优秀级；下一会话从开工单与第一关起
+  - [防 AI 偷懒执行协议落地](progress-anti-laziness-protocol.md) — 五查脚本与三钩子；毒样 48/48；六次提交
+  - [反馈：偷懒点要在动笔前警告](feedback-pre-step-anti-laziness-warning.md) — 卡片加「本步反偷懒点」；落 5.1 与 05
+  - [反馈：子代理任务先拆再并行](feedback-subagent-parallel-split.md) — 先写拆分单再同批启动；每路一份回执
+  - [挂账：子代理拆分未先立单](pending-guide-subagent-split.md) — P-09 第五特征未过；R-14 五件待落
+  - [挂账：毒样由 AI 手做](pending-guide-poison-code.md) — 三关毒样手做；B-14 出题归代码
+  - [通用指南 v3.5 补做第二轮已交、待签](progress-general-guide-v35.md) — 20% 复核与终读全做；00 号 `90e24235`；判留三待议四
+  - [挂账：v3.5 三处偷懒检出](pending-guide-v35-laziness.md) — D-1-1 已改；04 拆分核对与覆盖核对待办
+  - [反馈：不要替用户做决定](feedback-no-substitute-decisions.md) — 抽检与关口闭合由确认人定
+  - [反馈：阶段内不要每步问继续](feedback-no-ask-to-continue.md) — 一次授权做到阶段停点
+  - [通用指南语义毒样与拆分核对](progress-general-guide-poison-split.md) — 第一、二关闭合；下一机从第三关 3.1 接
+  - [通用指南定点修订](progress-general-guide-targeted-revision.md) — 七项；指纹 `afa4c11b`
+  - [10 号第 4 版重写](progress-10-manual-guide.md) — 663 行；毒样 3/3；正本已替换未提交
+  - [00 号 v2.1 增设 3.6](general-guide-36-workguide-division.md) — 五处与三层；指纹 `b86a4063`
+  - [通用指南补执行纪律与两层拆法](general-guide-execution-discipline.md) — 5.5/5.9/5.11.5/5.11.6；提交 `1b4927fd`
+  - [11 号手册第 3 版重写](progress-11-manual-rewrite.md) — 843 行；提交 `9d33d385`
+  - [00 号 v3.0 试点交付](progress-general-guide-v3-pilot.md) — 正本替换；六项 3 达 3 未达
+- [通用：子代理拆分方案](reference-subagent-split-scheme.md) — 90 秒/50k/10 次即拆；三轴拆法
+- [跨机指纹换行差](fingerprint-newline-mismatch.md) — 原始字节 vs LF；跨机核对先读
+  - [04／00 共享段补调用与交接](progress-0402-shared-section.md) — 00 §5.2.1 四步；50/52 对齐
+  - [52／50 编制手册补调用与交接](progress-21-20-manual-call-interface.md) — 52 双推；50 未推
+  - [风格范例按模板重排收口](progress-style-examples-template-alignment.md) — 八份补齐六节；提交 6b6d9a9、a3d63b5
+  - [01 号规则集卷内重构](progress-01-ruleset-restructure.md) — 升 v2.0；A.1 46 条；改动未提交
+  - [52 号 §七判据迁入 01](progress-21-rule-migration-to-01.md) — 01 v1.22；52 删旧判据
+  - [52 号第七章按工序重构](progress-21-ch7-restructure.md) — 7.1～7.5 工序线；量尺零破线
+  - [反馈：风格范例只留本书专用内容](feedback-style-example-book-specific-only.md) — 52 只留本书章法
+  - [反馈：补规则洞的表不留](feedback-no-workaround-tables.md) — 先补 01，再谈样本
+  - [52 号风格范例模板与基线重采](progress-21-style-template-and-rebase.md) — v4 线；样本重采
+  - [13 号手册第 2 版重写](progress-13-manual-rewrite.md) — 1504 行；提交 `0d20d70`
+  - [12 号手册第 3 版重写收口](progress-12-manual-rewrite.md) — 1072 行；提交 `9fda11b2`
+  - [通用指南收口与停点判定补正](progress-general-guide-closeout-stop-fix.md) — 4671 行；提交 `dd8f14d`
+  - [14 号手册第 2 版重写](progress-method-concept-manual-rewrite.md) — 六章＋附录；提交 ff919be
+  - [16 号 skill 编制手册重写](progress-16-skill-manual-rewrite.md) — 1135 行；提交 `0f9e4a7`
+  - [过程文档模板范例](progress-process-doc-templates.md) — 八十件模板、八份范例
+  - [通用指南去 AI 味文风优化](progress-general-guide-deai-sweep.md) — 句中位 23→22、单字 6→0
+  - [记忆机制建设](progress-dsh-memory-mechanism.md) — 读写触发入 AGENTS §八
+  - [15 号手册第 2 版重写收口](progress-15-manual-rewrite.md) — 970 行；提交 `f8013093`
+  - [SKILL 指南规范与三份试点](progress-93-skill-guide.md) — 93/abr/abp/cr 版次
+  - [原始需求处理链 or03 重写](or-chain-or03-rewrite-and-status-model.md) — or03 三支树／对话单轨
+- [定名：步骤执行清单](term-step-execution-checklist.md) — 不用「步骤单」
+- [定案：过程文档改名](term-rename-basis-record-and-display.md) — 旧名「依据理解」「三段展示」
+- [通用指南正文精简](general-guide-body-trim.md) — 汉字 81070→75603
+- [待办：通用指南术语重识别](pending-guide-term-reidentification.md) — 表2-1 改 2 行；已写回
+- [定案：作业指南附录要求](guide-appendix-requirement.md) — 清单与模板分两附录
+- [定案：优秀加步末审查](quality-level-step-review.md) — 停点 0/2/7
+- [待办：重写通用研究报告手册](pending-research-report-manual-rewrite.md) — 第 2 版双推 cfa83d7
+- [DSH 安装位置与升级](dsh-install-and-upgrade.md) — CLI npm 全局；桌面 AppData
+- [定案：目录重排](project-directory-migration-2026-10-19.md) — 项目提升顶层，主线降 20-eos-engineering
+- [文档编制工具：现行目录与裁决](doc-tooling-layout.md) — 十三份正本；51 号 949 行
+- [定案：第六阶段增设单字与指代专扫](sixth-stage-word-layer-step.md) — 落 6.6.6 第四步
+- [定案：附录整合 A/B/C](appendix-regroup-a-b-c.md) — 清单在 C；D 留模板
+- [反馈：问题与方案报告章法](feedback-report-chapter-model.md) — 缺省五章
+- [反馈：停不停只看停点清单](feedback-stop-only-by-stop-list.md) — 已落 5.5/5.9
+- [反馈：按等级立停点清单](feedback-stop-list-by-level.md) — 落 5.11.4
+- [反馈：收口必问对话收口与清理](feedback-closeout-dialog-and-cleanup.md) — 落 6.7.4
+- [反馈：人类与 AI 共用 skill 的双读者判据](feedback-skill-dual-reader.md) — 16 号
+- [反馈：skill 类缺省质量等级取优秀](feedback-skill-default-quality-excellent.md) — 16 号
+- [反馈：16 号 skill 手册按作业指南风格写](feedback-skill-manual-workguide-style.md) — 单字关零命中
+- [通用指南质量等级固定优加](feedback-general-guide-quality-level.md)
+- [方法与概念解析报告框架](feedback-method-concept-report-framework.md) — 14 号
+- [元流水线瘦身](meta-pipeline-spec-downgrade-plan.md) — 删空占位数据
+- [元流水线改名 pl4pl](meta-pipeline-rename-2026-10-20.md) — 活引用全改
+- [30-eos 与 20-pl4eos 链接待修](pending-30-eos-link-fixes.md) — 22 处链接深度
+- **系统工程研究项目（`10-系统工程研究`）**：记忆独立，在 `10-系统工程研究/claude-memory/`；**勿写本项目记忆**。
+  - 引文纪律（2026-09-23，跨项目通用）：`feedback-quote-original-and-chinese.md` — 原文＋中译并列、标一手／二手；主项目取证照此办。
+- **投资工程研究（`14-投资工程研究`）**：记忆独立，见其 `claude-memory/`。
+- **现代思维工具研究（`13-现代思维工具研究`）**：记忆独立，见其 `claude-memory/`。
+- **AI 部署研究（`11-AI部署研究`）**：记忆独立，见其 `claude-memory/`。
+- **健康主题研究（`12-健康研究报告`）**：记忆独立，见其 `claude-memory/`。
+- **候选业务池（00-candidate-businesses）**：记忆独立，存 `00-candidate-businesses/claude-memory/`；不是项目。
+- [定案：级名简称](level-name-abbreviations.md) — 首现全称，其后简称
+- [定案：反馈通道单轨](channel-single-track-ruling.md) — 线下标注退役
+- [挂账：or 链同步缺口·批 2](pending-or-chain-batch2-migration.md) — 已推
+- [or 链表达通改](or-chain-expression-and-naming-sweep.md) — or00~or03
+- [or 链逻辑审查 12 条](or-chain-logic-review-fixes.md) — or01 状态值错已修
+- [or 链改名与版本续档](or-chain-rename-2026-10-10.md) — 文件名复原
+- [定案：试点为权威](eos-pilot-authority.md) — 93/94 对齐
+- [挂账：biz01abr 第七八轮](pending-biz01abr-ch5.md) — 删净 Y 侧退回
+- [biz01abr 只以自身为据](feedback-abr-only-scope.md) — 不参考其他文档
+- [91 附录A 两处自相抵](91-appendix-a-internal-conflicts.md) — 图5-1 两条退回
+- [反馈：修订前先深挖](feedback-deepen-before-fix.md) — 授权≠照第一遍落笔
+- [定案：缺口归第五章](skill-guide-ch4-ch5-boundary.md) — 缺口三分
+- [定案：治理内容去掉](biz-chain-governance-removed.md) — 治理不经流水线
+- [定案：第四章规则块与表行分家](skill-guide-ch4-rule-ownership-rulings.md) — 类型判据归意义表
+- [定案：SKILL 第四章每步](skill-guide-ch4-process-and-rules.md) — 过程 vs 规则
+- [定案：SKILL 第三四章分家](skill-guide-ch3-ch4-split.md) — 静态来历 vs 动态判定
+- [md2pdf 锚点修复](md2pdf-anchor-slug-github-compat.md) — slug 与 GitHub 一致
+- [定案：第二章只立结构](ch2-structure-only-verify-in-ch5.md) — 看主语是谁
+- [定案：第三章三条收法](ch3-y-tree-tables-and-rules.md) — 级语义表反向收
+- [定案：第三章成表](ch2-ch3-tabling-2026-09-18.md) — 图3-1＋表3-1/3-2
+- [挂账：01 相关方需求重建](pending-01-align-to-94.md) — 按 94 §2.1.1
+- [SKILL 第一章三条判据](skill-guide-ch1-writing-criteria.md) — 三问
+- [三形态定案](chain-form-three-tiers-naming.md) — 框架/概要/定义
+- [95 号报告](95-product-data-itemization-tree-allocation-report.md) — 只取材外部权威
+- [反馈：变更记录简洁](feedback-changelog-concise.md) — 一行一条
+- [反馈：读据须可复现](feedback-reading-record-verification.md) — 过 09 号脚本
+- [通用指南增补读据与事实句表](general-guide-readlog-amendment.md) — 指纹 `b5dc46dd`
+- [反馈：风格范例不复述规则集](feedback-style-example-no-rule-pointers.md)
+- [反馈：写作三条同源规则](feedback-avoid-content-parentheses.md) — 括号指针/不作谓语/只写现在
+- [反馈：写完整句子](feedback-write-full-sentences.md) — 不压缩成短语
+- [反馈：文首四项逐段](feedback-header-metadata-paragraphs.md)
+- [定案：术语判定与定义](feedback-term-determination-and-definition.md) — 三道测试四类
+- [定案：审查轮次上限](feedback-review-round-limit.md) — 步末三轮、关末一轮
+- [定名：检查三原则](feedback-review-three-layers.md)
+- [定案：研究报告布局](feedback-research-report-style.md) — 五章；范例 11 号
+- [本机取网页路径](reference-web-access-from-this-machine.md) — curl＋UA；GAO 403
+- [反馈：代号白名单](feedback-code-whitelist-2026-09-16.md) — X/Y/R/P
+- [反馈：草稿不转 PDF](feedback-no-pdf-for-drafts.md)
+- [94 号＝全链树权威](94-eos-sys-dev-dbs-tree-authority.md)
+- [页面四级模型](page-ui-four-levels.md) — 场景/窗口/表单/功能
+- [缺口按锚分类](gap-taxonomy-by-anchor.md) — 引擎类→biz01cr
+- [biz 链重编号](biz-chain-renumbering-2026-09-16.md) — 01a/01b/02
+- [SKILL 指南规范 93](eos-design-landing-spec-93-refactor.md) — 六章骨架
+- [链级更名：SKILL 指南](skill-guide-renaming-2026-09-15.md) — 权威源
+- [反馈：临时文档纳入追踪](feedback-track-temp-docs.md)
+- [禁止选项式交互](feedback-no-option-interaction.md)
+- [反馈：对用户说人话](feedback-plain-language.md)
+- [定名：作业指南为正名](term-workguide-canonical.md)
 - [待办：记忆库 ba-* 术语更新](pending-memory-ba-bp-term.md)
-- [挂账：91 号反向修订（2026-09-22 启动）](pending-91-align-to-94.md) — 人类定「91 是过时的，按本文档等反向修订」，2026-09-15 的「不是现在」作废；勘查成单＝三块整节重写＋三块补正＋三处自相抵；**待点头＝范围批次、01 要不要一并拉齐**
-- [待决：表C（相关方需求基线条目状态表）权威承载位置](pending-or-table-c-authority.md) — 表C 现落状态文档，是否反转为需求文档内嵌、状态文档只留汇总视图；**2026-09-19 迁入并核校**：原记前提不成立，启动前须重新判定问题是否仍在
-- [待决：子线目录名 subpl 还是 subpd](pending-subpd-subpl-naming.md) — 磁盘与 git 只有 `subpl`，但 39 个文档写 `subpd`、135 处链接 404；**证据冲突不能擅自扫**：两轮改动方向相反，是改到一半的中间态；定名后再扫（只碰导航与规范 19 个文件）
-- [定案：93 §2.4 新增第十一条「不写编排的说明」（2026-09-21）](skill-guide-rule-no-layout-explanation.md)
-- [定案：链级更名「传出承诺」→「移交承诺」（2026-09-21）](term-chuanchu-chengnuo-renamed-shouyi.md)
-- [反馈：93 尚未整理，用其原则不用其具体术语（2026-09-21）](feedback-93-principles-over-terms.md)
-- [挂账：abr／93 清理轮剩下的八项（2026-09-21）](pending-abr-cleanup-open.md) — 交出与移交并立、93 规则七词例自身待整理、⊆ 记法、表3-1 与表3-2 两张长格、「接不住」与「隐藏遗漏」三试点同款、「写的是 Y」体例、表1-1 注重述、内部表引用
-- [存档：biz01abp 五章重写（2026-09-21 第 12 版）](pending-biz01abp-rewrite.md)
-- [定案：23 号资产取消 ＋ 全链视角更名「产品视角」（2026-09-21）](asset23-retired-and-perspective-renamed.md)
-- [反馈：人类交待的是「做法」时只记不做（2026-09-26）](feedback-record-method-not-execute.md)
-- [开工简报：biz01cr 一致性与表达整篇扫改完毕、下一站＝未落项（2026-09-28 · 第 38 版）](pending-biz01cr-rewrite.md) — **新会话读本件即可开工**
-- [定案：需求说明上 R 树（2026-09-26）](requirement-statement-on-r-tree.md)
-- [挂账：biz01abp 第 19→41 版（2026-09-23）](pending-biz01abp-revision.md) — **第 31 版＝第二~四章定点修订九条／第 32 版＝过程／规则按尺子归位／第 33 版＝每步改「编号动作清单 ＋ 具名规则」／第 34 版＝第五章按二三四章重写／第 35 版＝文档级E2E任务加「P 树归位记录」／第 36 版＝两个子块…
-- [定案：R／P 两树级名成族 ＋ 属性名与级名同名（2026-09-21）](chain-level-name-family.md)
-- [定案：94 各树改「图＋表」＋图表编号＋意义去重（2026-09-21）](94-tree-figure-table-form.md)
-- [挂账：级语义的「一次源」方向（2026-09-21）](pending-meaning-authority-direction.md) — 实做把一次源从 94 转到 SKILL 指南（94 成镜像），而 93 §2.3 仍写「节点意义**即** 94 树里的节点意义」——全链唯一一处两份规范互指错向；**启动须人类点头**
-- [定案：岗位标签页 ＋ 菜单三级 ＋ R 树各级都要写详细定义（2026-09-23；**更名 2026-09-25 定案**）](page-menu-hierarchy-and-post-label-tab.md)
-- [定案：深化型任务没有退回（2026-09-25）](deepening-task-no-return.md)
-- [挂账：abr／abp／cr 三份串起来的一次链连续性审查（2026-09-28）](pending-biz01-chain-continuity.md) — 12 条接缝与断点四档记
-- [挂账：or01 重写留下的欠账（2026-10-08）](pending-or01-chain-followups.md) — 原七项，**现余三项**：③93 §1.2「暂不适用 or00~or03」④`01-pl4eos-spec` §15.7/15.8 旧模型【待校准】⑥22／23／25 等资产清单不保留牵动的别处引用（91 §九／or03／wft01-nfr…
-- [挂账：abr／abp／cr 三份试点表达通改检出的两处名／号不一致（2026-10-10）](pending-biz-pilots-expression-flags.md) — ①**abr 退回态两值并存**——§5.1 末条写 `需退回重切`，同节表5-2 两行与状态推进段写 `待退回重切`（or01 表 B 同作 `待退回重切`
-- [仓库拆分：新仓 business-engineering ＋ 旧仓转历史归档（2026-10-19）](repo-split-business-engineering.md)
+- [挂账：91 号反向修订](pending-91-align-to-94.md) — 待点头范围批次
+- [待决：表C 权威承载位置](pending-or-table-c-authority.md) — 启动前重判
+- [待决：子线目录名 subpl/subpd](pending-subpd-subpl-naming.md) — 定名后再扫
+- [定案：93 §2.4 第十一条](skill-guide-rule-no-layout-explanation.md)
+- [定案：传出承诺→移交承诺](term-chuanchu-chengnuo-renamed-shouyi.md)
+- [反馈：93 用原则不用术语](feedback-93-principles-over-terms.md)
+- [挂账：abr/93 清理八项](pending-abr-cleanup-open.md)
+- [定案：23 号资产取消](asset23-retired-and-perspective-renamed.md)
+- [反馈：人类交待做法时只记不做](feedback-record-method-not-execute.md)
+- [开工简报：biz01cr](pending-biz01cr-rewrite.md) — 新会话读本件即可开工
+- [定案：需求说明上 R 树](requirement-statement-on-r-tree.md)
+- [挂账：biz01abp 第 19→41 版](pending-biz01abp-revision.md)
+- [定案：R/P 级名成族](chain-level-name-family.md)
+- [定案：94 各树图＋表](94-tree-figure-table-form.md)
+- [挂账：级语义一次源方向](pending-meaning-authority-direction.md) — 启动须点头
+- [定案：岗位标签页与菜单三级](page-menu-hierarchy-and-post-label-tab.md)
+- [定案：深化型任务没有退回](deepening-task-no-return.md)
+- [挂账：abr/abp/cr 链连续性](pending-biz01-chain-continuity.md) — 12 条接缝
+- [挂账：or01 重写欠账](pending-or01-chain-followups.md) — 余三项
+- [挂账：abr/abp/cr 表达两处](pending-biz-pilots-expression-flags.md)
+- [仓库拆分](repo-split-business-engineering.md)

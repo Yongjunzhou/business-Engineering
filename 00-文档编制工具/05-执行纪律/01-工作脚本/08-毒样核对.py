@@ -210,9 +210,17 @@ def make(clean: Path, out_dir: Path, key: Path, seed: str) -> int:
     a, b = rng.sample(["甲件.md", "乙件.md"], 2)
     (out_dir / a).write_text(positive, encoding="utf-8")
     (out_dir / b).write_text(text, encoding="utf-8")
-    key.write_text(json.dumps({"positive": a, "negative": b, "defects": defects},
-                              ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"盲件：{a}、{b}（正负未标；答复在仓外，未打印）")
+    candidate_fp = hashlib.sha256(positive.encode("utf-8")).hexdigest()[:8]
+    negative_fp = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+    key.write_text(json.dumps({
+        "positive": a,
+        "negative": b,
+        "defects": defects,
+        "seed": seed,
+        "candidate_fp": candidate_fp,
+        "negative_fp": negative_fp,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"盲件：{a}、{b}（正负未标；答案在给定路径，未打印）")
     print(f"答案指纹 {hashlib.sha256(key.read_bytes()).hexdigest()[:8]}")
     return 0
 
@@ -265,13 +273,23 @@ def 出题_main() -> int:
     ap.add_argument("--seed", default="")
     ap.add_argument("--compare", action="store_true")
     ap.add_argument("--receipt")
+    ap.add_argument("--allow-key-in-repo", action="store_true")
     args = ap.parse_args()
     if args.compare:
         return compare(Path(args.key), Path(args.receipt))
     if not (args.clean and args.out_dir):
         print("出题要 --clean 与 --out-dir")
         return 2
-    return make(Path(args.clean), Path(args.out_dir), Path(args.key), args.seed)
+    key = Path(args.key)
+    try:
+        key.resolve().relative_to(Path.cwd().resolve())
+        in_repo = True
+    except ValueError:
+        in_repo = False
+    if in_repo and not args.allow_key_in_repo:
+        print("答案文件不能写在仓库内；换仓外路径，或加 --allow-key-in-repo")
+        return 2
+    return make(Path(args.clean), Path(args.out_dir), key, args.seed)
 
 子命令 = {
     "回归": 回归_main,
