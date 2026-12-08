@@ -15,7 +15,7 @@
   - [反馈：子代理任务先拆再并行](feedback-subagent-parallel-split.md) — 先写拆分单再同批启动；每路一份回执
   - [挂账：子代理拆分未先立单](pending-guide-subagent-split.md) — P-09 第五特征未过；R-14 五件待落
   - [挂账：毒样由 AI 手做](pending-guide-poison-code.md) — 三关毒样手做；B-14 出题归代码
-  - [通用指南 v3.5 补做第二轮已交、待签](progress-general-guide-v35.md) — 20% 复核与终读全做；00 号 `90e24235`；判留三待议四
+  - [通用指南 v3.5 已定稿双推](progress-general-guide-v35.md) — 00 号 `408bb3ba`；提交 `2bf5aa9e`；判留两条留 v3.6
   - [挂账：v3.5 三处偷懒检出](pending-guide-v35-laziness.md) — D-1-1 已改；04 拆分核对与覆盖核对待办
   - [反馈：不要替用户做决定](feedback-no-substitute-decisions.md) — 抽检与关口闭合由确认人定
   - [反馈：阶段内不要每步问继续](feedback-no-ask-to-continue.md) — 一次授权做到阶段停点
