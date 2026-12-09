@@ -1,0 +1,10 @@
+{
+  "guide": "E:\\mywork\\business-engineering\\00-文档编制工具\\00-指南手册\\00-文档编制通用指南.md",
+  "profile": "doc-authoring",
+  "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份",
+  "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\7.4",
+  "monitor_script": "E:\\mywork\\business-engineering\\00-文档编制工具\\05-执行纪律\\01-工作脚本\\04-收口交付\\17-偷懒监视.py",
+  "monitor_mode": "strict",
+  "confirmer": "用户",
+  "started_at": "2026-12-09 18:44"
+}

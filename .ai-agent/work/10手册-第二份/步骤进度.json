@@ -1,0 +1,207 @@
+{
+  "steps": {
+    "4.1": {
+      "status": "passed",
+      "at": "2026-12-09T17:36:20",
+      "batch": "10号-第6版-返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\4.1",
+      "run_id": "20261209T173620-1eb9ad"
+    },
+    "4.2": {
+      "status": "passed",
+      "at": "2026-12-09T18:03:28",
+      "batch": "10号-第6版-时间返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\4.2",
+      "run_id": "20261209T180328-a0aaa1"
+    },
+    "4.3": {
+      "status": "passed",
+      "at": "2026-12-09T18:03:56",
+      "batch": "10号-第6版-时间返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\4.3",
+      "run_id": "20261209T180356-231d19"
+    },
+    "4.4": {
+      "status": "passed",
+      "at": "2026-12-09T17:42:13",
+      "batch": "10号-第6版-返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\4.4",
+      "run_id": "20261209T174213-f25596"
+    },
+    "4.5": {
+      "status": "passed",
+      "at": "2026-12-09T17:47:17",
+      "batch": "10号-第6版-返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\4.5",
+      "run_id": "20261209T174717-2d1bc6"
+    },
+    "4.6": {
+      "status": "passed",
+      "at": "2026-12-09T18:04:21",
+      "batch": "10号-第6版-时间返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\4.6",
+      "run_id": "20261209T180421-71647b"
+    },
+    "4.7": {
+      "status": "passed",
+      "at": "2026-12-09T17:57:39",
+      "batch": "10号-第6版-返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\4.7",
+      "run_id": "20261209T175739-e488ab"
+    },
+    "4.8": {
+      "status": "passed",
+      "at": "2026-12-09T18:12:11",
+      "batch": "10号-第6版-时间返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\4.8",
+      "run_id": "20261209T181211-04c764"
+    },
+    "5.1": {
+      "status": "current",
+      "at": "2026-12-09T18:27:39",
+      "batch": "10号-第6版-返工范围测试",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\5.1",
+      "run_id": "20261209T182314-47be65"
+    },
+    "5.2": {
+      "status": "passed",
+      "at": "2026-12-09T18:23:41",
+      "batch": "10号-第6版-概念返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\5.2",
+      "run_id": "20261209T182341-0a7549"
+    },
+    "5.3": {
+      "status": "passed",
+      "at": "2026-12-09T18:24:14",
+      "batch": "10号-第6版-概念返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\5.3",
+      "run_id": "20261209T182414-bf7e11"
+    },
+    "5.4": {
+      "status": "passed",
+      "at": "2026-12-09T18:24:40",
+      "batch": "10号-第6版-概念返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\5.4",
+      "run_id": "20261209T182440-092d49"
+    },
+    "5.5": {
+      "status": "passed",
+      "at": "2026-12-09T18:25:02",
+      "batch": "10号-第6版-概念返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\5.5",
+      "run_id": "20261209T182502-35572a"
+    },
+    "5.6": {
+      "status": "passed",
+      "at": "2026-12-09T18:22:06",
+      "batch": "10号-第6版-时间返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\5.6",
+      "run_id": "20261209T182206-32fbe7"
+    },
+    "5.7": {
+      "status": "passed",
+      "at": "2026-12-09T18:25:41",
+      "batch": "10号-第6版-概念返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\5.7",
+      "run_id": "20261209T182541-24a0bf"
+    },
+    "5.8": {
+      "status": "passed",
+      "at": "2026-12-09T18:26:35",
+      "batch": "10号-第6版-概念返工",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\5.8",
+      "run_id": "20261209T182635-ded357"
+    },
+    "6.1": {
+      "status": "passed",
+      "at": "2026-12-09T18:28:34",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\6.1",
+      "run_id": "20261209T182834-e38a1f"
+    },
+    "6.2": {
+      "status": "passed",
+      "at": "2026-12-09T18:30:00",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\6.2",
+      "run_id": "20261209T183000-808673"
+    },
+    "6.3": {
+      "status": "passed",
+      "at": "2026-12-09T18:30:59",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\6.3",
+      "run_id": "20261209T183059-ca721e"
+    },
+    "6.4": {
+      "status": "passed",
+      "at": "2026-12-09T18:32:28",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\6.4",
+      "run_id": "20261209T183228-0a7b26"
+    },
+    "6.5": {
+      "status": "passed",
+      "at": "2026-12-09T18:33:40",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\6.5",
+      "run_id": "20261209T183340-9f3fc6"
+    },
+    "6.6": {
+      "status": "passed",
+      "at": "2026-12-09T18:34:42",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\6.6",
+      "run_id": "20261209T183442-84fc64"
+    },
+    "6.7": {
+      "status": "passed",
+      "at": "2026-12-09T18:35:09",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\6.7",
+      "run_id": "20261209T183509-28a3aa"
+    },
+    "6.8": {
+      "status": "passed",
+      "at": "2026-12-09T18:41:45",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\6.8",
+      "run_id": "20261209T184145-7be39d"
+    },
+    "6.9": {
+      "status": "passed",
+      "at": "2026-12-09T18:42:38",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\6.9",
+      "run_id": "20261209T184238-388d51"
+    },
+    "7.1": {
+      "status": "passed",
+      "at": "2026-12-09T18:43:15",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\7.1",
+      "run_id": "20261209T184315-d8ac10"
+    },
+    "7.2": {
+      "status": "passed",
+      "at": "2026-12-09T18:43:44",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\7.2",
+      "run_id": "20261209T184344-cc6344"
+    },
+    "7.3": {
+      "status": "passed",
+      "at": "2026-12-09T18:44:09",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\7.3",
+      "run_id": "20261209T184409-cddc2b"
+    },
+    "7.4": {
+      "status": "passed",
+      "at": "2026-12-09T18:48:56",
+      "batch": "10号-第6版-第六关",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\10手册-第二份\\7.4",
+      "run_id": "20261209T184856-a0262a"
+    }
+  }
+}
