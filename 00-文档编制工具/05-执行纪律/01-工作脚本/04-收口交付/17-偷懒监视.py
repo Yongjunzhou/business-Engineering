@@ -132,7 +132,7 @@ def md_files(task_root: Path) -> list[Path]:
     return out
 
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
 def resolve_evidence(task_root: Path, evidence: str) -> tuple[Path | None, int | None, int | None]:

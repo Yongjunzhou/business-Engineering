@@ -96,7 +96,7 @@ def main() -> int:
             print(f"找不到上一步目录：{prev_id}")
             return 2
         cmd = [
-            sys.executable, str(TOOL_DIR / "01-工作脚本" / "30-逐步执行" / "01-五查总跑.py"), str(prev_dir),
+            sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"), str(prev_dir),
             "--mode", args.mode, "--role", "writer",
             "--batch", args.batch, "--agent", args.agent or "主笔",
             "--profile", args.profile,

@@ -13,7 +13,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 
 MUST_ZERO = [
     "00-文档编制工具/00-指南手册/01-文档编制路由说明.md",

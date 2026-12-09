@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import parse_ranges, read_text  # noqa: E402
 from 脚本底座 import Table, tables  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 SKIP = {"", "—", "-", "无", "对话", "对话提示词", "空"}
 
 

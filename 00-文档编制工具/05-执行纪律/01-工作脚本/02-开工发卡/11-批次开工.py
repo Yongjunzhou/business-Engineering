@@ -178,7 +178,7 @@ def main() -> int:
         "passed": False,
         "issued_at": now,
     }
-    monitor_script = Path(__file__).resolve().parents[1] / "40-收口交付" / "17-偷懒监视.py"
+    monitor_script = Path(__file__).resolve().parents[1] / "04-收口交付" / "17-偷懒监视.py"
     r = subprocess.run(
         [sys.executable, str(monitor_script), "自检", "--task-root", str(task_root)],
         capture_output=True, text=True, encoding="utf-8", errors="replace",

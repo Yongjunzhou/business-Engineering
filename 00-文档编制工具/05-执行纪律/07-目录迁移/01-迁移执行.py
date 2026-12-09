@@ -18,9 +18,9 @@ ROOT = TOOL.parents[1]
 SCRIPTS = TOOL / "01-工作脚本"
 
 PHASES = {
-    "10-接入准备": ["13-清单解析.py", "28-清单合成.py"],
-    "20-开工发卡": ["11-批次开工.py", "12-路由发卡.py"],
-    "30-逐步执行": [
+    "01-接入准备": ["13-清单解析.py", "28-清单合成.py"],
+    "02-开工发卡": ["11-批次开工.py", "12-路由发卡.py"],
+    "03-逐步执行": [
         "01-五查总跑.py", "02-形式核对.py", "03-模板核对.py", "04-回执核对.py",
         "05-表结构核对.py", "06-事实句表核对.py", "07-全库检索核对.py",
         "08-毒样核对.py", "09-抽检抽取.py", "15-取证工具.py", "16-覆盖核对.py",
@@ -28,7 +28,7 @@ PHASES = {
         "22-文风量尺.py", "23-单字形式.py", "24-对偶形式.py", "25-列名形式.py",
         "26-元信息形式.py", "27-字段契约核对.py",
     ],
-    "40-收口交付": ["10-门禁红牌.py", "14-收口清理.py", "17-偷懒监视.py"],
+    "04-收口交付": ["10-门禁红牌.py", "14-收口清理.py", "17-偷懒监视.py"],
 }
 FILE_PHASE = {name: phase for phase, names in PHASES.items() for name in names}
 
@@ -94,7 +94,7 @@ def main() -> int:
                 'Path(__file__).resolve().parents[2] / "02-脚本底座"')
             t = t.replace(
                 'Path(__file__).resolve().parent / "17-偷懒监视.py"',
-                'Path(__file__).resolve().parents[1] / "40-收口交付" / "17-偷懒监视.py"')
+                'Path(__file__).resolve().parents[1] / "04-收口交付" / "17-偷懒监视.py"')
             p.write_text(t, encoding="utf-8")
 
     targets = [ROOT / x for x in TARGETS]

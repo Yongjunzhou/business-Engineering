@@ -27,9 +27,9 @@ def run(args: list[str]) -> subprocess.CompletedProcess:
 
 
 def check_item_sheet() -> bool:
-    d = BASE / "05-条目抽检"
+    d = BASE / "01-条目抽检"
     out = d / "抽检单.md"
-    r = run([str(TOOL / "01-工作脚本" / "30-逐步执行" / "09-抽检抽取.py"), "条目",
+    r = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "09-抽检抽取.py"), "条目",
              "--file", str(d / "样例.md"), "--out", str(out), "--seed", "reg"])
     if r.returncode != 0:
         return False
@@ -53,8 +53,8 @@ def check_item_sheet() -> bool:
 
 
 def check_coverage() -> bool:
-    d = BASE / "07-覆盖核对"
-    tool = str(TOOL / "01-工作脚本" / "30-逐步执行" / "16-覆盖核对.py")
+    d = BASE / "04-覆盖核对"
+    tool = str(TOOL / "01-工作脚本" / "03-逐步执行" / "16-覆盖核对.py")
     pos = run([tool, "逐段", "--expect", "2", "--table", str(d / "逐段-齐.md")])
     neg = run([tool, "判留", "--scan", str(d / "扫描-三处.out"),
                "--table", str(d / "判留-齐.md")])
@@ -65,33 +65,33 @@ def check_coverage() -> bool:
 
 
 def check_subagent() -> bool:
-    r = run([str(BASE / "08-子代理闸" / "01-子代理回归.py")])
+    r = run([str(BASE / "05-子代理闸" / "01-子代理回归.py")])
     return r.returncode == 0
 
 
 def check_gates() -> bool:
-    r = run([str(BASE / "09-门禁回归" / "01-门禁回归.py")])
+    r = run([str(BASE / "06-门禁回归" / "01-门禁回归.py")])
     return r.returncode == 0
 
 
 def main() -> int:
     cases = [
-        ("模板核对 正样", [str(TOOL / "01-工作脚本" / "30-逐步执行" / "03-模板核对.py"),
+        ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
                           str(BASE / "03-模板核对" / "正样"),
                           "--only", "D-3-1-1,D-3-1-2", "--allow-missing"], 0),
-        ("模板核对 负样", [str(TOOL / "01-工作脚本" / "30-逐步执行" / "03-模板核对.py"),
+        ("模板核对 负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
                           str(BASE / "03-模板核对" / "负样"),
                           "--only", "D-3-1-2", "--allow-missing"], 1),
-        ("审查回执 正样", [str(TOOL / "01-工作脚本" / "30-逐步执行" / "04-回执核对.py"),
+        ("审查回执 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
                           str(BASE / "02-审查回执" / "正样"),
                           "--task-root", str(BASE / "02-审查回执" / "正样")], 0),
-        ("审查回执 负样", [str(TOOL / "01-工作脚本" / "30-逐步执行" / "04-回执核对.py"),
+        ("审查回执 负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
                           str(BASE / "02-审查回执" / "负样"),
                           "--task-root", str(BASE / "02-审查回执" / "负样")], 1),
-        ("审查回执 拆分负样", [str(TOOL / "01-工作脚本" / "30-逐步执行" / "04-回执核对.py"),
+        ("审查回执 拆分负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
                           str(BASE / "02-审查回执" / "拆分负样"),
                           "--task-root", str(BASE / "02-审查回执" / "拆分负样")], 1),
-        ("审查回执 无拆分单", [str(TOOL / "01-工作脚本" / "30-逐步执行" / "04-回执核对.py"),
+        ("审查回执 无拆分单", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
                           str(BASE / "02-审查回执" / "无拆分单"),
                           "--task-root", str(BASE / "02-审查回执" / "无拆分单"),
                           "--require-split"], 1),

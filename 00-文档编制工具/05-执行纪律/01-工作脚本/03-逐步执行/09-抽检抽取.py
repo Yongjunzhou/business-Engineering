@@ -81,7 +81,7 @@ def 风险_main() -> int:
         fs = steps[s]["findings"]
         fails = [f for f in fs if f["severity"] == FAIL][:12]
         step_dir = report.get("step_dirs", {}).get(s, "")
-        cmd = (f'python "00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py" '
+        cmd = (f'python "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py" '
                f'"{step_dir}" --mode strict --role reviewer --batch {batch} '
                f'--profile {report.get("profile", "doc-authoring")}')
         body = [

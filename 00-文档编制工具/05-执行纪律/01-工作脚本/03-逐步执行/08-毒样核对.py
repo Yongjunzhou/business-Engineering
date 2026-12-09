@@ -29,7 +29,7 @@ def main() -> int:
 # -------------------------------------------------------- -------- 回归
 
 def run(root: str, extra: list[str], profile: str = "doc-authoring") -> subprocess.CompletedProcess:
-    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "30-逐步执行" / "01-五查总跑.py"), "--root", root,
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"), "--root", root,
            "--mode", "legacy", "--no-ledger", "--no-09", "--profile", profile] + extra
     return subprocess.run(cmd, capture_output=True, text=True,
                           encoding="utf-8", errors="replace")
@@ -56,7 +56,7 @@ def 回归_main() -> int:
     covered = (p_bad / p_steps) if p_steps else 0.0
 
     c = subprocess.run(
-        [sys.executable, str(TOOL_DIR / "01-工作脚本" / "30-逐步执行" / "01-五查总跑.py"), args.clean,
+        [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"), args.clean,
          "--mode", "legacy", "--no-ledger", "--profile", args.profile],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )

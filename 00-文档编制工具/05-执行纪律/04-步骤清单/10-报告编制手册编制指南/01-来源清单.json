@@ -6,7 +6,7 @@
   },
   "profile": "10-报告编制手册-第二份试点",
   "mode": "extend",
-  "confirmed_at": "2026-12-09T16:30:07",
+  "confirmed_at": "2026-12-09T16:35:31",
   "confirmed_by": "用户",
   "kind": "来源清单",
   "count": 14,
@@ -33,7 +33,7 @@
       "split": "按特征",
       "work_dir": "5.4-01",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -59,7 +59,7 @@
       "split": "按特征",
       "work_dir": "5.4-02",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -87,7 +87,7 @@
       "split": "按特征",
       "work_dir": "5.4-03",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -113,7 +113,7 @@
       "split": "按特征",
       "work_dir": "5.4-04",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -139,7 +139,7 @@
       "split": "按特征",
       "work_dir": "5.4-05",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -165,7 +165,7 @@
       "split": "按特征",
       "work_dir": "5.4-06",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -191,7 +191,7 @@
       "split": "按特征",
       "work_dir": "5.4-07",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -217,7 +217,7 @@
       "split": "按特征",
       "work_dir": "5.4-08",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -242,7 +242,7 @@
       "split": "按特征",
       "work_dir": "5.4-09",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -267,7 +267,7 @@
       "split": "按特征",
       "work_dir": "5.4-10",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -292,7 +292,7 @@
       "split": "按特征",
       "work_dir": "5.7-01",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -318,7 +318,7 @@
       "split": "按特征",
       "work_dir": "5.7-02",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -344,7 +344,7 @@
       "split": "按特征",
       "work_dir": "5.7-03",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     },
@@ -369,7 +369,7 @@
       "split": "按特征",
       "work_dir": "5.7-04",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md"
     }

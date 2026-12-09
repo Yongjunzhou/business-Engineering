@@ -129,7 +129,7 @@ def 批次_main() -> int:
     receipts = sorted(root.rglob("语义审查回执.md"))
     if required and not receipts:
         problems.append("要求语义审查，但没有回执")
-    checker = TOOL_DIR / "01-工作脚本" / "30-逐步执行" / "04-回执核对.py"
+    checker = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"
     for rp in receipts:
         rr = subprocess.run(
             [sys.executable, str(checker), str(rp), "--task-root", str(root)],

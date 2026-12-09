@@ -51,7 +51,7 @@ def main() -> int:
     import subprocess
     fails = []
     for check in checks:
-        cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "30-逐步执行" / "01-五查总跑.py"), check, st["step_dir"]]
+        cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"), check, st["step_dir"]]
         if check != "真查":
             cmd.append("--strict")
         cmd += ["--profile", st.get("profile", "doc-authoring")]

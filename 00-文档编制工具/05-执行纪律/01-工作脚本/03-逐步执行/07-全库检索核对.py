@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import split_cells, tables  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 SUFFIXES = {
     ".md", ".py", ".json", ".jsonl", ".js", ".ts", ".tsx", ".sh",
     ".txt", ".yml", ".yaml", ".html", ".css", ".csv",
