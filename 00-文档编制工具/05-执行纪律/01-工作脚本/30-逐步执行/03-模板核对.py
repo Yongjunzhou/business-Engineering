@@ -19,7 +19,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import TOOL_DIR, ensure_utf8, load_profile, parse_tables, read_text  # noqa: E402
 
 PROFILE_DIR = TOOL_DIR / "03-判据参数"

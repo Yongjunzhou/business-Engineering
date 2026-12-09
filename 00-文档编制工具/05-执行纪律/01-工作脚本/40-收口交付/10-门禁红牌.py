@@ -12,7 +12,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     TOOL_DIR, Ledger, ensure_utf8, find_task_root, load_profile,
     new_run_id,
@@ -129,7 +129,7 @@ def 批次_main() -> int:
     receipts = sorted(root.rglob("语义审查回执.md"))
     if required and not receipts:
         problems.append("要求语义审查，但没有回执")
-    checker = TOOL_DIR / "01-工作脚本" / "04-回执核对.py"
+    checker = TOOL_DIR / "01-工作脚本" / "30-逐步执行" / "04-回执核对.py"
     for rp in receipts:
         rr = subprocess.run(
             [sys.executable, str(checker), str(rp), "--task-root", str(root)],

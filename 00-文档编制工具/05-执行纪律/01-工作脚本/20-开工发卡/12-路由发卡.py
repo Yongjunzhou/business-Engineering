@@ -19,7 +19,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     TOOL_DIR, Ledger, artifact, ensure_utf8, find_task_root, load_profile,
     read_progress, set_progress, step_by_id,
@@ -96,7 +96,7 @@ def main() -> int:
             print(f"找不到上一步目录：{prev_id}")
             return 2
         cmd = [
-            sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-五查总跑.py"), str(prev_dir),
+            sys.executable, str(TOOL_DIR / "01-工作脚本" / "30-逐步执行" / "01-五查总跑.py"), str(prev_dir),
             "--mode", args.mode, "--role", "writer",
             "--batch", args.batch, "--agent", args.agent or "主笔",
             "--profile", args.profile,

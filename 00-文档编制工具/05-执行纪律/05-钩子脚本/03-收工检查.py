@@ -26,7 +26,7 @@ from 脚本底座 import (  # noqa: E402
 
 def receipt_check(step_dir: str, task_root: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, str(TOOL_DIR / "01-工作脚本" / "04-回执核对.py"),
+        [sys.executable, str(TOOL_DIR / "01-工作脚本" / "30-逐步执行" / "04-回执核对.py"),
          step_dir, "--task-root", task_root],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         timeout=60,
@@ -164,7 +164,7 @@ def main() -> int:
             return 2
         if task_root:
             r = subprocess.run(
-                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "17-偷懒监视.py"),
+                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "40-收口交付" / "17-偷懒监视.py"),
                  "检查", "--task-root", str(task_root)],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=120,
@@ -208,7 +208,7 @@ def main() -> int:
                       file=sys.stderr)
                 return 2
         if st.get("monitor_mode"):
-            monitor = TOOL_DIR / "01-工作脚本" / "17-偷懒监视.py"
+            monitor = TOOL_DIR / "01-工作脚本" / "40-收口交付" / "17-偷懒监视.py"
             r3 = subprocess.run(
                 [sys.executable, str(monitor), "检查",
                  "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
@@ -230,7 +230,7 @@ def main() -> int:
             return 2
         if st.get("stage_exit"):
             cmd = [sys.executable,
-                   str(TOOL_DIR / "01-工作脚本" / "17-偷懒监视.py"),
+                   str(TOOL_DIR / "01-工作脚本" / "40-收口交付" / "17-偷懒监视.py"),
                    "出口", "--task-root", st["task_root"],
                    "--stage", str(st["stage_exit"])]
             for key, flag in (("exit_file", "--exit-file"),

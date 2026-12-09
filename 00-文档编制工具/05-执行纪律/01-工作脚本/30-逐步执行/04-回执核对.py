@@ -26,7 +26,7 @@ import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, find_task_root, parse_tables, read_text  # noqa: E402
 
 REQUIRED_SECTIONS = ("户头", "核对项", "发现清单", "毒样", "读迹", "结论")

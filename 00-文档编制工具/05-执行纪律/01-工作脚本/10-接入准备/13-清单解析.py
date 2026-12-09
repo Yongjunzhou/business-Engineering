@@ -22,14 +22,14 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, TOOL_DIR, ensure_utf8, load_profile, parse_tables,
     read_text, row_get, sha8,
 )
 
 GATE_DEFAULT = (
-    "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py "
+    "python 00-文档编制工具/05-执行纪律/01-工作脚本/30-逐步执行/01-五查总跑.py "
     "{step_dir} --mode strict --profile {profile} --batch {batch}"
 )
 MUST_SPLIT = ("代理核对", "代理规程", "派三路", "冷读与对抗")

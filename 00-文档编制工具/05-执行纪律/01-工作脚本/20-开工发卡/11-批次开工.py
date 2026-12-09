@@ -18,7 +18,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, TOOL_DIR, Ledger, ensure_utf8, first_unpassed, load_profile,
     manifest_path_for, read_progress, set_progress, sha8,
@@ -178,7 +178,7 @@ def main() -> int:
         "passed": False,
         "issued_at": now,
     }
-    monitor_script = Path(__file__).resolve().parent / "17-偷懒监视.py"
+    monitor_script = Path(__file__).resolve().parents[1] / "40-收口交付" / "17-偷懒监视.py"
     r = subprocess.run(
         [sys.executable, str(monitor_script), "自检", "--task-root", str(task_root)],
         capture_output=True, text=True, encoding="utf-8", errors="replace",

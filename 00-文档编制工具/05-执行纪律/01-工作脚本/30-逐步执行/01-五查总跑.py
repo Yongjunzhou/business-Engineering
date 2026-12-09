@@ -21,7 +21,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     FAIL, ROOT, SEC_RE, SKIP_WORDS, TOOL_DIR, WARN, Ledger,
     bigrams, col, ensure_utf8, finding, find_table, find_task_root,
@@ -396,7 +396,7 @@ def 真查_run(step_dir, ctx: dict) -> list[dict]:
 
     if ctx.get("run09", True):
         cmd = [sys.executable,
-               str(ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本" / "18-读据核对.py"),
+               str(ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本" / "30-逐步执行" / "18-读据核对.py"),
                str(src)]
         snap = ctx.get("snapshot_dir")
         if snap:
