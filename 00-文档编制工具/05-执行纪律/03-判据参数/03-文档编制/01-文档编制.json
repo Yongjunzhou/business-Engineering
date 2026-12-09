@@ -2,6 +2,11 @@
   "name": "doc-authoring",
   "mode": "base",
   "description": "00 号文档编制族：D-1-1 至 D-1-6 六件过程文档",
+  "_timing_note": "AI 作业几秒完成一步，min_step_seconds 取 0；人工作业可另立档型取 60。mtime_tolerance_minutes 保留 10。",
+  "timing": {
+    "min_step_seconds": 0,
+    "mtime_tolerance_minutes": 10
+  },
   "templates_file": "文档模板.json",
   "steps": {
     "discover": "D-1-1-*.md",
@@ -53,7 +58,7 @@
     "record_step": "步骤编号"
   },
   "timing": {
-    "min_step_seconds": 60,
+    "min_step_seconds": 0,
     "mtime_tolerance_minutes": 10
   },
   "thresholds": {

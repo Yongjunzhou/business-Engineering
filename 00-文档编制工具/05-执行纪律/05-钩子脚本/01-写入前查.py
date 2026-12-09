@@ -71,6 +71,8 @@ def allowed_outputs(st: dict, root: Path) -> set[str]:
 
 
 def bash_targets(cmd: str) -> list[str]:
+    # 只看 heredoc 之前的 shell 头；heredoc 正文里的 > 是代码，不是重定向。
+    cmd = re.split(r"<<-?\s*['\"]?[A-Za-z_][A-Za-z0-9_]*['\"]?", cmd, maxsplit=1)[0]
     out = []
     for m in re.finditer(r"(?:^|[\s;&|])\d?>>?\s*(\"[^\"]+\"|'[^']+'|[^\s;&|]+)", cmd):
         t = m.group(1).strip("\"'")
@@ -111,7 +113,11 @@ def check_target(target: Path, st: dict | None, cwd: Path) -> int:
             return 0
         if management_target(target, root):
             return 0
-        if is_under(target, step_dir) or is_under(target, root / "临时"):
+        rework_dirs = [(root / str(sid)).resolve()
+                       for sid in (st.get("rework_range") or [])]
+        if (is_under(target, step_dir)
+                or any(is_under(target, d) for d in rework_dirs)
+                or is_under(target, root / "临时")):
             return 0
         return deny(f"路径锁：当前步 {st.get('current_step')}，"
                     f"只许写 {step_dir}、临时/ 与管理目录；"

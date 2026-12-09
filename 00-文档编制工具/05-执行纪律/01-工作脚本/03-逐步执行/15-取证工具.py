@@ -15,6 +15,20 @@ from 脚本底座 import (  # noqa: E402
     Ledger, ensure_utf8, new_run_id, parse_ranges, read_text, sha8,
 )
 
+REPO = Path(__file__).resolve().parents[4]
+
+
+def resolve_input(text: str, task_root: Path) -> Path:
+    """输入路径：先按任务根，找不到再按仓库根；输出路径不走这里。"""
+    p = Path(text)
+    if p.is_absolute():
+        return p
+    cand = (task_root / p).resolve()
+    if cand.is_file():
+        return cand
+    alt = (REPO / p).resolve()
+    return alt if alt.is_file() else cand
+
 
 def main() -> int:
     if len(sys.argv) < 2 or sys.argv[1] not in 子命令:
@@ -55,9 +69,7 @@ def 取引句_main() -> int:
     args = ap.parse_args()
 
     task_root = Path(args.task_root).resolve()
-    src = Path(args.file)
-    if not src.is_absolute():
-        src = (task_root / src).resolve()
+    src = resolve_input(args.file, task_root)
     if not src.is_file():
         print(f"文件不存在：{src}")
         return 2
@@ -131,9 +143,7 @@ def 发布_main() -> int:
         print("本步还没有读事件；先跑 取引句.py，再发布产出。")
         return 1
 
-    src = Path(args.src)
-    if not src.is_absolute():
-        src = (task_root / src).resolve()
+    src = resolve_input(args.src, task_root)
     if not src.is_file():
         print(f"暂存稿不存在：{src}")
         return 2

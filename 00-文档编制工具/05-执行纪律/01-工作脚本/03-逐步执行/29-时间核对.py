@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""时间核对：D-1 起止、文件 mtime、五查台账三处同源。
+
+用法：
+    python 29-时间核对.py --task-root <任务根> --step-dir <步目录> [--now "YYYY-MM-DD HH:MM"]
+
+退出码：0 通过；1 有发现；2 用法或读取错误。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+TIME_RE = re.compile(r"开始\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}).*?结束\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})")
+
+
+def parse_dt(text: str) -> datetime | None:
+    text = text.strip()
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S"):
+        try:
+            return datetime.strptime(text, fmt)
+        except ValueError:
+            continue
+    return None
+
+
+def mtime(p: Path) -> datetime:
+    return datetime.fromtimestamp(p.stat().st_mtime)
+
+
+def ledger_times(task_root: Path, step: str) -> list[datetime]:
+    p = task_root / "五查运行台账.jsonl"
+    out = []
+    if not p.is_file():
+        return out
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if str(rec.get("step", "")) != step and str(rec.get("step_dir", "")).rstrip("/\\").split("/")[-1] != step:
+            continue
+        for key in ("ts", "at", "time"):
+            if rec.get(key):
+                dt = parse_dt(str(rec[key]))
+                if dt:
+                    out.append(dt)
+                    break
+    return sorted(out)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--step-dir", required=True)
+    ap.add_argument("--now", default="")
+    args = ap.parse_args()
+
+    task_root = Path(args.task_root).resolve()
+    step_dir = Path(args.step_dir).resolve()
+    step = step_dir.name
+    now = parse_dt(args.now) if args.now else datetime.now()
+    if now is None:
+        print("--now 解析不了")
+        return 2
+
+    out: list[str] = []
+    result = step_dir / f"D-1-3-{step}.md"
+    if not result.is_file():
+        print(f"缺执行结果记录：{result}")
+        return 2
+    m = TIME_RE.search(result.read_text(encoding="utf-8", errors="replace"))
+    if not m:
+        print("D-1-3 找不到起止时间")
+        return 2
+    start, end = parse_dt(m.group(1)), parse_dt(m.group(2))
+    if not start or not end:
+        print("D-1-3 起止时间解析不了")
+        return 2
+    if start >= end:
+        out.append(f"起止时间倒置：{start} 至 {end}")
+    for label, dt in (("开始", start), ("结束", end)):
+        if dt > now + timedelta(seconds=60):
+            out.append(f"{label}时间在未来：{dt:%Y-%m-%d %H:%M}，现在 {now:%Y-%m-%d %H:%M}")
+
+    files = sorted(step_dir.glob("D-1-*.md")) + sorted(step_dir.glob(f"{step}-产出.md"))
+    for p in files:
+        if mtime(p) > now + timedelta(seconds=60):
+            out.append(f"mtime 在未来：{p.name} {mtime(p):%Y-%m-%d %H:%M}")
+
+    src = next((p for p in files if p.name.startswith("D-1-1")), None)
+    res = result
+    aud = next((p for p in files if p.name.startswith("D-1-4")), None)
+    if src and res and mtime(src) > mtime(res):
+        out.append(f"源证 mtime 晚于结果：{src.name} {mtime(src):%H:%M} > {res.name} {mtime(res):%H:%M}")
+    if res and aud and mtime(aud) < mtime(res):
+        out.append(f"审核件 mtime 早于结果：{aud.name} {mtime(aud):%H:%M} < {res.name} {mtime(res):%H:%M}")
+
+    ledger = ledger_times(task_root, step)
+    if ledger:
+        last = ledger[-1]
+        if start > last + timedelta(minutes=10):
+            out.append(f"记录开始晚于台账：开始 {start:%H:%M}，台账最后 {last:%H:%M}")
+        if end > last + timedelta(minutes=10):
+            out.append(f"记录结束晚于台账：结束 {end:%H:%M}，台账最后 {last:%H:%M}")
+
+    if out:
+        for line in out:
+            print(f"[FAIL] {line}")
+        return 1
+    print(f"[PASS] 时间三处同源：{step} {start:%H:%M} 至 {end:%H:%M}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

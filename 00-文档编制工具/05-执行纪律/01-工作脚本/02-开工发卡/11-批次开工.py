@@ -38,6 +38,10 @@ def main() -> int:
     ap.add_argument("--input", action="append", default=[])
     ap.add_argument("--manifest", default="")
     ap.add_argument("--agent", default="主笔")
+    ap.add_argument("--action", default="",
+                    help="路由卡动作；覆盖清单里的动作，用于清单动作非单一动词短语时")
+    ap.add_argument("--steps", default="",
+                    help="返工范围，如 5.1-5.5；一次签字放开连续几步，每步仍各自收工")
     ap.add_argument("--confirmer", default="确认人")
     ap.add_argument("--reason", default="", help="跳步理由；与确认人一起才放行")
     ap.add_argument("--stage-exit", default="", help="阶段末名；非空时 03 跑 17 出口")
@@ -90,6 +94,27 @@ def main() -> int:
         print("步骤执行清单没有步骤")
         return 1
 
+    rework_range: list[str] = []
+    if args.steps:
+        if not (args.reason.strip() and args.confirmer.strip()):
+            print("返工范围须 --confirmer 与 --reason；不签不放")
+            return 2
+        ids = [str(s["id"]) for s in steps]
+        for part in [p.strip() for p in args.steps.split(",") if p.strip()]:
+            if "-" in part:
+                a, b = [x.strip() for x in part.split("-", 1)]
+                if a not in ids or b not in ids:
+                    print(f"返工范围端点不在清单里：{a} 或 {b}")
+                    return 1
+                i, j = ids.index(a), ids.index(b)
+                rework_range.extend(ids[min(i, j):max(i, j) + 1])
+            else:
+                if part not in ids:
+                    print(f"返工步不在清单里：{part}")
+                    return 1
+                rework_range.append(part)
+        rework_range = list(dict.fromkeys(rework_range))
+
     task_root = Path(args.task_root).resolve()
     progress = read_progress(task_root)
     first = first_unpassed(steps, progress)
@@ -112,6 +137,16 @@ def main() -> int:
     else:
         step = first or steps[0]
 
+    if rework_range and not args.step:
+        step = next(s for s in steps if str(s["id"]) == rework_range[0])
+    if rework_range:
+        Ledger(task_root / "开关台账.jsonl").append({
+            "event": "rework_range", "batch": args.batch,
+            "steps": rework_range, "confirmer": args.confirmer.strip(),
+            "reason": args.reason.strip(),
+            "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        })
+
     inputs = args.input or step.get("inputs", [])
     if not inputs and not args.force:
         print(f"步 {step['id']} 没有输入行段；补 --input 或加 --force")
@@ -132,7 +167,7 @@ def main() -> int:
 |---|---|
 | 步号 | {step['id']} |
 | 名称 | {step.get('name', '')} |
-| 动作 | {step.get('action', '')} |
+| 动作 | {args.action or step.get('action', '')} |
 | 输入 | {inputs[0] if inputs else '（未填）'} |
 | 产出 | {args.output} |
 | 判据行 | {guide.name} 第 {step.get('criteria', {}).get('line', '')} 行 |
@@ -169,6 +204,7 @@ def main() -> int:
         "split": step.get("split", "按特征"),
         "split_sheet": "",
         "routes": [],
+        "rework_range": rework_range,
         "stage_exit": args.stage_exit.strip(),
         "manifest_kind": manifest.get("kind", ""),
         "nonce": nonce,

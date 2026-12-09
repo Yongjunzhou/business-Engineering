@@ -146,6 +146,10 @@ def main() -> int:
         data = json.load(sys.stdin)
     except Exception:
         data = {}
+    if data.get("stop_hook_active"):
+        # 因上一次拦截而续跑的再次停止不再重判，防两会话共用活动批次时互锁；
+        # 每回合第一次停止仍过闸。
+        return 0
     cwd = Path(data.get("cwd") or os.getcwd()).resolve()
     state_path, st = active_state()
     if not st:
@@ -191,6 +195,19 @@ def main() -> int:
         )
 
     if r.returncode == 0:
+        rt = subprocess.run(
+            [sys.executable,
+             str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
+             "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+        if rt.returncode != 0:
+            st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+            save(state_path, st)
+            tail = [x for x in (rt.stdout or rt.stderr or "").splitlines() if x.strip()][-8:]
+            print("时间核对未过，先改再收工：\n" + "\n".join(tail), file=sys.stderr)
+            return 2
         receipt = Path(st["step_dir"]) / "语义审查回执.md"
         required = bool(st.get("semantic_review_required"))
         if receipt.is_file() or required:

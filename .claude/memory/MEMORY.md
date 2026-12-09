@@ -28,6 +28,7 @@
   - [通用指南语义毒样与拆分核对](progress-general-guide-poison-split.md) — 第一、二关闭合；下一机从第三关 3.1 接
   - [通用指南定点修订](progress-general-guide-targeted-revision.md) — 七项；指纹 `afa4c11b`
   - [10 号第 4 版重写](progress-10-manual-guide.md) — 663 行；毒样 3/3；正本已替换未提交
+  - [10 号第 6 版良好级交付](progress-10-manual-guide-v6.md) — 正本 2fa28c29；九栏取九栏；清单 63 步
   - [00 号 v2.1 增设 3.6](general-guide-36-workguide-division.md) — 五处与三层；指纹 `b86a4063`
   - [通用指南补执行纪律与两层拆法](general-guide-execution-discipline.md) — 5.5/5.9/5.11.5/5.11.6；提交 `1b4927fd`
   - [11 号手册第 3 版重写](progress-11-manual-rewrite.md) — 843 行；提交 `9d33d385`
