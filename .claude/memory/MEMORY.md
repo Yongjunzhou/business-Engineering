@@ -17,6 +17,7 @@
   - [挂账：毒样由 AI 手做](pending-guide-poison-code.md) — 三关毒样手做；B-14 出题归代码
   - [通用指南 v3.5/v3.6 已定稿双推、已收口](progress-general-guide-v35.md) — 00 号 v3.6 `d9c2693f`、P-14；提交 `b1bea85c`
   - [下一机：优化后用新版试跑，量防偷懒效果](pending-antilazy-pilot.md) — 起点 v3.6 `d9c2693f`；提交 `b1bea85c` 同哈希
+  - [通用指南 v3.7 第一批与字段契约](progress-general-guide-v37.md) — 已交 `b00944c4`；下午从 7.3 重抽接
   - [挂账：v3.5 三处偷懒检出](pending-guide-v35-laziness.md) — D-1-1 已改；04 拆分核对与覆盖核对待办
   - [反馈：不要替用户做决定](feedback-no-substitute-decisions.md) — 抽检与关口闭合由确认人定
   - [反馈：产出与对话都按文风规则集](feedback-conversation-follows-style-ruleset.md) — 对话按表外散文判；落 CLAUDE.md 与记忆
