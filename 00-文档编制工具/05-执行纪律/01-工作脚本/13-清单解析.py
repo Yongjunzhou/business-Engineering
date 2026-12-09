@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import sys
 from datetime import datetime
@@ -23,47 +24,77 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, TOOL_DIR, ensure_utf8, find_table, load_profile, parse_tables,
+    ROOT, TOOL_DIR, ensure_utf8, load_profile, parse_tables,
     read_text, row_get, sha8,
 )
 
+GATE_DEFAULT = (
+    "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py "
+    "{step_dir} --mode strict --profile {profile} --batch {batch}"
+)
+MUST_SPLIT = ("代理核对", "代理规程", "派三路", "冷读与对抗")
 
-def parse_steps(guide_text: str) -> tuple[list[dict], str]:
-    tables = parse_tables(guide_text)
-    t = find_table(tables, "Step", "名称") or find_table(tables, "步号", "步骤名称")
-    if not t:
-        return [], "未找到步骤表（表头须含 Step/名称 或 步号/步骤名称）"
+
+def split_policy(name: str, action: str) -> str:
+    """步骤名或动作含多路代理字样的，标必拆；其余按特征判。"""
+    text = f"{name}{action}"
+    return "必拆" if any(k in text for k in MUST_SPLIT) else "按特征"
+
+
+def is_step_table(t: dict) -> bool:
+    header = t["header"]
+    has_id = any(("步号" in h) or ("步骤编号" in h) or ("Step" in h) for h in header)
+    has_name = any("名称" in h for h in header)
+    has_action = any(("动作" in h) or ("职责" in h) for h in header)
+    has_output = any("产出" in h for h in header)
+    return has_id and has_name and has_action and has_output
+
+
+def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], str]:
+    tables = [t for t in parse_tables(guide_text) if is_step_table(t)]
+    if not tables:
+        return [], "未找到步骤表（表头须含 步号、步骤编号或 Step，与 名称）"
 
     steps = []
-    for ln, cells in t["rows"]:
-        criteria_text = ""
-        if "Step" in " ".join(t["header"]):
-            sid = row_get(cells, t["header"], "Step").strip()
-            name = row_get(cells, t["header"], "名称").strip()
-            action = row_get(cells, t["header"], "职责").strip()
-            output = row_get(cells, t["header"], "产出").strip()
-            inputs = []
-        else:
-            sid = row_get(cells, t["header"], "步号").strip()
-            name = row_get(cells, t["header"], "步骤名称").strip()
-            action = row_get(cells, t["header"], "动作").strip()
-            output = row_get(cells, t["header"], "产出").strip()
-            raw_input = row_get(cells, t["header"], "输入").strip()
+    seen = set()
+    for t in tables:
+        header = t["header"]
+        for ln, cells in t["rows"]:
+            sid = (row_get(cells, header, "步号").strip()
+                   or row_get(cells, header, "步骤编号").strip()
+                   or row_get(cells, header, "Step").strip())
+            name = (row_get(cells, header, "步骤名称").strip()
+                    or row_get(cells, header, "名称").strip())
+            if not sid or not name or sid in ("—", "-", "无") or sid in seen:
+                continue
+            seen.add(sid)
+            action = (row_get(cells, header, "动作").strip()
+                      or row_get(cells, header, "职责").strip())
+            output = row_get(cells, header, "产出").strip()
+            raw_input = row_get(cells, header, "输入").strip()
             inputs = [x.strip() for x in raw_input.replace("；", ";").split(";") if x.strip()]
-            criteria_text = row_get(cells, t["header"], "判据").strip()
-        if not sid or not name:
-            continue
-        criteria = {"line": ln, "quote": name}
-        if criteria_text:
-            criteria["clause"] = criteria_text
-        steps.append({
-            "id": sid,
-            "name": name,
-            "action": action,
-            "inputs": inputs,
-            "outputs": [output] if output else [],
-            "criteria": criteria,
-        })
+            criteria_text = row_get(cells, header, "判据").strip()
+            criteria = {"line": ln, "quote": name}
+            if criteria_text:
+                criteria["clause"] = criteria_text
+            work_dir = row_get(cells, header, "工作目录").strip() or sid
+            evidence = row_get(cells, header, "证据落点").strip()
+            role = row_get(cells, header, "角色").strip()
+            steps.append({
+                "id": sid,
+                "name": name,
+                "action": action,
+                "inputs": inputs,
+                "outputs": [output] if output else [],
+                "criteria": criteria,
+                "evidence": evidence,
+                "role": role,
+                "monitor": "开",
+                "split": split_policy(name, action),
+                "work_dir": work_dir,
+                "gate": [GATE_DEFAULT],
+                "source": source_label,
+            })
     return steps, ""
 
 
@@ -85,7 +116,9 @@ def main() -> int:
         return 2
 
     profile = load_profile(args.profile)
-    steps, err = parse_steps(read_text(guide))
+    source_label = (str(guide.relative_to(ROOT)).replace("\\", "/")
+                    if guide.is_relative_to(ROOT) else str(guide))
+    steps, err = parse_steps(read_text(guide), source_label)
     if err:
         print(err)
         return 1
@@ -93,17 +126,32 @@ def main() -> int:
         print("步骤表没有行")
         return 1
 
+    gate_default = profile.get("gate_default") or [GATE_DEFAULT]
+    step_gates = profile.get("step_gates") or {}
+    split_steps = set(profile.get("split_steps") or [])
+    split_default = profile.get("split_default", "按特征")
+    for s in steps:
+        s["gate"] = list(gate_default)
+        for pattern, cmds in step_gates.items():
+            if fnmatch.fnmatch(s["id"], pattern):
+                s["gate"] = list(cmds)
+                break
+        if s["id"] in split_steps:
+            s["split"] = "必拆"
+        elif s["split"] != "必拆":
+            s["split"] = split_default
+
     fp = sha8(guide)
     print(f"指南 {guide}")
     print(f"指纹 {fp}")
     print(f"步数 {len(steps)}")
     print("")
-    print("| 步号 | 名称 | 动作 | 产出 | 判据 |")
-    print("|---|---|---|---|---|")
+    print("| 步号 | 名称 | 动作 | 产出 | 判据 | 拆分 | 工作目录 |")
+    print("|---|---|---|---|---|---|---|")
     for s in steps:
         crit = s["criteria"].get("clause") or s["criteria"]["line"]
         print(f"| {s['id']} | {s['name']} | {s['action']} | "
-              f"{'；'.join(s['outputs'])} | {crit} |")
+              f"{'；'.join(s['outputs'])} | {crit} | {s['split']} | {s['work_dir']} |")
 
     if not args.confirm:
         print("\n未加 --confirm，只打印，不落盘。")
@@ -117,12 +165,15 @@ def main() -> int:
             "lines": len(read_text(guide).splitlines()),
         },
         "profile": profile.get("name", args.profile),
+        "mode": profile.get("mode", "base"),
         "confirmed_at": datetime.now().isoformat(timespec="seconds"),
         "confirmed_by": args.confirmer.strip(),
+        "kind": "来源清单",
+        "count": len(steps),
         "steps": steps,
     }
     out = Path(args.out) if args.out else (
-        TOOL_DIR / "04-步骤清单" / f"{guide.stem}.json"
+        TOOL_DIR / "04-步骤清单" / guide.stem / "01-来源清单.json"
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2),

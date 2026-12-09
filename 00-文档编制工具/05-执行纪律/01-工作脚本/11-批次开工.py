@@ -20,7 +20,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, TOOL_DIR, Ledger, ensure_utf8, load_profile, sha8,
+    ROOT, TOOL_DIR, Ledger, ensure_utf8, first_unpassed, load_profile,
+    manifest_path_for, read_progress, set_progress, sha8,
 )
 
 
@@ -33,10 +34,13 @@ def main() -> int:
     ap.add_argument("--task-root", required=True)
     ap.add_argument("--output", required=True)
     ap.add_argument("--step", default="")
+    ap.add_argument("--work-dir", default="")
     ap.add_argument("--input", action="append", default=[])
     ap.add_argument("--manifest", default="")
     ap.add_argument("--agent", default="主笔")
     ap.add_argument("--confirmer", default="确认人")
+    ap.add_argument("--reason", default="", help="跳步理由；与确认人一起才放行")
+    ap.add_argument("--stage-exit", default="", help="阶段末名；非空时 03 跑 17 出口")
     ap.add_argument("--semantic-review", action="store_true",
                     help="本批要求语义审查回执；收工与门禁都核")
     ap.add_argument("--force", action="store_true")
@@ -50,41 +54,72 @@ def main() -> int:
         return 2
 
     profile = load_profile(args.profile)
-    manifest_path = Path(args.manifest) if args.manifest else (
-        TOOL_DIR / "04-步骤清单" / f"{guide.stem}.json"
-    )
+    manifest_path = (Path(args.manifest) if args.manifest
+                     else manifest_path_for(guide, TOOL_DIR, profile.get("mode", "base")))
     if not manifest_path.is_file():
-        print(f"步骤执行清单不存在：{manifest_path}；先跑 13-清单解析.py --confirm")
+        print(f"步骤执行清单不存在：{manifest_path}；"
+              f"主笔跑 13 两次与 28，确认人签 02 与 03；11 只核不编")
         return 1
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     if manifest.get("guide", {}).get("fp") != sha8(guide):
-        print("指南指纹与步骤执行清单不符；指南已改，重跑 13-清单解析.py --confirm")
+        print("指南指纹与步骤执行清单不符；"
+              "主笔重跑 13 两次与 28，确认人重签；11 只核不编")
         return 1
     if manifest.get("profile") != profile.get("name", args.profile):
         print(f"步骤执行清单档型 {manifest.get('profile')} 与 {args.profile} 不符")
         return 1
+    if manifest.get("mode") and manifest.get("mode") != profile.get("mode", "base"):
+        print("档型 mode 与清单 mode 不符；"
+              "主笔重跑 13 两次与 28，确认人重签；11 只核不编")
+        return 1
 
-    steps = manifest.get("steps", [])
+    binding = manifest.get("binding") or {}
+    for key in ("base", "owner"):
+        src = binding.get(key) or {}
+        if not src:
+            continue
+        p = Path(str(src.get("path", "")))
+        p = p if p.is_absolute() else ROOT / p
+        if not p.is_file() or sha8(p) != str(src.get("fp", "")):
+            print(f"合成清单的 {key} 指纹不符；重跑 13 与 28")
+            return 1
+
+    steps = [s for s in manifest.get("steps", []) if s.get("id") not in ("Start", "End")]
     if not steps:
         print("步骤执行清单没有步骤")
         return 1
+
+    task_root = Path(args.task_root).resolve()
+    progress = read_progress(task_root)
+    first = first_unpassed(steps, progress)
     if args.step:
-        step = next((s for s in steps if s["id"] == args.step), None)
+        step = next((s for s in steps if str(s["id"]) == str(args.step)), None)
         if not step:
             print(f"步骤执行清单里没有步 {args.step}")
             return 1
+        if first and str(step["id"]) != str(first["id"]):
+            if not (args.reason.strip() and args.confirmer.strip()):
+                print(f"步 {step['id']} 不是第一个未过的步 {first['id']}；"
+                      f"跳步须 --confirmer 与 --reason")
+                return 2
+            Ledger(task_root / "开关台账.jsonl").append({
+                "event": "skip", "batch": args.batch, "from": str(first["id"]),
+                "to": str(step["id"]), "confirmer": args.confirmer.strip(),
+                "reason": args.reason.strip(),
+                "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            })
     else:
-        step = next((s for s in steps if s["id"] not in ("Start", "End")), steps[0])
+        step = first or steps[0]
 
     inputs = args.input or step.get("inputs", [])
     if not inputs and not args.force:
         print(f"步 {step['id']} 没有输入行段；补 --input 或加 --force")
         return 1
 
-    task_root = Path(args.task_root).resolve()
-    step_dir = task_root / str(step["id"])
+    step_dir = task_root / (args.work_dir or step.get("work_dir") or str(step["id"]))
     step_dir.mkdir(parents=True, exist_ok=True)
+    step_monitor = str(step.get("monitor", "开")).strip() or "开"
     (task_root / "临时").mkdir(exist_ok=True)
 
     nonce = uuid.uuid4().hex[:8]
@@ -103,6 +138,10 @@ def main() -> int:
 | 判据行 | {guide.name} 第 {step.get('criteria', {}).get('line', '')} 行 |
 | 禁止读项 | 全库、别步产出、别路回执 |
 | 批次 | {args.batch} |
+| 监控 | {step_monitor} |
+| 拆分 | {step.get('split', '按特征')} |
+| 工作目录 | {args.work_dir or step.get('work_dir') or step['id']} |
+| 闸门 | {len(step.get('gate') or [])} 条 |
 | 代理 | {args.agent} |
 | nonce | {nonce} |
 | 发卡时间 | {now} |
@@ -122,7 +161,16 @@ def main() -> int:
         "manifest": str(manifest_path),
         "task_root": str(task_root),
         "current_step": str(step["id"]),
+        "monitor": step_monitor,
+        "monitor_mode": "strict" if step_monitor == "开" else "",
         "step_dir": str(step_dir),
+        "work_dir": str(step_dir),
+        "work_dir_rel": str(args.work_dir or step.get("work_dir") or step["id"]),
+        "split": step.get("split", "按特征"),
+        "split_sheet": "",
+        "routes": [],
+        "stage_exit": args.stage_exit.strip(),
+        "manifest_kind": manifest.get("kind", ""),
         "nonce": nonce,
         "allowed_outputs": [args.output],
         "stop_attempts": 0,
@@ -130,9 +178,9 @@ def main() -> int:
         "passed": False,
         "issued_at": now,
     }
-    monitor = Path(__file__).resolve().parent / "17-偷懒监视.py"
+    monitor_script = Path(__file__).resolve().parent / "17-偷懒监视.py"
     r = subprocess.run(
-        [sys.executable, str(monitor), "自检", "--task-root", str(task_root)],
+        [sys.executable, str(monitor_script), "自检", "--task-root", str(task_root)],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         timeout=60,
     )
@@ -145,8 +193,8 @@ def main() -> int:
         "profile": state["profile"],
         "task_root": str(task_root),
         "step_dir": str(step_dir),
-        "monitor_script": str(monitor),
-        "monitor_mode": "strict",
+        "monitor_script": str(monitor_script),
+        "monitor_mode": "strict" if step_monitor == "开" else "",
         "confirmer": args.confirmer,
         "started_at": now,
     }
@@ -154,6 +202,8 @@ def main() -> int:
         json.dumps(marker, ensure_ascii=False, indent=2), encoding="utf-8")
     (task_root / "批次状态.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    set_progress(task_root, str(step["id"]), "current",
+                 batch=args.batch, step_dir=str(step_dir))
 
     Ledger(task_root / "五查运行台账.jsonl").append({
         "event": "card",

@@ -14,7 +14,7 @@ import re
 import sys
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parents[1]
@@ -512,3 +512,312 @@ def tables_in(lines: list[str], prefix: str) -> list[Table]:
         return []
     a, b = rng
     return [t for t in tables(lines) if a < t.start - 1 < b]
+
+
+# ---------------------------------------------------------------- 步骤进度与清单选择
+
+def progress_path(task_root):
+    return Path(task_root) / "步骤进度.json"
+
+
+def read_progress(task_root) -> dict:
+    p = progress_path(task_root)
+    if not p.is_file():
+        return {"steps": {}}
+    try:
+        d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return {"steps": {}}
+    if not isinstance(d.get("steps"), dict):
+        d["steps"] = {}
+    return d
+
+
+def write_progress(task_root, data: dict) -> None:
+    p = progress_path(task_root)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def set_progress(task_root, step_id: str, status: str, **extra) -> dict:
+    d = read_progress(task_root)
+    rec = d["steps"].get(str(step_id)) or {}
+    rec["status"] = status
+    rec["at"] = datetime.now().isoformat(timespec="seconds")
+    for k, v in extra.items():
+        if v is not None:
+            rec[k] = v
+    d["steps"][str(step_id)] = rec
+    write_progress(task_root, d)
+    return d
+
+
+def first_unpassed(steps: list[dict], progress: dict) -> dict | None:
+    done = {str(k): str(v.get("status", ""))
+            for k, v in (progress.get("steps") or {}).items()}
+    for s in steps:
+        if done.get(str(s.get("id"))) != "passed":
+            return s
+    return None
+
+
+def manifest_path_for(guide: Path, tool_dir: Path | None = None, mode: str = "base") -> Path:
+    base = (tool_dir or TOOL_DIR) / "04-步骤清单"
+    d = base / guide.stem
+    if mode == "extend" or (d / "02-合成绑定表.json").is_file():
+        return d / "03-执行清单.json"
+    composed = d / "03-执行清单.json"
+    if composed.is_file():
+        return composed
+    source = d / "01-来源清单.json"
+    if source.is_file():
+        return source
+    composed = base / f"{guide.stem}-执行清单.json"
+    if composed.is_file():
+        return composed
+    return base / f"{guide.stem}.json"
+
+
+def step_by_id(manifest: dict, step_id: str) -> dict | None:
+    for s in manifest.get("steps", []):
+        if str(s.get("id")) == str(step_id):
+            return s
+    return None
+
+
+# ---------------------------------------------------------------- 拆分单与子代理提示词
+
+SPLIT_SINGLE_FEATURES = (
+    "读入行段超过一件文档的一个章节",
+    "审查范围超过一类任务",
+    "产出上限超过一件",
+    "两路必读同一份大文件而只按文档拆",
+    "提示写不出精确行段",
+)
+CHECK_MARKS = tuple("①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳")
+
+
+def count_checks(cell: str) -> int:
+    s = (cell or "").strip()
+    if not s:
+        return 0
+    marks = [c for c in s if c in CHECK_MARKS]
+    if marks:
+        return len(marks)
+    parts = [p for p in re.split(r"[；;、]", s) if p.strip()]
+    return len(parts) if len(parts) > 1 else 1
+
+
+def parse_split_sheet(path) -> dict:
+    p = Path(path)
+    out = {"path": str(p), "routes": [], "coverage": False,
+           "single": {"signer": ""}, "errors": []}
+    if not p.is_file():
+        out["errors"].append(f"拆分单不存在：{p}")
+        return out
+    text = read_text(p)
+    t = None
+    for cand in parse_tables(text):
+        if any("路次" in h for h in cand["header"]) and any("检查项" in h for h in cand["header"]):
+            t = cand
+            break
+    if t is None:
+        out["errors"].append("拆分单缺路次与检查项表")
+        return out
+    header = t["header"]
+    for _, cells in t["rows"]:
+        route = row_get(cells, header, "路次").strip()
+        if not route:
+            continue
+        checks = row_get(cells, header, "检查项").strip()
+        out["routes"].append({
+            "route": route,
+            "ranges": row_get(cells, header, "读入行段").strip(),
+            "scope": row_get(cells, header, "审查范围").strip(),
+            "output": row_get(cells, header, "产出上限").strip(),
+            "checks": checks,
+            "check_count": count_checks(checks),
+        })
+    out["coverage"] = bool(re.search(r"未分配件\s*[:：]\s*无", text))
+    if not out["coverage"]:
+        out["errors"].append("拆分单缺「未分配件：无」")
+    if "单路理由" in text:
+        tail = text[text.index("单路理由"):]
+        m = re.search(r"确认人签字\s*[:：]\s*(.+)", tail)
+        out["single"]["signer"] = m.group(1).strip() if m else ""
+        for feat in SPLIT_SINGLE_FEATURES:
+            ok = any(feat in line and "不成立" in line for line in tail.splitlines())
+            out["single"][feat] = ok
+    return out
+
+
+def split_sheet_ok(sheet: dict, policy: str) -> list[str]:
+    errors = list(sheet.get("errors") or [])
+    routes = sheet.get("routes") or []
+    if not routes:
+        errors.append("拆分单没有路")
+        return errors
+    for r in routes:
+        if r["check_count"] < 3:
+            errors.append(f"路 {r['route']} 检查项不足三条（{r['check_count']}）")
+        if not r["ranges"]:
+            errors.append(f"路 {r['route']} 缺读入行段")
+    if policy == "不涉及":
+        errors.append("本步 split=不涉及，不许起子代理")
+    if policy == "必拆" and len(routes) < 2:
+        errors.append("本步 split=必拆，单路不受理")
+    if len(routes) == 1 and policy != "必拆":
+        if not sheet["single"].get("signer"):
+            errors.append("单路缺确认人签字")
+        for feat in SPLIT_SINGLE_FEATURES:
+            if not sheet["single"].get(feat):
+                errors.append(f"单路理由缺或未写不成立：{feat}")
+    return errors
+
+
+def parse_prompt_header(text: str) -> dict:
+    out = {}
+    for line in (text or "").splitlines()[:15]:
+        for key in ("拆分单", "路次", "回执"):
+            m = re.match(rf"^\s*{key}\s*[:：]\s*(.+?)\s*$", line)
+            if m and key not in out:
+                out[key] = m.group(1).strip().strip("`")
+    return out
+
+
+def range_targets(cell: str) -> list[tuple[str, int, int]]:
+    out = []
+    for part in re.split(r"[；;]", cell or ""):
+        s = part.strip()
+        if not s:
+            continue
+        m = re.match(r"^(.+?)\s*[:：]\s*(\d+)(?:\s*[-—~－]\s*(\d+))?$", s)
+        if not m:
+            m = re.match(r"^(.+?)\s+(\d+)(?:\s*[-—~－]\s*(\d+))?$", s)
+        if m:
+            a = int(m.group(2))
+            b = int(m.group(3) or a)
+            out.append((m.group(1).strip(), a, b))
+    return out
+
+
+def validate_ranges(sheet: dict, bases: list[Path]) -> list[str]:
+    errors = []
+    for r in sheet.get("routes") or []:
+        targets = range_targets(r.get("ranges", ""))
+        if not targets:
+            errors.append(f"路 {r['route']} 读入行段解析不出")
+            continue
+        for raw, a, b in targets:
+            p = Path(raw)
+            cand = None
+            if p.is_absolute() and p.is_file():
+                cand = p
+            else:
+                for base in bases:
+                    c = Path(base) / raw
+                    if c.is_file():
+                        cand = c
+                        break
+                if cand is None:
+                    c = ROOT / raw
+                    if c.is_file():
+                        cand = c
+            if cand is None:
+                errors.append(f"路 {r['route']} 读入文件打不开：{raw}")
+                continue
+            n = len(read_text(cand).splitlines())
+            if a < 1 or b > n:
+                errors.append(f"路 {r['route']} 行段越界：{raw}:{a}-{b}，文件 {n} 行")
+    return errors
+
+
+# ---------------------------------------------------------------- 非文档工作豁免
+
+EXEMPT_FILE = "闸门豁免.json"
+
+
+def _expired(exp) -> bool:
+    s = str(exp or "").strip()
+    if not s:
+        return False
+    try:
+        if len(s) == 10:
+            return date.today() > date.fromisoformat(s)
+        return datetime.now() > datetime.fromisoformat(s)
+    except Exception:
+        return True
+
+
+def _match(x, target: Path, base: Path, under: bool = False) -> bool:
+    if not x:
+        return False
+    q = Path(str(x))
+    q = q if q.is_absolute() else base / q
+    try:
+        q = q.resolve()
+    except Exception:
+        return False
+    if under:
+        try:
+            target.relative_to(q)
+            return True
+        except ValueError:
+            return False
+    return target == q
+
+
+def read_exemption(root=None) -> dict:
+    p = Path(root or ROOT) / EXEMPT_FILE
+    if not p.is_file():
+        return {}
+    try:
+        d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return {}
+    if not str(d.get("confirmer", "")).strip() or not str(d.get("reason", "")).strip():
+        return {}
+    if _expired(d.get("expires")):
+        return {}
+    return d
+
+
+AFFIRMATIVE = ("同意", "好", "ok", "okay", "继续", "可以", "行", "批准", "准", "是的", "yes")
+NEGATIVE = ("不同意", "不好", "不行", "不可以", "不准", "不批准", "拒绝", "不用", "不要", "否", "no")
+
+
+def approved(answer) -> bool:
+    s = str(answer or "").strip().lower()
+    if not s:
+        return False
+    if any(n.lower() in s for n in NEGATIVE):
+        return False
+    return any(a.lower() in s for a in AFFIRMATIVE)
+
+
+def exempted(target, root=None) -> bool:
+    d = read_exemption(root)
+    if not d:
+        return False
+    base = Path(root or ROOT)
+    t = Path(target).resolve()
+    for x in d.get("paths") or []:
+        if _match(x, t, base):
+            return True
+    for x in d.get("dirs") or []:
+        if _match(x, t, base, under=True):
+            return True
+    for g in d.get("grants") or []:
+        if not approved(g.get("answer")):
+            continue
+        if _expired(g.get("expires")):
+            continue
+        if _match(g.get("target"), t, base):
+            return True
+        for x in g.get("paths") or []:
+            if _match(x, t, base):
+                return True
+        for x in g.get("dirs") or []:
+            if _match(x, t, base, under=True):
+                return True
+    return False

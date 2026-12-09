@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     TOOL_DIR, Ledger, artifact, ensure_utf8, find_task_root, load_profile,
+    read_progress, set_progress, step_by_id,
 )
 
 
@@ -48,18 +49,51 @@ def main() -> int:
     ap.add_argument("--mode", choices=["strict", "legacy"], default="strict")
     ap.add_argument("--profile", default="doc-authoring")
     ap.add_argument("--agent", default="")
+    ap.add_argument("--manifest", default="")
+    ap.add_argument("--work-dir", default="")
     args = ap.parse_args()
 
     task_root = Path(args.task_root).resolve()
     if not task_root.is_dir():
         task_root = find_task_root(task_root)
 
+    progress = read_progress(task_root)
+    state_path = task_root / "批次状态.json"
+    old_state = {}
+    if state_path.is_file():
+        try:
+            old_state = json.loads(state_path.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            old_state = {}
+
+    manifest_path = Path(args.manifest) if args.manifest else Path(old_state.get("manifest", ""))
+    manifest = {}
+    step = {}
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8", errors="replace"))
+            step = step_by_id(manifest, args.step) or {}
+        except Exception:
+            manifest = {}
+
+    prev_id = args.prev
+    if not prev_id and manifest:
+        ids = [str(s.get("id")) for s in manifest.get("steps", [])]
+        if str(args.step) in ids:
+            i = ids.index(str(args.step))
+            prev_id = ids[i - 1] if i > 0 else ""
+    if prev_id:
+        rec = (progress.get("steps") or {}).get(str(prev_id)) or {}
+        if rec.get("status") != "passed":
+            print(f"上一步 {prev_id} 未 passed，不发卡。")
+            return 1
+
     prof = load_profile(args.profile)
 
-    if args.prev:
-        prev_dir = find_step_dir(task_root, args.prev, prof)
+    if prev_id:
+        prev_dir = find_step_dir(task_root, prev_id, prof)
         if not prev_dir:
-            print(f"找不到上一步目录：{args.prev}")
+            print(f"找不到上一步目录：{prev_id}")
             return 2
         cmd = [
             sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-五查总跑.py"), str(prev_dir),
@@ -70,7 +104,7 @@ def main() -> int:
         r = subprocess.run(cmd, capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
         if r.returncode != 0:
-            print(f"上一步 {args.prev} 五查未过，不发卡。")
+            print(f"上一步 {prev_id} 五查未过，不发卡。")
             tail = [x for x in (r.stdout or "").splitlines() if "FAIL" in x]
             for line in tail[:12]:
                 print("  " + line.strip())
@@ -81,7 +115,7 @@ def main() -> int:
         return 1
 
     nonce = uuid.uuid4().hex[:8]
-    step_dir = task_root / args.step
+    step_dir = task_root / (args.work_dir or step.get("work_dir") or args.step)
     step_dir.mkdir(parents=True, exist_ok=True)
     card = step_dir / "路由卡.md"
 
@@ -99,6 +133,9 @@ def main() -> int:
 | 判据行 | {args.criteria} |
 | 禁止读项 | 全库、别步产出、别路回执 |
 | 批次 | {args.batch} |
+| 拆分 | {step.get('split', '按特征')} |
+| 工作目录 | {args.work_dir or step.get('work_dir') or args.step} |
+| 闸门 | {len(step.get('gate') or [])} 条 |
 | 代理 | {args.agent or '主笔'} |
 | nonce | {nonce} |
 | 发卡时间 | {now} |
@@ -110,13 +147,24 @@ def main() -> int:
 {inputs}
 """, encoding="utf-8")
 
+    monitor = str(step.get("monitor", old_state.get("monitor", "开"))).strip() or "开"
     state = {
+        **old_state,
         "active": True,
         "batch": args.batch,
         "profile": args.profile,
         "task_root": str(task_root),
+        "manifest": str(manifest_path) if manifest_path.is_file() else old_state.get("manifest", ""),
         "current_step": args.step,
         "step_dir": str(step_dir),
+        "work_dir": str(step_dir),
+        "work_dir_rel": str(args.work_dir or step.get("work_dir") or args.step),
+        "split": step.get("split", old_state.get("split", "按特征")),
+        "split_sheet": "",
+        "routes": [],
+        "monitor": monitor,
+        "monitor_mode": "strict" if monitor == "开" else "",
+        "manifest_kind": manifest.get("kind", old_state.get("manifest_kind", "")),
         "nonce": nonce,
         "allowed_outputs": [args.output],
         "stop_attempts": 0,
@@ -125,6 +173,8 @@ def main() -> int:
     }
     (task_root / "批次状态.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    set_progress(task_root, args.step, "current",
+                 batch=args.batch, step_dir=str(step_dir))
 
     Ledger(task_root / "五查运行台账.jsonl").append({
         "event": "card",

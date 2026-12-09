@@ -1,0 +1,222 @@
+{
+  "guide": {
+    "path": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
+    "fp": "4f2a2e8d",
+    "lines": 845
+  },
+  "profile": "10-报告编制手册-第二份试点",
+  "mode": "extend",
+  "confirmed_at": "2026-12-09T16:14:21",
+  "confirmed_by": "用户",
+  "kind": "来源清单",
+  "count": 9,
+  "steps": [
+    {
+      "id": "1-4",
+      "name": "写研究对象与边界表",
+      "action": "写对象、时间范围、地域范围、不研究的对象",
+      "inputs": [],
+      "outputs": [
+        "研究对象与边界表"
+      ],
+      "criteria": {
+        "line": 573,
+        "quote": "写研究对象与边界表",
+        "clause": "做与不做两半都写；不研究的对象不少于一项"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1-4",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+    },
+    {
+      "id": "1-5",
+      "name": "提读者问题",
+      "action": "按读者认知顺序提四到八个问题",
+      "inputs": [],
+      "outputs": [
+        "读者问题清单"
+      ],
+      "criteria": {
+        "line": 574,
+        "quote": "提读者问题",
+        "clause": "覆盖判据；条数不等于内容组数；每条一问"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1-5",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+    },
+    {
+      "id": "2-7",
+      "name": "建证据登记",
+      "action": "逐条登记证据来源、级别与位置",
+      "inputs": [],
+      "outputs": [
+        "证据登记"
+      ],
+      "criteria": {
+        "line": 592,
+        "quote": "建证据登记",
+        "clause": "每条结论有级别；一手与二手分开"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "2-7",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+    },
+    {
+      "id": "4-4",
+      "name": "写五章正文",
+      "action": "按第四章版式写前置件、五章正文与后置件",
+      "inputs": [],
+      "outputs": [
+        "报告正文"
+      ],
+      "criteria": {
+        "line": 625,
+        "quote": "写五章正文",
+        "clause": "正文覆盖框架；同一发现只展开一处"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4-4",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+    },
+    {
+      "id": "4-10",
+      "name": "核对版式指标",
+      "action": "逐条核摘要、范围、方法章、结论句、章目、结论与建议、引用、表图",
+      "inputs": [],
+      "outputs": [
+        "版式核对单"
+      ],
+      "criteria": {
+        "line": 626,
+        "quote": "核对版式指标",
+        "clause": "八条逐条有结果"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4-10",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+    },
+    {
+      "id": "4-11",
+      "name": "做水分检测",
+      "action": "逐页问删掉一段少知道什么",
+      "inputs": [],
+      "outputs": [
+        "水分检测单"
+      ],
+      "criteria": {
+        "line": 627,
+        "quote": "做水分检测",
+        "clause": "每页至少一项判断、事实、数值或判据"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4-11",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+    },
+    {
+      "id": "5-9",
+      "name": "写报告术语表",
+      "action": "从研究问题与判据提术语，写两列",
+      "inputs": [],
+      "outputs": [
+        "报告术语表"
+      ],
+      "criteria": {
+        "line": 645,
+        "quote": "写报告术语表",
+        "clause": "非日常且不定义会读错才收；来源、类别、首现、权威与架构落点不进表"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5-9",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+    },
+    {
+      "id": "6-10",
+      "name": "复算四项读数",
+      "action": "清点摘要页、清点正文各章、清点引用对应与指标通过",
+      "inputs": [],
+      "outputs": [
+        "复算表"
+      ],
+      "criteria": {
+        "line": 662,
+        "quote": "复算四项读数",
+        "clause": "四项与改前逐项比对"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6-10",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+    },
+    {
+      "id": "7-5",
+      "name": "填交付单",
+      "action": "按版式指标与四项读数填交付单",
+      "inputs": [],
+      "outputs": [
+        "交付单"
+      ],
+      "criteria": {
+        "line": 679,
+        "quote": "填交付单",
+        "clause": "版式指标与四项读数逐条有结果"
+      },
+      "evidence": "",
+      "role": "主笔、确认人",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "7-5",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+    }
+  ]
+}

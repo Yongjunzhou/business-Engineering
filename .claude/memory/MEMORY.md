@@ -12,14 +12,17 @@
   - [通用指南全文重写](progress-general-guide-rewrite.md) — 优秀级；下一会话从开工单与第一关起
   - [防 AI 偷懒执行协议落地](progress-anti-laziness-protocol.md) — 五查脚本与三钩子；毒样 48/48；六次提交
   - [反馈：偷懒点要在动笔前警告](feedback-pre-step-anti-laziness-warning.md) — 卡片加「本步反偷懒点」；落 5.1 与 05
+  - [反馈：同意、好、OK、继续都算肯定](feedback-affirmative-words.md) — 按次豁免照此认定
   - [反馈：子代理任务先拆再并行](feedback-subagent-parallel-split.md) — 先写拆分单再同批启动；每路一份回执
   - [挂账：子代理拆分未先立单](pending-guide-subagent-split.md) — P-09 第五特征未过；R-14 五件待落
   - [挂账：毒样由 AI 手做](pending-guide-poison-code.md) — 三关毒样手做；B-14 出题归代码
   - [通用指南 v3.5/v3.6 已定稿双推、已收口](progress-general-guide-v35.md) — 00 号 v3.6 `d9c2693f`、P-14；提交 `b1bea85c`
   - [下一机：优化后用新版试跑，量防偷懒效果](pending-antilazy-pilot.md) — 起点 v3.6 `d9c2693f`；提交 `b1bea85c` 同哈希
+  - [挂账：钩子闸门机制落地](pending-hook-gate-mechanism.md) — 设计稿 03；一表一账三闸；四件待点头
   - [通用指南 v3.7 第一批与字段契约](progress-general-guide-v37.md) — 已交 `b00944c4`；下午从 7.3 重抽接
   - [挂账：v3.5 三处偷懒检出](pending-guide-v35-laziness.md) — D-1-1 已改；04 拆分核对与覆盖核对待办
   - [反馈：不要替用户做决定](feedback-no-substitute-decisions.md) — 抽检与关口闭合由确认人定
+  - [反馈：动作前先过闸](feedback-run-gates-before-action.md) — 规矩当闸门跑，不当参考资料
   - [反馈：产出与对话都按文风规则集](feedback-conversation-follows-style-ruleset.md) — 对话按表外散文判；落 CLAUDE.md 与记忆
   - [反馈：阶段内不要每步问继续](feedback-no-ask-to-continue.md) — 一次授权做到阶段停点
   - [通用指南语义毒样与拆分核对](progress-general-guide-poison-split.md) — 第一、二关闭合；下一机从第三关 3.1 接

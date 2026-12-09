@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""写入门与收工闸回归：无运行态、活动态、Bash、入口、阶段出口、未开工提醒。"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+TOOL = BASE.parents[1]
+REPO = TOOL.parents[1]
+HOOK00 = TOOL / "05-钩子脚本" / "00-会话启动.py"
+HOOK01 = TOOL / "05-钩子脚本" / "01-写入前查.py"
+HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
+
+
+def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -> Path:
+    root = Path(tempfile.mkdtemp(dir=REPO / ".ai-agent" / "work",
+                                prefix="_gate-")).resolve()
+    (root / "10-入口").mkdir(parents=True)
+    (root / "10-入口" / "00-入口文件.md").write_text("# 入口\n", encoding="utf-8")
+    (root / "4.4").mkdir()
+    (root / "临时").mkdir()
+    if active or stage_exit:
+        manifest = {"kind": "执行清单", "steps": [
+            {"id": "4.4", "monitor": "关",
+             "gate": ["python -c \"print('gate ok')\""]}
+        ]}
+        (root / "manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        state = {
+            "active": True, "batch": "gate-test", "profile": "doc-authoring",
+            "task_root": str(root), "manifest": str(root / "manifest.json"),
+            "current_step": "4.4", "step_dir": str(root / "4.4"),
+            "monitor": "关", "monitor_mode": "",
+            "semantic_review_required": False,
+            "split": "按特征", "split_sheet": "", "stage_exit": stage_exit,
+            "stop_attempts": 0, "passed": False,
+        }
+        (root / "批次状态.json").write_text(
+            json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    if stage_exit:
+        (root / "90-停点清单").mkdir()
+        status = "已办" if closed else "未办"
+        (root / "90-停点清单" / f"阶段出口-{stage_exit}.md").write_text(
+            "| 项 | 类型 | 状态 | 证据 |\n|---|---|---|---|\n"
+            f"| 出口一 | 机械 | {status} | 入口文件 |\n", encoding="utf-8")
+        (root / "40-正文编写").mkdir()
+        (root / "40-正文编写" / "10-第二批改动记录.md").write_text(
+            "| 块次 | 范围 | 状态 | 证据 |\n|---|---|---|---|\n"
+            "| 块一 | 正文 | 已办 | 入口文件 |\n", encoding="utf-8")
+        (root / "40-正文编写" / "09-第二批方案.md").write_text(
+            "| 块次 | 改动单元 | 位置 |\n|---|---|---|\n"
+            "| 块一 | B-01 | 4.4 |\n", encoding="utf-8")
+    return root
+
+
+def make_exempt_root() -> Path:
+    parent = REPO / ".ai-agent" / "work" / "通用指南v3.7-优化试跑"
+    root = Path(tempfile.mkdtemp(dir=parent, prefix="_gate-exempt-")).resolve()
+    (root / "10-入口").mkdir(parents=True)
+    (root / "10-入口" / "00-入口文件.md").write_text("# 入口\n", encoding="utf-8")
+    return root
+
+
+def add_grant(grant: dict) -> dict:
+    p = REPO / "闸门豁免.json"
+    old = json.loads(p.read_text(encoding="utf-8"))
+    d = json.loads(json.dumps(old))
+    d.setdefault("grants", []).append(grant)
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    return old
+
+
+def restore_exemption(old: dict) -> None:
+    p = REPO / "闸门豁免.json"
+    p.write_text(json.dumps(old, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def run_hook(hook: Path, payload: dict, root: Path):
+    env = dict(os.environ)
+    env["CLAUDE_PROJECT_DIR"] = str(REPO)
+    return subprocess.run(
+        [sys.executable, str(hook)], input=json.dumps(payload, ensure_ascii=False),
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env=env, cwd=str(root), timeout=60,
+    )
+
+
+def file_payload(root: Path, path: Path) -> dict:
+    return {"session_id": "test", "cwd": str(root),
+            "hook_event_name": "PreToolUse", "tool_name": "Write",
+            "tool_input": {"file_path": str(path)}}
+
+
+def bash_payload(root: Path, cmd: str) -> dict:
+    return {"session_id": "test", "cwd": str(root),
+            "hook_event_name": "PreToolUse", "tool_name": "Bash",
+            "tool_input": {"command": cmd}}
+
+
+def stop_payload(root: Path) -> dict:
+    return {"session_id": "test", "cwd": str(root),
+            "hook_event_name": "Stop"}
+
+
+def case(name: str, want: int, root: Path, hook: Path, payload: dict,
+         check_out: str = "") -> int:
+    try:
+        r = run_hook(hook, payload, root)
+        ok = r.returncode == want and (not check_out or check_out in (r.stdout or ""))
+        print(f"{'PASS' if ok else 'FAIL'}  {name}  期望 {want}，实际 {r.returncode}")
+        if not ok:
+            print((r.stderr or r.stdout or "").strip()[:400])
+        return 0 if ok else 1
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def main() -> int:
+    bad = 0
+    root = make_root()
+    bad += case("01 无运行态-步产出", 2, root, HOOK01,
+                file_payload(root, root / "4.4" / "out.md"))
+    root = make_root()
+    bad += case("01 无运行态-入口文件", 0, root, HOOK01,
+                file_payload(root, root / "10-入口" / "00-入口文件.md"))
+    root = make_root()
+    bad += case("01 无运行态-临时", 0, root, HOOK01,
+                file_payload(root, root / "临时" / "x.md"))
+    root = make_root()
+    bad += case("01 无运行态-Bash 步产出", 2, root, HOOK01,
+                bash_payload(root, "echo x > 4.4/out.md"))
+    root = make_root()
+    bad += case("01 无运行态-Bash 入口", 0, root, HOOK01,
+                bash_payload(root, "echo x > 10-入口/00-入口文件.md"))
+    root = make_root(active=True)
+    bad += case("01 活动-步目录", 0, root, HOOK01,
+                file_payload(root, root / "4.4" / "out.md"))
+    root = make_root(active=True)
+    bad += case("01 活动-目录外", 2, root, HOOK01,
+                file_payload(root, root / "other.md"))
+    root = make_root(active=True)
+    bad += case("01 活动-状态文件", 2, root, HOOK01,
+                file_payload(root, root / "批次状态.json"))
+    root = make_root()
+    bad += case("03 无运行态-入口", 2, root, HOOK03, stop_payload(root))
+    root = make_root(stage_exit="测试", closed=True)
+    bad += case("03 阶段出口-闭", 0, root, HOOK03, stop_payload(root))
+    root = make_root(stage_exit="测试", closed=False)
+    bad += case("03 阶段出口-开", 2, root, HOOK03, stop_payload(root))
+    root = make_root()
+    bad += case("00 未开工提醒", 0, root, HOOK00,
+                {"cwd": str(root)}, check_out="未开工")
+    root = make_root()
+    bad += case("01 豁免-工具目录", 0, root, HOOK01,
+                file_payload(root, REPO / "00-文档编制工具" / "05-执行纪律" / "00-说明文档.md"))
+    root = make_root()
+    bad += case("01 豁免-/dev/null", 0, root, HOOK01,
+                bash_payload(root, "echo x >/dev/null"))
+    root = make_exempt_root()
+    bad += case("03 豁免-任务根", 0, root, HOOK03, stop_payload(root))
+    root = make_exempt_root()
+    bad += case("00 豁免-任务根", 0, root, HOOK00,
+                {"cwd": str(root)}, check_out="开发豁免")
+    root = make_root()
+    old = add_grant({"target": str(root / "4.4" / "out.md"), "gate": "01-写入前查",
+                     "blocked": "未开工", "answer": "同意",
+                     "expires": "2026-12-10T00:00:00"})
+    try:
+        bad += case("01 按次-同意", 0, root, HOOK01,
+                    file_payload(root, root / "4.4" / "out.md"))
+    finally:
+        restore_exemption(old)
+    root = make_root()
+    old = add_grant({"target": str(root / "4.4" / "out.md"), "gate": "01-写入前查",
+                     "blocked": "未开工", "answer": "不同意",
+                     "expires": "2026-12-10T00:00:00"})
+    try:
+        bad += case("01 按次-不同意", 2, root, HOOK01,
+                    file_payload(root, root / "4.4" / "out.md"))
+    finally:
+        restore_exemption(old)
+    root = make_root()
+    old = add_grant({"target": str(root / "4.4" / "out.md"), "gate": "01-写入前查",
+                     "blocked": "未开工", "answer": "同意",
+                     "expires": "2026-12-09T00:00:00"})
+    try:
+        bad += case("01 按次-过期", 2, root, HOOK01,
+                    file_payload(root, root / "4.4" / "out.md"))
+    finally:
+        restore_exemption(old)
+    root = make_root()
+    old = add_grant({"dirs": [str(root)], "gate": "03-收工检查",
+                     "blocked": "未开工", "answer": "同意",
+                     "expires": "2026-12-10T00:00:00"})
+    try:
+        bad += case("03 按次-同意", 0, root, HOOK03, stop_payload(root))
+    finally:
+        restore_exemption(old)
+    for word in ("好", "OK", "继续"):
+        root = make_root()
+        old = add_grant({"target": str(root / "4.4" / "out.md"),
+                         "gate": "01-写入前查", "blocked": "未开工",
+                         "answer": word, "expires": "2026-12-10T00:00:00"})
+        try:
+            bad += case(f"01 按次-{word}", 0, root, HOOK01,
+                        file_payload(root, root / "4.4" / "out.md"))
+        finally:
+            restore_exemption(old)
+    print("")
+    total = 23
+    print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

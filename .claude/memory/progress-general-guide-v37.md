@@ -1,11 +1,11 @@
 ---
 name: progress-general-guide-v37
-description: v3.7 第一批与字段契约已交 b00944c4；下午从 7.3 重抽接
+description: v3.7 候选冻结 db9fe443；五查绿；第四停点四项未办；机制交接在 50 号
 metadata:
   node_type: memory
   type: project
   originSessionId: d43ae443-efa6-4e94-9440-063d0852699e
-  modified: 2026-12-09T04:06:54.620Z
+  modified: 2026-12-09T06:32:17.578Z
 ---
 
 2026-12-09 收工交接。工作现场 `.ai-agent/work/通用指南v3.7-优化试跑/`，不入库；下午若换机，工作现场要另拷。
@@ -18,4 +18,6 @@ metadata:
 
 **下午接点。** 7.3 已在候选副本重抽：1715 条抽 30 条，清单指纹 `dbebb54b`，种子 `16996d695cb7dfb9`，候选在 `90-停点清单/抽检候选-第四停点-重抽3.md`。确认人点 1 至 30 中的一个序号，审查代理核，确认人判与签。A464 的判定仍挂起，随这一轮重抽再看。之后进第二批 B-04 至 B-16 的 00 号正文改动，再到第四停点、读者回执与交付。
 
-相关：[[pending-antilazy-pilot]]、[[progress-general-guide-v35]]、[[pending-guide-v35-laziness]]。
+**2026-12-09 续。** 候选稿冻结 `db9fe443`，读数 396 段、21700 字、1012 句；23 单字 0，24 对偶 112，25 列名 75，27 字段契约 81 个模板全过。第二批 B-04 至 B-16 已落，含表行处理表 D-3-6-14、名实表 D-3-6-15、16 的 `表行` 与 `签收`、09 分层抽检、17 的 `出口`/`开关`/`校验`、03 缺省监视、05 说明。五查 run `20261209T134953-09b98d` 通过；批次停，缺省监视红 3 黄 1。第四停点出口四项未办：7.3 按新稿重抽、读者回执、审查回执、承重句回填。A512 与 A1622 回执未判；单路是否重跑未定。机制落地交接在 `.ai-agent/work/通用指南v3.7-优化试跑/50-监视机制改进/02-机制落地交接.md`。
+
+相关：[[pending-antilazy-pilot]]、[[progress-general-guide-v35]]、[[pending-guide-v35-laziness]]、[[pending-hook-gate-mechanism]]。

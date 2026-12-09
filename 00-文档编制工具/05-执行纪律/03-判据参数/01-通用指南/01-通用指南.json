@@ -1,5 +1,6 @@
 {
   "name": "00-通用指南-v3试点",
+  "mode": "base",
   "required_files": [
     "入口文件.md",
     "第一关/阅读记录.md",

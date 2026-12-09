@@ -64,6 +64,16 @@ def check_coverage() -> bool:
             and num_pos.returncode == 0 and num_neg.returncode == 1)
 
 
+def check_subagent() -> bool:
+    r = run([str(BASE / "08-子代理闸" / "01-子代理回归.py")])
+    return r.returncode == 0
+
+
+def check_gates() -> bool:
+    r = run([str(BASE / "09-门禁回归" / "01-门禁回归.py")])
+    return r.returncode == 0
+
+
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-模板核对.py"),
@@ -105,8 +115,18 @@ def main() -> int:
     else:
         print("FAIL  覆盖核对 正负样  期望 0/1，实际不符")
         bad += 1
+    if check_subagent():
+        print("PASS  子代理闸 正负样  期望 0，实际 0")
+    else:
+        print("FAIL  子代理闸 正负样  期望 0，实际 1")
+        bad += 1
+    if check_gates():
+        print("PASS  写入门与收工闸 正负样  期望 0，实际 0")
+    else:
+        print("FAIL  写入门与收工闸 正负样  期望 0，实际 1")
+        bad += 1
     print("")
-    total = len(cases) + 2
+    total = len(cases) + 4
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

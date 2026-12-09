@@ -1,5 +1,6 @@
 {
   "name": "10-报告编制手册-第二份试点",
+  "mode": "extend",
   "_note": "2026-12-08 回填：manifest 指 10 号 5.8 十四步的清单（manifest_fp/manifest_steps 与之一致）；执行清单是合并件，另存工作现场 manifests/10-报告编制手册-执行清单.json，不归本档型。count_prefixes 与 self_check 在首关产出定型后回填；ledger_routes 在首关审查拆分后回填。",
   "required_files": [
     "入口文件.md",

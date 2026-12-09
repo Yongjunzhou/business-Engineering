@@ -20,6 +20,24 @@
             "command": "python \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/01-写入前查.py\""
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/01-写入前查.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/04-子代理闸.py\""
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -49,6 +67,16 @@
           {
             "type": "command",
             "command": "python \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/03-收工检查.py\""
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/05-子代理收工.py\""
           }
         ]
       }

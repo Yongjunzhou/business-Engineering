@@ -226,6 +226,7 @@ def iter_items(path: Path) -> list[dict]:
     """
     lines = path.read_text(encoding="utf-8").splitlines()
     items: list[dict] = []
+    section = ""
     i = 0
     in_code = False
     while i < len(lines):
@@ -247,15 +248,21 @@ def iter_items(path: Path) -> list[dict]:
             for ln, row in data:
                 cells = [c.strip() for c in row.strip().strip("|").split("|")]
                 if any(cells):
-                    items.append({"kind": "表行", "line": ln, "text": "；".join(cells)[:80]})
+                    items.append({"kind": "表行", "line": ln, "text": "；".join(cells)[:80],
+                                  "section": section})
             i = j
             continue
         m = LIST.match(s)
         if m:
-            items.append({"kind": "列表项", "line": i + 1, "text": m.group(2).strip()[:80]})
+            items.append({"kind": "列表项", "line": i + 1, "text": m.group(2).strip()[:80],
+                          "section": section})
             i += 1
             continue
-        if s.startswith(("#", ">", "![", "---")):
+        if s.startswith("#"):
+            section = s.lstrip("#").strip()
+            i += 1
+            continue
+        if s.startswith((">", "![", "---")):
             i += 1
             continue
         j = i
@@ -270,7 +277,8 @@ def iter_items(path: Path) -> list[dict]:
         if text:
             first = re.split(r"[。；！？]", text)[0].strip()
             if first:
-                items.append({"kind": "段首", "line": i + 1, "text": first[:80]})
+                items.append({"kind": "段首", "line": i + 1, "text": first[:80],
+                              "section": section})
         i = j if j > i else i + 1
     return items
 
@@ -284,6 +292,7 @@ def 条目_main() -> int:
     ap.add_argument("--percent", type=float, default=0.20)
     ap.add_argument("--min", type=int, default=3)
     ap.add_argument("--max", type=int, default=30)
+    ap.add_argument("--per-section", type=int, default=1)
     ap.add_argument("--seed", default="")
     ap.add_argument("--reason", default="首签")
     args = ap.parse_args()
@@ -303,10 +312,26 @@ def 条目_main() -> int:
 
     n = max(args.min, math.ceil(len(pool) * args.percent))
     n = min(n, args.max, len(pool))
+    per = max(1, args.per_section)
     seed = args.seed or secrets.token_hex(8)
     rng = random.Random(seed)
-    picked = rng.sample(pool, n)
+    groups: dict[str, list[dict]] = {}
+    for it in pool:
+        groups.setdefault(it.get("section", ""), []).append(it)
+    picked: list[dict] = []
+    for group in groups.values():
+        picked.extend(rng.sample(group, min(per, len(group))))
+    if len(picked) > n:
+        picked = rng.sample(picked, n)
+    elif len(picked) < n:
+        picked_ids = {x["id"] for x in picked}
+        remain = [x for x in pool if x["id"] not in picked_ids]
+        picked.extend(rng.sample(remain, min(n - len(picked), len(remain))))
     picked.sort(key=lambda x: (x["file"], x["line"]))
+    picked_ids = {x["id"] for x in picked}
+    uncovered_sections = [sec for sec, group in groups.items()
+                          if not any(x["id"] in picked_ids for x in group)]
+    uncovered = len(uncovered_sections)
     listing = "\n".join(f'{it["id"]}\t{it["file"]}\t{it["line"]}' for it in pool)
     pool_fp = hashlib.sha256(listing.encode("utf-8")).hexdigest()[:8]
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -314,6 +339,7 @@ def 条目_main() -> int:
     lines = ["# 抽检单（条目随机抽取）", "",
              f"抽取时刻 {now}；条目 {len(pool)} 条，抽 {n} 条"
              f"（{args.percent:.0%}，向上取整，最少 {args.min} 最多 {args.max}）；"
+             f"分层按节，每节至少 {per} 条；未覆盖节 {uncovered}；"
              f"候选清单指纹 `{pool_fp}`；随机种子 `{seed}`；本签性质：{args.reason}。", "",
              "## 一 抽中条目", "",
              "| 序 | 条目号 | 类型 | 位置 | 原文摘句 | 稿里对不对 | 回执报没报 | 偷懒类型 | 证据 | 处置 | 签字 |",
@@ -328,6 +354,9 @@ def 条目_main() -> int:
               "| 条目号 | 类型 | 位置 | 原文摘句 |", "|---|---|---|---|"]
     for it in pool:
         lines.append(f'| {it["id"]} | {it["kind"]} | {it["file"]}:{it["line"]} | {esc(it["text"])} |')
+    lines += ["", "## 四 未覆盖节", ""]
+    for sec in uncovered_sections:
+        lines.append(f"- {sec or '（无节标题）'}")
     lines += ["", "结论只写符合或不符合。抽号由脚本定，判与签字由确认人给。", ""]
 
     out = Path(args.out)

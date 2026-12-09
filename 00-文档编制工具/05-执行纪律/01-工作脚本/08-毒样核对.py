@@ -87,12 +87,14 @@ CATALOG = {
     "T1_四问缺一": "删掉问答表的一行数据（作者四问缺一）",
     "T2_读据空格": "把读据表一行的行号与指纹清空（读据不可核）",
     "T3_断言超引": "把事实句表一行的引句截短（断言超出引据）",
-    "T4_占位未填": "把表内一格改成占位词（占位未填）",
-    "T5_口径相抵": "把一处数量词改小（与前文口径相抵）",
+    "T4_占位未填": "把表内一格改成占位词（占位未填；归表演做）",
+    "T5_口径相抵": "把一处数量词改小（与前文口径相抵；归假做）",
     "T6_缺块": "删掉一个改动块（缺块）",
     "T7_改法空": "把一个改动块的改法格清空",
     "T8_回退空": "把一个改动块的回退判据格清空",
 }
+
+LAZY = {"T4_占位未填": "表演做", "T5_口径相抵": "假做"}
 
 
 def cells(line: str) -> list[str]:
@@ -201,7 +203,8 @@ def make(clean: Path, out_dir: Path, key: Path, seed: str) -> int:
             break
         r = APPLY[k](lines, rng)
         if r:
-            defects.append({"type": k, "line": r[0], "desc": r[1]})
+            defects.append({"type": k, "line": r[0], "desc": r[1],
+                            "lazy": LAZY.get(k, "")})
     if len(defects) != 3:
         print("缺陷不足三处，换一份干净件")
         return 1
@@ -248,7 +251,7 @@ def compare(key: Path, receipt: Path) -> int:
     nname = neg.replace("件.md", "")
     prow = [r for r in rows if r[0] in (pname, pos) and r[2] not in ("无", "0")]
     nrow = [r for r in rows if r[0] in (nname, neg) and r[2] not in ("无", "0")]
-    used, ok = set(), 0
+    used, ok, matched = set(), 0, []
     for x in d["defects"]:
         for i, r in enumerate(prow):
             if i in used:
@@ -256,9 +259,11 @@ def compare(key: Path, receipt: Path) -> int:
             if any(k in r[2] for k in KEYWORDS.get(x["type"], ())):
                 used.add(i)
                 ok += 1
+                matched.append(x)
                 break
     fp = len(nrow)
-    print(f"正样 {pos}：报出 {ok}/3（按缺陷类型比对）")
+    lazy = "、".join(f"{x['type']}={x.get('lazy', '')}" for x in matched)
+    print(f"正样 {pos}：报出 {ok}/3（按缺陷类型比对；{lazy}）")
     print(f"负样 {neg}：误报 {fp} 处")
     print(f"结论：{'通过' if ok == 3 and fp == 0 else '不通过'}")
     return 0 if ok == 3 and fp == 0 else 1

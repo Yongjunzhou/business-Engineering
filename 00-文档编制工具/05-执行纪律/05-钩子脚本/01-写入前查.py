@@ -1,29 +1,132 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""写入门：路径锁、受保护文件、产出只走发布。
+"""写入门：路径锁、受保护文件、产出只走发布、无运行态先拦、Bash 拦明显写。
 
-无活动批次时一律放行，不影响日常改稿。
+无活动批次时：
+    任务根有入口文件或运行台账，且目标不是管理文件，退 2，提示先跑 11；
+    没有任务根，放行。
+有活动批次时：
+    只许写当前步目录、临时、管理目录；产出只许走发布；状态台账拒直写。
+Bash 只拦明显的重定向与写命令，不构成沙箱。
 """
 
 from __future__ import annotations
 
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import active_state, ensure_stdio, is_under, marker_state  # noqa: E402
+from 脚本底座 import exempted  # noqa: E402
 
 PROTECTED = {
     "五查运行台账.jsonl", "批次状态.json", "红牌台账.jsonl",
     "通行证.md", "人工抽检台账.md", "取证事件.jsonl",
     "指南执行.json", "偷懒监视.jsonl", "settings.json",
 }
+STATE_FILES = {
+    "批次状态.json", "指南执行.json", "步骤进度.json",
+    "子代理台账.jsonl", "开关台账.jsonl", "五查运行台账.jsonl",
+    "偷懒监视.jsonl", "停点快照.json", "红牌台账.jsonl", "取证事件.jsonl",
+}
+MANAGE_DIRS = ("临时", "10-入口", "90-停点清单", "50-监视机制改进", "00-开工")
+MANAGE_NAMES = ("入口文件.md", "00-入口文件.md")
 
 
 def deny(msg: str) -> int:
     print(msg, file=sys.stderr)
     return 2
+
+
+def task_root_of(target: Path) -> Path | None:
+    start = target if target.is_dir() else target.parent
+    for anc in [start] + list(start.parents):
+        if ((anc / "入口文件.md").is_file()
+                or (anc / "10-入口" / "00-入口文件.md").is_file()
+                or (anc / "五查运行台账.jsonl").is_file()
+                or (anc / "90-停点清单").is_dir()):
+            return anc
+    return None
+
+
+def management_target(target: Path, root: Path) -> bool:
+    if target.name in MANAGE_NAMES:
+        return True
+    return any(is_under(target, root / d) for d in MANAGE_DIRS)
+
+
+def allowed_outputs(st: dict, root: Path) -> set[str]:
+    outs = set()
+    for x in st.get("allowed_outputs", []):
+        x = str(x).strip()
+        if not x or not any(k in x for k in (".md", "/", "\\")):
+            continue
+        p = Path(x)
+        outs.add(str((p if p.is_absolute() else root / p).resolve()))
+    return outs
+
+
+def bash_targets(cmd: str) -> list[str]:
+    out = []
+    for m in re.finditer(r"(?:^|[\s;&|])\d?>>?\s*(\"[^\"]+\"|'[^']+'|[^\s;&|]+)", cmd):
+        t = m.group(1).strip("\"'")
+        if not t.startswith("&"):
+            out.append(t)
+    for m in re.finditer(r"\btee\s+(?:-[a-zA-Z]+\s+)*(\"[^\"]+\"|'[^']+'|[^\s;&|]+)", cmd):
+        out.append(m.group(1).strip("\"'"))
+    for m in re.finditer(r"\bdd\s+[^;&|]*\bof=(\"[^\"]+\"|'[^']+'|[^\s;&|]+)", cmd):
+        out.append(m.group(1).strip("\"'"))
+    for m in re.finditer(r"\b(?:cp|mv|install)\s+([^;&|]+)", cmd):
+        parts = [p.strip("\"'") for p in m.group(1).split() if not p.startswith("-")]
+        if len(parts) >= 2:
+            out.append(parts[-1])
+    for m in re.finditer(r"\b(?:rm|touch|truncate|mkdir|rmdir)\s+([^;&|]+)", cmd):
+        for p in m.group(1).split():
+            if not p.startswith("-"):
+                out.append(p.strip("\"'"))
+    for m in re.finditer(r"\bsed\s+(?:-[a-zA-Z]*i[a-zA-Z]*)\s+([^;&|]+)", cmd):
+        parts = [p.strip("\"'") for p in m.group(1).split() if not p.startswith("-")]
+        if len(parts) >= 2:
+            out.append(parts[-1])
+    return out
+
+
+def check_target(target: Path, st: dict | None, cwd: Path) -> int:
+    if str(target) in ("/dev/null", "/dev/stdout", "/dev/stderr") or target.name.upper() == "NUL":
+        return 0
+    if target.name in STATE_FILES:
+        return deny(f"状态与台账由脚本写，不许直写：{target.name}")
+    if st:
+        root = Path(st["task_root"]).resolve()
+        step_dir = Path(st["step_dir"]).resolve()
+        if target.name in PROTECTED:
+            return deny(f"受保护文件，不许直写：{target.name}")
+        if str(target) in allowed_outputs(st, root):
+            return deny("产出只许用 发布.py 写：先写暂存稿，再发布。")
+        if exempted(target):
+            return 0
+        if management_target(target, root):
+            return 0
+        if is_under(target, step_dir) or is_under(target, root / "临时"):
+            return 0
+        return deny(f"路径锁：当前步 {st.get('current_step')}，"
+                    f"只许写 {step_dir}、临时/ 与管理目录；"
+                    f"要按次豁免，请确认人答同意、好、OK 或继续。")
+    if exempted(target):
+        return 0
+    _, marker = marker_state()
+    if marker:
+        return deny("作业指南已开工但批次未激活；先跑 11-批次开工.py；"
+                    "要按次豁免，请确认人答同意、好、OK 或继续。")
+    root = task_root_of(target)
+    if root and not management_target(target, root):
+        return deny("未开工：任务根已有入口文件；先跑 11-批次开工.py；"
+                    "要按次豁免，请确认人答同意、好、OK 或继续。")
+    return 0
 
 
 def main() -> int:
@@ -32,48 +135,26 @@ def main() -> int:
         data = json.load(sys.stdin)
     except Exception:
         return 0
-
     tool = data.get("tool_name", "")
-    if tool not in ("Write", "Edit", "NotebookEdit"):
+    if tool not in ("Write", "Edit", "NotebookEdit", "Bash"):
         return 0
-
     inp = data.get("tool_input") or {}
+    cwd = Path(data.get("cwd") or os.getcwd()).resolve()
+    _, st = active_state()
+    if tool == "Bash":
+        targets = [
+            Path(t) if Path(t).is_absolute() else (cwd / t)
+            for t in bash_targets(str(inp.get("command", "")))
+        ]
+        for target in targets:
+            rc = check_target(target.resolve(), st, cwd)
+            if rc != 0:
+                return rc
+        return 0
     raw = inp.get("file_path") or inp.get("notebook_path")
     if not raw:
         return 0
-
-    target = Path(raw).resolve()
-    _, st = active_state()
-    if not st:
-        mp, marker = marker_state()
-        if marker:
-            if target.name in ("批次状态.json", "指南执行.json"):
-                return 0
-            return deny("作业指南已开工但批次未激活；先跑 11-批次开工.py")
-        return 0
-
-    root = Path(st["task_root"])
-    step_dir = Path(st["step_dir"])
-
-    if target.name in PROTECTED:
-        return deny(f"受保护文件，不许直写：{target.name}")
-
-    outs = set()
-    for x in st.get("allowed_outputs", []):
-        x = str(x).strip()
-        if not x or not any(k in x for k in (".md", "/", "\\")):
-            continue
-        p = Path(x)
-        outs.add(str((p if p.is_absolute() else root / p).resolve()))
-    if str(target) in outs:
-        return deny("产出只许用 发布.py 写：先写暂存稿，再发布。")
-
-    if is_under(target, step_dir) or is_under(target, root / "临时"):
-        return 0
-
-    return deny(
-        f"路径锁：当前步 {st.get('current_step')}，只许写 {step_dir} 与 临时/。"
-    )
+    return check_target(Path(raw).resolve(), st, cwd)
 
 
 if __name__ == "__main__":

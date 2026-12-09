@@ -114,11 +114,9 @@ def ledger_rc(task_root: Path) -> int | None:
         for key in ("rc", "exit", "code", "returncode"):
             if key in rec:
                 try:
-                    val = int(rec[key])
+                    return int(rec[key])
                 except Exception:
                     continue
-                if val != 0:
-                    return val
     return 0
 
 
@@ -132,6 +130,38 @@ def md_files(task_root: Path) -> list[Path]:
             continue
         out.append(p)
     return out
+
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+
+
+def resolve_evidence(task_root: Path, evidence: str) -> tuple[Path | None, int | None, int | None]:
+    ev = evidence.strip().strip("`")
+    raw = ev
+    start = end = None
+    m = re.match(r"^(.+):(\d+)(?:-(\d+))?$", ev)
+    if m and not (len(m.group(1)) == 1 and m.group(1).isalpha()):
+        raw = m.group(1)
+        start = int(m.group(2))
+        end = int(m.group(3)) if m.group(3) else start
+    p = Path(raw)
+    candidates = [p] if p.is_absolute() else [task_root / raw, REPO_ROOT / raw]
+    for c in candidates:
+        if c.is_file():
+            return c, start, end
+    return None, start, end
+
+
+def evidence_ok(task_root: Path, evidence: str) -> tuple[bool, str]:
+    path, start, end = resolve_evidence(task_root, evidence)
+    if path is None:
+        return False, "证据路径打不开"
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    if not lines:
+        return False, "证据文件为空"
+    if start is not None and end is not None and end > len(lines):
+        return False, f"行段 {start} 至 {end} 超出文件 {len(lines)} 行"
+    return True, ""
 
 
 def check(task_root: Path, step_dir: Path | None) -> int:
@@ -148,8 +178,13 @@ def check(task_root: Path, step_dir: Path | None) -> int:
             kind = "跳步" if category == MECH else "浅做"
             sev = RED if category == MECH else YELLOW
             flag(flags, kind, sev, name, f"未办：{name}")
-        elif status == "已办" and evidence in ("", "无"):
-            flag(flags, "表演做", RED, name, f"已办但无证据：{name}")
+        elif status == "已办":
+            if evidence in ("", "无"):
+                flag(flags, "表演做", RED, name, f"已办但无证据：{name}")
+            else:
+                ok, why = evidence_ok(task_root, evidence)
+                if not ok:
+                    flag(flags, "假做", RED, name, f"已办但{why}：{name}")
         elif status == "不适用" and not evidence:
             flag(flags, "浅做", YELLOW, name, f"不适用但未写理由：{name}")
 
@@ -241,6 +276,152 @@ def stop_list(task_root: Path, out: Path) -> int:
     return 0
 
 
+def verify_chain(task_root: Path) -> int:
+    path = task_root / "偷懒监视.jsonl"
+    if not path.is_file():
+        print("没有监视日志，链不算有")
+        return 0
+    prev = ""
+    lines = [x for x in path.read_text(encoding="utf-8", errors="replace").splitlines() if x.strip()]
+    for n, line in enumerate(lines, 1):
+        try:
+            rec = json.loads(line)
+        except Exception:
+            print(f"第 {n} 行不是 JSON")
+            return 2
+        got = rec.pop("hash", None)
+        ph = rec.pop("prev_hash", None)
+        if not got or ph is None:
+            print(f"第 {n} 行缺 hash 或 prev_hash")
+            return 2
+        body = json.dumps(rec, ensure_ascii=False, sort_keys=True)
+        want = hashlib.sha256((ph + body).encode("utf-8")).hexdigest()[:16]
+        if ph != prev or got != want:
+            print(f"第 {n} 行断链：prev_hash 或 hash 不符")
+            return 2
+        prev = got
+    print(f"链完整，{len(lines)} 条")
+    return 0
+
+
+def read_json(path: Path) -> dict:
+    if not path.is_file():
+        return {}
+    try:
+        return json.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return {}
+
+
+def switch_audit(task_root: Path) -> int:
+    st = read_json(task_root / "批次状态.json")
+    mk = read_json(task_root / "指南执行.json")
+    active = bool(st.get("active"))
+    state_monitor = str(st.get("monitor", "")).strip()
+    state_mode = str(st.get("monitor_mode", "")).strip()
+    marker_mode = str(mk.get("monitor_mode", "")).strip()
+    manifest_monitor = ""
+    if st.get("manifest"):
+        m = read_json(Path(st["manifest"]))
+        step = next((s for s in m.get("steps", [])
+                     if str(s.get("id")) == str(st.get("current_step"))), None)
+        if step is not None:
+            manifest_monitor = str(step.get("monitor", "开")).strip() or "开"
+    problems = []
+    if active:
+        if manifest_monitor and manifest_monitor != state_monitor:
+            problems.append("清单监控与状态监控不一致")
+        want = "strict" if state_monitor == "开" else ""
+        if state_mode != want:
+            problems.append("状态 monitor_mode 与监控值不符")
+        if marker_mode != want:
+            problems.append("标记 monitor_mode 与状态不符")
+    elif marker_mode:
+        problems.append("有标记无活动批次，半开")
+    verdict = "一致" if not problems else "不一致：" + "；".join(problems)
+    rows = [
+        ("批次", str(st.get("batch", ""))),
+        ("当前步", str(st.get("current_step", ""))),
+        ("状态 active", str(active)),
+        ("状态监控", state_monitor or "无"),
+        ("状态 monitor_mode", state_mode or "空"),
+        ("清单监控", manifest_monitor or "无"),
+        ("标记 monitor_mode", marker_mode or "空"),
+        ("判定", verdict),
+    ]
+    print("| 项 | 值 |")
+    print("|---|---|")
+    for k, v in rows:
+        print(f"| {k} | {v} |")
+    return 0 if not problems else 2
+
+
+def table_rows(path: Path, required: tuple[str, ...]) -> list[dict]:
+    if not path.is_file():
+        return []
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for block in tables(text):
+        header = cells(block[0])
+        if all(c in header for c in required):
+            rows = []
+            for line in block[2:]:
+                cs = cells(line)
+                if len(cs) < len(header):
+                    cs += [""] * (len(header) - len(cs))
+                rows.append(dict(zip(header, cs)))
+            return rows
+    return []
+
+
+def exit_check(task_root: Path, stage: str, exit_file: str, record: str, plan: str) -> int:
+    problems = []
+    exit_path = Path(exit_file) if exit_file else task_root / "90-停点清单" / f"阶段出口-{stage}.md"
+    if not exit_path.is_absolute():
+        exit_path = Path.cwd() / exit_path
+    rows = table_rows(exit_path, ("项", "类型", "状态", "证据"))
+    if not rows:
+        problems.append(f"阶段出口表缺失或没有出口项：{exit_path}")
+    for row in rows:
+        name = row.get("项", "").strip()
+        status = row.get("状态", "").strip()
+        ev = row.get("证据", "").strip()
+        if status == "未办":
+            problems.append(f"未办：{name}")
+        elif status == "已办" and ev in ("", "无"):
+            problems.append(f"已办无证据：{name}")
+        elif status == "不适用" and not ev:
+            problems.append(f"不适用无理由：{name}")
+        elif status not in ("已办", "未办", "不适用"):
+            problems.append(f"状态坏值：{name}｜{status}")
+    rec_path = Path(record) if record else task_root / "40-正文编写" / "10-第二批改动记录.md"
+    if not rec_path.is_absolute():
+        rec_path = Path.cwd() / rec_path
+    blocks = table_rows(rec_path, ("块次", "范围", "状态", "证据"))
+    if not blocks:
+        problems.append(f"块状态表缺失：{rec_path}")
+    for row in blocks:
+        if row.get("状态", "").strip() == "未办":
+            problems.append(f"块未办：{row.get('块次', '').strip()}")
+    plan_path = Path(plan) if plan else task_root / "40-正文编写" / "09-第二批方案.md"
+    if not plan_path.is_absolute():
+        plan_path = Path.cwd() / plan_path
+    plan_blocks = table_rows(plan_path, ("块次", "改动单元", "位置"))
+    if plan_blocks:
+        plan_names = [r.get("块次", "").strip() for r in plan_blocks if r.get("块次", "").strip()]
+        rec_names = [r.get("块次", "").strip() for r in blocks if r.get("块次", "").strip()]
+        missing = [x for x in plan_names if x not in rec_names]
+        extra = [x for x in rec_names if x not in plan_names]
+        if missing:
+            problems.append("改动记录缺块：" + "、".join(missing))
+        if extra:
+            problems.append("改动记录多块：" + "、".join(extra))
+    print(f"阶段出口：{stage}")
+    for p in problems:
+        print(f"- {p}")
+    print(f"结论：{'未闭合' if problems else '闭合'}")
+    return 2 if problems else 0
+
+
 def self_test(task_root: Path) -> int:
     if not task_root.is_dir():
         print(f"任务根不存在：{task_root}")
@@ -267,6 +448,16 @@ def main() -> int:
     p3 = sub.add_parser("停点清单")
     p3.add_argument("--task-root", required=True)
     p3.add_argument("--out", default="")
+    p4 = sub.add_parser("校验")
+    p4.add_argument("--task-root", required=True)
+    p5 = sub.add_parser("开关")
+    p5.add_argument("--task-root", required=True)
+    p6 = sub.add_parser("出口")
+    p6.add_argument("--task-root", required=True)
+    p6.add_argument("--stage", default="第四停点")
+    p6.add_argument("--exit-file", default="")
+    p6.add_argument("--record", default="")
+    p6.add_argument("--plan", default="")
     args = ap.parse_args()
     root = Path(args.task_root).resolve()
     if args.cmd == "自检":
@@ -274,6 +465,12 @@ def main() -> int:
     if args.cmd == "检查":
         step = Path(args.step_dir).resolve() if args.step_dir else None
         return check(root, step)
+    if args.cmd == "校验":
+        return verify_chain(root)
+    if args.cmd == "开关":
+        return switch_audit(root)
+    if args.cmd == "出口":
+        return exit_check(root, args.stage, args.exit_file, args.record, args.plan)
     out = Path(args.out).resolve() if args.out else root / "停点产出清单.md"
     return stop_list(root, out)
 
