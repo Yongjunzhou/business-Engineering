@@ -12,11 +12,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _钩子共用 import active_state, ensure_stdio, is_under  # noqa: E402
+from _钩子共用 import active_state, ensure_stdio, is_under, marker_state  # noqa: E402
 
 PROTECTED = {
     "五查运行台账.jsonl", "批次状态.json", "红牌台账.jsonl",
     "通行证.md", "人工抽检台账.md", "取证事件.jsonl",
+    "指南执行.json", "偷懒监视.jsonl", "settings.json",
 }
 
 
@@ -44,6 +45,11 @@ def main() -> int:
     target = Path(raw).resolve()
     _, st = active_state()
     if not st:
+        mp, marker = marker_state()
+        if marker:
+            if target.name in ("批次状态.json", "指南执行.json"):
+                return 0
+            return deny("作业指南已开工但批次未激活；先跑 11-批次开工.py")
         return 0
 
     root = Path(st["task_root"])

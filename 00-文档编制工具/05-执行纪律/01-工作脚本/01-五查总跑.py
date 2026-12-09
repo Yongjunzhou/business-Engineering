@@ -396,7 +396,7 @@ def 真查_run(step_dir, ctx: dict) -> list[dict]:
 
     if ctx.get("run09", True):
         cmd = [sys.executable,
-               str(ROOT / "00-文档编制工具" / "03-形式扫描" / "09-读据核对.py"),
+               str(ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本" / "18-读据核对.py"),
                str(src)]
         snap = ctx.get("snapshot_dir")
         if snap:

@@ -2,8 +2,8 @@
 """停点正本形式关：除通用指南外，其他文档不得规定停点。
 
 用法：
-    python 08-停点正本-形式关.py            # 有命中退出码 1
-    python 08-停点正本-形式关.py --report   # 只报告，退出码 0
+    python 21-停点形式.py            # 有命中退出码 1
+    python 21-停点形式.py --report   # 只报告，退出码 0
 """
 
 from __future__ import annotations
@@ -13,7 +13,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 MUST_ZERO = [
     "00-文档编制工具/00-指南手册/01-文档编制路由说明.md",
@@ -78,6 +78,7 @@ ALLOW_ANY = [
     r"停点清单",
     r"停点正本",
     r"停点规则",
+    r"越权定义停点",
     r"停点按",
     r"停点照",
     r"停点回",

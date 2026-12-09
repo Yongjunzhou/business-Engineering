@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 import uuid
 from datetime import datetime
@@ -35,6 +36,7 @@ def main() -> int:
     ap.add_argument("--input", action="append", default=[])
     ap.add_argument("--manifest", default="")
     ap.add_argument("--agent", default="主笔")
+    ap.add_argument("--confirmer", default="确认人")
     ap.add_argument("--semantic-review", action="store_true",
                     help="本批要求语义审查回执；收工与门禁都核")
     ap.add_argument("--force", action="store_true")
@@ -128,6 +130,28 @@ def main() -> int:
         "passed": False,
         "issued_at": now,
     }
+    monitor = Path(__file__).resolve().parent / "17-偷懒监视.py"
+    r = subprocess.run(
+        [sys.executable, str(monitor), "自检", "--task-root", str(task_root)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=60,
+    )
+    if r.returncode != 0:
+        print((r.stdout or r.stderr or "偷懒监视自检未过").strip())
+        return 2
+
+    marker = {
+        "guide": str(guide),
+        "profile": state["profile"],
+        "task_root": str(task_root),
+        "step_dir": str(step_dir),
+        "monitor_script": str(monitor),
+        "monitor_mode": "strict",
+        "confirmer": args.confirmer,
+        "started_at": now,
+    }
+    (task_root / "指南执行.json").write_text(
+        json.dumps(marker, ensure_ascii=False, indent=2), encoding="utf-8")
     (task_root / "批次状态.json").write_text(
         json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 

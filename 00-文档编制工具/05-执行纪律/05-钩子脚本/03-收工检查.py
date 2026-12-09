@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _钩子共用 import active_state, ensure_stdio, run_checks  # noqa: E402
+from _钩子共用 import active_state, ensure_stdio, marker_state, run_checks  # noqa: E402
 
 TOOL_DIR = Path(__file__).resolve().parents[1]
 
@@ -36,6 +36,10 @@ def main() -> int:
     ensure_stdio()
     state_path, st = active_state()
     if not st:
+        mp, marker = marker_state()
+        if marker:
+            print("作业指南已开工但批次未激活；先跑 11-批次开工.py", file=sys.stderr)
+            return 2
         return 0
 
     r = run_checks(
@@ -61,6 +65,19 @@ def main() -> int:
                 print("语义审查回执未过，先改再收工：\n" + "\n".join(lines),
                       file=sys.stderr)
                 return 2
+        monitor = TOOL_DIR / "01-工作脚本" / "17-偷懒监视.py"
+        r3 = subprocess.run(
+            [sys.executable, str(monitor), "检查",
+             "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=120,
+        )
+        if r3.returncode == 2:
+            st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+            save(state_path, st)
+            tail = [x for x in (r3.stdout or "").splitlines() if x.strip()][-4:]
+            print("偷懒监视红灯，先改再收工：\n" + "\n".join(tail), file=sys.stderr)
+            return 2
         st["passed"] = True
         st["stop_attempts"] = 0
         save(state_path, st)
@@ -70,8 +87,8 @@ def main() -> int:
     if st["stop_attempts"] >= 3:
         st["frozen"] = True
         save(state_path, st)
-        print("本步连续三轮五查未过，已冻结，等人工处置。", file=sys.stderr)
-        return 0
+        print("本步连续三轮五查未过，已冻结，等人工解冻。", file=sys.stderr)
+        return 2
 
     save(state_path, st)
     fails = [x for x in (r.stdout or "").splitlines() if "[FAIL]" in x][:10]

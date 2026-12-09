@@ -43,6 +43,26 @@ def active_state():
     return None, None
 
 
+def marker_state():
+    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or ROOT)
+    work = root / ".ai-agent" / "work"
+    if not work.is_dir():
+        return None, None
+    candidates = sorted(
+        work.rglob("指南执行.json"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    )
+    for p in candidates:
+        try:
+            st = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            continue
+        if st.get("monitor_mode"):
+            return p, st
+    return None, None
+
+
 def is_under(path: Path, base: Path) -> bool:
     try:
         path.resolve().relative_to(base.resolve())

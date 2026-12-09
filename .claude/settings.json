@@ -33,6 +33,16 @@
         ]
       }
     ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/00-会话启动.py\""
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

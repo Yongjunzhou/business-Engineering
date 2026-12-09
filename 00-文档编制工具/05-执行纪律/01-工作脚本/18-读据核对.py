@@ -3,7 +3,7 @@
 """读据核对：核对研读记录里的原文引句、标称行号与文件指纹。
 
 用法：
-    python 00-文档编制工具/03-形式扫描/09-读据核对.py <含读据表的md文件> [--report]
+    python 00-文档编制工具/05-执行纪律/01-工作脚本/18-读据核对.py <含读据表的md文件> [--report]
 
 判据：
     1. 每行有文件路径、可解析的行号、原文引句。
@@ -20,7 +20,7 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 HANDBOOK = ROOT / "00-文档编制工具" / "00-指南手册"
 RANGE_RE = re.compile(r"(\d+)\s*[—\-~－]\s*(\d+)")
 HEX8_RE = re.compile(r"^[0-9a-fA-F]{8}$")
