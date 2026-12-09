@@ -72,3 +72,4 @@
 {"flag_id": "F-0001", "ts": "2026-12-09 18:47:58", "type": "浅做", "severity": "黄", "step": "最终验收", "evidence": "未办：最终验收", "status": "未闭合", "prev_hash": "8798ba46bb2a818a", "hash": "76d323df2f735b45"}
 {"flag_id": "F-0001", "ts": "2026-12-09 18:48:56", "type": "浅做", "severity": "黄", "step": "最终验收", "evidence": "未办：最终验收", "status": "未闭合", "prev_hash": "76d323df2f735b45", "hash": "fd003fd7a9838f6f"}
 {"flag_id": "F-0001", "ts": "2026-12-09 18:50:32", "type": "浅做", "severity": "黄", "step": "最终验收", "evidence": "未办：最终验收", "status": "未闭合", "prev_hash": "fd003fd7a9838f6f", "hash": "9951ad621deaa8f4"}
+{"flag_id": "F-0001", "ts": "2026-12-09 18:51:27", "type": "浅做", "severity": "黄", "step": "最终验收", "evidence": "未办：最终验收", "status": "未闭合", "prev_hash": "9951ad621deaa8f4", "hash": "4433c30e381a9dbd"}
