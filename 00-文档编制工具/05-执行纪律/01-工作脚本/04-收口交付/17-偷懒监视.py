@@ -49,8 +49,14 @@ def tables(text: str):
         yield block
 
 
-def action_rows(task_root: Path) -> list[dict]:
-    paths = sorted(task_root.rglob("停点动作清单.md"))
+def action_rows(task_root: Path, step_dir: Path | None = None) -> list[dict]:
+    paths = []
+    if step_dir:
+        p = step_dir / "停点动作清单.md"
+        if p.is_file():
+            paths = [p]
+    if not paths:
+        paths = sorted(task_root.rglob("停点动作清单.md"))
     if not paths:
         return []
     path = paths[0]
@@ -166,7 +172,7 @@ def evidence_ok(task_root: Path, evidence: str) -> tuple[bool, str]:
 
 def check(task_root: Path, step_dir: Path | None) -> int:
     flags: list[dict] = []
-    rows = action_rows(task_root)
+    rows = action_rows(task_root, step_dir)
     if not rows:
         flag(flags, "跳步", RED, "停点", "停点动作清单缺失或没有动作表")
     for row in rows:
