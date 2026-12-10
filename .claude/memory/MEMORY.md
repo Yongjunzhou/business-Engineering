@@ -21,7 +21,7 @@
   - [挂账：钩子闸门机制落地](pending-hook-gate-mechanism.md) — 设计稿 03；一表一账三闸；四件待点头
   - [v1 原型：多会话并行与钩子归户](pending-multi-session-hooks.md) — 已被工作项模型取代；代码未提交
   - [定案：执行纪律工作项模型](pending-work-item-model.md) — v4 四对象、两指针；v1.0 同机最小闭环，v1.1 跨机与审阅；三轮评审已处置
-  - [步骤运行器合成试点](progress-step-runner-pilot.md) — 合成 13/13；机制已修；1.5 至 1.8 已重写并补回执；下一步 1.9
+  - [步骤运行器合成试点](progress-step-runner-pilot.md) — 合成 13/13；机制已修；毒样逐条对账已加；1.5 至 1.9、2.1/2.2 已修复；下一步 2.3
   - [通用指南 v3.7 第一批与字段契约](progress-general-guide-v37.md) — 已交 `b00944c4`；下午从 7.3 重抽接
   - [挂账：v3.5 三处偷懒检出](pending-guide-v35-laziness.md) — D-1-1 已改；04 拆分核对与覆盖核对待办
   - [反馈：不要替用户做决定](feedback-no-substitute-decisions.md) — 抽检与关口闭合由确认人定

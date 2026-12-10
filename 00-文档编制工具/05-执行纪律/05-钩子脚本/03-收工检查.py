@@ -24,10 +24,18 @@ from 脚本底座 import (  # noqa: E402
 )
 
 
-def receipt_check(step_dir: str, task_root: str) -> subprocess.CompletedProcess:
+def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
+                  poison_key: str = "", poison_dir: str = "") -> subprocess.CompletedProcess:
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
+           step_dir, "--task-root", task_root]
+    if require_poison:
+        cmd.append("--require-poison-key")
+    if poison_key:
+        cmd += ["--poison-key", poison_key]
+    if poison_dir:
+        cmd += ["--poison-dir", poison_dir]
     return subprocess.run(
-        [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
-         step_dir, "--task-root", task_root],
+        cmd,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         timeout=60,
     )
@@ -201,13 +209,26 @@ def main() -> int:
                 save(state_path, st)
                 print("要求语义审查，但缺回执；先补回执再收工。", file=sys.stderr)
                 return 2
-            r2 = receipt_check(st["step_dir"], st["task_root"])
+            pkey = Path(st["step_dir"]) / "语义毒样" / "毒样凭证.json"
+            r2 = receipt_check(
+                st["step_dir"], st["task_root"],
+                require_poison=bool(st.get("semantic_review_required")),
+                poison_key=str(pkey) if pkey.is_file() else "",
+                poison_dir=str(Path(st["step_dir"]) / "语义毒样"),
+            )
             if r2.returncode != 0:
                 st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
                 save(state_path, st)
                 lines = [x for x in (r2.stdout or "").splitlines() if x.strip()][-8:]
                 print("语义审查回执未过，先改再收工：\n" + "\n".join(lines),
                       file=sys.stderr)
+                return 2
+        if st.get("reader_receipt_required"):
+            rr = Path(st["step_dir"]) / "读者回执.md"
+            if not rr.is_file() or not rr.read_text(encoding="utf-8", errors="replace").strip():
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                print("展示步缺读者回执：读者回执.md", file=sys.stderr)
                 return 2
         if st.get("monitor_mode"):
             monitor = TOOL_DIR / "01-工作脚本" / "04-收口交付" / "17-偷懒监视.py"

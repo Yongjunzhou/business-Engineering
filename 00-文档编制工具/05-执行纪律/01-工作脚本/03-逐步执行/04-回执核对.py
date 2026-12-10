@@ -252,7 +252,25 @@ def main() -> int:
                     fp = hashlib.sha256(pos.read_bytes()).hexdigest()[:8]
                     if fp != d.get("candidate_fp"):
                         fails.append(f"候选件指纹不符：{fp} 对 {d.get('candidate_fp')}")
-                poison_status = "缺" if any("毒样凭证" in f or "候选件" in f for f in fails) else "齐"
+                key_defects = []
+                for i, dft in enumerate(d.get("defects") or [], 1):
+                    if isinstance(dft, dict):
+                        text = str(dft.get("text") or dft.get("name") or "").strip()
+                    else:
+                        text = str(dft).strip()
+                    if not text:
+                        fails.append(f"毒样凭证第 {i} 处缺名称")
+                    else:
+                        key_defects.append(text)
+                if poison is not None:
+                    receipt_defects = [get(r, poison["header"], "缺陷")
+                                       for r in rows_of(poison)]
+                    for kd in key_defects:
+                        if not any(kd in rd or rd in kd for rd in receipt_defects):
+                            fails.append(f"毒样回执未对应凭证缺陷：{kd}")
+                poison_status = "缺" if any(
+                    "毒样凭证" in f or "候选件" in f or "毒样回执" in f for f in fails
+                ) else "齐"
     elif args.require_poison_key:
         fails.append("要求毒样凭证但没给 --poison-key")
         poison_status = "缺"

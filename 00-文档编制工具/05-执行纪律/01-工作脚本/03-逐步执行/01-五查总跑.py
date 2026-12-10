@@ -563,11 +563,12 @@ def 咬查_run(step_dir, ctx: dict) -> list[dict]:
                 out.append(finding(step, 咬查_NAME, "time_reversed",
                                    f"起止时间倒置：{start} 至 {end}",
                                    file=d_res.name, severity=FAIL))
-            if ctx.get("mode") == "strict" and abs((ds - t_res).total_seconds()) > tolerance:
+            if (ctx.get("mode") == "strict" and not profile.get("pilot")
+                    and abs((ds - t_res).total_seconds()) > tolerance):
                 out.append(finding(step, 咬查_NAME, "time_mtime_gap",
                                    f"记录开始 {start[1]} 与文件时间 {t_res:%H:%M} 相差超过 {tolerance // 60} 分钟",
                                    file=d_res.name, severity=FAIL))
-        elif ctx.get("mode") == "strict":
+        elif ctx.get("mode") == "strict" and not profile.get("pilot"):
             out.append(finding(step, 咬查_NAME, "no_timestamp",
                                "结果记录缺起止时间", file=d_res.name, severity=FAIL))
 

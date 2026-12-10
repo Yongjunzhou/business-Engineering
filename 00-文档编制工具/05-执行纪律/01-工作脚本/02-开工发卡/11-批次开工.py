@@ -265,6 +265,7 @@ def main() -> int:
         "allowed_outputs": [args.output],
         "stop_attempts": 0,
         "semantic_review_required": bool(args.semantic_review or step.get("semantic_items")),
+        "reader_receipt_required": bool(step.get("reader_receipt_required")),
         "pilot": bool(profile.get("pilot")),
         "passed": False,
         "issued_at": now,
