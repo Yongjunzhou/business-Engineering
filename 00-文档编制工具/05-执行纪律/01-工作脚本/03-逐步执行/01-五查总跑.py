@@ -227,6 +227,13 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
                                file=p.name, severity=FAIL))
             continue
         tables = parse_tables(text)
+        for t in tables:
+            hlen = len(t["header"])
+            for ln, cells in t["rows"]:
+                if len(cells) != hlen:
+                    out.append(finding(step, 齐查_NAME, "table_shape",
+                                       f"表行列数不符：{len(cells)} 列对表头 {hlen} 列",
+                                       file=p.name, line=ln, severity=FAIL))
         for cols in role_tables(profile, role):
             if not find_table(tables, *cols):
                 out.append(finding(step, 齐查_NAME, "missing_table",

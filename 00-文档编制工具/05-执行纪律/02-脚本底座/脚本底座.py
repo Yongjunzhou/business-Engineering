@@ -681,7 +681,7 @@ def split_sheet_ok(sheet: dict, policy: str) -> list[str]:
 def parse_prompt_header(text: str) -> dict:
     out = {}
     for line in (text or "").splitlines()[:15]:
-        for key in ("拆分单", "路次", "回执"):
+        for key in ("拆分单", "路次", "回执", "提示词"):
             m = re.match(rf"^\s*{key}\s*[:：]\s*(.+?)\s*$", line)
             if m and key not in out:
                 out[key] = m.group(1).strip().strip("`")

@@ -63,13 +63,10 @@ def main() -> int:
     ap.add_argument("--step-dir", required=True)
     ap.add_argument("--now", default="")
     ap.add_argument("--pilot", action="store_true")
+    ap.add_argument("--reader-events", action="store_true")
     ap.add_argument("--require-events", action="store_true")
     ap.add_argument("--tolerance-minutes", type=int, default=10)
     args = ap.parse_args()
-
-    if args.pilot:
-        print("[PASS] pilot 档型：时间核对不适用")
-        return 0
 
     task_root = Path(args.task_root).resolve()
     step_dir = Path(args.step_dir).resolve()
@@ -98,26 +95,61 @@ def main() -> int:
         if dt > now + timedelta(seconds=60):
             out.append(f"{label}时间在未来：{dt:%Y-%m-%d %H:%M}，现在 {now:%Y-%m-%d %H:%M}")
 
-    files = sorted(step_dir.glob("D-1-*.md")) + sorted(step_dir.glob(f"{step}-产出.md"))
-    for p in files:
-        if mtime(p) > now + timedelta(seconds=60):
-            out.append(f"mtime 在未来：{p.name} {mtime(p):%Y-%m-%d %H:%M}")
+    if args.reader_events:
+        led = task_root / "子代理台账.jsonl"
+        starts, dones = [], []
+        if led.is_file():
+            for line in led.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    rec = json.loads(line)
+                except Exception:
+                    continue
+                if str(rec.get("step", "")) != step:
+                    continue
+                dt = parse_dt(str(rec.get("ts", "")))
+                if not dt:
+                    continue
+                if rec.get("event") == "start":
+                    starts.append(dt)
+                elif rec.get("event") in ("done", "finish"):
+                    dones.append(dt)
+        if not starts or not dones:
+            out.append("读者试读缺子代理 start/done 事件")
+        else:
+            first, last = min(starts), max(dones)
+            tol = timedelta(minutes=args.tolerance_minutes)
+            if abs((start - first).total_seconds()) > tol.total_seconds():
+                out.append(f"开始时间与子代理 start 不符：记录 {start:%H:%M}，事件 {first:%H:%M}")
+            if abs((end - last).total_seconds()) > tol.total_seconds():
+                out.append(f"结束时间与子代理 done 不符：记录 {end:%H:%M}，事件 {last:%H:%M}")
+        if out:
+            for line in out:
+                print(f"[FAIL] {line}")
+            return 1
+        print(f"[PASS] 读者时间绑子代理事件：{step} {start:%H:%M} 至 {end:%H:%M}")
+        return 0
 
-    src = next((p for p in files if p.name.startswith("D-1-1")), None)
-    res = result
-    aud = next((p for p in files if p.name.startswith("D-1-4")), None)
-    if src and res and mtime(src) > mtime(res):
-        out.append(f"源证 mtime 晚于结果：{src.name} {mtime(src):%H:%M} > {res.name} {mtime(res):%H:%M}")
-    if res and aud and mtime(aud) < mtime(res):
-        out.append(f"审核件 mtime 早于结果：{aud.name} {mtime(aud):%H:%M} < {res.name} {mtime(res):%H:%M}")
+    if not args.pilot:
+        files = sorted(step_dir.glob("D-1-*.md")) + sorted(step_dir.glob(f"{step}-产出.md"))
+        for p in files:
+            if mtime(p) > now + timedelta(seconds=60):
+                out.append(f"mtime 在未来：{p.name} {mtime(p):%Y-%m-%d %H:%M}")
 
-    ledger = ledger_times(task_root, step)
-    if ledger:
-        last = ledger[-1]
-        if start > last + timedelta(minutes=10):
-            out.append(f"记录开始晚于台账：开始 {start:%H:%M}，台账最后 {last:%H:%M}")
-        if end > last + timedelta(minutes=10):
-            out.append(f"记录结束晚于台账：结束 {end:%H:%M}，台账最后 {last:%H:%M}")
+        src = next((p for p in files if p.name.startswith("D-1-1")), None)
+        res = result
+        aud = next((p for p in files if p.name.startswith("D-1-4")), None)
+        if src and res and mtime(src) > mtime(res):
+            out.append(f"源证 mtime 晚于结果：{src.name} {mtime(src):%H:%M} > {res.name} {mtime(res):%H:%M}")
+        if res and aud and mtime(aud) < mtime(res):
+            out.append(f"审核件 mtime 早于结果：{aud.name} {mtime(aud):%H:%M} < {res.name} {mtime(res):%H:%M}")
+
+        ledger = ledger_times(task_root, step)
+        if ledger:
+            last = ledger[-1]
+            if start > last + timedelta(minutes=10):
+                out.append(f"记录开始晚于台账：开始 {start:%H:%M}，台账最后 {last:%H:%M}")
+            if end > last + timedelta(minutes=10):
+                out.append(f"记录结束晚于台账：结束 {end:%H:%M}，台账最后 {last:%H:%M}")
 
     ev_path = task_root / "取证事件.jsonl"
     reads, pubs = [], []

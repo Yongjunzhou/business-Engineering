@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""确认登记：把确认人的点头写成独立事件，绑步骤与结果指纹。
+
+用法：python 37-确认登记.py --task-root <根> --step-dir <步目录> \
+        --confirmer <确认人> [--source 用户消息] [--note <说明>]
+退出码：0 已登记；2 用法或读取错误。
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 脚本底座 import ensure_utf8  # noqa: E402
+
+
+def main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--step-dir", required=True)
+    ap.add_argument("--confirmer", required=True)
+    ap.add_argument("--source", default="用户消息")
+    ap.add_argument("--note", default="")
+    args = ap.parse_args()
+
+    task_root = Path(args.task_root)
+    step_dir = Path(args.step_dir)
+    step = step_dir.name
+    d3 = step_dir / f"D-1-3-{step}.md"
+    if not d3.is_file():
+        print(f"缺结果件：{d3}")
+        return 2
+    if not args.confirmer.strip():
+        print("确认人为空")
+        return 2
+    fp = hashlib.sha256(d3.read_bytes()).hexdigest()[:8]
+    rec = {
+        "event": "confirm",
+        "step": step,
+        "artifact": d3.name,
+        "artifact_fp": fp,
+        "confirmer": args.confirmer.strip(),
+        "source": args.source.strip(),
+        "note": args.note.strip(),
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    with (task_root / "确认事件.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    print(f"已登记确认：{step} {fp} 确认人 {rec['confirmer']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

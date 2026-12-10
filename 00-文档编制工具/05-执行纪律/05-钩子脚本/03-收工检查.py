@@ -12,6 +12,7 @@ import os
 import shlex
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parents[1]
@@ -37,6 +38,36 @@ def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
         cmd += ["--poison-dir", poison_dir]
     if require_evidence:
         cmd.append("--require-evidence")
+    return subprocess.run(
+        cmd,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=60,
+    )
+
+
+def reader_check(step_dir: str, task_root: str, min_routes: int,
+                 title_source: str = "") -> subprocess.CompletedProcess:
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "34-读者回执核对.py"),
+           step_dir, "--task-root", task_root, "--min-routes", str(min_routes),
+           "--require-confirm-event"]
+    if title_source:
+        cmd += ["--title-source", title_source]
+    return subprocess.run(
+        cmd,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=60,
+    )
+
+
+def backfill_check(step_dir: str, task_root: str, step: str, title_step: str,
+                   form_artifact: str = "") -> subprocess.CompletedProcess:
+    d3 = Path(step_dir) / f"D-1-3-{step}.md"
+    if not d3.is_file():
+        return subprocess.CompletedProcess([], 1, "", f"缺结果件：{d3.name}")
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "35-改题回填核对.py"),
+           str(d3), "--task-root", task_root, "--title-step", title_step]
+    if form_artifact:
+        cmd += ["--form-artifact", form_artifact]
     return subprocess.run(
         cmd,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -186,24 +217,36 @@ def main() -> int:
     if r.returncode == 0:
         prof = load_profile(st.get("profile", "doc-authoring"))
         if prof.get("pilot"):
-            print("pilot 档型：时间核对不适用，跳过 29 号")
-        else:
-            cmd29 = [sys.executable,
-                     str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
-                     "--task-root", st["task_root"], "--step-dir", st["step_dir"]]
-            if prof.get("read_id_required"):
-                cmd29.append("--require-events")
-            rt = subprocess.run(
-                cmd29,
-                capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=60,
-            )
-            if rt.returncode != 0:
+            until = str(prof.get("pilot_until") or "").strip()
+            try:
+                expired = date.today() > date.fromisoformat(until)
+            except ValueError:
+                expired = True
+            if expired:
                 st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
                 save(state_path, st)
-                tail = [x for x in (rt.stdout or rt.stderr or "").splitlines() if x.strip()][-8:]
-                print("时间核对未过，先改再收工：\n" + "\n".join(tail), file=sys.stderr)
+                print(f"pilot 已过期或未写 pilot_until：{until or '空'}", file=sys.stderr)
                 return 2
+        cmd29 = [sys.executable,
+                 str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
+                 "--task-root", st["task_root"], "--step-dir", st["step_dir"]]
+        if st.get("reader_test"):
+            cmd29 += ["--pilot", "--reader-events", "--tolerance-minutes", "2"]
+        elif prof.get("pilot"):
+            cmd29 += ["--pilot", "--require-events", "--tolerance-minutes", "2"]
+        elif prof.get("read_id_required"):
+            cmd29.append("--require-events")
+        rt = subprocess.run(
+            cmd29,
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+        if rt.returncode != 0:
+            st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+            save(state_path, st)
+            tail = [x for x in (rt.stdout or rt.stderr or "").splitlines() if x.strip()][-8:]
+            print("时间核对未过，先改再收工：\n" + "\n".join(tail), file=sys.stderr)
+            return 2
         receipt = Path(st["step_dir"]) / "语义审查回执.md"
         required = bool(st.get("semantic_review_required"))
         if receipt.is_file() or required:
@@ -227,7 +270,28 @@ def main() -> int:
                 print("语义审查回执未过，先改再收工：\n" + "\n".join(lines),
                       file=sys.stderr)
                 return 2
-        if st.get("reader_receipt_required"):
+        if st.get("reader_test"):
+            r_reader = reader_check(st["step_dir"], st["task_root"],
+                                    int(st.get("reader_min_routes") or 2),
+                                    str(st.get("reader_source") or ""))
+            if r_reader.returncode != 0:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                tail = [x for x in (r_reader.stdout or r_reader.stderr or "").splitlines() if x.strip()][-6:]
+                print("读者回执未闭合，先改再收工：\n" + "\n".join(tail), file=sys.stderr)
+                return 2
+            title_step = str(st.get("reader_backfill_step") or "").strip()
+            if title_step:
+                r_back = backfill_check(st["step_dir"], st["task_root"],
+                                        str(st.get("current_step")), title_step,
+                                        str(st.get("reader_form_artifact") or ""))
+                if r_back.returncode != 0:
+                    st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                    save(state_path, st)
+                    tail = [x for x in (r_back.stdout or r_back.stderr or "").splitlines() if x.strip()][-6:]
+                    print("改题未回填，先改再收工：\n" + "\n".join(tail), file=sys.stderr)
+                    return 2
+        elif st.get("reader_receipt_required"):
             rr = Path(st["step_dir"]) / "读者回执.md"
             if not rr.is_file() or not rr.read_text(encoding="utf-8", errors="replace").strip():
                 st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1

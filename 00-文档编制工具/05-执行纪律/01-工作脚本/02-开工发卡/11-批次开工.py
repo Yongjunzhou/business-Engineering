@@ -16,7 +16,7 @@ import os
 import subprocess
 import sys
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -65,6 +65,18 @@ def main() -> int:
         return 2
 
     profile = load_profile(args.profile)
+    if profile.get("pilot"):
+        if not str(profile.get("pilot_reason") or "").strip():
+            print("pilot 档型必须写 pilot_reason：说明为什么跳过事件对齐、何时退出 pilot")
+            return 2
+        until = str(profile.get("pilot_until") or "").strip()
+        try:
+            expired = date.today() > date.fromisoformat(until)
+        except ValueError:
+            expired = True
+        if expired:
+            print(f"pilot 已过期或未写 pilot_until：{until or '空'}；请退出 pilot 或续期")
+            return 2
     manifest_path = (Path(args.manifest) if args.manifest
                      else manifest_path_for(guide, TOOL_DIR, profile.get("mode", "base")))
     if not manifest_path.is_file():
@@ -266,6 +278,11 @@ def main() -> int:
         "stop_attempts": 0,
         "semantic_review_required": bool(args.semantic_review or step.get("semantic_items")),
         "reader_receipt_required": bool(step.get("reader_receipt_required")),
+        "reader_test": bool(profile.get("reader_test") or step.get("reader_test")),
+        "reader_min_routes": int(profile.get("reader_min_routes") or step.get("reader_min_routes") or 2),
+        "reader_source": str(profile.get("reader_source") or step.get("reader_source") or ""),
+        "reader_backfill_step": str(profile.get("reader_backfill_step") or step.get("reader_backfill_step") or ""),
+        "reader_form_artifact": str(profile.get("reader_form_artifact") or step.get("reader_form_artifact") or ""),
         "evidence_required": bool(profile.get("evidence_required") or step.get("evidence_required")),
         "pilot": bool(profile.get("pilot")),
         "passed": False,

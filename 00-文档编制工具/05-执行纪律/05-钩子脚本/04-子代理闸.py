@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -19,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import active_state, ensure_stdio, is_under  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, parse_prompt_header, parse_split_sheet,
-    split_sheet_ok, validate_ranges,
+    range_targets, read_text, split_sheet_ok, validate_ranges,
 )
 
 
@@ -78,6 +79,67 @@ def main() -> int:
         errors.append(f"回执路径不在步目录或任务根内：{receipt}")
 
     errors += validate_ranges(sheet, [sheet_path.parent, task_root, step_dir, cwd])
+
+    reader_source = str(st.get("reader_source") or "").strip()
+    if reader_source:
+        prompt_path = str(header.get("提示词") or "").strip()
+        if not prompt_path:
+            errors.append("读者模式缺提示词头：提示词: <path>")
+        else:
+            pp = Path(prompt_path)
+            if not pp.is_absolute():
+                for base in (cwd, task_root, ROOT):
+                    c = (base / pp).resolve()
+                    if c.is_file():
+                        pp = c
+                        break
+            if not pp.is_file():
+                errors.append(f"读者提示词打不开：{prompt_path}")
+            else:
+                marker = r"<<<读者提示词开始>>>(.*?)<<<读者提示词结束>>>"
+                mf = re.search(marker, read_text(pp), re.S)
+                mp = re.search(marker, prompt, re.S)
+                if not mf or not mp:
+                    errors.append("读者提示词缺模板标记")
+                else:
+                    pre = prompt[:mp.start()]
+                    clean = "\n".join(
+                        l for l in pre.splitlines()
+                        if not re.match(r"^\s*(拆分单|路次|回执|提示词)\s*[:：]", l)
+                    ).strip()
+                    if clean:
+                        errors.append("读者提示词标记前有模板外内容")
+                    if prompt[mp.end():].strip():
+                        errors.append("读者提示词标记后有模板外内容")
+                    fp_file = hashlib.sha256(mf.group(1).strip().encode("utf-8")).hexdigest()[:8]
+                    fp_prompt = hashlib.sha256(mp.group(1).strip().encode("utf-8")).hexdigest()[:8]
+                    if fp_file != fp_prompt:
+                        errors.append(f"读者提示词被改动：{fp_prompt} 对 {fp_file}")
+        min_routes = int(st.get("reader_min_routes") or 2)
+        if len(sheet.get("routes") or []) < min_routes:
+            errors.append(f"读者试读至少 {min_routes} 路，实为 {len(sheet.get('routes') or [])} 路")
+        src = None
+        for base in (task_root, step_dir, cwd, ROOT):
+            cand = (Path(base) / reader_source).resolve()
+            if cand.is_file():
+                src = cand
+                break
+        if src is None:
+            errors.append(f"读者读入源打不开：{reader_source}")
+        else:
+            for r in sheet.get("routes") or []:
+                for raw, _, _ in range_targets(r.get("ranges", "")):
+                    cand = None
+                    for base in (sheet_path.parent, task_root, step_dir, cwd, ROOT):
+                        c = (Path(base) / raw).resolve()
+                        if c.is_file():
+                            cand = c
+                            break
+                    if cand is None:
+                        errors.append(f"路 {r['route']} 读入文件打不开：{raw}")
+                    elif cand != src:
+                        errors.append(f"路 {r['route']} 读入越界：{raw}，读者只许读 {reader_source}")
+
     if errors:
         return deny("子代理闸未过：\n" + "\n".join(f"- {e}" for e in errors))
 
