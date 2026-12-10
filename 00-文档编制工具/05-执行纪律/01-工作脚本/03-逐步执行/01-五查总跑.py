@@ -274,6 +274,26 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
                     file=p_audit.name, line=t["line"], severity=FAIL,
                 ))
 
+    p_result = role_path(step_dir, profile, "result")
+    task_root = ctx.get("task_root") or find_task_root(Path(step_dir))
+    for key, script in (
+        ("path_check", "31-路径核对.py"),
+        ("section_check", "32-落点核对.py"),
+        ("nine_check", "33-九项核对.py"),
+    ):
+        if not profile.get(key) or not p_result:
+            continue
+        r = subprocess.run(
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / script),
+             str(p_result), "--task-root", str(task_root)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+        if r.returncode != 0:
+            detail = "；".join(x for x in (r.stdout or "").splitlines() if x.strip())[-200:]
+            out.append(finding(step, 齐查_NAME, key, detail or f"{script} 未过",
+                               file=p_result.name, severity=FAIL))
+
     return out
 
 

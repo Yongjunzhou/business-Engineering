@@ -25,7 +25,8 @@ from 脚本底座 import (  # noqa: E402
 
 
 def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
-                  poison_key: str = "", poison_dir: str = "") -> subprocess.CompletedProcess:
+                  poison_key: str = "", poison_dir: str = "",
+                  require_evidence: bool = False) -> subprocess.CompletedProcess:
     cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
            step_dir, "--task-root", task_root]
     if require_poison:
@@ -34,6 +35,8 @@ def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
         cmd += ["--poison-key", poison_key]
     if poison_dir:
         cmd += ["--poison-dir", poison_dir]
+    if require_evidence:
+        cmd.append("--require-evidence")
     return subprocess.run(
         cmd,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -215,6 +218,7 @@ def main() -> int:
                 require_poison=bool(st.get("semantic_review_required")),
                 poison_key=str(pkey) if pkey.is_file() else "",
                 poison_dir=str(Path(st["step_dir"]) / "语义毒样"),
+                require_evidence=bool(st.get("evidence_required")),
             )
             if r2.returncode != 0:
                 st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1

@@ -125,6 +125,7 @@ def main() -> int:
     ap.add_argument("--poison-key", default="")
     ap.add_argument("--poison-dir", default="")
     ap.add_argument("--require-poison-key", action="store_true")
+    ap.add_argument("--require-evidence", action="store_true")
     args = ap.parse_args()
 
     target = Path(args.target)
@@ -171,6 +172,20 @@ def main() -> int:
                 if c.strip() in EMPTY_WORDS:
                     fails.append(f"核对项只写「{c.strip()}」，按未审")
                     break
+            if args.require_evidence:
+                ev = get(r, check["header"], "证据位置")
+                if not ev:
+                    fails.append("核对项缺证据位置")
+                    continue
+                path_s, line = parse_location(ev)
+                if not path_s or not line:
+                    fails.append(f"证据位置不可解析：{ev}")
+                    continue
+                f = (step / path_s) if not Path(path_s).is_absolute() else Path(path_s)
+                if not f.is_file():
+                    fails.append(f"证据位置打不开：{path_s}")
+                elif line < 1 or line > len(read_text(f).splitlines()):
+                    fails.append(f"证据位置行号越界：{path_s}:{line}")
 
     found = table_by_header(tables, "序号", "位置", "判据")
     if found is None:

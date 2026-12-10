@@ -266,6 +266,7 @@ def main() -> int:
         "stop_attempts": 0,
         "semantic_review_required": bool(args.semantic_review or step.get("semantic_items")),
         "reader_receipt_required": bool(step.get("reader_receipt_required")),
+        "evidence_required": bool(profile.get("evidence_required") or step.get("evidence_required")),
         "pilot": bool(profile.get("pilot")),
         "passed": False,
         "issued_at": now,
