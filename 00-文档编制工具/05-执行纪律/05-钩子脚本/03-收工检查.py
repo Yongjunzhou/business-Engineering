@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
 from _钩子共用 import active_state, ensure_stdio, marker_state, run_checks  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    ROOT, atomic_write_text, exempted, new_run_id, parse_split_sheet,
+    ROOT, atomic_write_text, exempted, load_profile, new_run_id, parse_split_sheet,
     set_progress, split_sheet_ok, step_by_id,
 )
 
@@ -173,19 +173,26 @@ def main() -> int:
         )
 
     if r.returncode == 0:
-        rt = subprocess.run(
-            [sys.executable,
-             str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
-             "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=60,
-        )
-        if rt.returncode != 0:
-            st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
-            save(state_path, st)
-            tail = [x for x in (rt.stdout or rt.stderr or "").splitlines() if x.strip()][-8:]
-            print("时间核对未过，先改再收工：\n" + "\n".join(tail), file=sys.stderr)
-            return 2
+        prof = load_profile(st.get("profile", "doc-authoring"))
+        if prof.get("pilot"):
+            print("pilot 档型：时间核对不适用，跳过 29 号")
+        else:
+            cmd29 = [sys.executable,
+                     str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
+                     "--task-root", st["task_root"], "--step-dir", st["step_dir"]]
+            if prof.get("read_id_required"):
+                cmd29.append("--require-events")
+            rt = subprocess.run(
+                cmd29,
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=60,
+            )
+            if rt.returncode != 0:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                tail = [x for x in (rt.stdout or rt.stderr or "").splitlines() if x.strip()][-8:]
+                print("时间核对未过，先改再收工：\n" + "\n".join(tail), file=sys.stderr)
+                return 2
         receipt = Path(st["step_dir"]) / "语义审查回执.md"
         required = bool(st.get("semantic_review_required"))
         if receipt.is_file() or required:

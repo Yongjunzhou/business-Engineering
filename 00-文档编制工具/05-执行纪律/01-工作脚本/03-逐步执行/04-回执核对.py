@@ -220,7 +220,8 @@ def main() -> int:
             fails.append("没有取证事件台账，读迹无法核")
 
     for name in ("毒样副本.md", "答案对照.md"):
-        if not (task_root / "语义毒样" / name).is_file():
+        if not ((step / "语义毒样" / name).is_file()
+                or (task_root / "语义毒样" / name).is_file()):
             fails.append(f"缺语义毒样：语义毒样/{name}")
 
     poison_status = "未核"

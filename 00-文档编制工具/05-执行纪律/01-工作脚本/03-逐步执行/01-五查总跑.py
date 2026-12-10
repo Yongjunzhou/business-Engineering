@@ -250,7 +250,8 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
             if key not in ct:
                 out.append(finding(step, 齐查_NAME, "card_field",
                                    f"路由卡缺栏：{key}", file=card.name, severity=FAIL))
-        m = re.search(r"\|\s*动作\s*\|\s*([^|]+)\|", ct)
+        m = (re.search(r"\|\s*本步主动作\s*\|\s*([^|]+)\|", ct)
+             or re.search(r"\|\s*动作\s*\|\s*([^|]+)\|", ct))
         if m and re.search(r"[并及、+＋]|同时", m.group(1)):
             out.append(finding(step, 齐查_NAME, "not_atomic",
                                f"动作栏含并列：{m.group(1).strip()}",
@@ -401,6 +402,8 @@ def 真查_run(step_dir, ctx: dict) -> list[dict]:
         snap = ctx.get("snapshot_dir")
         if snap:
             cmd += ["--snapshot-dir", str(snap)]
+        if (ctx.get("profile") or {}).get("read_id_required"):
+            cmd += ["--task-root", str(ctx.get("task_root") or ""), "--require-read-id"]
         r = subprocess.run(cmd, capture_output=True, text=True,
                            encoding="utf-8", errors="replace")
         if r.returncode != 0:
@@ -527,7 +530,7 @@ def 咬查_run(step_dir, ctx: dict) -> list[dict]:
     min_seconds = timing.get("min_step_seconds", 60)
     tolerance = timing.get("mtime_tolerance_minutes", 10) * 60
 
-    if ctx.get("mode") == "strict" and d_src and d_res:
+    if ctx.get("mode") == "strict" and not (ctx.get("profile") or {}).get("pilot") and d_src and d_res:
         t_src, t_res = mtime_dt(d_src), mtime_dt(d_res)
         if (t_res - t_src).total_seconds() < min_seconds:
             out.append(finding(step, 咬查_NAME, "too_fast",

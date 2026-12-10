@@ -16,11 +16,14 @@
 
 import argparse
 import hashlib
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 脚本底座 import find_task_root  # noqa: E402
 HANDBOOK = ROOT / "00-文档编制工具" / "00-指南手册"
 RANGE_RE = re.compile(r"(\d+)\s*[—\-~－]\s*(\d+)")
 HEX8_RE = re.compile(r"^[0-9a-fA-F]{8}$")
@@ -76,7 +79,7 @@ def normalize(text):
     return re.sub(r"\s+", "", text)
 
 
-def check_row(row, header, md_dir, snapshot_dir):
+def check_row(row, header, md_dir, snapshot_dir, step_name="", events=None, require_read_id=False):
     idx = {name: i for i, name in enumerate(header)}
     get = lambda name: row[idx[name]].strip() if name in idx and idx[name] < len(row) else ""
 
@@ -91,6 +94,8 @@ def check_row(row, header, md_dir, snapshot_dir):
     fp = get("指纹前八位") or get("指纹")
 
     if quote in ("无", "—", "") and retrieval.strip():
+        if require_read_id and retrieval not in (events or {}):
+            return "FAIL", "read_id 不在取证台账：%s" % retrieval
         return "PASS", "缺件断言，按检索记录核"
 
     if not path_text or path_text in ("—", "-", "对话", "对话提示词"):
@@ -125,6 +130,23 @@ def check_row(row, header, md_dir, snapshot_dir):
     else:
         return "FAIL", "指纹缺失或不合八位十六进制：%s" % (fp or "空")
 
+    if require_read_id:
+        if not retrieval:
+            return "FAIL", "缺检索记录 read_id"
+        ev = (events or {}).get(retrieval)
+        if not ev:
+            return "FAIL", "read_id 不在取证台账：%s" % retrieval
+        if str(ev.get("step", "")) != step_name:
+            return "FAIL", "read_id 属于步 %s，不是 %s" % (ev.get("step", ""), step_name)
+        if str(ev.get("fp", "")).lower() != fp.lower():
+            return "FAIL", "read_id 指纹不符：台账 %s，读据 %s" % (ev.get("fp", ""), fp)
+        ev_quote = str(ev.get("quote", ""))
+        if quote and quote not in ev_quote and normalize(quote) not in normalize(ev_quote):
+            return "FAIL", "read_id 引句不符：%s" % retrieval
+        elines = ev.get("lines") or []
+        if len(elines) == 2 and not any(a <= elines[1] and b >= elines[0] for a, b in ranges):
+            return "FAIL", "read_id 行段不覆盖读据：%s" % retrieval
+
     if not quote:
         return "FAIL", "原文引句为空"
 
@@ -149,6 +171,8 @@ def main():
     ap.add_argument("md_file")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--snapshot-dir", default="")
+    ap.add_argument("--task-root", default="")
+    ap.add_argument("--require-read-id", action="store_true")
     args = ap.parse_args()
 
     md = Path(args.md_file)
@@ -156,6 +180,25 @@ def main():
         print("文件不存在：%s" % md)
         return 2
     snapshot_dir = Path(args.snapshot_dir) if args.snapshot_dir else md.parent / "读据快照"
+    task_root = Path(args.task_root).resolve() if args.task_root else find_task_root(md.parent)
+    events = {}
+    if args.require_read_id:
+        if not task_root:
+            print("找不到任务根，无法核 read_id")
+            return 2
+        ledger = task_root / "取证事件.jsonl"
+        if not ledger.is_file():
+            print("缺取证事件台账：%s" % ledger)
+            return 2
+        for line in ledger.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            if rec.get("event") == "read" and rec.get("read_id"):
+                events[str(rec["read_id"])] = rec
 
     lines = md.read_text(encoding="utf-8", errors="replace").splitlines()
     tables = find_read_tables(lines)
@@ -172,7 +215,8 @@ def main():
             if all(set(c) <= set("-: ") for c in row):
                 continue
             total += 1
-            status, detail = check_row(row, header, md.parent, snapshot_dir)
+            status, detail = check_row(row, header, md.parent, snapshot_dir,
+                                       md.parent.name, events, args.require_read_id)
             if status == "FAIL":
                 failed += 1
             print("[%s] 第 %d 行：%s" % (status, i, detail))

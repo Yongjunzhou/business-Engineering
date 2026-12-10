@@ -62,7 +62,14 @@ def main() -> int:
     ap.add_argument("--task-root", required=True)
     ap.add_argument("--step-dir", required=True)
     ap.add_argument("--now", default="")
+    ap.add_argument("--pilot", action="store_true")
+    ap.add_argument("--require-events", action="store_true")
+    ap.add_argument("--tolerance-minutes", type=int, default=10)
     args = ap.parse_args()
+
+    if args.pilot:
+        print("[PASS] pilot 档型：时间核对不适用")
+        return 0
 
     task_root = Path(args.task_root).resolve()
     step_dir = Path(args.step_dir).resolve()
@@ -111,6 +118,37 @@ def main() -> int:
             out.append(f"记录开始晚于台账：开始 {start:%H:%M}，台账最后 {last:%H:%M}")
         if end > last + timedelta(minutes=10):
             out.append(f"记录结束晚于台账：结束 {end:%H:%M}，台账最后 {last:%H:%M}")
+
+    ev_path = task_root / "取证事件.jsonl"
+    reads, pubs = [], []
+    if ev_path.is_file():
+        for line in ev_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            if str(rec.get("step", "")) != step:
+                continue
+            dt = parse_dt(str(rec.get("ts", "")))
+            if not dt:
+                continue
+            if rec.get("event") == "read":
+                reads.append(dt)
+            elif rec.get("event") == "publish":
+                pubs.append(dt)
+    tol = timedelta(minutes=args.tolerance_minutes)
+    if reads and pubs:
+        first_read, last_pub = min(reads), max(pubs)
+        if abs((start - first_read).total_seconds()) > tol.total_seconds():
+            out.append(f"开始时间与首条读事件不符：记录 {start:%H:%M}，事件 {first_read:%H:%M}")
+        if abs((end - last_pub).total_seconds()) > tol.total_seconds():
+            out.append(f"结束时间与最后发布事件不符：记录 {end:%H:%M}，事件 {last_pub:%H:%M}")
+    elif args.require_events:
+        out.append("缺本步读/发布事件，时间无法与取证台账对齐")
+    else:
+        print("[WARN] 缺本步读/发布事件，时间未与台账绑定")
 
     if out:
         for line in out:

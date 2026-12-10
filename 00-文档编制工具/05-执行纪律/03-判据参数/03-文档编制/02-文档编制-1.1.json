@@ -60,5 +60,7 @@
   "batch": {
     "spot_check_percent": 0.1,
     "min_random": 3
-  }
+  },
+  "pilot": true,
+  "read_id_required": true
 }

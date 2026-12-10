@@ -43,6 +43,8 @@ def main() -> int:
     ap.add_argument("--agent", default="主笔")
     ap.add_argument("--action", default="",
                     help="路由卡动作；覆盖清单里的动作，用于清单动作非单一动词短语时")
+    ap.add_argument("--primary-action", default="",
+                    help="本步主动作；须为单一动作，齐查按它判原子性")
     ap.add_argument("--steps", default="",
                     help="返工范围，如 5.1-5.5；一次签字放开连续几步，每步仍各自收工")
     ap.add_argument("--confirmer", default="确认人")
@@ -194,6 +196,8 @@ def main() -> int:
             "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
         })
 
+    primary_action = (args.primary_action or step.get("primary_action")
+                      or args.action or step.get("action", ""))
     inputs = args.input or step.get("inputs", [])
     if not inputs and not args.force:
         print(f"步 {step['id']} 没有输入行段；补 --input 或加 --force")
@@ -215,6 +219,7 @@ def main() -> int:
 | 步号 | {step['id']} |
 | 名称 | {step.get('name', '')} |
 | 动作 | {args.action or step.get('action', '')} |
+| 本步主动作 | {primary_action} |
 | 输入 | {inputs[0] if inputs else '（未填）'} |
 | 产出 | {args.output} |
 | 判据行 | {guide.name} 第 {step.get('criteria', {}).get('line', '')} 行 |
@@ -259,7 +264,8 @@ def main() -> int:
         "nonce": nonce,
         "allowed_outputs": [args.output],
         "stop_attempts": 0,
-        "semantic_review_required": bool(args.semantic_review),
+        "semantic_review_required": bool(args.semantic_review or step.get("semantic_items")),
+        "pilot": bool(profile.get("pilot")),
         "passed": False,
         "issued_at": now,
     }
