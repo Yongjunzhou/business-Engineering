@@ -38,9 +38,10 @@ def main() -> int:
         return 0
     prompt = str((data.get("tool_input") or {}).get("prompt", ""))
 
-    state_path, st = active_state()
+    sid = str(data.get("session_id") or "").strip()
+    state_path, st = active_state(session_id=sid, fallback_single=True)
     if not st:
-        return deny("无活动批次；先跑 11-批次开工.py，再起子代理。")
+        return deny("本会话无活动批次；先跑 11-批次开工.py，再起子代理。")
 
     header = parse_prompt_header(prompt)
     missing = [k for k in ("拆分单", "路次", "回执") if not header.get(k)]

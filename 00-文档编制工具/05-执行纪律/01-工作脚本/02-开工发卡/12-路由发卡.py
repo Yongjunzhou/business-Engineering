@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import uuid
@@ -21,8 +22,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    TOOL_DIR, Ledger, artifact, ensure_utf8, find_task_root, load_profile,
-    read_progress, set_progress, step_by_id,
+    TOOL_DIR, Ledger, artifact, atomic_write_text, claim_document,
+    concrete_outputs, document_conflict, ensure_utf8, find_task_root,
+    load_profile, owner_session, read_progress, session_id, set_progress,
+    step_by_id,
 )
 
 
@@ -65,6 +68,12 @@ def main() -> int:
             old_state = json.loads(state_path.read_text(encoding="utf-8", errors="replace"))
         except Exception:
             old_state = {}
+    sid = session_id()
+    old_owner = owner_session(old_state)
+    if old_state.get("active") and old_owner and old_owner != sid:
+        print(f"批次由另一会话持有：{old_owner}｜批次 {old_state.get('batch', '')}｜"
+              f"步 {old_state.get('current_step', '')}；本会话不发卡。")
+        return 2
 
     manifest_path = Path(args.manifest) if args.manifest else Path(old_state.get("manifest", ""))
     manifest = {}
@@ -147,10 +156,21 @@ def main() -> int:
 {inputs}
 """, encoding="utf-8")
 
+    outs = concrete_outputs(args.output, task_root)
+    for doc in outs:
+        rec = document_conflict(doc, sid, task_root)
+        if rec:
+            print(f"文档 {doc} 已由会话 {rec.get('session_id') or '无主'}"
+                  f"（批次 {rec.get('batch', '')}）占用；本会话不发卡。")
+            return 2
+
     monitor = str(step.get("monitor", old_state.get("monitor", "开"))).strip() or "开"
     state = {
         **old_state,
         "active": True,
+        "owner": old_state.get("owner") or {
+            "session_id": sid, "pid": os.getpid(), "started_at": now,
+        },
         "batch": args.batch,
         "profile": args.profile,
         "task_root": str(task_root),
@@ -171,10 +191,16 @@ def main() -> int:
         "passed": False,
         "issued_at": now,
     }
-    (task_root / "批次状态.json").write_text(
-        json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_text(state_path,
+                      json.dumps(state, ensure_ascii=False, indent=2))
     set_progress(task_root, args.step, "current",
                  batch=args.batch, step_dir=str(step_dir))
+
+    for doc in outs:
+        ok, why = claim_document(doc, state, task_root)
+        if not ok:
+            print(why)
+            return 2
 
     Ledger(task_root / "五查运行台账.jsonl").append({
         "event": "card",

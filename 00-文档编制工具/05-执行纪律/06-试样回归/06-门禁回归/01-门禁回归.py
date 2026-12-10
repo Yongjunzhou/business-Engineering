@@ -45,6 +45,9 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
         }
         (root / "批次状态.json").write_text(
             json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+        (root / "4.4" / "D-1-3-4.4.md").write_text(
+            "# 执行结果\n\n开始 2026-01-01 10:00 结束 2026-01-01 10:01\n",
+            encoding="utf-8")
     if stage_exit:
         (root / "90-停点清单").mkdir()
         status = "已办" if closed else "未办"
@@ -61,12 +64,15 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
     return root
 
 
-def make_exempt_root() -> Path:
+def make_exempt_root() -> tuple[Path, dict]:
     parent = REPO / ".ai-agent" / "work" / "通用指南v3.7-优化试跑"
     root = Path(tempfile.mkdtemp(dir=parent, prefix="_gate-exempt-")).resolve()
     (root / "10-入口").mkdir(parents=True)
     (root / "10-入口" / "00-入口文件.md").write_text("# 入口\n", encoding="utf-8")
-    return root
+    old = add_grant({"target": str(root), "gate": "03-收工检查",
+                     "blocked": "未开工", "answer": "同意",
+                     "expires": "2027-12-31T00:00:00"})
+    return root, old
 
 
 def add_grant(grant: dict) -> dict:
@@ -164,15 +170,21 @@ def main() -> int:
     root = make_root()
     bad += case("01 豁免-/dev/null", 0, root, HOOK01,
                 bash_payload(root, "echo x >/dev/null"))
-    root = make_exempt_root()
-    bad += case("03 豁免-任务根", 0, root, HOOK03, stop_payload(root))
-    root = make_exempt_root()
-    bad += case("00 豁免-任务根", 0, root, HOOK00,
-                {"cwd": str(root)}, check_out="开发豁免")
+    root, old = make_exempt_root()
+    try:
+        bad += case("03 豁免-任务根", 0, root, HOOK03, stop_payload(root))
+    finally:
+        restore_exemption(old)
+    root, old = make_exempt_root()
+    try:
+        bad += case("00 豁免-任务根", 0, root, HOOK00,
+                    {"cwd": str(root)}, check_out="开发豁免")
+    finally:
+        restore_exemption(old)
     root = make_root()
     old = add_grant({"target": str(root / "4.4" / "out.md"), "gate": "01-写入前查",
                      "blocked": "未开工", "answer": "同意",
-                     "expires": "2026-12-10T00:00:00"})
+                     "expires": "2027-12-31T00:00:00"})
     try:
         bad += case("01 按次-同意", 0, root, HOOK01,
                     file_payload(root, root / "4.4" / "out.md"))
@@ -199,7 +211,7 @@ def main() -> int:
     root = make_root()
     old = add_grant({"dirs": [str(root)], "gate": "03-收工检查",
                      "blocked": "未开工", "answer": "同意",
-                     "expires": "2026-12-10T00:00:00"})
+                     "expires": "2027-12-31T00:00:00"})
     try:
         bad += case("03 按次-同意", 0, root, HOOK03, stop_payload(root))
     finally:
@@ -208,7 +220,7 @@ def main() -> int:
         root = make_root()
         old = add_grant({"target": str(root / "4.4" / "out.md"),
                          "gate": "01-写入前查", "blocked": "未开工",
-                         "answer": word, "expires": "2026-12-10T00:00:00"})
+                         "answer": word, "expires": "2027-12-31T00:00:00"})
         try:
             bad += case(f"01 按次-{word}", 0, root, HOOK01,
                         file_payload(root, root / "4.4" / "out.md"))

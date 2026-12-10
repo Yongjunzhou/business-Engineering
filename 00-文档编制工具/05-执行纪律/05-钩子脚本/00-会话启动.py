@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""会话启动：打印当前作业指南、档型与步目录；未开工则提示先跑 11。"""
+"""会话启动：打印本会话的作业指南、档型与步目录；未开工则提示先跑 11。
+
+只认本会话名下或当前目录任务根内的批次，不报别的会话的批次。
+"""
 
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -29,15 +31,16 @@ def main() -> int:
         data = json.load(sys.stdin)
     except Exception:
         data = {}
-    cwd = Path(data.get("cwd") or os.getcwd()).resolve()
+    cwd = Path(data.get("cwd") or ".").resolve()
+    sid = str(data.get("session_id") or "").strip()
 
-    p, m = marker_state()
+    p, m = marker_state(anchor=cwd, session_id=sid)
     if p:
         print(f"作业指南：{m.get('guide', '')}｜档型：{m.get('profile', '')}｜"
               f"步目录：{m.get('step_dir', '')}")
         return 0
 
-    sp, st = active_state()
+    sp, st = active_state(session_id=sid, fallback_single=True)
     if st:
         print(f"活动批次：{st.get('batch', '')}｜步 {st.get('current_step', '')}｜"
               f"{st.get('step_dir', '')}")

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import uuid
@@ -20,8 +21,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, TOOL_DIR, Ledger, ensure_utf8, first_unpassed, load_profile,
-    manifest_path_for, read_progress, set_progress, sha8,
+    ROOT, TOOL_DIR, Ledger, active_states, atomic_write_text, claim_document,
+    concrete_outputs, document_conflict, ensure_utf8, first_unpassed, is_under,
+    load_profile, manifest_path_for, owner_session, read_json_file,
+    read_progress, release_documents, session_id, set_progress, sha8,
 )
 
 
@@ -48,6 +51,8 @@ def main() -> int:
     ap.add_argument("--semantic-review", action="store_true",
                     help="本批要求语义审查回执；收工与门禁都核")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--takeover", action="store_true",
+                    help="接管另一会话占用的任务根或文档；须 --confirmer 与 --reason")
     args = ap.parse_args()
 
     guide = Path(args.guide)
@@ -116,6 +121,48 @@ def main() -> int:
         rework_range = list(dict.fromkeys(rework_range))
 
     task_root = Path(args.task_root).resolve()
+    sid = session_id()
+    state_file = task_root / "批次状态.json"
+    old_state = read_json_file(state_file)
+    taken: list[str] = []
+    if old_state.get("active") and owner_session(old_state) != sid:
+        taken.append(
+            f"任务根已有活动批次｜会话 {owner_session(old_state) or '无主'}｜"
+            f"批次 {old_state.get('batch', '')}｜步 {old_state.get('current_step', '')}")
+    for osp, ost in active_states(task_root):
+        oroot = Path(str(ost.get("task_root", ""))).resolve()
+        if not str(oroot) or oroot == task_root:
+            continue
+        if owner_session(ost) == sid:
+            taken.append(f"本会话已有另一活动批次：{oroot}｜"
+                         f"批次 {ost.get('batch', '')}；一个会话同时只开一个任务根")
+            continue
+        if is_under(task_root, oroot) or is_under(oroot, task_root):
+            taken.append(f"任务根与另一会话的活动批次嵌套：{oroot}")
+    outs = concrete_outputs(args.output, task_root)
+    for doc in outs:
+        rec = document_conflict(doc, sid, task_root)
+        if rec:
+            taken.append(f"文档 {doc} 已由会话 {rec.get('session_id') or '无主'}"
+                         f"（批次 {rec.get('batch', '')}）占用")
+    if taken:
+        if not args.takeover:
+            print("任务根或文档已被占用：")
+            for x in taken:
+                print("  - " + x)
+            print("要接管，加 --takeover --confirmer <名> --reason <由>；"
+                  "先跑 30-占用管理.py 查看。")
+            return 2
+        if not (args.confirmer.strip() and args.reason.strip()):
+            print("接管须 --confirmer 与 --reason")
+            return 2
+        Ledger(task_root / "开关台账.jsonl").append({
+            "event": "takeover", "batch": args.batch, "session": sid,
+            "conflicts": taken, "confirmer": args.confirmer.strip(),
+            "reason": args.reason.strip(),
+            "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        })
+
     progress = read_progress(task_root)
     first = first_unpassed(steps, progress)
     if args.step:
@@ -188,8 +235,10 @@ def main() -> int:
 {inputs_text}
 """, encoding="utf-8")
 
+    owner = {"session_id": sid, "pid": os.getpid(), "started_at": now}
     state = {
         "active": True,
+        "owner": owner,
         "batch": args.batch,
         "profile": profile.get("name", args.profile),
         "guide": str(guide),
@@ -233,11 +282,12 @@ def main() -> int:
         "monitor_mode": "strict" if step_monitor == "开" else "",
         "confirmer": args.confirmer,
         "started_at": now,
+        "owner": owner,
     }
-    (task_root / "指南执行.json").write_text(
-        json.dumps(marker, ensure_ascii=False, indent=2), encoding="utf-8")
-    (task_root / "批次状态.json").write_text(
-        json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_text(task_root / "指南执行.json",
+                      json.dumps(marker, ensure_ascii=False, indent=2))
+    atomic_write_text(state_file,
+                      json.dumps(state, ensure_ascii=False, indent=2))
     set_progress(task_root, str(step["id"]), "current",
                  batch=args.batch, step_dir=str(step_dir))
 
@@ -251,6 +301,16 @@ def main() -> int:
         "guide_fp": manifest["guide"]["fp"],
         "ts": now,
     })
+
+    for doc in outs:
+        ok, why = claim_document(doc, state, task_root, force=args.takeover)
+        if not ok:
+            state["active"] = False
+            atomic_write_text(state_file,
+                              json.dumps(state, ensure_ascii=False, indent=2))
+            release_documents(task_root, task_root)
+            print(why)
+            return 2
 
     print(f"已开工：{args.batch}")
     print(f"首步 {step['id']} {step.get('name', '')}")

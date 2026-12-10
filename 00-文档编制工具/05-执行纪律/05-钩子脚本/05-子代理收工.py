@@ -62,7 +62,8 @@ def main() -> int:
     if not header.get("拆分单"):
         return 0
 
-    state_path, st = active_state()
+    sid = str(data.get("session_id") or "").strip()
+    state_path, st = active_state(session_id=sid, fallback_single=True)
     task_root = (Path(st.get("task_root", "")).resolve() if st
                  else Path(data.get("cwd") or ROOT).resolve())
 

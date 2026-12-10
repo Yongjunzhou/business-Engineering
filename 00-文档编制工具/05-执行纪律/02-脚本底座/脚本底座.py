@@ -10,8 +10,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import sys
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -168,6 +170,8 @@ def role_glob(profile: dict, role: str) -> str:
 
 
 def role_path(step_dir, profile: dict, role: str):
+    if role not in (profile.get("artifacts") or {}):
+        return None
     for p in sorted(Path(step_dir).glob(role_glob(profile, role))):
         return p
     return None
@@ -535,8 +539,7 @@ def read_progress(task_root) -> dict:
 
 def write_progress(task_root, data: dict) -> None:
     p = progress_path(task_root)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    atomic_write_text(p, json.dumps(data, ensure_ascii=False, indent=2))
 
 
 def set_progress(task_root, step_id: str, status: str, **extra) -> dict:
@@ -821,3 +824,301 @@ def exempted(target, root=None) -> bool:
             if _match(x, t, base, under=True):
                 return True
     return False
+
+
+# ---------------------------------------------------------------- 运行态与占用
+
+def session_id() -> str:
+    """当前会话标识；由 Claude Code 注入给 Bash 子进程。"""
+    return os.environ.get("CLAUDE_CODE_SESSION_ID", "").strip()
+
+
+def now_text() -> str:
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+def read_json_file(path) -> dict:
+    p = Path(path)
+    if not p.is_file():
+        return {}
+    try:
+        d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def atomic_write_text(path, text: str) -> None:
+    """同目录临时文件加 os.replace，两个进程不会读到半个状态。"""
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(f".{p.name}.tmp-{os.getpid()}")
+    with open(tmp, "w", encoding="utf-8") as fh:
+        fh.write(text)
+    os.replace(tmp, p)
+
+
+class 文件锁:
+    """跨进程互斥锁；进程退出时由操作系统释放。"""
+
+    def __init__(self, path, timeout: float = 10.0):
+        self.path = Path(path)
+        self.timeout = timeout
+        self._fh = None
+
+    def __enter__(self):
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fh = open(self.path, "a+b")
+        if fh.seek(0, os.SEEK_END) == 0:
+            fh.write(b" ")
+            fh.flush()
+        deadline = time.time() + self.timeout
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if time.time() >= deadline:
+                    fh.close()
+                    raise TimeoutError(f"取不到锁：{self.path}")
+                time.sleep(0.05)
+        self._fh = fh
+        return self
+
+    def __exit__(self, *exc):
+        if self._fh is None:
+            return False
+        try:
+            if os.name == "nt":
+                import msvcrt
+                self._fh.seek(0)
+                msvcrt.locking(self._fh.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(self._fh.fileno(), fcntl.LOCK_UN)
+        finally:
+            self._fh.close()
+            self._fh = None
+        return False
+
+
+def project_root() -> Path:
+    return Path(os.environ.get("CLAUDE_PROJECT_DIR") or ROOT)
+
+
+def work_root(anchor=None) -> Path:
+    """就近取 .ai-agent/work；锚点本身是仓库根或任务根都能认。"""
+    if anchor is not None:
+        p = Path(anchor).resolve()
+        if (p / ".ai-agent" / "work").is_dir():
+            return p / ".ai-agent" / "work"
+        for anc in [p] + list(p.parents):
+            if anc.name == "work" and anc.parent.name == ".ai-agent":
+                return anc
+    return project_root() / ".ai-agent" / "work"
+
+
+def runtime_dir(anchor=None) -> Path:
+    return work_root(anchor) / ".运行态"
+
+
+def is_under(path, base) -> bool:
+    try:
+        Path(path).resolve().relative_to(Path(base).resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def owner_session(st: dict) -> str:
+    return str((st.get("owner") or {}).get("session_id", "")).strip()
+
+
+def state_at(path):
+    """目标路径上溯最近的批次状态文件。"""
+    if path is None:
+        return None, None
+    p = Path(path)
+    start = p if p.is_dir() else p.parent
+    for anc in [start] + list(start.parents):
+        sp = anc / "批次状态.json"
+        if sp.is_file():
+            st = read_json_file(sp)
+            if st:
+                return sp, st
+    return None, None
+
+
+def active_states(anchor=None) -> list[tuple[Path, dict]]:
+    work = work_root(anchor)
+    if not work.is_dir():
+        return []
+    out = []
+    for sp in work.rglob("批次状态.json"):
+        st = read_json_file(sp)
+        if st.get("active"):
+            out.append((sp, st))
+    return sorted(out, key=lambda x: str(x[0]))
+
+
+def active_state(anchor=None, session_id: str = "", fallback_single: bool = True):
+    """当前批次：先按目标路径锚定，再按会话归属，最后只认唯一无主批次。"""
+    sid = str(session_id or "").strip()
+    if anchor is not None:
+        sp, st = state_at(anchor)
+        if st and st.get("active"):
+            owner = owner_session(st)
+            if not owner or not sid or owner == sid:
+                return sp, st
+            return None, None
+    owned = [(sp, st) for sp, st in active_states(anchor)
+             if sid and owner_session(st) == sid]
+    if len(owned) == 1:
+        return owned[0]
+    if len(owned) > 1:
+        return None, None
+    if fallback_single:
+        actives = active_states(anchor)
+        if len(actives) == 1 and not owner_session(actives[0][1]):
+            return actives[0]
+    return None, None
+
+
+def marker_at(path):
+    """只认监控为开的标记：监控关的批次不靠标记拦写入。"""
+    if path is None:
+        return None, None
+    p = Path(path)
+    start = p if p.is_dir() else p.parent
+    for anc in [start] + list(start.parents):
+        mp = anc / "指南执行.json"
+        if mp.is_file():
+            st = read_json_file(mp)
+            if st.get("monitor_mode"):
+                return mp, st
+    return None, None
+
+
+def marker_for_session(sid: str, anchor=None):
+    sid = str(sid or "").strip()
+    if not sid:
+        return None, None
+    work = work_root(anchor)
+    if not work.is_dir():
+        return None, None
+    for mp in sorted(work.rglob("指南执行.json")):
+        st = read_json_file(mp)
+        if st.get("monitor_mode") and owner_session(st) == sid:
+            return mp, st
+    return None, None
+
+
+# ---------------------------------------------------------------- 文档占用
+
+CLAIM_FILE = "占用.json"
+
+
+def claims_path(anchor=None) -> Path:
+    return runtime_dir(anchor) / CLAIM_FILE
+
+
+def read_claims(anchor=None) -> dict:
+    d = read_json_file(claims_path(anchor))
+    if not isinstance(d.get("documents"), dict):
+        d["documents"] = {}
+    return d
+
+
+def write_claims(d: dict, anchor=None) -> None:
+    atomic_write_text(claims_path(anchor),
+                      json.dumps(d, ensure_ascii=False, indent=2))
+
+
+def live_claim(rec: dict) -> bool:
+    root = str(rec.get("task_root", "")).strip()
+    if not root:
+        return False
+    sp = Path(root) / "批次状态.json"
+    if not sp.is_file():
+        return False
+    st = read_json_file(sp)
+    if not st.get("active"):
+        return False
+    return owner_session(st) == str(rec.get("session_id", "")).strip()
+
+
+def document_conflict(doc, sid: str, anchor=None):
+    key = str(Path(doc).resolve())
+    sid = str(sid or "").strip()
+    for k, rec in (read_claims(anchor).get("documents") or {}).items():
+        if str(Path(k).resolve()) != key:
+            continue
+        if str(rec.get("session_id", "")).strip() == sid:
+            continue
+        if live_claim(rec):
+            return rec
+    return None
+
+
+def claim_document(doc, st: dict, anchor=None, force: bool = False):
+    key = str(Path(doc).resolve())
+    sid = owner_session(st)
+    root = str(Path(st.get("task_root", "")).resolve())
+    with 文件锁(runtime_dir(anchor) / "占用.lock"):
+        d = read_claims(anchor)
+        docs = {k: v for k, v in d["documents"].items() if live_claim(v)}
+        rec = docs.get(key)
+        if rec and str(rec.get("session_id", "")).strip() != sid and not force:
+            return False, (f"文档 {key} 已由会话 {rec.get('session_id') or '无主'}"
+                           f"（批次 {rec.get('batch', '')}）占用")
+        docs[key] = {
+            "task_root": root,
+            "session_id": sid,
+            "batch": st.get("batch", ""),
+            "since": now_text(),
+        }
+        d["documents"] = docs
+        write_claims(d, anchor)
+    return True, ""
+
+
+def release_documents(task_root, anchor=None) -> int:
+    root = str(Path(task_root).resolve())
+    with 文件锁(runtime_dir(anchor) / "占用.lock"):
+        d = read_claims(anchor)
+        keep = {
+            k: v for k, v in d["documents"].items()
+            if str(Path(v.get("task_root", "")).resolve()) != root
+        }
+        removed = len(d["documents"]) - len(keep)
+        d["documents"] = keep
+        write_claims(d, anchor)
+    return removed
+
+
+def purge_claims(anchor=None) -> int:
+    with 文件锁(runtime_dir(anchor) / "占用.lock"):
+        d = read_claims(anchor)
+        keep = {k: v for k, v in d["documents"].items() if live_claim(v)}
+        removed = len(d["documents"]) - len(keep)
+        d["documents"] = keep
+        write_claims(d, anchor)
+    return removed
+
+
+def concrete_outputs(text, root) -> list[str]:
+    """把产出声明里长得像路径的部分解析成绝对路径；描述性文字不算。"""
+    out = []
+    for part in re.split(r"[、,，;；]", str(text or "")):
+        s = part.strip().strip("`")
+        if not s or not any(k in s for k in (".md", "/", "\\")):
+            continue
+        p = Path(s)
+        out.append(str((p if p.is_absolute() else Path(root) / p).resolve()))
+    return out

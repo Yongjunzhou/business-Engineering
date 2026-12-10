@@ -74,6 +74,11 @@ def check_gates() -> bool:
     return r.returncode == 0
 
 
+def check_multisession() -> bool:
+    r = run([str(BASE / "07-多会话" / "01-多会话回归.py")])
+    return r.returncode == 0
+
+
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
@@ -125,8 +130,13 @@ def main() -> int:
     else:
         print("FAIL  写入门与收工闸 正负样  期望 0，实际 1")
         bad += 1
+    if check_multisession():
+        print("PASS  多会话占用与隔离开  期望 0，实际 0")
+    else:
+        print("FAIL  多会话占用与隔离  期望 0，实际 1")
+        bad += 1
     print("")
-    total = len(cases) + 4
+    total = len(cases) + 5
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

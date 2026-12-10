@@ -17,10 +17,10 @@ from pathlib import Path
 TOOL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
-from _钩子共用 import active_state, ensure_stdio, is_under, marker_state, run_checks  # noqa: E402
+from _钩子共用 import active_state, ensure_stdio, marker_state, run_checks  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    ROOT, exempted, new_run_id, parse_split_sheet, set_progress,
-    split_sheet_ok, step_by_id,
+    ROOT, atomic_write_text, exempted, new_run_id, parse_split_sheet,
+    set_progress, split_sheet_ok, step_by_id,
 )
 
 
@@ -34,8 +34,7 @@ def receipt_check(step_dir: str, task_root: str) -> subprocess.CompletedProcess:
 
 
 def save(path: Path, st: dict) -> None:
-    path.write_text(json.dumps(st, ensure_ascii=False, indent=2),
-                    encoding="utf-8")
+    atomic_write_text(path, json.dumps(st, ensure_ascii=False, indent=2))
 
 
 def manifest_monitor(st: dict) -> str | None:
@@ -53,21 +52,11 @@ def manifest_monitor(st: dict) -> str | None:
     return str(step.get("monitor", "开")).strip() or "开"
 
 
-def latest_task_root() -> Path | None:
-    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or TOOL_DIR.parents[1])
-    work = root / ".ai-agent" / "work"
-    if not work.is_dir():
-        return None
-    entries = sorted(work.rglob("00-入口文件.md"),
-                     key=lambda p: p.stat().st_mtime, reverse=True)
-    if entries:
-        p = entries[0]
-        return p.parent.parent if p.parent.name == "10-入口" else p.parent
-    lists = sorted(work.rglob("停点动作清单.md"),
-                   key=lambda p: p.stat().st_mtime, reverse=True)
-    for p in lists:
-        if "测试" not in p.parts:
-            return p.parent.parent if p.parent.name == "90-停点清单" else p.parent
+def task_root_from(cwd: Path) -> Path | None:
+    for anc in [cwd] + list(cwd.parents):
+        if ((anc / "10-入口" / "00-入口文件.md").is_file()
+                or (anc / "入口文件.md").is_file()):
+            return anc
     return None
 
 
@@ -151,31 +140,20 @@ def main() -> int:
         # 每回合第一次停止仍过闸。
         return 0
     cwd = Path(data.get("cwd") or os.getcwd()).resolve()
-    state_path, st = active_state()
+    sid = str(data.get("session_id") or "").strip()
+    state_path, st = active_state(session_id=sid, fallback_single=True)
     if not st:
-        mp, marker = marker_state()
-        if marker:
+        mp, _ = marker_state(session_id=sid)
+        if mp:
             print("作业指南已开工但批次未激活；先跑 11-批次开工.py", file=sys.stderr)
             return 2
         if exempted(cwd):
             return 0
-        task_root = latest_task_root()
-        if (task_root and is_under(cwd, task_root)
-                and ((task_root / "10-入口" / "00-入口文件.md").is_file()
-                     or (task_root / "入口文件.md").is_file())):
+        task_root = task_root_from(cwd)
+        if task_root and not (task_root / "批次状态.json").is_file():
             print("有入口文件但无活动批次；先跑 11-批次开工.py；"
                   "要按次豁免，请确认人答同意、好、OK 或继续。", file=sys.stderr)
             return 2
-        if task_root:
-            r = subprocess.run(
-                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "04-收口交付" / "17-偷懒监视.py"),
-                 "检查", "--task-root", str(task_root)],
-                capture_output=True, text=True, encoding="utf-8", errors="replace",
-                timeout=120,
-            )
-            tail = [x for x in (r.stdout or "").splitlines() if x.strip()][-1:]
-            if tail:
-                print("默认监视：" + tail[0])
         return 0
 
     mm = manifest_monitor(st)

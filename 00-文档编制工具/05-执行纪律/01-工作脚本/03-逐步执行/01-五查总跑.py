@@ -214,7 +214,7 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
     profile = ctx.get("profile") or load_profile()
     out: list[dict] = []
 
-    for role in ROLES:
+    for role in (profile.get("artifacts") or {}):
         p = role_path(step_dir, profile, role)
         if not p:
             out.append(finding(step, 齐查_NAME, "missing_artifact",

@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""占用管理：查看活动批次与文档占用；由确认人释放任务根。
+
+用法：
+    python 30-占用管理.py 查看 [--root <仓库根>]
+    python 30-占用管理.py 释放 --task-root <任务根> --confirmer <名> --reason <由>
+
+查看只读状态与占用登记，顺手清掉已失效的登记。
+释放把任务根的 active 置假并记开关台账，再清掉该任务根名下的文档占用。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 脚本底座 import (  # noqa: E402
+    ROOT, Ledger, active_states, atomic_write_text, ensure_utf8, owner_session,
+    purge_claims, read_claims, read_json_file, release_documents, session_id,
+)
+
+
+def 查看(args) -> int:
+    root = Path(args.root).resolve() if args.root else ROOT
+    actives = active_states(root)
+    purge_claims(root)
+    docs = read_claims(root).get("documents") or {}
+    print("| 任务根 | 批次 | 当前步 | 会话 |")
+    print("|---|---|---|---|")
+    for _, st in actives:
+        print(f"| {st.get('task_root', '')} | {st.get('batch', '')} | "
+              f"{st.get('current_step', '')} | {owner_session(st) or '无主'} |")
+    if not actives:
+        print("| （无活动批次） | | | |")
+    print("")
+    print("| 文档 | 批次 | 会话 | 任务根 |")
+    print("|---|---|---|---|")
+    for doc, rec in sorted(docs.items()):
+        print(f"| {doc} | {rec.get('batch', '')} | "
+              f"{rec.get('session_id') or '无主'} | {rec.get('task_root', '')} |")
+    if not docs:
+        print("| （无文档占用） | | | |")
+    return 0
+
+
+def 释放(args) -> int:
+    root = Path(args.task_root).resolve()
+    sp = root / "批次状态.json"
+    st = read_json_file(sp)
+    if not st:
+        print(f"任务根没有批次状态：{sp}")
+        return 2
+    if not (args.confirmer.strip() and args.reason.strip()):
+        print("释放须 --confirmer 与 --reason")
+        return 2
+    if not st.get("active"):
+        marker = root / "指南执行.json"
+        if marker.is_file():
+            marker.unlink()
+        removed = release_documents(root, root)
+        print(f"批次已不活动；清文档占用 {removed} 条")
+        return 0
+    st["active"] = False
+    st["released"] = {
+        "by": args.confirmer.strip(),
+        "reason": args.reason.strip(),
+        "at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "session": session_id(),
+    }
+    atomic_write_text(sp, json.dumps(st, ensure_ascii=False, indent=2))
+    marker = root / "指南执行.json"
+    if marker.is_file():
+        marker.unlink()
+    removed = release_documents(root, root)
+    Ledger(root / "开关台账.jsonl").append({
+        "event": "release",
+        "batch": st.get("batch", ""),
+        "confirmer": args.confirmer.strip(),
+        "reason": args.reason.strip(),
+        "session": session_id(),
+        "documents_removed": removed,
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    print(f"已释放 {root}；清文档占用 {removed} 条")
+    return 0
+
+
+def main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p1 = sub.add_parser("查看")
+    p1.add_argument("--root", default="")
+    p2 = sub.add_parser("释放")
+    p2.add_argument("--task-root", required=True)
+    p2.add_argument("--confirmer", required=True)
+    p2.add_argument("--reason", required=True)
+    args = ap.parse_args()
+    if args.cmd == "查看":
+        return 查看(args)
+    return 释放(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

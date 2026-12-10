@@ -12,7 +12,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    Ledger, ensure_utf8, new_run_id, parse_ranges, read_text, sha8,
+    Ledger, active_state, atomic_write_text, claim_document, document_conflict,
+    ensure_utf8, new_run_id, owner_session, parse_ranges, read_text,
+    session_id, sha8, state_at,
 )
 
 REPO = Path(__file__).resolve().parents[4]
@@ -153,8 +155,27 @@ def 发布_main() -> int:
         out = (task_root / out).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
 
+    sid = session_id()
+    _, here = state_at(task_root)
+    if here and here.get("active"):
+        owner = owner_session(here)
+        if owner and owner != sid:
+            print(f"任务根由另一会话持有：{owner}；本会话不发布。")
+            return 2
+    _, st = active_state(anchor=task_root, session_id=sid, fallback_single=True)
+    rec = document_conflict(out, sid, task_root)
+    if rec:
+        print(f"文档 {out} 已由会话 {rec.get('session_id') or '无主'}"
+              f"（批次 {rec.get('batch', '')}）占用；本会话不发布。")
+        return 2
+    if st and st.get("active"):
+        ok, why = claim_document(out, st, task_root)
+        if not ok:
+            print(why)
+            return 2
+
     text = src.read_text(encoding="utf-8", errors="replace")
-    out.write_text(text, encoding="utf-8")
+    atomic_write_text(out, text)
     fp = sha8(out)
 
     ledger.append({

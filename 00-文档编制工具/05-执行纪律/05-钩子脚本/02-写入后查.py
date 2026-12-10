@@ -12,7 +12,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _钩子共用 import TOOL_DIR, active_state, ensure_stdio, is_under  # noqa: E402
+from _钩子共用 import (  # noqa: E402
+    TOOL_DIR, ensure_stdio, is_under, owner_session, state_at,
+)
 
 
 def main() -> int:
@@ -32,8 +34,12 @@ def main() -> int:
         return 0
 
     target = Path(raw).resolve()
-    _, st = active_state()
-    if not st:
+    sid = str(data.get("session_id") or "").strip()
+    _, st = state_at(target)
+    if not st or not st.get("active"):
+        return 0
+    owner = owner_session(st)
+    if owner and owner != sid:
         return 0
     if not is_under(target, Path(st["step_dir"])):
         return 0

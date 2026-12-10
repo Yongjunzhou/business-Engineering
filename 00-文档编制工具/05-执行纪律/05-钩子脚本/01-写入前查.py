@@ -2,9 +2,11 @@
 # -*- coding: utf-8 -*-
 """写入门：路径锁、受保护文件、产出只走发布、无运行态先拦、Bash 拦明显写。
 
+批次取法：目标路径最近的任务根优先，其次当前会话名下的活动批次。
+目标落在另一会话的活动任务根内，按文档冲突拒绝。
 无活动批次时：
-    任务根有入口文件或运行台账，且目标不是管理文件，退 2，提示先跑 11；
-    没有任务根，放行。
+    目标所在任务根有入口文件或运行台账，且目标不是管理文件，退 2，提示先跑 11；
+    目标不在任何任务根内，放行。
 有活动批次时：
     只许写当前步目录、临时、管理目录；产出只许走发布；状态台账拒直写。
 Bash 只拦明显的重定向与写命令，不构成沙箱。
@@ -20,7 +22,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import active_state, ensure_stdio, is_under, marker_state  # noqa: E402
+from _钩子共用 import (  # noqa: E402
+    active_state, ensure_stdio, is_under, marker_state, owner_session, state_at,
+)
 from 脚本底座 import exempted  # noqa: E402
 
 PROTECTED = {
@@ -97,35 +101,53 @@ def bash_targets(cmd: str) -> list[str]:
     return out
 
 
-def check_target(target: Path, st: dict | None, cwd: Path) -> int:
+def lock_check(target: Path, st: dict) -> int:
+    root = Path(st["task_root"]).resolve()
+    step_dir = Path(st["step_dir"]).resolve()
+    if target.name in PROTECTED:
+        return deny(f"受保护文件，不许直写：{target.name}")
+    if str(target) in allowed_outputs(st, root):
+        return deny("产出只许用 发布.py 写：先写暂存稿，再发布。")
+    if exempted(target):
+        return 0
+    if management_target(target, root):
+        return 0
+    rework_dirs = [(root / str(sid)).resolve()
+                   for sid in (st.get("rework_range") or [])]
+    if (is_under(target, step_dir)
+            or any(is_under(target, d) for d in rework_dirs)
+            or is_under(target, root / "临时")):
+        return 0
+    return deny(f"路径锁：当前步 {st.get('current_step')}，"
+                f"只许写 {step_dir}、临时/ 与管理目录；"
+                f"要按次豁免，请确认人答同意、好、OK 或继续。")
+
+
+def check_target(target: Path, sid: str, cwd: Path) -> int:
     if str(target) in ("/dev/null", "/dev/stdout", "/dev/stderr") or target.name.upper() == "NUL":
         return 0
     if target.name in STATE_FILES:
         return deny(f"状态与台账由脚本写，不许直写：{target.name}")
-    if st:
-        root = Path(st["task_root"]).resolve()
-        step_dir = Path(st["step_dir"]).resolve()
-        if target.name in PROTECTED:
-            return deny(f"受保护文件，不许直写：{target.name}")
-        if str(target) in allowed_outputs(st, root):
-            return deny("产出只许用 发布.py 写：先写暂存稿，再发布。")
-        if exempted(target):
-            return 0
-        if management_target(target, root):
-            return 0
-        rework_dirs = [(root / str(sid)).resolve()
-                       for sid in (st.get("rework_range") or [])]
-        if (is_under(target, step_dir)
-                or any(is_under(target, d) for d in rework_dirs)
-                or is_under(target, root / "临时")):
-            return 0
-        return deny(f"路径锁：当前步 {st.get('current_step')}，"
-                    f"只许写 {step_dir}、临时/ 与管理目录；"
-                    f"要按次豁免，请确认人答同意、好、OK 或继续。")
+
+    _, here = state_at(target)
+    if here and here.get("active"):
+        owner = owner_session(here)
+        if owner and owner != sid:
+            return deny(
+                f"文档冲突：{target} 落在另一会话的活动任务根内。"
+                f"任务根 {here.get('task_root')}｜批次 {here.get('batch')}｜"
+                f"步 {here.get('current_step')}｜会话 {owner}。"
+                f"先跑 30-占用管理.py 查看；由占用方收口，或由确认人释放。")
+        return lock_check(target, here)
+
+    _, own = active_state(session_id=sid, fallback_single=True)
+    if own:
+        return lock_check(target, own)
+
     if exempted(target):
         return 0
-    _, marker = marker_state()
-    if marker:
+    marker_path, _ = marker_state(anchor=target, session_id=sid)
+    if marker_path:
         return deny("作业指南已开工但批次未激活；先跑 11-批次开工.py；"
                     "要按次豁免，请确认人答同意、好、OK 或继续。")
     root = task_root_of(target)
@@ -146,21 +168,21 @@ def main() -> int:
         return 0
     inp = data.get("tool_input") or {}
     cwd = Path(data.get("cwd") or os.getcwd()).resolve()
-    _, st = active_state()
+    sid = str(data.get("session_id") or "").strip()
     if tool == "Bash":
         targets = [
             Path(t) if Path(t).is_absolute() else (cwd / t)
             for t in bash_targets(str(inp.get("command", "")))
         ]
         for target in targets:
-            rc = check_target(target.resolve(), st, cwd)
+            rc = check_target(target.resolve(), sid, cwd)
             if rc != 0:
                 return rc
         return 0
     raw = inp.get("file_path") or inp.get("notebook_path")
     if not raw:
         return 0
-    return check_target(Path(raw).resolve(), st, cwd)
+    return check_target(Path(raw).resolve(), sid, cwd)
 
 
 if __name__ == "__main__":
