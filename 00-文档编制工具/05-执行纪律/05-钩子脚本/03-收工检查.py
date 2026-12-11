@@ -49,10 +49,12 @@ def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
 
 
 def reader_check(step_dir: str, task_root: str, min_routes: int,
-                 title_source: str = "") -> subprocess.CompletedProcess:
+                 title_source: str = "", questions: bool = False) -> subprocess.CompletedProcess:
     cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "34-读者回执核对.py"),
            step_dir, "--task-root", task_root, "--min-routes", str(min_routes),
            "--require-confirm-event"]
+    if questions:
+        cmd += ["--reader-questions"]
     if title_source:
         cmd += ["--title-source", title_source]
     return subprocess.run(
@@ -180,6 +182,9 @@ def main() -> int:
         data = json.load(sys.stdin)
     except Exception:
         data = {}
+    if not data:
+        print("收工检查未接钩子输入（cwd、session_id）；本次结果不作收工凭证。",
+              file=sys.stderr)
     if data.get("stop_hook_active"):
         # 因上一次拦截而续跑的再次停止不再重判，防两会话共用活动批次时互锁；
         # 每回合第一次停止仍过闸。
@@ -233,7 +238,7 @@ def main() -> int:
         cmd29 = [sys.executable,
                  str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
                  "--task-root", st["task_root"], "--step-dir", st["step_dir"]]
-        if st.get("reader_test") or st.get("agent_events"):
+        if st.get("agent_events"):
             cmd29 += ["--pilot", "--reader-events", "--tolerance-minutes", "2"]
         elif prof.get("pilot"):
             cmd29 += ["--pilot", "--require-events", "--tolerance-minutes", "2"]
@@ -279,7 +284,8 @@ def main() -> int:
                          else str(st.get("reader_source") or ""))
             r_reader = reader_check(st["step_dir"], st["task_root"],
                                     int(st.get("reader_min_routes") or 2),
-                                    title_src)
+                                    title_src,
+                                    questions=(prof.get("reader_kind") == "body"))
             if r_reader.returncode != 0:
                 st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
                 save(state_path, st)

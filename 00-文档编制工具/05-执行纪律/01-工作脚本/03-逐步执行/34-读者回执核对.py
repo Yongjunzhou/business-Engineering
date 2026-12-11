@@ -112,6 +112,11 @@ def main() -> int:
                 for k in ("会不会去问人", "会不会自己猜", "敢不敢照着做"):
                     if not get(cells, q_table["header"], k):
                         fails.append(f"{p.name} 三问有一问未答：{k}")
+            if not re.search(r"读完时刻\s*[:：]\s*\d{1,2}:\d{2}", t):
+                fails.append(f"{p.name} 缺读完时刻")
+            m_raw = re.search(r"读者原话\s*[:：]\s*(.+)", t)
+            if not m_raw or not m_raw.group(1).strip():
+                fails.append(f"{p.name} 缺读者原话")
             continue
         card_table = next((x for x in tables if "卡点" in x["header"]), None)
         if card_table is None:

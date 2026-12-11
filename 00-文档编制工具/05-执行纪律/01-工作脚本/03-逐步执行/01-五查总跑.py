@@ -303,6 +303,7 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
         ("framework_check", "52-框架题核对.py"),
         ("walkthrough_check", "53-通读清单核对.py"),
         ("closeout_check", "54-收口五问核对.py"),
+        ("commit_confirm_check", "55-提交确认核对.py"),
     ):
         if not profile.get(key) or not p_result:
             continue

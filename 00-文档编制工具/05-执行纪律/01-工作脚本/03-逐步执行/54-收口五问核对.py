@@ -15,12 +15,14 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
 REQUIRED = ("任务根", "删除范围", "件数", "留下指针", "确认人", "确认日期", "答复")
+ORDER = "答复时刻"
 BAD = ("待确认", "待答", "未答", "待定")
 
 
@@ -88,6 +90,7 @@ def main() -> int:
                     fails.append(msg)
 
     confs = sorted(step.glob("收口确认*.md"))
+    answers = []
     if not confs:
         fails.append("缺收口确认件")
     for c in confs:
@@ -96,7 +99,7 @@ def main() -> int:
             if not line.strip().startswith("|"):
                 continue
             cells = [x.strip() for x in line.strip().strip("|").split("|")]
-            if len(cells) >= 2 and cells[0] in REQUIRED:
+            if len(cells) >= 2 and (cells[0] in REQUIRED or cells[0] == ORDER):
                 data[cells[0]] = cells[1]
         miss = [k for k in REQUIRED if not data.get(k)]
         if miss:
@@ -104,6 +107,35 @@ def main() -> int:
         answer = data.get("答复", "")
         if answer and "可以收口" not in answer and "同意" not in answer:
             fails.append(f"{c.name} 答复未写明可以收口：{answer}")
+        at = data.get(ORDER, "")
+        if not at:
+            fails.append(f"{c.name} 缺答复时刻")
+        else:
+            if "补记" in at:
+                print(f"[WARN] {c.name} 答复时刻为补记：{at}")
+            m = re.search(r"(\d{1,2}):(\d{2})", at)
+            if m:
+                try:
+                    answers.append(datetime.fromisoformat(
+                        f"{data.get('确认日期')} {m.group(1)}:{m.group(2)}"))
+                except ValueError:
+                    pass
+
+    # 删除次序：归档目录时间戳不早于答复时刻
+    arch = root.parent / "归档"
+    stamps = []
+    if arch.is_dir():
+        for d in arch.iterdir():
+            if d.is_dir() and re.fullmatch(r"\d{8}-\d{6}", d.name):
+                try:
+                    stamps.append(datetime.strptime(d.name, "%Y%m%d-%H%M%S"))
+                except ValueError:
+                    pass
+    if stamps and answers:
+        first = min(stamps)
+        for when in answers:
+            if when and when > first:
+                fails.append(f"删除早于答复：归档 {first:%H:%M:%S} 早于答复 {when:%H:%M:%S}")
 
     for f in fails:
         print(f"[FAIL] {f}")
