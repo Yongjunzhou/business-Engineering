@@ -86,5 +86,6 @@
   "reader_min_routes": 2,
   "reader_source": "4.4/正文.md",
   "pilot_reason": "00 号步骤运行器试点：时间只核存在与未来，不核读/发布事件对齐；接正式指南前退出 pilot",
-  "pilot_until": "2026-12-17"
+  "pilot_until": "2026-12-17",
+  "reader_kind": "body"
 }

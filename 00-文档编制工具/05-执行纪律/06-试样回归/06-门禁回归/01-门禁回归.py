@@ -80,6 +80,8 @@ def add_grant(grant: dict) -> dict:
     old = json.loads(p.read_text(encoding="utf-8"))
     d = json.loads(json.dumps(old))
     d.setdefault("grants", []).append(grant)
+    # 顶层过期会让整份豁免作废，按次授予随之失效；试样期把顶层一起续到 2027。
+    d["expires"] = "2027-12-31"
     p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
     return old
 

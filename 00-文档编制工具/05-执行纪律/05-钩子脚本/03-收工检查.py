@@ -271,9 +271,11 @@ def main() -> int:
                       file=sys.stderr)
                 return 2
         if st.get("reader_test"):
+            title_src = ("" if prof.get("reader_kind") == "body"
+                         else str(st.get("reader_source") or ""))
             r_reader = reader_check(st["step_dir"], st["task_root"],
                                     int(st.get("reader_min_routes") or 2),
-                                    str(st.get("reader_source") or ""))
+                                    title_src)
             if r_reader.returncode != 0:
                 st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
                 save(state_path, st)

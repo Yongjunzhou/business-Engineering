@@ -90,6 +90,7 @@ def main() -> int:
             else:
                 titles = [get(c, t_table["header"], "题面") for _, c in t_table["rows"]]
 
+    body_mode = False
     for p in raw:
         t = read_text(p)
         if not re.search(r"路次\s*[:：]\s*R-\d+", t):
@@ -102,6 +103,19 @@ def main() -> int:
             fails.append(f"{p.name} 缺卡点表")
             continue
         rows = card_table["rows"]
+        is_body = ("块" in card_table["header"]
+                   and "块题" not in card_table["header"]
+                   and "节题" not in card_table["header"])
+        if is_body:
+            body_mode = True
+            if len(rows) < 3:
+                fails.append(f"{p.name} 卡点表不足三行")
+            for _, cells in rows:
+                if not get(cells, card_table["header"], "块"):
+                    fails.append(f"{p.name} 卡点行缺块名")
+                if not get(cells, card_table["header"], "卡点"):
+                    fails.append(f"{p.name} 有行缺卡点")
+            continue
         if len(rows) < 3:
             fails.append(f"{p.name} 卡点表不足三行")
         if titles:
@@ -127,14 +141,28 @@ def main() -> int:
                 fails.append(f"卡点未进改题清单或保留理由：{p.name} / {title}")
 
     agg_tables = parse_tables(agg_text)
-    change = next((x for x in agg_tables if "原题面" in x["header"] and "改后题面" in x["header"]), None)
-    keep = next((x for x in agg_tables if "题面" in x["header"] and "保留理由" in x["header"]), None)
-    if any(get(c, card_table["header"], "卡点") not in ("", "无")
-           for p in raw
-           for card_table in [next((x for x in parse_tables(read_text(p)) if "卡点" in x["header"]), None)]
-           if card_table is not None
-           for _, c in card_table["rows"]) and change is None and keep is None:
-        fails.append("有卡点但缺改题清单/保留理由表")
+    if body_mode:
+        sumt = next((x for x in agg_tables
+                     if "归类" in x["header"] and "处置" in x["header"]), None)
+        if sumt is None:
+            fails.append("正文读者缺卡点汇总归类表")
+        else:
+            for _, cells in sumt["rows"]:
+                kind = get(cells, sumt["header"], "归类")
+                disp = get(cells, sumt["header"], "处置")
+                if kind not in ("甲类", "乙类"):
+                    fails.append(f"卡点归类不在甲乙两类：{kind or '空'}")
+                if not disp:
+                    fails.append("卡点处置为空")
+    else:
+        change = next((x for x in agg_tables if "原题面" in x["header"] and "改后题面" in x["header"]), None)
+        keep = next((x for x in agg_tables if "题面" in x["header"] and "保留理由" in x["header"]), None)
+        if any(get(c, card_table["header"], "卡点") not in ("", "无")
+               for p in raw
+               for card_table in [next((x for x in parse_tables(read_text(p)) if "卡点" in x["header"]), None)]
+               if card_table is not None
+               for _, c in card_table["rows"]) and change is None and keep is None:
+            fails.append("有卡点但缺改题清单/保留理由表")
 
     m = re.search(r"确认人\s*[:：]\s*(.+)", agg_text)
     signer = m.group(1).strip() if m else ""
