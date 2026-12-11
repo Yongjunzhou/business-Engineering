@@ -10,7 +10,7 @@
   - [步骤表归属三层口径](pending-step-table-ownership.md) — 通用步归 00 号；三处正本待补
   - [方案：子代理抽点三段](pending-subagent-spot-check.md) — 代码随机抽、人判人签；未实现
   - [方案：语义毒样](pending-semantic-poison.md) — 埋三处、混批盲化；未实现
-  - [通用指南全文重写](progress-general-guide-rewrite.md) — 优秀级；下一会话从开工单与第一关起
+  - [通用指南全文重写](progress-general-guide-rewrite.md) — 12-07 已交 v2.0，迭代至 v3.7；现行 2206 行；7.x 试点对象是复盘，不是指南
   - [防 AI 偷懒执行协议落地](progress-anti-laziness-protocol.md) — 五查脚本与三钩子；毒样 48/48；六次提交
   - [反馈：偷懒点要在动笔前警告](feedback-pre-step-anti-laziness-warning.md) — 卡片加「本步反偷懒点」；落 5.1 与 05
   - [反馈：同意、好、OK、继续都算肯定](feedback-affirmative-words.md) — 按次豁免照此认定
