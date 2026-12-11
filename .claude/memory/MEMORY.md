@@ -3,7 +3,7 @@
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
-  - [5.x 交接](pending-4x-kickoff.md) — 第五关已收下；T-01 至 T-11 待裁；下一步 6.x
+  - [6.x 交接](pending-4x-kickoff.md) — 第六关 6.1 至 6.9 已收口；T-01 至 T-11 登记；下一步 7.x
   - [第二份试点：10 号](pending-second-guide.md) — 5.8 十四步已冻；1.1 样板已验，1.2 起待续
   - [通用指南代码化梳理与 05 重构](progress-guide-codeification.md) — 05 收成十五自含脚本；待扩七关规格
   - [挂账：通用指南代码化](pending-guide-codeification.md) — 分类表与三脚本已落；待裁指纹重签与档型参数

@@ -15,9 +15,10 @@
 
 判据（第六关）：
     1. 正文实际指纹、行数、汉字数在 6.9 里出现。
-    2. 6.9 双栏读数的散文段等于 6.6 逐段处理表行数。
-    3. 改动处等于 6.6 处理表非「原地不动」行数加 6.8 判定「成立」条数。
-    4. 采纳建议等于 6.8 判定「成立」条数。
+    2. 6.9 双栏读数的散文段等于正文实际散文段数；6.6 处理表行数不得多于正文段数
+       （6.8 可拆段，故可少）。
+    3. 改动处等于 6.6 处理表非「原地不动」行数加 6.8 判定「成立」且改动为「正文」的条数。
+    4. 采纳建议等于 6.8 判定「成立」且改动为「正文」的条数。
     5. 判留等于 6.9 判留表行数。
 
 用途：关末总账闸。数字漂移、漏抄、旧指纹都在这里露出来。
@@ -25,6 +26,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import re
 import sys
 from collections import Counter
@@ -54,6 +56,14 @@ def first_int(text: str) -> int | None:
     return int(m.group(0)) if m else None
 
 
+def prose_count(body: Path) -> int:
+    spec = importlib.util.spec_from_file_location(
+        "ruler22", Path(__file__).with_name("22-文风量尺.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return len(mod.prose_lines(read_text(body)))
+
+
 def check6(root: Path, d8: Path) -> int:
     d6 = root / "6.6" / "D-1-3-6.6.md"
     d68 = root / "6.8" / "D-1-3-6.8.md"
@@ -77,11 +87,14 @@ def check6(root: Path, d8: Path) -> int:
     t8 = parse_tables(text8)
 
     proc = table_with(t6, "段号", "处理")
+    n_para = prose_count(body)
     if proc is None:
         fails.append("6.6 缺逐段处理表")
-        n_para = n_change = 0
+        n_change = 0
     else:
-        n_para = len(proc["rows"])
+        n_rows6 = len(proc["rows"])
+        if n_rows6 > n_para:
+            fails.append(f"6.6 处理表 {n_rows6} 行，多于正文 {n_para} 段")
         n_change = sum(1 for _, cells in proc["rows"]
                        if get(cells, proc["header"], "处理") not in ("", "原地不动"))
 
@@ -90,8 +103,10 @@ def check6(root: Path, d8: Path) -> int:
         fails.append("6.8 缺判定表")
         n_adopt = 0
     else:
+        has_change = "改动" in judge["header"]
         n_adopt = sum(1 for _, cells in judge["rows"]
-                      if get(cells, judge["header"], "判定") == "成立")
+                      if get(cells, judge["header"], "判定") == "成立"
+                      and (not has_change or get(cells, judge["header"], "改动") == "正文"))
 
     keep = table_with(t8, "行号", "判留") or table_with(t8, "序号", "判留")
     n_keep = len(keep["rows"]) if keep else 0

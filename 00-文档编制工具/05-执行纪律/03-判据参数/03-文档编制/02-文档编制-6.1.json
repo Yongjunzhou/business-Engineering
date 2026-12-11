@@ -97,5 +97,6 @@
   "heading_count_check": true,
   "target_files": [
     "4.4/正文.md"
-  ]
+  ],
+  "framework_check": true
 }

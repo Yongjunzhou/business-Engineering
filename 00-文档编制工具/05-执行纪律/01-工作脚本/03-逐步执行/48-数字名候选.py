@@ -72,11 +72,47 @@ def table_rows(path: Path):
             rows = []
             for _, cells in t["rows"]:
                 row = cells[0] if isinstance(cells, tuple) else cells
-                ln = row[h.index("行号")].strip() if h.index("行号") < len(row) else ""
-                cand = row[h.index("候选")].strip() if h.index("候选") < len(row) else ""
-                rows.append((ln, cand))
+                def cell(name):
+                    return row[h.index(name)].strip() if name in h and h.index(name) < len(row) else ""
+                rows.append((cell("行号"), cell("候选"), cell("处置")))
             return rows
     return None
+
+
+def term_table(body: Path) -> set[str]:
+    """正文术语表里的词条名。"""
+    terms = set()
+    for t in parse_tables(read_text(body)):
+        h = t["header"]
+        if "术语" in h and ("本文定义" in h or "定义" in h):
+            for _, cells in t["rows"]:
+                row = cells[0] if isinstance(cells, tuple) else cells
+                i = h.index("术语")
+                if i < len(row):
+                    terms.add(row[i].strip())
+    return terms
+
+
+def disp_fails(rows, body: Path) -> list[str]:
+    """处置口径的机械核：术语表有定义、成员已点名、次序三类须有正文依据。"""
+    fails = []
+    text_lines = body.read_text(encoding="utf-8").splitlines()
+    terms = term_table(body)
+    for ln, cand, disp in rows:
+        try:
+            line = text_lines[int(ln) - 1]
+        except (ValueError, IndexError):
+            continue
+        if "术语表有定义" in disp:
+            if not any(cand in t or t in cand for t in terms):
+                fails.append(f"第 {ln} 行「{cand}」称术语表有定义，术语表查不到")
+        if "成员已在句中" in disp:
+            if line.count("、") < 2 and "（" not in line:
+                fails.append(f"第 {ln} 行「{cand}」称成员已在句中点名，行内没有成员列举")
+        if "次序" in disp:
+            if "第" not in line and "最后" not in line and "哪一版" not in line:
+                fails.append(f"第 {ln} 行「{cand}」称次序用法，行内没有次序标记")
+    return fails
 
 
 def main() -> int:
@@ -120,18 +156,22 @@ def main() -> int:
         print(f"FAIL  {table.name}：没有行号与候选两栏的数字名表")
         return 0 if a.report else 1
     want = [(str(no), cand) for no, cand, _ in rows]
-    ok = listed == want
+    listed_pairs = [(x[0], x[1]) for x in listed]
+    ok = listed_pairs == want
     print("")
     print(f"{'PASS' if ok else 'FAIL'}  {table.name}：表行 {len(listed)}，候选 {len(want)}")
     if not ok:
-        only_table = [x for x in listed if x not in want]
-        only_body = [x for x in want if x not in listed]
+        only_table = [x for x in listed_pairs if x not in want]
+        only_body = [x for x in want if x not in listed_pairs]
         if len(listed) != len(want):
             print(f"差 {len(listed) - len(want):+d} 行")
         for x in only_table[:10]:
             print(f"- 表多：{x[0]} {x[1]}")
         for x in only_body[:10]:
             print(f"- 表漏：{x[0]} {x[1]}")
+    for f in disp_fails(listed, body):
+        print(f"- 处置不实：{f}")
+        ok = False
 
     # 接 16 号覆盖核对：数字名表行数对候选数，并核稿指纹。
     r = subprocess.run(
