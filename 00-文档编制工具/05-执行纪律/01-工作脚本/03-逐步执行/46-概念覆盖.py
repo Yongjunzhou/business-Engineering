@@ -65,6 +65,29 @@ MARK = ("核对", "审查", "事件", "门禁", "矩阵", "哈希", "闸门", "�
         "工作项", "任务根", "批次", "会话", "文档", "提交")
 
 
+def dismissed(tables) -> tuple[set[str], list[str]]:
+    """候选判定表：候选 | 判定 | 理由。判定与理由都不许空。"""
+    out: set[str] = set()
+    bad: list[str] = []
+    for t in tables:
+        h = t["header"]
+        if not all(c in h for c in ("候选", "判定", "理由")):
+            continue
+        ci, ji, ri = h.index("候选"), h.index("判定"), h.index("理由")
+        for _, cells in t["rows"]:
+            if ci >= len(cells):
+                continue
+            w = cells[ci].strip()
+            j = cells[ji].strip() if ji < len(cells) else ""
+            r = cells[ri].strip() if ri < len(cells) else ""
+            if not w:
+                continue
+            if not j or not r:
+                bad.append(w)
+            out.add(w)
+    return out, bad
+
+
 def candidates(body: str, min_count: int) -> Counter:
     cnt: Counter = Counter()
     for line in body.splitlines():
@@ -113,14 +136,16 @@ def main() -> int:
         print(f"正文打不开：{body_path}")
         return 2
 
-    terms = listed_terms(parse_tables(read_text(d3)))
+    tables = parse_tables(read_text(d3))
+    terms = listed_terms(tables)
+    skip, bad = dismissed(tables)
     body = read_text(body_path)
     cnt = candidates(body, args.min_count)
     lines = body.splitlines()
 
     missing = []
     for word, n in cnt.most_common():
-        if word in terms:
+        if word in terms or word in skip:
             continue
         if word in STOP:
             continue
@@ -129,12 +154,16 @@ def main() -> int:
         first = next((i for i, l in enumerate(lines, 1) if word in l), 0)
         missing.append((word, n, first))
 
-    print(f"清单收词 {len(terms)} 个；正文候选 {len(cnt)} 个；未收 {len(missing)} 个")
+    print(f"清单收词 {len(terms)} 个；判定表 {len(skip)} 个；正文候选 {len(cnt)} 个；未收 {len(missing)} 个")
+    for w in bad:
+        print(f"[FAIL] 判定表有行缺判定或理由：{w}")
     if missing:
         print("| 候选 | 次数 | 首现行 |")
         print("|---|---|---|")
         for w, n, ln in missing[:80]:
             print(f"| {w} | {n} | {ln} |")
+    if bad:
+        return 0 if args.report else 1
     return 0 if args.report or not missing else 1
 
 

@@ -30,6 +30,18 @@ def parse_dt(text: str) -> datetime | None:
     return None
 
 
+def batch_issued(task_root: Path) -> datetime | None:
+    """本批次开机时刻；重跑时只看这一刻以后的事件，不把旧批次的读音算进来。"""
+    p = task_root / "批次状态.json"
+    if not p.is_file():
+        return None
+    try:
+        d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return None
+    return parse_dt(str(d.get("issued_at", "")))
+
+
 def mtime(p: Path) -> datetime:
     return datetime.fromtimestamp(p.stat().st_mtime)
 
@@ -72,6 +84,7 @@ def main() -> int:
     step_dir = Path(args.step_dir).resolve()
     step = step_dir.name
     now = parse_dt(args.now) if args.now else datetime.now()
+    issued = batch_issued(task_root)
     if now is None:
         print("--now 解析不了")
         return 2
@@ -107,7 +120,7 @@ def main() -> int:
                 if str(rec.get("step", "")) != step:
                     continue
                 dt = parse_dt(str(rec.get("ts", "")))
-                if not dt:
+                if not dt or (issued and dt < issued):
                     continue
                 if rec.get("event") == "start":
                     starts.append(dt)
@@ -164,7 +177,7 @@ def main() -> int:
             if str(rec.get("step", "")) != step:
                 continue
             dt = parse_dt(str(rec.get("ts", "")))
-            if not dt:
+            if not dt or (issued and dt < issued):
                 continue
             if rec.get("event") == "read":
                 reads.append(dt)

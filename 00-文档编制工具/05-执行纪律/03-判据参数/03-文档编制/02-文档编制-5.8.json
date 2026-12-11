@@ -89,5 +89,6 @@
   "evidence_required": true,
   "pilot_reason": "00 号步骤运行器试点：时间只核存在与未来，不核读/发布事件对齐；接正式指南前退出 pilot",
   "pilot_until": "2026-12-17",
-  "landing_check": true
+  "landing_check": true,
+  "cross_step_check": true
 }

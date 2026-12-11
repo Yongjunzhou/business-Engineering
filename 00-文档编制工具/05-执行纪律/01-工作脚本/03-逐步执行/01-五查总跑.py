@@ -295,6 +295,7 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
         ("scan_check", "43-扫描裁定核对.py"),
         ("coverage_check", "46-概念覆盖.py"),
         ("incidence_check", "47-行号核对.py"),
+        ("cross_step_check", "49-跨步对账.py"),
     ):
         if not profile.get(key) or not p_result:
             continue
