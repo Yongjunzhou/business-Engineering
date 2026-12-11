@@ -23,10 +23,16 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, normalize, parse_tables, read_text  # noqa: E402
+from 脚本底座 import ROOT, ensure_utf8, normalize, parse_tables, read_text, sha8  # noqa: E402
 
 CLASSES = {"无", "把关系压成动作", "自造流程词", "物当施动者",
            "计数动词压缩", "单字名词与动词", "量词与指代"}
+TOOL_WORDS = ("工具", "代码", "脚本", "卡", "表", "台账", "done",
+              "回执", "闸门", "五查", "核对", "登记")
+CARD_PATH = ROOT / "00-文档编制工具" / "05-执行纪律" / "90-设计" / "扫描判据卡.md"
+# 口径一只许配物当施动者；其余类别只许口径二或改写
+BASIS_BY_CLASS = {"物当施动者": ("口径一", "口径二")}
+DEFAULT_BASES = ("口径二",)
 DISPOSALS = {"改写", "判留", "保留"}
 CLEAN_REASON = "无六类毛病"
 CRITERION_WORDS = ("工具", "代码", "脚本", "术语", "定义", "判据", "口径", "执行")
@@ -46,6 +52,23 @@ def table_with(tables, *cols):
     return None
 
 
+def prose_lines(path: Path) -> list[int]:
+    out: list[int] = []
+    in_code = False
+    for no, raw in enumerate(read_text(path).splitlines(), 1):
+        line = raw.strip()
+        if line.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code:
+            continue
+        if not line or line.startswith(("#", "|", ">", "---")):
+            continue
+        if re.search(r"[一-鿿]", line):
+            out.append(no)
+    return out
+
+
 def main() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -61,6 +84,13 @@ def main() -> int:
     step = d3.parent
     text = read_text(d3)
     fails: list[str] = []
+    if CARD_PATH.is_file():
+        card_fp = sha8(CARD_PATH)
+        if "判据卡" not in text or card_fp not in text:
+            fails.append(f"结果件未记判据卡指纹：{card_fp}")
+    for sec in ("扫描范围", "抽检记录"):
+        if f"## {sec}" not in text:
+            fails.append(f"结果件缺{sec}段")
 
     scan = step / "扫描单.md"
     if not scan.is_file():
@@ -73,7 +103,7 @@ def main() -> int:
 
     # 第二遍回执报过的句子
     flagged: dict[str, str] = {}
-    for p in sorted(step.glob("第二遍回执-S*.md")):
+    for p in sorted(step.glob("第二遍回执-*.md")):
         for t in parse_tables(read_text(p)):
             if "原句" in t["header"] and "类别" in t["header"]:
                 for _, cells in t["rows"]:
@@ -111,6 +141,15 @@ def main() -> int:
                     fails.append(f"判留未写口径：{s[:26]}")
 
     # 3 裁定表
+    body_path = step.parent / "4.4" / "正文.md"
+    terms: set[str] = set()
+    if body_path.is_file():
+        for t in parse_tables(read_text(body_path)):
+            if "术语" in t["header"] and "本文定义" in t["header"]:
+                for _, cells in t["rows"]:
+                    v = get(cells, t["header"], "术语")
+                    if v:
+                        terms.add(v)
     adj = table_with(parse_tables(text), "原句", "裁定")
     if adj is None:
         fails.append("结果件缺裁定表：原句 | 代理类别 | 裁定 | 依据")
@@ -119,11 +158,73 @@ def main() -> int:
         for key, cls in flagged.items():
             if key not in have:
                 fails.append(f"裁定表缺代理报过的句子：{key[:26]}")
+        body_text = read_text(body_path) if body_path.is_file() else ""
+        body_norm = normalize(body_text)
         for _, cells in adj["rows"]:
-            if get(cells, adj["header"], "裁定") not in ("改", "留", "改写", "判留"):
-                fails.append(f"裁定不合四值：{get(cells, adj['header'], '裁定') or '空'}")
-            if not get(cells, adj["header"], "依据"):
+            rule = get(cells, adj["header"], "裁定")
+            basis = get(cells, adj["header"], "依据")
+            s = get(cells, adj["header"], "原句")
+            new = get(cells, adj["header"], "改后")
+            cls_name = get(cells, adj["header"], "代理类别")
+            if rule not in ("改", "留", "改写", "判留", "不成立"):
+                fails.append(f"裁定不合五值：{rule or '空'}")
+            if not basis:
                 fails.append("裁定表有行缺依据")
+                continue
+            if rule == "不成立":
+                if not any(w in basis for w in ("卡外", "例外")):
+                    fails.append(f"不成立须写卡外或例外：{s[:26]}")
+                continue
+            if rule in ("改", "改写"):
+                if (body_path.is_file() and len(normalize(s)) >= 8
+                        and normalize(s) in body_norm
+                        and normalize(s) not in normalize(new)):
+                    fails.append(f"改后原文仍在正文，未全改：{s[:26]}")
+                if "改后" in adj["header"] and not new:
+                    fails.append(f"改行缺改后：{s[:26]}")
+            repl = get(cells, adj["header"], "替换")
+            if repl and "→" in repl and body_path.is_file():
+                old_f, new_f = [x.strip() for x in repl.split("→", 1)]
+                if old_f:
+                    if new_f.startswith(old_f) and len(new_f) > len(old_f):
+                        pat = re.escape(old_f) + r"(?!" + re.escape(new_f[len(old_f):]) + ")"
+                    else:
+                        pat = re.escape(old_f)
+                    if re.search(pat, body_text):
+                        fails.append(f"替换串仍残留：{old_f}")
+            if rule in ("留", "判留") and body_path.is_file() and len(normalize(s)) >= 8 and normalize(s) not in body_norm:
+                fails.append(f"留的句子不在正文：{s[:26]}")
+            if rule in ("留", "判留"):
+                if "口径三" in basis:
+                    fails.append(f"口径三却判留：{s[:26]}")
+                allowed = BASIS_BY_CLASS.get(cls_name, DEFAULT_BASES)
+                if "口径一" in basis and "口径一" not in allowed:
+                    fails.append(f"口径一配错类别：{cls_name or '空'} / {s[:26]}")
+                if "口径一" in basis and not any(w in s for w in TOOL_WORDS):
+                    fails.append(f"口径一与条目不符，句里没有工具或代码：{s[:26]}")
+                if "口径二" in basis and not any(t in s for t in terms):
+                    fails.append(f"口径二与条目不符，句里没有术语表里的词：{s[:26]}")
+
+    # 3b 行段覆盖
+    sheet = step / "审查拆分单.md"
+    if sheet.is_file() and body_path.is_file():
+        cov: dict[int, int] = {}
+        for t in parse_tables(read_text(sheet)):
+            if "路次" in t["header"] and "读入行段" in t["header"]:
+                for _, cells in t["rows"]:
+                    spec = get(cells, t["header"], "读入行段")
+                    m = re.search(r":(\d+)-(\d+)", spec)
+                    if m:
+                        lo, hi = int(m.group(1)), int(m.group(2))
+                        for n in range(lo, hi + 1):
+                            cov[n] = cov.get(n, 0) + 1
+        prose = prose_lines(body_path)
+        miss = [n for n in prose if n not in cov]
+        dup = [n for n in prose if cov.get(n, 0) > 1]
+        if miss:
+            fails.append(f"行段未盖满，漏 {len(miss)} 行，首行 {miss[0]}")
+        if dup:
+            fails.append(f"行段重复覆盖 {len(dup)} 行，首行 {dup[0]}")
 
     # 4 账目
     m_keep = re.search(r"判留\s*(\d+)\s*条", text)
@@ -137,8 +238,10 @@ def main() -> int:
     elif int(m_rew.group(1)) != n_rew:
         fails.append(f"改写条数不符：写 {m_rew.group(1)}，扫描单 {n_rew}")
 
-    # 5 抽十句
-    m = re.search(r"正文第\s*([0-9、，,；;\s]+)\s*行", text)
+    # 5 抽十句；从确认人抽十句段里取，避开抽检记录里的抽句
+    head = text.split("## 确认人抽十句", 1)
+    scope = head[1] if len(head) == 2 else text
+    m = re.search(r"正文第\s*([0-9、，,；;\s]+)\s*行", scope)
     if not m:
         fails.append("结果件缺抽句位置")
     else:
