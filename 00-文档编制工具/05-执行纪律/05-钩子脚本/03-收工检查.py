@@ -28,7 +28,8 @@ from 脚本底座 import (  # noqa: E402
 def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
                   poison_key: str = "", poison_dir: str = "",
                   require_evidence: bool = False,
-                  require_independent: bool = False) -> subprocess.CompletedProcess:
+                  require_independent: bool = False,
+                  allowed_agent_ids: list[str] | None = None) -> subprocess.CompletedProcess:
     cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
            step_dir, "--task-root", task_root]
     if require_poison:
@@ -41,6 +42,8 @@ def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
         cmd.append("--require-evidence")
     if require_independent:
         cmd.append("--require-independent")
+        if allowed_agent_ids:
+            cmd += ["--allowed-agent-ids", ",".join(allowed_agent_ids)]
     return subprocess.run(
         cmd,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -185,15 +188,16 @@ def main() -> int:
     if not data:
         print("收工检查未接钩子输入（cwd、session_id）；本次结果不作收工凭证。",
               file=sys.stderr)
+        return 3
     if data.get("stop_hook_active"):
         # 因上一次拦截而续跑的再次停止不再重判，防两会话共用活动批次时互锁；
         # 每回合第一次停止仍过闸。
         return 0
     cwd = Path(data.get("cwd") or os.getcwd()).resolve()
     sid = str(data.get("session_id") or "").strip()
-    state_path, st = active_state(session_id=sid, fallback_single=True)
+    state_path, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
     if not st:
-        mp, _ = marker_state(session_id=sid)
+        mp, _ = marker_state(anchor=cwd, session_id=sid)
         if mp:
             print("作业指南已开工但批次未激活；先跑 11-批次开工.py", file=sys.stderr)
             return 2
@@ -223,7 +227,11 @@ def main() -> int:
         )
 
     if r.returncode == 0:
-        prof = load_profile(st.get("profile", "doc-authoring"))
+        try:
+            prof = load_profile(st.get("profile", "doc-authoring"))
+        except ValueError as exc:
+            print(f"档型不合规：{exc}", file=sys.stderr)
+            return 2
         if prof.get("pilot"):
             until = str(prof.get("pilot_until") or "").strip()
             try:
@@ -271,6 +279,7 @@ def main() -> int:
                 poison_dir=str(Path(st["step_dir"]) / "语义毒样"),
                 require_evidence=bool(st.get("evidence_required")),
                 require_independent=bool(st.get("independent_review_required")),
+                allowed_agent_ids=list(st.get("allowed_agent_ids") or []),
             )
             if r2.returncode != 0:
                 st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1

@@ -64,7 +64,11 @@ def main() -> int:
         print(f"指南不存在：{guide}")
         return 2
 
-    profile = load_profile(args.profile)
+    try:
+        profile = load_profile(args.profile)
+    except ValueError as exc:
+        print(f"档型不合规：{exc}")
+        return 2
     if profile.get("pilot"):
         if not str(profile.get("pilot_reason") or "").strip():
             print("pilot 档型必须写 pilot_reason：说明为什么跳过事件对齐、何时退出 pilot")
@@ -77,8 +81,12 @@ def main() -> int:
         if expired:
             print(f"pilot 已过期或未写 pilot_until：{until or '空'}；请退出 pilot 或续期")
             return 2
-    manifest_path = (Path(args.manifest) if args.manifest
-                     else manifest_path_for(guide, TOOL_DIR, profile.get("mode", "base")))
+    if args.manifest:
+        manifest_path = Path(args.manifest)
+    else:
+        local = Path(args.task_root).resolve() / "清单" / "执行清单.json"
+        manifest_path = (local if local.is_file()
+                         else manifest_path_for(guide, TOOL_DIR, profile.get("mode", "base")))
     if not manifest_path.is_file():
         print(f"步骤执行清单不存在：{manifest_path}；"
               f"主笔跑 13 两次与 28，确认人签 02 与 03；11 只核不编")
@@ -217,6 +225,9 @@ def main() -> int:
 
     step_dir = task_root / (args.work_dir or step.get("work_dir") or str(step["id"]))
     step_dir.mkdir(parents=True, exist_ok=True)
+    if profile.get("monitor_required") and "monitor" not in step:
+        print(f"步 {step['id']} 的清单缺 monitor 栏；档型要求监控，拒开工")
+        return 2
     step_monitor = str(step.get("monitor", "开")).strip() or "开"
     (task_root / "临时").mkdir(exist_ok=True)
 
@@ -264,6 +275,12 @@ def main() -> int:
         "current_step": str(step["id"]),
         "monitor": step_monitor,
         "monitor_mode": "strict" if step_monitor == "开" else "",
+        "monitor_required": bool(profile.get("monitor_required")),
+        "laziness_types": list(profile.get("laziness_types") or []),
+        "poison_kind": str(profile.get("poison_kind") or ""),
+        "poison_count": int(profile.get("poison_count") or 0),
+        "review_role": str(profile.get("review_role") or ""),
+        "allowed_agent_ids": list(profile.get("allowed_agent_ids") or []),
         "step_dir": str(step_dir),
         "work_dir": str(step_dir),
         "work_dir_rel": str(args.work_dir or step.get("work_dir") or step["id"]),

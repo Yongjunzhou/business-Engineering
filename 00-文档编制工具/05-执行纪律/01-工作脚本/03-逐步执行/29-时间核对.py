@@ -3,7 +3,7 @@
 """时间核对：D-1 起止、文件 mtime、五查台账三处同源。
 
 用法：
-    python 29-时间核对.py --task-root <任务根> --step-dir <步目录> [--now "YYYY-MM-DD HH:MM"]
+    python 29-时间核对.py --task-root <任务根> --step-dir <步目录> [--now "YYYY-MM-DD HH:MM"] [--all-events]
 
 退出码：0 通过；1 有发现；2 用法或读取错误。
 """
@@ -78,6 +78,8 @@ def main() -> int:
     ap.add_argument("--reader-events", action="store_true")
     ap.add_argument("--require-events", action="store_true")
     ap.add_argument("--tolerance-minutes", type=int, default=10)
+    ap.add_argument("--all-events", action="store_true",
+                    help="跨批重查：不按本批 issued_at 截断事件")
     args = ap.parse_args()
 
     task_root = Path(args.task_root).resolve()
@@ -85,6 +87,7 @@ def main() -> int:
     step = step_dir.name
     now = parse_dt(args.now) if args.now else datetime.now()
     issued = batch_issued(task_root)
+    cutoff = None if args.all_events else issued
     if now is None:
         print("--now 解析不了")
         return 2
@@ -120,7 +123,7 @@ def main() -> int:
                 if str(rec.get("step", "")) != step:
                     continue
                 dt = parse_dt(str(rec.get("ts", "")))
-                if not dt or (issued and dt < issued):
+                if not dt or (cutoff and dt < cutoff):
                     continue
                 if rec.get("event") == "start":
                     starts.append(dt)
@@ -177,7 +180,7 @@ def main() -> int:
             if str(rec.get("step", "")) != step:
                 continue
             dt = parse_dt(str(rec.get("ts", "")))
-            if not dt or (issued and dt < issued):
+            if not dt or (cutoff and dt < cutoff):
                 continue
             if rec.get("event") == "read":
                 reads.append(dt)

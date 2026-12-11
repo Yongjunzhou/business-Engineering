@@ -3,7 +3,7 @@
 """审查回执核对：语义审查到底做没做，用回执、读迹与毒样三样核。
 
 它核六件事：
-    1. 回执七段齐：户头、核对项、发现清单、毒样、读迹、结论。
+    1. 回执八项齐；本检查器核六项最小核：户头、核对项、发现清单、毒样、读迹、结论。
     2. 每条发现的位置打不开、档位不在四值内、判据空着，记 FAIL。
     3. 毒样三处必须全报出；少一处，这一路审查不算闭合。
     4. 读迹里的 read_id 必须在取证事件台账里找得到；没有台账按未读。
@@ -127,6 +127,7 @@ def main() -> int:
     ap.add_argument("--require-poison-key", action="store_true")
     ap.add_argument("--require-evidence", action="store_true")
     ap.add_argument("--require-independent", action="store_true")
+    ap.add_argument("--allowed-agent-ids", default="")
     args = ap.parse_args()
 
     target = Path(args.target)
@@ -153,7 +154,11 @@ def main() -> int:
     if args.require_independent:
         agent = next((get(r, hh, "内容") for r in head_rows
                       if get(r, hh, "项目") == "代理标识"), "")
-        if any(x in agent for x in ("主笔", "自查", "AI", "Claude")):
+        allowed = [x.strip() for x in args.allowed_agent_ids.split(",") if x.strip()]
+        if allowed:
+            if not any(x in agent for x in allowed):
+                fails.append(f"要求独立复核，代理标识不在允许清单：{agent or '空'}")
+        elif any(x in agent for x in ("主笔", "自查", "AI", "Claude")):
             fails.append(f"要求独立复核，代理标识仍是自审：{agent or '空'}")
 
     run_id = ""
@@ -248,7 +253,7 @@ def main() -> int:
         if not ledger:
             fails.append("没有取证事件台账，读迹无法核")
 
-    for name in ("毒样副本.md", "答案对照.md"):
+    for name in ("毒样副本.md",):
         if not ((step / "语义毒样" / name).is_file()
                 or (task_root / "语义毒样" / name).is_file()):
             fails.append(f"缺语义毒样：语义毒样/{name}")
@@ -267,6 +272,35 @@ def main() -> int:
                 d = {}
             if not d:
                 poison_status = "缺"
+            elif d.get("kind") == "语义":
+                pdir = Path(args.poison_dir) if args.poison_dir else task_root / "语义毒样"
+                pkg = pdir / str(d.get("package", ""))
+                if not pkg.is_file():
+                    fails.append(f"语义毒样包不存在：{pkg}")
+                else:
+                    fp = hashlib.sha256(pkg.read_bytes()).hexdigest()[:8]
+                    if fp != d.get("package_fp"):
+                        fails.append(f"语义毒样包指纹不符：{fp} 对 {d.get('package_fp')}")
+                if len(d.get("defects", [])) != 3:
+                    fails.append("语义毒样缺陷不是三处")
+                key_defects = []
+                for i, dft in enumerate(d.get("defects") or [], 1):
+                    typ = str(dft.get("type", "")).strip() if isinstance(dft, dict) else ""
+                    if typ not in ("引句与断言对不上", "定义与用法相抵", "跨件口径不一"):
+                        fails.append(f"语义毒样第 {i} 处类型不合：{typ or '空'}")
+                    for k in ("line", "original", "poisoned"):
+                        if not isinstance(dft, dict) or not dft.get(k):
+                            fails.append(f"语义毒样第 {i} 处缺 {k}")
+                    key_defects.append(typ)
+                if poison is not None:
+                    receipt_defects = [get(r, poison["header"], "缺陷")
+                                       for r in rows_of(poison)]
+                    for kd in key_defects:
+                        if kd and not any(kd in rd or rd in kd for rd in receipt_defects):
+                            fails.append(f"毒样回执未对应凭证缺陷：{kd}")
+                poison_status = "缺" if any(
+                    "毒样凭证" in f or "毒样包" in f or "毒样回执" in f for f in fails
+                ) else "齐"
             else:
                 for k in ("seed", "candidate_fp", "negative_fp"):
                     if not d.get(k):

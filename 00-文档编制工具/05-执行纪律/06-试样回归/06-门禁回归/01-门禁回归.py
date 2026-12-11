@@ -21,8 +21,7 @@ HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
 
 
 def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -> Path:
-    root = Path(tempfile.mkdtemp(dir=REPO / ".ai-agent" / "work",
-                                prefix="_gate-")).resolve()
+    root = Path(tempfile.mkdtemp(prefix="_gate-")).resolve()
     (root / "10-入口").mkdir(parents=True)
     (root / "10-入口" / "00-入口文件.md").write_text("# 入口\n", encoding="utf-8")
     (root / "4.4").mkdir()

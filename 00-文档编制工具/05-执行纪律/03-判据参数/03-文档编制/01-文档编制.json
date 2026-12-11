@@ -16,30 +16,64 @@
     "source": {
       "glob": "D-1-1-*.md",
       "required_tables": [
-        ["文件路径", "原文引句"],
-        ["材料名称", "路径", "行号"],
-        ["六项名称", "是否齐备"]
+        [
+          "文件路径",
+          "原文引句"
+        ],
+        [
+          "材料名称",
+          "路径",
+          "行号"
+        ],
+        [
+          "六项名称",
+          "是否齐备"
+        ]
       ]
     },
     "plan": {
       "glob": "D-1-2-*.md",
-      "required_tables": [["计划事项", "产出文档"]]
+      "required_tables": [
+        [
+          "计划事项",
+          "产出文档"
+        ]
+      ]
     },
     "result": {
       "glob": "D-1-3-*.md",
-      "required_tables": [["实际事项", "产出位置"]]
+      "required_tables": [
+        [
+          "实际事项",
+          "产出位置"
+        ]
+      ]
     },
     "audit": {
       "glob": "D-1-4-*.md",
-      "required_tables": [["文档名称", "审核判定"]]
+      "required_tables": [
+        [
+          "文档名称",
+          "审核判定"
+        ]
+      ]
     },
     "display": {
       "glob": "D-1-5-*.md",
-      "required_tables": [["展示项目", "文件指纹"]]
+      "required_tables": [
+        [
+          "展示项目",
+          "文件指纹"
+        ]
+      ]
     },
     "record": {
       "glob": "D-1-6-*.md",
-      "required_tables": [["步骤编号"]]
+      "required_tables": [
+        [
+          "步骤编号"
+        ]
+      ]
     }
   },
   "columns": {
@@ -57,10 +91,6 @@
     "audit_count": "被审件数",
     "record_step": "步骤编号"
   },
-  "timing": {
-    "min_step_seconds": 0,
-    "mtime_tolerance_minutes": 10
-  },
   "thresholds": {
     "similarity": 0.8,
     "quote_diversity": 0.5,
@@ -74,5 +104,20 @@
   "batch": {
     "spot_check_percent": 0.1,
     "min_random": 3
-  }
+  },
+  "schema": 2,
+  "monitor_required": true,
+  "laziness_types": [
+    "过程造假",
+    "空转",
+    "漏做",
+    "事后补"
+  ],
+  "poison_kind": "步骤",
+  "poison_count": 3,
+  "review_role": "审查代理",
+  "allowed_agent_ids": [
+    "审",
+    "R-"
+  ]
 }

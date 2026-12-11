@@ -3,6 +3,7 @@
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
+  - [规则集已交：防偷懒](pending-anti-laziness-ruleset.md) — 04 号 v1.0，50 条；正文已改，17 项缺口全清；剩独立审查
   - [7.x 交接](pending-4x-kickoff.md) — 7.1 至 7.4 收口；审计补修 34/54/55 与 03；待裁项沿用
   - [第二份试点：10 号](pending-second-guide.md) — 5.8 十四步已冻；1.1 样板已验，1.2 起待续
   - [通用指南代码化梳理与 05 重构](progress-guide-codeification.md) — 05 收成十五自含脚本；待扩七关规格

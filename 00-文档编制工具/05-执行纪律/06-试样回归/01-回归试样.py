@@ -10,8 +10,10 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -28,9 +30,11 @@ def run(args: list[str]) -> subprocess.CompletedProcess:
 
 def check_item_sheet() -> bool:
     d = BASE / "01-条目抽检"
-    out = d / "抽检单.md"
+    tmp = Path(tempfile.mkdtemp(prefix="item-"))
+    shutil.copy2(d / "样例.md", tmp / "样例.md")
+    out = tmp / "抽检单.md"
     r = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "09-抽检抽取.py"), "条目",
-             "--file", str(d / "样例.md"), "--out", str(out), "--seed", "reg"])
+             "--file", str(tmp / "样例.md"), "--out", str(out), "--seed", "reg"])
     if r.returncode != 0:
         return False
     lines = out.read_text(encoding="utf-8").splitlines()

@@ -22,6 +22,9 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 脚本底座 import Ledger, new_run_id  # noqa: E402
+
 MECH = "机械"
 HUMAN = "人做"
 RED = "红"
@@ -170,6 +173,56 @@ def evidence_ok(task_root: Path, evidence: str) -> tuple[bool, str]:
     return True, ""
 
 
+
+def issue_red_cards(task_root: Path, step_dir: Path | None, flags: list[dict]) -> list[str]:
+    """红灯即开牌：每条 RED 写一张红牌事件，同批同步同证不重复开。"""
+    reds = [x for x in flags if x["severity"] == RED]
+    if not reds:
+        return []
+    state: dict = {}
+    sp = task_root / "批次状态.json"
+    if sp.is_file():
+        try:
+            state = json.loads(sp.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            state = {}
+    batch = str(state.get("batch", ""))
+    step = str(state.get("current_step", "")) or (step_dir.name if step_dir else "")
+    led = Ledger(task_root / "红牌台账.jsonl")
+    rows = led.load()
+    issued = {r["card_id"]: r for r in rows if r.get("event") == "issue"}
+    closed = {r["card_id"] for r in rows if r.get("event") == "close"}
+    open_rows = [r for cid, r in issued.items() if cid not in closed]
+    existing = {
+        (r.get("batch", ""), r.get("scope", ""), r.get("trigger", ""), r.get("evidence", ""))
+        for r in open_rows
+    }
+    new_ids: list[str] = []
+    for f in reds:
+        trigger = "偷懒监视红灯：" + str(f.get("type", ""))
+        evidence = str(f.get("evidence", ""))
+        key = (batch, step, trigger, evidence)
+        if key in existing:
+            continue
+        card_id = new_run_id()
+        led.append({
+            "event": "issue",
+            "card_id": card_id,
+            "rule_id": "E-16",
+            "batch": batch,
+            "trigger": trigger,
+            "evidence": evidence,
+            "scope": step,
+            "root_cause": str(f.get("type", "")),
+            "issued_by": "17 号偷懒监视",
+            "upgrade": "换代理重跑",
+            "ts": datetime.now().isoformat(timespec="seconds"),
+        })
+        existing.add(key)
+        new_ids.append(card_id)
+    return new_ids
+
+
 def check(task_root: Path, step_dir: Path | None) -> int:
     flags: list[dict] = []
     rows = action_rows(task_root, step_dir)
@@ -209,6 +262,9 @@ def check(task_root: Path, step_dir: Path | None) -> int:
                 flag(flags, "表演做", RED, p.name, "产出为空文件")
 
     append_jsonl(task_root / "偷懒监视.jsonl", flags)
+    new_cards = issue_red_cards(task_root, step_dir, flags)
+    if new_cards:
+        print(f"已开红牌 {len(new_cards)} 张：" + "、".join(new_cards))
     red = sum(1 for x in flags if x["severity"] == RED)
     yellow = sum(1 for x in flags if x["severity"] == YELLOW)
     lines = ["# 偷懒监视", "", f"> 时间：{now()}｜红 {red}｜黄 {yellow}｜绿 {max(0, len(flags) - red - yellow)}", ""]

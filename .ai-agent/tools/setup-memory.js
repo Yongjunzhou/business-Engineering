@@ -36,6 +36,17 @@ const MEMORY_DIR = path.join(REPO_ROOT, '.claude', 'memory');
 const SETTINGS_PATH = path.join(os.homedir(), '.claude', 'settings.json');
 const KEY = 'autoMemoryDirectory';
 
+function samePath(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false;
+  let x = path.resolve(a);
+  let y = path.resolve(b);
+  if (process.platform === 'win32') {
+    x = x.toLowerCase();
+    y = y.toLowerCase();
+  }
+  return x === y;
+}
+
 const argv = process.argv.slice(2);
 const CHECK_ONLY = argv.includes('--check');
 const DRY_RUN = argv.includes('--dry-run');
@@ -74,7 +85,7 @@ if (fs.existsSync(SETTINGS_PATH)) {
 const current = settings[KEY];
 
 // ── 已正确 → 不写 ──────────────────────────────────────────────────
-if (current === MEMORY_DIR) {
+if (samePath(current, MEMORY_DIR)) {
   console.log('✅ 已经指向本仓库，无需改动。');
   console.log('');
   console.log('   （若刚换过机器，重启会话即可生效。）');

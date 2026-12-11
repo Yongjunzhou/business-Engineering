@@ -8,27 +8,56 @@
   "artifacts": {
     "source": {
       "glob": "研读记录.md",
-      "required_tables": [["文件路径", "原文引句"]]
+      "required_tables": [
+        [
+          "文件路径",
+          "原文引句"
+        ]
+      ]
     },
     "plan": {
       "glob": "执行计划.md",
-      "required_tables": [["计划事项", "产出文档"]]
+      "required_tables": [
+        [
+          "计划事项",
+          "产出文档"
+        ]
+      ]
     },
     "result": {
       "glob": "执行记录.md",
-      "required_tables": [["实际事项", "产出位置"]]
+      "required_tables": [
+        [
+          "实际事项",
+          "产出位置"
+        ]
+      ]
     },
     "audit": {
       "glob": "审核记录.md",
-      "required_tables": [["文档名称", "审核判定"]]
+      "required_tables": [
+        [
+          "文档名称",
+          "审核判定"
+        ]
+      ]
     },
     "display": {
       "glob": "展示.md",
-      "required_tables": [["展示项目", "文件指纹"]]
+      "required_tables": [
+        [
+          "展示项目",
+          "文件指纹"
+        ]
+      ]
     },
     "record": {
       "glob": "展示记录.md",
-      "required_tables": [["步骤编号"]]
+      "required_tables": [
+        [
+          "步骤编号"
+        ]
+      ]
     }
   },
   "columns": {
@@ -63,5 +92,20 @@
   "batch": {
     "spot_check_percent": 0.1,
     "min_random": 3
-  }
+  },
+  "schema": 2,
+  "monitor_required": false,
+  "laziness_types": [
+    "过程造假",
+    "空转",
+    "漏做",
+    "事后补"
+  ],
+  "poison_kind": "步骤",
+  "poison_count": 3,
+  "review_role": "审查代理",
+  "allowed_agent_ids": [
+    "审",
+    "R-"
+  ]
 }

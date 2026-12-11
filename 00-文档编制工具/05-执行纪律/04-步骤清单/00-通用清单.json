@@ -1,12 +1,15 @@
 {
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-    "fp": "b86a4063",
-    "lines": 2113
+    "fp": "4daf51db",
+    "lines": 2210
   },
   "profile": "doc-authoring",
-  "confirmed_at": "2026-12-07T17:19:38",
+  "mode": "base",
+  "confirmed_at": "2026-12-11T17:43:54",
   "confirmed_by": "用户",
+  "kind": "来源清单",
+  "count": 49,
   "steps": [
     {
       "id": "1.1",
@@ -20,10 +23,19 @@
         "阅读记录"
       ],
       "criteria": {
-        "line": 1108,
+        "line": 1184,
         "quote": "题目确定与原料阅读",
         "clause": "6.1.1"
-      }
+      },
+      "evidence": "读据；阅读记录；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1.1",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.2",
@@ -36,10 +48,19 @@
         "内涵一页；道理五条"
       ],
       "criteria": {
-        "line": 1109,
+        "line": 1185,
         "quote": "内涵与道理",
         "clause": "6.1.2"
-      }
+      },
+      "evidence": "读据；内涵文档；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1.2",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.3",
@@ -52,10 +73,19 @@
         "目的与目标"
       ],
       "criteria": {
-        "line": 1110,
+        "line": 1186,
         "quote": "目的与目标",
         "clause": "6.1.3"
-      }
+      },
+      "evidence": "读据；目的文档；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1.3",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.4",
@@ -68,10 +98,19 @@
         "主线与气脉"
       ],
       "criteria": {
-        "line": 1111,
+        "line": 1187,
         "quote": "主线与气脉",
         "clause": "6.1.4"
-      }
+      },
+      "evidence": "读据；主线文档；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1.4",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.5",
@@ -84,10 +123,19 @@
         "内容概要；读者问题"
       ],
       "criteria": {
-        "line": 1112,
+        "line": 1188,
         "quote": "内容概要与读者问题",
         "clause": "6.1.5"
-      }
+      },
+      "evidence": "读据；概要文档；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1.5",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.6",
@@ -100,10 +148,19 @@
         "架构清单"
       ],
       "criteria": {
-        "line": 1113,
+        "line": 1189,
         "quote": "架构所指与架构清单",
         "clause": "6.1.6"
-      }
+      },
+      "evidence": "读据；清单文档；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1.6",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.7",
@@ -116,10 +173,19 @@
         "术语清单；同词同义表"
       ],
       "criteria": {
-        "line": 1114,
+        "line": 1190,
         "quote": "术语定义与清单",
         "clause": "6.1.7"
-      }
+      },
+      "evidence": "读据；术语文档；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1.7",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.8",
@@ -132,10 +198,19 @@
         "覆盖矩阵"
       ],
       "criteria": {
-        "line": 1115,
+        "line": 1191,
         "quote": "推演与覆盖",
         "clause": "6.1.8"
-      }
+      },
+      "evidence": "读据；矩阵文档；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1.8",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.9",
@@ -148,10 +223,19 @@
         "防错表；自检表；展示件"
       ],
       "criteria": {
-        "line": 1116,
+        "line": 1192,
         "quote": "自检与展示",
         "clause": "6.1.9"
-      }
+      },
+      "evidence": "读据；自检文档；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1.9",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.1",
@@ -165,10 +249,19 @@
         "取料记录"
       ],
       "criteria": {
-        "line": 1117,
+        "line": 1193,
         "quote": "取料步骤",
         "clause": "6.2.1"
-      }
+      },
+      "evidence": "读据；取料记录；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "2.1",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.2",
@@ -181,10 +274,19 @@
         "判定表"
       ],
       "criteria": {
-        "line": 1118,
+        "line": 1194,
         "quote": "判定档次",
         "clause": "6.2.2"
-      }
+      },
+      "evidence": "读据；判定表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "2.2",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.3",
@@ -197,10 +299,19 @@
         "点检表"
       ],
       "criteria": {
-        "line": 1119,
+        "line": 1195,
         "quote": "点检表",
         "clause": "6.2.3"
-      }
+      },
+      "evidence": "读据；点检表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "2.3",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.4",
@@ -213,10 +324,19 @@
         "料单"
       ],
       "criteria": {
-        "line": 1120,
+        "line": 1196,
         "quote": "料单",
         "clause": "6.2.4"
-      }
+      },
+      "evidence": "读据；料单；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "2.4",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.5",
@@ -230,10 +350,19 @@
         "承重句表"
       ],
       "criteria": {
-        "line": 1121,
+        "line": 1197,
         "quote": "承重句表",
         "clause": "6.2.5"
-      }
+      },
+      "evidence": "读据；承重句表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "2.5",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.6",
@@ -247,10 +376,19 @@
         "料单核对留痕"
       ],
       "criteria": {
-        "line": 1122,
+        "line": 1198,
         "quote": "料单核对",
         "clause": "6.2.6"
-      }
+      },
+      "evidence": "读据；核对文档；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "2.6",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "3.1",
@@ -263,10 +401,19 @@
         "框架条目"
       ],
       "criteria": {
-        "line": 1123,
+        "line": 1199,
         "quote": "框架条目",
         "clause": "6.3.1"
-      }
+      },
+      "evidence": "读据；框架件；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "3.1",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "3.2",
@@ -279,10 +426,19 @@
         "标题理解"
       ],
       "criteria": {
-        "line": 1124,
+        "line": 1200,
         "quote": "标题规则理解",
         "clause": "6.3.2"
-      }
+      },
+      "evidence": "读据；理解件；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "3.2",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "3.3",
@@ -296,10 +452,19 @@
         "形式关结果"
       ],
       "criteria": {
-        "line": 1125,
+        "line": 1201,
         "quote": "标题形式关",
         "clause": "6.3.3"
-      }
+      },
+      "evidence": "读据；形式关回执；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "3.3",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "3.4",
@@ -312,10 +477,19 @@
         "标题清单"
       ],
       "criteria": {
-        "line": 1126,
+        "line": 1202,
         "quote": "标题清单",
         "clause": "6.3.4"
-      }
+      },
+      "evidence": "读据；标题清单；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "3.4",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "3.5",
@@ -328,10 +502,19 @@
         "读者回执"
       ],
       "criteria": {
-        "line": 1127,
+        "line": 1203,
         "quote": "读者试读",
-        "clause": "6.3.5"
-      }
+        "clause": "6.3.5（按 7.4 办）"
+      },
+      "evidence": "读据；回执；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "3.5",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.1",
@@ -345,10 +528,19 @@
         "底本核对表"
       ],
       "criteria": {
-        "line": 1128,
+        "line": 1204,
         "quote": "底本核对",
         "clause": "6.4.1"
-      }
+      },
+      "evidence": "读据；核对表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4.1",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.2",
@@ -361,10 +553,19 @@
         "现状量测表"
       ],
       "criteria": {
-        "line": 1129,
+        "line": 1205,
         "quote": "现状量测",
         "clause": "6.4.2"
-      }
+      },
+      "evidence": "读据；量测表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4.2",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.3",
@@ -377,10 +578,19 @@
         "写作次序表"
       ],
       "criteria": {
-        "line": 1130,
+        "line": 1206,
         "quote": "写作次序",
         "clause": "6.4.3"
-      }
+      },
+      "evidence": "读据；次序表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4.3",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.4",
@@ -394,10 +604,19 @@
         "正文初稿；改动记录"
       ],
       "criteria": {
-        "line": 1131,
+        "line": 1207,
         "quote": "整篇重做",
         "clause": "6.4.4"
-      }
+      },
+      "evidence": "读据；初稿；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4.4",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.5",
@@ -410,10 +629,19 @@
         "表理解"
       ],
       "criteria": {
-        "line": 1132,
+        "line": 1208,
         "quote": "研读与表理解",
         "clause": "6.4.5"
-      }
+      },
+      "evidence": "读据；表理解；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4.5",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.6",
@@ -426,10 +654,19 @@
         "通读记录"
       ],
       "criteria": {
-        "line": 1133,
+        "line": 1209,
         "quote": "关口通读",
         "clause": "6.4.6"
-      }
+      },
+      "evidence": "读据；通读记录；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4.6",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.7",
@@ -443,10 +680,19 @@
         "复算表；定稿句子"
       ],
       "criteria": {
-        "line": 1134,
+        "line": 1210,
         "quote": "复算回填",
         "clause": "6.4.7"
-      }
+      },
+      "evidence": "读据；复算表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4.7",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.8",
@@ -460,10 +706,19 @@
         "扫描单"
       ],
       "criteria": {
-        "line": 1135,
+        "line": 1211,
         "quote": "文风扫描",
         "clause": "6.4.8"
-      }
+      },
+      "evidence": "读据；扫描单；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4.8",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.1",
@@ -477,10 +732,19 @@
         "概念清单"
       ],
       "criteria": {
-        "line": 1136,
+        "line": 1212,
         "quote": "概念清单",
         "clause": "6.5.1"
-      }
+      },
+      "evidence": "读据；清单；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.1",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.2",
@@ -494,10 +758,19 @@
         "权威定义汇编"
       ],
       "criteria": {
-        "line": 1137,
+        "line": 1213,
         "quote": "权威定义",
         "clause": "6.5.2"
-      }
+      },
+      "evidence": "读据；汇编；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.2",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.3",
@@ -510,10 +783,19 @@
         "不一致清单"
       ],
       "criteria": {
-        "line": 1138,
+        "line": 1214,
         "quote": "不一致分组",
         "clause": "6.5.3"
-      }
+      },
+      "evidence": "读据；清单；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.3",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.4",
@@ -526,10 +808,19 @@
         "术语分级表"
       ],
       "criteria": {
-        "line": 1139,
+        "line": 1215,
         "quote": "术语分级",
         "clause": "6.5.4"
-      }
+      },
+      "evidence": "读据；分级表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.4",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.5",
@@ -542,10 +833,19 @@
         "同词同义表"
       ],
       "criteria": {
-        "line": 1140,
+        "line": 1216,
         "quote": "同词同义表",
         "clause": "6.5.5"
-      }
+      },
+      "evidence": "读据；同义词表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.5",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.6",
@@ -558,10 +858,19 @@
         "代理报告"
       ],
       "criteria": {
-        "line": 1141,
+        "line": 1217,
         "quote": "代理核对",
         "clause": "6.5.6"
-      }
+      },
+      "evidence": "读据；报告；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "必拆",
+      "work_dir": "5.6",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.7",
@@ -574,10 +883,19 @@
         "概念一致性清单"
       ],
       "criteria": {
-        "line": 1142,
+        "line": 1218,
         "quote": "清单结构",
         "clause": "6.5.7"
-      }
+      },
+      "evidence": "读据；清单；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.7",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.8",
@@ -591,10 +909,19 @@
         "核对记录"
       ],
       "criteria": {
-        "line": 1143,
+        "line": 1219,
         "quote": "记录核对",
         "clause": "6.5.8"
-      }
+      },
+      "evidence": "读据；核对记录；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.8",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.1",
@@ -608,10 +935,19 @@
         "名实检查表"
       ],
       "criteria": {
-        "line": 1144,
+        "line": 1220,
         "quote": "名实检查",
         "clause": "6.6.1"
-      }
+      },
+      "evidence": "读据；检查表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6.1",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.2",
@@ -624,10 +960,19 @@
         "数字与喻体清单"
       ],
       "criteria": {
-        "line": 1145,
+        "line": 1221,
         "quote": "数字与喻体",
         "clause": "6.6.2"
-      }
+      },
+      "evidence": "读据；清单；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6.2",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.3",
@@ -640,10 +985,19 @@
         "全库引用清单"
       ],
       "criteria": {
-        "line": 1146,
+        "line": 1222,
         "quote": "全库引用",
         "clause": "6.6.3"
-      }
+      },
+      "evidence": "读据；清单；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6.3",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.4",
@@ -656,10 +1010,19 @@
         "表达边界表"
       ],
       "criteria": {
-        "line": 1147,
+        "line": 1223,
         "quote": "表达边界",
         "clause": "6.6.4"
-      }
+      },
+      "evidence": "读据；边界表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6.4",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.5",
@@ -672,10 +1035,19 @@
         "功能句表"
       ],
       "criteria": {
-        "line": 1148,
+        "line": 1224,
         "quote": "功能句",
         "clause": "6.6.5"
-      }
+      },
+      "evidence": "读据；功能句表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6.5",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.6",
@@ -688,10 +1060,19 @@
         "逐段处理表；未动段清单"
       ],
       "criteria": {
-        "line": 1149,
+        "line": 1225,
         "quote": "逐段循环",
         "clause": "6.6.6"
-      }
+      },
+      "evidence": "读据；处理表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6.6",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.7",
@@ -704,10 +1085,19 @@
         "断点清单"
       ],
       "criteria": {
-        "line": 1150,
+        "line": 1226,
         "quote": "整篇通读",
         "clause": "6.6.7"
-      }
+      },
+      "evidence": "读据；断点清单；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6.7",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.8",
@@ -720,10 +1110,19 @@
         "冷读记录；对抗记录；判定表"
       ],
       "criteria": {
-        "line": 1151,
+        "line": 1227,
         "quote": "代理规程",
         "clause": "6.6.8"
-      }
+      },
+      "evidence": "读据；记录；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "必拆",
+      "work_dir": "6.8",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.9",
@@ -737,10 +1136,19 @@
         "读数表"
       ],
       "criteria": {
-        "line": 1152,
+        "line": 1228,
         "quote": "对表读数",
         "clause": "6.6.9"
-      }
+      },
+      "evidence": "读据；读数表；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6.9",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "7.1",
@@ -753,10 +1161,19 @@
         "通读清单"
       ],
       "criteria": {
-        "line": 1153,
+        "line": 1229,
         "quote": "读者视角通读",
         "clause": "6.7.1"
-      }
+      },
+      "evidence": "读据；清单；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "7.1",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "7.2",
@@ -769,10 +1186,19 @@
         "终读回执"
       ],
       "criteria": {
-        "line": 1154,
+        "line": 1230,
         "quote": "读者终读",
         "clause": "6.7.2"
-      }
+      },
+      "evidence": "读据；回执；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "7.2",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "7.3",
@@ -786,10 +1212,19 @@
         "提交记录"
       ],
       "criteria": {
-        "line": 1155,
+        "line": 1231,
         "quote": "提交与推送",
         "clause": "6.7.3"
-      }
+      },
+      "evidence": "读据；提交号；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "7.3",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "7.4",
@@ -802,10 +1237,19 @@
         "交付说明；写回记录"
       ],
       "criteria": {
-        "line": 1156,
+        "line": 1232,
         "quote": "收工与交接",
-        "clause": "6.7.4"
-      }
+        "clause": "7.5"
+      },
+      "evidence": "读据；交付说明；run_id",
+      "role": "",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "7.4",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     }
   ]
 }

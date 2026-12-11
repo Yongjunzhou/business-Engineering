@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""毒样：回归与出题。\n\n用法：\n    python 08-毒样核对.py 回归 --poison <毒样根> --clean <干净步>\n    python 08-毒样核对.py 出题 --clean <干净件> --out-dir <盲件目录> --key <仓外答案> --seed <步号>\n    python 08-毒样核对.py 出题 --compare --key <仓外答案> --receipt <盲审回执>"""
+"""毒样：回归与出题。\n\n用法：\n    python 08-毒样核对.py 回归 --poison <毒样根> --clean <干净步>\n    python 08-毒样核对.py 出题 --clean <干净件> --out-dir <盲件目录> --key <仓外答案> --seed <步号>\n    python 08-毒样核对.py 出题 --compare --key <仓外答案> --receipt <盲审回执>
+    python 08-毒样核对.py 语义 --clean <干净件> --out-dir <包内目录> --key <仓外答案> [--seed <步号>]"""
 
 from __future__ import annotations
 
@@ -296,9 +297,113 @@ def 出题_main() -> int:
         return 2
     return make(Path(args.clean), Path(args.out_dir), key, args.seed)
 
+# -------------------------------------------------------- -------- 语义毒样
+
+SEM_TYPES = ("引句与断言对不上", "定义与用法相抵", "跨件口径不一")
+
+
+def apply_sem_quote(lines, rng):
+    cand = [i for i, s in enumerate(lines)
+            if is_row(s) and len(cells(s)) >= 3 and len(cells(s)[-1]) > 16]
+    if not cand:
+        return None
+    i = rng.choice(cand)
+    cs = cells(lines[i])
+    original = cs[-1]
+    cs[-1] = original[:8] + "……"
+    lines[i] = join(cs)
+    return {"type": SEM_TYPES[0], "line": i + 1,
+            "original": original, "poisoned": cs[-1]}
+
+
+def apply_sem_definition(lines, rng):
+    for i, s in enumerate(lines):
+        if "指" not in s and "是" not in s:
+            continue
+        for term in re.findall(r"[一-鿿]{2,4}", s):
+            if term in ("定义", "用法", "这一", "一个", "可以", "就是"):
+                continue
+            for j, t in enumerate(lines):
+                if j != i and term in t:
+                    original = t
+                    lines[j] = t.replace(term, "错用词", 1)
+                    return {"type": SEM_TYPES[1], "line": j + 1,
+                            "original": original, "poisoned": lines[j]}
+    return None
+
+
+def apply_sem_cross(lines, rng):
+    repl = {"十八": "十六", "十": "九", "九": "八", "八": "七",
+            "七": "六", "六": "五", "五": "四", "四": "三",
+            "三": "二", "二": "一"}
+    for i, s in enumerate(lines):
+        m = re.search(r"([一二三四五六七八九十百]+)(项|条|处|份|步)", s)
+        if not m:
+            continue
+        new = repl.get(m.group(1))
+        if not new:
+            continue
+        original = s
+        lines[i] = s.replace(m.group(0), new + m.group(2), 1)
+        return {"type": SEM_TYPES[2], "line": i + 1,
+                "original": original, "poisoned": lines[i]}
+    return None
+
+
+def 语义_main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--clean", required=True)
+    ap.add_argument("--out-dir", required=True)
+    ap.add_argument("--key", required=True)
+    ap.add_argument("--seed", default="")
+    ap.add_argument("--allow-key-in-repo", action="store_true")
+    args = ap.parse_args()
+    key = Path(args.key)
+    try:
+        key.resolve().relative_to(Path.cwd().resolve())
+        in_repo = True
+    except ValueError:
+        in_repo = False
+    if in_repo and not args.allow_key_in_repo:
+        print("答案文件不能写在仓库内；换仓外路径，或加 --allow-key-in-repo")
+        return 2
+    clean = Path(args.clean)
+    if not clean.is_file():
+        print(f"干净件不存在：{clean}")
+        return 2
+    text = clean.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    seed = args.seed or secrets.token_hex(8)
+    rng = random.Random(seed)
+    defects = []
+    for fn in (apply_sem_quote, apply_sem_definition, apply_sem_cross):
+        r = fn(lines, rng)
+        if r:
+            defects.append(r)
+    if len(defects) != 3:
+        print(f"语义缺陷只埋了 {len(defects)} 处，换一份干净件")
+        return 1
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    name = "毒样副本.md"
+    (out_dir / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    fp = hashlib.sha256((out_dir / name).read_bytes()).hexdigest()[:8]
+    key.write_text(json.dumps({
+        "kind": "语义",
+        "package": name,
+        "package_fp": fp,
+        "defects": defects,
+        "seed": seed,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"语义毒样包：{out_dir / name}；答案在 {key}，未打印")
+    return 0
+
+
 子命令 = {
     "回归": 回归_main,
     "出题": 出题_main,
+    "语义": 语义_main,
 }
 
 

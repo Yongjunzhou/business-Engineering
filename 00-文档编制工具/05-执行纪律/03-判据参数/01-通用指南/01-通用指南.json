@@ -66,5 +66,20 @@
     "B 过程与回执",
     "C1",
     "C2"
+  ],
+  "schema": 2,
+  "monitor_required": true,
+  "laziness_types": [
+    "过程造假",
+    "空转",
+    "漏做",
+    "事后补"
+  ],
+  "poison_kind": "步骤",
+  "poison_count": 3,
+  "review_role": "审查代理",
+  "allowed_agent_ids": [
+    "审",
+    "R-"
   ]
 }

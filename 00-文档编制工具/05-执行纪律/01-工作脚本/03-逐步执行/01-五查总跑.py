@@ -41,7 +41,7 @@ def discover(root: Path, profile: dict) -> list[Path]:
 
 def run_one(step_dir: Path, ctx: dict) -> tuple[list[dict], str]:
     out: list[dict] = []
-    for fn in (齐查_run, 真查_run, 咬查_run, 落查_run, 异查_run):
+    for fn in (齐查_run, 真查_run, 咬查_run, 异查_run, 落查_run):
         out.extend(fn(step_dir, ctx))
     return out, Path(step_dir).name
 
@@ -569,6 +569,10 @@ def 咬查_run(step_dir, ctx: dict) -> list[dict]:
         out.append(finding(step, 咬查_NAME, "evidence_output_mismatch",
                            "源证落实落点与结果产出落点无交集",
                            file=d_src.name if d_src else None, severity=FAIL))
+    if d_plan and d_res and mtime_dt(d_plan) > mtime_dt(d_res):
+        out.append(finding(step, 咬查_NAME, "plan_after_result",
+                           "计划件晚于结果件，按事后补",
+                           file=d_plan.name, severity=FAIL))
 
     timing = profile.get("timing", {})
     min_seconds = timing.get("min_step_seconds", 60)

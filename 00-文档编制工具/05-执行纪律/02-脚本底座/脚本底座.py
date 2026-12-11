@@ -143,8 +143,22 @@ def find_profile(key: str):
     return None
 
 
+PROFILE_DEFAULTS = {
+    "monitor_required": True,
+    "laziness_types": ["过程造假", "空转", "漏做", "事后补"],
+    "poison_kind": "步骤",
+    "poison_count": 3,
+    "review_role": "审查代理",
+    "allowed_agent_ids": ["审", "R-"],
+}
+PROFILE_FIELDS = tuple(PROFILE_DEFAULTS)
+
+
 def load_profile(name_or_path: str | None = None) -> dict:
-    """按名称或路径载入档型；缺省为文档编制。旧称 doc-authoring 按别名办理。"""
+    """按名称或路径载入档型；缺省为文档编制。旧称 doc-authoring 按别名办理。
+
+    schema 2 的档型必须写六个防偷懒字段；旧档型未写 schema 的，按默认值补齐。
+    """
     if not name_or_path:
         path = find_profile("文档编制")
         if path is None:
@@ -158,7 +172,17 @@ def load_profile(name_or_path: str | None = None) -> dict:
             path = find_profile(key)
             if path is None:
                 raise FileNotFoundError(f"找不到档型：{name_or_path}")
-    return json.loads(path.read_text(encoding="utf-8"))
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    schema = int(raw.get("schema", 1) or 1)
+    if schema >= 2:
+        missing = [k for k in PROFILE_FIELDS if k not in raw]
+        if missing:
+            raise ValueError(
+                "档型 schema 2 缺字段：" + "、".join(missing) + f"（{path}）")
+    data = dict(PROFILE_DEFAULTS)
+    data.update(raw)
+    data["schema"] = schema
+    return data
 
 
 def col(profile: dict, key: str) -> str:

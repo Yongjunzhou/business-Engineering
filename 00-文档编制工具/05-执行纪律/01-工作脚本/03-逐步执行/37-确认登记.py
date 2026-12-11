@@ -3,7 +3,8 @@
 """确认登记：把确认人的点头写成独立事件，绑步骤与结果指纹。
 
 用法：python 37-确认登记.py --task-root <根> --step-dir <步目录> \
-        --confirmer <确认人> [--source 用户消息] [--note <说明>]
+        --confirmer <确认人> [--kind gate|reader|sampling|red_card|after_fact] \
+        [--template <填好的人签件>] [--answer <答复>] [--source 用户消息] [--note <说明>]
 退出码：0 已登记；2 用法或读取错误。
 """
 from __future__ import annotations
@@ -25,6 +26,10 @@ def main() -> int:
     ap.add_argument("--task-root", required=True)
     ap.add_argument("--step-dir", required=True)
     ap.add_argument("--confirmer", required=True)
+    ap.add_argument("--kind", default="gate",
+                    choices=["gate", "reader", "sampling", "red_card", "after_fact"])
+    ap.add_argument("--template", default="")
+    ap.add_argument("--answer", default="")
     ap.add_argument("--source", default="用户消息")
     ap.add_argument("--note", default="")
     args = ap.parse_args()
@@ -42,14 +47,23 @@ def main() -> int:
     fp = hashlib.sha256(d3.read_bytes()).hexdigest()[:8]
     rec = {
         "event": "confirm",
+        "kind": args.kind,
         "step": step,
         "artifact": d3.name,
         "artifact_fp": fp,
         "confirmer": args.confirmer.strip(),
+        "answer": args.answer.strip(),
         "source": args.source.strip(),
         "note": args.note.strip(),
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
+    if args.template:
+        tp = Path(args.template)
+        if not tp.is_file():
+            print(f"人签件不存在：{tp}")
+            return 2
+        rec["template"] = tp.name
+        rec["template_fp"] = hashlib.sha256(tp.read_bytes()).hexdigest()[:8]
     with (task_root / "确认事件.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     print(f"已登记确认：{step} {fp} 确认人 {rec['confirmer']}")
