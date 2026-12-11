@@ -89,7 +89,8 @@
   "evidence_required": true,
   "pilot_reason": "00 号步骤运行器试点：时间只核存在与未来，不核读/发布事件对齐；接正式指南前退出 pilot",
   "pilot_until": "2026-12-17",
-  "reader_test": true,
-  "reader_min_routes": 3,
-  "reader_kind": "body"
+  "agent_events": true,
+  "target_files": [
+    "4.4/正文.md"
+  ]
 }

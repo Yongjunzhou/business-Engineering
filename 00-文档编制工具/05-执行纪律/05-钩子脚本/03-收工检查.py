@@ -27,7 +27,8 @@ from 脚本底座 import (  # noqa: E402
 
 def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
                   poison_key: str = "", poison_dir: str = "",
-                  require_evidence: bool = False) -> subprocess.CompletedProcess:
+                  require_evidence: bool = False,
+                  require_independent: bool = False) -> subprocess.CompletedProcess:
     cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
            step_dir, "--task-root", task_root]
     if require_poison:
@@ -38,6 +39,8 @@ def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
         cmd += ["--poison-dir", poison_dir]
     if require_evidence:
         cmd.append("--require-evidence")
+    if require_independent:
+        cmd.append("--require-independent")
     return subprocess.run(
         cmd,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -230,7 +233,7 @@ def main() -> int:
         cmd29 = [sys.executable,
                  str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
                  "--task-root", st["task_root"], "--step-dir", st["step_dir"]]
-        if st.get("reader_test"):
+        if st.get("reader_test") or st.get("agent_events"):
             cmd29 += ["--pilot", "--reader-events", "--tolerance-minutes", "2"]
         elif prof.get("pilot"):
             cmd29 += ["--pilot", "--require-events", "--tolerance-minutes", "2"]
@@ -262,6 +265,7 @@ def main() -> int:
                 poison_key=str(pkey) if pkey.is_file() else "",
                 poison_dir=str(Path(st["step_dir"]) / "语义毒样"),
                 require_evidence=bool(st.get("evidence_required")),
+                require_independent=bool(st.get("independent_review_required")),
             )
             if r2.returncode != 0:
                 st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1

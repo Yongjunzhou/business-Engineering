@@ -259,10 +259,12 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
                                    f"路由卡缺栏：{key}", file=card.name, severity=FAIL))
         m = (re.search(r"\|\s*本步主动作\s*\|\s*([^|]+)\|", ct)
              or re.search(r"\|\s*动作\s*\|\s*([^|]+)\|", ct))
-        if m and re.search(r"[并及、+＋]|同时", m.group(1)):
-            out.append(finding(step, 齐查_NAME, "not_atomic",
-                               f"动作栏含并列：{m.group(1).strip()}",
-                               file=card.name, severity=FAIL))
+        if m:
+            act = m.group(1).replace("并列", "")
+            if re.search(r"[并及、+＋]|同时", act):
+                out.append(finding(step, 齐查_NAME, "not_atomic",
+                                   f"动作栏含并列：{m.group(1).strip()}",
+                                   file=card.name, severity=FAIL))
 
     p_audit = role_path(step_dir, profile, "audit")
     if p_audit:
@@ -291,6 +293,8 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
         ("mainline_check", "41-主线核对.py"),
         ("landing_check", "42-落证核对.py"),
         ("scan_check", "43-扫描裁定核对.py"),
+        ("coverage_check", "46-概念覆盖.py"),
+        ("incidence_check", "47-行号核对.py"),
     ):
         if not profile.get(key) or not p_result:
             continue

@@ -126,6 +126,7 @@ def main() -> int:
     ap.add_argument("--poison-dir", default="")
     ap.add_argument("--require-poison-key", action="store_true")
     ap.add_argument("--require-evidence", action="store_true")
+    ap.add_argument("--require-independent", action="store_true")
     args = ap.parse_args()
 
     target = Path(args.target)
@@ -149,6 +150,11 @@ def main() -> int:
     for key in ("代理标识", "run_id", "审查起止", "审查件数"):
         if not any(get(r, hh, "项目") == key and get(r, hh, "内容") for r in head_rows):
             fails.append(f"户头缺：{key}")
+    if args.require_independent:
+        agent = next((get(r, hh, "内容") for r in head_rows
+                      if get(r, hh, "项目") == "代理标识"), "")
+        if any(x in agent for x in ("主笔", "自查", "AI", "Claude")):
+            fails.append(f"要求独立复核，代理标识仍是自审：{agent or '空'}")
 
     run_id = ""
     for r in head_rows:
@@ -182,6 +188,10 @@ def main() -> int:
                     fails.append(f"证据位置不可解析：{ev}")
                     continue
                 f = (step / path_s) if not Path(path_s).is_absolute() else Path(path_s)
+                if not f.is_file() and not Path(path_s).is_absolute():
+                    alt = task_root / path_s
+                    if alt.is_file():
+                        f = alt
                 if not f.is_file():
                     fails.append(f"证据位置打不开：{path_s}")
                 elif line < 1 or line > len(read_text(f).splitlines()):
@@ -198,6 +208,10 @@ def main() -> int:
                 fails.append(f"发现位置不可解析：{loc or '空'}")
                 continue
             f = (step / path_s) if not Path(path_s).is_absolute() else Path(path_s)
+            if not f.is_file() and not Path(path_s).is_absolute():
+                alt = task_root / path_s
+                if alt.is_file():
+                    f = alt
             if not f.is_file():
                 fails.append(f"发现位置打不开：{path_s}")
             else:

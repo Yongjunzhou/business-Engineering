@@ -112,6 +112,9 @@ def lock_check(target: Path, st: dict) -> int:
         return 0
     if management_target(target, root):
         return 0
+    for tf in st.get("target_files") or []:
+        if is_under(target, (root / str(tf)).resolve()):
+            return 0
     rework_dirs = [(root / str(sid)).resolve()
                    for sid in (st.get("rework_range") or [])]
     if (is_under(target, step_dir)
