@@ -4,6 +4,8 @@
 
 用法：
     python 45-单字扫描.py <正文.md> [--report]
+    python 45-单字扫描.py <D-1-3-6.6.md> --task-root <任务根>
+        [--body 4.4/正文.md] [--table <单字与指代处理表>] [--report]
 
 口径：
     只扫散文行；标题、表格、引文块、代码块不计。
@@ -11,6 +13,10 @@
     目标字左右邻字能组成下方允许词表的，跳过；
     其余报候选，附上下文，由主笔判是不是单字代双字。
     本脚本只报候选，不判对错，不改文件。
+
+覆盖：
+    给了 --task-root 或 --table 时，核单字表的行数与 (行号, 字) 对，
+    与候选表逐条相等；不等即退出 1。
 """
 from __future__ import annotations
 
@@ -18,6 +24,10 @@ import argparse
 import io
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 脚本底座 import parse_tables, read_text  # noqa: E402
 
 TARGETS = "管判带分持归缺写过记核交发"
 ALLOW = {
@@ -54,15 +64,44 @@ def prose_lines(path: str):
         yield no, s
 
 
+def table_rows(path: Path):
+    for t in parse_tables(read_text(path)):
+        h = t["header"]
+        if "行号" in h and "字" in h:
+            rows = []
+            for _, cells in t["rows"]:
+                row = cells[0] if isinstance(cells, tuple) else cells
+                ln = row[h.index("行号")].strip() if h.index("行号") < len(row) else ""
+                ch = row[h.index("字")].strip() if h.index("字") < len(row) else ""
+                rows.append((ln, ch))
+            return rows
+    return None
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
-    ap.add_argument("body")
+    ap.add_argument("file")
+    ap.add_argument("--task-root", default="")
+    ap.add_argument("--body", default="")
+    ap.add_argument("--table", default="")
     ap.add_argument("--report", action="store_true")
     a = ap.parse_args()
 
+    table = Path(a.table) if a.table else None
+    if a.task_root:
+        root = Path(a.task_root)
+        body = Path(a.body) if a.body else root / "4.4" / "正文.md"
+        table = table or Path(a.file)
+    else:
+        body = Path(a.body) if a.body else Path(a.file)
+        table = table or None
+    if not body.is_file():
+        print(f"正文不存在：{body}")
+        return 2
+
     hits = []
-    for no, line in prose_lines(a.body):
+    for no, line in prose_lines(str(body)):
         for i, ch in enumerate(line):
             if ch not in TARGETS:
                 continue
@@ -86,9 +125,30 @@ def main() -> int:
     print("|---|---|---|")
     for no, ch, ctx in hits:
         print(f"| {no} | {ch} | {ctx} |")
-    if a.report:
+
+    if table is None:
         return 0
-    return 0
+    if not table.is_file():
+        print(f"单字表不存在：{table}")
+        return 2
+    listed = table_rows(table)
+    if listed is None:
+        print(f"FAIL  {table.name}：没有行号与字两栏的单字表")
+        return 0 if a.report else 1
+    want = [(str(no), ch) for no, ch, _ in hits]
+    ok = listed == want
+    print("")
+    print(f"{'PASS' if ok else 'FAIL'}  {table.name}：表行 {len(listed)}，候选 {len(want)}")
+    if not ok:
+        only_table = [x for x in listed if x not in want]
+        only_body = [x for x in want if x not in listed]
+        if len(listed) != len(want):
+            print(f"差 {len(listed) - len(want):+d} 行")
+        for x in only_table[:10]:
+            print(f"- 表多：{x[0]} {x[1]}")
+        for x in only_body[:10]:
+            print(f"- 表漏：{x[0]} {x[1]}")
+    return 0 if (a.report or ok) else 1
 
 
 if __name__ == "__main__":

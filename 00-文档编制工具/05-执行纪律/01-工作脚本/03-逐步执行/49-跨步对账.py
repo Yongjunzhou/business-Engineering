@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""跨步对账：5.6、5.7、5.8 的读数、计数与改动条数逐项对上。
+"""跨步对账：5.6、5.7、5.8 与 6.6、6.8、6.9 的读数、计数与改动条数逐项对上。
 
 用法：
     python 49-跨步对账.py <5.8 D-1-3.md> --task-root <任务根> [--report]
+    python 49-跨步对账.py <6.9 D-1-3.md> --task-root <任务根> [--report]
 
-判据：
+判据（第五关）：
     1. 正文实际指纹、行数、汉字数与 5.7 执行记录的「改动后」一致。
     2. 5.8 读数表里出现同一个指纹、行数与汉字数。
     3. 改动条数 5.6 <= 5.7 <= 5.8。
     4. 5.7 权威定义表的一致性四类计数与 5.2 相同。
     5. 5.7 不一致表行数等于 5.3 原报加 5.6 代理新报。
 
-用途：第五关收口前的总账闸。数字漂移、漏抄、旧指纹都在这里露出来。
+判据（第六关）：
+    1. 正文实际指纹、行数、汉字数在 6.9 里出现。
+    2. 6.9 双栏读数的散文段等于 6.6 逐段处理表行数。
+    3. 改动处等于 6.6 处理表非「原地不动」行数加 6.8 判定「成立」条数。
+    4. 采纳建议等于 6.8 判定「成立」条数。
+    5. 判留等于 6.9 判留表行数。
+
+用途：关末总账闸。数字漂移、漏抄、旧指纹都在这里露出来。
 """
 from __future__ import annotations
 
@@ -41,6 +49,79 @@ def cjk(text: str) -> int:
     return len(re.findall(r"[一-鿿]", text))
 
 
+def first_int(text: str) -> int | None:
+    m = re.search(r"\d+", text.replace(",", "").replace("，", ""))
+    return int(m.group(0)) if m else None
+
+
+def check6(root: Path, d8: Path) -> int:
+    d6 = root / "6.6" / "D-1-3-6.6.md"
+    d68 = root / "6.8" / "D-1-3-6.8.md"
+    body = root / "4.4" / "正文.md"
+    for p in (d6, d68, d8, body):
+        if not p.is_file():
+            print(f"缺件：{p}")
+            return 2
+
+    actual = {"fp": sha8(body), "lines": len(read_text(body).splitlines()),
+              "cjk": cjk(read_text(body))}
+    text8 = read_text(d8)
+    fails: list[str] = []
+    for key, val in (("指纹", actual["fp"]), ("行数", str(actual["lines"])),
+                     ("汉字", str(actual["cjk"]))):
+        if val not in text8:
+            fails.append(f"6.9 缺{key} {val}")
+
+    t6 = parse_tables(read_text(d6))
+    t68 = parse_tables(read_text(d68))
+    t8 = parse_tables(text8)
+
+    proc = table_with(t6, "段号", "处理")
+    if proc is None:
+        fails.append("6.6 缺逐段处理表")
+        n_para = n_change = 0
+    else:
+        n_para = len(proc["rows"])
+        n_change = sum(1 for _, cells in proc["rows"]
+                       if get(cells, proc["header"], "处理") not in ("", "原地不动"))
+
+    judge = table_with(t68, "序号", "建议", "判定")
+    if judge is None:
+        fails.append("6.8 缺判定表")
+        n_adopt = 0
+    else:
+        n_adopt = sum(1 for _, cells in judge["rows"]
+                      if get(cells, judge["header"], "判定") == "成立")
+
+    keep = table_with(t8, "行号", "判留") or table_with(t8, "序号", "判留")
+    n_keep = len(keep["rows"]) if keep else 0
+
+    summary = table_with(t8, "读数", "改前", "改后")
+    if summary is None:
+        fails.append("6.9 缺双栏读数表")
+    else:
+        def after(name: str):
+            for _, cells in summary["rows"]:
+                if name in get(cells, summary["header"], "读数"):
+                    return first_int(get(cells, summary["header"], "改后"))
+            return None
+
+        want = {"散文段": n_para, "改动处": n_change + n_adopt,
+                "采纳建议": n_adopt, "判留": n_keep}
+        for name, value in want.items():
+            got = after(name)
+            if got is None:
+                fails.append(f"6.9 双栏读数缺「{name}」")
+            elif got != value:
+                fails.append(f"6.9 {name} 写 {got}，对账应为 {value}")
+
+    print(f"正文 {actual['fp']}，{actual['lines']} 行，{actual['cjk']} 汉字；"
+          f"段 {n_para}、6.6 改动 {n_change}、6.8 成立 {n_adopt}、判留 {n_keep}")
+    for f in fails:
+        print(f"[FAIL] {f}")
+    return 0 if fails == [] else 1
+
+
 def main() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -50,6 +131,9 @@ def main() -> int:
     args = ap.parse_args()
 
     root = Path(args.task_root)
+    if Path(args.d3).name.startswith("D-1-3-6."):
+        code = check6(root, Path(args.d3))
+        return 0 if args.report else code
     d5 = root / "5.6" / "D-1-3-5.6.md"
     d7 = root / "5.7" / "D-1-3-5.7.md"
     d8 = Path(args.d3)
