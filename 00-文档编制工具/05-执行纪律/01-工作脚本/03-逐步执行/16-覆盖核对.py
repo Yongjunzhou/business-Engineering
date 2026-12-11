@@ -42,6 +42,28 @@ def table_rows(path: Path) -> int:
     return n
 
 
+def table_rows_with(path: Path, *cols) -> int:
+    """只数表头含指定列的那张表；没有就回 0。"""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    n = 0
+    i = 0
+    while i < len(lines):
+        if lines[i].strip().startswith("|"):
+            j = i
+            block = []
+            while j < len(lines) and lines[j].strip().startswith("|"):
+                block.append(lines[j])
+                j += 1
+            if len(block) >= 2 and SEP.match(block[1].strip()):
+                header = [c.strip() for c in block[0].strip().strip("|").split("|")]
+                if all(c in header for c in cols):
+                    n += len(block) - 2
+            i = j
+        else:
+            i += 1
+    return n
+
+
 def scan_hits(paths: list[Path]) -> int:
     total = 0
     for p in paths:
@@ -170,6 +192,10 @@ def main() -> int:
     if mode == "签收":
         return sign_check(table, args.report)
     rows = table_rows(table)
+    if mode == "数字名":
+        rows = table_rows_with(table, "行号", "候选")
+        if rows == 0:
+            rows = table_rows(table)
 
     if mode in ("逐段", "数字名"):
         if not args.expect:

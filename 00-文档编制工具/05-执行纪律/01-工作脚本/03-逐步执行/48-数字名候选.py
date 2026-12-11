@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -131,6 +132,16 @@ def main() -> int:
             print(f"- 表多：{x[0]} {x[1]}")
         for x in only_body[:10]:
             print(f"- 表漏：{x[0]} {x[1]}")
+
+    # 接 16 号覆盖核对：数字名表行数对候选数，并核稿指纹。
+    r = subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("16-覆盖核对.py")),
+         "数字名", "--expect", str(len(want)), "--table", str(table),
+         "--file", str(body)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    print(r.stdout.strip())
+    ok = ok and r.returncode == 0
     return 0 if (a.report or ok) else 1
 
 
