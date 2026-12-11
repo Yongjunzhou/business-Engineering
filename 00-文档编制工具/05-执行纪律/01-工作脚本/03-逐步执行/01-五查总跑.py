@@ -301,6 +301,8 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
         ("paragraph_check", "51-段数核对.py"),
         ("single_char_check", "45-单字扫描.py"),
         ("framework_check", "52-框架题核对.py"),
+        ("walkthrough_check", "53-通读清单核对.py"),
+        ("closeout_check", "54-收口五问核对.py"),
     ):
         if not profile.get(key) or not p_result:
             continue

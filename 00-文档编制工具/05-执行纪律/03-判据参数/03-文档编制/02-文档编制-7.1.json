@@ -103,6 +103,7 @@
   "pilot_reason": "00 号步骤运行器试点：7.x 读者视角与终读按优加接入，独立复核本轮试点；接正式指南前退出 pilot",
   "pilot_until": "2026-12-24",
   "independent_review_required": true,
+  "walkthrough_check": true,
   "target_files": [
     "4.4/正文.md"
   ]
