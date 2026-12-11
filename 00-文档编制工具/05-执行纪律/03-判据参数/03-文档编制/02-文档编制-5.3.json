@@ -1,0 +1,90 @@
+{
+  "name": "文档编制-5.3",
+  "mode": "base",
+  "description": "00 号 5.3 最小档：source+plan+result",
+  "_timing_note": "AI 作业几秒完成一步，min_step_seconds 取 0；人工作业可另立档型取 60。mtime_tolerance_minutes 保留 10。",
+  "timing": {
+    "min_step_seconds": 0,
+    "mtime_tolerance_minutes": 10
+  },
+  "templates_file": "文档模板.json",
+  "steps": {
+    "discover": "D-1-1-*.md",
+    "id_from": "dir"
+  },
+  "artifacts": {
+    "source": {
+      "glob": "D-1-1-*.md",
+      "required_tables": [
+        [
+          "文件路径",
+          "原文引句"
+        ],
+        [
+          "材料名称",
+          "路径",
+          "行号"
+        ],
+        [
+          "六项名称",
+          "是否齐备"
+        ]
+      ]
+    },
+    "plan": {
+      "glob": "D-1-2-*.md",
+      "required_tables": [
+        [
+          "计划事项",
+          "产出文档"
+        ]
+      ]
+    },
+    "result": {
+      "glob": "D-1-3-*.md",
+      "required_tables": [
+        [
+          "编号",
+          "概念",
+          "分组",
+          "位置",
+          "依据"
+        ]
+      ]
+    }
+  },
+  "columns": {
+    "file": "文件路径",
+    "line": "行号",
+    "fp": "指纹",
+    "quote": "原文引句",
+    "retrieval": "检索记录",
+    "claim": "落实位置",
+    "plan_output": "产出文档",
+    "result_output": "产出位置",
+    "display_target": "内容落点",
+    "display_fp": "文件指纹",
+    "audit_doc": "文档名称",
+    "audit_count": "被审件数",
+    "record_step": "步骤编号"
+  },
+  "thresholds": {
+    "similarity": 0.8,
+    "quote_diversity": 0.5,
+    "time_collision": 0.3,
+    "specificity": 3
+  },
+  "manifest": {
+    "file": "执行总表.md",
+    "step_regex": "^\\|\\s*第\\d+关\\s*\\|\\s*([0-9]+\\.[0-9]+)\\s*\\|"
+  },
+  "batch": {
+    "spot_check_percent": 0.1,
+    "min_random": 3
+  },
+  "pilot": true,
+  "read_id_required": true,
+  "evidence_required": true,
+  "pilot_reason": "00 号步骤运行器试点：时间只核存在与未来，不核读/发布事件对齐；接正式指南前退出 pilot",
+  "pilot_until": "2026-12-17"
+}
