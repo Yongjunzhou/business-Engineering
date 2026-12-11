@@ -39,6 +39,8 @@ def main() -> int:
     ap.add_argument("--min-routes", type=int, default=2)
     ap.add_argument("--title-source", default="")
     ap.add_argument("--require-confirm-event", action="store_true")
+    ap.add_argument("--reader-questions", action="store_true",
+                    help="真读者三问回执（7.2）：核会不会去问人、会不会自己猜、敢不敢照着做")
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
 
@@ -98,6 +100,19 @@ def main() -> int:
         if p.name not in agg_text:
             fails.append(f"汇总未引用原始回执：{p.name}")
         tables = parse_tables(t)
+        q_table = next((x for x in tables
+                        if all(k in x["header"] for k in
+                               ("会不会去问人", "会不会自己猜", "敢不敢照着做"))), None)
+        if args.reader_questions:
+            body_mode = True
+            if q_table is None:
+                fails.append(f"{p.name} 缺三问表")
+                continue
+            for _, cells in q_table["rows"]:
+                for k in ("会不会去问人", "会不会自己猜", "敢不敢照着做"):
+                    if not get(cells, q_table["header"], k):
+                        fails.append(f"{p.name} 三问有一问未答：{k}")
+            continue
         card_table = next((x for x in tables if "卡点" in x["header"]), None)
         if card_table is None:
             fails.append(f"{p.name} 缺卡点表")

@@ -80,8 +80,10 @@ def main() -> int:
 
     errors += validate_ranges(sheet, [sheet_path.parent, task_root, step_dir, cwd])
 
+    # 读者路（R-*）只许读 reader_source；审查路（审-*）按拆分单行段读被审件。
     reader_source = str(st.get("reader_source") or "").strip()
-    if reader_source:
+    is_reader_route = route.upper().startswith("R-")
+    if reader_source and is_reader_route:
         prompt_path = str(header.get("提示词") or "").strip()
         if not prompt_path:
             errors.append("读者模式缺提示词头：提示词: <path>")
