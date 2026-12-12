@@ -359,6 +359,26 @@ def main() -> int:
                 tail = [x for x in (r4.stdout or "").splitlines() if x.strip()][-8:]
                 print("阶段出口未闭合：\n" + "\n".join(tail), file=sys.stderr)
                 return 2
+        if str(st.get("current_step") or "") in ("1.9", "3.5", "7.4"):
+            sheet = Path(st["step_dir"]) / "审查拆分单.md"
+            if not sheet.is_file():
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                print("关末审查缺拆分单：审查拆分单.md；先立单再起审查",
+                      file=sys.stderr)
+                return 2
+            text_sheet = sheet.read_text(encoding="utf-8", errors="replace")
+            routes = [
+                ln for ln in text_sheet.splitlines()
+                if ln.strip().startswith("| S") or ln.strip().startswith("| A-")
+            ]
+            receipts = list(Path(st["step_dir"]).glob("*审查回执.md"))
+            if len(receipts) < len(routes):
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                print(f"关末审查回执不齐：拆 {len(routes)} 路，回执 {len(receipts)} 份",
+                      file=sys.stderr)
+                return 2
         st["passed"] = True
         st["stop_attempts"] = 0
         save(state_path, st)

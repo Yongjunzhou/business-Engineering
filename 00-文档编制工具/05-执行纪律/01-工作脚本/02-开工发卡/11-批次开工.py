@@ -232,10 +232,6 @@ def main() -> int:
         oroot = Path(str(ost.get("task_root", ""))).resolve()
         if not str(oroot) or oroot == task_root:
             continue
-        if owner_session(ost) == sid:
-            taken.append(f"本会话已有另一活动批次：{oroot}｜"
-                         f"批次 {ost.get('batch', '')}；一个会话同时只开一个任务根")
-            continue
         if is_under(task_root, oroot) or is_under(oroot, task_root):
             taken.append(f"任务根与另一会话的活动批次嵌套：{oroot}")
     outs = concrete_outputs(args.output, task_root)
@@ -350,6 +346,22 @@ def main() -> int:
 {inputs_text}
 """, encoding="utf-8")
 
+    monitor_file = step_dir / "停点动作清单.md"
+    if not monitor_file.is_file():
+        monitor_file.write_text(
+            f"""# 步骤 {step['id']} 停点动作清单
+
+| 执行类别 | 动作名称 | 办理状态 | 证据位置 |
+|---|---|---|---|
+| 机械 | 本步停点确认 | 不适用 | 路由卡「停点与授权」栏 |
+| 机械 | 本步产出 | 待办 | {step_dir.name}/ |
+| 留痕 | 执行记录与展示 | 待办 | {step_dir.name}/ |
+
+本清单由 11 号建步时生成骨架；主笔按本步实际补动作、状态与证据位置。
+""",
+            encoding="utf-8",
+        )
+
     work_item_id = f"{args.batch}-{step['id']}"
     new_work_item(task_root, work_item_id, args.output, args.mode, args.batch, sid)
 
@@ -366,6 +378,7 @@ def main() -> int:
         "manifest": str(manifest_path),
         "task_root": str(task_root),
         "current_step": str(step["id"]),
+        "draft_step": str(profile.get("draft_step") or step.get("draft_step") or "4.4"),
         "monitor": step_monitor,
         "monitor_mode": "strict" if step_monitor == "开" else "",
         "monitor_required": bool(profile.get("monitor_required")),

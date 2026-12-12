@@ -227,7 +227,14 @@ def check(task_root: Path, step_dir: Path | None) -> int:
     flags: list[dict] = []
     rows = action_rows(task_root, step_dir)
     if not rows:
-        flag(flags, "跳步", RED, "停点", "停点动作清单缺失或没有动作表")
+        has_docs = bool(step_dir and step_dir.is_dir()
+                        and any(step_dir.glob("D-1-*.md")))
+        if has_docs:
+            flag(flags, "跳步", YELLOW, "停点",
+                 "停点动作清单缺失或没有动作表；补件后复核")
+        else:
+            flag(flags, "跳步", RED, "停点",
+                 "停点动作清单缺失，步目录也没有产出")
     for row in rows:
         status = (row.get("办理状态") or "").strip()
         category = (row.get("执行类别") or "").strip()

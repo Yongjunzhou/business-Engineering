@@ -39,6 +39,19 @@ STATE_FILES = {
 }
 MANAGE_DIRS = ("临时", "清单", "10-入口", "90-停点清单", "50-监视机制改进", "00-开工")
 MANAGE_NAMES = ("入口文件.md", "00-入口文件.md")
+DRAFT_STEP = "4.4"
+
+
+def step_key(s: str) -> tuple:
+    try:
+        return tuple(int(x) for x in str(s).split("."))
+    except ValueError:
+        return (999,)
+
+
+def looks_draft(target: Path) -> bool:
+    name = target.name.lower()
+    return "草案" in target.name or "draft" in name
 
 
 def deny(msg: str) -> int:
@@ -146,6 +159,11 @@ def lock_check(target: Path, st: dict) -> int:
         return deny("产出只许用 发布.py 写：先写暂存稿，再发布。")
     if exempted(target):
         return 0
+    cur = str(st.get("current_step") or "")
+    draft_step = str(st.get("draft_step") or DRAFT_STEP)
+    if cur and step_key(cur) < step_key(draft_step) and looks_draft(target):
+        return deny(f"阶段锁：草案只能在 {draft_step} 及以后写；当前步 {cur}。"
+                    "要按次豁免，请确认人答同意、好、OK 或继续。")
     if management_target(target, root):
         return 0
     for tf in st.get("target_files") or []:

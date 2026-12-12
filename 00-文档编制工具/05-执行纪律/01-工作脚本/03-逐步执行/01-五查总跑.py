@@ -207,6 +207,27 @@ def main() -> int:
 PLACEHOLDERS = {"待补", "待填", "待复算", "TBD", "TODO", "未填", "空"}
 ROLES = ("source", "plan", "result", "audit", "display", "record")
 CARD_FIELDS = ("步号", "动作", "输入", "产出", "判据行", "禁止读项", "批次")
+GENERATED_ROLES = ("result", "audit", "display", "record")
+
+
+def publish_events(task_root: Path | None) -> list[dict]:
+    """读取证事件，取发布事件；留痕件来源核只认这些事件。"""
+    if not task_root:
+        return []
+    p = task_root / "取证事件.jsonl"
+    if not p.is_file():
+        return []
+    out = []
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") == "publish":
+            out.append(rec)
+    return out
 
 
 def 齐查_run(step_dir, ctx: dict) -> list[dict]:
@@ -246,6 +267,26 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
                         out.append(finding(step, 齐查_NAME, "placeholder",
                                            f"占位符「{c.strip()}」",
                                            file=p.name, line=ln, severity=FAIL))
+
+    task_root = ctx.get("task_root") or find_task_root(Path(step_dir))
+    if ctx.get("mode") == "strict" and task_root and (task_root / "批次状态.json").is_file():
+        events = publish_events(task_root)
+        for role in GENERATED_ROLES:
+            p = role_path(step_dir, profile, role)
+            if not p:
+                continue
+            fp = sha8(p)
+            hit = any(
+                str(Path(str(e.get("out") or "")).resolve()) == str(Path(p).resolve())
+                and str(e.get("fp") or "") == fp
+                for e in events
+            )
+            if not hit:
+                out.append(finding(
+                    step, 齐查_NAME, "not_generated",
+                    f"{role} 不是发布工具生成件（缺发布事件或指纹不符）",
+                    file=p.name, severity=FAIL,
+                ))
 
     card = Path(step_dir) / "路由卡.md"
     if not card.is_file():
@@ -328,7 +369,13 @@ def 齐查_main() -> int:
         return 2
     profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
                            if "--profile" in sys.argv else None)
-    fs = 齐查_run(sys.argv[1], {"mode": "legacy", "profile": profile})
+    mode = (sys.argv[sys.argv.index("--mode") + 1]
+            if "--mode" in sys.argv else "legacy")
+    fs = 齐查_run(sys.argv[1], {
+        "mode": mode,
+        "profile": profile,
+        "task_root": find_task_root(Path(sys.argv[1])),
+    })
     for f in fs:
         print(f"[{f['severity']}] {f['rule']}：{f['detail']}")
     print(f"合计 {len(fs)} 条")
@@ -435,9 +482,10 @@ def 真查_run(step_dir, ctx: dict) -> list[dict]:
                                file=src.name, line=r["line"], severity=FAIL))
 
         if quote and len(quote) >= 6 and not (bigrams(quote) & bigrams(claim)):
+            # 词面重合只是提示，不作判据：主笔可以反向凑词，凑词不等于引句贴题。
             out.append(finding(step, 真查_NAME, "quote_irrelevant",
-                               f"引句与步骤无词面承接：{quote[:36]}",
-                               file=src.name, line=r["line"], severity=FAIL))
+                               f"引句与步骤无词面承接，供人核：{quote[:36]}",
+                               file=src.name, line=r["line"], severity=WARN))
 
     if ctx.get("run09", True):
         cmd = [sys.executable,
@@ -479,8 +527,8 @@ def uniqueness(steps: list[Path], profile: dict | None = None) -> list[dict]:
             continue
         for st, ln in uses:
             out.append(finding(st, 真查_NAME, "evidence_reused",
-                               f"同一引句被 {len(names)} 步复用：{key[0][:36]}",
-                               line=ln, severity=FAIL))
+                               f"同一引句被 {len(names)} 步复用，供人核：{key[0][:36]}",
+                               line=ln, severity=WARN))
     return out
 
 

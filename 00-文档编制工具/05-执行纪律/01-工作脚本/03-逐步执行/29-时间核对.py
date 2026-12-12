@@ -17,7 +17,10 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-TIME_RE = re.compile(r"开始\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}).*?结束\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2})")
+TIME_RE = re.compile(
+    r"开始\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?)"
+    r".*?结束\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?)"
+)
 
 
 def parse_dt(text: str) -> datetime | None:
@@ -44,6 +47,38 @@ def batch_issued(task_root: Path) -> datetime | None:
 
 def mtime(p: Path) -> datetime:
     return datetime.fromtimestamp(p.stat().st_mtime)
+
+
+PROCESS_STEPS = (
+    "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7", "1.8", "1.9",
+    "2.1", "2.2", "2.3", "2.4", "2.5", "2.6",
+    "3.1", "3.2", "3.3", "3.4", "3.5",
+)
+
+
+def draft_guard(task_root: Path) -> list[str]:
+    """草案早于第一至第三关产出，按先斩后奏报；4.4 之前不该有正文草案。"""
+    drafts = [
+        p for p in task_root.rglob("*草案*.md")
+        if "归档" not in p.parts and "_archive" not in p.parts
+    ]
+    if not drafts:
+        return []
+    times: list[float] = []
+    for name in PROCESS_STEPS:
+        d = task_root / name
+        if d.is_dir():
+            times.extend(p.stat().st_mtime for p in d.rglob("*.md"))
+    if not times:
+        return []
+    latest = max(times)
+    out = []
+    for p in drafts:
+        if p.stat().st_mtime < latest:
+            out.append(
+                f"草案早于工序产出：{p.name} {mtime(p):%H:%M} < 工序最晚 "
+                f"{datetime.fromtimestamp(latest):%H:%M}")
+    return out
 
 
 def ledger_times(task_root: Path, step: str) -> list[datetime]:
@@ -197,6 +232,8 @@ def main() -> int:
         out.append("缺本步读/发布事件，时间无法与取证台账对齐")
     else:
         print("[WARN] 缺本步读/发布事件，时间未与台账绑定")
+
+    out.extend(draft_guard(task_root))
 
     if out:
         for line in out:

@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import ensure_stdio, is_under  # noqa: E402
+from _钩子共用 import active_state, ensure_stdio, is_under  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, parse_prompt_header, parse_split_sheet,
     range_targets, read_text, split_sheet_ok, validate_ranges,
@@ -94,6 +94,11 @@ def single_mode(header: dict, prompt: str, data: dict) -> int:
     sid = str(data.get("session_id") or "").strip()
     cwd = Path(data.get("cwd") or ROOT).resolve()
     errors: list[str] = []
+
+    _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
+    if st and str(st.get("current_step") or "") in ("1.9", "3.5", "7.4"):
+        return deny("关末审查须走拆分模式；单件只用于非关末审查。"
+                    "先立审查拆分单，再按路次起子代理。")
 
     target_raw = str(header.get("目标") or "").strip()
     receipt_raw = str(header.get("回执") or "").strip()

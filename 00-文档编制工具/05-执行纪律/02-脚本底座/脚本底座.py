@@ -371,8 +371,8 @@ def resolve_location(text: str, step_dir, task_root, base_file=None):
 
 
 def parse_start_end(text: str):
-    m1 = re.search(r"开始\s*(\d{4}-\d{2}-\d{2})?\s*(\d{1,2}:\d{2})", text)
-    m2 = re.search(r"结束\s*(\d{4}-\d{2}-\d{2})?\s*(\d{1,2}:\d{2})", text)
+    m1 = re.search(r"开始\s*(\d{4}-\d{2}-\d{2})?\s*(\d{1,2}:\d{2}(?::\d{2})?)", text)
+    m2 = re.search(r"结束\s*(\d{4}-\d{2}-\d{2})?\s*(\d{1,2}:\d{2}(?::\d{2})?)", text)
     if not m1 or not m2:
         return None, None
     return (m1.group(1), m1.group(2)), (m2.group(1), m2.group(2))
@@ -388,7 +388,10 @@ def to_datetime(date_s, time_s, fallback: datetime | None = None):
     else:
         return None
     try:
-        return datetime.strptime(f"{d} {int(time_s.split(':')[0]):02d}:{time_s.split(':')[1]}", "%Y-%m-%d %H:%M")
+        parts = time_s.split(":")
+        h, m = int(parts[0]), int(parts[1])
+        s = int(parts[2]) if len(parts) > 2 else 0
+        return datetime.strptime(f"{d} {h:02d}:{m:02d}:{s:02d}", "%Y-%m-%d %H:%M:%S")
     except Exception:
         return None
 

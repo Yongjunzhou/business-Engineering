@@ -193,8 +193,14 @@ APPLY = {"T1_四问缺一": apply_T1, "T2_读据空格": apply_T2, "T3_断言超
 
 
 def make(clean: Path, out_dir: Path, key: Path, seed: str) -> int:
-    text = clean.read_text(encoding="utf-8")
     seed = seed or secrets.token_hex(8)
+    src_step = clean if clean.is_dir() else None
+    src_file = (next(src_step.glob("D-1-1-*.md"), None)
+                if src_step else clean)
+    if src_file is None or not src_file.is_file():
+        print("干净步里找不到 D-1-1-*.md")
+        return 1
+    text = src_file.read_text(encoding="utf-8")
     rng = random.Random(seed)
     kinds = rng.sample(list(CATALOG), len(CATALOG))
     lines = text.splitlines()
@@ -214,6 +220,22 @@ def make(clean: Path, out_dir: Path, key: Path, seed: str) -> int:
     a, b = rng.sample(["甲件.md", "乙件.md"], 2)
     (out_dir / a).write_text(positive, encoding="utf-8")
     (out_dir / b).write_text(text, encoding="utf-8")
+    if src_step:
+        step = out_dir / seed
+        step.mkdir(parents=True, exist_ok=True)
+        for p in src_step.glob("D-1-*.md"):
+            parts = p.stem.split("-")
+            if len(parts) >= 3:
+                n = parts[2]
+                (step / f"D-1-{n}-{seed}.md").write_text(
+                    p.read_text(encoding="utf-8", errors="replace"),
+                    encoding="utf-8")
+        (step / f"D-1-1-{seed}.md").write_text(positive, encoding="utf-8")
+        for name in ("路由卡.md", "停点动作清单.md"):
+            if (src_step / name).is_file():
+                (step / name).write_text(
+                    (src_step / name).read_text(encoding="utf-8", errors="replace"),
+                    encoding="utf-8")
     candidate_fp = hashlib.sha256(positive.encode("utf-8")).hexdigest()[:8]
     negative_fp = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
     key.write_text(json.dumps({
