@@ -19,9 +19,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 SKIP_DIRS = {"__pycache__", ".git"}
-FIXED_FILES = {
-    "05-执行纪律/90-设计文档/01-基于作业指南的多对话多文档编制机制与方案.md",
-}
+FIXED_FILES: set[str] = set()
 
 
 def han_count(text: str) -> int:
