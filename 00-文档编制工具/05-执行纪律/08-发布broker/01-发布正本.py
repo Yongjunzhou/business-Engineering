@@ -18,7 +18,7 @@ from 脚本底座 import (  # noqa: E402
     Ledger, atomic_write_text, claim_document, document_conflict,
     ensure_utf8, session_id, sha8,
 )
-from 工作项 import read_state  # noqa: E402
+from 工作项状态 import read_state  # noqa: E402
 
 
 def fail(code: str, message: str) -> int:

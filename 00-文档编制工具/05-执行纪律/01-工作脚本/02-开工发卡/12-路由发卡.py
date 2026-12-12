@@ -123,7 +123,7 @@ def main() -> int:
         print(f"动作不是单一动作：{args.action}")
         return 1
 
-    from 工作项 import read_state
+    from 工作项状态 import read_state
     focus = read_state(task_root).get("focus") or "—"
 
     nonce = uuid.uuid4().hex[:8]

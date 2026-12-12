@@ -3,8 +3,8 @@
 """工作项包格式：打包与校验；旧包默认拒。
 
 用法：
-    python 02-包格式.py 打包 --task-root <根> --out <包目录> --version <n> --machine <机器号>
-    python 02-包格式.py 校验 --package <包目录> --min-version <n>
+    python 02-包格式表.py 打包 --task-root <根> --out <包目录> --version <n> --machine <机器号>
+    python 02-包格式表.py 校验 --package <包目录> --min-version <n>
 """
 
 from __future__ import annotations

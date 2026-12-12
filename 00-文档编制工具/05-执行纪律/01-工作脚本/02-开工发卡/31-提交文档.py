@@ -3,9 +3,9 @@
 """提交与并稿：文档级动作，按工作项排队。
 
 用法：
-    python 31-提交.py 提交 --task-root <根> --work-item <号> --document <路径> \
+    python 31-提交文档.py 提交 --task-root <根> --work-item <号> --document <路径> \
         --message <备注> [--base <基版本>] [--whole] [--patch <补丁稿>]
-    python 31-提交.py 并稿 --task-root <根> --work-item <号> [--ttl <秒>]
+    python 31-提交文档.py 并稿 --task-root <根> --work-item <号> [--ttl <秒>]
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ROOT, Ledger, ensure_utf8, sha8, session_id  # noqa: E402
-from 工作项 import read_state, write_state  # noqa: E402
+from 工作项状态 import read_state, write_state  # noqa: E402
 
 
 def resolve_doc(text: str, task_root: Path) -> Path:

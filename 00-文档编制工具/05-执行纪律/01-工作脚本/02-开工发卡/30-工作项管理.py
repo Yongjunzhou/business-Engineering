@@ -27,7 +27,7 @@ from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, active_states, atomic_write_text, ensure_utf8, owner_session,
     purge_claims, read_claims, read_json_file, release_documents, session_id,
 )
-from 工作项 import close as close_item, handoff, set_focus  # noqa: E402
+from 工作项状态 import close as close_item, handoff, set_focus  # noqa: E402
 
 
 def 查看(args) -> int:

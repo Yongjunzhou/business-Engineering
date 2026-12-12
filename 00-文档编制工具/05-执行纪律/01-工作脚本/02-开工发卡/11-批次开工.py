@@ -26,7 +26,7 @@ from 脚本底座 import (  # noqa: E402
     load_profile, manifest_path_for, owner_session, read_json_file,
     read_progress, release_documents, session_id, set_progress, sha8,
 )
-from 工作项 import new_work_item  # noqa: E402
+from 工作项状态 import new_work_item  # noqa: E402
 
 
 def main() -> int:
