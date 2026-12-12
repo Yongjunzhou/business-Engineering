@@ -111,7 +111,7 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 - [架构基础概念与方法 v3.0](20-eos-engineering/00-generalspec/07-generalspec-architecture-fundamentals.pdf) — 八章+两附录：系统/架构/架构决策/架构视图的定义与原理、设计链四层决策全景、业务架构实践
 - [EOS 流水线系统设计规范 v2.5](20-eos-engineering/20-pl4eos/00-pl4eos-spec/01-pl4eos-spec-sysdev.md) — EOS 产品特有设计规则（平台链/业务链、三层工作层面、端到端业务框架）+ 四种设计模式
 - [元流水线系统设计规范 v1.0（精简版）](20-eos-engineering/10-pl4pl/00-pl4pl-spec/01-pl4pl-spec-sysdev.md)
-- [防偷懒规则集 v1.0](00-文档编制工具/02-规则集/04-规则集-防偷懒.md) — 四类偷懒、子类映射、检出矩阵、三层要求与失效处置；供指南手册、执行纪律与确认人共同遵循
+- [防偷懒规则集 v1.0](00-文档编制工具/02-规则集合/04-规则集-防偷懒.md) — 四类偷懒、子类映射、检出矩阵、三层要求与失效处置；供指南手册、执行纪律与确认人共同遵循
 
 元流水线的操作规程（任务定义）位于 `20-eos-engineering/10-pl4pl/10-pl4pl-subpd-sysdev/` 各 Skill 目录下；EOS 流水线的任务定义位于 `20-eos-engineering/20-pl4eos/10-pl4eos-subpd-sysdev/` 各 Skill 目录下。
 
