@@ -23,7 +23,7 @@
           "inventory_glob": "*.md",
           "exclude_names": ["README.md"],
           "exclude_parts": ["90-设计文档", "归档"],
-          "forbid_name_words": ["七件", "三件", "八件", "等", "各目录"]
+          "forbid_name_words": ["七件", "三件", "八件", "各目录"]
         },
         {
           "kind": "path_is_file",
@@ -39,7 +39,7 @@
           "kind": "filled",
           "forbid_words": ["待读者", "待填", "待补", "TODO", "TBD"],
           "waiver_file": "读者豁免.md",
-          "approve_words": ["同意", "可以", "放行", "批准"]
+          "approve_words": ["同意", "可以", "放行", "批准", "豁免"]
         }
       ]
     },

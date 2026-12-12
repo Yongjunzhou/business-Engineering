@@ -326,6 +326,7 @@ def main() -> int:
 | 本步主动作 | {primary_action} |
 | 输入 | {inputs[0] if inputs else '（未填）'} |
 | 产出 | {args.output} |
+| 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
 | 判据 | {step.get('criteria', {}).get('clause') or step.get('criteria', {}).get('quote', '')} |
 | 判据行 | {guide.name} 第 {step.get('criteria', {}).get('line', '')} 行 |
 | 停点与授权 | {step.get('stop') or '无'} |
