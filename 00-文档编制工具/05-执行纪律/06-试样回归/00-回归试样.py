@@ -79,24 +79,24 @@ def check_gates() -> bool:
 
 
 def check_multisession() -> bool:
-    r = run([str(BASE / "07-多会话" / "01-多会话回归.py")])
+    r = run([str(BASE / "07-多会话组" / "01-多会话回归.py")])
     return r.returncode == 0
 
 
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
-                          str(BASE / "03-模板核对" / "正样"),
+                          str(BASE / "03-模板核对" / "正样文件"),
                           "--only", "D-3-1-1,D-3-1-2", "--allow-missing"], 0),
         ("模板核对 负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
-                          str(BASE / "03-模板核对" / "负样"),
+                          str(BASE / "03-模板核对" / "负样文件"),
                           "--only", "D-3-1-2", "--allow-missing"], 1),
         ("审查回执 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
-                          str(BASE / "02-审查回执" / "正样"),
-                          "--task-root", str(BASE / "02-审查回执" / "正样")], 0),
+                          str(BASE / "02-审查回执" / "正样文件"),
+                          "--task-root", str(BASE / "02-审查回执" / "正样文件")], 0),
         ("审查回执 负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
-                          str(BASE / "02-审查回执" / "负样"),
-                          "--task-root", str(BASE / "02-审查回执" / "负样")], 1),
+                          str(BASE / "02-审查回执" / "负样文件"),
+                          "--task-root", str(BASE / "02-审查回执" / "负样文件")], 1),
         ("审查回执 拆分负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
                           str(BASE / "02-审查回执" / "拆分负样"),
                           "--task-root", str(BASE / "02-审查回执" / "拆分负样")], 1),

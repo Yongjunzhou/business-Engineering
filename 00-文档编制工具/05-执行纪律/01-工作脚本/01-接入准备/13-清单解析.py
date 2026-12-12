@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, TOOL_DIR, ensure_utf8, load_profile, parse_tables,
-    read_text, row_get, sha8,
+    read_text, row_get, sha8, step_list_dir,
 )
 
 GATE_DEFAULT = (
@@ -173,7 +173,7 @@ def main() -> int:
         "steps": steps,
     }
     out = Path(args.out) if args.out else (
-        TOOL_DIR / "04-步骤清单" / guide.stem / "01-来源清单.json"
+        step_list_dir(guide) / "01-来源清单.json"
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2),

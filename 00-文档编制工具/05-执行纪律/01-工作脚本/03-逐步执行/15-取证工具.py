@@ -137,7 +137,7 @@ def 发布_main() -> int:
 
     task_root = Path(args.task_root).resolve()
 
-    broker = Path(__file__).resolve().parents[2] / "08-发布broker" / "01-发布正本.py"
+    broker = Path(__file__).resolve().parents[2] / "08-发布代理" / "01-发布正本.py"
     if not broker.is_file():
         print(f"发布 broker 不存在：{broker}；正本只由 broker 写，拒发布。")
         return 2

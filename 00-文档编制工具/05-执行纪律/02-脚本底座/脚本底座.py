@@ -588,9 +588,25 @@ def first_unpassed(steps: list[dict], progress: dict) -> dict | None:
     return None
 
 
+STEP_LIST_ALIASES = {
+    "00-文档编制通用指南": "00-通用指南",
+    "10-报告编制手册编制指南": "10-报告手册",
+    "11-通用研究报告编制手册": "11-研究报告",
+}
+
+
+def step_list_name(guide: Path) -> str:
+    """步骤清单目录名：指南文件名可长，目录名四到六字，用别名对上。"""
+    return STEP_LIST_ALIASES.get(guide.stem, guide.stem)
+
+
+def step_list_dir(guide: Path, tool_dir: Path | None = None) -> Path:
+    return (tool_dir or TOOL_DIR) / "04-步骤清单" / step_list_name(guide)
+
+
 def manifest_path_for(guide: Path, tool_dir: Path | None = None, mode: str = "base") -> Path:
     base = (tool_dir or TOOL_DIR) / "04-步骤清单"
-    d = base / guide.stem
+    d = step_list_dir(guide, tool_dir)
     if mode == "extend" or (d / "02-合成绑定表.json").is_file():
         return d / "03-执行清单.json"
     composed = d / "03-执行清单.json"

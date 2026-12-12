@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, ensure_utf8, parse_tables, read_text, sha8,
+    ROOT, ensure_utf8, parse_tables, read_text, sha8, step_list_name,
 )
 
 STEP_LIST_DIR = ROOT / "00-文档编制工具" / "05-执行纪律" / "04-步骤清单"
@@ -223,7 +223,7 @@ def step_table(path: Path):
 
 
 def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
-    stem = guide.stem
+    stem = step_list_name(guide)
     d = check_dir / stem
     composed = d / "03-执行清单.json"
     source = d / "01-来源清单.json"
