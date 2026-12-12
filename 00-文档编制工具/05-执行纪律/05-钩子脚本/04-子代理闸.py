@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""子代理闸：Agent 起跑前核拆分单、路次与回执路径。
+"""子代理闸：Agent 起跑前核并行收益、独立性与回执。
 
-无活动批次、缺拆分单、路数不合、每路不足三条、行段打不开、单路未签、
-覆盖不完整，退 2。过闸记子代理台账。
+与批次无关。两种模式：
+
+- 拆分：核拆分单、路次、回执、覆盖；每路至少一个完整项。
+- 单件：核目标、回执、授权、独立声明。
+
+两种都要确认人授权与子代理台账；缺授权、缺回执、回执越界，退 2。
 """
 
 from __future__ import annotations
@@ -17,9 +21,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import active_state, ensure_stdio, is_under  # noqa: E402
+from _钩子共用 import ensure_stdio, is_under  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    ROOT, Ledger, parse_prompt_header, parse_split_sheet,
+    ROOT, Ledger, approved, parse_prompt_header, parse_split_sheet,
     range_targets, read_text, split_sheet_ok, validate_ranges,
 )
 
@@ -27,6 +31,154 @@ from 脚本底座 import (  # noqa: E402
 def deny(msg: str) -> int:
     print(msg, file=sys.stderr)
     return 2
+
+
+def resolve(raw: str, bases: list[Path], must_exist: bool = False) -> Path:
+    p = Path(raw)
+    if p.is_absolute():
+        return p.resolve()
+    for base in bases:
+        cand = (Path(base) / raw).resolve()
+        if cand.exists():
+            return cand
+    cand = (Path(bases[0]) / raw).resolve()
+    return cand
+
+
+def independent_ok(text: str) -> bool:
+    s = (text or "").strip().lower()
+    if not s:
+        return False
+    return not any(n in s for n in ("不独立", "否", "无", "no"))
+
+
+def ledger_path(root: Path) -> Path:
+    p = root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    return p
+
+
+def record(root: Path, mode: str, header: dict, receipt: Path | None,
+           target: Path | None, route: str, prompt: str, sid: str) -> None:
+    Ledger(ledger_path(root)).append({
+        "event": "start",
+        "mode": mode,
+        "route": route,
+        "task_root": str(root),
+        "target": str(target) if target else "",
+        "receipt": str(receipt) if receipt else "",
+        "authorization": header.get("授权", ""),
+        "independent": header.get("独立", ""),
+        "prompt_hash": hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16],
+        "session": sid,
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+
+
+def single_mode(header: dict, prompt: str, data: dict) -> int:
+    sid = str(data.get("session_id") or "").strip()
+    cwd = Path(data.get("cwd") or ROOT).resolve()
+    errors: list[str] = []
+
+    target_raw = str(header.get("目标") or "").strip()
+    receipt_raw = str(header.get("回执") or "").strip()
+    auth = str(header.get("授权") or "").strip()
+    indep = str(header.get("独立") or "").strip()
+    root_raw = str(header.get("审阅根") or "").strip()
+
+    if not target_raw:
+        errors.append("单件缺目标：目标: <文件或目录>")
+    if not receipt_raw:
+        errors.append("单件缺回执：回执: <路径>")
+    if not auth:
+        errors.append("单件缺授权：授权: <确认人 答复>")
+    elif not approved(auth):
+        errors.append("单件授权不是肯定答复")
+    if not independent_ok(indep):
+        errors.append("单件缺独立声明或声明为否：独立: 是")
+
+    target = resolve(target_raw, [cwd, ROOT]) if target_raw else None
+    if target is not None and not target.exists():
+        errors.append(f"单件目标打不开：{target_raw}")
+
+    review_root = resolve(root_raw, [cwd, ROOT]) if root_raw else cwd
+    receipt = None
+    if receipt_raw:
+        receipt = resolve(receipt_raw, [review_root, cwd, ROOT])
+        if not is_under(receipt, review_root):
+            errors.append(f"单件回执不在审阅根内：{receipt}")
+        if target is not None and receipt == target:
+            errors.append("单件回执不能是被审目标本身")
+        if ".git" in receipt.parts:
+            errors.append("单件回执不许落在 .git 内")
+
+    if errors:
+        return deny("子代理闸未过：\n" + "\n".join(f"- {e}" for e in errors))
+
+    record(review_root, "单件", header, receipt, target, "单件", prompt, sid)
+    return 0
+
+
+def split_mode(header: dict, prompt: str, data: dict) -> int:
+    sid = str(data.get("session_id") or "").strip()
+    cwd = Path(data.get("cwd") or ROOT).resolve()
+    errors: list[str] = []
+
+    missing = [k for k in ("拆分单", "路次", "回执") if not header.get(k)]
+    if missing:
+        return deny("拆分模式缺头：" + "、".join(missing)
+                    + "。写成：模式: 拆分 ／ 拆分单: <路径> ／ 路次: <N> ／ 回执: <路径> ／ 授权: <确认人 答复>")
+
+    auth = str(header.get("授权") or "").strip()
+    if not auth:
+        errors.append("拆分缺授权：授权: <确认人 答复>")
+    elif not approved(auth):
+        errors.append("拆分授权不是肯定答复")
+
+    task_raw = str(header.get("任务根") or "").strip()
+    task_root = resolve(task_raw, [cwd, ROOT]) if task_raw else cwd
+
+    sheet_path = resolve(str(header["拆分单"]), [cwd, task_root, ROOT])
+    sheet = parse_split_sheet(sheet_path)
+    policy = str(header.get("拆分策略") or "按特征").strip()
+    # 新口径：每路至少一个完整项；覆盖核对是硬门槛。
+    errors += split_sheet_ok(sheet, policy, min_checks=1)
+
+    route = str(header["路次"]).strip()
+    routes = {str(r["route"]) for r in sheet.get("routes") or []}
+    if route not in routes:
+        errors.append(f"路次 {route} 不在拆分单内")
+
+    receipt = resolve(str(header["回执"]), [task_root, cwd, ROOT])
+    if not is_under(receipt, task_root):
+        errors.append(f"回执路径不在任务根内：{receipt}")
+
+    errors += validate_ranges(sheet, [sheet_path.parent, task_root, cwd, ROOT])
+
+    # 读者路（R-*）只许读读者源；读者源由头部给，不再依赖批次状态。
+    reader_source = str(header.get("读者源") or "").strip()
+    is_reader_route = route.upper().startswith("R-")
+    if is_reader_route:
+        if not reader_source:
+            errors.append("读者路缺读者源：读者源: <路径>")
+        else:
+            src = resolve(reader_source, [task_root, cwd, ROOT])
+            if not src.is_file():
+                errors.append(f"读者源打不开：{reader_source}")
+            else:
+                for r in sheet.get("routes") or []:
+                    for raw, _, _ in range_targets(r.get("ranges", "")):
+                        cand = resolve(raw, [sheet_path.parent, task_root, cwd, ROOT])
+                        if not cand.is_file():
+                            errors.append(f"路 {r['route']} 读入文件打不开：{raw}")
+                        elif cand != src:
+                            errors.append(f"路 {r['route']} 读入越界：{raw}，读者只许读 {reader_source}")
+
+    if errors:
+        return deny("子代理闸未过：\n" + "\n".join(f"- {e}" for e in errors))
+
+    record(task_root, "拆分", header, receipt, None, route, prompt, sid)
+    return 0
 
 
 def main() -> int:
@@ -38,132 +190,14 @@ def main() -> int:
     if data.get("tool_name") not in ("Agent", "Task"):
         return 0
     prompt = str((data.get("tool_input") or {}).get("prompt", ""))
-
-    sid = str(data.get("session_id") or "").strip()
-    state_path, st = active_state(session_id=sid, fallback_single=True)
-    if not st:
-        return deny("本会话无活动批次；先跑 11-批次开工.py，再起子代理。")
-
     header = parse_prompt_header(prompt)
-    missing = [k for k in ("拆分单", "路次", "回执") if not header.get(k)]
-    if missing:
-        return deny("提示词头三行缺：" + "、".join(missing)
-                    + "。写成：拆分单: <路径> ／ 路次: <N> ／ 回执: <路径>")
+    mode = str(header.get("模式") or "").strip()
 
-    task_root = Path(st.get("task_root", "")).resolve()
-    step_dir = Path(st.get("step_dir", "")).resolve()
-    cwd = Path(data.get("cwd") or ROOT).resolve()
-
-    sheet_path = Path(header["拆分单"])
-    if not sheet_path.is_absolute():
-        for base in (cwd, task_root, ROOT):
-            cand = (base / sheet_path).resolve()
-            if cand.is_file():
-                sheet_path = cand
-                break
-    sheet = parse_split_sheet(sheet_path)
-    policy = str(st.get("split", "按特征"))
-    errors = split_sheet_ok(sheet, policy)
-
-    route = header["路次"].strip()
-    routes = {str(r["route"]) for r in sheet.get("routes") or []}
-    if route not in routes:
-        errors.append(f"路次 {route} 不在拆分单内")
-
-    receipt = Path(header["回执"])
-    if not receipt.is_absolute():
-        receipt = (task_root / receipt).resolve()
-    else:
-        receipt = receipt.resolve()
-    if not (is_under(receipt, step_dir) or is_under(receipt, task_root)):
-        errors.append(f"回执路径不在步目录或任务根内：{receipt}")
-
-    errors += validate_ranges(sheet, [sheet_path.parent, task_root, step_dir, cwd])
-
-    # 读者路（R-*）只许读 reader_source；审查路（审-*）按拆分单行段读被审件。
-    reader_source = str(st.get("reader_source") or "").strip()
-    is_reader_route = route.upper().startswith("R-")
-    if reader_source and is_reader_route:
-        prompt_path = str(header.get("提示词") or "").strip()
-        if not prompt_path:
-            errors.append("读者模式缺提示词头：提示词: <path>")
-        else:
-            pp = Path(prompt_path)
-            if not pp.is_absolute():
-                for base in (cwd, task_root, ROOT):
-                    c = (base / pp).resolve()
-                    if c.is_file():
-                        pp = c
-                        break
-            if not pp.is_file():
-                errors.append(f"读者提示词打不开：{prompt_path}")
-            else:
-                marker = r"<<<读者提示词开始>>>(.*?)<<<读者提示词结束>>>"
-                mf = re.search(marker, read_text(pp), re.S)
-                mp = re.search(marker, prompt, re.S)
-                if not mf or not mp:
-                    errors.append("读者提示词缺模板标记")
-                else:
-                    pre = prompt[:mp.start()]
-                    clean = "\n".join(
-                        l for l in pre.splitlines()
-                        if not re.match(r"^\s*(拆分单|路次|回执|提示词)\s*[:：]", l)
-                    ).strip()
-                    if clean:
-                        errors.append("读者提示词标记前有模板外内容")
-                    if prompt[mp.end():].strip():
-                        errors.append("读者提示词标记后有模板外内容")
-                    fp_file = hashlib.sha256(mf.group(1).strip().encode("utf-8")).hexdigest()[:8]
-                    fp_prompt = hashlib.sha256(mp.group(1).strip().encode("utf-8")).hexdigest()[:8]
-                    if fp_file != fp_prompt:
-                        errors.append(f"读者提示词被改动：{fp_prompt} 对 {fp_file}")
-        min_routes = int(st.get("reader_min_routes") or 2)
-        if len(sheet.get("routes") or []) < min_routes:
-            errors.append(f"读者试读至少 {min_routes} 路，实为 {len(sheet.get('routes') or [])} 路")
-        src = None
-        for base in (task_root, step_dir, cwd, ROOT):
-            cand = (Path(base) / reader_source).resolve()
-            if cand.is_file():
-                src = cand
-                break
-        if src is None:
-            errors.append(f"读者读入源打不开：{reader_source}")
-        else:
-            for r in sheet.get("routes") or []:
-                for raw, _, _ in range_targets(r.get("ranges", "")):
-                    cand = None
-                    for base in (sheet_path.parent, task_root, step_dir, cwd, ROOT):
-                        c = (Path(base) / raw).resolve()
-                        if c.is_file():
-                            cand = c
-                            break
-                    if cand is None:
-                        errors.append(f"路 {r['route']} 读入文件打不开：{raw}")
-                    elif cand != src:
-                        errors.append(f"路 {r['route']} 读入越界：{raw}，读者只许读 {reader_source}")
-
-    if errors:
-        return deny("子代理闸未过：\n" + "\n".join(f"- {e}" for e in errors))
-
-    Ledger(task_root / "子代理台账.jsonl").append({
-        "event": "start",
-        "batch": st.get("batch", ""),
-        "step": st.get("current_step", ""),
-        "route": route,
-        "split_sheet": str(sheet_path),
-        "receipt": str(receipt),
-        "prompt_hash": hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16],
-        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-    })
-    try:
-        st["split_sheet"] = str(sheet_path)
-        st["routes"] = sorted(set(list(st.get("routes") or []) + [route]))
-        if state_path:
-            state_path.write_text(json.dumps(st, ensure_ascii=False, indent=2),
-                                  encoding="utf-8")
-    except Exception:
-        pass
-    return 0
+    if mode == "单件":
+        return single_mode(header, prompt, data)
+    if mode in ("拆分", ""):
+        return split_mode(header, prompt, data)
+    return deny("模式只写「拆分」或「单件」；现在的写法是：" + mode)
 
 
 if __name__ == "__main__":

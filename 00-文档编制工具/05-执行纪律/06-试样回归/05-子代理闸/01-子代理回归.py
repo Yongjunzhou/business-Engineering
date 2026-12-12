@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""子代理闸回归：无单、单路未签、单路已签、双路、必拆单路、无运行态、缺回执、路次不符。"""
+"""子代理闸回归：拆分与单件两模式，均不依赖批次。
+
+覆盖：缺单、单路未签、单路已签、双路、必拆单路、每路一条、缺覆盖、
+缺授权；单件有授权、无授权、回执越界、目标不存在、缺独立；
+收工缺回执、路次不符、回执对上、单件回执在、单件缺回执。
+"""
 
 from __future__ import annotations
 
@@ -25,30 +30,21 @@ FEATURES = [
 ]
 
 
-def make_root(policy: str = "按特征") -> Path:
+def make_root() -> Path:
     root = Path(tempfile.mkdtemp(prefix="subagent-")).resolve()
-    work = root / ".ai-agent" / "work" / "批次"
-    work.mkdir(parents=True)
     (root / "1.1").mkdir()
     (root / "doc.md").write_text(
         "\n".join(f"line {i}" for i in range(1, 301)), encoding="utf-8")
-    state = {
-        "active": True, "batch": "subagent-test", "task_root": str(root),
-        "step_dir": str(root / "1.1"), "current_step": "1.1",
-        "profile": "doc-authoring", "monitor": "关", "monitor_mode": "",
-        "split": policy, "split_sheet": "", "routes": [],
-    }
-    (work / "批次状态.json").write_text(
-        json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
     return root
 
 
-def write_sheet(root: Path, routes: int, single: bool | None = None,
-                signer: str = "", coverage: bool = True) -> Path:
+def write_sheet(root: Path, routes: int, checks: str = "①甲 ②乙 ③丙",
+                single: bool | None = None, signer: str = "",
+                coverage: bool = True) -> Path:
     lines = ["| 路次 | 读入行段 | 审查范围 | 产出上限 | 检查项 |",
              "|---|---|---|---|---|"]
     for i in range(1, routes + 1):
-        lines.append(f"| {i} | doc.md:{100 * (i - 1) + 1}-{100 * i} | 内容 | 一份回执 | ①甲 ②乙 ③丙 |")
+        lines.append(f"| {i} | doc.md:{100 * (i - 1) + 1}-{100 * i} | 内容 | 一份回执 | {checks} |")
     lines.append("")
     if coverage:
         lines.append("未分配件：无")
@@ -62,11 +58,27 @@ def write_sheet(root: Path, routes: int, single: bool | None = None,
     return p
 
 
-def prompt(root: Path, route: int = 1) -> str:
-    return (f"拆分单: {root / 'sheet.md'}\n"
-            f"路次: {route}\n"
-            f"回执: 1.1/receipt.md\n"
-            f"\n请按指定行段审查。")
+def prompt_split(root: Path, route: int = 1, auth: str = "测试人 同意",
+                 policy: str = "", sheet: str | None = None) -> str:
+    s = f"模式: 拆分\n拆分单: {sheet or root / 'sheet.md'}\n路次: {route}\n回执: 1.1/receipt.md\n"
+    if auth:
+        s += f"授权: {auth}\n"
+    if policy:
+        s += f"拆分策略: {policy}\n"
+    return s + "\n请按指定行段审查。"
+
+
+def prompt_single(root: Path, target: str = "doc.md",
+                  receipt: str = "1.1/receipt.md",
+                  auth: str = "测试人 同意",
+                  independent: str = "是") -> str:
+    s = "模式: 单件\n"
+    s += f"目标: {target}\n回执: {receipt}\n"
+    if auth:
+        s += f"授权: {auth}\n"
+    if independent is not None:
+        s += f"独立: {independent}\n"
+    return s + "\n请做独立评审。"
 
 
 def transcript(root: Path, text: str) -> Path:
@@ -87,13 +99,13 @@ def run_hook(hook: Path, payload: dict, root: Path):
     )
 
 
-def agent_case(name: str, want: int, setup, prompt_text) -> int:
+def agent_case(name: str, want: int, setup, prompt_fn) -> int:
     root = make_root()
     try:
         setup(root)
         payload = {"session_id": "test", "cwd": str(root),
                    "hook_event_name": "PreToolUse", "tool_name": "Agent",
-                   "tool_input": {"prompt": prompt_text(root)}}
+                   "tool_input": {"prompt": prompt_fn(root)}}
         r = run_hook(AGENT_HOOK, payload, root)
         ok = r.returncode == want
         print(f"{'PASS' if ok else 'FAIL'}  {name}  期望 {want}，实际 {r.returncode}")
@@ -104,11 +116,14 @@ def agent_case(name: str, want: int, setup, prompt_text) -> int:
         shutil.rmtree(root, ignore_errors=True)
 
 
-def stop_case(name: str, want: int, receipt_route: str | None) -> int:
+def stop_case(name: str, want: int, mode: str, receipt_route: str | None) -> int:
     root = make_root()
     try:
-        write_sheet(root, 2)
-        text = prompt(root, 1)
+        if mode == "拆分":
+            write_sheet(root, 2)
+            text = prompt_split(root, 1)
+        else:
+            text = prompt_single(root)
         tp = transcript(root, text)
         if receipt_route is not None:
             (root / "1.1" / "receipt.md").write_text(
@@ -129,35 +144,52 @@ def stop_case(name: str, want: int, receipt_route: str | None) -> int:
 
 def main() -> int:
     bad = 0
-    bad += agent_case("无单", 2, lambda r: write_sheet(r, 2),
-                      lambda r: "请审查这份文档。")
-    bad += agent_case("单路未签", 2,
+    bad += agent_case("拆分缺单", 2,
+                      lambda r: None,
+                      lambda r: prompt_split(r))
+    bad += agent_case("拆分单路未签", 2,
                       lambda r: write_sheet(r, 1, single=True, signer=""),
-                      prompt)
-    bad += agent_case("单路已签", 0,
+                      lambda r: prompt_split(r))
+    bad += agent_case("拆分单路已签", 0,
                       lambda r: write_sheet(r, 1, single=True, signer="测试人"),
-                      prompt)
-    bad += agent_case("双路", 0, lambda r: write_sheet(r, 2), prompt)
-
-    def must_split(r):
-        state = r / ".ai-agent" / "work" / "批次" / "批次状态.json"
-        d = json.loads(state.read_text(encoding="utf-8"))
-        d["split"] = "必拆"
-        state.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
-        write_sheet(r, 1, single=True, signer="测试人")
-
-    bad += agent_case("必拆单路", 2, must_split, prompt)
-
-    def no_state(r):
-        (r / ".ai-agent" / "work" / "批次" / "批次状态.json").unlink()
-        write_sheet(r, 2)
-
-    bad += agent_case("无运行态", 2, no_state, prompt)
-    bad += stop_case("缺回执", 2, None)
-    bad += stop_case("路次不符", 2, "2")
-    bad += stop_case("回执对上", 0, "1")
+                      lambda r: prompt_split(r))
+    bad += agent_case("拆分双路", 0,
+                      lambda r: write_sheet(r, 2),
+                      lambda r: prompt_split(r))
+    bad += agent_case("拆分必拆单路", 2,
+                      lambda r: write_sheet(r, 1, single=True, signer="测试人"),
+                      lambda r: prompt_split(r, policy="必拆"))
+    bad += agent_case("拆分每路一条", 0,
+                      lambda r: write_sheet(r, 2, checks="①甲"),
+                      lambda r: prompt_split(r))
+    bad += agent_case("拆分缺覆盖", 2,
+                      lambda r: write_sheet(r, 2, coverage=False),
+                      lambda r: prompt_split(r))
+    bad += agent_case("拆分缺授权", 2,
+                      lambda r: write_sheet(r, 2),
+                      lambda r: prompt_split(r, auth=""))
+    bad += agent_case("单件有授权", 0,
+                      lambda r: None,
+                      lambda r: prompt_single(r))
+    bad += agent_case("单件缺授权", 2,
+                      lambda r: None,
+                      lambda r: prompt_single(r, auth=""))
+    bad += agent_case("单件回执越界", 2,
+                      lambda r: None,
+                      lambda r: prompt_single(r, receipt="../outside.md"))
+    bad += agent_case("单件目标不存在", 2,
+                      lambda r: None,
+                      lambda r: prompt_single(r, target="missing.md"))
+    bad += agent_case("单件缺独立", 2,
+                      lambda r: None,
+                      lambda r: prompt_single(r, independent=None))
+    bad += stop_case("拆分缺回执", 2, "拆分", None)
+    bad += stop_case("拆分路次不符", 2, "拆分", "2")
+    bad += stop_case("拆分回执对上", 0, "拆分", "1")
+    bad += stop_case("单件回执在", 0, "单件", "单件")
+    bad += stop_case("单件缺回执", 2, "单件", None)
     print("")
-    total = 9
+    total = 18
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

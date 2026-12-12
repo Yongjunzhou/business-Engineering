@@ -678,15 +678,15 @@ def parse_split_sheet(path) -> dict:
     return out
 
 
-def split_sheet_ok(sheet: dict, policy: str) -> list[str]:
+def split_sheet_ok(sheet: dict, policy: str, min_checks: int = 3) -> list[str]:
     errors = list(sheet.get("errors") or [])
     routes = sheet.get("routes") or []
     if not routes:
         errors.append("拆分单没有路")
         return errors
     for r in routes:
-        if r["check_count"] < 3:
-            errors.append(f"路 {r['route']} 检查项不足三条（{r['check_count']}）")
+        if r["check_count"] < min_checks:
+            errors.append(f"路 {r['route']} 检查项不足 {min_checks} 条（{r['check_count']}）")
         if not r["ranges"]:
             errors.append(f"路 {r['route']} 缺读入行段")
     if policy == "不涉及":
@@ -705,7 +705,7 @@ def split_sheet_ok(sheet: dict, policy: str) -> list[str]:
 def parse_prompt_header(text: str) -> dict:
     out = {}
     for line in (text or "").splitlines()[:15]:
-        for key in ("拆分单", "路次", "回执", "提示词"):
+        for key in ("模式", "拆分单", "路次", "回执", "提示词", "目标", "授权", "审阅根", "独立", "任务根", "拆分策略", "读者源"):
             m = re.match(rf"^\s*{key}\s*[:：]\s*(.+?)\s*$", line)
             if m and key not in out:
                 out[key] = m.group(1).strip().strip("`")
