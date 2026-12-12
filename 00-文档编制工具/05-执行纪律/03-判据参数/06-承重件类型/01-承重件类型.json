@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "types": {
+    "读据": {
+      "file_glob": "D-1-1-*.md",
+      "predicates": [
+        {
+          "kind": "no_reuse",
+          "table_header": ["文件路径", "原文引句"],
+          "pointer_words": ["见", "同上", "复用"]
+        }
+      ]
+    },
+    "点检表": {
+      "file_glob": "D-1-1-*.md",
+      "predicates": [
+        {
+          "kind": "one_per",
+          "table_header": ["材料名称", "路径"],
+          "path_column": "路径",
+          "name_column": "材料名称",
+          "inventory_root": "00-文档编制工具",
+          "inventory_glob": "*.md",
+          "exclude_names": ["README.md"],
+          "exclude_parts": ["90-设计文档", "归档"],
+          "forbid_name_words": ["七件", "三件", "八件", "等", "各目录"]
+        },
+        {
+          "kind": "path_is_file",
+          "table_header": ["材料名称", "路径"],
+          "path_column": "路径"
+        }
+      ]
+    },
+    "读者回执": {
+      "file_glob": "读者回执.md",
+      "predicates": [
+        {
+          "kind": "filled",
+          "forbid_words": ["待读者", "待填", "待补", "TODO", "TBD"],
+          "waiver_file": "读者豁免.md",
+          "approve_words": ["同意", "可以", "放行", "批准"]
+        }
+      ]
+    },
+    "审查回执": {
+      "file_globs": ["*语义审查回执.md", "*内容审查回执.md"],
+      "predicates": [
+        {
+          "kind": "sections",
+          "required": ["户头", "核对项", "发现清单", "毒样", "读迹", "结论"]
+        }
+      ]
+    },
+    "标题清单": {
+      "file_glob": "D-1-1-*.md",
+      "predicates": [
+        {
+          "kind": "enum",
+          "table_header": ["层级", "题面"],
+          "column": "层级",
+          "values": ["块题", "节题"]
+        }
+      ]
+    }
+  },
+  "always": ["读据"],
+  "steps": {
+    "1.9": ["审查回执"],
+    "2.3": ["点检表"],
+    "3.3": ["标题清单"],
+    "3.5": ["读者回执", "审查回执"],
+    "7.2": ["读者回执"]
+  }
+}
