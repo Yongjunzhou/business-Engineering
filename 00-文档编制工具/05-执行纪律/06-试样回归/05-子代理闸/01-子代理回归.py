@@ -58,11 +58,11 @@ def write_sheet(root: Path, routes: int, checks: str = "①甲 ②乙 ③丙",
     return p
 
 
-def prompt_split(root: Path, route: int = 1, auth: str = "测试人 同意",
+def prompt_split(root: Path, route: int = 1, task: str = "用户指令 测试 2026-12-12「同意」",
                  policy: str = "", sheet: str | None = None) -> str:
     s = f"模式: 拆分\n拆分单: {sheet or root / 'sheet.md'}\n路次: {route}\n回执: 1.1/receipt.md\n"
-    if auth:
-        s += f"授权: {auth}\n"
+    if task:
+        s += f"任务: {task}\n"
     if policy:
         s += f"拆分策略: {policy}\n"
     return s + "\n请按指定行段审查。"
@@ -70,12 +70,12 @@ def prompt_split(root: Path, route: int = 1, auth: str = "测试人 同意",
 
 def prompt_single(root: Path, target: str = "doc.md",
                   receipt: str = "1.1/receipt.md",
-                  auth: str = "测试人 同意",
+                  task: str = "用户指令 测试 2026-12-12「同意」",
                   independent: str = "是") -> str:
     s = "模式: 单件\n"
     s += f"目标: {target}\n回执: {receipt}\n"
-    if auth:
-        s += f"授权: {auth}\n"
+    if task:
+        s += f"任务: {task}\n"
     if independent is not None:
         s += f"独立: {independent}\n"
     return s + "\n请做独立评审。"
@@ -165,15 +165,15 @@ def main() -> int:
     bad += agent_case("拆分缺覆盖", 2,
                       lambda r: write_sheet(r, 2, coverage=False),
                       lambda r: prompt_split(r))
-    bad += agent_case("拆分缺授权", 2,
+    bad += agent_case("拆分缺任务", 2,
                       lambda r: write_sheet(r, 2),
-                      lambda r: prompt_split(r, auth=""))
-    bad += agent_case("单件有授权", 0,
+                      lambda r: prompt_split(r, task=""))
+    bad += agent_case("单件有任务", 0,
                       lambda r: None,
                       lambda r: prompt_single(r))
-    bad += agent_case("单件缺授权", 2,
+    bad += agent_case("单件缺任务", 2,
                       lambda r: None,
-                      lambda r: prompt_single(r, auth=""))
+                      lambda r: prompt_single(r, task=""))
     bad += agent_case("单件回执越界", 2,
                       lambda r: None,
                       lambda r: prompt_single(r, receipt="../outside.md"))

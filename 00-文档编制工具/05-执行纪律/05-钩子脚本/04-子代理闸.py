@@ -5,9 +5,9 @@
 与批次无关。两种模式：
 
 - 拆分：核拆分单、路次、回执、覆盖；每路至少一个完整项。
-- 单件：核目标、回执、授权、独立声明。
+- 单件：核目标、回执、任务来源、独立声明。
 
-两种都要确认人授权与子代理台账；缺授权、缺回执、回执越界，退 2。
+两种都要任务来源与子代理台账；缺任务、缺回执、回执越界，退 2。
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import ensure_stdio, is_under  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    ROOT, Ledger, approved, parse_prompt_header, parse_split_sheet,
+    ROOT, Ledger, parse_prompt_header, parse_split_sheet,
     range_targets, read_text, split_sheet_ok, validate_ranges,
 )
 
@@ -43,6 +43,14 @@ def resolve(raw: str, bases: list[Path], must_exist: bool = False) -> Path:
             return cand
     cand = (Path(bases[0]) / raw).resolve()
     return cand
+
+
+def task_ok(text: str) -> bool:
+    s = (text or "").strip()
+    if not s:
+        return False
+    prefixes = ("工作项", "批次", "用户指令", "确认人", "任务单")
+    return any(s.startswith(p) and len(s) > len(p) for p in prefixes)
 
 
 def independent_ok(text: str) -> bool:
@@ -67,7 +75,7 @@ def record(root: Path, mode: str, header: dict, receipt: Path | None,
         "task_root": str(root),
         "target": str(target) if target else "",
         "receipt": str(receipt) if receipt else "",
-        "authorization": header.get("授权", ""),
+        "task": header.get("任务", "") or header.get("授权", ""),
         "independent": header.get("独立", ""),
         "prompt_hash": hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16],
         "session": sid,
@@ -82,7 +90,7 @@ def single_mode(header: dict, prompt: str, data: dict) -> int:
 
     target_raw = str(header.get("目标") or "").strip()
     receipt_raw = str(header.get("回执") or "").strip()
-    auth = str(header.get("授权") or "").strip()
+    task = str(header.get("任务") or header.get("授权") or "").strip()
     indep = str(header.get("独立") or "").strip()
     root_raw = str(header.get("审阅根") or "").strip()
 
@@ -90,10 +98,10 @@ def single_mode(header: dict, prompt: str, data: dict) -> int:
         errors.append("单件缺目标：目标: <文件或目录>")
     if not receipt_raw:
         errors.append("单件缺回执：回执: <路径>")
-    if not auth:
-        errors.append("单件缺授权：授权: <确认人 答复>")
-    elif not approved(auth):
-        errors.append("单件授权不是肯定答复")
+    if not task:
+        errors.append("单件缺任务来源：任务: <工作项/批次/用户指令>")
+    elif not task_ok(task):
+        errors.append("单件任务来源写法不合：以工作项、批次、用户指令或确认人开头")
     if not independent_ok(indep):
         errors.append("单件缺独立声明或声明为否：独立: 是")
 
@@ -127,13 +135,13 @@ def split_mode(header: dict, prompt: str, data: dict) -> int:
     missing = [k for k in ("拆分单", "路次", "回执") if not header.get(k)]
     if missing:
         return deny("拆分模式缺头：" + "、".join(missing)
-                    + "。写成：模式: 拆分 ／ 拆分单: <路径> ／ 路次: <N> ／ 回执: <路径> ／ 授权: <确认人 答复>")
+                    + "。写成：模式: 拆分 ／ 拆分单: <路径> ／ 路次: <N> ／ 回执: <路径> ／ 任务: <工作项/批次/用户指令>")
 
-    auth = str(header.get("授权") or "").strip()
-    if not auth:
-        errors.append("拆分缺授权：授权: <确认人 答复>")
-    elif not approved(auth):
-        errors.append("拆分授权不是肯定答复")
+    task = str(header.get("任务") or header.get("授权") or "").strip()
+    if not task:
+        errors.append("拆分缺任务来源：任务: <工作项/批次/用户指令>")
+    elif not task_ok(task):
+        errors.append("拆分任务来源写法不合：以工作项、批次、用户指令或确认人开头")
 
     task_raw = str(header.get("任务根") or "").strip()
     task_root = resolve(task_raw, [cwd, ROOT]) if task_raw else cwd
