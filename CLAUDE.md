@@ -215,6 +215,8 @@ node .ai-agent/tools/setup-memory.js        # 每台机器一次；--check 只�
 
 **追加记忆后**：提交 git 并推送，另一台 pull 即获得，无复制步骤。远端拓扑、双推方式与防误推措施见 [`REPO-MAINTENANCE.md`](REPO-MAINTENANCE.md)。
 
+**收工以远端同哈希为准**：工作区干净只说明没有未提交改动，不说明远端有这些改动。收工前跑 `node .ai-agent/tools/check-handoff.js --require <交付物路径>`；工作区、本地 HEAD 与 `origin`／`gitee` 的当前分支、记忆索引链接、交付物跟踪四项全过，才算可交接。跨机交接把基线提交哈希写进交接记忆；新机先跑 `git cat-file -e <哈希>`，缺失即停，不按旧材料猜写。
+
 ### 已知边界
 
 - **独立项目分不到自己的自动记忆**：加载点锚在 **git 根**，不在工作目录。各项目目录（见 §九）内开工的会话，记忆仍落本目录。项目的记忆隔离只能靠 §九 的目录内自建记忆与项目 CLAUDE.md 协议维持。
@@ -319,6 +321,7 @@ AOS 整体是一个**业务工程化项目集**——为各类业务建立基于
 | 校验各独立项目记忆是否配齐 | `node .ai-agent/tools/check-projects.js`（有缺口退出码 1；`--quiet` 只报缺口） |
 | 新建独立项目 | `node .ai-agent/tools/new-project.js <名>`（`--dry-run` 只显示；编号自动顺延，`PROJECTS.md` 的一行需人工补） |
 | 核对／设置记忆加载点 | `node .ai-agent/tools/setup-memory.js --check`；写入用 `node .ai-agent/tools/setup-memory.js`，改后重启会话 |
+| 收工交接核对 | `node .ai-agent/tools/check-handoff.js [--require <交付物路径>]`；查工作区、双远端同哈希、记忆断链、交付物跟踪四项；未过退出码 1，`--local-only` 跳远端 |
 | 教材逐章修订开工 | `node .ai-agent/tools/next-chapter.js [--chapter N] [--check]`，或技能 `/next-chapter` |
 | 编制文档（研究报告、方法与概念解析报告、问题与方案报告、书稿章、产品数据、产品数据规范、培训教材、skill） | 技能 `/doc-authoring`；它读 `00-文档编制工具/00-指南手册/01-文档编制路由说明.md`，按类型与等级取做法、范例或一般方法。中间安排见《文档编制通用指南》表4-3；一般、合格不设中间确认 |
 | 编写或修订一份单章式文档编制手册 | 读 [10 号《报告编制手册编制指南》](00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md)，按单章式文档编制手册的共同内容、六样交付物与验收办理；报告类为主体，类型章法照各自手册 |

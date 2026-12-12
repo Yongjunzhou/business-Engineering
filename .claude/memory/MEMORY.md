@@ -3,7 +3,8 @@
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
-  - [规则集已交：防偷懒](pending-anti-laziness-ruleset.md) — 04 号 v1.0，50 条；正文已改，17 项缺口全清；剩独立审查
+  - [两份报告：多对多机制与修改方案](pending-multidoc-two-reports.md) — 审查已交；报告一目标态、报告二一次性修改方案待起稿
+  - [规则集已交：防偷懒](pending-anti-laziness-ruleset.md) — 04 号 v1.0，50 条；机制审查已交，独立审查未跑
   - [7.x 交接](pending-4x-kickoff.md) — 7.1 至 7.4 收口；审计补修 34/54/55 与 03；待裁项沿用
   - [第二份试点：10 号](pending-second-guide.md) — 5.8 十四步已冻；1.1 样板已验，1.2 起待续
   - [通用指南代码化梳理与 05 重构](progress-guide-codeification.md) — 05 收成十五自含脚本；待扩七关规格
@@ -38,6 +39,7 @@
   - [通用指南补执行纪律与两层拆法](general-guide-execution-discipline.md) — 5.5/5.9/5.11.5/5.11.6；提交 `1b4927fd`
   - [11 号手册第 3 版重写](progress-11-manual-rewrite.md) — 843 行；提交 `9d33d385`
   - [00 号 v3.0 试点交付](progress-general-guide-v3-pilot.md) — 正本替换；六项 3 达 3 未达
+- [反馈：收工以远端同哈希为准](feedback-closeout-remote-sync.md) — 交付物可跟踪；跨机先核基线
 - [通用：子代理拆分方案](reference-subagent-split-scheme.md) — 90 秒/50k/10 次即拆；三轴拆法
 - [跨机指纹换行差](fingerprint-newline-mismatch.md) — 原始字节 vs LF；跨机核对先读
   - [04／00 共享段补调用与交接](progress-0402-shared-section.md) — 00 §5.2.1 四步；50/52 对齐
