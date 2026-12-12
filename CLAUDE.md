@@ -215,7 +215,7 @@ node .ai-agent/tools/setup-memory.js        # 每台机器一次；--check 只�
 
 **追加记忆后**：提交 git 并推送，另一台 pull 即获得，无复制步骤。远端拓扑、双推方式与防误推措施见 [`REPO-MAINTENANCE.md`](REPO-MAINTENANCE.md)。
 
-**跨机接续才核远端同哈希**：这个机制只用于换一台电脑接着干活，不是每次收工都要跑。换机前跑 `node .ai-agent/tools/check-handoff.js --require <交付物路径>`；工作区、本地 HEAD 与 `origin`／`gitee` 的当前分支、记忆索引链接、交付物跟踪四项全过，才算可接续。跨机交接把基线提交哈希写进交接记忆；新机先跑 `git cat-file -e <哈希>`，缺失即停，不按旧材料猜写。普通本机收工不以此为准。
+**跨机接续才核远端同哈希**：这个机制只用于换一台电脑接着干活，不是每次收工都要跑。换机前跑 `node .ai-agent/tools/check-handoff.js --require <交付物路径>`；工作区、本地 HEAD 与 `origin`／`gitee` 的当前分支、记忆索引链接、交付物跟踪四项全过，才算可接续。跨机交接把基线提交哈希写进交接记忆；新机先跑 `git cat-file -e <哈希>`，缺失即停，不按旧材料猜写。普通本机收工不以此为准。步骤与提示词模板见 [`REPO-MAINTENANCE.md`](REPO-MAINTENANCE.md) §八。
 
 ### 已知边界
 

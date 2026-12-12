@@ -214,3 +214,42 @@ node .ai-agent/tools/setup-memory.js
 - [ ] `git push` 输出两组 `To ...`，均无报错
 - [ ] `git ls-remote origin master` 与 `git ls-remote gitee master` 哈希一致
 - [ ] 没有向 `archive-*` 推送
+- [ ] 换机接续时另跑 §八，不把普通收工当换机
+
+---
+
+## 八、跨机接续核对
+
+适用场景只有一个：在一台电脑上收工，到另一台电脑接着干活。普通本机收工不跑本节。
+
+### 8.1 出发机
+
+1. 交付物移进跟踪目录。报告、方案、交接单不留在 `.ai-agent/work/`；该目录被 `.gitignore` 忽略。
+2. 写或更新交接记忆，至少写基线提交、必需文件清单与下一步。
+3. 跑 `node .ai-agent/tools/check-handoff.js --require <交付物路径>`。四项全过才算可接续：工作区干净、`HEAD` 与 `origin` 和 `gitee` 同哈希、`MEMORY.md` 本地链接无断链、交付物存在且被跟踪。
+4. 提交，双推 `origin` 与 `gitee`。
+5. 把最终哈希写进交接记忆。
+
+### 8.2 到达机
+
+1. `git pull --ff-only`。
+2. `git rev-parse HEAD`；应不低于交接记忆里的基线。
+3. `git cat-file -e <基线哈希>`；不存在即停，报告缺件。
+4. 再跑一次 `node .ai-agent/tools/check-handoff.js --require <交付物路径>`；未过即停。
+5. 读 `.claude/memory/MEMORY.md` 与交接记忆，再开工。
+
+缺件时停在检查处，不按旧材料猜写。旧材料只能说明过去，不能代替这次要读的正本。
+
+### 8.3 交接提示词模板
+
+```text
+接着做 <任务>。先跑前置检查，缺件即停。
+
+1. git pull --ff-only；git rev-parse HEAD，基线应不低于 <基线哈希>。
+2. git cat-file -e <基线哈希>；不存在即停。
+3. node .ai-agent/tools/check-handoff.js --require <交付物路径>；退出码不是 0 即停。
+4. 读 .claude/memory/MEMORY.md 与 <交接记忆>；再读 <交付物路径>。
+5. 缺件不按旧材料猜写。
+
+本轮先做 <第一步>；产出先给我看，不提交不推送。
+```
