@@ -39,7 +39,7 @@
   - [通用指南补执行纪律与两层拆法](general-guide-execution-discipline.md) — 5.5/5.9/5.11.5/5.11.6；提交 `1b4927fd`
   - [11 号手册第 3 版重写](progress-11-manual-rewrite.md) — 843 行；提交 `9d33d385`
   - [00 号 v3.0 试点交付](progress-general-guide-v3-pilot.md) — 正本替换；六项 3 达 3 未达
-- [反馈：收工以远端同哈希为准](feedback-closeout-remote-sync.md) — 交付物可跟踪；跨机先核基线
+- [反馈：跨机接续才核远端同哈希](feedback-cross-machine-handoff.md) — 交付物可跟踪；新机先核基线；普通收工不跑
 - [通用：子代理拆分方案](reference-subagent-split-scheme.md) — 90 秒/50k/10 次即拆；三轴拆法
 - [跨机指纹换行差](fingerprint-newline-mismatch.md) — 原始字节 vs LF；跨机核对先读
   - [04／00 共享段补调用与交接](progress-0402-shared-section.md) — 00 §5.2.1 四步；50/52 对齐

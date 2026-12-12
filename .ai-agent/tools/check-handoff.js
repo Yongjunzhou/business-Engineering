@@ -1,12 +1,15 @@
 #!/usr/bin/env node
 /**
- * check-handoff —— 收工交接门：工作区、未推提交、双远端、记忆索引、交付物跟踪
+ * check-handoff —— 跨机接续门：工作区、未推提交、双远端、记忆索引、交付物跟踪
  *
  * 【为什么需要】
  * 「工作区干净」只证明没有未提交改动，不证明远端有这些改动。2026-12-11
- * 收工时把审查报告移进 90-设计、写了记忆，却没有提交推送；另一台机器停在
- * 1088d2d5，缺 9900b708 与审查报告，新对话无法开工。本脚本把「收工」从
- * 一句话变成一道可跑的闸：四组读数全过，才算可交接。
+ * 换机前把审查报告移进 90-设计、写了记忆，却没有提交推送；另一台机器停在
+ * 1088d2d5，缺 9900b708 与审查报告，新对话无法开工。本脚本把「换机接续」
+ * 从一句话变成一道可跑的闸：四组读数全过，才算可接续。
+ *
+ * 【适用场景】
+ * 只在换一台电脑接着干活时使用；普通本机收工不强制跑。
  *
  * 【用法】
  *   node .ai-agent/tools/check-handoff.js
@@ -200,7 +203,7 @@ function main() {
   const reqRows = checkRequires(requires, problems);
 
   if (!QUIET) {
-    console.log('收工交接核对');
+    console.log('跨机接续核对');
     console.log(`  本地：HEAD ${head}（${branch}）`);
     if (!LOCAL_ONLY) console.log(`  远端：${remoteRows.join('  ')}`);
     else console.log('  远端：跳过（--local-only）');
@@ -217,7 +220,7 @@ function main() {
     return 1;
   }
 
-  if (!QUIET) console.log('\n可以交接：工作区干净、远端同哈希、记忆无断链、交付物可跟踪。');
+  if (!QUIET) console.log('\n可以换机接续：工作区干净、远端同哈希、记忆无断链、交付物可跟踪。');
   return 0;
 }
 
