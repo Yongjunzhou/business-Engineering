@@ -31,10 +31,10 @@ def run(args: list[str]) -> subprocess.CompletedProcess:
 def check_item_sheet() -> bool:
     d = BASE / "01-条目抽检"
     tmp = Path(tempfile.mkdtemp(prefix="item-"))
-    shutil.copy2(d / "样例.md", tmp / "样例.md")
-    out = tmp / "抽检单.md"
+    shutil.copy2(d / "样例文档.md", tmp / "样例文档.md")
+    out = tmp / "抽检名单.md"
     r = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "09-抽检抽取.py"), "条目",
-             "--file", str(tmp / "样例.md"), "--out", str(out), "--seed", "reg"])
+             "--file", str(tmp / "样例文档.md"), "--out", str(out), "--seed", "reg"])
     if r.returncode != 0:
         return False
     lines = out.read_text(encoding="utf-8").splitlines()
@@ -59,9 +59,9 @@ def check_item_sheet() -> bool:
 def check_coverage() -> bool:
     d = BASE / "04-覆盖核对"
     tool = str(TOOL / "01-工作脚本" / "03-逐步执行" / "16-覆盖核对.py")
-    pos = run([tool, "逐段", "--expect", "2", "--table", str(d / "逐段-齐.md")])
+    pos = run([tool, "逐段", "--expect", "2", "--table", str(d / "逐段齐全.md")])
     neg = run([tool, "判留", "--scan", str(d / "扫描-三处.out"),
-               "--table", str(d / "判留-齐.md")])
+               "--table", str(d / "判留齐全.md")])
     num_pos = run([tool, "数字名", "--expect", "2", "--table", str(d / "数字名-齐.md")])
     num_neg = run([tool, "数字名", "--expect", "3", "--table", str(d / "数字名-齐.md")])
     return (pos.returncode == 0 and neg.returncode == 1

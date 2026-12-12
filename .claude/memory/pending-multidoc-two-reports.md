@@ -82,3 +82,5 @@ metadata:
 2026-12-12 报告一升 v1.11：对齐报告二六批事实。5.1.3 加发布 broker 第九控制位置；表5-1 交接与关闭证据名；表5-3 子代理两模式；表6-2 按 00 号顺延改 5.x 至 8.x；表6-4 56 脚本、30 改名、11/12/15 与 broker；6.6 与表A-3 加 v1.11。v1.10 待验收；v1.11 三轮复审后定稿，确认人 2026-12-12 验收；F-01 至 F-04、15 回退与 R-01 至 R-03 已改，指纹 `60f47ebf`，1648 行，汉字 22305（362 段）。22 号句中位 24.0，23 号 28 处固定词，25 号 200/184，19 号 17 条。钩子层已修：settings 八条改走 `run-hook.js`（Mac python3／Windows python、py -3），04 子代理闸改 JSON deny，matcher 扩 Agent|Task；需重启会话生效。
 
 相关：[[pending-work-item-model]]、[[pending-anti-laziness-ruleset]]、[[feedback-no-substitute-decisions]]、[[feedback-review-three-layers]]。
+
+2026-12-12 命名整改路径：报告一在 `00-文档编制工具/05-执行纪律/90-设计文档/01-编制机制方案.md`，v1.12 路径维护，指纹 `66f35f22`，1648 行，待确认人复核；报告二指针在 `90-设计文档/02-修改方案.md`。

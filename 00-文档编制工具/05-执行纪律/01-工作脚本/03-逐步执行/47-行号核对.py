@@ -27,7 +27,7 @@ from 脚本底座 import ROOT, ensure_utf8, parse_tables, read_text  # noqa: E40
 REF = re.compile(r"([^\s：:，；、|「」]+)\s*[:：]\s*(\d+)")
 LINE = re.compile(r"第\s*(\d+)\s*行")
 ALIAS = {
-    "合同": ROOT / "00-文档编制工具" / "05-执行纪律" / "90-设计" / "步骤运行器合同.md",
+    "合同": ROOT / "00-文档编制工具" / "05-执行纪律" / "90-设计文档" / "步骤运行器.md",
     "改造方案": ROOT / "00-文档编制工具" / "05-执行纪律" / "90-设计" / "工作项模型改造方案.md",
 }
 
