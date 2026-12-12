@@ -65,6 +65,7 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
 
 def make_exempt_root() -> tuple[Path, dict]:
     parent = REPO / ".ai-agent" / "work" / "通用指南v3.7-优化试跑"
+    parent.mkdir(parents=True, exist_ok=True)
     root = Path(tempfile.mkdtemp(dir=parent, prefix="_gate-exempt-")).resolve()
     (root / "10-入口").mkdir(parents=True)
     (root / "10-入口" / "00-入口文件.md").write_text("# 入口\n", encoding="utf-8")

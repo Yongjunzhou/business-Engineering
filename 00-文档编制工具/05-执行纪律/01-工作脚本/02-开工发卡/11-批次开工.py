@@ -16,7 +16,7 @@ import os
 import subprocess
 import sys
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -27,6 +27,25 @@ from 脚本底座 import (  # noqa: E402
     read_progress, release_documents, session_id, set_progress, sha8,
 )
 from 工作项状态 import new_work_item  # noqa: E402
+
+
+def open_red_cards(task_root: Path) -> bool:
+    p = task_root / "红牌台账.jsonl"
+    if not p.is_file():
+        return False
+    issued, closed = set(), set()
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") == "issue":
+            issued.add(rec.get("card_id"))
+        elif rec.get("event") == "close":
+            closed.add(rec.get("card_id"))
+    return bool(issued - closed)
 
 
 def last_registered(task_root: Path, doc: Path) -> str:
@@ -81,6 +100,34 @@ def main() -> int:
                     help="接管另一会话占用的任务根或文档；须 --confirmer 与 --reason")
     args = ap.parse_args()
 
+    if args.mode in ("编辑型", "审阅型"):
+        task_root = Path(args.task_root).resolve()
+        if open_red_cards(task_root):
+            print("有未闭合红牌；不开工")
+            return 2
+        sid = session_id()
+        work_item_id = f"{args.batch}-{args.mode}"
+        new_work_item(task_root, work_item_id, args.output, args.mode, args.batch, sid)
+        state = {
+            "active": True,
+            "owner": {"session_id": sid, "pid": os.getpid(),
+                      "started_at": datetime.now().strftime("%Y-%m-%d %H:%M")},
+            "batch": args.batch,
+            "work_item": work_item_id,
+            "focus": work_item_id,
+            "mode": args.mode,
+            "task_root": str(task_root),
+            "current_step": "",
+            "step_dir": "",
+            "allowed_outputs": [],
+            "stop_attempts": 0,
+            "passed": False,
+        }
+        atomic_write_text(task_root / "批次状态.json",
+                          json.dumps(state, ensure_ascii=False, indent=2))
+        print(f"已轻量开工：{args.batch}；工作项 {work_item_id}（{args.mode}）；不建步骤卡")
+        return 0
+
     guide = Path(args.guide)
     if not guide.is_absolute():
         guide = ROOT / guide
@@ -116,6 +163,9 @@ def main() -> int:
               f"主笔跑 13 两次与 28，确认人签 02 与 03；11 只核不编")
         return 1
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not str(manifest.get("confirmed_by") or "").strip():
+        print("步骤执行清单未签：先由确认人跑 13/28 的 --confirm；11 不认未签清单")
+        return 1
 
     if manifest.get("guide", {}).get("fp") != sha8(guide):
         print("指南指纹与步骤执行清单不符；"
@@ -168,6 +218,9 @@ def main() -> int:
 
     task_root = Path(args.task_root).resolve()
     sid = session_id()
+    if open_red_cards(task_root):
+        print("有未闭合红牌；不开工")
+        return 2
     state_file = task_root / "批次状态.json"
     old_state = read_json_file(state_file)
     taken: list[str] = []
@@ -277,8 +330,10 @@ def main() -> int:
 | 本步主动作 | {primary_action} |
 | 输入 | {inputs[0] if inputs else '（未填）'} |
 | 产出 | {args.output} |
+| 判据 | {step.get('criteria', {}).get('clause') or step.get('criteria', {}).get('quote', '')} |
 | 判据行 | {guide.name} 第 {step.get('criteria', {}).get('line', '')} 行 |
-| 禁止读项 | 全库、别步产出、别路回执 |
+| 停点与授权 | {step.get('stop') or '无'} |
+| 禁止读项 | {step.get('forbidden') or '全库、别步产出、别路回执'} |
 | 批次 | {args.batch} |
 | 监控 | {step_monitor} |
 | 拆分 | {step.get('split', '按特征')} |
@@ -329,6 +384,7 @@ def main() -> int:
         "stage_exit": args.stage_exit.strip(),
         "manifest_kind": manifest.get("kind", ""),
         "nonce": nonce,
+        "token_expires": (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S"),
         "allowed_outputs": [args.output],
         "base_versions": base_versions,
         "target_files": list(profile.get("target_files") or step.get("target_files") or []),

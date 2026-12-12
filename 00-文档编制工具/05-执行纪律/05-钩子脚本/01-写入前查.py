@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import (  # noqa: E402
     active_state, ensure_stdio, is_under, marker_state, owner_session, state_at,
 )
-from 脚本底座 import exempted  # noqa: E402
+from 脚本底座 import exempted, read_json_file  # noqa: E402
 
 PROTECTED = {
     "五查运行台账.jsonl", "批次状态.json", "红牌台账.jsonl",
@@ -126,6 +126,20 @@ def lock_check(target: Path, st: dict) -> int:
     step_dir = Path(st["step_dir"]).resolve()
     if open_red_cards(root):
         return deny("有未闭合红牌；写入拒")
+    ws = read_json_file(root / "工作项状态.json")
+    if ws.get("work_items") and not ws.get("focus"):
+        return deny("没有焦点工作项；先聚焦或交接")
+    if ws.get("focus"):
+        rec = (ws.get("work_items") or {}).get(ws.get("focus")) or {}
+        if rec.get("status") and rec.get("status") != "active":
+            return deny(f"工作项状态是 {rec.get('status')}；不能写")
+        if (rec.get("mode") == "审阅型"
+                and not (target.name.endswith("回执.md") or "回执" in target.parts)):
+            return deny("审阅型只读；只许写回执")
+        for d in root.iterdir():
+            if (d.is_dir() and d.resolve() != step_dir
+                    and (d / "路由卡.md").is_file() and is_under(target, d)):
+                return deny(f"非焦点工作项：{d.name}；焦点是 {ws.get('focus')}")
     if target.name in PROTECTED:
         return deny(f"受保护文件，不许直写：{target.name}")
     if str(target) in allowed_outputs(st, root):

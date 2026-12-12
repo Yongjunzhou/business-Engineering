@@ -157,6 +157,10 @@ def main() -> int:
         return fail("red_card", "有未闭合红牌")
 
     batch = batch_state(task_root)
+    current = str(batch.get("current_step") or "").strip()
+    if current and str(payload["step"]) != current:
+        return fail("step_mismatch",
+                    f"本步不是当前步：请求 {payload['step']}，当前 {current}")
     ok, why = whitelist_ok(task_root, out, batch.get("allowed_outputs") or [])
     if not ok:
         return fail("not_in_whitelist", why)
@@ -170,8 +174,13 @@ def main() -> int:
     if not read_id:
         return fail("no_read", "本步没有取引事件；先取引句再发布")
 
-    expires = str(payload.get("token_expires") or "").strip()
-    if expires:
+    expected_nonce = str(batch.get("nonce") or "").strip()
+    if expected_nonce:
+        if str(payload.get("nonce") or "").strip() != expected_nonce:
+            return fail("bad_nonce", "步骤卡 nonce 不符")
+        expires = str(payload.get("token_expires") or batch.get("token_expires") or "").strip()
+        if not expires:
+            return fail("no_token", "缺写入令牌；先发卡")
         try:
             if datetime.strptime(expires, "%Y-%m-%d %H:%M:%S") < datetime.now():
                 return fail("token_expired", "写入令牌已过期")

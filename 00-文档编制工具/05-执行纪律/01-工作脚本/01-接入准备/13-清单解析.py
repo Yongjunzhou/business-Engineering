@@ -5,7 +5,7 @@
 支持两种表头：
     1. SKILL 型：Step / 名称 / 职责 / 执行模式 / 产出
     2. 手册型：步号 / 步骤名称 / 动作 / 输入 / 产出 / 判据 / 证据落点 /
-       角色 / 停点与授权 / 禁读项
+       角色 / 停点与授权 / 禁读项；缺输入、判据、停点或禁读项即拒解析
 
 用法：
     python 13-清单解析.py --guide <指南路径> --profile <档型> [--out <文件>]
@@ -51,15 +51,45 @@ def is_step_table(t: dict) -> bool:
     return has_id and has_name and has_action and has_output
 
 
+def is_manual_step_table(t: dict) -> bool:
+    """手册型步骤表：有判据、动作、停点或禁读列，按 3.2.1 的七项核列。"""
+    header = t["header"]
+    return any(k in h for h in header for k in ("判据", "动作", "停点", "禁读"))
+
+
+def missing_manual_columns(header: list[str]) -> list[str]:
+    """手册型表至少七项：步号、动作、输入、产出、判据、停点、禁读项。"""
+    required = [
+        ("步号", ("步号", "步骤编号", "Step")),
+        ("动作", ("动作", "职责")),
+        ("输入", ("输入",)),
+        ("产出", ("产出",)),
+        ("判据", ("判据",)),
+        ("停点", ("停点",)),
+        ("禁读项", ("禁读",)),
+    ]
+    return [label for label, names in required
+            if not any(n in h for h in header for n in names)]
+
+
 def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], str]:
     tables = [t for t in parse_tables(guide_text) if is_step_table(t)]
     if not tables:
         return [], "未找到步骤表（表头须含 步号、步骤编号或 Step，与 名称）"
 
+    for t in tables:
+        if not is_manual_step_table(t):
+            continue
+        missing = missing_manual_columns(t["header"])
+        if missing:
+            return [], ("步骤表缺列：" + "、".join(missing)
+                        + "；手册型表须含步号、动作、输入、产出、判据、停点、禁读项七项")
+
     steps = []
     seen = set()
     for t in tables:
         header = t["header"]
+        manual = is_manual_step_table(t)
         for ln, cells in t["rows"]:
             sid = (row_get(cells, header, "步号").strip()
                    or row_get(cells, header, "步骤编号").strip()
@@ -85,6 +115,18 @@ def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], st
                     or row_get(cells, header, "停点").strip() or "无")
             forbidden = (row_get(cells, header, "禁读项").strip()
                          or "全库、别步产出、别路回执")
+            if manual:
+                gaps = []
+                if not inputs:
+                    gaps.append("输入")
+                if not criteria_text:
+                    gaps.append("判据")
+                if not stop:
+                    gaps.append("停点")
+                if not forbidden:
+                    gaps.append("禁读项")
+                if gaps:
+                    return [], f"步 {sid} 缺列值：{'、'.join(gaps)}；手册型步骤表每项都要写"
             steps.append({
                 "id": sid,
                 "name": name,

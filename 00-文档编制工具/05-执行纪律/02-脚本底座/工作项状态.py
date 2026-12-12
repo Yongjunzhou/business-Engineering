@@ -93,6 +93,25 @@ def handoff(task_root, work_item: str, new_session: str, confirmer: str, reason:
     return True
 
 
+def pause(task_root, work_item: str, confirmer: str, reason: str = "") -> bool:
+    data = read_state(task_root)
+    rec = data["work_items"].get(work_item)
+    if not rec:
+        return False
+    rec["status"] = "paused"
+    rec["focus"] = False
+    rec.setdefault("events", []).append({
+        "event": "pause",
+        "confirmer": confirmer,
+        "reason": reason,
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    if data.get("focus") == work_item:
+        data["focus"] = ""
+    write_state(task_root, data)
+    return True
+
+
 def close(task_root, work_item: str, session: str = "") -> bool:
     data = read_state(task_root)
     rec = data["work_items"].get(work_item)

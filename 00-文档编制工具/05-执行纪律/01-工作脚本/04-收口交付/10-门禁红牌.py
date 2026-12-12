@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""门禁与红牌：批次通行与整批作废。\n\n用法：\n    python 10-门禁红牌.py 批次 --task-root <任务根> --batch <批次> [--manifest 步清单.json] [--mode strict|legacy]\n    python 10-门禁红牌.py 红牌 issue|list|close|gate --task-root <根> ..."""
+"""门禁与红牌：批次通行与整批作废。\n\n用法：\n    python 10-门禁红牌.py 批次 --task-root <任务根> --batch <批次> [--manifest 步清单.json] [--mode strict|legacy]\n    python 10-门禁红牌.py 红牌 issue|list|close|gate --task-root <根> ...
+    close 须 --id、--confirmer 与 --answer；无实名记录的闭牌不登记。"""
 
 from __future__ import annotations
 
@@ -9,6 +10,7 @@ import json
 import re
 import subprocess
 import sys
+import uuid
 from datetime import datetime
 from pathlib import Path
 
@@ -187,6 +189,9 @@ def 红牌_main() -> int:
     ap.add_argument("--root-cause", dest="root_cause", default="")
     ap.add_argument("--upgrade", default="")
     ap.add_argument("--id", dest="card_id", default="")
+    ap.add_argument("--confirmer", default="")
+    ap.add_argument("--answer", default="")
+    ap.add_argument("--nonce", default="")
     args = ap.parse_args()
 
     root = Path(args.task_root).resolve()
@@ -222,12 +227,19 @@ def 红牌_main() -> int:
         if not args.card_id:
             print("缺 --id")
             return 2
+        if not (args.confirmer.strip() and args.answer.strip()):
+            print("闭牌须 --confirmer 与 --answer；无实名记录的闭牌不登记")
+            return 2
         led.append({
             "event": "close",
             "card_id": args.card_id,
+            "confirmer": args.confirmer.strip(),
+            "answer": args.answer.strip(),
+            "nonce": args.nonce.strip() or uuid.uuid4().hex[:8],
             "ts": datetime.now().isoformat(timespec="seconds"),
         })
-        print(f"已闭合 {args.card_id}；重跑须换代理并先过毒样")
+        print(f"已闭合 {args.card_id}；确认人 {args.confirmer.strip()}；"
+              "重跑须换代理并先过毒样")
         return 0
 
     # gate

@@ -4,7 +4,8 @@
 
 用法：python 37-确认登记.py --task-root <根> --step-dir <步目录> \
         --confirmer <确认人> [--kind gate|reader|sampling|red_card|after_fact] \
-        [--template <填好的人签件>] [--answer <答复>] [--source 用户消息] [--note <说明>]
+        [--template <填好的人签件>] [--artifact <结果件>] [--answer <答复>]
+        [--source 用户消息] [--note <说明>]
 退出码：0 已登记；2 用法或读取错误。
 """
 from __future__ import annotations
@@ -35,6 +36,8 @@ def main() -> int:
     ap.add_argument("--source", default="用户消息")
     ap.add_argument("--note", default="")
     ap.add_argument("--nonce", default="")
+    ap.add_argument("--artifact", default="",
+                    help="结果件；非步类事件可指入口文件或其他确认件")
     args = ap.parse_args()
 
     task_root = Path(args.task_root)
@@ -42,8 +45,19 @@ def main() -> int:
     step = step_dir.name
     d3 = step_dir / f"D-1-3-{step}.md"
     if not d3.is_file():
-        print(f"缺结果件：{d3}")
-        return 2
+        if args.artifact:
+            d3 = Path(args.artifact)
+            if not d3.is_absolute():
+                d3 = step_dir / d3
+        elif args.kind in ("grade_basis", "acceptance"):
+            for cand in (task_root / "10-入口" / "00-入口文件.md",
+                         task_root / "入口文件.md"):
+                if cand.is_file():
+                    d3 = cand
+                    break
+        if not d3.is_file():
+            print(f"缺结果件：{d3}；非步类事件用 --artifact 或入口文件")
+            return 2
     if not args.confirmer.strip():
         print("确认人为空")
         return 2

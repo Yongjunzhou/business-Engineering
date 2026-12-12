@@ -7,7 +7,8 @@
         --message <备注> [--base <基版本>] [--whole] [--patch <补丁稿>]
     python 31-提交文档.py 并稿 --task-root <根> --work-item <号> [--ttl <秒>]
 
-整文件提交核发布回执与红牌；提交后写快照与快照索引。
+整文件提交核发布回执与红牌；提交在文档提交锁内记 op id 与 pending/done，
+提交后写快照与快照索引。管家只在首次登记时定，补丁提交不改管家。
 """
 
 from __future__ import annotations
@@ -16,11 +17,12 @@ import argparse
 import json
 import shutil
 import sys
+import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ROOT, Ledger, ensure_utf8, sha8, session_id  # noqa: E402
+from 脚本底座 import ROOT, Ledger, ensure_utf8, sha8, session_id, 文件锁  # noqa: E402
 from 工作项状态 import read_state, write_state  # noqa: E402
 
 
@@ -68,6 +70,22 @@ def last_publish(task_root: Path, document: Path) -> dict:
     return last
 
 
+def last_registered(task_root: Path, document: Path) -> str:
+    last = ""
+    for rec in Ledger(task_root / "文档登记.jsonl").load():
+        if same_doc(rec.get("document"), document):
+            last = str(rec.get("version") or "")
+    return last
+
+
+def last_manager(task_root: Path, document: Path) -> str:
+    manager = ""
+    for rec in Ledger(task_root / "文档登记.jsonl").load():
+        if same_doc(rec.get("document"), document):
+            manager = str(rec.get("manager") or "")
+    return manager
+
+
 def write_snapshot(task_root: Path, document: Path, version: str) -> str:
     snap_dir = task_root / "快照"
     snap_dir.mkdir(parents=True, exist_ok=True)
@@ -84,7 +102,7 @@ def write_snapshot(task_root: Path, document: Path, version: str) -> str:
     return str(snap)
 
 
-def 提交(args) -> int:
+def _提交_impl(args) -> int:
     task_root = Path(args.task_root).resolve()
     state = read_state(task_root)
     rec = state["work_items"].get(args.work_item)
@@ -95,34 +113,42 @@ def 提交(args) -> int:
     if not doc.is_file():
         print(f"文档不存在：{doc}")
         return 2
+    if not args.whole:
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        for other in (state.get("work_items") or {}).values():
+            lease = other.get("lease") or {}
+            if (lease.get("mode") == "merge"
+                    and str(lease.get("expires_at") or "") > now
+                    and str(other.get("work_item") or "") != args.work_item):
+                print("并稿租约内；补丁提交拒")
+                return 2
     if open_red_cards(task_root):
         print("有未闭合红牌；提交拒")
         return 2
     new = sha8(doc)
-    base = (args.base or new).strip()
-    if args.whole and base != new:
-        print(f"整文件提交基版本不符：基 {base}，现行 {new}")
+    registered = last_registered(task_root, doc)
+    base = (args.base.strip() or registered or new)
+    if args.whole:
+        if registered and base != registered:
+            print(f"整文件提交基版本不符：基 {base}，登记 {registered}")
+            return 2
+    elif args.base.strip() and registered and base != registered:
+        print(f"补丁提交基版本不符：基 {base}，登记 {registered}")
         return 2
+    elif not args.whole and registered and new != registered:
+        print(f"补丁提交前文件已变：现行 {new}，登记 {registered}；先处理外部改动")
+        return 2
+    manager = last_manager(task_root, doc)
+    if args.whole and manager and manager != args.work_item:
+        print(f"整文件权归管家：{doc} 的管家是 {manager}")
+        return 2
+    if args.whole and not manager:
+        manager = args.work_item
     receipt: dict = {}
     if args.whole:
         receipt = last_publish(task_root, doc)
         if not receipt:
             print("整文件提交没有发布回执；先发布再提交")
-            return 2
-        manager = ""
-        reg = task_root / "文档登记.jsonl"
-        if reg.is_file():
-            for line in reg.read_text(encoding="utf-8", errors="replace").splitlines():
-                if not line.strip():
-                    continue
-                try:
-                    r = json.loads(line)
-                except Exception:
-                    continue
-                if str(r.get("document", "")) == str(doc):
-                    manager = str(r.get("manager", ""))
-        if manager and manager != args.work_item:
-            print(f"整文件权归管家：{doc} 的管家是 {manager}")
             return 2
         allowed = [str(Path(a).resolve()) for a in args.allow]
         if not allowed and rec.get("document"):
@@ -142,18 +168,40 @@ def 提交(args) -> int:
             except Exception:
                 print("补丁 JSON 读不了")
                 return 2
+    op_id = "op-" + uuid.uuid4().hex[:8]
+    begin = {
+        "event": "commit_begin",
+        "op_id": op_id,
+        "status": "pending",
+        "work_item": args.work_item,
+        "document": str(doc),
+        "base": base,
+        "kind": "whole" if args.whole else "patch",
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    Ledger(task_root / "提交历史.jsonl").append(begin)
     if args.apply:
         if not patch_data or "anchor" not in patch_data or "replace" not in patch_data:
+            Ledger(task_root / "提交历史.jsonl").append({
+                **begin, "event": "commit_void", "status": "void",
+                "reason": "--apply 需要 JSON 补丁，含 anchor 与 replace",
+            })
             print("--apply 需要 JSON 补丁，含 anchor 与 replace")
             return 2
         text = doc.read_text(encoding="utf-8")
         if patch_data["anchor"] not in text:
+            Ledger(task_root / "提交历史.jsonl").append({
+                **begin, "event": "commit_void", "status": "void",
+                "reason": "补丁锚点未找到",
+            })
             print(f"补丁锚点未找到：{patch_data['anchor'][:40]}")
             return 2
         doc.write_text(text.replace(patch_data["anchor"], patch_data["replace"], 1), encoding="utf-8")
         new = sha8(doc)
     event = {
         "event": "commit",
+        "op_id": op_id,
+        "status": "done",
         "work_item": args.work_item,
         "document": str(doc),
         "base": base,
@@ -171,12 +219,22 @@ def 提交(args) -> int:
         "event": "register",
         "document": str(doc),
         "version": new,
-        "manager": args.work_item,
+        "manager": manager,
         "ts": event["ts"],
     })
     snap = write_snapshot(task_root, doc, new)
     print(f"已提交 {doc} 基 {base} 新 {new}（{event['kind']}）；快照 {snap}")
     return 0
+
+
+def 提交(args) -> int:
+    task_root = Path(args.task_root).resolve()
+    try:
+        with 文件锁(task_root / "提交.lock"):
+            return _提交_impl(args)
+    except TimeoutError as exc:
+        print(f"取不到提交锁：{exc}")
+        return 2
 
 
 def 并稿(args) -> int:

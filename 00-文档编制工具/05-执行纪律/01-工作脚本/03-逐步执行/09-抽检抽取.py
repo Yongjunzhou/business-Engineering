@@ -458,7 +458,8 @@ def 毒样_main() -> int:
     lines = ["# 抽检单（含毒样）", "",
              f"抽取时刻 {now}；正常条目 {len(picked)} 条，混入 {len(answer)} 条；"
              f"随机种子 `{seed}`。确认人报出全部毒样，该次抽检才算有效；"
-             "少一处，作废重抽。", "",
+             "少一处，作废重抽。回报时在表内「报出毒样」列写是，"
+             "或在表前单写一行「报出毒样：A001、A002」。", "",
              "## 一 抽中条目", "",
              "| 序 | 条目号 | 类型 | 位置 | 原文摘句 | 稿里对不对 | 报出毒样 | 偷懒类型 | 证据 | 处置 | 签字 |",
              "|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -502,8 +503,25 @@ def 毒样核对_main() -> int:
     answer = json.loads(Path(args.answer).read_text(encoding="utf-8"))
     expected = {p["id"] for p in answer.get("poison") or []}
     text = Path(args.report).read_text(encoding="utf-8", errors="replace")
-    line = next((l for l in text.splitlines() if "报出毒样" in l), "")
-    got = set(re.findall(r"A\d{3}", line))
+    got: set[str] = set()
+    header: list[str] | None = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("|"):
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if header is None and any("报出毒样" in c for c in cells):
+                header = cells
+                continue
+            if header is not None and len(cells) >= len(header):
+                if ("条目号" in header and "报出毒样" in header):
+                    id_i = header.index("条目号")
+                    rep_i = header.index("报出毒样")
+                    rep = cells[rep_i]
+                    if rep and rep not in ("否", "无", "—", "-", ""):
+                        got.update(re.findall(r"A\d{3}", cells[id_i] + " " + rep))
+            continue
+        if "报出毒样" in line:
+            got.update(re.findall(r"A\d{3}", line))
     missing = sorted(expected - got)
     extra = sorted(got - expected)
     print(f"毒样 {len(expected)} 处；报出 {len(got)} 处")

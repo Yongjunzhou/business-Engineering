@@ -148,6 +148,15 @@ def 发布_main() -> int:
         "out": args.out,
         "task_root": str(task_root),
     }
+    state_file = task_root / "批次状态.json"
+    if state_file.is_file():
+        try:
+            st = json.loads(state_file.read_text(encoding="utf-8"))
+        except Exception:
+            st = {}
+        for key in ("nonce", "token_expires"):
+            if st.get(key):
+                payload[key] = st[key]
     r = subprocess.run(
         [sys.executable, str(broker)],
         input=json.dumps(payload, ensure_ascii=False),

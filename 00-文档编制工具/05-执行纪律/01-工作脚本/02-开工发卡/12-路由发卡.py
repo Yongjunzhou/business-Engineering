@@ -17,7 +17,7 @@ import os
 import subprocess
 import sys
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -61,12 +61,14 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task-root", required=True)
     ap.add_argument("--batch", required=True)
-    ap.add_argument("--step", required=True)
-    ap.add_argument("--name", required=True)
-    ap.add_argument("--action", required=True)
+    ap.add_argument("--work-item", default="",
+                    help="按工作项发卡；当前步由冻结清单与步骤进度推导")
+    ap.add_argument("--step", default="")
+    ap.add_argument("--name", default="")
+    ap.add_argument("--action", default="")
     ap.add_argument("--input", action="append", default=[])
-    ap.add_argument("--output", required=True)
-    ap.add_argument("--criteria", required=True)
+    ap.add_argument("--output", default="")
+    ap.add_argument("--criteria", default="")
     ap.add_argument("--prev", default="")
     ap.add_argument("--mode", choices=["strict", "legacy"], default="strict")
     ap.add_argument("--profile", default="doc-authoring")
@@ -97,7 +99,41 @@ def main() -> int:
               f"步 {old_state.get('current_step', '')}；本会话不发卡。")
         return 2
 
+    if args.work_item:
+        mf = Path(args.manifest) if args.manifest else Path(str(old_state.get("manifest") or ""))
+        if mf and not mf.is_absolute():
+            mf = task_root / mf
+        if not mf.is_file():
+            print("按工作项发卡但找不到冻结清单")
+            return 2
+        try:
+            m = json.loads(mf.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            print("冻结清单读不了")
+            return 2
+        current = str(old_state.get("current_step") or "")
+        s = step_by_id(m, current) if current else None
+        if not s:
+            print("工作项没有当前步；先跑 11 开工")
+            return 2
+        args.step = current
+        args.name = str(s.get("name") or "")
+        args.action = str(s.get("action") or "")
+        args.output = str((s.get("outputs") or [""])[0])
+        args.criteria = str((s.get("criteria") or {}).get("clause")
+                            or (s.get("criteria") or {}).get("quote") or "")
+        if not args.input:
+            args.input = list(s.get("inputs") or [])
+        if not (args.name and args.action and args.output):
+            print(f"步 {current} 缺名称、动作或产出；清单不完整")
+            return 2
+    elif not (args.step and args.name and args.action and args.output and args.criteria):
+        print("发卡须给 --work-item，或给齐 --step、--name、--action、--output、--criteria")
+        return 2
+
     manifest_path = Path(args.manifest) if args.manifest else Path(old_state.get("manifest", ""))
+    if manifest_path and not manifest_path.is_absolute():
+        manifest_path = task_root / manifest_path
     manifest = {}
     step = {}
     if manifest_path.is_file():
@@ -164,6 +200,7 @@ def main() -> int:
 | 动作 | {args.action} |
 | 输入 | {args.input[0] if args.input else '（未填）'} |
 | 产出 | {args.output} |
+| 判据 | {step.get('criteria', {}).get('clause') or args.criteria} |
 | 判据行 | {args.criteria} |
 | 停点与授权 | {step.get('stop') or '无'} |
 | 禁止读项 | {step.get('forbidden') or '全库、别步产出、别路回执'} |
@@ -214,6 +251,7 @@ def main() -> int:
         "monitor_mode": "strict" if monitor == "开" else "",
         "manifest_kind": manifest.get("kind", old_state.get("manifest_kind", "")),
         "nonce": nonce,
+        "token_expires": (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S"),
         "allowed_outputs": [args.output],
         "stop_attempts": 0,
         "passed": False,

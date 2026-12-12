@@ -76,6 +76,7 @@ def make_task(root, name, sid, monitor="关", gate=FAIL_GATE):
     (task / "临时").mkdir()
     write_json(task / "manifest.json", {
         "kind": "执行清单",
+        "confirmed_by": "测试人",
         "steps": [{"id": "1.1", "monitor": monitor, "gate": [gate]}],
     })
     state = {
@@ -181,6 +182,7 @@ def main() -> int:
         prof = load_profile("doc-authoring")
         write_json(root / "执行清单.json", {
             "kind": "执行清单",
+            "confirmed_by": "测试人",
             "guide": {"fp": sha8(guide)},
             "profile": prof["name"],
             "mode": prof.get("mode", "base"),
@@ -213,6 +215,9 @@ def main() -> int:
         for t in (丁, 戊):
             (t / "src.md").write_text("第一行\n第二行\n", encoding="utf-8")
             (t / "draft.md").write_text("草稿\n", encoding="utf-8")
+            st = read_json(t / "批次状态.json")
+            st["allowed_outputs"] = [str(shared)]
+            write_json(t / "批次状态.json", st)
             run_script(S15, ["取引句", "--step", "1.1", "--file", "src.md",
                              "--lines", "1-1", "--for", "测试", "--task-root", t], root)
 

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -29,7 +30,30 @@ from 脚本底座 import (  # noqa: E402
     purge_claims, read_claims, read_json_file, read_progress,
     release_documents, session_id,
 )
-from 工作项状态 import close as close_item, complete as complete_item, handoff, set_focus  # noqa: E402
+from 工作项状态 import (  # noqa: E402
+    close as close_item, complete as complete_item, handoff, pause as pause_item,
+    read_state, set_focus, write_state,
+)
+
+
+def open_subagents(task_root: Path) -> list[str]:
+    p = task_root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+    if not p.is_file():
+        return []
+    started, done = {}, set()
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        route = str(rec.get("route") or "")
+        if rec.get("event") in ("start", "起"):
+            started[route] = rec
+        elif rec.get("event") in ("done", "收"):
+            done.add(route)
+    return sorted(r for r in started if r not in done)
 
 
 def 查看(args) -> int:
@@ -79,6 +103,13 @@ def 释放(args) -> int:
         "at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "session": session_id(),
     }
+    ws = read_state(root)
+    for rec in (ws.get("work_items") or {}).values():
+        if rec.get("status") in ("active", "paused", "created"):
+            rec["status"] = "released"
+            rec["focus"] = False
+    ws["focus"] = ""
+    write_state(root, ws)
     atomic_write_text(sp, json.dumps(st, ensure_ascii=False, indent=2))
     marker = root / "指南执行.json"
     if marker.is_file():
@@ -114,6 +145,10 @@ def 交接(args) -> int:
     if not (args.confirmer.strip() and args.reason.strip() and args.new_session.strip()):
         print("交接须 --new-session、--confirmer 与 --reason")
         return 2
+    pending = open_subagents(Path(args.task_root).resolve())
+    if pending and not args.force:
+        print("有未收子代理：" + "、".join(pending) + "；收齐再交，或加 --force")
+        return 2
     if not handoff(args.task_root, args.work_item, args.new_session.strip(),
                    args.confirmer.strip(), args.reason.strip()):
         print(f"工作项不存在：{args.work_item}")
@@ -140,6 +175,16 @@ def 收口(args) -> int:
     if pending:
         print("收口前仍有未过步：" + "、".join(sorted(pending)))
         return 1
+    hist = root / "提交历史.jsonl"
+    if hist.is_file():
+        done = any(
+            rec.get("event") == "commit" and rec.get("status") == "done"
+            and str(rec.get("work_item")) == str(args.work_item)
+            for rec in Ledger(hist).load()
+        )
+        if not done:
+            print("收口前没有本工作项的 done 提交；先提交再收口")
+            return 1
     if not complete_item(root, args.work_item, args.confirmer.strip(),
                          args.evidence.strip()):
         print(f"工作项不存在：{args.work_item}")
@@ -152,6 +197,34 @@ def 收口(args) -> int:
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     })
     print(f"已收口 {args.work_item}")
+    return 0
+
+
+def 暂停(args) -> int:
+    root = Path(args.task_root).resolve()
+    if not pause_item(root, args.work_item, args.confirmer.strip(),
+                      args.reason.strip()):
+        print(f"工作项不存在：{args.work_item}")
+        return 2
+    Ledger(root / "开关台账.jsonl").append({
+        "event": "pause", "work_item": args.work_item,
+        "confirmer": args.confirmer.strip(),
+        "reason": args.reason.strip(),
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    if args.out and args.version > 0 and args.machine.strip():
+        packer = Path(__file__).resolve().parents[2] / "08-发布代理" / "02-包格式表.py"
+        r = subprocess.run(
+            [sys.executable, str(packer), "打包", "--task-root", str(root),
+             "--out", args.out, "--version", str(args.version),
+             "--machine", args.machine.strip(), "--work-item", args.work_item],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if r.returncode != 0:
+            print((r.stdout or r.stderr or "打包失败").strip())
+            return r.returncode
+        print((r.stdout or "").strip().splitlines()[0])
+    print(f"已暂停 {args.work_item}")
     return 0
 
 
@@ -187,6 +260,8 @@ def main() -> int:
     p4.add_argument("--new-session", required=True)
     p4.add_argument("--confirmer", required=True)
     p4.add_argument("--reason", required=True)
+    p4.add_argument("--force", action="store_true",
+                    help="有未收子代理时仍交接；须确认人已知情")
     p5 = sub.add_parser("关闭")
     p5.add_argument("--task-root", required=True)
     p5.add_argument("--work-item", required=True)
@@ -195,6 +270,14 @@ def main() -> int:
     p6.add_argument("--work-item", required=True)
     p6.add_argument("--confirmer", required=True)
     p6.add_argument("--evidence", default="")
+    p7 = sub.add_parser("暂停")
+    p7.add_argument("--task-root", required=True)
+    p7.add_argument("--work-item", required=True)
+    p7.add_argument("--confirmer", required=True)
+    p7.add_argument("--reason", default="")
+    p7.add_argument("--out", default="")
+    p7.add_argument("--version", type=int, default=0)
+    p7.add_argument("--machine", default="")
     args = ap.parse_args()
     if args.cmd == "查看":
         return 查看(args)
@@ -206,6 +289,8 @@ def main() -> int:
         return 交接(args)
     if args.cmd == "收口":
         return 收口(args)
+    if args.cmd == "暂停":
+        return 暂停(args)
     return 关闭(args)
 
 
