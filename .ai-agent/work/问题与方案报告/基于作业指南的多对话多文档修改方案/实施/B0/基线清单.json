@@ -1,0 +1,2186 @@
+{
+ "commit": "229ad69e98affe46fc2494fc32e41ddfb7ffd901",
+ "branch": "master",
+ "generated": "2026-12-12T18:30:12+08:00",
+ "total_files": 226,
+ "total_bytes": 2079133,
+ "objects": [
+  {
+   "object": "00",
+   "label": "00 通用指南",
+   "files": 1,
+   "bytes": 136435
+  },
+  {
+   "object": "10",
+   "label": "10 手册编制指南",
+   "files": 1,
+   "bytes": 42646
+  },
+  {
+   "object": "01",
+   "label": "01 执行单",
+   "files": 5,
+   "bytes": 25029
+  },
+  {
+   "object": "02",
+   "label": "02 规则集",
+   "files": 6,
+   "bytes": 202780
+  },
+  {
+   "object": "03",
+   "label": "03 形式扫描",
+   "files": 1,
+   "bytes": 2078
+  },
+  {
+   "object": "04",
+   "label": "04 风格范例",
+   "files": 12,
+   "bytes": 240663
+  },
+  {
+   "object": "05",
+   "label": "05 执行纪律",
+   "files": 200,
+   "bytes": 1429502
+  }
+ ],
+ "reconciliation": [
+  {
+   "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+   "registered": "4daf51db",
+   "kind": "CRLF",
+   "local_lf": "b50091e5",
+   "local_crlf": "4daf51db",
+   "match": true
+  },
+  {
+   "path": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+   "registered": "2fa28c29",
+   "kind": "CRLF",
+   "local_lf": "5dc2fa8c",
+   "local_crlf": "2fa28c29",
+   "match": true
+  },
+  {
+   "path": "00-文档编制工具/00-指南手册/15-问题与方案报告编制手册.md",
+   "registered": "c3a7f228",
+   "kind": "CRLF",
+   "local_lf": "",
+   "local_crlf": "",
+   "match": null,
+   "note": "不在 B0 副本；B2-01 另取"
+  },
+  {
+   "path": "00-文档编制工具/01-执行单/00-操作说明.md",
+   "registered": "33dae0e8",
+   "kind": "CRLF",
+   "local_lf": "cc762280",
+   "local_crlf": "33dae0e8",
+   "match": true
+  },
+  {
+   "path": "00-文档编制工具/02-规则集/01-规则集-文风优化.md",
+   "registered": "a1eb2eb2",
+   "kind": "CRLF",
+   "local_lf": "8b4e4270",
+   "local_crlf": "a1eb2eb2",
+   "match": true
+  },
+  {
+   "path": "00-文档编制工具/02-规则集/02-规则集-架构清单.md",
+   "registered": "c0c6765e",
+   "kind": "CRLF",
+   "local_lf": "d85469e3",
+   "local_crlf": "c0c6765e",
+   "match": true
+  },
+  {
+   "path": "00-文档编制工具/02-规则集/03-规则集-代理审查.md",
+   "registered": "3fd178f6",
+   "kind": "CRLF",
+   "local_lf": "885ad175",
+   "local_crlf": "3fd178f6",
+   "match": true
+  },
+  {
+   "path": "00-文档编制工具/02-规则集/04-规则集-防偷懒.md",
+   "registered": "d912d835",
+   "kind": "CRLF",
+   "local_lf": "d16d7ee7",
+   "local_crlf": "d912d835",
+   "match": true
+  },
+  {
+   "path": "00-文档编制工具/03-形式扫描/README.md",
+   "registered": "3b04b5d0",
+   "kind": "CRLF",
+   "local_lf": "1ee9895d",
+   "local_crlf": "3b04b5d0",
+   "match": true
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/00-说明文档.md",
+   "registered": "3832fde7",
+   "kind": "LF",
+   "local_lf": "3832fde7",
+   "local_crlf": "343b6489",
+   "match": true
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/01-基于作业指南的多对话多文档编制机制与方案.md",
+   "registered": "edd4dcca",
+   "kind": "LF",
+   "local_lf": "edd4dcca",
+   "local_crlf": "1cfcd2bb",
+   "match": true
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/02-基于作业指南的多对话多文档修改方案.md",
+   "registered": "a7ccc2c2",
+   "kind": "LF",
+   "local_lf": "a7ccc2c2",
+   "local_crlf": "ea868129",
+   "match": true
+  }
+ ],
+ "files": [
+  {
+   "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+   "object": "00",
+   "bytes": 136435,
+   "lines": 2210,
+   "sha8_lf": "b50091e5",
+   "sha8_crlf": "4daf51db",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+   "object": "10",
+   "bytes": 42646,
+   "lines": 688,
+   "sha8_lf": "5dc2fa8c",
+   "sha8_crlf": "2fa28c29",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/01-执行单/00-操作说明.md",
+   "object": "01",
+   "bytes": 3921,
+   "lines": 71,
+   "sha8_lf": "cc762280",
+   "sha8_crlf": "33dae0e8",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/01-执行单/01-生成-执行单.py",
+   "object": "01",
+   "bytes": 6781,
+   "lines": 191,
+   "sha8_lf": "17bdc535",
+   "sha8_crlf": "21233d02",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/01-执行单/02-核对-执行回执.py",
+   "object": "01",
+   "bytes": 7914,
+   "lines": 208,
+   "sha8_lf": "4bfaa37a",
+   "sha8_crlf": "a73fa052",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/01-执行单/03-文风优化施工单.md",
+   "object": "01",
+   "bytes": 5542,
+   "lines": 76,
+   "sha8_lf": "213c4496",
+   "sha8_crlf": "b3bef077",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/01-执行单/README.md",
+   "object": "01",
+   "bytes": 871,
+   "lines": 14,
+   "sha8_lf": "94a686b2",
+   "sha8_crlf": "965c6024",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/02-规则集/00-规则集-模板.md",
+   "object": "02",
+   "bytes": 4244,
+   "lines": 115,
+   "sha8_lf": "7dfe24ec",
+   "sha8_crlf": "bf088f57",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/02-规则集/01-规则集-文风优化.md",
+   "object": "02",
+   "bytes": 58188,
+   "lines": 669,
+   "sha8_lf": "8b4e4270",
+   "sha8_crlf": "a1eb2eb2",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/02-规则集/02-规则集-架构清单.md",
+   "object": "02",
+   "bytes": 38018,
+   "lines": 451,
+   "sha8_lf": "d85469e3",
+   "sha8_crlf": "c0c6765e",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/02-规则集/03-规则集-代理审查.md",
+   "object": "02",
+   "bytes": 40426,
+   "lines": 429,
+   "sha8_lf": "885ad175",
+   "sha8_crlf": "3fd178f6",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/02-规则集/04-规则集-防偷懒.md",
+   "object": "02",
+   "bytes": 61376,
+   "lines": 1357,
+   "sha8_lf": "d16d7ee7",
+   "sha8_crlf": "d912d835",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/02-规则集/README.md",
+   "object": "02",
+   "bytes": 528,
+   "lines": 13,
+   "sha8_lf": "3312c8bd",
+   "sha8_crlf": "87b8d86c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/03-形式扫描/README.md",
+   "object": "03",
+   "bytes": 2078,
+   "lines": 41,
+   "sha8_lf": "1ee9895d",
+   "sha8_crlf": "3b04b5d0",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/00-风格范例-数学之美.md",
+   "object": "04",
+   "bytes": 7922,
+   "lines": 93,
+   "sha8_lf": "f2a817c2",
+   "sha8_crlf": "e145c0ff",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/00-风格范例-模板.md",
+   "object": "04",
+   "bytes": 8530,
+   "lines": 173,
+   "sha8_lf": "263883c6",
+   "sha8_crlf": "866af7be",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/02-风格范例-作业指南.md",
+   "object": "04",
+   "bytes": 19789,
+   "lines": 314,
+   "sha8_lf": "93f00cac",
+   "sha8_crlf": "b25e0d70",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/11-风格范例-研究报告.md",
+   "object": "04",
+   "bytes": 13985,
+   "lines": 214,
+   "sha8_lf": "55cac57c",
+   "sha8_crlf": "01393b2a",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/12-风格范例-产品数据规范.md",
+   "object": "04",
+   "bytes": 17764,
+   "lines": 322,
+   "sha8_lf": "d391a8c7",
+   "sha8_crlf": "08e9773c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/13-风格范例-产品数据.md",
+   "object": "04",
+   "bytes": 14375,
+   "lines": 274,
+   "sha8_lf": "15719a56",
+   "sha8_crlf": "4178634e",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/14-风格范例-方法与概念解析.md",
+   "object": "04",
+   "bytes": 17703,
+   "lines": 293,
+   "sha8_lf": "408d5a4d",
+   "sha8_crlf": "ea885d0f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/15-风格范例-问题与方案.md",
+   "object": "04",
+   "bytes": 15967,
+   "lines": 229,
+   "sha8_lf": "8a93c48b",
+   "sha8_crlf": "2538e271",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/16-风格范例-skill.md",
+   "object": "04",
+   "bytes": 24428,
+   "lines": 412,
+   "sha8_lf": "47f10743",
+   "sha8_crlf": "b3aee812",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/51-风格范例-书稿.md",
+   "object": "04",
+   "bytes": 26887,
+   "lines": 506,
+   "sha8_lf": "9ea43319",
+   "sha8_crlf": "c4558670",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/52-风格范例-架构师书稿.md",
+   "object": "04",
+   "bytes": 71981,
+   "lines": 1026,
+   "sha8_lf": "dafaa3f9",
+   "sha8_crlf": "555899de",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/04-风格范例/README.md",
+   "object": "04",
+   "bytes": 1332,
+   "lines": 21,
+   "sha8_lf": "2ff36ef7",
+   "sha8_crlf": "0fe8482b",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/00-说明文档.md",
+   "object": "05",
+   "bytes": 32310,
+   "lines": 413,
+   "sha8_lf": "3832fde7",
+   "sha8_crlf": "343b6489",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/01-接入准备/13-清单解析.py",
+   "object": "05",
+   "bytes": 6974,
+   "lines": 186,
+   "sha8_lf": "dcff2d7a",
+   "sha8_crlf": "1b1c547a",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/01-接入准备/28-清单合成.py",
+   "object": "05",
+   "bytes": 12056,
+   "lines": 316,
+   "sha8_lf": "5bb3cb29",
+   "sha8_crlf": "983dc9aa",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/02-开工发卡/11-批次开工.py",
+   "object": "05",
+   "bytes": 16239,
+   "lines": 368,
+   "sha8_lf": "94edbf2a",
+   "sha8_crlf": "f8fedab3",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/02-开工发卡/12-路由发卡.py",
+   "object": "05",
+   "bytes": 8067,
+   "lines": 222,
+   "sha8_lf": "b9f41077",
+   "sha8_crlf": "dae98618",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/02-开工发卡/30-占用管理.py",
+   "object": "05",
+   "bytes": 3776,
+   "lines": 110,
+   "sha8_lf": "9d324f4c",
+   "sha8_crlf": "d6dfb5bf",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py",
+   "object": "05",
+   "bytes": 38171,
+   "lines": 960,
+   "sha8_lf": "d4850910",
+   "sha8_crlf": "bec57897",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/02-形式核对.py",
+   "object": "05",
+   "bytes": 9959,
+   "lines": 252,
+   "sha8_lf": "0e1c3dc3",
+   "sha8_crlf": "fadc2aa2",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/03-模板核对.py",
+   "object": "05",
+   "bytes": 6313,
+   "lines": 169,
+   "sha8_lf": "d7324d6c",
+   "sha8_crlf": "09efb13f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/04-回执核对.py",
+   "object": "05",
+   "bytes": 16974,
+   "lines": 395,
+   "sha8_lf": "dd6a69d0",
+   "sha8_crlf": "bbbe77cc",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/05-表结构核对.py",
+   "object": "05",
+   "bytes": 7172,
+   "lines": 206,
+   "sha8_lf": "38af93da",
+   "sha8_crlf": "217d0d51",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/06-事实句表核对.py",
+   "object": "05",
+   "bytes": 8482,
+   "lines": 237,
+   "sha8_lf": "67c20136",
+   "sha8_crlf": "b6e77648",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/07-全库检索核对.py",
+   "object": "05",
+   "bytes": 6144,
+   "lines": 167,
+   "sha8_lf": "d4ac4457",
+   "sha8_crlf": "5716fdb7",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/08-毒样核对.py",
+   "object": "05",
+   "bytes": 14815,
+   "lines": 411,
+   "sha8_lf": "621d7a4f",
+   "sha8_crlf": "d4518d1e",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/09-抽检抽取.py",
+   "object": "05",
+   "bytes": 15110,
+   "lines": 389,
+   "sha8_lf": "a2b9a2d8",
+   "sha8_crlf": "875ea10b",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/15-取证工具.py",
+   "object": "05",
+   "bytes": 6331,
+   "lines": 202,
+   "sha8_lf": "fe8603f4",
+   "sha8_crlf": "2c828fd4",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/16-覆盖核对.py",
+   "object": "05",
+   "bytes": 7959,
+   "lines": 238,
+   "sha8_lf": "d9e3a47f",
+   "sha8_crlf": "ae147f3c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/18-读据核对.py",
+   "object": "05",
+   "bytes": 8407,
+   "lines": 231,
+   "sha8_lf": "e46e1fb6",
+   "sha8_crlf": "cf7eb9eb",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/19-标题形式.py",
+   "object": "05",
+   "bytes": 12962,
+   "lines": 329,
+   "sha8_lf": "5ec3221a",
+   "sha8_crlf": "6fbe7cc2",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/20-扫描覆盖.py",
+   "object": "05",
+   "bytes": 3040,
+   "lines": 90,
+   "sha8_lf": "65e5a0fa",
+   "sha8_crlf": "f947be39",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/21-停点形式.py",
+   "object": "05",
+   "bytes": 4529,
+   "lines": 150,
+   "sha8_lf": "8e8136d9",
+   "sha8_crlf": "0b55346c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/22-文风量尺.py",
+   "object": "05",
+   "bytes": 8617,
+   "lines": 199,
+   "sha8_lf": "f5eb6064",
+   "sha8_crlf": "bbf7886b",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/23-单字形式.py",
+   "object": "05",
+   "bytes": 3238,
+   "lines": 65,
+   "sha8_lf": "7372a282",
+   "sha8_crlf": "98214b36",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/24-对偶形式.py",
+   "object": "05",
+   "bytes": 8344,
+   "lines": 198,
+   "sha8_lf": "4ec6916c",
+   "sha8_crlf": "262a566b",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/25-列名形式.py",
+   "object": "05",
+   "bytes": 4740,
+   "lines": 106,
+   "sha8_lf": "69e3bbe3",
+   "sha8_crlf": "0ce6f72f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/26-元信息形式.py",
+   "object": "05",
+   "bytes": 3874,
+   "lines": 134,
+   "sha8_lf": "65f674da",
+   "sha8_crlf": "37a71703",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/27-字段契约核对.py",
+   "object": "05",
+   "bytes": 3731,
+   "lines": 119,
+   "sha8_lf": "83c0e318",
+   "sha8_crlf": "ef1dcef2",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/29-时间核对.py",
+   "object": "05",
+   "bytes": 8246,
+   "lines": 210,
+   "sha8_lf": "703b182d",
+   "sha8_crlf": "fb8b9acb",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/31-路径核对.py",
+   "object": "05",
+   "bytes": 2332,
+   "lines": 75,
+   "sha8_lf": "ab62a244",
+   "sha8_crlf": "1d9dde57",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/32-落点核对.py",
+   "object": "05",
+   "bytes": 2962,
+   "lines": 91,
+   "sha8_lf": "5b086c11",
+   "sha8_crlf": "ec93ad8e",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/33-九项核对.py",
+   "object": "05",
+   "bytes": 1927,
+   "lines": 71,
+   "sha8_lf": "d25887fa",
+   "sha8_crlf": "bfb5dd5a",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/34-读者回执核对.py",
+   "object": "05",
+   "bytes": 9718,
+   "lines": 224,
+   "sha8_lf": "4e2db1e8",
+   "sha8_crlf": "f0d8064b",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/35-改题回填核对.py",
+   "object": "05",
+   "bytes": 4278,
+   "lines": 110,
+   "sha8_lf": "1f237775",
+   "sha8_crlf": "8c2de486",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/36-读者提示词.py",
+   "object": "05",
+   "bytes": 4570,
+   "lines": 118,
+   "sha8_lf": "55affc73",
+   "sha8_crlf": "5e22ffb8",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/37-确认登记.py",
+   "object": "05",
+   "bytes": 2573,
+   "lines": 74,
+   "sha8_lf": "5cdf69c7",
+   "sha8_crlf": "0c03d4dd",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/38-时间回填.py",
+   "object": "05",
+   "bytes": 3626,
+   "lines": 108,
+   "sha8_lf": "0103631a",
+   "sha8_crlf": "163736fb",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/39-读据重取.py",
+   "object": "05",
+   "bytes": 3388,
+   "lines": 96,
+   "sha8_lf": "0eabec83",
+   "sha8_crlf": "20af3fe6",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/40-目的核对.py",
+   "object": "05",
+   "bytes": 2883,
+   "lines": 77,
+   "sha8_lf": "528495c8",
+   "sha8_crlf": "636e1b10",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/41-主线核对.py",
+   "object": "05",
+   "bytes": 2345,
+   "lines": 72,
+   "sha8_lf": "04c08b80",
+   "sha8_crlf": "7bb8d40c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/42-落证核对.py",
+   "object": "05",
+   "bytes": 11039,
+   "lines": 297,
+   "sha8_lf": "1b9fedb6",
+   "sha8_crlf": "8a36d493",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/43-扫描裁定核对.py",
+   "object": "05",
+   "bytes": 12067,
+   "lines": 279,
+   "sha8_lf": "14753111",
+   "sha8_crlf": "b35b1ea0",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/44-二遍提示词.py",
+   "object": "05",
+   "bytes": 2520,
+   "lines": 78,
+   "sha8_lf": "762dc5c8",
+   "sha8_crlf": "d4b3baae",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/45-单字扫描.py",
+   "object": "05",
+   "bytes": 5750,
+   "lines": 155,
+   "sha8_lf": "e8de296a",
+   "sha8_crlf": "0f529811",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/46-概念覆盖.py",
+   "object": "05",
+   "bytes": 7157,
+   "lines": 171,
+   "sha8_lf": "fbe029e4",
+   "sha8_crlf": "73991de8",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/47-行号核对.py",
+   "object": "05",
+   "bytes": 5996,
+   "lines": 147,
+   "sha8_lf": "31b95dab",
+   "sha8_crlf": "260afb3f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/48-数字名候选.py",
+   "object": "05",
+   "bytes": 7069,
+   "lines": 189,
+   "sha8_lf": "8e39f6ff",
+   "sha8_crlf": "b8ab6a33",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/49-跨步对账.py",
+   "object": "05",
+   "bytes": 8790,
+   "lines": 229,
+   "sha8_lf": "36f7d6fe",
+   "sha8_crlf": "4882c9f7",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/50-节数核对.py",
+   "object": "05",
+   "bytes": 3013,
+   "lines": 94,
+   "sha8_lf": "5a3796cf",
+   "sha8_crlf": "2e84977a",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/51-段数核对.py",
+   "object": "05",
+   "bytes": 2887,
+   "lines": 91,
+   "sha8_lf": "39d7135d",
+   "sha8_crlf": "10ae5cf1",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/52-框架题核对.py",
+   "object": "05",
+   "bytes": 3436,
+   "lines": 105,
+   "sha8_lf": "450c9ca7",
+   "sha8_crlf": "ee981774",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/53-通读清单核对.py",
+   "object": "05",
+   "bytes": 3495,
+   "lines": 100,
+   "sha8_lf": "3432d843",
+   "sha8_crlf": "23d9319a",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/54-收口五问核对.py",
+   "object": "05",
+   "bytes": 5307,
+   "lines": 147,
+   "sha8_lf": "99f1cfcb",
+   "sha8_crlf": "8561b74c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/55-提交确认核对.py",
+   "object": "05",
+   "bytes": 4313,
+   "lines": 117,
+   "sha8_lf": "5fd091d3",
+   "sha8_crlf": "a00c1395",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/04-收口交付/10-门禁红牌.py",
+   "object": "05",
+   "bytes": 8576,
+   "lines": 248,
+   "sha8_lf": "7066bb63",
+   "sha8_crlf": "51b66d3f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/04-收口交付/14-收口清理.py",
+   "object": "05",
+   "bytes": 8784,
+   "lines": 230,
+   "sha8_lf": "757a5d69",
+   "sha8_crlf": "03cc7405",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/01-工作脚本/04-收口交付/17-偷懒监视.py",
+   "object": "05",
+   "bytes": 20547,
+   "lines": 541,
+   "sha8_lf": "4e5325af",
+   "sha8_crlf": "ac144250",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/02-脚本底座/脚本底座.py",
+   "object": "05",
+   "bytes": 35612,
+   "lines": 1148,
+   "sha8_lf": "7ca078e1",
+   "sha8_crlf": "4a4f89af",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/01-通用指南/01-通用指南.json",
+   "object": "05",
+   "bytes": 1931,
+   "lines": 85,
+   "sha8_lf": "325a36a7",
+   "sha8_crlf": "7946920e",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/01-通用指南/02-通用二关.json",
+   "object": "05",
+   "bytes": 1101,
+   "lines": 57,
+   "sha8_lf": "01381a14",
+   "sha8_crlf": "b52d1f7e",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/01-通用指南/03-通用三关.json",
+   "object": "05",
+   "bytes": 1375,
+   "lines": 70,
+   "sha8_lf": "32d8759f",
+   "sha8_crlf": "9188cfb3",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/01-通用指南/04-通用五关.json",
+   "object": "05",
+   "bytes": 1649,
+   "lines": 83,
+   "sha8_lf": "0edc9914",
+   "sha8_crlf": "470fa0c1",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/01-通用指南/05-通用六关.json",
+   "object": "05",
+   "bytes": 1827,
+   "lines": 96,
+   "sha8_lf": "cd851fef",
+   "sha8_crlf": "3adb3238",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/02-报告手册/01-报告编制.json",
+   "object": "05",
+   "bytes": 3792,
+   "lines": 158,
+   "sha8_lf": "0f8c0b19",
+   "sha8_crlf": "fd84a8d8",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/02-报告手册/02-报告二关.json",
+   "object": "05",
+   "bytes": 3311,
+   "lines": 142,
+   "sha8_lf": "eefbc2a3",
+   "sha8_crlf": "a6c43845",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/02-报告手册/03-报告三关.json",
+   "object": "05",
+   "bytes": 3250,
+   "lines": 142,
+   "sha8_lf": "90ed2be7",
+   "sha8_crlf": "200d6d09",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/01-文档编制.json",
+   "object": "05",
+   "bytes": 2568,
+   "lines": 123,
+   "sha8_lf": "6b1b5a7d",
+   "sha8_crlf": "348474c5",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档模板.json",
+   "object": "05",
+   "bytes": 26625,
+   "lines": 1729,
+   "sha8_lf": "95459ade",
+   "sha8_crlf": "642d6d4d",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-1.1.json",
+   "object": "05",
+   "bytes": 1790,
+   "lines": 68,
+   "sha8_lf": "dd7d3ed8",
+   "sha8_crlf": "d732e328",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-1.2.json",
+   "object": "05",
+   "bytes": 1955,
+   "lines": 77,
+   "sha8_lf": "7f6e5df4",
+   "sha8_crlf": "c6cfc818",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-1.3.json",
+   "object": "05",
+   "bytes": 2118,
+   "lines": 87,
+   "sha8_lf": "a52883d3",
+   "sha8_crlf": "5c4123f6",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-1.4.json",
+   "object": "05",
+   "bytes": 2141,
+   "lines": 88,
+   "sha8_lf": "ae5dc6eb",
+   "sha8_crlf": "9f25f010",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-1.5.json",
+   "object": "05",
+   "bytes": 2122,
+   "lines": 87,
+   "sha8_lf": "fa289912",
+   "sha8_crlf": "5b4fd2ee",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-1.6.json",
+   "object": "05",
+   "bytes": 2122,
+   "lines": 87,
+   "sha8_lf": "9e036f3c",
+   "sha8_crlf": "90614721",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-1.7.json",
+   "object": "05",
+   "bytes": 2122,
+   "lines": 87,
+   "sha8_lf": "38779bfd",
+   "sha8_crlf": "bf031440",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-1.8.json",
+   "object": "05",
+   "bytes": 2122,
+   "lines": 87,
+   "sha8_lf": "cafdc7b2",
+   "sha8_crlf": "57106393",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-1.9.json",
+   "object": "05",
+   "bytes": 2263,
+   "lines": 96,
+   "sha8_lf": "602fa192",
+   "sha8_crlf": "a1b91eb2",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-2.1.json",
+   "object": "05",
+   "bytes": 2091,
+   "lines": 87,
+   "sha8_lf": "d38785c4",
+   "sha8_crlf": "9e69b41a",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-2.2.json",
+   "object": "05",
+   "bytes": 2091,
+   "lines": 87,
+   "sha8_lf": "d167d64b",
+   "sha8_crlf": "8db32aeb",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-2.3.json",
+   "object": "05",
+   "bytes": 2113,
+   "lines": 88,
+   "sha8_lf": "68b68496",
+   "sha8_crlf": "b4116f86",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-2.4.json",
+   "object": "05",
+   "bytes": 2091,
+   "lines": 87,
+   "sha8_lf": "49252274",
+   "sha8_crlf": "fbf29c32",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-2.5.json",
+   "object": "05",
+   "bytes": 2116,
+   "lines": 88,
+   "sha8_lf": "5b2e4eed",
+   "sha8_crlf": "9220fb39",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-2.6.json",
+   "object": "05",
+   "bytes": 2113,
+   "lines": 88,
+   "sha8_lf": "3f97df1c",
+   "sha8_crlf": "10935e41",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-3.1.json",
+   "object": "05",
+   "bytes": 2091,
+   "lines": 87,
+   "sha8_lf": "725d8730",
+   "sha8_crlf": "7c0df531",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-3.2.json",
+   "object": "05",
+   "bytes": 2091,
+   "lines": 87,
+   "sha8_lf": "ce18a538",
+   "sha8_crlf": "268510b7",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-3.3.json",
+   "object": "05",
+   "bytes": 2091,
+   "lines": 87,
+   "sha8_lf": "eae490f8",
+   "sha8_crlf": "be301568",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-3.4.json",
+   "object": "05",
+   "bytes": 2091,
+   "lines": 87,
+   "sha8_lf": "950d411e",
+   "sha8_crlf": "d7ad8fba",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-3.5.json",
+   "object": "05",
+   "bytes": 2261,
+   "lines": 92,
+   "sha8_lf": "b8298d66",
+   "sha8_crlf": "55ab77c0",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-4.1.json",
+   "object": "05",
+   "bytes": 2092,
+   "lines": 87,
+   "sha8_lf": "9a93dd87",
+   "sha8_crlf": "5b36f2e5",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-4.2.json",
+   "object": "05",
+   "bytes": 2092,
+   "lines": 87,
+   "sha8_lf": "4f99586f",
+   "sha8_crlf": "0082167f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-4.3.json",
+   "object": "05",
+   "bytes": 2092,
+   "lines": 87,
+   "sha8_lf": "67ee4846",
+   "sha8_crlf": "d5fa055d",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-4.4.json",
+   "object": "05",
+   "bytes": 2117,
+   "lines": 88,
+   "sha8_lf": "d8225b47",
+   "sha8_crlf": "9106a9f3",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-4.5.json",
+   "object": "05",
+   "bytes": 2092,
+   "lines": 87,
+   "sha8_lf": "fa933f8b",
+   "sha8_crlf": "fa8b0c6b",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-4.6.json",
+   "object": "05",
+   "bytes": 2202,
+   "lines": 91,
+   "sha8_lf": "a0c36e9e",
+   "sha8_crlf": "aa6d2465",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-4.7.json",
+   "object": "05",
+   "bytes": 2092,
+   "lines": 87,
+   "sha8_lf": "d7633f61",
+   "sha8_crlf": "c5811bef",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-4.8.json",
+   "object": "05",
+   "bytes": 2114,
+   "lines": 88,
+   "sha8_lf": "c8334a90",
+   "sha8_crlf": "b2cb28de",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-5.1.json",
+   "object": "05",
+   "bytes": 2132,
+   "lines": 89,
+   "sha8_lf": "b7a715d8",
+   "sha8_crlf": "7df47a59",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-5.2.json",
+   "object": "05",
+   "bytes": 2164,
+   "lines": 90,
+   "sha8_lf": "9878f2fb",
+   "sha8_crlf": "ba6c742d",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-5.3.json",
+   "object": "05",
+   "bytes": 2192,
+   "lines": 92,
+   "sha8_lf": "956f72c4",
+   "sha8_crlf": "229899db",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-5.4.json",
+   "object": "05",
+   "bytes": 2126,
+   "lines": 89,
+   "sha8_lf": "967fcc54",
+   "sha8_crlf": "4db8cb99",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-5.5.json",
+   "object": "05",
+   "bytes": 2162,
+   "lines": 90,
+   "sha8_lf": "286788fa",
+   "sha8_crlf": "fed9ca56",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-5.6.json",
+   "object": "05",
+   "bytes": 2244,
+   "lines": 96,
+   "sha8_lf": "bb060246",
+   "sha8_crlf": "ebec13b3",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-5.7.json",
+   "object": "05",
+   "bytes": 2450,
+   "lines": 108,
+   "sha8_lf": "bebde436",
+   "sha8_crlf": "29164aea",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-5.8.json",
+   "object": "05",
+   "bytes": 2213,
+   "lines": 94,
+   "sha8_lf": "698bd3de",
+   "sha8_crlf": "98d9ecdf",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-6.1.json",
+   "object": "05",
+   "bytes": 2406,
+   "lines": 102,
+   "sha8_lf": "cdaecbc7",
+   "sha8_crlf": "44acc43d",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-6.2.json",
+   "object": "05",
+   "bytes": 2332,
+   "lines": 100,
+   "sha8_lf": "9b9de7bc",
+   "sha8_crlf": "efebe3b0",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-6.3.json",
+   "object": "05",
+   "bytes": 2422,
+   "lines": 106,
+   "sha8_lf": "2c001d9a",
+   "sha8_crlf": "c954d8e1",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-6.4.json",
+   "object": "05",
+   "bytes": 2266,
+   "lines": 96,
+   "sha8_lf": "32b3194a",
+   "sha8_crlf": "60b0cefc",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-6.5.json",
+   "object": "05",
+   "bytes": 2162,
+   "lines": 90,
+   "sha8_lf": "aa87510a",
+   "sha8_crlf": "c75725a0",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-6.6.json",
+   "object": "05",
+   "bytes": 2486,
+   "lines": 108,
+   "sha8_lf": "dc6df533",
+   "sha8_crlf": "7ba22b8b",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-6.7.json",
+   "object": "05",
+   "bytes": 2265,
+   "lines": 96,
+   "sha8_lf": "b021ae21",
+   "sha8_crlf": "dfe6faa1",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-6.8.json",
+   "object": "05",
+   "bytes": 2428,
+   "lines": 106,
+   "sha8_lf": "961ba0e1",
+   "sha8_crlf": "566b3127",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-6.9.json",
+   "object": "05",
+   "bytes": 2664,
+   "lines": 119,
+   "sha8_lf": "b8651bf3",
+   "sha8_crlf": "f620cc1b",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-7.1.json",
+   "object": "05",
+   "bytes": 2556,
+   "lines": 110,
+   "sha8_lf": "455e9cf6",
+   "sha8_crlf": "b0e6d91b",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-7.2.json",
+   "object": "05",
+   "bytes": 2616,
+   "lines": 110,
+   "sha8_lf": "cfa6c502",
+   "sha8_crlf": "3da5a04a",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-7.3.json",
+   "object": "05",
+   "bytes": 2458,
+   "lines": 105,
+   "sha8_lf": "9f03d664",
+   "sha8_crlf": "19079592",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/03-文档编制/02-文档编制-7.4.json",
+   "object": "05",
+   "bytes": 2514,
+   "lines": 107,
+   "sha8_lf": "a9141c8a",
+   "sha8_crlf": "f7f0d350",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/04-技能指南/eos-wft06.json",
+   "object": "05",
+   "bytes": 2337,
+   "lines": 111,
+   "sha8_lf": "7c4d2bbd",
+   "sha8_crlf": "0363a9cb",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/05-规格数据/01-报告一关.json",
+   "object": "05",
+   "bytes": 5827,
+   "lines": 158,
+   "sha8_lf": "106cde94",
+   "sha8_crlf": "dae4010d",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/07-人签模板/事后补说明.md",
+   "object": "05",
+   "bytes": 345,
+   "lines": 16,
+   "sha8_lf": "81a79da7",
+   "sha8_crlf": "b6a97815",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/07-人签模板/关口确认.md",
+   "object": "05",
+   "bytes": 316,
+   "lines": 15,
+   "sha8_lf": "8e5f369d",
+   "sha8_crlf": "019b70c5",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/07-人签模板/抽检单.md",
+   "object": "05",
+   "bytes": 361,
+   "lines": 16,
+   "sha8_lf": "034caae5",
+   "sha8_crlf": "b1bcbc45",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/07-人签模板/红牌裁定.md",
+   "object": "05",
+   "bytes": 312,
+   "lines": 15,
+   "sha8_lf": "7ff1e866",
+   "sha8_crlf": "6f068dc3",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/03-判据参数/07-人签模板/读者真读确认.md",
+   "object": "05",
+   "bytes": 386,
+   "lines": 15,
+   "sha8_lf": "96b53566",
+   "sha8_crlf": "9e1ae339",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/04-步骤清单/00-文档编制通用指南/01-来源清单.json",
+   "object": "05",
+   "bytes": 37543,
+   "lines": 1255,
+   "sha8_lf": "573e50da",
+   "sha8_crlf": "4cf5cc12",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/04-步骤清单/00-通用清单.json",
+   "object": "05",
+   "bytes": 37543,
+   "lines": 1255,
+   "sha8_lf": "573e50da",
+   "sha8_crlf": "4cf5cc12",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告编制手册编制指南/01-来源清单.json",
+   "object": "05",
+   "bytes": 12555,
+   "lines": 377,
+   "sha8_lf": "6f3be69b",
+   "sha8_crlf": "c78a138b",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告编制手册编制指南/02-合成绑定表.json",
+   "object": "05",
+   "bytes": 565,
+   "lines": 26,
+   "sha8_lf": "40b7e90f",
+   "sha8_crlf": "7faee199",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告编制手册编制指南/03-执行清单.json",
+   "object": "05",
+   "bytes": 50854,
+   "lines": 1664,
+   "sha8_lf": "c70008a0",
+   "sha8_crlf": "b92f3e10",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/04-步骤清单/11-通用研究报告编制手册/01-来源清单.json",
+   "object": "05",
+   "bytes": 7399,
+   "lines": 222,
+   "sha8_lf": "87953dea",
+   "sha8_crlf": "64996619",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/04-步骤清单/11-通用研究报告编制手册/02-合成绑定表.json",
+   "object": "05",
+   "bytes": 475,
+   "lines": 17,
+   "sha8_lf": "ed751a78",
+   "sha8_crlf": "41a3b0e4",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/04-步骤清单/11-通用研究报告编制手册/03-执行清单.json",
+   "object": "05",
+   "bytes": 46448,
+   "lines": 1521,
+   "sha8_lf": "d1d66075",
+   "sha8_crlf": "157555b8",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/04-步骤清单/eos-wft06-trace.json",
+   "object": "05",
+   "bytes": 3216,
+   "lines": 141,
+   "sha8_lf": "f16b7f62",
+   "sha8_crlf": "690e2ee9",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/05-钩子脚本/00-会话启动.py",
+   "object": "05",
+   "bytes": 1801,
+   "lines": 59,
+   "sha8_lf": "c96da135",
+   "sha8_crlf": "537f231a",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/05-钩子脚本/01-写入前查.py",
+   "object": "05",
+   "bytes": 7681,
+   "lines": 192,
+   "sha8_lf": "a2e4149b",
+   "sha8_crlf": "3e20ac31",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/05-钩子脚本/02-写入后查.py",
+   "object": "05",
+   "bytes": 2278,
+   "lines": 81,
+   "sha8_lf": "e31ec403",
+   "sha8_crlf": "71392187",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/05-钩子脚本/03-收工检查.py",
+   "object": "05",
+   "bytes": 16670,
+   "lines": 388,
+   "sha8_lf": "7e8faf96",
+   "sha8_crlf": "51da2d85",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/05-钩子脚本/04-子代理闸.py",
+   "object": "05",
+   "bytes": 8160,
+   "lines": 212,
+   "sha8_lf": "99edbf87",
+   "sha8_crlf": "86870fd5",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/05-钩子脚本/05-子代理收工.py",
+   "object": "05",
+   "bytes": 3802,
+   "lines": 113,
+   "sha8_lf": "24024cb1",
+   "sha8_crlf": "88f34042",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/05-钩子脚本/_钩子共用.py",
+   "object": "05",
+   "bytes": 2134,
+   "lines": 68,
+   "sha8_lf": "d706a422",
+   "sha8_crlf": "2f721e14",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/01-回归试样.py",
+   "object": "05",
+   "bytes": 5886,
+   "lines": 149,
+   "sha8_lf": "d1b3d697",
+   "sha8_crlf": "1085d061",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/01-条目抽检/抽检单.md",
+   "object": "05",
+   "bytes": 2113,
+   "lines": 32,
+   "sha8_lf": "ef24212c",
+   "sha8_crlf": "d24d5cde",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/01-条目抽检/样例.md",
+   "object": "05",
+   "bytes": 185,
+   "lines": 11,
+   "sha8_lf": "1affaa1c",
+   "sha8_crlf": "5de34690",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/拆分负样/取证事件.jsonl",
+   "object": "05",
+   "bytes": 55,
+   "lines": 1,
+   "sha8_lf": "1e48e2a3",
+   "sha8_crlf": "04e3ea00",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/拆分负样/审查拆分单.md",
+   "object": "05",
+   "bytes": 262,
+   "lines": 8,
+   "sha8_lf": "58cf07bb",
+   "sha8_crlf": "c1ff68e4",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/拆分负样/正文示例.md",
+   "object": "05",
+   "bytes": 211,
+   "lines": 20,
+   "sha8_lf": "fe3c1552",
+   "sha8_crlf": "1cda50bd",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/拆分负样/语义审查回执.md",
+   "object": "05",
+   "bytes": 748,
+   "lines": 42,
+   "sha8_lf": "183983c2",
+   "sha8_crlf": "a38a349f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/拆分负样/语义毒样/毒样副本.md",
+   "object": "05",
+   "bytes": 25,
+   "lines": 1,
+   "sha8_lf": "f40e8bfb",
+   "sha8_crlf": "4a5a7f1c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/拆分负样/语义毒样/答案对照.md",
+   "object": "05",
+   "bytes": 69,
+   "lines": 3,
+   "sha8_lf": "e0720825",
+   "sha8_crlf": "d5c5d481",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/无拆分单/取证事件.jsonl",
+   "object": "05",
+   "bytes": 55,
+   "lines": 1,
+   "sha8_lf": "1e48e2a3",
+   "sha8_crlf": "04e3ea00",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/无拆分单/正文示例.md",
+   "object": "05",
+   "bytes": 211,
+   "lines": 20,
+   "sha8_lf": "fe3c1552",
+   "sha8_crlf": "1cda50bd",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/无拆分单/语义审查回执.md",
+   "object": "05",
+   "bytes": 748,
+   "lines": 42,
+   "sha8_lf": "183983c2",
+   "sha8_crlf": "a38a349f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/无拆分单/语义毒样/毒样副本.md",
+   "object": "05",
+   "bytes": 25,
+   "lines": 1,
+   "sha8_lf": "f40e8bfb",
+   "sha8_crlf": "4a5a7f1c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/无拆分单/语义毒样/答案对照.md",
+   "object": "05",
+   "bytes": 69,
+   "lines": 3,
+   "sha8_lf": "e0720825",
+   "sha8_crlf": "d5c5d481",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/正样/取证事件.jsonl",
+   "object": "05",
+   "bytes": 55,
+   "lines": 1,
+   "sha8_lf": "1e48e2a3",
+   "sha8_crlf": "04e3ea00",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/正样/审查拆分单.md",
+   "object": "05",
+   "bytes": 274,
+   "lines": 8,
+   "sha8_lf": "cc80f498",
+   "sha8_crlf": "5b65b00d",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/正样/正文示例.md",
+   "object": "05",
+   "bytes": 211,
+   "lines": 20,
+   "sha8_lf": "fe3c1552",
+   "sha8_crlf": "1cda50bd",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/正样/语义审查回执.md",
+   "object": "05",
+   "bytes": 748,
+   "lines": 42,
+   "sha8_lf": "183983c2",
+   "sha8_crlf": "a38a349f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/正样/语义毒样/毒样副本.md",
+   "object": "05",
+   "bytes": 25,
+   "lines": 1,
+   "sha8_lf": "f40e8bfb",
+   "sha8_crlf": "4a5a7f1c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/正样/语义毒样/答案对照.md",
+   "object": "05",
+   "bytes": 69,
+   "lines": 3,
+   "sha8_lf": "e0720825",
+   "sha8_crlf": "d5c5d481",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/负样/取证事件.jsonl",
+   "object": "05",
+   "bytes": 55,
+   "lines": 1,
+   "sha8_lf": "1e48e2a3",
+   "sha8_crlf": "04e3ea00",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/负样/正文示例.md",
+   "object": "05",
+   "bytes": 211,
+   "lines": 20,
+   "sha8_lf": "fe3c1552",
+   "sha8_crlf": "1cda50bd",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/负样/语义审查回执.md",
+   "object": "05",
+   "bytes": 748,
+   "lines": 42,
+   "sha8_lf": "2f03f86f",
+   "sha8_crlf": "36ee1460",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/负样/语义毒样/毒样副本.md",
+   "object": "05",
+   "bytes": 25,
+   "lines": 1,
+   "sha8_lf": "f40e8bfb",
+   "sha8_crlf": "4a5a7f1c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/02-审查回执/负样/语义毒样/答案对照.md",
+   "object": "05",
+   "bytes": 69,
+   "lines": 3,
+   "sha8_lf": "e0720825",
+   "sha8_crlf": "d5c5d481",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/03-模板核对/正样/内涵示例.md",
+   "object": "05",
+   "bytes": 859,
+   "lines": 18,
+   "sha8_lf": "c72edeab",
+   "sha8_crlf": "d37bc7f0",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/03-模板核对/正样/阅读记录.md",
+   "object": "05",
+   "bytes": 658,
+   "lines": 15,
+   "sha8_lf": "a7e1ec2d",
+   "sha8_crlf": "b6d9b0a1",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/03-模板核对/负样/内涵示例.md",
+   "object": "05",
+   "bytes": 807,
+   "lines": 17,
+   "sha8_lf": "b8163280",
+   "sha8_crlf": "553fc659",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/04-覆盖核对/判留-齐.md",
+   "object": "05",
+   "bytes": 126,
+   "lines": 4,
+   "sha8_lf": "ff39f68f",
+   "sha8_crlf": "103fdfb5",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/04-覆盖核对/扫描-三处.out",
+   "object": "05",
+   "bytes": 70,
+   "lines": 1,
+   "sha8_lf": "38d55272",
+   "sha8_crlf": "f464b87c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/04-覆盖核对/数字名-齐.md",
+   "object": "05",
+   "bytes": 171,
+   "lines": 4,
+   "sha8_lf": "2403d024",
+   "sha8_crlf": "ee3c0635",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/04-覆盖核对/逐段-齐.md",
+   "object": "05",
+   "bytes": 100,
+   "lines": 4,
+   "sha8_lf": "60979b9f",
+   "sha8_crlf": "ac44d9d0",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/04-试样说明.md",
+   "object": "05",
+   "bytes": 1150,
+   "lines": 20,
+   "sha8_lf": "bd956c4c",
+   "sha8_crlf": "0751816a",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/05-子代理闸/01-子代理回归.py",
+   "object": "05",
+   "bytes": 7876,
+   "lines": 198,
+   "sha8_lf": "63e9c45f",
+   "sha8_crlf": "2dd82c2f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/06-门禁回归/01-门禁回归.py",
+   "object": "05",
+   "bytes": 10125,
+   "lines": 237,
+   "sha8_lf": "79ed7fe7",
+   "sha8_crlf": "18784ca3",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/06-试样回归/07-多会话/01-多会话回归.py",
+   "object": "05",
+   "bytes": 10790,
+   "lines": 254,
+   "sha8_lf": "418d4099",
+   "sha8_crlf": "55981f12",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/07-目录迁移/01-迁移执行.py",
+   "object": "05",
+   "bytes": 6270,
+   "lines": 138,
+   "sha8_lf": "cffe3204",
+   "sha8_crlf": "ac8709a2",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/07-目录迁移/02-编号修正.py",
+   "object": "05",
+   "bytes": 2378,
+   "lines": 81,
+   "sha8_lf": "e111cc3a",
+   "sha8_crlf": "ce6b8e97",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/07-目录迁移/目录迁移表.md",
+   "object": "05",
+   "bytes": 3069,
+   "lines": 40,
+   "sha8_lf": "9a6c3422",
+   "sha8_crlf": "316a1e9f",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/00号接入说明.md",
+   "object": "05",
+   "bytes": 28086,
+   "lines": 335,
+   "sha8_lf": "d668cc0d",
+   "sha8_crlf": "9727bd63",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/01-基于作业指南的多对话多文档编制机制与方案.md",
+   "object": "05",
+   "bytes": 136703,
+   "lines": 1640,
+   "sha8_lf": "edd4dcca",
+   "sha8_crlf": "1cfcd2bb",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/02-基于作业指南的多对话多文档修改方案.md",
+   "object": "05",
+   "bytes": 61259,
+   "lines": 864,
+   "sha8_lf": "a7ccc2c2",
+   "sha8_crlf": "ea868129",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/12-全审回执.md",
+   "object": "05",
+   "bytes": 18090,
+   "lines": 73,
+   "sha8_lf": "156efb9c",
+   "sha8_crlf": "cd996ba0",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/13-短复审回执.md",
+   "object": "05",
+   "bytes": 8972,
+   "lines": 62,
+   "sha8_lf": "f6b3e839",
+   "sha8_crlf": "c4edcac1",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/14-全审回执.md",
+   "object": "05",
+   "bytes": 9980,
+   "lines": 57,
+   "sha8_lf": "7943d5ca",
+   "sha8_crlf": "5f2255f6",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/15-交付与验收-v1.3.md",
+   "object": "05",
+   "bytes": 1378,
+   "lines": 34,
+   "sha8_lf": "1834cfa7",
+   "sha8_crlf": "061a3ab5",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/16-冷审回执.md",
+   "object": "05",
+   "bytes": 8429,
+   "lines": 66,
+   "sha8_lf": "7d35217c",
+   "sha8_crlf": "1b5c3d44",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/17-全量复审回执.md",
+   "object": "05",
+   "bytes": 7846,
+   "lines": 82,
+   "sha8_lf": "f6a923cf",
+   "sha8_crlf": "da4dc895",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/18-短复审回执.md",
+   "object": "05",
+   "bytes": 3176,
+   "lines": 41,
+   "sha8_lf": "e61cdfb6",
+   "sha8_crlf": "cc1a2131",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/19-交付与验收-v1.8.md",
+   "object": "05",
+   "bytes": 1820,
+   "lines": 40,
+   "sha8_lf": "01ba3ce5",
+   "sha8_crlf": "760cc5b6",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/20-交付与验收-v1.9.md",
+   "object": "05",
+   "bytes": 2085,
+   "lines": 42,
+   "sha8_lf": "977d586c",
+   "sha8_crlf": "8dabc2a5",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/21-修订说明-v1.10.md",
+   "object": "05",
+   "bytes": 2048,
+   "lines": 43,
+   "sha8_lf": "b784a319",
+   "sha8_crlf": "7f1798e5",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/工作项模型改造方案.md",
+   "object": "05",
+   "bytes": 83614,
+   "lines": 947,
+   "sha8_lf": "fbda00ae",
+   "sha8_crlf": "a0d7b103",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/开工前置与工作项租约方案.md",
+   "object": "05",
+   "bytes": 13677,
+   "lines": 208,
+   "sha8_lf": "8b6fdcb4",
+   "sha8_crlf": "752720fe",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/执行层与协调层分工.md",
+   "object": "05",
+   "bytes": 3746,
+   "lines": 57,
+   "sha8_lf": "7fcf1e94",
+   "sha8_crlf": "4ce3b28e",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/扫描判据卡.md",
+   "object": "05",
+   "bytes": 2557,
+   "lines": 32,
+   "sha8_lf": "7c0a554a",
+   "sha8_crlf": "6e5e4aae",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/扫描方案.md",
+   "object": "05",
+   "bytes": 2327,
+   "lines": 47,
+   "sha8_lf": "0b127e0d",
+   "sha8_crlf": "7f5f0805",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/步骤运行器合同.md",
+   "object": "05",
+   "bytes": 8316,
+   "lines": 149,
+   "sha8_lf": "cf4a57af",
+   "sha8_crlf": "6949a3bc",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/防偷懒机制审查报告.md",
+   "object": "05",
+   "bytes": 58470,
+   "lines": 593,
+   "sha8_lf": "71391f9a",
+   "sha8_crlf": "eb642dac",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/防偷懒规则集-修改方案.md",
+   "object": "05",
+   "bytes": 13636,
+   "lines": 177,
+   "sha8_lf": "b87f5d14",
+   "sha8_crlf": "1264434c",
+   "binary": false
+  },
+  {
+   "path": "00-文档编制工具/05-执行纪律/90-设计/防偷懒规则集-范围界定.md",
+   "object": "05",
+   "bytes": 7563,
+   "lines": 121,
+   "sha8_lf": "31ebef5f",
+   "sha8_crlf": "01ccb1ed",
+   "binary": false
+  }
+ ]
+}

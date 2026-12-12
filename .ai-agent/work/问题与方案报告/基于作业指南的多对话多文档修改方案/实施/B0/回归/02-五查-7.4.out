@@ -1,0 +1,8 @@
+== 五查总跑 ==
+批次 —｜模式 legacy｜角色 writer｜run 20261212T183023-99257d
+
+步 7.4  未过  FAIL 2 / WARN 0
+  [FAIL] 真查 fp_mismatch：指纹不符：记录 4d315af0，实际 b50091e5  (D-1-1-7.4.md:45)
+  [FAIL] 真查 quote_not_in_range：引句不在标称行段：#### 6.7.4 收工与交接  (D-1-1-7.4.md:45)
+
+批次合计：1 步，FAIL 2，WARN 0，未过 1 步
