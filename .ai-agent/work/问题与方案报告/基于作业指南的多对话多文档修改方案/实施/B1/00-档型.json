@@ -1,0 +1,19 @@
+{
+  "name": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B1/00-档型.json",
+  "mode": "base",
+  "schema": 1,
+  "description": "报告二 B1 批：00 号《文档编制通用指南》改造",
+  "artifacts": {
+    "source": {
+      "glob": "D-1-1-*.md"
+    }
+  },
+  "columns": {
+    "file": "文件路径",
+    "line": "读到行号",
+    "fp": "指纹前八位",
+    "quote": "原文引句",
+    "retrieval": "检索记录",
+    "claim": "落实位置"
+  }
+}

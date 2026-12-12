@@ -1,0 +1,6762 @@
+{
+ "guide": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+ "scanner": "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/25-列名形式.py",
+ "exit": 1,
+ "total": 675,
+ "hits": 77,
+ "keep": 71,
+ "rewrite": 6,
+ "pending": 0,
+ "rows": [
+  {
+   "seq": 1,
+   "line": 17,
+   "col": 1,
+   "name": "章目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 2,
+   "line": 17,
+   "col": 2,
+   "name": "内容要点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 3,
+   "line": 17,
+   "col": 3,
+   "name": "查阅时机",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 4,
+   "line": 51,
+   "col": 1,
+   "name": "参数名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 5,
+   "line": 51,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 6,
+   "line": 51,
+   "col": 3,
+   "name": "示例",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 7,
+   "line": 67,
+   "col": 1,
+   "name": "文件名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 8,
+   "line": 67,
+   "col": 2,
+   "name": "管辖内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 9,
+   "line": 67,
+   "col": 3,
+   "name": "使用方式",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 10,
+   "line": 85,
+   "col": 1,
+   "name": "术语名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 11,
+   "line": 85,
+   "col": 2,
+   "name": "定义",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 12,
+   "line": 85,
+   "col": 3,
+   "name": "类别",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 13,
+   "line": 120,
+   "col": 1,
+   "name": "角色名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 14,
+   "line": 120,
+   "col": 2,
+   "name": "职责内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 15,
+   "line": 120,
+   "col": 3,
+   "name": "确认权限",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 16,
+   "line": 141,
+   "col": 1,
+   "name": "层次",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 17,
+   "line": 141,
+   "col": 2,
+   "name": "判定对象",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 18,
+   "line": 141,
+   "col": 3,
+   "name": "判定方法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 19,
+   "line": 141,
+   "col": 4,
+   "name": "留存证据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 20,
+   "line": 141,
+   "col": 5,
+   "name": "能力边界",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 21,
+   "line": 157,
+   "col": 1,
+   "name": "证名",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "改写",
+   "note": "改为「证据名称」"
+  },
+  {
+   "seq": 22,
+   "line": 157,
+   "col": 2,
+   "name": "内容",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 23,
+   "line": 157,
+   "col": 3,
+   "name": "落点",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 24,
+   "line": 181,
+   "col": 1,
+   "name": "序号",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 25,
+   "line": 181,
+   "col": 2,
+   "name": "红线",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 26,
+   "line": 181,
+   "col": 3,
+   "name": "判定",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 27,
+   "line": 181,
+   "col": 4,
+   "name": "总类",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 28,
+   "line": 193,
+   "col": 1,
+   "name": "子类",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 29,
+   "line": 193,
+   "col": 2,
+   "name": "类型定义",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 30,
+   "line": 193,
+   "col": 3,
+   "name": "检出角色",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 31,
+   "line": 193,
+   "col": 4,
+   "name": "证据形态",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 32,
+   "line": 193,
+   "col": 5,
+   "name": "执行落点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 33,
+   "line": 193,
+   "col": 6,
+   "name": "毒样样本",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 34,
+   "line": 193,
+   "col": 7,
+   "name": "现存缺口",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 35,
+   "line": 220,
+   "col": 1,
+   "name": "所在位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 36,
+   "line": 220,
+   "col": 2,
+   "name": "写成内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 37,
+   "line": 220,
+   "col": 3,
+   "name": "判据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 38,
+   "line": 244,
+   "col": 1,
+   "name": "阶段",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 39,
+   "line": 244,
+   "col": 2,
+   "name": "关口",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 40,
+   "line": 244,
+   "col": 3,
+   "name": "内容产出",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 41,
+   "line": 262,
+   "col": 1,
+   "name": "情形",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 42,
+   "line": 262,
+   "col": 2,
+   "name": "触发条件",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 43,
+   "line": 262,
+   "col": 3,
+   "name": "确认角色",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 44,
+   "line": 274,
+   "col": 1,
+   "name": "等级",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 45,
+   "line": 274,
+   "col": 2,
+   "name": "过程层",
+   "chars": 3,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 46,
+   "line": 274,
+   "col": 3,
+   "name": "保证层",
+   "chars": 3,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 47,
+   "line": 274,
+   "col": 4,
+   "name": "中间停点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 48,
+   "line": 296,
+   "col": 1,
+   "name": "栏位名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 49,
+   "line": 296,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 50,
+   "line": 320,
+   "col": 1,
+   "name": "判定",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 51,
+   "line": 320,
+   "col": 2,
+   "name": "成立条件",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 52,
+   "line": 320,
+   "col": 3,
+   "name": "证据",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 53,
+   "line": 350,
+   "col": 1,
+   "name": "栏目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 54,
+   "line": 350,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 55,
+   "line": 350,
+   "col": 3,
+   "name": "判据",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 56,
+   "line": 396,
+   "col": 1,
+   "name": "查名",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "改写",
+   "note": "改为「检查名称」"
+  },
+  {
+   "seq": 57,
+   "line": 396,
+   "col": 2,
+   "name": "问句",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 58,
+   "line": 396,
+   "col": 3,
+   "name": "失败处置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 59,
+   "line": 871,
+   "col": 1,
+   "name": "关口",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 60,
+   "line": 871,
+   "col": 2,
+   "name": "必跑脚本",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 61,
+   "line": 871,
+   "col": 3,
+   "name": "回执写法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 62,
+   "line": 907,
+   "col": 1,
+   "name": "维度名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 63,
+   "line": 907,
+   "col": 2,
+   "name": "检查内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 64,
+   "line": 907,
+   "col": 3,
+   "name": "必跑脚本",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 65,
+   "line": 907,
+   "col": 4,
+   "name": "回执落点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 66,
+   "line": 972,
+   "col": 1,
+   "name": "情形名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 67,
+   "line": 972,
+   "col": 2,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 68,
+   "line": 972,
+   "col": 3,
+   "name": "裁定角色",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 69,
+   "line": 991,
+   "col": 1,
+   "name": "记录名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 70,
+   "line": 991,
+   "col": 2,
+   "name": "记录内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 71,
+   "line": 991,
+   "col": 3,
+   "name": "存放位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 72,
+   "line": 991,
+   "col": 4,
+   "name": "保存期限",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 73,
+   "line": 991,
+   "col": 5,
+   "name": "查阅角色",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 74,
+   "line": 1026,
+   "col": 1,
+   "name": "附录分册",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 75,
+   "line": 1026,
+   "col": 2,
+   "name": "内容要点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 76,
+   "line": 1026,
+   "col": 3,
+   "name": "使用时机",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 77,
+   "line": 1037,
+   "col": 1,
+   "name": "序号",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 78,
+   "line": 1037,
+   "col": 2,
+   "name": "检查项",
+   "chars": 3,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 79,
+   "line": 1037,
+   "col": 3,
+   "name": "判据",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 80,
+   "line": 1057,
+   "col": 1,
+   "name": "栏目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 81,
+   "line": 1057,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 82,
+   "line": 1074,
+   "col": 1,
+   "name": "阶段",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 83,
+   "line": 1074,
+   "col": 2,
+   "name": "交付内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 84,
+   "line": 1074,
+   "col": 3,
+   "name": "存放位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 85,
+   "line": 1074,
+   "col": 4,
+   "name": "判定依据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 86,
+   "line": 1074,
+   "col": 5,
+   "name": "证据材料",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 87,
+   "line": 1088,
+   "col": 1,
+   "name": "要求条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 88,
+   "line": 1088,
+   "col": 2,
+   "name": "应做动作",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 89,
+   "line": 1088,
+   "col": 3,
+   "name": "证据落点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 90,
+   "line": 1088,
+   "col": 4,
+   "name": "实际执行",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 91,
+   "line": 1088,
+   "col": 5,
+   "name": "差距与处置",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 92,
+   "line": 1096,
+   "col": 1,
+   "name": "栏目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 93,
+   "line": 1096,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 94,
+   "line": 1108,
+   "col": 1,
+   "name": "栏目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 95,
+   "line": 1108,
+   "col": 2,
+   "name": "内容",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 96,
+   "line": 1118,
+   "col": 1,
+   "name": "栏目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 97,
+   "line": 1118,
+   "col": 2,
+   "name": "内容",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 98,
+   "line": 1128,
+   "col": 1,
+   "name": "栏目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 99,
+   "line": 1128,
+   "col": 2,
+   "name": "内容",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 100,
+   "line": 1138,
+   "col": 1,
+   "name": "栏目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 101,
+   "line": 1138,
+   "col": 2,
+   "name": "内容",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 102,
+   "line": 1148,
+   "col": 1,
+   "name": "栏目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 103,
+   "line": 1148,
+   "col": 2,
+   "name": "内容",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 104,
+   "line": 1158,
+   "col": 1,
+   "name": "栏目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 105,
+   "line": 1158,
+   "col": 2,
+   "name": "内容",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 106,
+   "line": 1168,
+   "col": 1,
+   "name": "栏目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 107,
+   "line": 1168,
+   "col": 2,
+   "name": "内容",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 108,
+   "line": 1182,
+   "col": 1,
+   "name": "步号",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 109,
+   "line": 1182,
+   "col": 2,
+   "name": "步骤名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 110,
+   "line": 1182,
+   "col": 3,
+   "name": "动作",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 111,
+   "line": 1182,
+   "col": 4,
+   "name": "输入",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 112,
+   "line": 1182,
+   "col": 5,
+   "name": "产出",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 113,
+   "line": 1182,
+   "col": 6,
+   "name": "判据",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 114,
+   "line": 1182,
+   "col": 7,
+   "name": "证据落点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 115,
+   "line": 1240,
+   "col": 1,
+   "name": "序号",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 116,
+   "line": 1240,
+   "col": 2,
+   "name": "类别",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 117,
+   "line": 1240,
+   "col": 3,
+   "name": "件名",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 118,
+   "line": 1240,
+   "col": 4,
+   "name": "产出角色",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 119,
+   "line": 1240,
+   "col": 5,
+   "name": "内容要点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 120,
+   "line": 1240,
+   "col": 6,
+   "name": "落点",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 121,
+   "line": 1240,
+   "col": 7,
+   "name": "依据",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 122,
+   "line": 1257,
+   "col": 1,
+   "name": "旧号",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "改写",
+   "note": "改为「旧节编号」"
+  },
+  {
+   "seq": 123,
+   "line": 1257,
+   "col": 2,
+   "name": "新号",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "改写",
+   "note": "改为「新节编号」"
+  },
+  {
+   "seq": 124,
+   "line": 1285,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 125,
+   "line": 1285,
+   "col": 2,
+   "name": "十一项名称",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 126,
+   "line": 1285,
+   "col": 3,
+   "name": "落实位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 127,
+   "line": 1285,
+   "col": 4,
+   "name": "齐备情况",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 128,
+   "line": 1289,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 129,
+   "line": 1289,
+   "col": 2,
+   "name": "材料名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 130,
+   "line": 1289,
+   "col": 3,
+   "name": "文件版本",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 131,
+   "line": 1289,
+   "col": 4,
+   "name": "文件路径",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 132,
+   "line": 1289,
+   "col": 5,
+   "name": "读到行号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 133,
+   "line": 1289,
+   "col": 6,
+   "name": "阅读深度",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 134,
+   "line": 1289,
+   "col": 7,
+   "name": "元文件或工作件",
+   "chars": 7,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 135,
+   "line": 1289,
+   "col": 8,
+   "name": "支撑段落",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 136,
+   "line": 1289,
+   "col": 9,
+   "name": "要求或长相",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 137,
+   "line": 1293,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 138,
+   "line": 1293,
+   "col": 2,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 139,
+   "line": 1293,
+   "col": 3,
+   "name": "理解起止",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 140,
+   "line": 1293,
+   "col": 4,
+   "name": "产出起止",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 141,
+   "line": 1293,
+   "col": 5,
+   "name": "落实位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 142,
+   "line": 1297,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 143,
+   "line": 1297,
+   "col": 2,
+   "name": "例别类型",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 144,
+   "line": 1297,
+   "col": 3,
+   "name": "所引位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 145,
+   "line": 1297,
+   "col": 4,
+   "name": "原文摘句",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 146,
+   "line": 1297,
+   "col": 5,
+   "name": "判读说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 147,
+   "line": 1301,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 148,
+   "line": 1301,
+   "col": 2,
+   "name": "文件路径",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 149,
+   "line": 1301,
+   "col": 3,
+   "name": "读到行号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 150,
+   "line": 1301,
+   "col": 4,
+   "name": "指纹前八位",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 151,
+   "line": 1301,
+   "col": 5,
+   "name": "阅读起止",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 152,
+   "line": 1301,
+   "col": 6,
+   "name": "理解起止",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 153,
+   "line": 1301,
+   "col": 7,
+   "name": "原文引句",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 154,
+   "line": 1305,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 155,
+   "line": 1305,
+   "col": 2,
+   "name": "过程文档",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 156,
+   "line": 1305,
+   "col": 3,
+   "name": "审核依据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 157,
+   "line": 1305,
+   "col": 4,
+   "name": "要求内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 158,
+   "line": 1305,
+   "col": 5,
+   "name": "读据位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 159,
+   "line": 1305,
+   "col": 6,
+   "name": "合例说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 160,
+   "line": 1305,
+   "col": 7,
+   "name": "反例说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 161,
+   "line": 1309,
+   "col": 1,
+   "name": "提示词拷贝登记项",
+   "chars": 8,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 162,
+   "line": 1309,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 163,
+   "line": 1317,
+   "col": 1,
+   "name": "栏目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 164,
+   "line": 1317,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 165,
+   "line": 1317,
+   "col": 3,
+   "name": "判据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 166,
+   "line": 1325,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 167,
+   "line": 1325,
+   "col": 2,
+   "name": "计划事项",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 168,
+   "line": 1325,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 169,
+   "line": 1325,
+   "col": 4,
+   "name": "产出文档",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 170,
+   "line": 1325,
+   "col": 5,
+   "name": "判据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 171,
+   "line": 1325,
+   "col": 6,
+   "name": "审查角色",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 172,
+   "line": 1335,
+   "col": 1,
+   "name": "件名",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 173,
+   "line": 1335,
+   "col": 2,
+   "name": "必填字段",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 174,
+   "line": 1335,
+   "col": 3,
+   "name": "来源事件",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 175,
+   "line": 1348,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 176,
+   "line": 1348,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 177,
+   "line": 1348,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 178,
+   "line": 1362,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 179,
+   "line": 1362,
+   "col": 2,
+   "name": "证据件名",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 180,
+   "line": 1362,
+   "col": 3,
+   "name": "文件指纹",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 181,
+   "line": 1362,
+   "col": 4,
+   "name": "展示落点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 182,
+   "line": 1362,
+   "col": 5,
+   "name": "对应判据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 183,
+   "line": 1362,
+   "col": 6,
+   "name": "审查回执",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 184,
+   "line": 1370,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 185,
+   "line": 1370,
+   "col": 2,
+   "name": "文档名称与指纹",
+   "chars": 7,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 186,
+   "line": 1370,
+   "col": 3,
+   "name": "审查依据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 187,
+   "line": 1370,
+   "col": 4,
+   "name": "审查轮次",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 188,
+   "line": 1370,
+   "col": 5,
+   "name": "审查结论",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 189,
+   "line": 1370,
+   "col": 6,
+   "name": "发现摘要",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 190,
+   "line": 1370,
+   "col": 7,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 191,
+   "line": 1378,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 192,
+   "line": 1378,
+   "col": 2,
+   "name": "产出文档",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 193,
+   "line": 1378,
+   "col": 3,
+   "name": "文件指纹",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 194,
+   "line": 1378,
+   "col": 4,
+   "name": "展示落点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 195,
+   "line": 1378,
+   "col": 5,
+   "name": "讨论要点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 196,
+   "line": 1378,
+   "col": 6,
+   "name": "确认结论",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 197,
+   "line": 1378,
+   "col": 7,
+   "name": "确认人员",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 198,
+   "line": 1378,
+   "col": 8,
+   "name": "记录时间",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 199,
+   "line": 1386,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 200,
+   "line": 1386,
+   "col": 2,
+   "name": "依据文件",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 201,
+   "line": 1386,
+   "col": 3,
+   "name": "文件版本",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 202,
+   "line": 1386,
+   "col": 4,
+   "name": "文件指纹",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 203,
+   "line": 1386,
+   "col": 5,
+   "name": "使用用途",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 204,
+   "line": 1386,
+   "col": 6,
+   "name": "登记日期",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 205,
+   "line": 1400,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 206,
+   "line": 1400,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 207,
+   "line": 1400,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 208,
+   "line": 1415,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 209,
+   "line": 1415,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 210,
+   "line": 1415,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 211,
+   "line": 1430,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 212,
+   "line": 1430,
+   "col": 2,
+   "name": "核对项目",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 213,
+   "line": 1430,
+   "col": 3,
+   "name": "核对依据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 214,
+   "line": 1430,
+   "col": 4,
+   "name": "核对结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 215,
+   "line": 1430,
+   "col": 5,
+   "name": "证据位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 216,
+   "line": 1438,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 217,
+   "line": 1438,
+   "col": 2,
+   "name": "审查对象",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 218,
+   "line": 1438,
+   "col": 3,
+   "name": "审查依据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 219,
+   "line": 1438,
+   "col": 4,
+   "name": "审查结论",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 220,
+   "line": 1438,
+   "col": 5,
+   "name": "发现摘要",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 221,
+   "line": 1438,
+   "col": 6,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 222,
+   "line": 1438,
+   "col": 7,
+   "name": "审查人员",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 223,
+   "line": 1438,
+   "col": 8,
+   "name": "起止时间",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 224,
+   "line": 1442,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 225,
+   "line": 1442,
+   "col": 2,
+   "name": "文档名称与指纹",
+   "chars": 7,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 226,
+   "line": 1442,
+   "col": 3,
+   "name": "审查轮次",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 227,
+   "line": 1442,
+   "col": 4,
+   "name": "审查结论",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 228,
+   "line": 1442,
+   "col": 5,
+   "name": "发现摘要",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 229,
+   "line": 1442,
+   "col": 6,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 230,
+   "line": 1452,
+   "col": 1,
+   "name": "项目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 231,
+   "line": 1452,
+   "col": 2,
+   "name": "内容",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 232,
+   "line": 1461,
+   "col": 1,
+   "name": "件名",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 233,
+   "line": 1461,
+   "col": 2,
+   "name": "层次",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 234,
+   "line": 1461,
+   "col": 3,
+   "name": "项目",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 235,
+   "line": 1461,
+   "col": 4,
+   "name": "段落",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 236,
+   "line": 1467,
+   "col": 1,
+   "name": "序号",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 237,
+   "line": 1467,
+   "col": 2,
+   "name": "位置",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 238,
+   "line": 1467,
+   "col": 3,
+   "name": "判据",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 239,
+   "line": 1467,
+   "col": 4,
+   "name": "现象",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 240,
+   "line": 1467,
+   "col": 5,
+   "name": "档位",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "改写",
+   "note": "改为「质量档位」"
+  },
+  {
+   "seq": 241,
+   "line": 1467,
+   "col": 6,
+   "name": "处置建议",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 242,
+   "line": 1473,
+   "col": 1,
+   "name": "缺陷",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 243,
+   "line": 1473,
+   "col": 2,
+   "name": "报出",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "改写",
+   "note": "改为「报出结果」"
+  },
+  {
+   "seq": 244,
+   "line": 1481,
+   "col": 1,
+   "name": "read_id",
+   "chars": 0,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "机器字段名"
+  },
+  {
+   "seq": 245,
+   "line": 1481,
+   "col": 2,
+   "name": "文件",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 246,
+   "line": 1481,
+   "col": 3,
+   "name": "行段",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 247,
+   "line": 1487,
+   "col": 1,
+   "name": "件名",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 248,
+   "line": 1487,
+   "col": 2,
+   "name": "结论",
+   "chars": 2,
+   "flags": "不足四",
+   "disposition": "保留",
+   "note": "两三个字已定字段名"
+  },
+  {
+   "seq": 249,
+   "line": 1499,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 250,
+   "line": 1499,
+   "col": 2,
+   "name": "材料名称与规则",
+   "chars": 7,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 251,
+   "line": 1499,
+   "col": 3,
+   "name": "文件路径",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 252,
+   "line": 1499,
+   "col": 4,
+   "name": "读到行号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 253,
+   "line": 1499,
+   "col": 5,
+   "name": "文件版本",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 254,
+   "line": 1499,
+   "col": 6,
+   "name": "阅读深度",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 255,
+   "line": 1499,
+   "col": 7,
+   "name": "元文件或工作件",
+   "chars": 7,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 256,
+   "line": 1499,
+   "col": 8,
+   "name": "支撑段落",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 257,
+   "line": 1503,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 258,
+   "line": 1503,
+   "col": 2,
+   "name": "要求或长相",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 259,
+   "line": 1503,
+   "col": 3,
+   "name": "落实位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 260,
+   "line": 1503,
+   "col": 4,
+   "name": "合例说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 261,
+   "line": 1503,
+   "col": 5,
+   "name": "反例说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 262,
+   "line": 1507,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 263,
+   "line": 1507,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 264,
+   "line": 1507,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 265,
+   "line": 1519,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 266,
+   "line": 1519,
+   "col": 2,
+   "name": "文件路径",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 267,
+   "line": 1519,
+   "col": 3,
+   "name": "读到行号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 268,
+   "line": 1519,
+   "col": 4,
+   "name": "指纹前八位",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 269,
+   "line": 1519,
+   "col": 5,
+   "name": "阅读起止",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 270,
+   "line": 1519,
+   "col": 6,
+   "name": "理解起止",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 271,
+   "line": 1519,
+   "col": 7,
+   "name": "原文引句",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 272,
+   "line": 1525,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 273,
+   "line": 1525,
+   "col": 2,
+   "name": "过程文档",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 274,
+   "line": 1525,
+   "col": 3,
+   "name": "审核依据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 275,
+   "line": 1525,
+   "col": 4,
+   "name": "要求内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 276,
+   "line": 1525,
+   "col": 5,
+   "name": "读据位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 277,
+   "line": 1525,
+   "col": 6,
+   "name": "合例说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 278,
+   "line": 1525,
+   "col": 7,
+   "name": "反例说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 279,
+   "line": 1533,
+   "col": 1,
+   "name": "内涵项目名称",
+   "chars": 6,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 280,
+   "line": 1533,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 281,
+   "line": 1533,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 282,
+   "line": 1542,
+   "col": 1,
+   "name": "道理项目名称",
+   "chars": 6,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 283,
+   "line": 1542,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 284,
+   "line": 1542,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 285,
+   "line": 1554,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 286,
+   "line": 1554,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 287,
+   "line": 1554,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 288,
+   "line": 1562,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 289,
+   "line": 1562,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 290,
+   "line": 1562,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 291,
+   "line": 1571,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 292,
+   "line": 1571,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 293,
+   "line": 1571,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 294,
+   "line": 1580,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 295,
+   "line": 1580,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 296,
+   "line": 1580,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 297,
+   "line": 1589,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 298,
+   "line": 1589,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 299,
+   "line": 1589,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 300,
+   "line": 1599,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 301,
+   "line": 1599,
+   "col": 2,
+   "name": "读者问题",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 302,
+   "line": 1599,
+   "col": 3,
+   "name": "覆盖判据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 303,
+   "line": 1599,
+   "col": 4,
+   "name": "认知次序",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 304,
+   "line": 1599,
+   "col": 5,
+   "name": "自足核对",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 305,
+   "line": 1607,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 306,
+   "line": 1607,
+   "col": 2,
+   "name": "概念名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 307,
+   "line": 1607,
+   "col": 3,
+   "name": "概念定义",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 308,
+   "line": 1607,
+   "col": 4,
+   "name": "基本理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 309,
+   "line": 1607,
+   "col": 5,
+   "name": "分开判据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 310,
+   "line": 1611,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 311,
+   "line": 1611,
+   "col": 2,
+   "name": "属性名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 312,
+   "line": 1611,
+   "col": 3,
+   "name": "属性定义",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 313,
+   "line": 1611,
+   "col": 4,
+   "name": "取值形态",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 314,
+   "line": 1611,
+   "col": 5,
+   "name": "基本理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 315,
+   "line": 1611,
+   "col": 6,
+   "name": "分开判据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 316,
+   "line": 1615,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 317,
+   "line": 1615,
+   "col": 2,
+   "name": "原则名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 318,
+   "line": 1615,
+   "col": 3,
+   "name": "原则内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 319,
+   "line": 1615,
+   "col": 4,
+   "name": "基本理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 320,
+   "line": 1615,
+   "col": 5,
+   "name": "分开判据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 321,
+   "line": 1619,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 322,
+   "line": 1619,
+   "col": 2,
+   "name": "落选名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 323,
+   "line": 1619,
+   "col": 3,
+   "name": "落选理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 324,
+   "line": 1627,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 325,
+   "line": 1627,
+   "col": 2,
+   "name": "术语名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 326,
+   "line": 1627,
+   "col": 3,
+   "name": "英文别名",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 327,
+   "line": 1627,
+   "col": 4,
+   "name": "术语类别",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 328,
+   "line": 1627,
+   "col": 5,
+   "name": "术语等级",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 329,
+   "line": 1627,
+   "col": 6,
+   "name": "首现行号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 330,
+   "line": 1627,
+   "col": 7,
+   "name": "定义位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 331,
+   "line": 1627,
+   "col": 8,
+   "name": "权威出处",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 332,
+   "line": 1627,
+   "col": 9,
+   "name": "架构落点",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 333,
+   "line": 1627,
+   "col": 10,
+   "name": "收录理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 334,
+   "line": 1635,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 335,
+   "line": 1635,
+   "col": 2,
+   "name": "术语名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 336,
+   "line": 1635,
+   "col": 3,
+   "name": "当前用法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 337,
+   "line": 1635,
+   "col": 4,
+   "name": "前序用法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 338,
+   "line": 1635,
+   "col": 5,
+   "name": "再次用法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 339,
+   "line": 1635,
+   "col": 6,
+   "name": "核对结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 340,
+   "line": 1643,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 341,
+   "line": 1643,
+   "col": 2,
+   "name": "主线段落",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 342,
+   "line": 1643,
+   "col": 3,
+   "name": "概要簇名",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 343,
+   "line": 1643,
+   "col": 4,
+   "name": "目标名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 344,
+   "line": 1643,
+   "col": 5,
+   "name": "目的解锁",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 345,
+   "line": 1643,
+   "col": 6,
+   "name": "兑现位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 346,
+   "line": 1651,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 347,
+   "line": 1651,
+   "col": 2,
+   "name": "毛病名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 348,
+   "line": 1651,
+   "col": 3,
+   "name": "常见表现",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 349,
+   "line": 1651,
+   "col": 4,
+   "name": "防范办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 350,
+   "line": 1659,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 351,
+   "line": 1659,
+   "col": 2,
+   "name": "检查项目",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 352,
+   "line": 1659,
+   "col": 3,
+   "name": "检查方法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 353,
+   "line": 1659,
+   "col": 4,
+   "name": "通过情况",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 354,
+   "line": 1659,
+   "col": 5,
+   "name": "证据位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 355,
+   "line": 1667,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 356,
+   "line": 1667,
+   "col": 2,
+   "name": "材料名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 357,
+   "line": 1667,
+   "col": 3,
+   "name": "文件版本",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 358,
+   "line": 1667,
+   "col": 4,
+   "name": "页码位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 359,
+   "line": 1671,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 360,
+   "line": 1671,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 361,
+   "line": 1671,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 362,
+   "line": 1677,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 363,
+   "line": 1677,
+   "col": 2,
+   "name": "读到位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 364,
+   "line": 1677,
+   "col": 3,
+   "name": "卡点类型",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 365,
+   "line": 1677,
+   "col": 4,
+   "name": "回执数目",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 366,
+   "line": 1677,
+   "col": 5,
+   "name": "处置类别",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 367,
+   "line": 1677,
+   "col": 6,
+   "name": "处置位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 368,
+   "line": 1685,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 369,
+   "line": 1685,
+   "col": 2,
+   "name": "断言内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 370,
+   "line": 1685,
+   "col": 3,
+   "name": "文件路径",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 371,
+   "line": 1685,
+   "col": 4,
+   "name": "引文行号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 372,
+   "line": 1685,
+   "col": 5,
+   "name": "指纹前八位",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 373,
+   "line": 1685,
+   "col": 6,
+   "name": "原文引句",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 374,
+   "line": 1685,
+   "col": 7,
+   "name": "检索记录",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 375,
+   "line": 1695,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 376,
+   "line": 1695,
+   "col": 2,
+   "name": "材料名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 377,
+   "line": 1695,
+   "col": 3,
+   "name": "文件版本",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 378,
+   "line": 1695,
+   "col": 4,
+   "name": "文件路径",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 379,
+   "line": 1695,
+   "col": 5,
+   "name": "判定档次",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 380,
+   "line": 1695,
+   "col": 6,
+   "name": "判定理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 381,
+   "line": 1695,
+   "col": 7,
+   "name": "使用用途",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 382,
+   "line": 1703,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 383,
+   "line": 1703,
+   "col": 2,
+   "name": "原料名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 384,
+   "line": 1703,
+   "col": 3,
+   "name": "文件版本",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 385,
+   "line": 1703,
+   "col": 4,
+   "name": "材料位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 386,
+   "line": 1703,
+   "col": 5,
+   "name": "文档用法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 387,
+   "line": 1711,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 388,
+   "line": 1711,
+   "col": 2,
+   "name": "权威条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 389,
+   "line": 1711,
+   "col": 3,
+   "name": "落点节次",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 390,
+   "line": 1711,
+   "col": 4,
+   "name": "拟写句子",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 391,
+   "line": 1711,
+   "col": 5,
+   "name": "定稿句子",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 392,
+   "line": 1719,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 393,
+   "line": 1719,
+   "col": 2,
+   "name": "回查项目",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 394,
+   "line": 1719,
+   "col": 3,
+   "name": "料单位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 395,
+   "line": 1719,
+   "col": 4,
+   "name": "第一关出处",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 396,
+   "line": 1719,
+   "col": 5,
+   "name": "核对结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 397,
+   "line": 1719,
+   "col": 6,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 398,
+   "line": 1729,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 399,
+   "line": 1729,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 400,
+   "line": 1729,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 401,
+   "line": 1739,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 402,
+   "line": 1739,
+   "col": 2,
+   "name": "块题名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 403,
+   "line": 1739,
+   "col": 3,
+   "name": "兑现题面段",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 404,
+   "line": 1739,
+   "col": 4,
+   "name": "交出内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 405,
+   "line": 1739,
+   "col": 5,
+   "name": "判定依据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 406,
+   "line": 1739,
+   "col": 6,
+   "name": "接续位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 407,
+   "line": 1743,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 408,
+   "line": 1743,
+   "col": 2,
+   "name": "所属块名",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 409,
+   "line": 1743,
+   "col": 3,
+   "name": "节题名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 410,
+   "line": 1743,
+   "col": 4,
+   "name": "案例位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 411,
+   "line": 1743,
+   "col": 5,
+   "name": "末句类型",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 412,
+   "line": 1743,
+   "col": 6,
+   "name": "兑现位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 413,
+   "line": 1751,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 414,
+   "line": 1751,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 415,
+   "line": 1751,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 416,
+   "line": 1759,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 417,
+   "line": 1759,
+   "col": 2,
+   "name": "文件路径",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 418,
+   "line": 1759,
+   "col": 3,
+   "name": "读到行号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 419,
+   "line": 1759,
+   "col": 4,
+   "name": "文件指纹",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 420,
+   "line": 1759,
+   "col": 5,
+   "name": "阅读起止",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 421,
+   "line": 1759,
+   "col": 6,
+   "name": "理解起止",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 422,
+   "line": 1759,
+   "col": 7,
+   "name": "原文引句",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 423,
+   "line": 1767,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 424,
+   "line": 1767,
+   "col": 2,
+   "name": "标题编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 425,
+   "line": 1767,
+   "col": 3,
+   "name": "题面文字",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 426,
+   "line": 1767,
+   "col": 4,
+   "name": "汉字数量",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 427,
+   "line": 1767,
+   "col": 5,
+   "name": "形式关结果",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 428,
+   "line": 1767,
+   "col": 6,
+   "name": "所带词语",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 429,
+   "line": 1777,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 430,
+   "line": 1777,
+   "col": 2,
+   "name": "引文术语",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 431,
+   "line": 1777,
+   "col": 3,
+   "name": "英文特征串",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 432,
+   "line": 1777,
+   "col": 4,
+   "name": "文件路径",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 433,
+   "line": 1777,
+   "col": 5,
+   "name": "命中条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 434,
+   "line": 1777,
+   "col": 6,
+   "name": "版本年号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 435,
+   "line": 1777,
+   "col": 7,
+   "name": "核验结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 436,
+   "line": 1777,
+   "col": 8,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 437,
+   "line": 1785,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 438,
+   "line": 1785,
+   "col": 2,
+   "name": "量测项目",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 439,
+   "line": 1785,
+   "col": 3,
+   "name": "读数结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 440,
+   "line": 1785,
+   "col": 4,
+   "name": "红线上限",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 441,
+   "line": 1785,
+   "col": 5,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 442,
+   "line": 1793,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 443,
+   "line": 1793,
+   "col": 2,
+   "name": "改动位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 444,
+   "line": 1793,
+   "col": 3,
+   "name": "改前原文",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 445,
+   "line": 1793,
+   "col": 4,
+   "name": "改后文字",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 446,
+   "line": 1793,
+   "col": 5,
+   "name": "改动类型",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 447,
+   "line": 1793,
+   "col": 6,
+   "name": "挂靠判据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 448,
+   "line": 1793,
+   "col": 7,
+   "name": "复算结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 449,
+   "line": 1801,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 450,
+   "line": 1801,
+   "col": 2,
+   "name": "重复事项",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 451,
+   "line": 1801,
+   "col": 3,
+   "name": "出现位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 452,
+   "line": 1801,
+   "col": 4,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 453,
+   "line": 1801,
+   "col": 5,
+   "name": "剩余字数",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 454,
+   "line": 1809,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 455,
+   "line": 1809,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 456,
+   "line": 1809,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 457,
+   "line": 1818,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 458,
+   "line": 1818,
+   "col": 2,
+   "name": "文件路径",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 459,
+   "line": 1818,
+   "col": 3,
+   "name": "读到行号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 460,
+   "line": 1818,
+   "col": 4,
+   "name": "文件指纹",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 461,
+   "line": 1818,
+   "col": 5,
+   "name": "阅读起止",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 462,
+   "line": 1818,
+   "col": 6,
+   "name": "理解起止",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 463,
+   "line": 1818,
+   "col": 7,
+   "name": "原文引句",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 464,
+   "line": 1826,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 465,
+   "line": 1826,
+   "col": 2,
+   "name": "问题名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 466,
+   "line": 1826,
+   "col": 3,
+   "name": "回执条数",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 467,
+   "line": 1826,
+   "col": 4,
+   "name": "卡点位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 468,
+   "line": 1826,
+   "col": 5,
+   "name": "处置类别",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 469,
+   "line": 1826,
+   "col": 6,
+   "name": "处置位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 470,
+   "line": 1830,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 471,
+   "line": 1830,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 472,
+   "line": 1830,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 473,
+   "line": 1840,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 474,
+   "line": 1840,
+   "col": 2,
+   "name": "量测项目",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 475,
+   "line": 1840,
+   "col": 3,
+   "name": "改前读数",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 476,
+   "line": 1840,
+   "col": 4,
+   "name": "改后读数",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 477,
+   "line": 1840,
+   "col": 5,
+   "name": "差值结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 478,
+   "line": 1840,
+   "col": 6,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 479,
+   "line": 1844,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 480,
+   "line": 1844,
+   "col": 2,
+   "name": "承重句编号",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 481,
+   "line": 1844,
+   "col": 3,
+   "name": "定稿句子",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 482,
+   "line": 1844,
+   "col": 4,
+   "name": "核对结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 483,
+   "line": 1852,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 484,
+   "line": 1852,
+   "col": 2,
+   "name": "句序编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 485,
+   "line": 1852,
+   "col": 3,
+   "name": "原句文字",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 486,
+   "line": 1852,
+   "col": 4,
+   "name": "改后文字",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 487,
+   "line": 1852,
+   "col": 5,
+   "name": "扫描类别",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 488,
+   "line": 1852,
+   "col": 6,
+   "name": "处置理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 489,
+   "line": 1862,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 490,
+   "line": 1862,
+   "col": 2,
+   "name": "术语名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 491,
+   "line": 1862,
+   "col": 3,
+   "name": "英文别名",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 492,
+   "line": 1862,
+   "col": 4,
+   "name": "术语类别",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 493,
+   "line": 1862,
+   "col": 5,
+   "name": "标准核对",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 494,
+   "line": 1862,
+   "col": 6,
+   "name": "首现行号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 495,
+   "line": 1862,
+   "col": 7,
+   "name": "定义位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 496,
+   "line": 1862,
+   "col": 8,
+   "name": "权威出处",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 497,
+   "line": 1870,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 498,
+   "line": 1870,
+   "col": 2,
+   "name": "概念名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 499,
+   "line": 1870,
+   "col": 3,
+   "name": "权威定义原文",
+   "chars": 6,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 500,
+   "line": 1870,
+   "col": 4,
+   "name": "权威出处",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 501,
+   "line": 1870,
+   "col": 5,
+   "name": "版本条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 502,
+   "line": 1870,
+   "col": 6,
+   "name": "文档用法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 503,
+   "line": 1870,
+   "col": 7,
+   "name": "一致性判定",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 504,
+   "line": 1870,
+   "col": 8,
+   "name": "核对行号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 505,
+   "line": 1878,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 506,
+   "line": 1878,
+   "col": 2,
+   "name": "组别名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 507,
+   "line": 1878,
+   "col": 3,
+   "name": "所在位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 508,
+   "line": 1878,
+   "col": 4,
+   "name": "原文摘句",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 509,
+   "line": 1878,
+   "col": 5,
+   "name": "问题说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 510,
+   "line": 1878,
+   "col": 6,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 511,
+   "line": 1878,
+   "col": 7,
+   "name": "建议改法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 512,
+   "line": 1886,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 513,
+   "line": 1886,
+   "col": 2,
+   "name": "术语名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 514,
+   "line": 1886,
+   "col": 3,
+   "name": "术语类别",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 515,
+   "line": 1886,
+   "col": 4,
+   "name": "判定依据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 516,
+   "line": 1886,
+   "col": 5,
+   "name": "审查结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 517,
+   "line": 1886,
+   "col": 6,
+   "name": "过程记录",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 518,
+   "line": 1894,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 519,
+   "line": 1894,
+   "col": 2,
+   "name": "代理类型",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 520,
+   "line": 1894,
+   "col": 3,
+   "name": "核对对象",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 521,
+   "line": 1894,
+   "col": 4,
+   "name": "核对结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 522,
+   "line": 1894,
+   "col": 5,
+   "name": "发现说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 523,
+   "line": 1894,
+   "col": 6,
+   "name": "证据位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 524,
+   "line": 1902,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 525,
+   "line": 1902,
+   "col": 2,
+   "name": "章节名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 526,
+   "line": 1902,
+   "col": 3,
+   "name": "内容要求",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 527,
+   "line": 1902,
+   "col": 4,
+   "name": "完成情况",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 528,
+   "line": 1910,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 529,
+   "line": 1910,
+   "col": 2,
+   "name": "不一致编号",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 530,
+   "line": 1910,
+   "col": 3,
+   "name": "处置建议",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 531,
+   "line": 1910,
+   "col": 4,
+   "name": "处置类别",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 532,
+   "line": 1910,
+   "col": 5,
+   "name": "处置结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 533,
+   "line": 1910,
+   "col": 6,
+   "name": "复核人员",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 534,
+   "line": 1910,
+   "col": 7,
+   "name": "复核时间",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 535,
+   "line": 1914,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 536,
+   "line": 1914,
+   "col": 2,
+   "name": "处置位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 537,
+   "line": 1914,
+   "col": 3,
+   "name": "改前原文",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 538,
+   "line": 1914,
+   "col": 4,
+   "name": "改后文字",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 539,
+   "line": 1914,
+   "col": 5,
+   "name": "挂靠判据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 540,
+   "line": 1914,
+   "col": 6,
+   "name": "复核结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 541,
+   "line": 1924,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 542,
+   "line": 1924,
+   "col": 2,
+   "name": "检查项目",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 543,
+   "line": 1924,
+   "col": 3,
+   "name": "检查方法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 544,
+   "line": 1924,
+   "col": 4,
+   "name": "检查结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 545,
+   "line": 1924,
+   "col": 5,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 546,
+   "line": 1932,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 547,
+   "line": 1932,
+   "col": 2,
+   "name": "核对对象",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 548,
+   "line": 1932,
+   "col": 3,
+   "name": "所在位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 549,
+   "line": 1932,
+   "col": 4,
+   "name": "原文摘句",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 550,
+   "line": 1932,
+   "col": 5,
+   "name": "问题说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 551,
+   "line": 1932,
+   "col": 6,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 552,
+   "line": 1940,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 553,
+   "line": 1940,
+   "col": 2,
+   "name": "搜索位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 554,
+   "line": 1940,
+   "col": 3,
+   "name": "旧题出现处",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 555,
+   "line": 1940,
+   "col": 4,
+   "name": "判定结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 556,
+   "line": 1940,
+   "col": 5,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 557,
+   "line": 1940,
+   "col": 6,
+   "name": "不改理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 558,
+   "line": 1948,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 559,
+   "line": 1948,
+   "col": 2,
+   "name": "改动位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 560,
+   "line": 1948,
+   "col": 3,
+   "name": "改动前文",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 561,
+   "line": 1948,
+   "col": 4,
+   "name": "改动后文",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 562,
+   "line": 1948,
+   "col": 5,
+   "name": "挂靠判据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 563,
+   "line": 1948,
+   "col": 6,
+   "name": "内容影响",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 564,
+   "line": 1956,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 565,
+   "line": 1956,
+   "col": 2,
+   "name": "段落位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 566,
+   "line": 1956,
+   "col": 3,
+   "name": "功能类型",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 567,
+   "line": 1956,
+   "col": 4,
+   "name": "功能句子",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 568,
+   "line": 1956,
+   "col": 5,
+   "name": "核对结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 569,
+   "line": 1964,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 570,
+   "line": 1964,
+   "col": 2,
+   "name": "段落位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 571,
+   "line": 1964,
+   "col": 3,
+   "name": "段落功能",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 572,
+   "line": 1964,
+   "col": 4,
+   "name": "改动情况",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 573,
+   "line": 1964,
+   "col": 5,
+   "name": "挂靠判据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 574,
+   "line": 1964,
+   "col": 6,
+   "name": "改动前文",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 575,
+   "line": 1964,
+   "col": 7,
+   "name": "改动后文",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 576,
+   "line": 1972,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 577,
+   "line": 1972,
+   "col": 2,
+   "name": "段落位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 578,
+   "line": 1972,
+   "col": 3,
+   "name": "未动理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 579,
+   "line": 1972,
+   "col": 4,
+   "name": "核对结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 580,
+   "line": 1980,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 581,
+   "line": 1980,
+   "col": 2,
+   "name": "候选字词",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 582,
+   "line": 1980,
+   "col": 3,
+   "name": "原句文字",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 583,
+   "line": 1980,
+   "col": 4,
+   "name": "词素判定",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 584,
+   "line": 1980,
+   "col": 5,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 585,
+   "line": 1980,
+   "col": 6,
+   "name": "改后文字",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 586,
+   "line": 1980,
+   "col": 7,
+   "name": "判留理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 587,
+   "line": 1988,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 588,
+   "line": 1988,
+   "col": 2,
+   "name": "断点位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 589,
+   "line": 1988,
+   "col": 3,
+   "name": "断点类型",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 590,
+   "line": 1988,
+   "col": 4,
+   "name": "停下原因",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 591,
+   "line": 1988,
+   "col": 5,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 592,
+   "line": 1996,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 593,
+   "line": 1996,
+   "col": 2,
+   "name": "冷读段落",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 594,
+   "line": 1996,
+   "col": 3,
+   "name": "读不顺说明",
+   "chars": 5,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 595,
+   "line": 1996,
+   "col": 4,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 596,
+   "line": 1996,
+   "col": 5,
+   "name": "复核结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 597,
+   "line": 2004,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 598,
+   "line": 2004,
+   "col": 2,
+   "name": "复核位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 599,
+   "line": 2004,
+   "col": 3,
+   "name": "问题说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 600,
+   "line": 2004,
+   "col": 4,
+   "name": "挂靠判据",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 601,
+   "line": 2004,
+   "col": 5,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 602,
+   "line": 2004,
+   "col": 6,
+   "name": "复核结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 603,
+   "line": 2012,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 604,
+   "line": 2012,
+   "col": 2,
+   "name": "代理建议",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 605,
+   "line": 2012,
+   "col": 3,
+   "name": "判定结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 606,
+   "line": 2012,
+   "col": 4,
+   "name": "理由说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 607,
+   "line": 2012,
+   "col": 5,
+   "name": "改动位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 608,
+   "line": 2012,
+   "col": 6,
+   "name": "报备对象",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 609,
+   "line": 2020,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 610,
+   "line": 2020,
+   "col": 2,
+   "name": "读数项目",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 611,
+   "line": 2020,
+   "col": 3,
+   "name": "改前读数",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 612,
+   "line": 2020,
+   "col": 4,
+   "name": "改后读数",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 613,
+   "line": 2020,
+   "col": 5,
+   "name": "范本单元读数",
+   "chars": 6,
+   "flags": "代词:本",
+   "disposition": "保留",
+   "note": "『本』为『范本』词内字，非代词"
+  },
+  {
+   "seq": 614,
+   "line": 2020,
+   "col": 6,
+   "name": "上限目标",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 615,
+   "line": 2020,
+   "col": 7,
+   "name": "判定结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 616,
+   "line": 2030,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 617,
+   "line": 2030,
+   "col": 2,
+   "name": "通读位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 618,
+   "line": 2030,
+   "col": 3,
+   "name": "停顿类型",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 619,
+   "line": 2030,
+   "col": 4,
+   "name": "停顿说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 620,
+   "line": 2030,
+   "col": 5,
+   "name": "代理报否",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 621,
+   "line": 2030,
+   "col": 6,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 622,
+   "line": 2038,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 623,
+   "line": 2038,
+   "col": 2,
+   "name": "问题类型",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 624,
+   "line": 2038,
+   "col": 3,
+   "name": "所在位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 625,
+   "line": 2038,
+   "col": 4,
+   "name": "读者说明",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 626,
+   "line": 2038,
+   "col": 5,
+   "name": "处置办法",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 627,
+   "line": 2046,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 628,
+   "line": 2046,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 629,
+   "line": 2046,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 630,
+   "line": 2059,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 631,
+   "line": 2059,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 632,
+   "line": 2059,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 633,
+   "line": 2070,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 634,
+   "line": 2070,
+   "col": 2,
+   "name": "记录类别",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 635,
+   "line": 2070,
+   "col": 3,
+   "name": "文档名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 636,
+   "line": 2070,
+   "col": 4,
+   "name": "文件指纹",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 637,
+   "line": 2070,
+   "col": 5,
+   "name": "存放位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 638,
+   "line": 2078,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 639,
+   "line": 2078,
+   "col": 2,
+   "name": "写回位置",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 640,
+   "line": 2078,
+   "col": 3,
+   "name": "写回内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 641,
+   "line": 2078,
+   "col": 4,
+   "name": "核对结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 642,
+   "line": 2086,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 643,
+   "line": 2086,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 644,
+   "line": 2086,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 645,
+   "line": 2100,
+   "col": 1,
+   "name": "项目编号",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 646,
+   "line": 2100,
+   "col": 2,
+   "name": "待裁问题",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 647,
+   "line": 2100,
+   "col": 3,
+   "name": "取舍方案",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 648,
+   "line": 2100,
+   "col": 4,
+   "name": "建议方案",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 649,
+   "line": 2100,
+   "col": 5,
+   "name": "建议理由",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 650,
+   "line": 2100,
+   "col": 6,
+   "name": "裁定结果",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 651,
+   "line": 2100,
+   "col": 7,
+   "name": "裁定人员",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 652,
+   "line": 2108,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 653,
+   "line": 2108,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 654,
+   "line": 2108,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 655,
+   "line": 2121,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 656,
+   "line": 2121,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 657,
+   "line": 2121,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 658,
+   "line": 2134,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 659,
+   "line": 2134,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 660,
+   "line": 2134,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 661,
+   "line": 2147,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 662,
+   "line": 2147,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 663,
+   "line": 2147,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 664,
+   "line": 2160,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 665,
+   "line": 2160,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 666,
+   "line": 2160,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 667,
+   "line": 2173,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 668,
+   "line": 2173,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 669,
+   "line": 2173,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 670,
+   "line": 2188,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 671,
+   "line": 2188,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 672,
+   "line": 2188,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 673,
+   "line": 2202,
+   "col": 1,
+   "name": "项目名称",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 674,
+   "line": 2202,
+   "col": 2,
+   "name": "填写内容",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  },
+  {
+   "seq": 675,
+   "line": 2202,
+   "col": 3,
+   "name": "依据条款",
+   "chars": 4,
+   "flags": "",
+   "disposition": "不适用",
+   "note": ""
+  }
+ ]
+}
