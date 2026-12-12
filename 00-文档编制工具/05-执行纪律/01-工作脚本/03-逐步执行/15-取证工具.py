@@ -138,81 +138,26 @@ def 发布_main() -> int:
     task_root = Path(args.task_root).resolve()
 
     broker = Path(__file__).resolve().parents[2] / "08-发布broker" / "01-发布.py"
-    if broker.is_file():
-        payload = {
-            "step": args.step,
-            "from": args.src,
-            "out": args.out,
-            "task_root": str(task_root),
-        }
-        r = subprocess.run(
-            [sys.executable, str(broker)],
-            input=json.dumps(payload, ensure_ascii=False),
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-        )
-        if r.stdout:
-            sys.stdout.write(r.stdout)
-        if r.stderr:
-            sys.stderr.write(r.stderr)
-        return r.returncode
-
-    ledger = Ledger(task_root / "取证事件.jsonl")
-    events = ledger.load()
-
-    read_ids = [
-        e.get("read_id") for e in events
-        if e.get("event") == "read" and e.get("step") == args.step
-    ]
-    if not read_ids:
-        print("本步还没有读事件；先跑 取引句.py，再发布产出。")
-        return 1
-
-    src = resolve_input(args.src, task_root)
-    if not src.is_file():
-        print(f"暂存稿不存在：{src}")
+    if not broker.is_file():
+        print(f"发布 broker 不存在：{broker}；正本只由 broker 写，拒发布。")
         return 2
 
-    out = Path(args.out)
-    if not out.is_absolute():
-        out = (task_root / out).resolve()
-    out.parent.mkdir(parents=True, exist_ok=True)
-
-    sid = session_id()
-    _, here = state_at(task_root)
-    if here and here.get("active"):
-        owner = owner_session(here)
-        if owner and owner != sid:
-            print(f"任务根由另一会话持有：{owner}；本会话不发布。")
-            return 2
-    _, st = active_state(anchor=task_root, session_id=sid, fallback_single=True)
-    rec = document_conflict(out, sid, task_root)
-    if rec:
-        print(f"文档 {out} 已由会话 {rec.get('session_id') or '无主'}"
-              f"（批次 {rec.get('batch', '')}）占用；本会话不发布。")
-        return 2
-    if st and st.get("active"):
-        ok, why = claim_document(out, st, task_root)
-        if not ok:
-            print(why)
-            return 2
-
-    text = src.read_text(encoding="utf-8", errors="replace")
-    atomic_write_text(out, text)
-    fp = sha8(out)
-
-    ledger.append({
-        "event": "publish",
+    payload = {
         "step": args.step,
-        "out": str(out).replace("\\", "/"),
-        "fp": fp,
-        "read_id": read_ids[-1],
-        "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
-    })
-
-    print(f"已发布 {out}")
-    print(f"指纹 {fp}")
-    print(f"绑定读事件 {read_ids[-1]}")
-    return 0
+        "from": args.src,
+        "out": args.out,
+        "task_root": str(task_root),
+    }
+    r = subprocess.run(
+        [sys.executable, str(broker)],
+        input=json.dumps(payload, ensure_ascii=False),
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if r.stdout:
+        sys.stdout.write(r.stdout)
+    if r.stderr:
+        sys.stderr.write(r.stderr)
+    return r.returncode
 
 子命令 = {
     "取引句": 取引句_main,

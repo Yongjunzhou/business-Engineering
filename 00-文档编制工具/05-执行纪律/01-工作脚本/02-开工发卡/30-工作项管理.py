@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""占用管理：查看活动批次与文档占用；由确认人释放任务根。
+"""工作项管理：查看、聚焦、交接、关闭工作项与文档占用；由确认人释放任务根。
 
 用法：
-    python 30-占用管理.py 查看 [--root <仓库根>]
-    python 30-占用管理.py 释放 --task-root <任务根> --confirmer <名> --reason <由>
+    python3 30-工作项管理.py 查看 [--root <仓库根>]
+    python3 30-工作项管理.py 聚焦 --task-root <任务根> --work-item <工作项>
+    python3 30-工作项管理.py 交接 --task-root <任务根> --work-item <工作项> --new-session <会话号> --confirmer <名> --reason <由>
+    python3 30-工作项管理.py 关闭 --task-root <任务根> --work-item <工作项>
+    python3 30-工作项管理.py 释放 --task-root <任务根> --confirmer <名> --reason <由>
 
 查看只读状态与占用登记，顺手清掉已失效的登记。
+聚焦、交接、关闭写工作项状态并记开关台账。
 释放把任务根的 active 置假并记开关台账，再清掉该任务根名下的文档占用。
 """
 
