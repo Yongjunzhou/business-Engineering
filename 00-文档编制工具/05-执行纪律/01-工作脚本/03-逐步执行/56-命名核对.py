@@ -19,6 +19,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 SKIP_DIRS = {"__pycache__", ".git"}
+FIXED_FILES = {
+    "05-执行纪律/90-设计文档/01-基于作业指南的多对话多文档编制机制与方案.md",
+}
 
 
 def han_count(text: str) -> int:
@@ -33,6 +36,8 @@ def stem_of(p: Path) -> str:
 
 def exempt_file(p: Path, root: Path) -> bool:
     rel = p.relative_to(root)
+    if rel.as_posix() in FIXED_FILES:
+        return True
     if len(rel.parts) == 2 and rel.parts[0] == "00-指南手册":
         return True
     name = p.name
