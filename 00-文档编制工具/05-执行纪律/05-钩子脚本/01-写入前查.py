@@ -140,7 +140,7 @@ def check_target(target: Path, sid: str, cwd: Path) -> int:
                 f"文档冲突：{target} 落在另一会话的活动任务根内。"
                 f"任务根 {here.get('task_root')}｜批次 {here.get('batch')}｜"
                 f"步 {here.get('current_step')}｜会话 {owner}。"
-                f"先跑 30-占用管理.py 查看；由占用方收口，或由确认人释放。")
+                f"先跑 30-工作项管理.py 查看；由占用方收口，或由确认人释放。")
         return lock_check(target, here)
 
     _, own = active_state(session_id=sid, fallback_single=True)

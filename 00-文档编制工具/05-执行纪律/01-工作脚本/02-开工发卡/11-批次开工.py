@@ -176,7 +176,7 @@ def main() -> int:
             for x in taken:
                 print("  - " + x)
             print("要接管，加 --takeover --confirmer <名> --reason <由>；"
-                  "先跑 30-占用管理.py 查看。")
+                  "先跑 30-工作项管理.py 查看。")
             return 2
         if not (args.confirmer.strip() and args.reason.strip()):
             print("接管须 --confirmer 与 --reason")

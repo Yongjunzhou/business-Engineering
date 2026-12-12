@@ -328,7 +328,7 @@ AOS 整体是一个**业务工程化项目集**——为各类业务建立基于
 | 停点正本检查 | `python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/21-停点形式.py`（有命中退出码 1；`--report` 只报告） |
 | 读据核对 | `python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/18-读据核对.py <含读据表的md文件>`（引句不在标称行段、指纹不符或行号不全，退出码 1；`--report` 只报告） |
 | 执行纪律（五查、毒样、开工、门禁） | 五查 `python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py <步目录> [--profile 档型]`；毒样 `python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/08-毒样核对.py 回归 --poison <毒样根> --clean <干净步>`；开工 `python 00-文档编制工具/05-执行纪律/01-工作脚本/02-开工发卡/11-批次开工.py --guide <指南> --profile <档型> --batch <批次> --task-root <根> --output <产出> --input <文件:行段>`；门禁 `python 00-文档编制工具/05-执行纪律/01-工作脚本/04-收口交付/10-门禁红牌.py 批次 --task-root <根> --batch <批次>` |
-| 多会话占用查看与释放 | 查看 `python 00-文档编制工具/05-执行纪律/01-工作脚本/02-开工发卡/30-占用管理.py 查看`；释放 `python 00-文档编制工具/05-执行纪律/01-工作脚本/02-开工发卡/30-占用管理.py 释放 --task-root <根> --confirmer <名> --reason <由>`；换会话开工可加 `--takeover --confirmer <名> --reason <由>` |
+| 多会话占用查看与释放 | 查看 `python 00-文档编制工具/05-执行纪律/01-工作脚本/02-开工发卡/30-工作项管理.py 查看`；释放 `python 00-文档编制工具/05-执行纪律/01-工作脚本/02-开工发卡/30-工作项管理.py 释放 --task-root <根> --confirmer <名> --reason <由>`；换会话开工可加 `--takeover --confirmer <名> --reason <由>` |
 | Markdown → PDF | `node .ai-agent/tools/md2pdf/md2pdf.js <md路径> [输出.pdf]`；首次使用先在 `.ai-agent/tools/md2pdf/` 下 `npm install` |
 | 播客／访谈转写 | 在 `.ai-agent/tools/podcast2md/` 下 `pip install -r requirements.txt`，再 `python podcast2md.py "<链接或本地音频>" -o <输出目录>` |
 | AI 标识提交 | `.ai-agent/scripts/ai-commit.sh "<message>"` |

@@ -48,17 +48,49 @@ def 提交(args) -> int:
         print(f"整文件提交基版本不符：基 {base}，现行 {new}")
         return 2
     if args.whole:
+        manager = ""
+        reg = task_root / "文档登记.jsonl"
+        if reg.is_file():
+            for line in reg.read_text(encoding="utf-8", errors="replace").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    r = json.loads(line)
+                except Exception:
+                    continue
+                if str(r.get("document", "")) == str(doc):
+                    manager = str(r.get("manager", ""))
+        if manager and manager != args.work_item:
+            print(f"整文件权归管家：{doc} 的管家是 {manager}")
+            return 2
         allowed = [str(Path(a).resolve()) for a in args.allow]
         if not allowed and rec.get("document"):
             allowed = [str(Path(rec["document"]).resolve())]
         if allowed and not any(str(doc) == a or str(doc).startswith(a + "/") for a in allowed):
             print(f"整文件提交不在白名单：{doc}")
             return 2
+    patch_data = None
     if args.patch:
         patch = resolve_doc(args.patch, task_root)
         if not patch.is_file():
             print(f"补丁稿不存在：{patch}")
             return 2
+        if patch.suffix == ".json":
+            try:
+                patch_data = json.loads(patch.read_text(encoding="utf-8"))
+            except Exception:
+                print("补丁 JSON 读不了")
+                return 2
+    if args.apply:
+        if not patch_data or "anchor" not in patch_data or "replace" not in patch_data:
+            print("--apply 需要 JSON 补丁，含 anchor 与 replace")
+            return 2
+        text = doc.read_text(encoding="utf-8")
+        if patch_data["anchor"] not in text:
+            print(f"补丁锚点未找到：{patch_data['anchor'][:40]}")
+            return 2
+        doc.write_text(text.replace(patch_data["anchor"], patch_data["replace"], 1), encoding="utf-8")
+        new = sha8(doc)
     event = {
         "event": "commit",
         "work_item": args.work_item,
@@ -122,6 +154,8 @@ def main() -> int:
     p1.add_argument("--base", default="")
     p1.add_argument("--whole", action="store_true")
     p1.add_argument("--patch", default="")
+    p1.add_argument("--apply", action="store_true",
+                    help="补丁为 JSON，含 anchor 与 replace；加此开关才实际写入")
     p1.add_argument("--allow", action="append", default=[],
                     help="整文件提交白名单路径；可多次")
     p2 = sub.add_parser("并稿")

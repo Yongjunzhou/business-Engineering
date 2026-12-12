@@ -88,6 +88,9 @@ def main() -> int:
         return fail("no_work_item", "没有活动工作项或焦点")
     if rec.get("status") != "active":
         return fail("not_active", f"工作项状态不是 active：{rec.get('status')}")
+    exec_sess = str(rec.get("execution_session") or "").strip()
+    if exec_sess and exec_sess != session_id():
+        return fail("old_session", f"工作项已由会话 {exec_sess} 持用；旧会话不写")
     if rec.get("mode") == "审阅型":
         return fail("read_only", "审阅型工作项只读，不发布")
 

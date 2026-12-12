@@ -32,7 +32,8 @@ def main() -> int:
 def manifest_steps(root: Path, manifest: str, profile: dict) -> list[str]:
     if manifest:
         data = json.loads(Path(manifest).read_text(encoding="utf-8"))
-        return [str(x) for x in data.get("steps", [])]
+        return [str(x.get("id")) if isinstance(x, dict) else str(x)
+                for x in data.get("steps", [])]
 
     cfg = profile.get("manifest", {})
     table = root / cfg.get("file", "执行总表.md")
@@ -88,13 +89,14 @@ def 批次_main() -> int:
     rows = []
 
     for s in steps:
-        w = step_pass(records, s, {"writer", "auto"})
-        r = step_pass(records, s, {"reviewer"})
-        rows.append((s, w or "—", r or "—"))
+        sid = s.get("id") if isinstance(s, dict) else s
+        w = step_pass(records, sid, {"writer", "auto"})
+        r = step_pass(records, sid, {"reviewer"})
+        rows.append((sid, w or "—", r or "—"))
         if not w:
-            problems.append(f"{s} 无主笔五查通过记录")
+            problems.append(f"{sid} 无主笔五查通过记录")
         if not r:
-            problems.append(f"{s} 无独立审查通过记录")
+            problems.append(f"{sid} 无独立审查通过记录")
 
     if errors:
         problems.append(f"运行台账哈希链断开 {len(errors)} 处")
