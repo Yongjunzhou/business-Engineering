@@ -108,7 +108,7 @@
 - [biz 链重编号](biz-chain-renumbering-2026-09-16.md) — 01a/01b/02
 - [SKILL 指南规范 93](eos-design-landing-spec-93-refactor.md) — 六章骨架
 - [链级更名：SKILL 指南](skill-guide-renaming-2026-09-15.md) — 权威源
-- [反馈：临时文档纳入追踪](feedback-track-temp-docs.md)
+- [反馈：临时文档纳入追踪](feedback-track-temp-docs.md) — 跨机接续自动纳入，不再先问
 - [禁止选项式交互](feedback-no-option-interaction.md)
 - [反馈：对用户说人话](feedback-plain-language.md)
 - [定名：作业指南为正名](term-workguide-canonical.md)
