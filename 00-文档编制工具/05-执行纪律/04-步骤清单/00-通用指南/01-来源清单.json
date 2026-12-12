@@ -6,7 +6,7 @@
   },
   "profile": "doc-authoring",
   "mode": "base",
-  "confirmed_at": "2026-12-12T22:40:03",
+  "confirmed_at": "2026-12-12T22:46:45",
   "confirmed_by": "用户",
   "kind": "来源清单",
   "count": 49,
@@ -21,6 +21,9 @@
       ],
       "outputs": [
         "阅读记录"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1341,
@@ -49,6 +52,9 @@
       "outputs": [
         "内涵一页；道理五条"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1342,
         "quote": "内涵与道理",
@@ -75,6 +81,9 @@
       ],
       "outputs": [
         "目的与目标"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1343,
@@ -103,6 +112,9 @@
       "outputs": [
         "主线与气脉"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1344,
         "quote": "主线与气脉",
@@ -129,6 +141,9 @@
       ],
       "outputs": [
         "内容概要；读者问题"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1345,
@@ -157,6 +172,9 @@
       "outputs": [
         "架构清单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1346,
         "quote": "架构所指与架构清单",
@@ -183,6 +201,9 @@
       ],
       "outputs": [
         "术语清单；同词同义表"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1347,
@@ -211,6 +232,9 @@
       "outputs": [
         "覆盖矩阵"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1348,
         "quote": "推演与覆盖",
@@ -237,6 +261,10 @@
       ],
       "outputs": [
         "防错表；自检表；展示件"
+      ],
+      "load_bearing": [
+        "读据",
+        "审查回执"
       ],
       "criteria": {
         "line": 1349,
@@ -266,6 +294,9 @@
       "outputs": [
         "取料记录"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1350,
         "quote": "取料步骤",
@@ -293,6 +324,9 @@
       "outputs": [
         "判定表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1351,
         "quote": "判定档次",
@@ -318,6 +352,10 @@
         "2.2 判定表"
       ],
       "outputs": [
+        "点检表"
+      ],
+      "load_bearing": [
+        "读据",
         "点检表"
       ],
       "criteria": {
@@ -347,6 +385,9 @@
       "outputs": [
         "料单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1353,
         "quote": "料单",
@@ -374,6 +415,9 @@
       ],
       "outputs": [
         "承重句表"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1354,
@@ -403,6 +447,9 @@
       "outputs": [
         "料单核对留痕"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1355,
         "quote": "料单核对",
@@ -430,6 +477,9 @@
       "outputs": [
         "框架条目"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1356,
         "quote": "框架条目",
@@ -456,6 +506,9 @@
       ],
       "outputs": [
         "标题理解"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1357,
@@ -485,6 +538,10 @@
       "outputs": [
         "形式关结果"
       ],
+      "load_bearing": [
+        "读据",
+        "标题清单"
+      ],
       "criteria": {
         "line": 1358,
         "quote": "标题形式关",
@@ -512,6 +569,9 @@
       "outputs": [
         "标题清单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1359,
         "quote": "标题清单",
@@ -538,6 +598,12 @@
       ],
       "outputs": [
         "读者回执"
+      ],
+      "load_bearing": [
+        "读据",
+        "读者回执",
+        "审查回执",
+        "次序"
       ],
       "criteria": {
         "line": 1360,
@@ -567,6 +633,9 @@
       "outputs": [
         "底本核对表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1361,
         "quote": "底本核对",
@@ -594,6 +663,9 @@
       "outputs": [
         "现状量测表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1362,
         "quote": "现状量测",
@@ -620,6 +692,9 @@
       ],
       "outputs": [
         "写作次序表"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1363,
@@ -649,6 +724,9 @@
       "outputs": [
         "正文初稿；改动记录"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1364,
         "quote": "整篇重做",
@@ -676,6 +754,9 @@
       "outputs": [
         "表理解"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1365,
         "quote": "研读与表理解",
@@ -702,6 +783,9 @@
       ],
       "outputs": [
         "通读记录"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1366,
@@ -731,6 +815,9 @@
       "outputs": [
         "复算表；定稿句子"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1367,
         "quote": "复算回填",
@@ -758,6 +845,9 @@
       ],
       "outputs": [
         "扫描单"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1368,
@@ -787,6 +877,9 @@
       "outputs": [
         "概念清单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1369,
         "quote": "概念清单",
@@ -815,6 +908,9 @@
       "outputs": [
         "权威定义汇编"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1370,
         "quote": "权威定义",
@@ -841,6 +937,9 @@
       ],
       "outputs": [
         "不一致清单"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1371,
@@ -869,6 +968,9 @@
       "outputs": [
         "术语分级表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1372,
         "quote": "术语分级",
@@ -895,6 +997,9 @@
       ],
       "outputs": [
         "同词同义表"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1373,
@@ -923,6 +1028,9 @@
       "outputs": [
         "代理报告"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1374,
         "quote": "代理核对",
@@ -949,6 +1057,9 @@
       ],
       "outputs": [
         "概念一致性清单"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1375,
@@ -978,6 +1089,9 @@
       "outputs": [
         "核对记录"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1376,
         "quote": "记录核对",
@@ -1006,6 +1120,9 @@
       "outputs": [
         "名实检查表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1377,
         "quote": "名实检查",
@@ -1032,6 +1149,9 @@
       ],
       "outputs": [
         "数字与喻体清单"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1378,
@@ -1060,6 +1180,9 @@
       "outputs": [
         "全库引用清单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1379,
         "quote": "全库引用",
@@ -1086,6 +1209,9 @@
       ],
       "outputs": [
         "表达边界表"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1380,
@@ -1114,6 +1240,9 @@
       "outputs": [
         "功能句表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1381,
         "quote": "功能句",
@@ -1140,6 +1269,9 @@
       ],
       "outputs": [
         "逐段处理表；未动段清单"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1382,
@@ -1168,6 +1300,9 @@
       "outputs": [
         "断点清单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1383,
         "quote": "整篇通读",
@@ -1194,6 +1329,9 @@
       ],
       "outputs": [
         "冷读记录；对抗记录；判定表"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1384,
@@ -1223,6 +1361,9 @@
       "outputs": [
         "读数表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1385,
         "quote": "对表读数",
@@ -1250,6 +1391,9 @@
       "outputs": [
         "通读清单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1386,
         "quote": "读者视角通读",
@@ -1276,6 +1420,10 @@
       ],
       "outputs": [
         "终读回执"
+      ],
+      "load_bearing": [
+        "读据",
+        "读者回执"
       ],
       "criteria": {
         "line": 1387,
@@ -1305,6 +1453,9 @@
       "outputs": [
         "提交记录"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
         "line": 1388,
         "quote": "提交与推送",
@@ -1331,6 +1482,9 @@
       ],
       "outputs": [
         "交付说明；写回记录"
+      ],
+      "load_bearing": [
+        "读据"
       ],
       "criteria": {
         "line": 1389,

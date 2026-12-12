@@ -200,6 +200,7 @@ def main() -> int:
 | 动作 | {args.action} |
 | 输入 | {args.input[0] if args.input else '（未填）'} |
 | 产出 | {args.output} |
+| 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
 | 判据 | {step.get('criteria', {}).get('clause') or args.criteria} |
 | 判据行 | {args.criteria} |
 | 停点与授权 | {step.get('stop') or '无'} |

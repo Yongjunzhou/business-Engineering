@@ -72,6 +72,22 @@ def missing_manual_columns(header: list[str]) -> list[str]:
             if not any(n in h for h in header for n in names)]
 
 
+LOAD_BEARING_REG = (Path(__file__).resolve().parents[2]
+                    / "03-判据参数" / "06-承重件类型" / "01-承重件类型.json")
+
+
+def load_bearing_types(step_id: str) -> list[str]:
+    if not LOAD_BEARING_REG.is_file():
+        return []
+    try:
+        reg = json.loads(LOAD_BEARING_REG.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    names = list(reg.get("always") or [])
+    names.extend((reg.get("steps") or {}).get(step_id, []))
+    return list(dict.fromkeys(names))
+
+
 def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], str]:
     tables = [t for t in parse_tables(guide_text) if is_step_table(t)]
     if not tables:
@@ -133,6 +149,7 @@ def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], st
                 "action": action,
                 "inputs": inputs,
                 "outputs": [output] if output else [],
+                "load_bearing": load_bearing_types(sid),
                 "criteria": criteria,
                 "evidence": evidence,
                 "role": role,

@@ -159,6 +159,29 @@ def check_sections(step: Path, pred: dict, fs: list[str]) -> None:
             fs.append(f"审查回执/格式：{p.name} 缺 {'、'.join(missing)}")
 
 
+def check_watch_not_pending(step: Path, root: Path, pred: dict, fs: list[str]) -> None:
+    w = pred.get("watch") or {}
+    wstep = root / str(w.get("step", ""))
+    if not wstep.is_dir():
+        fs.append(f"次序/回填：watch 步不存在：{w.get('step')}")
+        return
+    p = next(wstep.glob(w.get("file_glob", "D-1-1-*.md")), None)
+    if not p:
+        return
+    t = find_table(read_text(p), w["table_header"])
+    if not t:
+        return
+    for ln, cells in t["rows"]:
+        if cell(t["header"], cells, w["row_column"]) != w["row_value"]:
+            continue
+        v = cell(t["header"], cells, w["value_column"])
+        bad = [x for x in w.get("forbid_words", []) if x in v]
+        if bad:
+            fs.append(
+                f"次序/回填：{w.get('step')} 的「{w['row_value']}」仍含 "
+                f"{'、'.join(bad)}：{v[:40]}")
+
+
 def check_enum(step: Path, pred: dict, fs: list[str]) -> None:
     p = next(step.glob("D-1-1-*.md"), None)
     if not p:
@@ -181,6 +204,7 @@ CHECKERS = {
     "filled": lambda step, root, pred, fs: check_filled(step, pred, fs),
     "sections": lambda step, root, pred, fs: check_sections(step, pred, fs),
     "enum": lambda step, root, pred, fs: check_enum(step, pred, fs),
+    "watch_not_pending": lambda step, root, pred, fs: check_watch_not_pending(step, root, pred, fs),
 }
 
 
