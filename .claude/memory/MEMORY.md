@@ -29,6 +29,7 @@
   - [反馈：阶段内不要每步问继续](feedback-no-ask-to-continue.md) — 一次授权做到阶段停点
   - [通用指南语义毒样与拆分核对](progress-general-guide-poison-split.md) — 第一、二关闭合；下一机从第三关 3.1 接
   - [通用指南定点修订](progress-general-guide-targeted-revision.md) — 七项；指纹 `afa4c11b`
+  - [通用指南承重件模型](progress-guide-load-bearing-model.md) — v3.10 `26d06a50`；6.4/6.2/10.1/表C-5/附录D 与 05 五之十五；清单重签；执行器待写
 - [反馈：跨机接续才核远端同哈希](feedback-cross-machine-handoff.md) — 交付物可跟踪；新机先核基线；普通收工不跑
 - [通用：子代理拆分方案](reference-subagent-split-scheme.md) — 90 秒/50k/10 次即拆；三轴拆法
 - [跨机指纹换行差](fingerprint-newline-mismatch.md) — 原始字节 vs LF；跨机核对先读
