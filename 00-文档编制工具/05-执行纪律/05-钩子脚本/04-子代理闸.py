@@ -29,7 +29,14 @@ from 脚本底座 import (  # noqa: E402
 
 
 def deny(msg: str) -> int:
-    print(msg, file=sys.stderr)
+    """JSON 拒绝：harness 认 permissionDecision，不只认退出码。"""
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": msg,
+        }
+    }, ensure_ascii=False))
     return 2
 
 
