@@ -1,5 +1,5 @@
 {
-  "active": true,
+  "active": false,
   "owner": {
     "session_id": "4706c0a3-3589-456d-8297-be7cc21e4723",
     "pid": 8626,
@@ -57,5 +57,11 @@
   "independent_review_required": false,
   "pilot": false,
   "passed": true,
-  "issued_at": "2026-12-12 19:25"
+  "issued_at": "2026-12-12 19:25",
+  "released": {
+    "by": "确认人",
+    "reason": "B6 已验收，六批完成",
+    "at": "2026-12-12 19:27:05",
+    "session": "4706c0a3-3589-456d-8297-be7cc21e4723"
+  }
 }
