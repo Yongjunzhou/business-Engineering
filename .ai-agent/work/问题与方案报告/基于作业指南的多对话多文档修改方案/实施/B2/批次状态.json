@@ -1,0 +1,58 @@
+{
+  "active": true,
+  "owner": {
+    "session_id": "4706c0a3-3589-456d-8297-be7cc21e4723",
+    "pid": 5891,
+    "started_at": "2026-12-12 19:01"
+  },
+  "batch": "B2",
+  "profile": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-档型.json",
+  "guide": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-批步骤表.md",
+  "manifest": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/清单/01-来源清单.json",
+  "task_root": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2",
+  "current_step": "B2-06",
+  "monitor": "开",
+  "monitor_mode": "strict",
+  "monitor_required": true,
+  "laziness_types": [
+    "过程造假",
+    "空转",
+    "漏做",
+    "事后补"
+  ],
+  "poison_kind": "步骤",
+  "poison_count": 3,
+  "review_role": "审查代理",
+  "allowed_agent_ids": [
+    "审",
+    "R-"
+  ],
+  "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/B2-06",
+  "work_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/B2-06",
+  "work_dir_rel": "B2-06",
+  "split": "按特征",
+  "split_sheet": "",
+  "routes": [],
+  "rework_range": [],
+  "stage_exit": "",
+  "manifest_kind": "来源清单",
+  "nonce": "3acdfa1c",
+  "allowed_outputs": [
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/06-出口单.md"
+  ],
+  "target_files": [],
+  "stop_attempts": 0,
+  "semantic_review_required": false,
+  "reader_receipt_required": false,
+  "reader_test": false,
+  "agent_events": false,
+  "reader_min_routes": 2,
+  "reader_source": "",
+  "reader_backfill_step": "",
+  "reader_form_artifact": "",
+  "evidence_required": false,
+  "independent_review_required": false,
+  "pilot": false,
+  "passed": true,
+  "issued_at": "2026-12-12 19:05"
+}

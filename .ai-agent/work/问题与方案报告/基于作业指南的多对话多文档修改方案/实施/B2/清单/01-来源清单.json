@@ -1,0 +1,197 @@
+{
+  "guide": {
+    "path": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-批步骤表.md",
+    "fp": "2e52b92e",
+    "lines": 15
+  },
+  "profile": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-档型.json",
+  "mode": "base",
+  "confirmed_at": "2026-12-12T19:01:49",
+  "confirmed_by": "确认人",
+  "kind": "来源清单",
+  "count": 7,
+  "steps": [
+    {
+      "id": "B2-00",
+      "name": "开工前置",
+      "action": "冻结 10 号与 15 号基线；13 号冻结批步骤表，11 号开工",
+      "inputs": [
+        "10 号现行件",
+        "15 号现行件",
+        "报告二 3.3"
+      ],
+      "outputs": [
+        "基线副本、批次状态与首卡"
+      ],
+      "criteria": {
+        "line": 9,
+        "quote": "开工前置",
+        "clause": "指纹对上；11 号退出码 0"
+      },
+      "evidence": "`实施/B2/00-基线.md`、`批次状态.json`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B2-00",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-批步骤表.md"
+    },
+    {
+      "id": "B2-01",
+      "name": "改 2.1 与 3.7",
+      "action": "2.1 加 3.2.1 八条入必备内容；3.7 齐备判据加 3.2.1 适用核对",
+      "inputs": [
+        "报告二表3-7 第 1、7 行",
+        "10 号 2.1、3.7"
+      ],
+      "outputs": [
+        "两节改动"
+      ],
+      "criteria": {
+        "line": 10,
+        "quote": "改 2.1 与 3.7",
+        "clause": "八条逐条对；六样加一条"
+      },
+      "evidence": "`01-2.1与3.7.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B2-01",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-批步骤表.md"
+    },
+    {
+      "id": "B2-02",
+      "name": "改 3.3 与 3.4",
+      "action": "3.3 证据材料列加 read_id 与 claim id 落点；3.4 逐阶表加适用条款列",
+      "inputs": [
+        "报告二表3-7 第 4、5 行",
+        "10 号 3.3、3.4"
+      ],
+      "outputs": [
+        "两表改动"
+      ],
+      "criteria": {
+        "line": 11,
+        "quote": "改 3.3 与 3.4",
+        "clause": "七行五列不变；七行六列"
+      },
+      "evidence": "`02-3.3与3.4.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B2-02",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-批步骤表.md"
+    },
+    {
+      "id": "B2-03",
+      "name": "改 3.2、2.3、3.6",
+      "action": "3.2 取值出处补上位依据版本与档型；2.3 调用与交接加工作项、焦点、步骤卡；3.6 四步各加工作项与步骤卡",
+      "inputs": [
+        "报告二表3-7 第 2、3、6 行",
+        "10 号 3.2、2.3、3.6"
+      ],
+      "outputs": [
+        "三节改动"
+      ],
+      "criteria": {
+        "line": 12,
+        "quote": "改 3.2、2.3、3.6",
+        "clause": "七行不变；六组齐；四步可走"
+      },
+      "evidence": "`03-3.2与2.3与3.6.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B2-03",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-批步骤表.md"
+    },
+    {
+      "id": "B2-04",
+      "name": "核 5.8 与 6.1",
+      "action": "5.8 八栏字段语义对齐 00 号 6.2；6.1 保留十八项",
+      "inputs": [
+        "报告二表3-7 第 8、9 行",
+        "10 号 5.8、6.1"
+      ],
+      "outputs": [
+        "核对记录"
+      ],
+      "criteria": {
+        "line": 13,
+        "quote": "核 5.8 与 6.1",
+        "clause": "八栏不动，13 号解析试跑过；十八项逐条对"
+      },
+      "evidence": "`04-5.8与6.1.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B2-04",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-批步骤表.md"
+    },
+    {
+      "id": "B2-05",
+      "name": "15 号兼容核对",
+      "action": "核 15 号引 00 号旧节号、10 号骨架、3.2.1 缺口",
+      "inputs": [
+        "报告二表3-8",
+        "15 号现行件"
+      ],
+      "outputs": [
+        "兼容核对表"
+      ],
+      "criteria": {
+        "line": 14,
+        "quote": "15 号兼容核对",
+        "clause": "旧节号可转；10 号骨架不破坏；3.2.1 缺口登记"
+      },
+      "evidence": "`05-15号兼容.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B2-05",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-批步骤表.md"
+    },
+    {
+      "id": "B2-06",
+      "name": "出口核对",
+      "action": "逐项核九处；用十八项自核；出批出口单",
+      "inputs": [
+        "以上各件"
+      ],
+      "outputs": [
+        "批出口单"
+      ],
+      "criteria": {
+        "line": 15,
+        "quote": "出口核对",
+        "clause": "九处落位；十八项自核过"
+      },
+      "evidence": "`06-出口单.md`",
+      "role": "主笔、确认人验收",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B2-06",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B2/00-批步骤表.md"
+    }
+  ]
+}
