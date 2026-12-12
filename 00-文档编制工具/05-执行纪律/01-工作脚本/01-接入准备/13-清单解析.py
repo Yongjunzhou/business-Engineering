@@ -4,7 +4,8 @@
 
 支持两种表头：
     1. SKILL 型：Step / 名称 / 职责 / 执行模式 / 产出
-    2. 手册型：步号 / 步骤名称 / 动作 / 输入 / 产出 / 判据 / 证据落点
+    2. 手册型：步号 / 步骤名称 / 动作 / 输入 / 产出 / 判据 / 证据落点 /
+       角色 / 停点与授权 / 禁读项
 
 用法：
     python 13-清单解析.py --guide <指南路径> --profile <档型> [--out <文件>]
@@ -80,6 +81,10 @@ def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], st
             work_dir = row_get(cells, header, "工作目录").strip() or sid
             evidence = row_get(cells, header, "证据落点").strip()
             role = row_get(cells, header, "角色").strip()
+            stop = (row_get(cells, header, "停点与授权").strip()
+                    or row_get(cells, header, "停点").strip() or "无")
+            forbidden = (row_get(cells, header, "禁读项").strip()
+                         or "全库、别步产出、别路回执")
             steps.append({
                 "id": sid,
                 "name": name,
@@ -89,6 +94,8 @@ def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], st
                 "criteria": criteria,
                 "evidence": evidence,
                 "role": role,
+                "stop": stop,
+                "forbidden": forbidden,
                 "monitor": "开",
                 "split": split_policy(name, action),
                 "work_dir": work_dir,

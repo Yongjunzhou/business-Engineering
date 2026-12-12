@@ -29,6 +29,27 @@ from 脚本底座 import (  # noqa: E402
 from 工作项状态 import new_work_item  # noqa: E402
 
 
+def last_registered(task_root: Path, doc: Path) -> str:
+    p = task_root / "文档登记.jsonl"
+    if not p.is_file():
+        return ""
+    last = ""
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        try:
+            same = Path(str(rec.get("document"))).resolve() == Path(str(doc)).resolve()
+        except Exception:
+            same = str(rec.get("document")) == str(doc)
+        if same:
+            last = str(rec.get("version") or "")
+    return last
+
+
 def main() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -165,7 +186,15 @@ def main() -> int:
         if is_under(task_root, oroot) or is_under(oroot, task_root):
             taken.append(f"任务根与另一会话的活动批次嵌套：{oroot}")
     outs = concrete_outputs(args.output, task_root)
+    base_versions: dict[str, str] = {}
     for doc in outs:
+        pdoc = Path(doc)
+        base = last_registered(task_root, pdoc)
+        base_versions[doc] = base
+        if base and pdoc.is_file() and sha8(pdoc) != base:
+            print(f"基线不符：{pdoc} 现行 {sha8(pdoc)}，登记 {base}；"
+                  "先处理外部改动，再开工")
+            return 1
         rec = document_conflict(doc, sid, task_root)
         if rec:
             taken.append(f"文档 {doc} 已由会话 {rec.get('session_id') or '无主'}"
@@ -301,6 +330,7 @@ def main() -> int:
         "manifest_kind": manifest.get("kind", ""),
         "nonce": nonce,
         "allowed_outputs": [args.output],
+        "base_versions": base_versions,
         "target_files": list(profile.get("target_files") or step.get("target_files") or []),
         "stop_attempts": 0,
         "semantic_review_required": bool(args.semantic_review or step.get("semantic_items")),

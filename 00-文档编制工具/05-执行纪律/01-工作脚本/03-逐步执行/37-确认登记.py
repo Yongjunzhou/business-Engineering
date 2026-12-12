@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import sys
+import uuid
 from datetime import datetime
 from pathlib import Path
 
@@ -27,11 +28,13 @@ def main() -> int:
     ap.add_argument("--step-dir", required=True)
     ap.add_argument("--confirmer", required=True)
     ap.add_argument("--kind", default="gate",
-                    choices=["gate", "reader", "sampling", "red_card", "after_fact"])
+                    choices=["gate", "reader", "sampling", "red_card", "after_fact",
+                             "exemption", "acceptance", "grade_basis"])
     ap.add_argument("--template", default="")
     ap.add_argument("--answer", default="")
     ap.add_argument("--source", default="用户消息")
     ap.add_argument("--note", default="")
+    ap.add_argument("--nonce", default="")
     args = ap.parse_args()
 
     task_root = Path(args.task_root)
@@ -55,6 +58,7 @@ def main() -> int:
         "answer": args.answer.strip(),
         "source": args.source.strip(),
         "note": args.note.strip(),
+        "nonce": args.nonce.strip() or uuid.uuid4().hex[:8],
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
     if args.template:

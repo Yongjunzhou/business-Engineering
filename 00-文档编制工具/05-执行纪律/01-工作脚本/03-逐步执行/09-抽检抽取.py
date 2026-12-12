@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""抽检：按风险取样与随机抽取。\n\n用法：\n    python 09-抽检抽取.py 风险 --report <五查报告.json> [--out-dir <目录>]\n    python 09-抽检抽取.py 随机 --dir <关目录> [--dir <步目录> ...] --n 3 --out <抽检单> [--ledger <抽检台账>]"""
+"""抽检：按风险取样、随机抽取与抽查毒样。\n\n用法：\n    python 09-抽检抽取.py 风险 --report <五查报告.json> [--out-dir <目录>]\n    python 09-抽检抽取.py 随机 --dir <关目录> [--dir <步目录> ...] --n 3 --out <抽检单> [--ledger <抽检台账>]\n    python 09-抽检抽取.py 毒样 --file <稿件> --poison-file <毒样库> --out <抽检单> --answer-out <答案.json>\n    python 09-抽检抽取.py 毒样核对 --answer <答案.json> --report <确认人报出>"""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import FAIL, TOOL_DIR, ensure_utf8  # noqa: E402
+from 脚本底座 import FAIL, ROOT, TOOL_DIR, ensure_utf8  # noqa: E402
 
 
 def main() -> int:
@@ -378,10 +378,150 @@ def 条目_main() -> int:
     return 0
 
 
+def read_poison(path: Path) -> list[dict]:
+    out = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        if "|" in s:
+            typ, text = s.split("|", 1)
+        elif "：" in s:
+            typ, text = s.split("：", 1)
+        else:
+            typ, text = "缺陷", s
+        out.append({"type": typ.strip() or "缺陷", "text": text.strip()})
+    return out
+
+
+def 毒样_main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--file", action="append", required=True)
+    ap.add_argument("--poison-file", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--answer-out", required=True)
+    ap.add_argument("--poison", type=int, default=2)
+    ap.add_argument("--percent", type=float, default=0.20)
+    ap.add_argument("--min", type=int, default=3)
+    ap.add_argument("--max", type=int, default=30)
+    ap.add_argument("--seed", default="")
+    ap.add_argument("--ledger", default="")
+    ap.add_argument("--allow-key-in-repo", action="store_true")
+    args = ap.parse_args()
+
+    answer_path = Path(args.answer_out).resolve()
+    if answer_path.is_relative_to(ROOT) and not args.allow_key_in_repo:
+        print(f"答案文件落在仓内：{answer_path}；换到仓外，或显式加 --allow-key-in-repo")
+        return 2
+
+    pool: list[dict] = []
+    for f in [Path(x) for x in args.file]:
+        if not f.is_file():
+            print(f"文件不存在：{f}")
+            return 2
+        for it in iter_items(f):
+            it["file"] = str(f).replace("\\", "/")
+            pool.append(it)
+    if not pool:
+        print("没有可判条目")
+        return 2
+
+    poisons = read_poison(Path(args.poison_file))
+    if not poisons:
+        print("毒样库为空")
+        return 2
+    seed = args.seed or secrets.token_hex(8)
+    rng = random.Random(seed)
+
+    n = max(args.min, math.ceil(len(pool) * args.percent))
+    n = min(n, args.max, len(pool))
+    picked = rng.sample(pool, n)
+    poison_n = min(max(1, args.poison), len(poisons))
+    chosen_poison = rng.sample(poisons, poison_n)
+
+    mixed: list[dict] = []
+    for i, it in enumerate(picked, 1):
+        mixed.append({"id": f"A{i:03d}", "kind": it["kind"], "file": it["file"],
+                      "line": it["line"], "text": it["text"]})
+    answer = []
+    for i, p in enumerate(chosen_poison, 1):
+        loc = rng.choice(pool)
+        pid = f"A{len(picked) + i:03d}"
+        mixed.append({"id": pid, "kind": "段首", "file": loc["file"],
+                      "line": loc["line"], "text": p["text"]})
+        answer.append({"id": pid, "type": p["type"], "text": p["text"],
+                       "file": loc["file"], "line": loc["line"]})
+    mixed.sort(key=lambda x: (x["file"], x["line"], x["id"]))
+
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    lines = ["# 抽检单（含毒样）", "",
+             f"抽取时刻 {now}；正常条目 {len(picked)} 条，混入 {len(answer)} 条；"
+             f"随机种子 `{seed}`。确认人报出全部毒样，该次抽检才算有效；"
+             "少一处，作废重抽。", "",
+             "## 一 抽中条目", "",
+             "| 序 | 条目号 | 类型 | 位置 | 原文摘句 | 稿里对不对 | 报出毒样 | 偷懒类型 | 证据 | 处置 | 签字 |",
+             "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for k, it in enumerate(mixed, 1):
+        lines.append(f'| {k} | {it["id"]} | {it["kind"]} | {it["file"]}:{it["line"]} '
+                     f'| {esc(it["text"])} |  |  |  |  |  |  |')
+    lines += ["", "结论只写符合或不符合。抽号与毒样由脚本定，判与签字由确认人给。", ""]
+
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines), encoding="utf-8")
+    poison_ids = {a["id"] for a in answer}
+    answer_payload = {"seed": seed, "out": str(out), "poison": answer,
+                      "normal": [x["id"] for x in mixed if x["id"] not in poison_ids]}
+    answer_path.parent.mkdir(parents=True, exist_ok=True)
+    answer_path.write_text(json.dumps(answer_payload, ensure_ascii=False, indent=2) + "\n",
+                           encoding="utf-8")
+    answer_fp = hashlib.sha256(answer_path.read_bytes()).hexdigest()[:8]
+
+    rec = {"event": "draw_poison", "at": now, "pool": len(pool), "seed": seed,
+           "normal": len(picked), "poison": len(answer), "answer_fp": answer_fp,
+           "out": str(out).replace("\\", "/"), "answer": str(answer_path)}
+    if args.ledger:
+        lp = Path(args.ledger)
+        lp.parent.mkdir(parents=True, exist_ok=True)
+        with open(lp, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    print(f"正常 {len(picked)} 条，混入毒样 {len(answer)} 条，种子 {seed}")
+    print(f"抽检单 {out}")
+    print(f"答案 {answer_path}（仓外）")
+    return 0
+
+
+def 毒样核对_main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--answer", required=True)
+    ap.add_argument("--report", required=True)
+    args = ap.parse_args()
+    answer = json.loads(Path(args.answer).read_text(encoding="utf-8"))
+    expected = {p["id"] for p in answer.get("poison") or []}
+    text = Path(args.report).read_text(encoding="utf-8", errors="replace")
+    line = next((l for l in text.splitlines() if "报出毒样" in l), "")
+    got = set(re.findall(r"A\d{3}", line))
+    missing = sorted(expected - got)
+    extra = sorted(got - expected)
+    print(f"毒样 {len(expected)} 处；报出 {len(got)} 处")
+    if missing:
+        print("少报：" + "、".join(missing) + "；该次抽检作废，重抽")
+    if extra:
+        print("多报：" + "、".join(extra) + "（不计入有效报出）")
+    if not missing and not extra:
+        print("全部报出，该次抽检有效")
+    return 1 if missing else 0
+
+
 子命令 = {
     "风险": 风险_main,
     "随机": 随机_main,
     "条目": 条目_main,
+    "毒样": 毒样_main,
+    "毒样核对": 毒样核对_main,
 }
 
 

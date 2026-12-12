@@ -46,12 +46,32 @@ def deny(msg: str) -> int:
     return 2
 
 
+def open_red_cards(root: Path) -> bool:
+    p = root / "红牌台账.jsonl"
+    if not p.is_file():
+        return False
+    issued, closed = set(), set()
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") == "issue":
+            issued.add(rec.get("card_id"))
+        elif rec.get("event") == "close":
+            closed.add(rec.get("card_id"))
+    return bool(issued - closed)
+
+
 def task_root_of(target: Path) -> Path | None:
     start = target if target.is_dir() else target.parent
     for anc in [start] + list(start.parents):
         if ((anc / "入口文件.md").is_file()
                 or (anc / "10-入口" / "00-入口文件.md").is_file()
                 or (anc / "五查运行台账.jsonl").is_file()
+                or (anc / "红牌台账.jsonl").is_file()
                 or (anc / "90-停点清单").is_dir()):
             return anc
     return None
@@ -104,6 +124,8 @@ def bash_targets(cmd: str) -> list[str]:
 def lock_check(target: Path, st: dict) -> int:
     root = Path(st["task_root"]).resolve()
     step_dir = Path(st["step_dir"]).resolve()
+    if open_red_cards(root):
+        return deny("有未闭合红牌；写入拒")
     if target.name in PROTECTED:
         return deny(f"受保护文件，不许直写：{target.name}")
     if str(target) in allowed_outputs(st, root):
@@ -131,6 +153,10 @@ def check_target(target: Path, sid: str, cwd: Path) -> int:
         return 0
     if target.name in STATE_FILES:
         return deny(f"状态与台账由脚本写，不许直写：{target.name}")
+
+    tr = task_root_of(target)
+    if tr and open_red_cards(tr):
+        return deny(f"有未闭合红牌：{tr}；写入拒")
 
     _, here = state_at(target)
     if here and here.get("active"):

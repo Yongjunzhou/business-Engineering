@@ -45,6 +45,64 @@ def open_red_cards(task_root: Path) -> list[dict]:
     return [v for k, v in issued.items() if k not in closed]
 
 
+def batch_state(task_root: Path) -> dict:
+    p = task_root / "批次状态.json"
+    if not p.is_file():
+        return {}
+    try:
+        return json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def last_read_id(task_root: Path, step: str) -> str:
+    last = ""
+    for rec in Ledger(task_root / "取证事件.jsonl").load():
+        if rec.get("event") == "read" and str(rec.get("step")) == str(step):
+            last = str(rec.get("read_id") or "")
+    return last
+
+
+def last_version(task_root: Path, document: Path) -> str:
+    rows = []
+    for name in ("文档登记.jsonl", "发布回执.jsonl"):
+        for rec in Ledger(task_root / name).load():
+            try:
+                same = Path(str(rec.get("document"))).resolve() == document.resolve()
+            except Exception:
+                same = str(rec.get("document")) == str(document)
+            ver = str(rec.get("version") or "")
+            if same and ver:
+                rows.append((str(rec.get("ts") or ""), ver))
+    rows.sort()
+    return rows[-1][1] if rows else ""
+
+
+def whitelist_ok(task_root: Path, out: Path, allowed: list) -> tuple[bool, str]:
+    """产出白名单：具体路径逐条比；描述性产出按当前步目录收口。"""
+    concrete, logical = [], []
+    for raw in allowed or []:
+        s = str(raw).strip()
+        if not s:
+            continue
+        if any(k in s for k in (".md", "/", "\\")):
+            p = Path(s)
+            concrete.append(str((p if p.is_absolute() else task_root / p).resolve()))
+        else:
+            logical.append(s)
+    if concrete:
+        return (str(out) in concrete,
+                f"产出不在本步白名单：{out}；白名单 {'、'.join(concrete)}")
+    raw_step = str(batch_state(task_root).get("step_dir") or "").strip()
+    if raw_step:
+        step_dir = Path(raw_step).resolve()
+        if out.is_relative_to(step_dir):
+            return True, ""
+    if logical:
+        return False, f"产出不在本步白名单：{out}；本步产出 {'、'.join(logical)}"
+    return False, "本步没有产出白名单；先发卡"
+
+
 def main() -> int:
     ensure_utf8()
     raw = sys.stdin.read()
@@ -63,8 +121,7 @@ def main() -> int:
     if not src.is_file():
         return fail("no_source", f"暂存稿不存在：{src}")
     out = Path(payload["out"])
-    if not out.is_absolute():
-        out = (task_root / out).resolve()
+    out = out.resolve() if out.is_absolute() else (task_root / out).resolve()
 
     state = read_state(task_root)
     focus = state.get("focus") or ""
@@ -93,9 +150,25 @@ def main() -> int:
         return fail("old_session", f"工作项已由会话 {exec_sess} 持用；旧会话不写")
     if rec.get("mode") == "审阅型":
         return fail("read_only", "审阅型工作项只读，不发布")
+    if rec.get("mode") == "编辑型":
+        return fail("edit_mode", "编辑型只走补丁提交，不发布整文件")
 
     if open_red_cards(task_root):
         return fail("red_card", "有未闭合红牌")
+
+    batch = batch_state(task_root)
+    ok, why = whitelist_ok(task_root, out, batch.get("allowed_outputs") or [])
+    if not ok:
+        return fail("not_in_whitelist", why)
+
+    base = last_version(task_root, out)
+    if base and out.is_file() and sha8(out) != base:
+        return fail("baseline_mismatch",
+                    f"当前文件哈希与登记基线不符：{sha8(out)} ≠ {base}")
+
+    read_id = last_read_id(task_root, str(payload["step"]))
+    if not read_id:
+        return fail("no_read", "本步没有取引事件；先取引句再发布")
 
     expires = str(payload.get("token_expires") or "").strip()
     if expires:
@@ -130,6 +203,9 @@ def main() -> int:
         "document": str(out),
         "work_item": focus,
         "mode": rec.get("mode", ""),
+        "base": base,
+        "version": fp,
+        "read_id": read_id,
         "fp": fp,
         "ts": now,
     }

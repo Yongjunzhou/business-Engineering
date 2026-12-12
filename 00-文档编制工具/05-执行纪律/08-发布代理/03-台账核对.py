@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8  # noqa: E402
+from 脚本底座 import Ledger, ensure_utf8  # noqa: E402
 
 LEDGERS = [
     ("运行台账", "五查运行台账.jsonl"),
@@ -53,6 +53,9 @@ def main() -> int:
                 for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
                     if line.strip():
                         json.loads(line)
+                errs = Ledger(p).verify()
+                if errs:
+                    ok, detail = False, f"哈希链断 {len(errs)} 处"
             except Exception:
                 ok, detail = False, "链上有非 JSON"
         if not ok:

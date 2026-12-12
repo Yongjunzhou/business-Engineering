@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""工作项管理：查看、聚焦、交接、关闭工作项与文档占用；由确认人释放任务根。
+"""工作项管理：查看、聚焦、交接、关闭、收口工作项与文档占用；由确认人释放任务根。
 
 用法：
     python3 30-工作项管理.py 查看 [--root <仓库根>]
     python3 30-工作项管理.py 聚焦 --task-root <任务根> --work-item <工作项>
     python3 30-工作项管理.py 交接 --task-root <任务根> --work-item <工作项> --new-session <会话号> --confirmer <名> --reason <由>
     python3 30-工作项管理.py 关闭 --task-root <任务根> --work-item <工作项>
+    python3 30-工作项管理.py 收口 --task-root <任务根> --work-item <工作项> --confirmer <名> [--evidence <证据>]
     python3 30-工作项管理.py 释放 --task-root <任务根> --confirmer <名> --reason <由>
 
 查看只读状态与占用登记，顺手清掉已失效的登记。
-聚焦、交接、关闭写工作项状态并记开关台账。
+聚焦、交接、关闭、收口写工作项状态并记开关台账；收口前核步骤进度全过。
 释放把任务根的 active 置假并记开关台账，再清掉该任务根名下的文档占用。
 """
 
@@ -25,9 +26,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, active_states, atomic_write_text, ensure_utf8, owner_session,
-    purge_claims, read_claims, read_json_file, release_documents, session_id,
+    purge_claims, read_claims, read_json_file, read_progress,
+    release_documents, session_id,
 )
-from 工作项状态 import close as close_item, handoff, set_focus  # noqa: E402
+from 工作项状态 import close as close_item, complete as complete_item, handoff, set_focus  # noqa: E402
 
 
 def 查看(args) -> int:
@@ -127,6 +129,32 @@ def 交接(args) -> int:
     return 0
 
 
+def 收口(args) -> int:
+    root = Path(args.task_root).resolve()
+    progress = read_progress(root)
+    steps = progress.get("steps") or {}
+    if not steps:
+        print("没有步骤进度；收口前先跑开工与发卡")
+        return 1
+    pending = [sid for sid, rec in steps.items() if rec.get("status") != "passed"]
+    if pending:
+        print("收口前仍有未过步：" + "、".join(sorted(pending)))
+        return 1
+    if not complete_item(root, args.work_item, args.confirmer.strip(),
+                         args.evidence.strip()):
+        print(f"工作项不存在：{args.work_item}")
+        return 2
+    Ledger(root / "开关台账.jsonl").append({
+        "event": "complete", "work_item": args.work_item,
+        "confirmer": args.confirmer.strip(),
+        "evidence": args.evidence.strip(),
+        "session": session_id(),
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    print(f"已收口 {args.work_item}")
+    return 0
+
+
 def 关闭(args) -> int:
     if not close_item(args.task_root, args.work_item, session_id()):
         print(f"工作项不存在：{args.work_item}")
@@ -162,6 +190,11 @@ def main() -> int:
     p5 = sub.add_parser("关闭")
     p5.add_argument("--task-root", required=True)
     p5.add_argument("--work-item", required=True)
+    p6 = sub.add_parser("收口")
+    p6.add_argument("--task-root", required=True)
+    p6.add_argument("--work-item", required=True)
+    p6.add_argument("--confirmer", required=True)
+    p6.add_argument("--evidence", default="")
     args = ap.parse_args()
     if args.cmd == "查看":
         return 查看(args)
@@ -171,6 +204,8 @@ def main() -> int:
         return 聚焦(args)
     if args.cmd == "交接":
         return 交接(args)
+    if args.cmd == "收口":
+        return 收口(args)
     return 关闭(args)
 
 

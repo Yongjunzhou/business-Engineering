@@ -108,3 +108,23 @@ def close(task_root, work_item: str, session: str = "") -> bool:
         data["focus"] = ""
     write_state(task_root, data)
     return True
+
+
+def complete(task_root, work_item: str, confirmer: str, evidence: str = "") -> bool:
+    data = read_state(task_root)
+    rec = data["work_items"].get(work_item)
+    if not rec:
+        return False
+    rec["status"] = "completed"
+    rec["focus"] = False
+    rec["completed_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    rec.setdefault("events", []).append({
+        "event": "complete",
+        "confirmer": confirmer,
+        "evidence": evidence,
+        "ts": rec["completed_at"],
+    })
+    if data.get("focus") == work_item:
+        data["focus"] = ""
+    write_state(task_root, data)
+    return True

@@ -163,7 +163,7 @@ def compose(base: dict, owner: dict, binding: dict) -> tuple[list[dict], dict]:
 def cmd_compose(args) -> int:
     base = load_json(Path(args.base))
     owner = load_json(Path(args.owner))
-    owner_stem = Path(str((owner.get("guide") or {}).get("path", ""))).stem
+    owner_stem = step_list_name(Path(str((owner.get("guide") or {}).get("path", ""))))
     binding_path = (Path(args.binding) if args.binding
                     else STEP_LIST_DIR / owner_stem / "02-合成绑定表.json")
     out_path = (Path(args.out) if args.out

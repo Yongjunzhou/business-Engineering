@@ -6,12 +6,15 @@
     python 31-提交文档.py 提交 --task-root <根> --work-item <号> --document <路径> \
         --message <备注> [--base <基版本>] [--whole] [--patch <补丁稿>]
     python 31-提交文档.py 并稿 --task-root <根> --work-item <号> [--ttl <秒>]
+
+整文件提交核发布回执与红牌；提交后写快照与快照索引。
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -31,6 +34,56 @@ def resolve_doc(text: str, task_root: Path) -> Path:
     return (ROOT / p).resolve()
 
 
+def open_red_cards(task_root: Path) -> list[dict]:
+    p = task_root / "红牌台账.jsonl"
+    if not p.is_file():
+        return []
+    issued, closed = {}, set()
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") == "issue":
+            issued[rec.get("card_id")] = rec
+        elif rec.get("event") == "close":
+            closed.add(rec.get("card_id"))
+    return [v for k, v in issued.items() if k not in closed]
+
+
+def same_doc(a, b) -> bool:
+    try:
+        return Path(str(a)).resolve() == Path(str(b)).resolve()
+    except Exception:
+        return str(a) == str(b)
+
+
+def last_publish(task_root: Path, document: Path) -> dict:
+    last = {}
+    for rec in Ledger(task_root / "发布回执.jsonl").load():
+        if same_doc(rec.get("document"), document):
+            last = rec
+    return last
+
+
+def write_snapshot(task_root: Path, document: Path, version: str) -> str:
+    snap_dir = task_root / "快照"
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    snap = snap_dir / f"{document.stem}-{version}.md"
+    shutil.copy2(document, snap)
+    Ledger(task_root / "快照索引.jsonl").append({
+        "event": "snapshot",
+        "document": str(document),
+        "version": version,
+        "snapshot": str(snap),
+        "fp": sha8(snap),
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    return str(snap)
+
+
 def 提交(args) -> int:
     task_root = Path(args.task_root).resolve()
     state = read_state(task_root)
@@ -42,12 +95,20 @@ def 提交(args) -> int:
     if not doc.is_file():
         print(f"文档不存在：{doc}")
         return 2
+    if open_red_cards(task_root):
+        print("有未闭合红牌；提交拒")
+        return 2
     new = sha8(doc)
     base = (args.base or new).strip()
     if args.whole and base != new:
         print(f"整文件提交基版本不符：基 {base}，现行 {new}")
         return 2
+    receipt: dict = {}
     if args.whole:
+        receipt = last_publish(task_root, doc)
+        if not receipt:
+            print("整文件提交没有发布回执；先发布再提交")
+            return 2
         manager = ""
         reg = task_root / "文档登记.jsonl"
         if reg.is_file():
@@ -102,6 +163,7 @@ def 提交(args) -> int:
         "author_session": rec.get("author_session", ""),
         "execution_session": session_id(),
         "message": args.message,
+        "publish_read_id": receipt.get("read_id", ""),
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
     Ledger(task_root / "提交历史.jsonl").append(event)
@@ -112,7 +174,8 @@ def 提交(args) -> int:
         "manager": args.work_item,
         "ts": event["ts"],
     })
-    print(f"已提交 {doc} 基 {base} 新 {new}（{event['kind']}）")
+    snap = write_snapshot(task_root, doc, new)
+    print(f"已提交 {doc} 基 {base} 新 {new}（{event['kind']}）；快照 {snap}")
     return 0
 
 

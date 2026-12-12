@@ -29,6 +29,25 @@ from 脚本底座 import (  # noqa: E402
 )
 
 
+def open_red_cards(root: Path) -> bool:
+    p = root / "红牌台账.jsonl"
+    if not p.is_file():
+        return False
+    issued, closed = set(), set()
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") == "issue":
+            issued.add(rec.get("card_id"))
+        elif rec.get("event") == "close":
+            closed.add(rec.get("card_id"))
+    return bool(issued - closed)
+
+
 def find_step_dir(root: Path, step: str, profile: dict | None = None):
     glob = ((profile or {}).get("steps") or {}).get("discover", "*-产出.md")
     for p in root.rglob("*"):
@@ -59,6 +78,9 @@ def main() -> int:
     task_root = Path(args.task_root).resolve()
     if not task_root.is_dir():
         task_root = find_task_root(task_root)
+    if open_red_cards(task_root):
+        print("有未闭合红牌；不发卡")
+        return 2
 
     progress = read_progress(task_root)
     state_path = task_root / "批次状态.json"
@@ -143,7 +165,8 @@ def main() -> int:
 | 输入 | {args.input[0] if args.input else '（未填）'} |
 | 产出 | {args.output} |
 | 判据行 | {args.criteria} |
-| 禁止读项 | 全库、别步产出、别路回执 |
+| 停点与授权 | {step.get('stop') or '无'} |
+| 禁止读项 | {step.get('forbidden') or '全库、别步产出、别路回执'} |
 | 工作项 | {focus} |
 | 焦点 | {focus} |
 | 批次 | {args.batch} |
