@@ -84,6 +84,22 @@ def similar(a, b):
     return difflib.SequenceMatcher(None, a, b).ratio()
 
 
+APPLICABLE = ('一', '二', '三', '四', '五', '六', '七', '八')
+
+
+def check_applicable(path, problems):
+    """首页「适用条款」行要逐条标八条；缺一条记硬伤。"""
+    text = io.open(path, encoding='utf-8').read()
+    m = re.search(r'^- 适用条款：(.+)$', text, re.M)
+    if not m:
+        problems.append('首页缺「适用条款」行，3.2.1 八条没有逐条标。')
+        return
+    line = m.group(1)
+    missing = [n for n in APPLICABLE if n not in line]
+    if missing:
+        problems.append('适用条款未逐条标：缺第 %s 条。' % '、'.join(missing))
+
+
 def main(argv):
     if not argv or argv[0] in ('-h', '--help'):
         print(__doc__)
@@ -175,6 +191,9 @@ def main(argv):
             finding = row[find_c].strip()
             if finding and finding != '无' and '处置' not in finding and '→' not in finding:
                 warnings.append('第 %d 行：发现与处置没有写处置，请复核。' % number)
+
+    if not structure_only:
+        check_applicable(receipt_path, problems)
 
     total = len(expected)
     if len(numbers) != total:

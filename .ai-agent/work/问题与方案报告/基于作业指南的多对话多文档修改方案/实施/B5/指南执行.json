@@ -1,0 +1,15 @@
+{
+  "guide": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-批步骤表.md",
+  "profile": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-档型.json",
+  "task_root": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5",
+  "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/B5-00",
+  "monitor_script": "/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具/05-执行纪律/01-工作脚本/04-收口交付/17-偷懒监视.py",
+  "monitor_mode": "strict",
+  "confirmer": "确认人",
+  "started_at": "2026-12-12 19:16",
+  "owner": {
+    "session_id": "4706c0a3-3589-456d-8297-be7cc21e4723",
+    "pid": 7899,
+    "started_at": "2026-12-12 19:16"
+  }
+}

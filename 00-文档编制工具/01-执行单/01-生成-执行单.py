@@ -72,6 +72,30 @@ def fingerprint(path):
     return hashlib.md5(io.open(path, 'rb').read()).hexdigest()[:8]
 
 
+def table_ranges(path):
+    """返回动作表与回执表的起止行，供首页行段备注。"""
+    lines = io.open(path, encoding='utf-8').read().splitlines()
+    out = {}
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if line.startswith('|') and i + 1 < len(lines):
+            sep = lines[i + 1].strip()
+            if re.match(r'^\|[\s:\-|]+\|$', sep):
+                header = cells(line)
+                j = i + 2
+                while j < len(lines) and lines[j].strip().startswith('|'):
+                    j += 1
+                if column(header, ('序号',)) is not None and column(header, ('执行动作', '这一条查什么')) is not None:
+                    out['action'] = (i + 1, j)
+                if column(header, ('动作原文',)) is not None and column(header, ('证据位置',)) is not None:
+                    out['receipt'] = (i + 1, j)
+                i = j
+                continue
+        i += 1
+    return out
+
+
 def table_line(values):
     return '| ' + ' | '.join(values) + ' |'
 
@@ -150,6 +174,17 @@ def main(argv):
     lines.append('# 执行单 · %s' % piece)
     lines.append('')
     lines.append('- 规则集：%s（%s）' % (title, fingerprint(rule_path)))
+    ranges = table_ranges(rule_path)
+    if ranges:
+        parts = []
+        if ranges.get('action'):
+            parts.append('动作表 A.1 第 %d-%d 行' % ranges['action'])
+        if ranges.get('receipt'):
+            parts.append('回执 A.2 第 %d-%d 行' % ranges['receipt'])
+        if parts:
+            lines.append('- 规则集行段：%s' % '；'.join(parts))
+    lines.append('- 行段备注：按规则集标称行段执行；受审文件路径与指纹见上行')
+    lines.append('- 适用条款：3.2.1 第一、四、七、八条适用；第二条部分适用；第三、五、六条不适用')
     lines.append('- 动作数：%d' % len(actions))
     lines.append('- 受审文件：%s（%s）' % (target, fingerprint(target)))
     lines.append('- 回执：本文件第三节')

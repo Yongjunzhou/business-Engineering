@@ -1,0 +1,195 @@
+{
+  "guide": {
+    "path": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-批步骤表.md",
+    "fp": "ff89f776",
+    "lines": 15
+  },
+  "profile": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-档型.json",
+  "mode": "base",
+  "confirmed_at": "2026-12-12T19:16:48",
+  "confirmed_by": "确认人",
+  "kind": "来源清单",
+  "count": 7,
+  "steps": [
+    {
+      "id": "B5-00",
+      "name": "开工前置",
+      "action": "冻结 01 与 03 基线；13 号冻结批步骤表，11 号开工",
+      "inputs": [
+        "01、03 现行件",
+        "报告二 3.5、3.7"
+      ],
+      "outputs": [
+        "基线副本、批次状态与首卡"
+      ],
+      "criteria": {
+        "line": 9,
+        "quote": "开工前置",
+        "clause": "指纹对上；11 号退出码 0"
+      },
+      "evidence": "`实施/B5/00-基线.md`、`批次状态.json`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B5-00",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-批步骤表.md"
+    },
+    {
+      "id": "B5-01",
+      "name": "改 01 首页",
+      "action": "执行单首页补规则集指纹与行段备注；受审文件指纹不动",
+      "inputs": [
+        "报告二表3-9",
+        "01 操作说明与生成器"
+      ],
+      "outputs": [
+        "首页改动"
+      ],
+      "criteria": {
+        "line": 10,
+        "quote": "改 01 首页",
+        "clause": "三项齐：规则集指纹、行段备注、受审文件指纹"
+      },
+      "evidence": "`01-01首页.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B5-01",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-批步骤表.md"
+    },
+    {
+      "id": "B5-02",
+      "name": "改 01 核对器",
+      "action": "核对器加适用条款检查；八条逐条标适用",
+      "inputs": [
+        "报告二 3.5",
+        "02-核对-执行回执.py"
+      ],
+      "outputs": [
+        "核对器改动"
+      ],
+      "criteria": {
+        "line": 11,
+        "quote": "改 01 核对器",
+        "clause": "八条逐条标适用；退出码 0 或 1"
+      },
+      "evidence": "`02-核对器.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B5-02",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-批步骤表.md"
+    },
+    {
+      "id": "B5-03",
+      "name": "改 03 清单",
+      "action": "扫描清单从 18 至 26 九只脚本起，按 05 实物补全；量测口径五条保留",
+      "inputs": [
+        "报告二表3-11",
+        "03 README"
+      ],
+      "outputs": [
+        "清单改动"
+      ],
+      "criteria": {
+        "line": 12,
+        "quote": "改 03 清单",
+        "clause": "清单逐项对 05 实物"
+      },
+      "evidence": "`03-03清单.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B5-03",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-批步骤表.md"
+    },
+    {
+      "id": "B5-04",
+      "name": "改 03 README",
+      "action": "README 末行读数线节号由 §9.2、§9.3 改 8.2、8.3",
+      "inputs": [
+        "报告二 3.7",
+        "03 README"
+      ],
+      "outputs": [
+        "README 改动"
+      ],
+      "criteria": {
+        "line": 13,
+        "quote": "改 03 README",
+        "clause": "节号对上 02-01 实际"
+      },
+      "evidence": "`04-03README.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B5-04",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-批步骤表.md"
+    },
+    {
+      "id": "B5-05",
+      "name": "复跑生成器与核对器",
+      "action": "跑 01 生成器与核对器；跑 03 清单解析试跑",
+      "inputs": [
+        "01、03 改动稿"
+      ],
+      "outputs": [
+        "退出码与回执"
+      ],
+      "criteria": {
+        "line": 14,
+        "quote": "复跑生成器与核对器",
+        "clause": "生成器退出码 0；核对器可判；清单可解析"
+      },
+      "evidence": "`05-复跑.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B5-05",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-批步骤表.md"
+    },
+    {
+      "id": "B5-06",
+      "name": "出口核对",
+      "action": "逐项核首页三项、核对器八条、清单九只、README 节号",
+      "inputs": [
+        "以上各件"
+      ],
+      "outputs": [
+        "批出口单"
+      ],
+      "criteria": {
+        "line": 15,
+        "quote": "出口核对",
+        "clause": "四项齐；复跑过"
+      },
+      "evidence": "`06-出口单.md`",
+      "role": "主笔、确认人验收",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B5-06",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-批步骤表.md"
+    }
+  ]
+}

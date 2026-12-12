@@ -1,0 +1,25 @@
+{
+  "work_items": {
+    "B5-B5-00": {
+      "work_item": "B5-B5-00",
+      "document": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B5/00-基线.md",
+      "mode": "编制型",
+      "batch": "B5",
+      "status": "active",
+      "author_session": "4706c0a3-3589-456d-8297-be7cc21e4723",
+      "source_session": "4706c0a3-3589-456d-8297-be7cc21e4723",
+      "execution_session": "4706c0a3-3589-456d-8297-be7cc21e4723",
+      "focus": true,
+      "created_at": "2026-12-12 19:16:48",
+      "events": [
+        {
+          "event": "open",
+          "mode": "编制型",
+          "session": "4706c0a3-3589-456d-8297-be7cc21e4723",
+          "ts": "2026-12-12 19:16:48"
+        }
+      ]
+    }
+  },
+  "focus": "B5-B5-00"
+}
