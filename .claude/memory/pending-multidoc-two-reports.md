@@ -83,4 +83,4 @@ metadata:
 
 相关：[[pending-work-item-model]]、[[pending-anti-laziness-ruleset]]、[[feedback-no-substitute-decisions]]、[[feedback-review-three-layers]]。
 
-2026-12-12 命名整改路径：报告一在 `00-文档编制工具/05-执行纪律/90-设计文档/01-编制机制方案.md`，v1.12 路径维护，指纹 `66f35f22`，1648 行，待确认人复核；报告二指针在 `90-设计文档/02-修改方案.md`。
+2026-12-12 命名整改路径：报告一在 `00-文档编制工具/05-执行纪律/90-设计文档/01-编制机制方案.md`，v1.12 定稿验收，指纹 `e8c5bfdc`，1648 行，汉字 22303；报告二指针在 `90-设计文档/02-修改方案.md`。
