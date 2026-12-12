@@ -153,3 +153,55 @@ metadata:
 - [wft02-biz-v38-review.md](wft02-biz-v38-review.md)
 - [wft02-biz-v61-91-v48-alignment.md](wft02-biz-v61-91-v48-alignment.md)
 - [wft03-biz-v51-91-v48-alignment.md](wft03-biz-v51-91-v48-alignment.md)
+
+## 2026-12-12 索引压缩移入
+
+以下条目从 MEMORY.md 移出，文件仍在记忆库，按需展开。
+
+- [通用指南 v3.5/v3.6 已定稿双推、已收口](progress-general-guide-v35.md) — 00 号 v3.6 `d9c2693f`、P-14；提交 `b1bea85c`
+- [下一机：优化后用新版试跑，量防偷懒效果](pending-antilazy-pilot.md) — 起点 v3.6 `d9c2693f`；提交 `b1bea85c` 同哈希
+- [挂账：钩子闸门机制落地](pending-hook-gate-mechanism.md) — 设计稿 03；一表一账三闸；四件待点头
+- [v1 原型：多会话并行与钩子归户](pending-multi-session-hooks.md) — 已被工作项模型取代；代码未提交
+- [10 号第 4 版重写](progress-10-manual-guide.md) — 663 行；毒样 3/3；正本已替换未提交
+- [10 号第 6 版良好级交付](progress-10-manual-guide-v6.md) — 正本 2fa28c29；九栏取九栏；清单 63 步
+- [00 号 v2.1 增设 3.6](general-guide-36-workguide-division.md) — 五处与三层；指纹 `b86a4063`
+- [通用指南补执行纪律与两层拆法](general-guide-execution-discipline.md) — 5.5/5.9/5.11.5/5.11.6；提交 `1b4927fd`
+- [11 号手册第 3 版重写](progress-11-manual-rewrite.md) — 843 行；提交 `9d33d385`
+- [00 号 v3.0 试点交付](progress-general-guide-v3-pilot.md) — 正本替换；六项 3 达 3 未达
+- [04／00 共享段补调用与交接](progress-0402-shared-section.md) — 00 §5.2.1 四步；50/52 对齐
+- [52／50 编制手册补调用与交接](progress-21-20-manual-call-interface.md) — 52 双推；50 未推
+- [风格范例按模板重排收口](progress-style-examples-template-alignment.md) — 八份补齐六节；提交 6b6d9a9、a3d63b5
+- [01 号规则集卷内重构](progress-01-ruleset-restructure.md) — 升 v2.0；A.1 46 条；改动未提交
+- [52 号 §七判据迁入 01](progress-21-rule-migration-to-01.md) — 01 v1.22；52 删旧判据
+- [52 号第七章按工序重构](progress-21-ch7-restructure.md) — 7.1～7.5 工序线；量尺零破线
+- [52 号风格范例模板与基线重采](progress-21-style-template-and-rebase.md) — v4 线；样本重采
+- [13 号手册第 2 版重写](progress-13-manual-rewrite.md) — 1504 行；提交 `0d20d70`
+- [12 号手册第 3 版重写收口](progress-12-manual-rewrite.md) — 1072 行；提交 `9fda11b2`
+- [通用指南收口与停点判定补正](progress-general-guide-closeout-stop-fix.md) — 4671 行；提交 `dd8f14d`
+- [14 号手册第 2 版重写](progress-method-concept-manual-rewrite.md) — 六章＋附录；提交 ff919be
+- [16 号 skill 编制手册重写](progress-16-skill-manual-rewrite.md) — 1135 行；提交 `0f9e4a7`
+- [过程文档模板范例](progress-process-doc-templates.md) — 八十件模板、八份范例
+- [通用指南去 AI 味文风优化](progress-general-guide-deai-sweep.md) — 句中位 23→22、单字 6→0
+- [记忆机制建设](progress-dsh-memory-mechanism.md) — 读写触发入 AGENTS §八
+- [15 号手册第 2 版重写收口](progress-15-manual-rewrite.md) — 970 行；提交 `f8013093`
+- [SKILL 指南规范与三份试点](progress-93-skill-guide.md) — 93/abr/abp/cr 版次
+- [原始需求处理链 or03 重写](or-chain-or03-rewrite-and-status-model.md) — or03 三支树／对话单轨
+- [通用指南正文精简](general-guide-body-trim.md) — 汉字 81070→75603
+- [待办：通用指南术语重识别](pending-guide-term-reidentification.md) — 表2-1 改 2 行；已写回
+- [定案：作业指南附录要求](guide-appendix-requirement.md) — 清单与模板分两附录
+- [定案：优秀加步末审查](quality-level-step-review.md) — 停点 0/2/7
+- [待办：重写通用研究报告手册](pending-research-report-manual-rewrite.md) — 第 2 版双推 cfa83d7
+- [DSH 安装位置与升级](dsh-install-and-upgrade.md) — CLI npm 全局；桌面 AppData
+
+## 2026-12-12 索引压缩第二批
+
+- [元流水线瘦身](meta-pipeline-spec-downgrade-plan.md) — 删空占位数据
+- [元流水线改名 pl4pl](meta-pipeline-rename-2026-10-20.md) — 活引用全改
+- [30-eos 与 20-pl4eos 链接待修](pending-30-eos-link-fixes.md) — 22 处链接深度
+- [or 链表达通改](or-chain-expression-and-naming-sweep.md) — or00~or03
+- [or 链逻辑审查 12 条](or-chain-logic-review-fixes.md) — or01 状态值错已修
+- [or 链改名与版本续档](or-chain-rename-2026-10-10.md) — 文件名复原
+- [定案：试点为权威](eos-pilot-authority.md) — 93/94 对齐
+- [91 附录A 两处自相抵](91-appendix-a-internal-conflicts.md) — 图5-1 两条退回
+- [md2pdf 锚点修复](md2pdf-anchor-slug-github-compat.md) — slug 与 GitHub 一致
+- [95 号报告](95-product-data-itemization-tree-allocation-report.md) — 只取材外部权威

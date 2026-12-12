@@ -3,7 +3,7 @@
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
-  - [两份报告：多对多机制与修改方案](pending-multidoc-two-reports.md) — 审查已交；报告一目标态、报告二一次性修改方案待起稿
+  - [两份报告：多对多机制与修改方案](pending-multidoc-two-reports.md) — 报告一《基于作业指南的多对话多文档编制机制与方案》文字定稿待复审；报告二待起稿
   - [规则集已交：防偷懒](pending-anti-laziness-ruleset.md) — 04 号 v1.0，50 条；机制审查已交，独立审查未跑
   - [7.x 交接](pending-4x-kickoff.md) — 7.1 至 7.4 收口；审计补修 34/54/55 与 03；待裁项沿用
   - [第二份试点：10 号](pending-second-guide.md) — 5.8 十四步已冻；1.1 样板已验，1.2 起待续
@@ -19,10 +19,6 @@
   - [反馈：子代理任务先拆再并行](feedback-subagent-parallel-split.md) — 先写拆分单再同批启动；每路一份回执
   - [挂账：子代理拆分未先立单](pending-guide-subagent-split.md) — P-09 第五特征未过；R-14 五件待落
   - [挂账：毒样由 AI 手做](pending-guide-poison-code.md) — 三关毒样手做；B-14 出题归代码
-  - [通用指南 v3.5/v3.6 已定稿双推、已收口](progress-general-guide-v35.md) — 00 号 v3.6 `d9c2693f`、P-14；提交 `b1bea85c`
-  - [下一机：优化后用新版试跑，量防偷懒效果](pending-antilazy-pilot.md) — 起点 v3.6 `d9c2693f`；提交 `b1bea85c` 同哈希
-  - [挂账：钩子闸门机制落地](pending-hook-gate-mechanism.md) — 设计稿 03；一表一账三闸；四件待点头
-  - [v1 原型：多会话并行与钩子归户](pending-multi-session-hooks.md) — 已被工作项模型取代；代码未提交
   - [定案：执行纪律工作项模型](pending-work-item-model.md) — v4 四对象、两指针；v1.0 同机最小闭环，v1.1 跨机与审阅；三轮评审已处置
   - [步骤运行器合成试点](progress-step-runner-pilot.md) — 合成 13/13；40/41 已加；第一关已按新主线重写并收口；下一步 4.1
   - [通用指南 v3.7 第一批与字段契约](progress-general-guide-v37.md) — 已交 `b00944c4`；下午从 7.3 重抽接
@@ -33,12 +29,6 @@
   - [反馈：阶段内不要每步问继续](feedback-no-ask-to-continue.md) — 一次授权做到阶段停点
   - [通用指南语义毒样与拆分核对](progress-general-guide-poison-split.md) — 第一、二关闭合；下一机从第三关 3.1 接
   - [通用指南定点修订](progress-general-guide-targeted-revision.md) — 七项；指纹 `afa4c11b`
-  - [10 号第 4 版重写](progress-10-manual-guide.md) — 663 行；毒样 3/3；正本已替换未提交
-  - [10 号第 6 版良好级交付](progress-10-manual-guide-v6.md) — 正本 2fa28c29；九栏取九栏；清单 63 步
-  - [00 号 v2.1 增设 3.6](general-guide-36-workguide-division.md) — 五处与三层；指纹 `b86a4063`
-  - [通用指南补执行纪律与两层拆法](general-guide-execution-discipline.md) — 5.5/5.9/5.11.5/5.11.6；提交 `1b4927fd`
-  - [11 号手册第 3 版重写](progress-11-manual-rewrite.md) — 843 行；提交 `9d33d385`
-  - [00 号 v3.0 试点交付](progress-general-guide-v3-pilot.md) — 正本替换；六项 3 达 3 未达
 - [反馈：跨机接续才核远端同哈希](feedback-cross-machine-handoff.md) — 交付物可跟踪；新机先核基线；普通收工不跑
 - [通用：子代理拆分方案](reference-subagent-split-scheme.md) — 90 秒/50k/10 次即拆；三轴拆法
 - [跨机指纹换行差](fingerprint-newline-mismatch.md) — 原始字节 vs LF；跨机核对先读
@@ -64,12 +54,6 @@
   - [原始需求处理链 or03 重写](or-chain-or03-rewrite-and-status-model.md) — or03 三支树／对话单轨
 - [定名：步骤执行清单](term-step-execution-checklist.md) — 不用「步骤单」
 - [定案：过程文档改名](term-rename-basis-record-and-display.md) — 旧名「依据理解」「三段展示」
-- [通用指南正文精简](general-guide-body-trim.md) — 汉字 81070→75603
-- [待办：通用指南术语重识别](pending-guide-term-reidentification.md) — 表2-1 改 2 行；已写回
-- [定案：作业指南附录要求](guide-appendix-requirement.md) — 清单与模板分两附录
-- [定案：优秀加步末审查](quality-level-step-review.md) — 停点 0/2/7
-- [待办：重写通用研究报告手册](pending-research-report-manual-rewrite.md) — 第 2 版双推 cfa83d7
-- [DSH 安装位置与升级](dsh-install-and-upgrade.md) — CLI npm 全局；桌面 AppData
 - [定案：目录重排](project-directory-migration-2026-10-19.md) — 项目提升顶层，主线降 20-eos-engineering
 - [文档编制工具：现行目录与裁决](doc-tooling-layout.md) — 十三份正本；51 号 949 行
 - [定案：第六阶段增设单字与指代专扫](sixth-stage-word-layer-step.md) — 落 6.6.6 第四步
@@ -83,9 +67,6 @@
 - [反馈：16 号 skill 手册按作业指南风格写](feedback-skill-manual-workguide-style.md) — 单字关零命中
 - [通用指南质量等级固定优加](feedback-general-guide-quality-level.md)
 - [方法与概念解析报告框架](feedback-method-concept-report-framework.md) — 14 号
-- [元流水线瘦身](meta-pipeline-spec-downgrade-plan.md) — 删空占位数据
-- [元流水线改名 pl4pl](meta-pipeline-rename-2026-10-20.md) — 活引用全改
-- [30-eos 与 20-pl4eos 链接待修](pending-30-eos-link-fixes.md) — 22 处链接深度
 - **系统工程研究项目（`10-系统工程研究`）**：记忆独立，在 `10-系统工程研究/claude-memory/`；**勿写本项目记忆**。
   - 引文纪律（2026-09-23，跨项目通用）：`feedback-quote-original-and-chinese.md` — 原文＋中译并列、标一手／二手；主项目取证照此办。
 - **投资工程研究（`14-投资工程研究`）**：记忆独立，见其 `claude-memory/`。
@@ -96,28 +77,18 @@
 - [定案：级名简称](level-name-abbreviations.md) — 首现全称，其后简称
 - [定案：反馈通道单轨](channel-single-track-ruling.md) — 线下标注退役
 - [挂账：or 链同步缺口·批 2](pending-or-chain-batch2-migration.md) — 已推
-- [or 链表达通改](or-chain-expression-and-naming-sweep.md) — or00~or03
-- [or 链逻辑审查 12 条](or-chain-logic-review-fixes.md) — or01 状态值错已修
-- [or 链改名与版本续档](or-chain-rename-2026-10-10.md) — 文件名复原
-- [定案：试点为权威](eos-pilot-authority.md) — 93/94 对齐
 - [挂账：biz01abr 第七八轮](pending-biz01abr-ch5.md) — 删净 Y 侧退回
-- [biz01abr 只以自身为据](feedback-abr-only-scope.md) — 不参考其他文档
-- [91 附录A 两处自相抵](91-appendix-a-internal-conflicts.md) — 图5-1 两条退回
-- [反馈：修订前先深挖](feedback-deepen-before-fix.md) — 授权≠照第一遍落笔
+- [biz01abr 只以自身为据](feedback-abr-only-scope.md) — 不参考其他文档- [反馈：修订前先深挖](feedback-deepen-before-fix.md) — 授权≠照第一遍落笔
 - [定案：缺口归第五章](skill-guide-ch4-ch5-boundary.md) — 缺口三分
 - [定案：治理内容去掉](biz-chain-governance-removed.md) — 治理不经流水线
 - [定案：第四章规则块与表行分家](skill-guide-ch4-rule-ownership-rulings.md) — 类型判据归意义表
 - [定案：SKILL 第四章每步](skill-guide-ch4-process-and-rules.md) — 过程 vs 规则
-- [定案：SKILL 第三四章分家](skill-guide-ch3-ch4-split.md) — 静态来历 vs 动态判定
-- [md2pdf 锚点修复](md2pdf-anchor-slug-github-compat.md) — slug 与 GitHub 一致
-- [定案：第二章只立结构](ch2-structure-only-verify-in-ch5.md) — 看主语是谁
+- [定案：SKILL 第三四章分家](skill-guide-ch3-ch4-split.md) — 静态来历 vs 动态判定- [定案：第二章只立结构](ch2-structure-only-verify-in-ch5.md) — 看主语是谁
 - [定案：第三章三条收法](ch3-y-tree-tables-and-rules.md) — 级语义表反向收
 - [定案：第三章成表](ch2-ch3-tabling-2026-09-18.md) — 图3-1＋表3-1/3-2
 - [挂账：01 相关方需求重建](pending-01-align-to-94.md) — 按 94 §2.1.1
 - [SKILL 第一章三条判据](skill-guide-ch1-writing-criteria.md) — 三问
-- [三形态定案](chain-form-three-tiers-naming.md) — 框架/概要/定义
-- [95 号报告](95-product-data-itemization-tree-allocation-report.md) — 只取材外部权威
-- [反馈：变更记录简洁](feedback-changelog-concise.md) — 一行一条
+- [三形态定案](chain-form-three-tiers-naming.md) — 框架/概要/定义- [反馈：变更记录简洁](feedback-changelog-concise.md) — 一行一条
 - [反馈：读据须可复现](feedback-reading-record-verification.md) — 过 09 号脚本
 - [通用指南增补读据与事实句表](general-guide-readlog-amendment.md) — 指纹 `b5dc46dd`
 - [反馈：风格范例不复述规则集](feedback-style-example-no-rule-pointers.md)
