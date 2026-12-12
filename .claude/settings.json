@@ -61,6 +61,16 @@
         ]
       }
     ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/06-提示词前置.py\""
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [

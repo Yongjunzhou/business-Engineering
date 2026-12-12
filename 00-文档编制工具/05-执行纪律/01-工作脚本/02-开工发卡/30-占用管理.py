@@ -23,6 +23,7 @@ from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, active_states, atomic_write_text, ensure_utf8, owner_session,
     purge_claims, read_claims, read_json_file, release_documents, session_id,
 )
+from 工作项 import close as close_item, handoff, set_focus  # noqa: E402
 
 
 def 查看(args) -> int:
@@ -90,6 +91,51 @@ def 释放(args) -> int:
     return 0
 
 
+def 聚焦(args) -> int:
+    if not set_focus(args.task_root, args.work_item, session_id()):
+        print(f"工作项不存在：{args.work_item}")
+        return 2
+    Ledger(Path(args.task_root).resolve() / "开关台账.jsonl").append({
+        "event": "focus", "work_item": args.work_item,
+        "session": session_id(),
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    print(f"已聚焦 {args.work_item}")
+    return 0
+
+
+def 交接(args) -> int:
+    if not (args.confirmer.strip() and args.reason.strip() and args.new_session.strip()):
+        print("交接须 --new-session、--confirmer 与 --reason")
+        return 2
+    if not handoff(args.task_root, args.work_item, args.new_session.strip(),
+                   args.confirmer.strip(), args.reason.strip()):
+        print(f"工作项不存在：{args.work_item}")
+        return 2
+    Ledger(Path(args.task_root).resolve() / "开关台账.jsonl").append({
+        "event": "handoff", "work_item": args.work_item,
+        "new_session": args.new_session.strip(),
+        "confirmer": args.confirmer.strip(),
+        "reason": args.reason.strip(),
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    print(f"已交接 {args.work_item} 到 {args.new_session.strip()}")
+    return 0
+
+
+def 关闭(args) -> int:
+    if not close_item(args.task_root, args.work_item, session_id()):
+        print(f"工作项不存在：{args.work_item}")
+        return 2
+    Ledger(Path(args.task_root).resolve() / "开关台账.jsonl").append({
+        "event": "close", "work_item": args.work_item,
+        "session": session_id(),
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    print(f"已关闭 {args.work_item}")
+    return 0
+
+
 def main() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -100,10 +146,28 @@ def main() -> int:
     p2.add_argument("--task-root", required=True)
     p2.add_argument("--confirmer", required=True)
     p2.add_argument("--reason", required=True)
+    p3 = sub.add_parser("聚焦")
+    p3.add_argument("--task-root", required=True)
+    p3.add_argument("--work-item", required=True)
+    p4 = sub.add_parser("交接")
+    p4.add_argument("--task-root", required=True)
+    p4.add_argument("--work-item", required=True)
+    p4.add_argument("--new-session", required=True)
+    p4.add_argument("--confirmer", required=True)
+    p4.add_argument("--reason", required=True)
+    p5 = sub.add_parser("关闭")
+    p5.add_argument("--task-root", required=True)
+    p5.add_argument("--work-item", required=True)
     args = ap.parse_args()
     if args.cmd == "查看":
         return 查看(args)
-    return 释放(args)
+    if args.cmd == "释放":
+        return 释放(args)
+    if args.cmd == "聚焦":
+        return 聚焦(args)
+    if args.cmd == "交接":
+        return 交接(args)
+    return 关闭(args)
 
 
 if __name__ == "__main__":

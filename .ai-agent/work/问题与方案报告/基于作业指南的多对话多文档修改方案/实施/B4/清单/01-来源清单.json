@@ -1,0 +1,242 @@
+{
+  "guide": {
+    "path": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-批步骤表.md",
+    "fp": "4ad5f696",
+    "lines": 17
+  },
+  "profile": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-档型.json",
+  "mode": "base",
+  "confirmed_at": "2026-12-12T19:07:50",
+  "confirmed_by": "确认人",
+  "kind": "来源清单",
+  "count": 9,
+  "steps": [
+    {
+      "id": "B4-00",
+      "name": "开工前置",
+      "action": "冻结 05 号基线；13 号冻结批步骤表，11 号开工",
+      "inputs": [
+        "05 号现行件",
+        "报告二 3.2"
+      ],
+      "outputs": [
+        "基线副本、批次状态与首卡"
+      ],
+      "criteria": {
+        "line": 9,
+        "quote": "开工前置",
+        "clause": "55 个脚本与七钩子对上；11 号退出码 0"
+      },
+      "evidence": "`实施/B4/00-基线.md`、`批次状态.json`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B4-00",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-批步骤表.md"
+    },
+    {
+      "id": "B4-01",
+      "name": "改说明目录",
+      "action": "00-说明文档改八类位置加 broker 与设计；写十项操作、三模式、八钩子、十台账",
+      "inputs": [
+        "报告二表3-2 至 3-6",
+        "05 说明"
+      ],
+      "outputs": [
+        "说明文档改动"
+      ],
+      "criteria": {
+        "line": 10,
+        "quote": "改说明目录",
+        "clause": "目录逐项对上；十项、三模式、八钩子、十台账齐"
+      },
+      "evidence": "`01-说明目录.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B4-01",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-批步骤表.md"
+    },
+    {
+      "id": "B4-02",
+      "name": "改四个入口",
+      "action": "11 改工作项开工；12 改步骤卡；30 加聚焦、交接、释放、关闭、查看；15 发布交 broker",
+      "inputs": [
+        "报告二 3.2.1、3.2.2"
+      ],
+      "outputs": [
+        "四个脚本改动"
+      ],
+      "criteria": {
+        "line": 11,
+        "quote": "改四个入口",
+        "clause": "十项操作有入口"
+      },
+      "evidence": "`02-四入口.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B4-02",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-批步骤表.md"
+    },
+    {
+      "id": "B4-03",
+      "name": "新增 31-提交",
+      "action": "新增 02-开工发卡/31-提交.py，含提交与并稿两子命令",
+      "inputs": [
+        "报告二 3.2.2"
+      ],
+      "outputs": [
+        "31-提交.py"
+      ],
+      "criteria": {
+        "line": 12,
+        "quote": "新增 31-提交",
+        "clause": "提交核基版本与白名单；并稿取短期租约"
+      },
+      "evidence": "`03-31提交.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B4-03",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-批步骤表.md"
+    },
+    {
+      "id": "B4-04",
+      "name": "新增发布 broker",
+      "action": "新增 05-发布broker/01-发布.py；JSON 入、回执出、退出码 0 或 2",
+      "inputs": [
+        "报告二 3.2.1"
+      ],
+      "outputs": [
+        "01-发布.py"
+      ],
+      "criteria": {
+        "line": 13,
+        "quote": "新增发布 broker",
+        "clause": "核工作项、步号、文档、模式、基版本、红牌与令牌"
+      },
+      "evidence": "`04-broker.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B4-04",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-批步骤表.md"
+    },
+    {
+      "id": "B4-05",
+      "name": "三模式与八钩子",
+      "action": "编制型、编辑型、审阅型三条路径；新增提示词前置钩子，八钩子齐",
+      "inputs": [
+        "报告二表3-3、表3-4"
+      ],
+      "outputs": [
+        "钩子与说明改动"
+      ],
+      "criteria": {
+        "line": 14,
+        "quote": "三模式与八钩子",
+        "clause": "三条路径有入口；八钩子齐"
+      },
+      "evidence": "`05-模式与钩子.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B4-05",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-批步骤表.md"
+    },
+    {
+      "id": "B4-06",
+      "name": "十台账与包格式",
+      "action": "六本台账加工作项状态、文档登记、提交历史、快照索引；包格式与旧包拒",
+      "inputs": [
+        "报告二表3-6、3.1.5"
+      ],
+      "outputs": [
+        "台账与包格式件"
+      ],
+      "criteria": {
+        "line": 15,
+        "quote": "十台账与包格式",
+        "clause": "十项台账齐；旧包拒可跑"
+      },
+      "evidence": "`06-台账与包.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B4-06",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-批步骤表.md"
+    },
+    {
+      "id": "B4-07",
+      "name": "回归",
+      "action": "跑五查、毒样回归与 broker 通过、阻断、超时三组负样",
+      "inputs": [
+        "05 改动稿"
+      ],
+      "outputs": [
+        "回归记录"
+      ],
+      "criteria": {
+        "line": 16,
+        "quote": "回归",
+        "clause": "正样过、负样拦"
+      },
+      "evidence": "`07-回归.md`",
+      "role": "主笔",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B4-07",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-批步骤表.md"
+    },
+    {
+      "id": "B4-08",
+      "name": "出口核对",
+      "action": "逐项核十操作、三模式、八钩子、十台账、broker、包格式",
+      "inputs": [
+        "以上各件"
+      ],
+      "outputs": [
+        "批出口单"
+      ],
+      "criteria": {
+        "line": 17,
+        "quote": "出口核对",
+        "clause": "十项、三模式、八钩子、十台账齐；五查与毒样过"
+      },
+      "evidence": "`08-出口单.md`",
+      "role": "主笔、确认人验收",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "B4-08",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": ".ai-agent/work/问题与方案报告/基于作业指南的多对话多文档修改方案/实施/B4/00-批步骤表.md"
+    }
+  ]
+}

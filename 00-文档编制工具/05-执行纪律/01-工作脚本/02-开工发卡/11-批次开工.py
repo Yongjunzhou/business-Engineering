@@ -26,6 +26,7 @@ from 脚本底座 import (  # noqa: E402
     load_profile, manifest_path_for, owner_session, read_json_file,
     read_progress, release_documents, session_id, set_progress, sha8,
 )
+from 工作项 import new_work_item  # noqa: E402
 
 
 def main() -> int:
@@ -41,6 +42,8 @@ def main() -> int:
     ap.add_argument("--input", action="append", default=[])
     ap.add_argument("--manifest", default="")
     ap.add_argument("--agent", default="主笔")
+    ap.add_argument("--mode", default="编制型", choices=["编制型", "编辑型", "审阅型"],
+                    help="工作项模式；编制型建任务根，编辑型与审阅型不建")
     ap.add_argument("--action", default="",
                     help="路由卡动作；覆盖清单里的动作，用于清单动作非单一动词短语时")
     ap.add_argument("--primary-action", default="",
@@ -263,11 +266,17 @@ def main() -> int:
 {inputs_text}
 """, encoding="utf-8")
 
+    work_item_id = f"{args.batch}-{step['id']}"
+    new_work_item(task_root, work_item_id, args.output, args.mode, args.batch, sid)
+
     owner = {"session_id": sid, "pid": os.getpid(), "started_at": now}
     state = {
         "active": True,
         "owner": owner,
         "batch": args.batch,
+        "work_item": work_item_id,
+        "focus": work_item_id,
+        "mode": args.mode,
         "profile": profile.get("name", args.profile),
         "guide": str(guide),
         "manifest": str(manifest_path),
@@ -357,7 +366,7 @@ def main() -> int:
             print(why)
             return 2
 
-    print(f"已开工：{args.batch}")
+    print(f"已开工：{args.batch}；工作项 {work_item_id}（{args.mode}）")
     print(f"首步 {step['id']} {step.get('name', '')}")
     print(f"路由卡 {card}")
     print(f"nonce {nonce}")

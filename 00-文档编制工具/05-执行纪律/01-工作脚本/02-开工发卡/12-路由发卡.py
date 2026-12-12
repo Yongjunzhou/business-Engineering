@@ -123,6 +123,9 @@ def main() -> int:
         print(f"动作不是单一动作：{args.action}")
         return 1
 
+    from 工作项 import read_state
+    focus = read_state(task_root).get("focus") or "—"
+
     nonce = uuid.uuid4().hex[:8]
     step_dir = task_root / (args.work_dir or step.get("work_dir") or args.step)
     step_dir.mkdir(parents=True, exist_ok=True)
@@ -141,6 +144,8 @@ def main() -> int:
 | 产出 | {args.output} |
 | 判据行 | {args.criteria} |
 | 禁止读项 | 全库、别步产出、别路回执 |
+| 工作项 | {focus} |
+| 焦点 | {focus} |
 | 批次 | {args.batch} |
 | 拆分 | {step.get('split', '按特征')} |
 | 工作目录 | {args.work_dir or step.get('work_dir') or args.step} |

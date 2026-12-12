@@ -5,7 +5,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -134,6 +136,26 @@ def 发布_main() -> int:
     args = ap.parse_args()
 
     task_root = Path(args.task_root).resolve()
+
+    broker = Path(__file__).resolve().parents[2] / "08-发布broker" / "01-发布.py"
+    if broker.is_file():
+        payload = {
+            "step": args.step,
+            "from": args.src,
+            "out": args.out,
+            "task_root": str(task_root),
+        }
+        r = subprocess.run(
+            [sys.executable, str(broker)],
+            input=json.dumps(payload, ensure_ascii=False),
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+        )
+        if r.stdout:
+            sys.stdout.write(r.stdout)
+        if r.stderr:
+            sys.stderr.write(r.stderr)
+        return r.returncode
+
     ledger = Ledger(task_root / "取证事件.jsonl")
     events = ledger.load()
 
