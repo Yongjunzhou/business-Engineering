@@ -39,6 +39,13 @@ def exempt_file(p: Path, root: Path) -> bool:
     return name.startswith("README") or name.startswith("eos-wft06")
 
 
+def exempt_module(p: Path) -> bool:
+    """P-12：可导入代码模块不能以数字开头，不带号。"""
+    if p.suffix != ".py" or re.match(r"^\d+-", p.name):
+        return False
+    return "02-脚本底座" in p.parts or "05-钩子脚本" in p.parts
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="00-文档编制工具")
@@ -51,6 +58,7 @@ def main() -> int:
 
     problems: list[str] = []
     missing: list[str] = []
+    free: list[str] = []
     for d in sorted([root] + [p for p in root.rglob("*") if p.is_dir()]):
         if any(x in SKIP_DIRS for x in d.parts):
             continue
@@ -63,6 +71,9 @@ def main() -> int:
             m = re.match(r"^(\d+)-(.*)$", name)
             if not m:
                 if p.is_file() and exempt_file(p, root):
+                    continue
+                if p.is_file() and exempt_module(p):
+                    free.append(str(p.relative_to(root)))
                     continue
                 missing.append(str(p.relative_to(root)))
                 continue
@@ -88,11 +99,13 @@ def main() -> int:
             problems.append(f"{d.relative_to(root)} | 文件重号 {num:02d} | {'、'.join(names)}")
 
     print(f"命名核对：{root}")
-    print(f"违规 {len(problems)} 项；缺号 {len(missing)} 项（缺号只报不判）")
+    print(f"违规 {len(problems)} 项；缺号 {len(missing)} 项；免号 {len(free)} 项")
     for x in problems:
         print("  违规 | " + x)
     for x in missing:
         print("  缺号 | " + x)
+    for x in free:
+        print("  免号 | " + x)
     if problems and not args.report:
         return 1
     return 0

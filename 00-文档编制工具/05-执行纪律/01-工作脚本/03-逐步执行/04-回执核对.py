@@ -50,9 +50,26 @@ def count_checks(cell: str) -> int:
     return len(parts) if len(parts) > 1 else 1
 
 
+def find_file(base: Path, name: str) -> Path:
+    """先找原名，再找带编号的同名件。"""
+    p = base / name
+    if p.is_file():
+        return p
+    hits = sorted(base.glob(f"*{name}"))
+    return hits[0] if hits else p
+
+
+def find_dir(base: Path, name: str) -> Path:
+    p = base / name
+    if p.is_dir():
+        return p
+    hits = sorted(base.glob(f"*{name}"))
+    return hits[0] if hits else p
+
+
 def find_split_sheet(step: Path, task_root: Path) -> Path | None:
-    for p in (step / "审查拆分单.md", task_root / "审查拆分单.md",
-              step.parent / "审查拆分单.md"):
+    for base in (step, task_root, step.parent):
+        p = find_file(base, "审查拆分单.md")
         if p.is_file():
             return p
     return None
@@ -85,7 +102,7 @@ def parse_location(text: str):
 
 def read_ids_from_ledger(task_root: Path) -> set[str]:
     ids = set()
-    p = task_root / "取证事件.jsonl"
+    p = find_file(task_root, "取证事件.jsonl")
     if not p.is_file():
         return ids
     for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -101,7 +118,7 @@ def read_ids_from_ledger(task_root: Path) -> set[str]:
 def run_ids_from_ledger(task_root: Path) -> set[str]:
     ids = set()
     for name in ("五查运行台账.jsonl", "取证事件.jsonl"):
-        p = task_root / name
+        p = find_file(task_root, name)
         if not p.is_file():
             continue
         for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
@@ -131,7 +148,7 @@ def main() -> int:
     args = ap.parse_args()
 
     target = Path(args.target)
-    receipt = target / "语义审查回执.md" if target.is_dir() else target
+    receipt = find_file(target, "语义审查回执.md") if target.is_dir() else target
     if not receipt.is_file():
         print(f"回执不存在：{receipt}")
         return 1
@@ -254,8 +271,8 @@ def main() -> int:
             fails.append("没有取证事件台账，读迹无法核")
 
     for name in ("毒样副本.md",):
-        if not ((step / "语义毒样" / name).is_file()
-                or (task_root / "语义毒样" / name).is_file()):
+        if not (find_file(find_dir(step, "语义毒样"), name).is_file()
+                or find_file(find_dir(task_root, "语义毒样"), name).is_file()):
             fails.append(f"缺语义毒样：语义毒样/{name}")
 
     poison_status = "未核"
@@ -273,7 +290,7 @@ def main() -> int:
             if not d:
                 poison_status = "缺"
             elif d.get("kind") == "语义":
-                pdir = Path(args.poison_dir) if args.poison_dir else task_root / "语义毒样"
+                pdir = Path(args.poison_dir) if args.poison_dir else find_dir(task_root, "语义毒样")
                 pkg = pdir / str(d.get("package", ""))
                 if not pkg.is_file():
                     fails.append(f"语义毒样包不存在：{pkg}")
@@ -307,7 +324,7 @@ def main() -> int:
                         fails.append(f"毒样凭证缺 {k}")
                 if len(d.get("defects", [])) != 3:
                     fails.append("毒样凭证缺陷不是三处")
-                pdir = Path(args.poison_dir) if args.poison_dir else task_root / "语义毒样"
+                pdir = Path(args.poison_dir) if args.poison_dir else find_dir(task_root, "语义毒样")
                 pos = pdir / str(d.get("positive", ""))
                 if not pos.is_file():
                     fails.append(f"毒样候选件不存在：{pos}")

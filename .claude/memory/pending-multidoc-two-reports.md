@@ -84,3 +84,5 @@ metadata:
 相关：[[pending-work-item-model]]、[[pending-anti-laziness-ruleset]]、[[feedback-no-substitute-decisions]]、[[feedback-review-three-layers]]。
 
 2026-12-12 命名整改路径：报告一在 `00-文档编制工具/05-执行纪律/90-设计文档/01-编制机制方案.md`，v1.12 定稿验收，指纹 `e8c5bfdc`，1648 行，汉字 22303；报告二指针在 `90-设计文档/02-修改方案.md`。
+
+2026-12-12 命名 N6：文档 19 项、夹具 41 项补号；代码模块 3 项免号；56 号核对违规 0、缺号 0、免号 3；回归 10/11（门禁旧临时路径），多会话 17/17。
