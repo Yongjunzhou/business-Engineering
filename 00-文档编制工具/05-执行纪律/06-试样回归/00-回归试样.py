@@ -412,6 +412,34 @@ def check_claim_table() -> bool:
             and r_none.returncode == 1)
 
 
+def check_render() -> bool:
+    """渲染：读据行按 read_id 生成；缺 id 拦；偏差从台账与事件取，不靠作者填。"""
+    import json
+    tmp = Path(tempfile.mkdtemp(prefix="render-"))
+    (tmp / "入口文件.md").write_text("# 入口\n", encoding="utf-8")
+    (tmp / "取证事件.jsonl").write_text("\n".join([
+        json.dumps({"event": "read", "read_id": "r1", "step": "1.2",
+                    "file": "源.md", "lines": [3, 5], "fp": "abcd1234",
+                    "quote": "第一句引句。"}, ensure_ascii=False),
+        json.dumps({"event": "publish", "step": "1.2", "out": "产出.md",
+                    "fp": "ffff0000", "stage": 2, "revision": True},
+                   ensure_ascii=False),
+    ]) + "\n", encoding="utf-8")
+    (tmp / "五查运行台账.jsonl").write_text(
+        json.dumps({"run_id": "x", "role": "writer", "ts": "2026-12-14 10:00:00",
+                    "exit": 1,
+                    "steps": {"1.2": {"pass": False, "fail": 2, "warn": 0}}},
+                   ensure_ascii=False) + "\n", encoding="utf-8")
+    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "15-取证工具.py"
+    rows = run([str(tool), "读据行", "--task-root", str(tmp), "--read-id", "r1"])
+    miss = run([str(tool), "读据行", "--task-root", str(tmp), "--read-id", "r9"])
+    dev = run([str(tool), "偏差", "--task-root", str(tmp), "--step", "1.2"])
+    return (rows.returncode == 0 and "源.md" in (rows.stdout or "")
+            and "abcd1234" in (rows.stdout or "")
+            and miss.returncode == 1
+            and dev.returncode == 0 and "偏差：无" not in (dev.stdout or ""))
+
+
 def check_rule_coverage() -> bool:
     """必读规则集：D-1-1 缺规则件读据，33 报未读；补上即过。"""
     import tempfile
@@ -578,8 +606,13 @@ def main() -> int:
     else:
         print("FAIL  断言与引句  期望 0/1/1，实际不符")
         bad += 1
+    if check_render():
+        print("PASS  读据行与偏差渲染  期望 0/1/非无，实际符合")
+    else:
+        print("FAIL  读据行与偏差渲染  期望 0/1/非无，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 18
+    total = len(cases) + 19
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""取证：取引句与发布产出。\n\n用法：\n    python 15-取证工具.py 取引句 --step 1.2 --file <源文件> --lines 573-577 --for "内涵与道理" --task-root <任务根> [--match 关键词]\n    python 15-取证工具.py 发布 --step 1.2 --from <暂存稿> --out <产出路径> --task-root <任务根>\n    python 15-取证工具.py 发布链 --step 1.2 --stage-dir <暂存目录> --task-root <任务根> [--dry-run]"""
+"""取证：取引句与发布产出。\n\n用法：\n    python 15-取证工具.py 取引句 --step 1.2 --file <源文件> --lines 573-577 --for "内涵与道理" --task-root <任务根> [--match 关键词]\n    python 15-取证工具.py 发布 --step 1.2 --from <暂存稿> --out <产出路径> --task-root <任务根>\n    python 15-取证工具.py 发布链 --step 1.2 --stage-dir <暂存目录> --task-root <任务根> [--dry-run]
+    python 15-取证工具.py 读据行 --task-root <任务根> --read-id r1 [--read-id r2] [--out <文件>]
+    python 15-取证工具.py 偏差 --task-root <任务根> --step 1.2 [--json]"""
 
 from __future__ import annotations
 
@@ -15,8 +17,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     Ledger, active_state, atomic_write_text, claim_document, document_conflict,
-    ensure_utf8, new_run_id, owner_session, parse_ranges, publish_stages,
-    read_text, session_id, sha8, state_at,
+    ensure_utf8, find_task_root, new_run_id, owner_session, parse_ranges,
+    publish_stages, read_text, session_id, sha8, state_at,
 )
 
 REPO = Path(__file__).resolve().parents[4]
@@ -298,10 +300,84 @@ def 发布链_main() -> int:
     return 0
 
 
+def 读据行_main() -> int:
+    """按 read_id 渲染读据行：作者只交 read_id，不抄文件、行号、指纹与引句。"""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--read-id", action="append", default=[])
+    ap.add_argument("--out", default="")
+    args = ap.parse_args()
+    if not args.read_id:
+        print("读据行须给至少一个 --read-id")
+        return 2
+    root = find_task_root(args.task_root)
+    recs = {}
+    for rec in Ledger(root / "取证事件.jsonl").load():
+        if rec.get("event") == "read" and rec.get("read_id"):
+            recs[str(rec["read_id"])] = rec
+    rows, missing = [], []
+    for rid in args.read_id:
+        rec = recs.get(rid)
+        if not rec:
+            missing.append(rid)
+            continue
+        rng = rec.get("lines") or []
+        span = f"{rng[0]}-{rng[1]}" if len(rng) == 2 else ""
+        quote = str(rec.get("quote") or "").replace("|", "\\|")
+        rows.append(f"| {rec.get('file', '')} | {span} | {rec.get('fp', '')} | {rid} | {quote} |")
+    if missing:
+        print("读据行：read_id 不在台账：" + "、".join(missing))
+        return 1
+    text = ("| 文件路径 | 读到行号 | 指纹 | read_id | 原文引句 |\n"
+            "|---|---|---|---|---|\n" + "\n".join(rows))
+    if args.out:
+        Path(args.out).write_text(text + "\n", encoding="utf-8")
+        print(f"读据行已渲染：{args.out}（{len(rows)} 行）")
+    else:
+        print(text)
+    return 0
+
+
+def 偏差_main() -> int:
+    """偏差栏由台账与事件渲染：有过五查不过、重发或阶段倒置，就不能写「无」。"""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--step", required=True)
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+    root = find_task_root(args.task_root)
+
+    facts = []
+    for rec in Ledger(root / "五查运行台账.jsonl").load():
+        st = (rec.get("steps") or {}).get(args.step) or {}
+        if rec.get("exit") or st.get("fail"):
+            facts.append(f"五查 {rec.get('role', '')} {rec.get('ts', '')} 未过，"
+                         f"{st.get('fail', 0)} 处 FAIL")
+    pubs = [r for r in Ledger(root / "取证事件.jsonl").load()
+            if r.get("event") == "publish" and str(r.get("step")) == args.step]
+    revised = [r for r in pubs if r.get("revision")]
+    if revised:
+        facts.append(f"重发 {len(revised)} 次")
+    stages = [int(r["stage"]) for r in pubs if r.get("stage") is not None]
+    if any(b < a for a, b in zip(stages, stages[1:])):
+        facts.append("发布阶段回退过")
+
+    if args.json:
+        print(json.dumps({"step": args.step, "facts": facts}, ensure_ascii=False, indent=2))
+    elif facts:
+        for f in facts:
+            print(f"偏差：{f}")
+    else:
+        print("偏差：无")
+    return 0
+
+
 子命令 = {
     "取引句": 取引句_main,
     "发布": 发布_main,
     "发布链": 发布链_main,
+    "读据行": 读据行_main,
+    "偏差": 偏差_main,
 }
 
 
