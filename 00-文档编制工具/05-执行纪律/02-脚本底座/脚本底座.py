@@ -14,6 +14,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 import uuid
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -40,6 +41,76 @@ def ensure_utf8() -> None:
         except Exception:
             pass
 
+
+
+# ---------------------------------------------------------------- 条款锚与区段锚
+
+def norm_anchor(s: str) -> str:
+    s = unicodedata.normalize("NFKC", s or "")
+    s = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", s)
+    return re.sub(r"\s+", "", s)
+
+
+def sha8_text(s: str) -> str:
+    return hashlib.sha256(s.encode("utf-8")).hexdigest()[:8]
+
+
+def _headings(text: str):
+    out = []
+    for i, line in enumerate(text.splitlines(), 1):
+        m = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if m:
+            out.append((len(m.group(1)), m.group(2), i))
+    return out
+
+
+def clause_sections(text: str) -> dict:
+    hs = _headings(text)
+    lines = text.splitlines()
+    out = {}
+    for idx, (level, title, start) in enumerate(hs):
+        m = re.match(r"^(\d+(?:\.\d+)+)\s", title)
+        if not m:
+            continue
+        cid = m.group(1)
+        end = len(lines)
+        for level2, _, start2 in hs[idx + 1:]:
+            if level2 <= level:
+                end = start2 - 1
+                break
+        out[cid] = "\n".join(lines[start - 1:end])
+    return out
+
+
+def _row_anchor(cells) -> str:
+    return sha8_text("|".join(norm_anchor(c) for c in cells))
+
+
+def clause_anchor(text: str, cid: str) -> str:
+    m = re.match(r"^(\d+(?:\.\d+)+)/表([\d-]+)/(\d+)$", cid or "")
+    if m:
+        for t in parse_tables(text):
+            if not any("序号" in x for x in t["header"]):
+                continue
+            for _, cells in t["rows"]:
+                if cells and str(cells[0]).strip() == m.group(3):
+                    return _row_anchor(cells)
+        return ""
+    sec = clause_sections(text).get(cid)
+    return sha8_text(norm_anchor(sec)) if sec is not None else ""
+
+
+def step_table_anchor(text: str) -> str:
+    need = ("步号", "步骤名称", "动作", "输入", "产出", "判据",
+            "证据落点", "角色", "停点与授权", "禁读项")
+    for t in parse_tables(text):
+        h = t["header"]
+        if not all(any(n in x for x in h) for n in need):
+            continue
+        rows = ["|".join(norm_anchor(c) for c in h)]
+        rows += ["|".join(norm_anchor(c) for c in cells) for _, cells in t["rows"]]
+        return sha8_text("\n".join(rows))
+    return ""
 
 def sha8(path) -> str:
     h = hashlib.sha256()

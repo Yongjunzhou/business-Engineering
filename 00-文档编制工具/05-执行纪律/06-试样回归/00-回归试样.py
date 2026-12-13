@@ -88,6 +88,16 @@ def check_rule_model() -> bool:
     return r.returncode == 0
 
 
+def check_trace() -> bool:
+    r = run([str(BASE / "09-追溯" / "00-追溯回归.py")])
+    return r.returncode == 0
+
+
+def check_anchor_freeze() -> bool:
+    r = run([str(BASE / "10-锚冻结" / "00-锚冻结回归.py")])
+    return r.returncode == 0
+
+
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
@@ -149,8 +159,18 @@ def main() -> int:
     else:
         print("FAIL  规则模型 正负样  期望 0，实际 1")
         bad += 1
+    if check_trace():
+        print("PASS  追溯边表 正负样  期望 0，实际 0")
+    else:
+        print("FAIL  追溯边表 正负样  期望 0，实际 1")
+        bad += 1
+    if check_anchor_freeze():
+        print("PASS  节点锚冻结 正负样  期望 0，实际 0")
+    else:
+        print("FAIL  节点锚冻结 正负样  期望 0，实际 1")
+        bad += 1
     print("")
-    total = len(cases) + 5
+    total = len(cases) + 8
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

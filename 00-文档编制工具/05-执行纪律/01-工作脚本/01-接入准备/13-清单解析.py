@@ -19,14 +19,15 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, TOOL_DIR, ensure_utf8, load_profile, parse_tables,
-    read_text, row_get, sha8, step_list_dir,
+    ROOT, TOOL_DIR, clause_anchor, ensure_utf8, load_profile, parse_tables,
+    read_text, row_get, sha8, step_list_dir, step_table_anchor,
 )
 
 GATE_DEFAULT = (
@@ -124,6 +125,12 @@ def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], st
             criteria = {"line": ln, "quote": name}
             if criteria_text:
                 criteria["clause"] = criteria_text
+                cids = re.findall(r"\d+(?:\.\d+)+", criteria_text)
+                if cids:
+                    criteria["anchor"] = clause_anchor(guide_text, cids[0])
+                    criteria["refs"] = cids[1:]
+                    if not criteria["anchor"]:
+                        criteria["anchor_missing"] = True
             work_dir = row_get(cells, header, "工作目录").strip() or sid
             evidence = row_get(cells, header, "证据落点").strip()
             role = row_get(cells, header, "角色").strip()
@@ -184,7 +191,8 @@ def main() -> int:
     profile = load_profile(args.profile)
     source_label = (str(guide.relative_to(ROOT)).replace("\\", "/")
                     if guide.is_relative_to(ROOT) else str(guide))
-    steps, err = parse_steps(read_text(guide), source_label)
+    guide_text = read_text(guide)
+    steps, err = parse_steps(guide_text, source_label)
     if err:
         print(err)
         return 1
@@ -228,7 +236,8 @@ def main() -> int:
             "path": str(guide.relative_to(ROOT)).replace("\\", "/")
                     if guide.is_relative_to(ROOT) else str(guide),
             "fp": fp,
-            "lines": len(read_text(guide).splitlines()),
+            "lines": len(guide_text.splitlines()),
+            "section_anchor": step_table_anchor(guide_text),
         },
         "profile": profile.get("name", args.profile),
         "mode": profile.get("mode", "base"),

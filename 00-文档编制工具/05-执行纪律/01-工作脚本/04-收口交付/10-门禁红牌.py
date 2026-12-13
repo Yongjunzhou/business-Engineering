@@ -154,6 +154,17 @@ def 批次_main() -> int:
             fails = [x for x in (rr.stdout or "").splitlines() if "[FAIL]" in x]
             problems.append("规则模型未闭合：" + ("；".join(fails[:5]) or "见 60 号输出"))
 
+    trace = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "64-追溯核对.py"
+    if trace.is_file():
+        rr = subprocess.run(
+            [sys.executable, str(trace), "核对"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=120,
+        )
+        if rr.returncode != 0:
+            fails = [x for x in (rr.stdout or "").splitlines() if "[FAIL]" in x]
+            problems.append("追溯边表未闭合：" + ("；".join(fails[:5]) or "见 64 号输出"))
+
     if problems:
         print("门禁未通过：")
         for p in problems:

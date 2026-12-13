@@ -304,6 +304,23 @@ def cmd_audit(args) -> int:
                 print("  " + line)
             return 1
         print("规则模型闭合")
+
+    trace = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
+             / "03-逐步执行" / "64-追溯核对.py")
+    if trace.is_file():
+        rr = subprocess.run(
+            [sys.executable, str(trace), "核对"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=120,
+        )
+        print("")
+        if rr.returncode != 0:
+            tail = [x for x in (rr.stdout or "").splitlines() if x.strip()]
+            print("追溯边表未闭合：")
+            for line in tail[-12:]:
+                print("  " + line)
+            return 1
+        print("追溯边表闭合")
     return 0 if not bad else 1
 
 

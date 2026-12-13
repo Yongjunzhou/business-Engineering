@@ -23,9 +23,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, TOOL_DIR, Ledger, active_states, atomic_write_text, claim_document,
-    concrete_outputs, document_conflict, ensure_utf8, first_unpassed, is_under,
-    load_profile, manifest_path_for, owner_session, parse_tables, read_json_file,
-    read_progress, read_text, release_documents, session_id, set_progress, sha8,
+    clause_anchor, concrete_outputs, document_conflict, ensure_utf8,
+    first_unpassed, is_under, load_profile, manifest_path_for, owner_session,
+    parse_tables, read_json_file, read_progress, read_text, release_documents,
+    session_id, set_progress, sha8, step_table_anchor,
 )
 from 工作项状态 import new_work_item  # noqa: E402
 
@@ -117,6 +118,27 @@ def last_registered(task_root: Path, doc: Path) -> str:
             last = str(rec.get("version") or "")
     return last
 
+
+
+def stale_steps(manifest: dict, guide: Path) -> dict[str, str]:
+    """逐步核条款锚；返回 步号 → 条款号。缺锚的步不列，按旧法办。"""
+    out: dict[str, str] = {}
+    for s in manifest.get("steps") or []:
+        crit = s.get("criteria") or {}
+        anchor = str(crit.get("anchor") or "").strip()
+        if not anchor:
+            continue
+        cids = re.findall(r"\d+(?:\.\d+)+", str(crit.get("clause") or ""))
+        if not cids:
+            continue
+        src = str(s.get("source") or (manifest.get("guide") or {}).get("path") or "")
+        p = Path(src)
+        p = p if p.is_absolute() else ROOT / p
+        if not p.is_file():
+            p = guide
+        if clause_anchor(read_text(p), cids[0]) != anchor:
+            out[str(s.get("id"))] = cids[0]
+    return out
 
 def main() -> int:
     ensure_utf8()
@@ -219,7 +241,14 @@ def main() -> int:
         print("步骤执行清单未签：先由确认人跑 13/28 的 --confirm；11 不认未签清单")
         return 1
 
-    if manifest.get("guide", {}).get("fp") != sha8(guide):
+    mguide = manifest.get("guide") or {}
+    section_anchor = str(mguide.get("section_anchor") or "").strip()
+    if section_anchor:
+        if step_table_anchor(read_text(guide)) != section_anchor:
+            print("步骤表锚与步骤执行清单不符；"
+                  "重跑 13 两次与 28，确认人重签；11 只核不编")
+            return 1
+    elif mguide.get("fp") != sha8(guide):
         print("指南指纹与步骤执行清单不符；"
               "主笔重跑 13 两次与 28，确认人重签；11 只核不编")
         return 1
@@ -348,6 +377,15 @@ def main() -> int:
 
     if rework_range and not args.step:
         step = next(s for s in steps if str(s["id"]) == rework_range[0])
+
+    stale = stale_steps(manifest, guide)
+    if stale:
+        print("以下步的条款锚已变，待重确认："
+              + "、".join(f"{k}（{v}）" for k, v in sorted(stale.items())))
+        if str(step["id"]) in stale:
+            print(f"当前步 {step['id']} 的条款锚已变；"
+                  "重跑 13 两次与 28，确认人重签本步后再开工")
+            return 1
     if rework_range:
         Ledger(task_root / "开关台账.jsonl").append({
             "event": "rework_range", "batch": args.batch,
