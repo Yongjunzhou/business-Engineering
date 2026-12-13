@@ -3,7 +3,8 @@
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
-  - [挂账：6.3 审核依据与规则归属](pending-rule-attribution-split.md) — 五块正本与四脚本已落；试跑件待补审查规则读据
+  - [挂账：6.3 审核依据与规则归属](pending-rule-attribution-split.md) — 5.3 至 5.8 已过，6.1 已写；6.2 至 6.9 待做
+  - [挂账：通用指南自修订试跑](pending-general-guide-self-revision.md) — 用户裁停，明天重新做；旧任务根已释放
   - [两份报告：多对多机制与修改方案](pending-multidoc-two-reports.md) — 报告一 v1.12 定稿验收（e8c5bfdc，1648 行）；命名整改 N6 完成；报告二 v1.1 已验收并归档；四件裁决已落
   - [规则集已交：防偷懒](pending-anti-laziness-ruleset.md) — 04 号 v1.0，50 条；机制审查已交，独立审查未跑
   - [7.x 交接](pending-4x-kickoff.md) — 7.1 至 7.4 收口；审计补修 34/54/55 与 03；待裁项沿用
