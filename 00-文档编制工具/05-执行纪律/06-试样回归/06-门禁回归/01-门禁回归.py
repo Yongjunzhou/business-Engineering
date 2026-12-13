@@ -47,6 +47,11 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
             json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
         step = root / "4.4"
         d1 = step / "D-1-1-4.4.md"
+        guide_path = REPO / "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
+        guide_text = guide_path.read_text(encoding="utf-8")
+        gline = next(i for i, ln in enumerate(guide_text.splitlines(), 1)
+                     if "不是把旧稿小修小补" in ln)
+        gfp = hashlib.sha256(guide_path.read_bytes()).hexdigest()[:8]
         d1.write_text(
             "# 研读记录\n\n> 质量等级：一般\n\n"
             "| 项目编号 | 十一项名称 | 六项分组 | 落实位置 | 齐备情况 |\n"
@@ -64,7 +69,7 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
             "| 11 | 反例说明 | 落实与例 | 本件 §四 | 齐备 |\n\n"
             "| 项目编号 | 材料名称 | 文件版本 | 文件路径 | 读到行号 | 阅读深度 | 元文件或工作件 | 支撑段落 | 要求或长相 |\n"
             "|---|---|---|---|---|---|---|---|---|\n"
-            "| R-01 | 通用指南 | v1 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | 798 | 逐字 | 元文件 | 7.4.4 | 整篇重做 |\n\n"
+            f"| R-01 | 通用指南 | v1 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | 逐字 | 元文件 | 7.4.4 | 整篇重做 |\n\n"
             "| 项目编号 | 依据条款 | 理解起止 | 产出起止 | 落实位置 |\n"
             "|---|---|---|---|---|\n"
             "| U-01 | 7.4.4 | 10:00 | 10:01 | 本件 §四 |\n\n"
@@ -77,8 +82,8 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
             "| P-01 | 阅读记录 | 6.3、7.4.4 | 六项齐 | Q-01 | 本文 §二 | 只列书名不列行号 |\n\n"
             "| 项目编号 | 文件路径 | 读到行号 | 指纹前八位 | read_id | 阅读起止 | 理解起止 | 原文引句 |\n"
             "|---|---|---|---|---|---|---|---|\n"
-            "| Q-01 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | 798 | "
-            "76b766ae | r1 | 10:00 | 10:00 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n"
+            f"| Q-01 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
+            f"{gfp} | r1 | 10:00 | 10:00 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n"
             "| Q-02 | 00-文档编制工具/02-规则集合/01-文风优化.md | 132 | 0e31baf6 | "
             "r2 | 10:00 | 10:00 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
             "| Q-03 | 00-文档编制工具/02-规则集合/01-文风优化.md | 259 | 0e31baf6 | "

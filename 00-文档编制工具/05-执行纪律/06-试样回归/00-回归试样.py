@@ -484,8 +484,14 @@ def check_rule_coverage() -> bool:
              "| P-01 | 阅读记录 | 6.3、7.4.4 | 六项齐 | r1 | 本文 §二 | 只列书名不列行号 |\n\n")
     head = ("| 文件路径 | 读到行号 | 指纹 | read_id | 原文引句 |\n"
             "|---|---|---|---|---|\n")
-    guide = ("| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | 798 | "
-             "76b766ae | r1 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n")
+    import hashlib
+    gpath = TOOL.parent / "00-指南手册" / "00-文档编制通用指南.md"
+    gtext = gpath.read_text(encoding="utf-8")
+    gline = next(i for i, ln in enumerate(gtext.splitlines(), 1)
+                 if "不是把旧稿小修小补" in ln)
+    gfp = hashlib.sha256(gpath.read_bytes()).hexdigest()[:8]
+    guide = (f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
+             f"{gfp} | r1 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n")
     d1.write_text(audit + head + guide, encoding="utf-8")
     r_bad = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"),
                  "--task-root", str(tmp), "--step-dir", str(step)])
