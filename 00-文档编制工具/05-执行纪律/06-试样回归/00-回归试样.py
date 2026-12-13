@@ -340,6 +340,48 @@ def check_snapshot_fp() -> bool:
             and "fp_mismatch" in (r_bad.stdout or ""))
 
 
+def check_routing_workitem() -> bool:
+    """发卡只认工作项号：strict 档给 --step 即拒，legacy 档放行并告警。"""
+    tmp = Path(tempfile.mkdtemp(prefix="route-"))
+    tool = TOOL / "01-工作脚本" / "02-开工发卡" / "12-路由发卡.py"
+    base = [str(tool), "--task-root", str(tmp), "--batch", "b1",
+            "--step", "1.3", "--name", "n", "--action", "a",
+            "--output", "o", "--criteria", "c"]
+    strict = run(base + ["--mode", "strict"])
+    legacy = run(base + ["--mode", "legacy"])
+    return (strict.returncode == 2
+            and "只认工作项号" in (strict.stdout or "")
+            and legacy.returncode == 0
+            and "WARN" in (legacy.stdout or ""))
+
+
+def check_watchman() -> bool:
+    """守望：与最近发布事件一致放行；改过与缺件都拦。"""
+    import hashlib
+    import json
+    tmp = Path(tempfile.mkdtemp(prefix="watch-"))
+    step = tmp / "1.1"
+    step.mkdir()
+    doc = step / "产出.md"
+    body = "# 稿\n\n一句。\n".encode("utf-8")
+    doc.write_bytes(body)
+    fp = hashlib.sha256(body).hexdigest()[:8]
+    (tmp / "入口文件.md").write_text("# 入口\n", encoding="utf-8")
+    (tmp / "取证事件.jsonl").write_text(
+        json.dumps({"event": "publish", "step": "1.1",
+                    "out": str(doc), "fp": fp}, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "69-守望核对.py"
+    ok = run([str(tool), "--task-root", str(tmp)])
+    doc.write_bytes(body + "  改过。\n".encode("utf-8"))
+    changed = run([str(tool), "--task-root", str(tmp)])
+    doc.unlink()
+    missing = run([str(tool), "--task-root", str(tmp)])
+    return (ok.returncode == 0
+            and changed.returncode == 1
+            and missing.returncode == 1)
+
+
 def check_rule_coverage() -> bool:
     """必读规则集：D-1-1 缺规则件读据，33 报未读；补上即过。"""
     import tempfile
@@ -491,8 +533,18 @@ def main() -> int:
     else:
         print("FAIL  空转检出  期望 1/0/1，实际不符")
         bad += 1
+    if check_routing_workitem():
+        print("PASS  发卡只认工作项号  期望 2/0，实际符合")
+    else:
+        print("FAIL  发卡只认工作项号  期望 2/0，实际不符")
+        bad += 1
+    if check_watchman():
+        print("PASS  守望核对  期望 0/1/1，实际符合")
+    else:
+        print("FAIL  守望核对  期望 0/1/1，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 15
+    total = len(cases) + 17
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

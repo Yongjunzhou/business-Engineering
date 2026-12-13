@@ -134,6 +134,14 @@ def main() -> int:
               f"步 {old_state.get('current_step', '')}；本会话不发卡。")
         return 2
 
+    if args.step and not args.work_item:
+        msg = ("发卡只认工作项号：当前步由冻结清单与步骤进度推导，不由调用者传。"
+               "--step 是弃用写法，改用 --work-item <工作项号>。")
+        if args.mode == "strict":
+            print(msg)
+            return 2
+        print("WARN " + msg + "（legacy 档放行，窗口结束后删）")
+
     if args.work_item:
         mf = Path(args.manifest) if args.manifest else Path(str(old_state.get("manifest") or ""))
         if mf and not mf.is_absolute():
