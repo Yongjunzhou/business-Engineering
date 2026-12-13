@@ -281,6 +281,28 @@ def main() -> int:
             tail = [x for x in (rt.stdout or rt.stderr or "").splitlines() if x.strip()][-8:]
             print("时间核对未过，先改再收工：\n" + "\n".join(tail), file=sys.stderr)
             return 2
+        if prof.get("claim_required"):
+            step_dir = Path(st["step_dir"])
+            arts = [p for p in sorted(step_dir.glob("*.md"))
+                    if "断言与引句" in p.read_text(encoding="utf-8", errors="replace")]
+            if not arts:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                print("档型要求断言与引句表，本步产出稿里没有；补写再收工。",
+                      file=sys.stderr)
+                return 2
+            cmd70 = [sys.executable,
+                     str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "70-断言核对.py"),
+                     str(arts[0]),
+                     "--ledger", str(Path(st["task_root"]) / "取证事件.jsonl")]
+            r70 = subprocess.run(cmd70, capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace", timeout=60)
+            if r70.returncode != 0:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                tail70 = [x for x in (r70.stdout or r70.stderr or "").splitlines() if x.strip()][-8:]
+                print("断言核对未过，先改再收工：\n" + "\n".join(tail70), file=sys.stderr)
+                return 2
         receipt = Path(st["step_dir"]) / "语义审查回执.md"
         required = bool(st.get("semantic_review_required"))
         if receipt.is_file() or required:

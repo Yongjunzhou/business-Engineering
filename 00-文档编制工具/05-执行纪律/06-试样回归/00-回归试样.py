@@ -382,6 +382,36 @@ def check_watchman() -> bool:
             and missing.returncode == 1)
 
 
+def check_claim_table() -> bool:
+    """断言核对：表合法放行；格式错、重号、缺 read_id 与缺节都拦。"""
+    tmp = Path(tempfile.mkdtemp(prefix="claim-"))
+    ledger = tmp / "取证事件.jsonl"
+    ledger.write_text(
+        '{"event": "read", "read_id": "r1"}\n{"event": "read", "read_id": "r2"}\n',
+        encoding="utf-8")
+    good = tmp / "好稿.md"
+    good.write_text(
+        "# 正文\n\n## 断言与引句\n\n"
+        "| claim | 断言 | read_id |\n|---|---|---|\n"
+        "| 4.2-C01 | 第一句判断 | r1 |\n| 4.3-C02 | 第二句判断 | r2 |\n",
+        encoding="utf-8")
+    bad = tmp / "坏稿.md"
+    bad.write_text(
+        "# 正文\n\n## 断言与引句\n\n"
+        "| claim | 断言 | read_id |\n|---|---|---|\n"
+        "| 4.2-1 | 格式不对 | r1 |\n| 4.2-C02 | 重复 | r1 |\n"
+        "| 4.2-C02 | 缺 read_id |  |\n",
+        encoding="utf-8")
+    empty = tmp / "无节.md"
+    empty.write_text("# 正文\n\n没有这一节。\n", encoding="utf-8")
+    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "70-断言核对.py"
+    r_ok = run([str(tool), str(good), "--ledger", str(ledger)])
+    r_bad = run([str(tool), str(bad), "--ledger", str(ledger)])
+    r_none = run([str(tool), str(empty), "--ledger", str(ledger)])
+    return (r_ok.returncode == 0 and r_bad.returncode == 1
+            and r_none.returncode == 1)
+
+
 def check_rule_coverage() -> bool:
     """必读规则集：D-1-1 缺规则件读据，33 报未读；补上即过。"""
     import tempfile
@@ -543,8 +573,13 @@ def main() -> int:
     else:
         print("FAIL  守望核对  期望 0/1/1，实际不符")
         bad += 1
+    if check_claim_table():
+        print("PASS  断言与引句  期望 0/1/1，实际符合")
+    else:
+        print("FAIL  断言与引句  期望 0/1/1，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 17
+    total = len(cases) + 18
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
