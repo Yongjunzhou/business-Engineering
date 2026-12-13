@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""工作项管理：查看、聚焦、交接、关闭、收口工作项与文档占用；由确认人释放任务根。
+"""工作项管理：查看、聚焦、交接、关闭、收口、设置任务根开关与文档占用；由确认人释放任务根。
 
 用法：
     python3 30-工作项管理.py 查看 [--root <仓库根>]
@@ -9,9 +9,10 @@
     python3 30-工作项管理.py 关闭 --task-root <任务根> --work-item <工作项>
     python3 30-工作项管理.py 收口 --task-root <任务根> --work-item <工作项> --confirmer <名> [--evidence <证据>]
     python3 30-工作项管理.py 释放 --task-root <任务根> --confirmer <名> --reason <由>
+    python3 30-工作项管理.py 设置 --task-root <任务根> --key clause_check --value warn --confirmer <名> --reason <由> [--takeover]
 
 查看只读状态与占用登记，顺手清掉已失效的登记。
-聚焦、交接、关闭、收口写工作项状态并记开关台账；收口前核步骤进度全过。
+聚焦、交接、关闭、收口、设置写状态并记开关台账；收口前核步骤进度全过。
 释放把任务根的 active 置假并记开关台账，再清掉该任务根名下的文档占用。
 """
 
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from datetime import datetime
@@ -241,6 +243,51 @@ def 关闭(args) -> int:
     return 0
 
 
+def 设置(args) -> int:
+    """由确认人设置批次开关；clause_check 控制条款覆盖是严核还是放行。"""
+    root = Path(args.task_root).resolve()
+    sp = root / "批次状态.json"
+    st = read_json_file(sp)
+    if not st:
+        print(f"任务根没有批次状态：{sp}")
+        return 2
+    if not (args.confirmer.strip() and args.reason.strip()):
+        print("设置须 --confirmer 与 --reason")
+        return 2
+    allowed = {
+        "clause_check": ("strict", "warn", "off"),
+        "monitor": ("开", "关"),
+        "monitor_mode": ("strict", ""),
+    }
+    if args.key not in allowed:
+        print(f"不许设置 {args.key}；可设 {'、'.join(allowed)}")
+        return 2
+    if args.value not in allowed[args.key]:
+        print(f"{args.key} 取值只许 {'、'.join(allowed[args.key])}")
+        return 2
+    owner = owner_session(st)
+    if owner and owner != session_id() and not args.takeover:
+        print(f"任务根由会话 {owner} 持有；要设置加 --takeover")
+        return 2
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    st[args.key] = args.value
+    if args.takeover:
+        st["owner"] = {"session_id": session_id(), "pid": os.getpid(),
+                       "started_at": now}
+    atomic_write_text(sp, json.dumps(st, ensure_ascii=False, indent=2))
+    Ledger(root / "开关台账.jsonl").append({
+        "event": "set",
+        "key": args.key,
+        "value": args.value,
+        "confirmer": args.confirmer.strip(),
+        "reason": args.reason.strip(),
+        "session": session_id(),
+        "ts": now,
+    })
+    print(f"已设置 {args.key}={args.value}；会话 {session_id()}")
+    return 0
+
+
 def main() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -278,6 +325,13 @@ def main() -> int:
     p7.add_argument("--out", default="")
     p7.add_argument("--version", type=int, default=0)
     p7.add_argument("--machine", default="")
+    p8 = sub.add_parser("设置")
+    p8.add_argument("--task-root", required=True)
+    p8.add_argument("--key", required=True)
+    p8.add_argument("--value", required=True)
+    p8.add_argument("--confirmer", required=True)
+    p8.add_argument("--reason", required=True)
+    p8.add_argument("--takeover", action="store_true")
     args = ap.parse_args()
     if args.cmd == "查看":
         return 查看(args)
@@ -291,6 +345,8 @@ def main() -> int:
         return 收口(args)
     if args.cmd == "暂停":
         return 暂停(args)
+    if args.cmd == "设置":
+        return 设置(args)
     return 关闭(args)
 
 

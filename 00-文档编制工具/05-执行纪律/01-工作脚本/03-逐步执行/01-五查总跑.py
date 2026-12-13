@@ -410,6 +410,22 @@ def 齐查_main() -> int:
 真查_FP_RE = re.compile(r"^[0-9a-fA-F]{8}$")
 
 
+def snapshot_for(path: Path, fp: str, step_dir) -> Path | None:
+    """按记录指纹找回冻结快照：阶段依据版本冻结时，指纹核认快照。"""
+    if not fp or not path:
+        return None
+    d = Path(step_dir) / "读据快照"
+    if not d.is_dir():
+        return None
+    cands = [d / path.name]
+    cands += list(d.glob(f"{path.stem}-{fp}{path.suffix}"))
+    cands += list(d.glob(f"*-{fp}{path.suffix}"))
+    for c in cands:
+        if c.is_file() and sha8(c).lower() == fp.lower():
+            return c
+    return None
+
+
 def read_evidence(step_dir, profile: dict):
     p = role_path(step_dir, profile, "source")
     if not p:
@@ -487,18 +503,19 @@ def 真查_run(step_dir, ctx: dict) -> list[dict]:
                                file=src.name, line=r["line"], severity=FAIL))
             continue
 
+        snap = snapshot_for(p, r["fp"], step_dir)
         if not 真查_FP_RE.match(r["fp"]):
             out.append(finding(step, 真查_NAME, "bad_fp",
                                f"指纹不合八位：{r['fp'] or '空'}",
                                file=src.name, line=r["line"], severity=FAIL))
         else:
             actual = sha8(p)
-            if actual.lower() != r["fp"].lower():
+            if actual.lower() != r["fp"].lower() and not snap:
                 out.append(finding(step, 真查_NAME, "fp_mismatch",
                                    f"指纹不符：记录 {r['fp']}，实际 {actual}",
                                    file=src.name, line=r["line"], severity=FAIL))
 
-        if not _hit(quote, read_text(p).splitlines(), ranges):
+        if not _hit(quote, read_text(snap or p).splitlines(), ranges):
             out.append(finding(step, 真查_NAME, "quote_not_in_range",
                                f"引句不在标称行段：{quote[:36]}",
                                file=src.name, line=r["line"], severity=FAIL))
@@ -716,7 +733,8 @@ def 咬查_run(step_dir, ctx: dict) -> list[dict]:
                                        file=d_disp.name, line=ln, severity=FAIL))
                     continue
                 actual = sha8(loc["path"])
-                if actual.lower() != fp.lower():
+                if actual.lower() != fp.lower() and not snapshot_for(
+                        loc["path"], fp, step_dir):
                     out.append(finding(step, 咬查_NAME, "fp_mismatch",
                                        f"指纹不符：记录 {fp}，实际 {actual}",
                                        file=d_disp.name, line=ln, severity=FAIL))
@@ -841,7 +859,8 @@ def 落查_run(step_dir, ctx: dict) -> list[dict]:
                     ))
                     continue
                 actual = sha8(loc["path"])
-                if actual.lower() != fp.lower():
+                if actual.lower() != fp.lower() and not snapshot_for(
+                        loc["path"], fp, step_dir):
                     out.append(finding(
                         step, 落查_NAME, "fp_mismatch",
                         f"指纹不符：记录 {fp}，实际 {actual}",
