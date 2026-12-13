@@ -243,6 +243,7 @@ def main() -> int:
 | 必读规则 | {rules_cell} |
 | 产出 | {args.output} |
 | 发布次序 | {pub_order} |
+| 反偷懒点 | 同一判读理由超过五成按空转退回；6.7 断点不得少于 6.8 冷读 |
 | 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
 | 判断类别 | {args.judgment_class or (old_state.get('judgment_class') if str(old_state.get('judgment_class_step') or '') == str(args.step) else '') or step.get('judgment_class') or '判断件'} |
 | 判据 | {step.get('criteria', {}).get('clause') or args.criteria} |

@@ -285,6 +285,33 @@ def check_publish_chain() -> bool:
     return ok_rule and order_ok and r_bad.returncode == 2 and "缺 D-1-3-4.4.md" in (r_bad.stdout or "")
 
 
+def check_idle_ratio() -> bool:
+    """空转检出：同理由满表必拦，分散表过；6.7 断点少于 6.8 冷读必拦。"""
+    tmp = Path(tempfile.mkdtemp(prefix="idle-"))
+    step = tmp / "6.2"
+    step.mkdir()
+    head = "| 行号 | 候选 | 上下文 | 处置 |\n|---|---|---|---|\n"
+    rows = "".join(f"| {i} | 一 | x | 留：非数字名 |\n" for i in range(1, 11))
+    (step / "数字与喻体清单.md").write_text(head + rows, encoding="utf-8")
+    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "66-空转检出.py"
+    r_bad = run([str(tool), str(step)])
+    varied = "".join(f"| {i} | 一 | x | 留：类{i % 5} |\n" for i in range(1, 11))
+    (step / "数字与喻体清单.md").write_text(head + varied, encoding="utf-8")
+    r_ok = run([str(tool), str(step)])
+    s67 = tmp / "6.7"
+    s67.mkdir()
+    s68 = tmp / "6.8"
+    s68.mkdir()
+    (s67 / "断点清单.md").write_text(
+        "| 序号 | 位置 | 断点 |\n|---|---|---|\n", encoding="utf-8")
+    (s68 / "冷读回执.md").write_text(
+        "| 序号 | 位置 | 断点 |\n|---|---|---|\n| 1 | 1 | 卡住 |\n| 2 | 2 | 重读 |\n",
+        encoding="utf-8")
+    r_cross = run([str(tool), str(s67)])
+    return (r_bad.returncode == 1 and r_ok.returncode == 0
+            and r_cross.returncode == 1)
+
+
 def check_snapshot_fp() -> bool:
     """冻结快照：记录指纹与现行件不符但快照同指纹时，真查放行；无快照拦。"""
     import hashlib
@@ -450,8 +477,13 @@ def main() -> int:
     else:
         print("FAIL  整链发布  期望 0/2，实际不符")
         bad += 1
+    if check_idle_ratio():
+        print("PASS  空转检出  期望 1/0/1，实际符合")
+    else:
+        print("FAIL  空转检出  期望 1/0/1，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 14
+    total = len(cases) + 15
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
