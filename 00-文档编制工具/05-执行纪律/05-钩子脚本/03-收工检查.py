@@ -252,6 +252,7 @@ def main() -> int:
             cmd29 += ["--pilot", "--require-events", "--tolerance-minutes", "2"]
         elif prof.get("read_id_required"):
             cmd29.append("--require-events")
+        cmd29.append("--require-ledger-fields")
         rt = subprocess.run(
             cmd29,
             capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -373,6 +374,97 @@ def main() -> int:
                 tail = [x for x in (rc.stdout or "").splitlines() if x.strip()][-8:]
                 print("承重件核对未过，先改再收工：\n" + "\n".join(tail),
                       file=sys.stderr)
+                return 2
+        cls = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "57-判断分类核对.py"
+        if cls.is_file():
+            rc = subprocess.run(
+                [sys.executable, str(cls), "步",
+                 "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=60,
+            )
+            if rc.returncode != 0:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                tail = [x for x in (rc.stdout or "").splitlines() if x.strip()][-8:]
+                print("判断分类核对未过（红线 7：判断件报成机械件），先改再收工：\n"
+                      + "\n".join(tail), file=sys.stderr)
+                return 2
+        if str(st.get("current_step") or "") == "7.4":
+            decl = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "59-完成声明核对.py"
+            if decl.is_file():
+                rc = subprocess.run(
+                    [sys.executable, str(decl),
+                     "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
+                    capture_output=True, text=True, encoding="utf-8",
+                    errors="replace", timeout=60,
+                )
+                if rc.returncode != 0:
+                    st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                    save(state_path, st)
+                    tail = [x for x in (rc.stdout or "").splitlines() if x.strip()][-8:]
+                    print("完成声明核对未过（红线 6：假称完成或缺实名记录），"
+                          "先改再收工：\n" + "\n".join(tail), file=sys.stderr)
+                    return 2
+            stage = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "61-阶段不适用核对.py"
+            if stage.is_file():
+                rc = subprocess.run(
+                    [sys.executable, str(stage),
+                     "--task-root", st["task_root"]],
+                    capture_output=True, text=True, encoding="utf-8",
+                    errors="replace", timeout=60,
+                )
+                if rc.returncode != 0:
+                    st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                    save(state_path, st)
+                    tail = [x for x in (rc.stdout or "").splitlines() if x.strip()][-8:]
+                    print("阶段不适用核对未过（红线 5：缺阶或未写不适用理由），"
+                          "先改再收工：\n" + "\n".join(tail), file=sys.stderr)
+                    return 2
+        rule = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "60-规则对账.py"
+        if rule.is_file():
+            rc = subprocess.run(
+                [sys.executable, str(rule)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=60,
+            )
+            if rc.returncode != 0:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                tail = [x for x in (rc.stdout or "").splitlines() if x.strip()][-8:]
+                print("规则模型未闭合，先改再收工：\n" + "\n".join(tail),
+                      file=sys.stderr)
+                return 2
+        disp = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "62-展示覆盖核对.py"
+        if disp.is_file():
+            rc = subprocess.run(
+                [sys.executable, str(disp),
+                 "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=60,
+            )
+            if rc.returncode != 0:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                tail = [x for x in (rc.stdout or "").splitlines() if x.strip()][-8:]
+                print("展示覆盖核对未过（红线 4：展示缺件或汇总替代），"
+                      "先改再收工：\n" + "\n".join(tail), file=sys.stderr)
+                return 2
+        chat = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "63-对话正文核对.py"
+        if chat.is_file():
+            tp = str(data.get("transcript_path") or data.get("agent_transcript_path") or "")
+            rc = subprocess.run(
+                [sys.executable, str(chat), "--transcript", tp,
+                 "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=60,
+            )
+            if rc.returncode != 0:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                tail = [x for x in (rc.stdout or "").splitlines() if x.strip()][-8:]
+                print("对话正文核对未过（红线 4：正文只在对话里），"
+                      "先改再收工：\n" + "\n".join(tail), file=sys.stderr)
                 return 2
         if str(st.get("current_step") or "") in ("1.9", "3.5", "7.4"):
             sheet = Path(st["step_dir"]) / "审查拆分单.md"

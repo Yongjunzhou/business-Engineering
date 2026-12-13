@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -286,6 +287,23 @@ def cmd_audit(args) -> int:
     bad = [r for r in rows if r[1] not in ("现行", "来源现行")]
     print("")
     print(f"共 {len(rows)} 本；现行 {len(rows) - len(bad)}；待办 {len(bad)}")
+
+    rule = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
+            / "03-逐步执行" / "60-规则对账.py")
+    if rule.is_file():
+        rr = subprocess.run(
+            [sys.executable, str(rule)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+        print("")
+        if rr.returncode != 0:
+            tail = [x for x in (rr.stdout or "").splitlines() if x.strip()]
+            print("规则模型未闭合：")
+            for line in tail[-12:]:
+                print("  " + line)
+            return 1
+        print("规则模型闭合")
     return 0 if not bad else 1
 
 

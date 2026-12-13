@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "guide": "01-表3-3.md",
+  "table": {
+    "clause": "3.4/表3-3",
+    "header": [
+      "序号",
+      "红线",
+      "判定",
+      "总类"
+    ]
+  },
+  "samples_manifest": {
+    "p": "x",
+    "n": "x"
+  },
+  "rules": [
+    {
+      "id": "RL-1",
+      "slug": "sample",
+      "name": "试样红线",
+      "kind": "红线",
+      "norm": "试样规范。",
+      "status": "已覆盖",
+      "owner": "确认人",
+      "source": {
+        "file": "01-表3-3.md",
+        "clause": "3.4/表3-3/1",
+        "anchor": "157e39aa"
+      },
+      "claim": {
+        "text": "试样判定",
+        "scope": [
+          "甲"
+        ]
+      },
+      "enforcement": [
+        {
+          "detector": "60-规则对账.py",
+          "subcommand": "",
+          "exit_code": 1,
+          "scope": [
+            "甲"
+          ]
+        }
+      ],
+      "deferral": null,
+      "samples": {
+        "positive": [
+          "p"
+        ],
+        "negative": [
+          "n"
+        ]
+      },
+      "history": []
+    },
+    {
+      "id": "RL-8",
+      "slug": "sample",
+      "name": "试样八",
+      "kind": "红线",
+      "norm": "试样规范。",
+      "status": "已覆盖",
+      "owner": "确认人",
+      "source": {
+        "file": "01-表3-3.md",
+        "clause": "3.4/表3-3/1",
+        "anchor": "157e39aa"
+      },
+      "claim": {
+        "text": "试样判定",
+        "scope": [
+          "甲"
+        ]
+      },
+      "enforcement": [
+        {
+          "detector": "60-规则对账.py",
+          "subcommand": "",
+          "exit_code": 1,
+          "scope": [
+            "甲"
+          ]
+        }
+      ],
+      "deferral": null,
+      "samples": {
+        "positive": [
+          "p"
+        ],
+        "negative": [
+          "n"
+        ]
+      },
+      "history": []
+    }
+  ]
+}

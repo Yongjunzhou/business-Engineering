@@ -70,7 +70,10 @@ def read_json(path):
 def make_task(root, name, sid, monitor="关", gate=FAIL_GATE):
     task = root / ".ai-agent" / "work" / name
     (task / "10-入口").mkdir(parents=True)
-    (task / "10-入口" / "00-入口文件.md").write_text("# 入口\n", encoding="utf-8")
+    (task / "10-入口" / "00-入口文件.md").write_text(
+        "# 入口\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+        "| 预算与范围 | 可用时间：1 天；可验证步数：1；质量上限：合格 |\n",
+        encoding="utf-8")
     step = task / "1.1"
     step.mkdir()
     (task / "临时").mkdir()
@@ -196,6 +199,10 @@ def main() -> int:
         for t in (丙1, 丙2, 丙3):
             t.mkdir(parents=True)
             (t / "src.md").write_text("源\n", encoding="utf-8")
+            (t / "入口文件.md").write_text(
+                "# 入口\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+                "| 预算与范围 | 可用时间：1 天；可验证步数：1；质量上限：合格 |\n",
+                encoding="utf-8")
         shared = root / "共享文档.md"
 
         r = start(丙1, "H1", shared)

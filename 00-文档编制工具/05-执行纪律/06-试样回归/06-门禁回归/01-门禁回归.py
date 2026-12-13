@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -44,8 +45,20 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
         }
         (root / "批次状态.json").write_text(
             json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-        (root / "4.4" / "D-1-3-4.4.md").write_text(
+        d3 = root / "4.4" / "D-1-3-4.4.md"
+        d3.write_text(
             "# 执行结果\n\n开始 2026-01-01 10:00 结束 2026-01-01 10:01\n",
+            encoding="utf-8")
+        fp = hashlib.sha256(d3.read_bytes()).hexdigest()[:8]
+        (root / "五查运行台账.jsonl").write_text(
+            json.dumps({"run_id": "gate-run", "command": "gate test",
+                        "exit": 0, "ts": "2026-01-01 10:00", "role": "writer",
+                        "summary": {}}, ensure_ascii=False) + "\n",
+            encoding="utf-8")
+        (root / "4.4" / "D-1-5-4.4.md").write_text(
+            "| 序号 | 展示项目 | 内容落点 | 文件指纹 |\n"
+            "|---|---|---|---|\n"
+            f"| 1 | D-1-3 | D-1-3-4.4.md | {fp} |\n",
             encoding="utf-8")
     if stage_exit:
         (root / "90-停点清单").mkdir()

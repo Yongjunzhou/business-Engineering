@@ -70,6 +70,9 @@ def main() -> int:
     ap.add_argument("--output", default="")
     ap.add_argument("--criteria", default="")
     ap.add_argument("--prev", default="")
+    ap.add_argument("--judgment-class", default="",
+                    choices=["", "机械件", "判断件", "决策件"],
+                    help="本步产出按 3.7 判类；不填则取清单或未标")
     ap.add_argument("--mode", choices=["strict", "legacy"], default="strict")
     ap.add_argument("--profile", default="doc-authoring")
     ap.add_argument("--agent", default="")
@@ -201,6 +204,7 @@ def main() -> int:
 | 输入 | {args.input[0] if args.input else '（未填）'} |
 | 产出 | {args.output} |
 | 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
+| 判断类别 | {args.judgment_class or (old_state.get('judgment_class') if str(old_state.get('judgment_class_step') or '') == str(args.step) else '') or step.get('judgment_class') or '未标'} |
 | 判据 | {step.get('criteria', {}).get('clause') or args.criteria} |
 | 判据行 | {args.criteria} |
 | 停点与授权 | {step.get('stop') or '无'} |
@@ -231,6 +235,10 @@ def main() -> int:
             return 2
 
     monitor = str(step.get("monitor", old_state.get("monitor", "开"))).strip() or "开"
+    same_step = str(old_state.get("judgment_class_step") or "") == str(args.step)
+    judgment_class = (args.judgment_class
+                      or (old_state.get("judgment_class") if same_step else "")
+                      or step.get("judgment_class") or "")
     state = {
         **old_state,
         "active": True,
@@ -246,6 +254,8 @@ def main() -> int:
         "work_dir": str(step_dir),
         "work_dir_rel": str(args.work_dir or step.get("work_dir") or args.step),
         "split": step.get("split", old_state.get("split", "按特征")),
+        "judgment_class": judgment_class,
+        "judgment_class_step": str(args.step),
         "split_sheet": "",
         "routes": [],
         "monitor": monitor,

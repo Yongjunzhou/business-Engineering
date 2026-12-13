@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import uuid
@@ -23,8 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, TOOL_DIR, Ledger, active_states, atomic_write_text, claim_document,
     concrete_outputs, document_conflict, ensure_utf8, first_unpassed, is_under,
-    load_profile, manifest_path_for, owner_session, read_json_file,
-    read_progress, release_documents, session_id, set_progress, sha8,
+    load_profile, manifest_path_for, owner_session, parse_tables, read_json_file,
+    read_progress, read_text, release_documents, session_id, set_progress, sha8,
 )
 from 工作项状态 import new_work_item  # noqa: E402
 
@@ -46,6 +47,54 @@ def open_red_cards(task_root: Path) -> bool:
         elif rec.get("event") == "close":
             closed.add(rec.get("card_id"))
     return bool(issued - closed)
+
+
+BUDGET_ITEMS = ("可用时间", "可验证步数", "质量上限")
+
+
+def entry_file(task_root: Path) -> Path | None:
+    for cand in (task_root / "10-入口" / "00-入口文件.md",
+                 task_root / "入口文件.md"):
+        if cand.is_file():
+            return cand
+    return None
+
+
+def read_budget(task_root: Path) -> tuple[str, str]:
+    """读入口页表A-1 的预算与范围栏；缺栏或未填实际值即不开工（5.7、表A-1）。"""
+    p = entry_file(task_root)
+    if not p:
+        return "", "缺入口文件，读不到表A-1 的预算与范围栏；补入口文件再开工"
+    text = read_text(p)
+    value = ""
+    for t in parse_tables(text):
+        for _, row in t["rows"]:
+            if row and row[0].strip().startswith(("预算与范围", "预算和范围")):
+                value = row[1].strip() if len(row) > 1 else ""
+                break
+        if value:
+            break
+    if not value:
+        m = re.search(r"预算与范围[：:]\s*([^\n]+)", text)
+        value = m.group(1).strip() if m else ""
+    if not value:
+        return "", "表A-1 缺「预算与范围」栏；按 5.7 补可用时间、可验证步数、质量上限再开工"
+    parsed = {}
+    for k in BUDGET_ITEMS:
+        m = re.search(rf"{k}\s*[：:、,，\s]\s*([^；;、]+)", value)
+        v = m.group(1).strip() if m else ""
+        if any(x in v for x in BUDGET_ITEMS):
+            v = ""                      # 下一项的名字被当成了这一项的值
+        parsed[k] = v
+    blank = [k for k, v in parsed.items() if not v]
+    if blank:
+        return "", f"预算与范围缺 {'、'.join(blank)} 的实际内容；三项写全再开工"
+    placeholders = ("按 5.7", "按5.7", "缺这一栏", "待填", "填写", "见 5.7", "见5.7")
+    if any(w in value for w in placeholders):
+        return "", f"预算与范围仍是模板或占位文字：{value}；填实际值再开工"
+    if not re.search(r"[0-9一二三四五六七八九十百千万两]", value):
+        return "", f"预算与范围只有栏目名、没有实际值：{value}；填实际值再开工"
+    return value, ""
 
 
 def last_registered(task_root: Path, doc: Path) -> str:
@@ -88,6 +137,9 @@ def main() -> int:
                     help="路由卡动作；覆盖清单里的动作，用于清单动作非单一动词短语时")
     ap.add_argument("--primary-action", default="",
                     help="本步主动作；须为单一动作，齐查按它判原子性")
+    ap.add_argument("--judgment-class", default="",
+                    choices=["", "机械件", "判断件", "决策件"],
+                    help="本步产出按 3.7 判类；机械件在收工时核红线 7")
     ap.add_argument("--steps", default="",
                     help="返工范围，如 5.1-5.5；一次签字放开连续几步，每步仍各自收工")
     ap.add_argument("--confirmer", default="确认人")
@@ -217,6 +269,13 @@ def main() -> int:
         rework_range = list(dict.fromkeys(rework_range))
 
     task_root = Path(args.task_root).resolve()
+    if not task_root.is_dir():
+        print(f"任务根不存在：{task_root}")
+        return 2
+    budget, why = read_budget(task_root)
+    if not budget:
+        print(f"不开工：{why}")
+        return 1
     sid = session_id()
     if open_red_cards(task_root):
         print("有未闭合红牌；不开工")
@@ -327,6 +386,7 @@ def main() -> int:
 | 输入 | {inputs[0] if inputs else '（未填）'} |
 | 产出 | {args.output} |
 | 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
+| 判断类别 | {args.judgment_class or '未标'} |
 | 判据 | {step.get('criteria', {}).get('clause') or step.get('criteria', {}).get('quote', '')} |
 | 判据行 | {guide.name} 第 {step.get('criteria', {}).get('line', '')} 行 |
 | 停点与授权 | {step.get('stop') or '无'} |
@@ -376,6 +436,9 @@ def main() -> int:
         "mode": args.mode,
         "profile": profile.get("name", args.profile),
         "guide": str(guide),
+        "budget": budget,
+        "judgment_class": args.judgment_class.strip(),
+        "judgment_class_step": str(step["id"]),
         "manifest": str(manifest_path),
         "task_root": str(task_root),
         "current_step": str(step["id"]),
@@ -467,6 +530,7 @@ def main() -> int:
             return 2
 
     print(f"已开工：{args.batch}；工作项 {work_item_id}（{args.mode}）")
+    print(f"预算与范围 {budget}")
     print(f"首步 {step['id']} {step.get('name', '')}")
     print(f"路由卡 {card}")
     print(f"nonce {nonce}")

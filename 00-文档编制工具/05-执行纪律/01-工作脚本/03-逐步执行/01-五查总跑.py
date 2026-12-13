@@ -182,6 +182,7 @@ def main() -> int:
     if not args.no_ledger:
         Ledger(ledger_path).append({
             "run_id": run_id,
+            "command": " ".join(sys.argv),
             "ts": report["ts"],
             "role": args.role,
             "agent": args.agent,

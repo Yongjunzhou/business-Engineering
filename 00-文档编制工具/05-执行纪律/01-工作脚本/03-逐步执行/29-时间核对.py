@@ -104,6 +104,41 @@ def ledger_times(task_root: Path, step: str) -> list[datetime]:
     return sorted(out)
 
 
+
+def ledger_field_fails(task_root: Path, cutoff=None) -> list[str]:
+    """五查运行台账每条须有 run_id、command 与 exit；卡事件不核。
+
+    cutoff 非空时只看本批开始之后的记录，旧批事件不追认。
+    null 与字符串 None、null 都按缺值算；非卡记录缺 run_id 也报，不静默跳过。
+    """
+    p = task_root / "五查运行台账.jsonl"
+    if not p.is_file():
+        return ["缺五查运行台账，运行字段无法核"]
+    out: list[str] = []
+    n = 0
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") == "card":
+            continue
+        if cutoff is not None:
+            dt = parse_dt(str(rec.get("ts", "")))
+            if dt and dt < cutoff:
+                continue
+        n += 1
+        bad = [k for k in ("run_id", "command", "exit")
+               if rec.get(k) is None
+               or str(rec.get(k)).strip().lower() in ("", "none", "null")]
+        if bad:
+            out.append(f"运行台账第 {n} 条缺 {'、'.join(bad)}")
+    if n == 0:
+        out.append("运行台账没有本批五查运行记录")
+    return out
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task-root", required=True)
@@ -115,6 +150,8 @@ def main() -> int:
     ap.add_argument("--tolerance-minutes", type=int, default=10)
     ap.add_argument("--all-events", action="store_true",
                     help="跨批重查：不按本批 issued_at 截断事件")
+    ap.add_argument("--require-ledger-fields", action="store_true",
+                    help="核五查运行台账每条有 run_id、command 与 exit")
     args = ap.parse_args()
 
     task_root = Path(args.task_root).resolve()
@@ -234,6 +271,8 @@ def main() -> int:
         print("[WARN] 缺本步读/发布事件，时间未与台账绑定")
 
     out.extend(draft_guard(task_root))
+    if args.require_ledger_fields:
+        out.extend(ledger_field_fails(task_root, cutoff))
 
     if out:
         for line in out:

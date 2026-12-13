@@ -83,6 +83,11 @@ def check_multisession() -> bool:
     return r.returncode == 0
 
 
+def check_rule_model() -> bool:
+    r = run([str(BASE / "08-规则模型" / "00-规则回归.py")])
+    return r.returncode == 0
+
+
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
@@ -138,6 +143,11 @@ def main() -> int:
         print("PASS  多会话占用与隔离开  期望 0，实际 0")
     else:
         print("FAIL  多会话占用与隔离  期望 0，实际 1")
+        bad += 1
+    if check_rule_model():
+        print("PASS  规则模型 正负样  期望 0，实际 0")
+    else:
+        print("FAIL  规则模型 正负样  期望 0，实际 1")
         bad += 1
     print("")
     total = len(cases) + 5

@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "guide": "01-表3-3.md",
+  "table": {
+    "clause": "3.4/表3-3",
+    "header": [
+      "序号",
+      "红线",
+      "判定",
+      "总类"
+    ]
+  },
+  "rules": [
+    {
+      "id": "RL-1",
+      "slug": "sample",
+      "name": "试样红线",
+      "kind": "红线",
+      "norm": "试样规范。",
+      "status": "未覆盖",
+      "owner": "确认人",
+      "source": {
+        "file": "01-表3-3.md",
+        "clause": "3.4/表3-3/1",
+        "anchor": "157e39aa"
+      },
+      "claim": {
+        "text": "试样判定",
+        "scope": [
+          "甲"
+        ]
+      },
+      "enforcement": [
+        {
+          "detector": "60-规则对账.py",
+          "exit_code": 1,
+          "scope": [
+            "甲"
+          ]
+        }
+      ],
+      "deferral": {
+        "trigger": "detector:x",
+        "owner": "工具维护",
+        "due": "2020-01-01",
+        "close_when": "补样",
+        "uncovered": [
+          "甲"
+        ]
+      },
+      "samples": {
+        "positive": [
+          "p"
+        ],
+        "negative": [
+          "n"
+        ]
+      },
+      "history": []
+    }
+  ],
+  "samples_manifest": {
+    "p": "试样正样",
+    "n": "试样负样"
+  }
+}

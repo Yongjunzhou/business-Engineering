@@ -143,6 +143,17 @@ def 批次_main() -> int:
         if rr.returncode != 0:
             problems.append(f"语义审查回执未过：{rp.relative_to(root)}")
 
+    rule = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "60-规则对账.py"
+    if rule.is_file():
+        rr = subprocess.run(
+            [sys.executable, str(rule)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+        if rr.returncode != 0:
+            fails = [x for x in (rr.stdout or "").splitlines() if "[FAIL]" in x]
+            problems.append("规则模型未闭合：" + ("；".join(fails[:5]) or "见 60 号输出"))
+
     if problems:
         print("门禁未通过：")
         for p in problems:
