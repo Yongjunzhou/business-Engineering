@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -23,6 +24,20 @@ from 脚本底座 import (  # noqa: E402
     ROOT, atomic_write_text, exempted, load_profile, new_run_id, parse_split_sheet,
     set_progress, split_sheet_ok, step_by_id,
 )
+
+
+def result_started_before_batch(st: dict) -> bool:
+    """D-1-3 的开始是否早于本批 issued_at；早于才按历史返工读全量事件。"""
+    step = str(st.get("current_step") or "")
+    d = Path(str(st.get("step_dir") or "")) / f"D-1-3-{step}.md"
+    try:
+        text = d.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return True
+    m = re.search(r"开始\s*(\d{4}-\d{2}-\d{2} \d{2}:\d{2})", text)
+    start = m.group(1) if m else ""
+    issued = str(st.get("issued_at") or "")[:16]
+    return bool(start and issued and start < issued)
 
 
 def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
@@ -252,6 +267,8 @@ def main() -> int:
             cmd29 += ["--pilot", "--require-events", "--tolerance-minutes", "2"]
         elif prof.get("read_id_required"):
             cmd29.append("--require-events")
+        if st.get("rework_range") and result_started_before_batch(st):
+            cmd29.append("--all-events")
         cmd29.append("--require-ledger-fields")
         rt = subprocess.run(
             cmd29,

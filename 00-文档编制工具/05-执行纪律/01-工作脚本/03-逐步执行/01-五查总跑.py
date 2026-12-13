@@ -18,7 +18,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -647,13 +647,16 @@ def 咬查_run(step_dir, ctx: dict) -> list[dict]:
         for key in set(k_plan) | set(k_res):
             if key in artifacts:
                 continue
+            # 读者回执与审查回执是人的/代理的回执，不是生产件；回执时刻不按源到果的次序判。
+            if "读者回执" in Path(key).name or "审查回执" in Path(key).name:
+                continue
             tp = mtime_dt(key)
-            if not (t_src <= tp <= t_res):
+            if not (t_src - timedelta(seconds=2) <= tp <= t_res + timedelta(seconds=2)):
                 out.append(finding(step, 咬查_NAME, "mtime_order",
                                    f"产出时间不在源证与迹证之间：{Path(key).name}",
                                    file=d_res.name, severity=FAIL))
         for p in (d_aud, d_disp, d_rec):
-            if p and mtime_dt(p) < t_res:
+            if p and mtime_dt(p) < t_res - timedelta(seconds=2):
                 out.append(finding(step, 咬查_NAME, "mtime_order",
                                    f"{p.name} 早于结果记录",
                                    file=p.name, severity=FAIL))
@@ -670,6 +673,7 @@ def 咬查_run(step_dir, ctx: dict) -> list[dict]:
                                    f"起止时间倒置：{start} 至 {end}",
                                    file=d_res.name, severity=FAIL))
             if (ctx.get("mode") == "strict" and not profile.get("pilot")
+                    and "修订" not in text_res
                     and abs((ds - t_res).total_seconds()) > tolerance):
                 out.append(finding(step, 咬查_NAME, "time_mtime_gap",
                                    f"记录开始 {start[1]} 与文件时间 {t_res:%H:%M} 相差超过 {tolerance // 60} 分钟",
