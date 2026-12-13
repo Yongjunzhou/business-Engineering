@@ -276,6 +276,24 @@ def main() -> int:
         print("步骤执行清单没有步骤")
         return 1
 
+    if profile.get("admission_required"):
+        tool71 = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
+                  / "01-接入准备" / "71-准入核对.py")
+        checklist = manifest_path.parent / "准入清单.json"
+        if not checklist.is_file():
+            print(f"档型要求准入清单，{checklist.name} 不在；第二至六条与第八条按未查，拒开工")
+            return 1
+        r71 = subprocess.run(
+            [sys.executable, str(tool71), "--guide", str(guide),
+             "--manifest", str(manifest_path), "--checklist", str(checklist)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+        if r71.returncode != 0:
+            tail71 = [x for x in (r71.stdout or r71.stderr or "").splitlines() if x.strip()][-6:]
+            print("准入核对未过，拒开工：\n" + "\n".join(tail71))
+            return 1
+
     rework_range: list[str] = []
     if args.steps:
         if not (args.reason.strip() and args.confirmer.strip()):

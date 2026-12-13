@@ -440,6 +440,37 @@ def check_render() -> bool:
             and dev.returncode == 0 and "偏差：无" not in (dev.stdout or ""))
 
 
+def check_admission() -> bool:
+    """准入：八条齐放行；缺签、缺清单都拦。"""
+    import hashlib
+    import json
+    tmp = Path(tempfile.mkdtemp(prefix="admit-"))
+    guide = tmp / "指南.md"
+    guide.write_text("# 指南\n\n| 步号 | 动作 |\n|---|---|\n| 1.1 | 写 |\n", encoding="utf-8")
+    fp = hashlib.sha256(guide.read_bytes()).hexdigest()[:8]
+    manifest = tmp / "清单.json"
+    manifest.write_text(json.dumps({
+        "guide": {"fp": fp}, "confirmed_by": "确认人",
+        "steps": [{"id": "1.1", "action": "写", "outputs": ["产出"],
+                   "criteria": {"clause": "7.1"}}],
+    }, ensure_ascii=False), encoding="utf-8")
+    rows = [{"no": n, "name": str(n), "verdict": "符合", "judge": "确认人", "note": "核过"}
+            for n in (2, 3, 4, 5, 6, 8)]
+    good = tmp / "好.json"
+    good.write_text(json.dumps({"items": rows}, ensure_ascii=False), encoding="utf-8")
+    bad = tmp / "坏.json"
+    bad.write_text(json.dumps({"items": rows[:-1]}, ensure_ascii=False), encoding="utf-8")
+    tool = TOOL / "01-工作脚本" / "01-接入准备" / "71-准入核对.py"
+    r_ok = run([str(tool), "--guide", str(guide), "--manifest", str(manifest),
+                "--checklist", str(good)])
+    r_bad = run([str(tool), "--guide", str(guide), "--manifest", str(manifest),
+                 "--checklist", str(bad)])
+    r_none = run([str(tool), "--guide", str(guide), "--manifest", str(manifest),
+                  "--checklist", str(tmp / "没有.json")])
+    return (r_ok.returncode == 0 and r_bad.returncode == 1
+            and r_none.returncode == 1)
+
+
 def check_rule_coverage() -> bool:
     """必读规则集：D-1-1 缺规则件读据，33 报未读；补上即过。"""
     import tempfile
@@ -611,8 +642,13 @@ def main() -> int:
     else:
         print("FAIL  读据行与偏差渲染  期望 0/1/非无，实际不符")
         bad += 1
+    if check_admission():
+        print("PASS  八条准入  期望 0/1/1，实际符合")
+    else:
+        print("FAIL  八条准入  期望 0/1/1，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 19
+    total = len(cases) + 20
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
