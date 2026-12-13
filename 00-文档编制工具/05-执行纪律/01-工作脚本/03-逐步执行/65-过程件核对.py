@@ -25,13 +25,10 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text, sha8  # noqa: E402
+from 脚本底座 import ensure_utf8, parse_tables, publish_stages, read_text, sha8  # noqa: E402
 
-STAGES = {
-    "D-1-2": (0, "计划"), "D-1-1": (1, "源"),
-    "D-1-3": (3, "结果"), "D-1-4": (4, "审核"),
-    "D-1-6": (5, "记录"), "D-1-5": (6, "展示"),
-}
+_PUBLISH = publish_stages()
+STAGES = {k: (v["stage"], v["name"]) for k, v in _PUBLISH["stages"].items()}
 TOL = 120
 
 

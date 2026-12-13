@@ -26,6 +26,32 @@ ROOT = TOOL_DIR.parents[1]
 FAIL = "FAIL"
 WARN = "WARN"
 
+
+def publish_stages() -> dict:
+    """发布阶段表：只认 03-判据参数/10-发布次序 这一份，缺文件才用内置后备。"""
+    fallback = {
+        "stages": {
+            "D-1-2": {"stage": 0, "name": "计划"},
+            "D-1-1": {"stage": 1, "name": "源"},
+            "content": {"stage": 2, "name": "内容"},
+            "D-1-3": {"stage": 3, "name": "结果"},
+            "D-1-4": {"stage": 4, "name": "审核"},
+            "D-1-6": {"stage": 5, "name": "记录"},
+            "D-1-5": {"stage": 6, "name": "展示"},
+        },
+        "order": ["D-1-2", "D-1-1", "content", "D-1-3", "D-1-4", "D-1-6", "D-1-5"],
+        "order_text": "计划 0、源 1、内容 2、结果 3、审核 4、记录 5、展示 6",
+    }
+    p = TOOL_DIR / "03-判据参数" / "10-发布次序" / "01-发布次序.json"
+    if p.is_file():
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if d.get("stages") and d.get("order"):
+                return d
+        except Exception:
+            pass
+    return fallback
+
 SKIP_WORDS = {"", "—", "-", "无", "不适用", "待复算", "对话", "同上", "空"}
 
 CN_NUM = {

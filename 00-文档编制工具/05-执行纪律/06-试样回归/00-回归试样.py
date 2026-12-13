@@ -235,6 +235,25 @@ def check_rule_settings() -> bool:
             and r_bad_key.returncode == 2 and r_bad_val.returncode == 2)
 
 
+def check_publish_stages() -> bool:
+    """发布阶段表与回退文案：计划 0 在源 1 前；回退文案按阶段号说先后。"""
+    import importlib.util
+    p = TOOL / "08-发布代理" / "01-发布正本.py"
+    spec = importlib.util.spec_from_file_location("broker", p)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    ok_map = (m.stage_of(Path("D-1-2-x.md")) == (0, "计划")
+              and m.stage_of(Path("D-1-1-x.md")) == (1, "源")
+              and m.stage_of(Path("D-1-5-x.md")) == (6, "展示"))
+    msg = m.stage_order_message(1, 0, "源", "计划")
+    ok_msg = ("应先 计划（0）后 源（1）" in msg
+              and "计划 0、源 1" in msg
+              and "应先 源" not in msg)
+    order = m.publish_stages()["order"] if hasattr(m, "publish_stages") else []
+    ok_order = order[:2] == ["D-1-2", "D-1-1"]
+    return ok_map and ok_msg and ok_order
+
+
 def check_snapshot_fp() -> bool:
     """冻结快照：记录指纹与现行件不符但快照同指纹时，真查放行；无快照拦。"""
     import hashlib
@@ -390,8 +409,13 @@ def main() -> int:
     else:
         print("FAIL  冻结快照指纹  期望 0/1，实际不符")
         bad += 1
+    if check_publish_stages():
+        print("PASS  发布阶段次序  期望 0，实际 0")
+    else:
+        print("FAIL  发布阶段次序  期望 0，实际 1")
+        bad += 1
     print("")
-    total = len(cases) + 12
+    total = len(cases) + 13
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

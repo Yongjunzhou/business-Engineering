@@ -17,7 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     Ledger, atomic_write_text, claim_document, document_conflict,
-    ensure_utf8, session_id, sha8,
+    ensure_utf8, publish_stages, session_id, sha8,
 )
 from 工作项状态 import read_state  # noqa: E402
 
@@ -119,14 +119,16 @@ def whitelist_ok(task_root: Path, out: Path, allowed: list) -> tuple[bool, str]:
 
 
 
-STAGES = {
-    "D-1-2": (0, "计划"),
-    "D-1-1": (1, "源"),
-    "D-1-3": (3, "结果"),
-    "D-1-4": (4, "审核"),
-    "D-1-6": (5, "记录"),
-    "D-1-5": (6, "展示"),
-}
+_PUBLISH = publish_stages()
+STAGES = {k: (v["stage"], v["name"]) for k, v in _PUBLISH["stages"].items()}
+ORDER_TEXT = _PUBLISH["order_text"]
+
+
+def stage_order_message(prev: int, stage: int, prev_name: str, sname: str) -> str:
+    """回退时报错：按阶段号说先后，不按已发/要发的变量次序。"""
+    return (f"阶段号不能回退：已发 {prev_name}（{prev}），要发 {sname}（{stage}）；"
+            f"应先 {sname}（{stage}）后 {prev_name}（{prev}）。"
+            f"首次发布按阶段号递增：{ORDER_TEXT}。")
 
 
 def stage_of(out: Path) -> tuple[int, str]:
@@ -263,7 +265,8 @@ def main() -> int:
     prev = last_stage(task_root, str(payload["step"]), str(batch.get("issued_at") or ""))
     if prev is not None and stage < prev and not revision:
         return fail("stage_order",
-                    f"发布次序：应先{stage_name(prev)}后{sname}；返工重发加 --revision --reason")
+                    stage_order_message(prev, stage, stage_name(prev), sname)
+                    + "返工重发加 --revision --reason。")
 
     base = last_version(task_root, out)
     if base and out.is_file() and sha8(out) != base:

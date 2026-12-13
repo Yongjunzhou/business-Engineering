@@ -24,8 +24,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     TOOL_DIR, Ledger, artifact, atomic_write_text, claim_document,
     concrete_outputs, document_conflict, ensure_utf8, find_task_root,
-    load_profile, owner_session, read_progress, session_id, set_progress,
-    step_by_id,
+    load_profile, owner_session, publish_stages, read_progress, session_id,
+    set_progress, step_by_id,
 )
 
 
@@ -231,6 +231,7 @@ def main() -> int:
     rules_list = "\n".join(
         f"- `{r['file']}`（{r['clauses']}）" for r in rules) or "- （未登记）"
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    pub_order = publish_stages()["order_text"]
     card.write_text(f"""# 路由卡 {args.step}
 
 | 栏目 | 内容 |
@@ -241,6 +242,7 @@ def main() -> int:
 | 输入 | {args.input[0] if args.input else '（未填）'} |
 | 必读规则 | {rules_cell} |
 | 产出 | {args.output} |
+| 发布次序 | {pub_order} |
 | 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
 | 判断类别 | {args.judgment_class or (old_state.get('judgment_class') if str(old_state.get('judgment_class_step') or '') == str(args.step) else '') or step.get('judgment_class') or '判断件'} |
 | 判据 | {step.get('criteria', {}).get('clause') or args.criteria} |
