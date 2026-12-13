@@ -181,7 +181,8 @@ def 发布_main() -> int:
         sys.stderr.write(r.stderr)
     return r.returncode
 
-INFRA = ("路由卡", "停点动作清单", "审查拆分单", "回执", "修订说明")
+INFRA = ("路由卡", "停点动作清单", "审查拆分单", "修订说明")
+INFRA_RECEIPT = ("审查回执", "冷读回执", "对抗回执", "代理回执", "回执-R", "回执R")
 
 
 def _broker(payload: dict) -> int:
@@ -230,6 +231,8 @@ def 发布链_main() -> int:
                 if f.name.startswith("D-1-"):
                     continue
                 if any(k in f.name for k in INFRA):
+                    continue
+                if "回执" in f.name and any(k in f.name for k in INFRA_RECEIPT):
                     continue
                 files.append((key, f))
     if not files:

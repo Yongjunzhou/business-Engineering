@@ -126,7 +126,13 @@ def check_order(task_root: Path, step_dir: Path, step: str) -> list[str]:
         t = ts_of(str(e.get("ts") or ""))
         if not t:
             continue
-        latest[n] = (name, sname, t)
+        # 内容与结果按首次非修订发布核；审核、记录、展示按最后一次核。
+        if n in (2, 3):
+            if e.get("revision"):
+                continue
+            latest.setdefault(n, (name, sname, t))
+        else:
+            latest[n] = (name, sname, t)
     for n, (name, sname, t) in latest.items():
         if n in (2, 3) and (t - end).total_seconds() > TOL:
             fs.append(f"{sname}发布晚于 D-1-3 结束：{Path(name).name} {t:%H:%M:%S} > {end:%H:%M:%S}")

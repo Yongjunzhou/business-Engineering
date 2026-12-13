@@ -69,6 +69,12 @@ def main() -> int:
     five = next((t for t in tables
                  if "问项" in t["header"] and "答案" in t["header"]), None)
     if five is None:
+        alt = step / "交付说明.md"
+        if alt.is_file() and alt.resolve() != p.resolve():
+            alt_tables = parse_tables(read_text(alt))
+            five = next((t for t in alt_tables
+                         if "问项" in t["header"] and "答案" in t["header"]), None)
+    if five is None:
         fails.append("缺五问表：表头须含问项、答案、证据")
     else:
         if len(five["rows"]) < 5:

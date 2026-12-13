@@ -361,12 +361,23 @@ def resolve_file(text: str, bases: list[Path]):
 
 
 def find_task_root(step_dir):
-    """从步目录向上找任务根：含入口文件、临时目录或运行台账的那一层。"""
+    """从步目录向上找任务根：先认入口文件与运行台账，再认临时目录。
+
+    步目录下也可能有发布暂存的 `临时/`；若先认 `临时/`，步目录会被误判为
+    任务根，五查台账与时间核对就落错层。步目录名是「数字.数字」，第二遍
+    跳过这类目录。
+    """
     p = Path(step_dir).resolve()
-    for anc in [p] + list(p.parents):
+    chain = [p] + list(p.parents)
+    for anc in chain:
+        if re.fullmatch(r"\d+\.\d+", anc.name):
+            continue
         if ((anc / "入口文件.md").is_file()
-                or (anc / "临时").is_dir()
+                or (anc / "10-入口" / "00-入口文件.md").is_file()
                 or (anc / "五查运行台账.jsonl").is_file()):
+            return anc
+    for anc in chain:
+        if (anc / "临时").is_dir() and not re.fullmatch(r"\d+\.\d+", anc.name):
             return anc
     return p.parents[1] if len(p.parents) > 1 else p
 
