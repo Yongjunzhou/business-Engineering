@@ -30,7 +30,10 @@
   - [通用指南语义毒样与拆分核对](progress-general-guide-poison-split.md) — 第一、二关闭合；下一机从第三关 3.1 接
   - [通用指南定点修订](progress-general-guide-targeted-revision.md) — 七项；指纹 `afa4c11b`
   - [机制与方案 v1.14 定稿](progress-mechanism-doc-v114.md) — 增 1.6 全貌与 5.9 详解；全用完整脚本名
+  - [待做：10/11 合成清单重跑](pending-traceability-draft.md) — 旧基线 `2e2da234`；下一步 v3.11 试跑
   - [规则模型最小起步](progress-rule-model.md) — 七条红线全有检测器与正负样；60/61/62/63；复检闭合
+  - [追溯边表与节点冻结](progress-traceability.md) — 边表 50/61/77/67；13/28/11 节点锚；64 接入 28/10
+  - [v3.11 试跑验证](progress-v311-trial-validation.md) — 五处 FAIL 均真实；6.6 判过未误报
   - [通用指南承重件模型](progress-guide-load-bearing-model.md) — v3.11 定稿后补红线 6，`b0a913db`；机制与内容两批闭合；红线 6/7 与读迹台账已接
 - [反馈：跨机接续才核远端同哈希](feedback-cross-machine-handoff.md) — 交付物可跟踪；新机先核基线；普通收工不跑
 - [通用：子代理拆分方案](reference-subagent-split-scheme.md) — 90 秒/50k/10 次即拆；三轴拆法
