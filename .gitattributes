@@ -1,2 +1,20 @@
 # 交接现场按字节保留 LF：过程件里的指纹是字节级，换行一变就对不上
 .ai-agent/work/通用指南-语义毒样-优加/** text eol=lf
+
+# 全仓统一 LF。检查器按文件字节算指纹，Windows 检出若转 CRLF，同一份文本两台机器算出两个值。
+* text=auto eol=lf
+
+# 二进制件不做换行转换。
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.zip binary
+*.gz binary
+*.xlsx binary
+*.docx binary
+*.pptx binary
+*.woff binary
+*.woff2 binary

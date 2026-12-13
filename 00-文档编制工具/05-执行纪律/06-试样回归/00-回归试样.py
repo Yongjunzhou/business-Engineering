@@ -320,11 +320,12 @@ def check_snapshot_fp() -> bool:
     (step / "读据快照").mkdir(parents=True)
     src = step / "src.md"
     old = "# 源\n\n第一句。\n第二句。\n"
-    src.write_text(old, encoding="utf-8")
+    # 按字节写，不用 write_text：Windows 上 write_text 会把换行转成 CRLF，指纹就算不上。
+    src.write_bytes(old.encode("utf-8"))
     old_fp = hashlib.sha256(old.encode("utf-8")).hexdigest()[:8]
     snap = step / "读据快照" / f"src-{old_fp}.md"
-    snap.write_text(old, encoding="utf-8")
-    src.write_text("# 源\n\n改过的第一句。\n第二句。\n", encoding="utf-8")
+    snap.write_bytes(old.encode("utf-8"))
+    src.write_bytes("# 源\n\n改过的第一句。\n第二句。\n".encode("utf-8"))
     (step / "D-1-1-4.4.md").write_text(
         "| 文件路径 | 读到行号 | 指纹 | read_id | 原文引句 |\n"
         "|---|---|---|---|---|\n"
