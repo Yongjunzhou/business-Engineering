@@ -351,7 +351,7 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
     for key, script in (
         ("path_check", "31-路径核对.py"),
         ("section_check", "32-落点核对.py"),
-        ("nine_check", "33-九项核对.py"),
+        ("nine_check", "68-九项核对.py"),
         ("purpose_check", "40-目的核对.py"),
         ("mainline_check", "41-主线核对.py"),
         ("landing_check", "42-落证核对.py"),
