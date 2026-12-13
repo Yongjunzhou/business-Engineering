@@ -105,7 +105,12 @@ def check_row(row, header, md_dir, snapshot_dir, step_name="", events=None, requ
         if "行号" in name:
             spec = get(name)
             break
-    quote = get("原文引句").strip("「」“”\"' ")
+    rawq = get("原文引句").strip()
+    quote = rawq
+    for a, b in (("「", "」"), ("“", "”"), ('"', '"'), ("'", "'")):
+        if len(rawq) >= 2 and rawq.startswith(a) and rawq.endswith(b):
+            quote = rawq[1:-1].strip()
+            break
     if "检索记录" in idx:
         retrieval = get("检索记录")
     elif "read_id" in idx:

@@ -29,6 +29,32 @@ from 脚本底座 import (  # noqa: E402
 )
 
 
+def required_rules(step: str) -> list[dict]:
+    """本步产出要守的规则集：步骤条目 + 步号首段的前缀规则，按文件合并条款。"""
+    p = (Path(__file__).resolve().parents[2] / "03-判据参数"
+         / "09-规则归属" / "01-规则归属.json")
+    if not p.is_file():
+        return []
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    items = list((d.get("steps") or {}).get(step) or [])
+    items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
+    merged = {}
+    for r in items:
+        f = str(r.get("file") or "").strip()
+        c = str(r.get("clauses") or "").strip()
+        if not f:
+            continue
+        if f in merged:
+            if c and c not in merged[f]:
+                merged[f] = (merged[f] + "、" + c) if merged[f] else c
+        else:
+            merged[f] = c
+    return [{"file": f, "clauses": c} for f, c in merged.items()]
+
+
 def open_red_cards(root: Path) -> bool:
     p = root / "红牌台账.jsonl"
     if not p.is_file():
@@ -193,6 +219,11 @@ def main() -> int:
     card = step_dir / "路由卡.md"
 
     inputs = "\n".join(f"- `{x}`" for x in args.input) or "- （未填，开工前补）"
+    rules = required_rules(args.step)
+    rules_cell = "；".join(
+        f"`{Path(r['file']).name}`（{r['clauses']}）" for r in rules) or "（未登记）"
+    rules_list = "\n".join(
+        f"- `{r['file']}`（{r['clauses']}）" for r in rules) or "- （未登记）"
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     card.write_text(f"""# 路由卡 {args.step}
 
@@ -202,6 +233,7 @@ def main() -> int:
 | 名称 | {args.name} |
 | 动作 | {args.action} |
 | 输入 | {args.input[0] if args.input else '（未填）'} |
+| 必读规则 | {rules_cell} |
 | 产出 | {args.output} |
 | 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
 | 判断类别 | {args.judgment_class or (old_state.get('judgment_class') if str(old_state.get('judgment_class_step') or '') == str(args.step) else '') or step.get('judgment_class') or '判断件'} |
@@ -224,6 +256,10 @@ def main() -> int:
 输入清单：
 
 {inputs}
+
+必读规则（D-1-1 第一项逐件列，留 read_id）：
+
+{rules_list}
 """, encoding="utf-8")
 
     outs = concrete_outputs(args.output, task_root)

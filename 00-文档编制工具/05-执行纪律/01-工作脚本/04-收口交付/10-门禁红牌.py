@@ -49,8 +49,12 @@ def manifest_steps(root: Path, manifest: str, profile: dict) -> list[str]:
         if steps:
             return sorted(set(steps), key=lambda s: [int(x) for x in s.split(".")])
 
+    skip = {"临时", "清单", "10-入口", "90-停点清单",
+            "50-监视机制改进", "00-开工"}
+    paths = [p for p in root.rglob(profile["steps"]["discover"])
+             if not (set(p.relative_to(root).parts) & skip)]
     return sorted({
-        p.parent.name for p in root.rglob(profile["steps"]["discover"])
+        p.parent.name for p in paths
     }, key=lambda s: [int(x) for x in s.split(".")] if re.match(r"^\d+\.\d+$", s) else [999])
 
 

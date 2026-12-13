@@ -196,6 +196,29 @@ def check_rework_timeline() -> bool:
             and "不对应现行件" in (r_rec.stdout or ""))
 
 
+def check_rule_coverage() -> bool:
+    """必读规则集：D-1-1 缺规则件读据，33 报未读；补上即过。"""
+    import tempfile
+    tmp = Path(tempfile.mkdtemp(prefix="rules-"))
+    step = tmp / "4.4"
+    step.mkdir()
+    d1 = step / "D-1-1-4.4.md"
+    head = ("| 文件路径 | 读到行号 | 指纹 | read_id | 原文引句 |\n"
+            "|---|---|---|---|---|\n")
+    guide = ("| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | 798 | "
+             "76b766ae | r1 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n")
+    d1.write_text(head + guide, encoding="utf-8")
+    r_bad = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"),
+                 "--task-root", str(tmp), "--step-dir", str(step)])
+    style = ("| 00-文档编制工具/02-规则集合/01-文风优化.md | 259 | 0e31baf6 | "
+             "r2 | 本节管词层，要在全篇一次扫净。 |\n")
+    d1.write_text(head + guide + style, encoding="utf-8")
+    r_ok = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"),
+                "--task-root", str(tmp), "--step-dir", str(step)])
+    return (r_bad.returncode == 1 and "规则件未读" in (r_bad.stdout or "")
+            and r_ok.returncode == 0)
+
+
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
@@ -280,6 +303,10 @@ def main() -> int:
         print("PASS  返工时间线与回执声明  期望 0/1/1，实际符合")
     else:
         print("FAIL  返工时间线与回执声明  期望 0/1/1，实际不符")
+    if check_rule_coverage():
+        print("PASS  必读规则集覆盖  期望 1/0，实际符合")
+    else:
+        print("FAIL  必读规则集覆盖  期望 1/0，实际不符")
         bad += 1
     print("")
     total = len(cases) + 10

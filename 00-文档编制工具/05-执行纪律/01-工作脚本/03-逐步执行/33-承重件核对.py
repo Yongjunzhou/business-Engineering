@@ -22,6 +22,60 @@ from 脚本底座 import parse_tables, read_text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[4]
 REG = REPO / "00-文档编制工具/05-执行纪律/03-判据参数/06-承重件类型/01-承重件类型.json"
+RULES = REPO / "00-文档编制工具/05-执行纪律/03-判据参数/09-规则归属/01-规则归属.json"
+
+
+def required_rules(step: str) -> list[dict]:
+    if not RULES.is_file():
+        return []
+    try:
+        d = json.loads(RULES.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    items = list((d.get("steps") or {}).get(step) or [])
+    items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
+    merged = {}
+    for r in items:
+        f = str(r.get("file") or "").strip()
+        c = str(r.get("clauses") or "").strip()
+        if not f:
+            continue
+        if f in merged:
+            if c and c not in merged[f]:
+                merged[f] = (merged[f] + "、" + c) if merged[f] else c
+        else:
+            merged[f] = c
+    return [{"file": f, "clauses": c} for f, c in merged.items()]
+
+
+def check_rule_coverage(step: Path, root: Path) -> list[str]:
+    """本步必读规则集：每件在 D-1-1 读据里要有带 read_id 的一行，否则按未读或形状充数。"""
+    rules = required_rules(step.name)
+    if not rules:
+        return []
+    d1 = step / f"D-1-1-{step.name}.md"
+    if not d1.is_file():
+        return ["缺 D-1-1，本步必读规则无法核"]
+    covered = set()
+    for t in parse_tables(read_text(d1)):
+        h = t.get("header") or []
+        if "文件路径" not in h:
+            continue
+        pi = h.index("文件路径")
+        ri = next((h.index(x) for x in h if x in ("检索记录", "read_id")), None)
+        for _, row in t.get("rows") or []:
+            if pi >= len(row):
+                continue
+            rid = row[ri].strip() if ri is not None and ri < len(row) else ""
+            if rid:
+                covered.add(Path(str(row[pi]).strip().strip("`")).name)
+    out = []
+    for r in rules:
+        if Path(r["file"]).name not in covered:
+            out.append(
+                f"规则件未读：{r['file']}（{r['clauses']}）；"
+                "D-1-1 读据缺该件 read_id，按未读或形状充数处置")
+    return out
 
 
 def load_reg() -> dict:
@@ -275,6 +329,7 @@ def main() -> int:
     total = 0
     for step in steps:
         fs = check_step(step, root, reg)
+        fs += check_rule_coverage(step, root)
         if fs:
             print(f"步 {step.name}：{len(fs)} 条")
             for x in fs:
