@@ -1,13 +1,13 @@
 {
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-    "fp": "d2fad85e",
-    "lines": 2469,
+    "fp": "8ab96dd7",
+    "lines": 2474,
     "section_anchor": "290a107e"
   },
   "profile": "doc-authoring",
   "mode": "base",
-  "confirmed_at": "2026-12-13T21:08:43",
+  "confirmed_at": "2026-12-14T07:29:15",
   "confirmed_by": "mickeychow",
   "kind": "来源清单",
   "count": 49,
@@ -27,7 +27,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1381,
+        "line": 1386,
         "quote": "题目确定与原料阅读",
         "clause": "7.1.1",
         "anchor": "dfeb8d12",
@@ -59,7 +59,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1382,
+        "line": 1387,
         "quote": "内涵与道理",
         "clause": "7.1.2",
         "anchor": "26247581",
@@ -91,7 +91,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1383,
+        "line": 1388,
         "quote": "目的与目标",
         "clause": "7.1.3",
         "anchor": "dab980f6",
@@ -123,7 +123,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1384,
+        "line": 1389,
         "quote": "主线与气脉",
         "clause": "7.1.4",
         "anchor": "81bd35ef",
@@ -155,7 +155,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1385,
+        "line": 1390,
         "quote": "内容概要与读者问题",
         "clause": "7.1.5",
         "anchor": "c5ed8ee4",
@@ -187,7 +187,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1386,
+        "line": 1391,
         "quote": "架构所指与架构清单",
         "clause": "7.1.6",
         "anchor": "eeace3f6",
@@ -219,7 +219,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1387,
+        "line": 1392,
         "quote": "术语定义与清单",
         "clause": "7.1.7",
         "anchor": "8628c244",
@@ -251,7 +251,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1388,
+        "line": 1393,
         "quote": "推演与覆盖",
         "clause": "7.1.8",
         "anchor": "ca85f1ae",
@@ -284,7 +284,7 @@
         "审查回执"
       ],
       "criteria": {
-        "line": 1389,
+        "line": 1394,
         "quote": "自检与展示",
         "clause": "7.1.9",
         "anchor": "301fc53b",
@@ -317,7 +317,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1390,
+        "line": 1395,
         "quote": "取料步骤",
         "clause": "7.2.1",
         "anchor": "56ce9d56",
@@ -349,7 +349,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1391,
+        "line": 1396,
         "quote": "判定档次",
         "clause": "7.2.2",
         "anchor": "9fcf2b94",
@@ -382,7 +382,7 @@
         "点检表"
       ],
       "criteria": {
-        "line": 1392,
+        "line": 1397,
         "quote": "点检表",
         "clause": "7.2.3",
         "anchor": "7c167962",
@@ -414,7 +414,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1393,
+        "line": 1398,
         "quote": "料单",
         "clause": "7.2.4",
         "anchor": "8561f1a5",
@@ -447,7 +447,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1394,
+        "line": 1399,
         "quote": "承重句表",
         "clause": "7.2.5",
         "anchor": "947ef31f",
@@ -480,7 +480,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1395,
+        "line": 1400,
         "quote": "料单核对",
         "clause": "7.2.6",
         "anchor": "5d5bfad6",
@@ -512,7 +512,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1396,
+        "line": 1401,
         "quote": "框架条目",
         "clause": "7.3.1",
         "anchor": "2321178f",
@@ -544,7 +544,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1397,
+        "line": 1402,
         "quote": "标题规则理解",
         "clause": "7.3.2",
         "anchor": "431e309e",
@@ -578,7 +578,7 @@
         "标题清单"
       ],
       "criteria": {
-        "line": 1398,
+        "line": 1403,
         "quote": "标题形式关",
         "clause": "7.3.3",
         "anchor": "2937d8dc",
@@ -610,7 +610,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1399,
+        "line": 1404,
         "quote": "标题清单",
         "clause": "7.3.4",
         "anchor": "0f84cb62",
@@ -645,7 +645,7 @@
         "次序"
       ],
       "criteria": {
-        "line": 1400,
+        "line": 1405,
         "quote": "读者试读",
         "clause": "7.3.5（按 8.4 办）",
         "anchor": "d93e96c1",
@@ -680,7 +680,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1401,
+        "line": 1406,
         "quote": "底本核对",
         "clause": "7.4.1",
         "anchor": "977782a6",
@@ -712,7 +712,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1402,
+        "line": 1407,
         "quote": "现状量测",
         "clause": "7.4.2",
         "anchor": "66465124",
@@ -744,7 +744,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1403,
+        "line": 1408,
         "quote": "写作次序",
         "clause": "7.4.3",
         "anchor": "34775766",
@@ -777,7 +777,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1404,
+        "line": 1409,
         "quote": "整篇重做",
         "clause": "7.4.4",
         "anchor": "57549160",
@@ -809,7 +809,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1405,
+        "line": 1410,
         "quote": "研读与表理解",
         "clause": "7.4.5",
         "anchor": "5870f1fc",
@@ -841,7 +841,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1406,
+        "line": 1411,
         "quote": "关口通读",
         "clause": "7.4.6",
         "anchor": "124d1187",
@@ -874,7 +874,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1407,
+        "line": 1412,
         "quote": "复算回填",
         "clause": "7.4.7",
         "anchor": "def327db",
@@ -907,7 +907,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1408,
+        "line": 1413,
         "quote": "文风扫描",
         "clause": "7.4.8",
         "anchor": "8e3d9a54",
@@ -940,7 +940,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1409,
+        "line": 1414,
         "quote": "概念清单",
         "clause": "7.5.1",
         "anchor": "cae705a8",
@@ -973,7 +973,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1410,
+        "line": 1415,
         "quote": "权威定义",
         "clause": "7.5.2",
         "anchor": "704ff4fe",
@@ -1005,7 +1005,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1411,
+        "line": 1416,
         "quote": "不一致分组",
         "clause": "7.5.3",
         "anchor": "9b4c9872",
@@ -1037,7 +1037,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1412,
+        "line": 1417,
         "quote": "术语分级",
         "clause": "7.5.4",
         "anchor": "ffdc6098",
@@ -1069,7 +1069,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1413,
+        "line": 1418,
         "quote": "同词同义表",
         "clause": "7.5.5",
         "anchor": "7e7c79f5",
@@ -1101,7 +1101,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1414,
+        "line": 1419,
         "quote": "代理核对",
         "clause": "7.5.6",
         "anchor": "3446ad85",
@@ -1133,7 +1133,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1415,
+        "line": 1420,
         "quote": "清单结构",
         "clause": "7.5.7",
         "anchor": "7a25420d",
@@ -1166,7 +1166,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1416,
+        "line": 1421,
         "quote": "记录核对",
         "clause": "7.5.8",
         "anchor": "ff9c3587",
@@ -1199,7 +1199,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1417,
+        "line": 1422,
         "quote": "名实检查",
         "clause": "7.6.1",
         "anchor": "da444371",
@@ -1231,7 +1231,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1418,
+        "line": 1423,
         "quote": "数字与喻体",
         "clause": "7.6.2",
         "anchor": "5c7a65f6",
@@ -1263,7 +1263,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1419,
+        "line": 1424,
         "quote": "全库引用",
         "clause": "7.6.3",
         "anchor": "1c9ce76e",
@@ -1295,7 +1295,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1420,
+        "line": 1425,
         "quote": "表达边界",
         "clause": "7.6.4",
         "anchor": "18a946e9",
@@ -1327,7 +1327,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1421,
+        "line": 1426,
         "quote": "功能句",
         "clause": "7.6.5",
         "anchor": "7e5d86bd",
@@ -1359,7 +1359,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1422,
+        "line": 1427,
         "quote": "逐段循环",
         "clause": "7.6.6",
         "anchor": "5d1019c3",
@@ -1391,7 +1391,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1423,
+        "line": 1428,
         "quote": "整篇通读",
         "clause": "7.6.7",
         "anchor": "c3d148cc",
@@ -1423,7 +1423,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1424,
+        "line": 1429,
         "quote": "代理规程",
         "clause": "7.6.8",
         "anchor": "b9c0e979",
@@ -1456,7 +1456,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1425,
+        "line": 1430,
         "quote": "对表读数",
         "clause": "7.6.9",
         "anchor": "8aacfcca",
@@ -1488,7 +1488,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1426,
+        "line": 1431,
         "quote": "读者视角通读",
         "clause": "7.7.1",
         "anchor": "5723d813",
@@ -1521,7 +1521,7 @@
         "读者回执"
       ],
       "criteria": {
-        "line": 1427,
+        "line": 1432,
         "quote": "读者终读",
         "clause": "7.7.2",
         "anchor": "01bb25f3",
@@ -1554,10 +1554,10 @@
         "读据"
       ],
       "criteria": {
-        "line": 1428,
+        "line": 1433,
         "quote": "提交与推送",
         "clause": "7.7.3",
-        "anchor": "2f12a5bd",
+        "anchor": "eafb8226",
         "refs": []
       },
       "evidence": "读据；提交号；run_id",
@@ -1586,7 +1586,7 @@
         "读据"
       ],
       "criteria": {
-        "line": 1429,
+        "line": 1434,
         "quote": "收工与交接",
         "clause": "8.5",
         "anchor": "ddda965e",
