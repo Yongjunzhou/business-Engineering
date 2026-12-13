@@ -389,6 +389,14 @@ def main() -> int:
                           str(BASE / "02-审查回执" / "04-无拆分单"),
                           "--task-root", str(BASE / "02-审查回执" / "04-无拆分单"),
                           "--require-split"], 1),
+        ("范例类型 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "67-范例类型核对.py"),
+                          "--task-root", str(BASE / "12-范例类型" / "01-正样"),
+                          "--step-dir", str(BASE / "12-范例类型" / "01-正样"),
+                          "--strict"], 0),
+        ("范例类型 负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "67-范例类型核对.py"),
+                          "--task-root", str(BASE / "12-范例类型" / "02-负样"),
+                          "--step-dir", str(BASE / "12-范例类型" / "02-负样"),
+                          "--strict"], 1),
     ]
     bad = 0
     for name, args, want in cases:
