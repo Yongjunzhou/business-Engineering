@@ -196,6 +196,72 @@ def check_rework_timeline() -> bool:
             and "不对应现行件" in (r_rec.stdout or ""))
 
 
+def check_rule_settings() -> bool:
+    """设置命令：接管后写 clause_check 并记台账；无接管、坏键、坏值均拦。"""
+    import json
+    tmp = Path(tempfile.mkdtemp(prefix="settings-"))
+    state = tmp / "批次状态.json"
+    base = {
+        "active": True, "batch": "b", "current_step": "4.4",
+        "owner": {"session_id": "other", "pid": 1,
+                  "started_at": "2026-01-01 00:00"},
+    }
+    state.write_text(json.dumps(base, ensure_ascii=False), encoding="utf-8")
+    tool = TOOL / "01-工作脚本" / "02-开工发卡" / "30-工作项管理.py"
+    r_ok = run([str(tool), "设置", "--task-root", str(tmp),
+                "--key", "clause_check", "--value", "warn",
+                "--confirmer", "reg", "--reason", "reg", "--takeover"])
+    d = json.loads(state.read_text(encoding="utf-8"))
+    ledger = tmp / "开关台账.jsonl"
+    records = []
+    if ledger.is_file():
+        for line in ledger.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                records.append(json.loads(line))
+    ok = (r_ok.returncode == 0 and d.get("clause_check") == "warn"
+          and any(x.get("key") == "clause_check" and x.get("value") == "warn"
+                  for x in records))
+    state.write_text(json.dumps(base, ensure_ascii=False), encoding="utf-8")
+    r_no = run([str(tool), "设置", "--task-root", str(tmp),
+                "--key", "clause_check", "--value", "warn",
+                "--confirmer", "reg", "--reason", "reg"])
+    r_bad_key = run([str(tool), "设置", "--task-root", str(tmp),
+                     "--key", "x", "--value", "y",
+                     "--confirmer", "reg", "--reason", "reg", "--takeover"])
+    r_bad_val = run([str(tool), "设置", "--task-root", str(tmp),
+                     "--key", "clause_check", "--value", "x",
+                     "--confirmer", "reg", "--reason", "reg", "--takeover"])
+    return (ok and r_no.returncode == 2
+            and r_bad_key.returncode == 2 and r_bad_val.returncode == 2)
+
+
+def check_snapshot_fp() -> bool:
+    """冻结快照：记录指纹与现行件不符但快照同指纹时，真查放行；无快照拦。"""
+    import hashlib
+    tmp = Path(tempfile.mkdtemp(prefix="snap-"))
+    step = tmp / "4.4"
+    (step / "读据快照").mkdir(parents=True)
+    src = step / "src.md"
+    old = "# 源\n\n第一句。\n第二句。\n"
+    src.write_text(old, encoding="utf-8")
+    old_fp = hashlib.sha256(old.encode("utf-8")).hexdigest()[:8]
+    snap = step / "读据快照" / f"src-{old_fp}.md"
+    snap.write_text(old, encoding="utf-8")
+    src.write_text("# 源\n\n改过的第一句。\n第二句。\n", encoding="utf-8")
+    (step / "D-1-1-4.4.md").write_text(
+        "| 文件路径 | 读到行号 | 指纹 | read_id | 原文引句 |\n"
+        "|---|---|---|---|---|\n"
+        f"| src.md | 3 | {old_fp} | r1 | 第一句。 |\n",
+        encoding="utf-8")
+    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"
+    r_ok = run([str(tool), "真查", str(step), "--profile", "doc-authoring"])
+    snap.unlink()
+    r_bad = run([str(tool), "真查", str(step), "--profile", "doc-authoring"])
+    return (r_ok.returncode == 0
+            and r_bad.returncode == 1
+            and "fp_mismatch" in (r_bad.stdout or ""))
+
+
 def check_rule_coverage() -> bool:
     """必读规则集：D-1-1 缺规则件读据，33 报未读；补上即过。"""
     import tempfile
@@ -314,8 +380,18 @@ def main() -> int:
     else:
         print("FAIL  必读规则集覆盖  期望 1/0，实际不符")
         bad += 1
+    if check_rule_settings():
+        print("PASS  工作项设置  期望 0/2，实际符合")
+    else:
+        print("FAIL  工作项设置  期望 0/2，实际不符")
+        bad += 1
+    if check_snapshot_fp():
+        print("PASS  冻结快照指纹  期望 0/1，实际符合")
+    else:
+        print("FAIL  冻结快照指纹  期望 0/1，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 10
+    total = len(cases) + 12
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
