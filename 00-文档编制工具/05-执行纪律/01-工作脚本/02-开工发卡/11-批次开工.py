@@ -424,7 +424,7 @@ def main() -> int:
 | 输入 | {inputs[0] if inputs else '（未填）'} |
 | 产出 | {args.output} |
 | 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
-| 判断类别 | {args.judgment_class or '未标'} |
+| 判断类别 | {args.judgment_class or '判断件'} |
 | 判据 | {step.get('criteria', {}).get('clause') or step.get('criteria', {}).get('quote', '')} |
 | 判据行 | {guide.name} 第 {step.get('criteria', {}).get('line', '')} 行 |
 | 停点与授权 | {step.get('stop') or '无'} |
@@ -475,7 +475,7 @@ def main() -> int:
         "profile": profile.get("name", args.profile),
         "guide": str(guide),
         "budget": budget,
-        "judgment_class": args.judgment_class.strip(),
+        "judgment_class": args.judgment_class.strip() or "判断件",
         "judgment_class_step": str(step["id"]),
         "manifest": str(manifest_path),
         "task_root": str(task_root),

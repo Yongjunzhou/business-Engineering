@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import (  # noqa: E402
     active_state, ensure_stdio, is_under, marker_state, owner_session, state_at,
 )
-from 脚本底座 import exempted, read_json_file  # noqa: E402
+from 脚本底座 import EXEMPT_FILE, ROOT, exempted, read_json_file  # noqa: E402
 
 PROTECTED = {
     "五查运行台账.jsonl", "批次状态.json", "红牌台账.jsonl",
@@ -182,6 +182,10 @@ def lock_check(target: Path, st: dict) -> int:
 
 def check_target(target: Path, sid: str, cwd: Path) -> int:
     if str(target) in ("/dev/null", "/dev/stdout", "/dev/stderr") or target.name.upper() == "NUL":
+        return 0
+    # 按次豁免的写入口：仓根这一份豁免文件本身必须可写，否则
+    # 「确认人答同意后由 AI 写一条 grant」在活动批次里走不通。
+    if target == (ROOT / EXEMPT_FILE).resolve():
         return 0
     if target.name in STATE_FILES:
         return deny(f"状态与台账由脚本写，不许直写：{target.name}")

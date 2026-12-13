@@ -133,6 +133,9 @@ def 发布_main() -> int:
     ap.add_argument("--from", dest="src", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--task-root", default=".")
+    ap.add_argument("--revision", action="store_true",
+                    help="返工重发前阶段；须配 --reason")
+    ap.add_argument("--reason", default="")
     args = ap.parse_args()
 
     task_root = Path(args.task_root).resolve()
@@ -147,6 +150,8 @@ def 发布_main() -> int:
         "from": args.src,
         "out": args.out,
         "task_root": str(task_root),
+        "revision": args.revision,
+        "reason": args.reason.strip(),
     }
     state_file = task_root / "批次状态.json"
     if state_file.is_file():

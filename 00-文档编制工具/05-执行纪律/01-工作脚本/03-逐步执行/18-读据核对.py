@@ -30,7 +30,9 @@ HEX8_RE = re.compile(r"^[0-9a-fA-F]{8}$")
 
 
 def cells(line):
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    s = line.strip().strip("|")
+    parts = s.replace("\\|", "\x00").split("|")
+    return [c.replace("\x00", "|").strip() for c in parts]
 
 
 def table_blocks(lines):
@@ -77,6 +79,17 @@ def resolve(path_text, md_dir, snapshot_dir, fp):
 
 def normalize(text):
     return re.sub(r"\s+", "", text)
+
+
+def whole_sentence(quote, source_line=""):
+    q = quote.strip()
+    if not q:
+        return True
+    if q.startswith("|") and q.endswith("|"):
+        return True
+    if source_line and normalize(q) == normalize(source_line.strip()):
+        return True
+    return bool(re.search(r"[。！？；：]$", q))
 
 
 def check_row(row, header, md_dir, snapshot_dir, step_name="", events=None, require_read_id=False):
@@ -152,12 +165,28 @@ def check_row(row, header, md_dir, snapshot_dir, step_name="", events=None, requ
 
     lines = data.splitlines()
     for start, end in ranges:
-        segment = "\n".join(lines[start - 1:end])
+        seg = lines[start - 1:end]
+        for ln in seg:
+            if quote in ln:
+                if not whole_sentence(quote, ln):
+                    return "FAIL", "引句非整句：%s" % quote[:40]
+                return "PASS", "命中 %d—%d（%s）" % (start, end, src)
+        segment = "\n".join(seg)
         if quote in segment:
+            if not whole_sentence(quote, ""):
+                return "FAIL", "引句非整句：%s" % quote[:40]
             return "PASS", "命中 %d—%d（%s）" % (start, end, src)
     for start, end in ranges:
-        segment = normalize("\n".join(lines[start - 1:end]))
+        seg = lines[start - 1:end]
+        for ln in seg:
+            if normalize(quote) in normalize(ln):
+                if not whole_sentence(quote, ln):
+                    return "FAIL", "引句非整句：%s" % quote[:40]
+                return "PASS", "命中 %d—%d（%s，空白已归一）" % (start, end, src)
+        segment = normalize("\n".join(seg))
         if normalize(quote) in segment:
+            if not whole_sentence(quote, ""):
+                return "FAIL", "引句非整句：%s" % quote[:40]
             return "PASS", "命中 %d—%d（%s，空白已归一）" % (start, end, src)
     return "FAIL", "引句不在标称行段内：%s" % quote[:40]
 

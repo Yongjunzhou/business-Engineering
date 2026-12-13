@@ -33,6 +33,7 @@
   - [待做：10/11 合成清单重跑](pending-traceability-draft.md) — 旧基线 `2e2da234`；下一步 v3.11 试跑
   - [规则模型最小起步](progress-rule-model.md) — 七条红线全有检测器与正负样；60/61/62/63；复检闭合
   - [追溯边表与节点冻结](progress-traceability.md) — 边表 50/61/77/67；13/28/11 节点锚；64 接入 28/10
+  - [过程件机制](progress-过程件机制.md) — 发布阶段与修订；65 号；审核指纹与例证；试跑待重跑
   - [v3.11 试跑验证](progress-v311-trial-validation.md) — 五处 FAIL 均真实；6.6 判过未误报
   - [通用指南承重件模型](progress-guide-load-bearing-model.md) — v3.11 定稿后补红线 6，`b0a913db`；机制与内容两批闭合；红线 6/7 与读迹台账已接
 - [反馈：跨机接续才核远端同哈希](feedback-cross-machine-handoff.md) — 交付物可跟踪；新机先核基线；普通收工不跑

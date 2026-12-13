@@ -129,6 +129,29 @@ def check_path_is_file(step: Path, pred: dict, fs: list[str]) -> None:
             fs.append(f"点检表/件在：第 {ln} 行路径打不开或不是文件：{path}")
 
 
+def check_status_source(step: Path, pred: dict, fs: list[str]) -> None:
+    p = next(step.glob("D-1-1-*.md"), None)
+    if not p:
+        return
+    t = find_table(read_text(p), pred["table_header"])
+    if not t:
+        return
+    header = t["header"]
+    tier_col = pred.get("tier_column", "判定档次")
+    if tier_col not in header:
+        tier_col = pred.get("tier_column_alt", "判定")
+    source_col = pred.get("source_column", "状态来源")
+    base = pred.get("base_tier", "底本")
+    if source_col not in header:
+        # 旧表没有状态来源列：按旧版放行；新表由规格补列后逐行核。
+        return
+    for ln, cells in t["rows"]:
+        if cell(header, cells, tier_col) != base:
+            continue
+        if not cell(header, cells, source_col):
+            fs.append(f"点检表/状态来源：第 {ln} 行判{base}但未写状态来源")
+
+
 def check_filled(step: Path, pred: dict, fs: list[str]) -> None:
     p = step / "读者回执.md"
     if not p.is_file():
@@ -201,6 +224,7 @@ CHECKERS = {
     "no_reuse": lambda step, root, pred, fs: check_no_reuse(step, root, pred, fs),
     "one_per": lambda step, root, pred, fs: check_one_per(step, pred, fs),
     "path_is_file": lambda step, root, pred, fs: check_path_is_file(step, pred, fs),
+    "status_source": lambda step, root, pred, fs: check_status_source(step, pred, fs),
     "filled": lambda step, root, pred, fs: check_filled(step, pred, fs),
     "sections": lambda step, root, pred, fs: check_sections(step, pred, fs),
     "enum": lambda step, root, pred, fs: check_enum(step, pred, fs),

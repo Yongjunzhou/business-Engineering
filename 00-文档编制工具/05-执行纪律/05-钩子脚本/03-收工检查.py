@@ -466,6 +466,21 @@ def main() -> int:
                 print("对话正文核对未过（红线 4：正文只在对话里），"
                       "先改再收工：\n" + "\n".join(tail), file=sys.stderr)
                 return 2
+        proc = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "65-过程件核对.py"
+        if proc.is_file():
+            rc = subprocess.run(
+                [sys.executable, str(proc),
+                 "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=120,
+            )
+            if rc.returncode != 0:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                tail = [x for x in (rc.stdout or "").splitlines() if x.strip()][-8:]
+                print("过程件核对未过（次序、审核指纹或例证），先改再收工：\n"
+                      + "\n".join(tail), file=sys.stderr)
+                return 2
         if str(st.get("current_step") or "") in ("1.9", "3.5", "7.4"):
             sheet = Path(st["step_dir"]) / "审查拆分单.md"
             if not sheet.is_file():

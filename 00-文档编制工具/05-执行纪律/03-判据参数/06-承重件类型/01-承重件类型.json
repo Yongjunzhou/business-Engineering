@@ -29,6 +29,15 @@
           "kind": "path_is_file",
           "table_header": ["材料名称", "路径"],
           "path_column": "路径"
+        },
+        {
+          "kind": "status_source",
+          "table_header": ["材料名称", "路径"],
+          "tier_column": "判定档次",
+          "tier_column_alt": "判定",
+          "reason_column": "判定理由",
+          "source_column": "状态来源",
+          "base_tier": "底本"
         }
       ]
     },

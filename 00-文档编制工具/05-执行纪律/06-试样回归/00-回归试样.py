@@ -98,6 +98,45 @@ def check_anchor_freeze() -> bool:
     return r.returncode == 0
 
 
+def check_process() -> bool:
+    r = run([str(BASE / "11-过程件" / "00-过程件回归.py")])
+    return r.returncode == 0
+
+
+def check_gate_hardening() -> bool:
+    """新增闸门的负样：未标判断类别、底本无状态来源、临时目录不入发现。"""
+    import importlib.util
+    tmp = Path(tempfile.mkdtemp(prefix="gate-"))
+    step57 = tmp / "1.1"
+    step57.mkdir()
+    (step57 / "产出.md").write_text(
+        "| 项目 | 判断理由 |\n|---|---|\n"
+        "| A | 甲 |\n| B | 乙 |\n| C | 丙 |\n| D | 丁 |\n| E | 戊 |\n",
+        encoding="utf-8")
+    r57 = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "57-判断分类核对.py"),
+               "步", "--task-root", str(tmp), "--step-dir", str(step57)])
+    step33 = tmp / "2.3"
+    step33.mkdir()
+    (step33 / "D-1-1-2.3.md").write_text(
+        "| 材料名称 | 路径 | 判定档次 | 判定理由 | 状态来源 |\n"
+        "|---|---|---|---|---|\n"
+        "| A | 00-文档编制工具/README.md | 底本 | 正本 |  |\n",
+        encoding="utf-8")
+    r33 = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"),
+               "--task-root", str(tmp), "--step-dir", str(step33)])
+    (tmp / "临时" / "9.9").mkdir(parents=True)
+    (tmp / "临时" / "9.9" / "D-1-1-9.9.md").write_text("# x\n", encoding="utf-8")
+    (tmp / "9.9").mkdir()
+    (tmp / "9.9" / "D-1-1-9.9.md").write_text("# x\n", encoding="utf-8")
+    spec = importlib.util.spec_from_file_location(
+        "wc", TOOL / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    steps = [p.name for p in m.discover(tmp, {"steps": {"discover": "D-1-1-*.md"}})]
+    return (r57.returncode == 1 and r33.returncode == 1
+            and "临时" not in steps and "9.9" in steps)
+
+
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
@@ -169,8 +208,18 @@ def main() -> int:
     else:
         print("FAIL  节点锚冻结 正负样  期望 0，实际 1")
         bad += 1
+    if check_process():
+        print("PASS  过程件机制 正负样  期望 0，实际 0")
+    else:
+        print("FAIL  过程件机制 正负样  期望 0，实际 1")
+        bad += 1
+    if check_gate_hardening():
+        print("PASS  新增闸门 负样  期望 1/1/不入发现，实际符合")
+    else:
+        print("FAIL  新增闸门 负样  期望 1/1/不入发现，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 8
+    total = len(cases) + 10
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

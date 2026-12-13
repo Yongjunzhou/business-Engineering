@@ -130,7 +130,8 @@ def split_cells(line: str) -> list[str]:
         s = s[1:]
     if s.endswith("|"):
         s = s[:-1]
-    return [c.strip() for c in s.split("|")]
+    parts = s.replace("\\|", "\x00").split("|")
+    return [c.replace("\x00", "|").strip() for c in parts]
 
 
 def parse_tables(text: str) -> list[dict]:

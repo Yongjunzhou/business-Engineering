@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""过程件核对：发布次序、结果记录结束时间、审核指纹、例证不同句。
+
+用法：
+    python 65-过程件核对.py --task-root <根> --step-dir <步> [--report]
+
+三项：
+    次序  发布阶段按 计划→源→内容→结果→审核→记录→展示；非修订不得回退。
+          内容与结果发布不晚于 D-1-3 结束；审核、记录、展示不早于结束。
+          结果之后有修订发布，D-1-3 须有「修订」行。
+    审核  D-1-4 须有「被审件指纹」列；逐行与现行件比，不符即审核过期。
+    例证  D-1-1 的反例摘句不得与合例同句；只引规则原句的记 WARN。
+
+退出码：0 通过；1 有发现；2 用法或读取错误。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 脚本底座 import ensure_utf8, parse_tables, read_text, sha8  # noqa: E402
+
+STAGES = {
+    "D-1-2": (0, "计划"), "D-1-1": (1, "源"),
+    "D-1-3": (3, "结果"), "D-1-4": (4, "审核"),
+    "D-1-6": (5, "记录"), "D-1-5": (6, "展示"),
+}
+TOL = 120
+
+
+def stage_of(name: str) -> tuple[int, str]:
+    for key, val in STAGES.items():
+        if Path(name).name.startswith(key):
+            return val
+    return 2, "内容"
+
+
+def ts_of(s: str):
+    m = re.search(r"(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})(?::(\d{2}))?", s or "")
+    if not m:
+        return None
+    sec = m.group(3) or "00"
+    try:
+        return datetime.strptime(f"{m.group(1)} {m.group(2)}:{sec}", "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
+
+
+def end_of_d3(step_dir: Path, step: str):
+    p = step_dir / f"D-1-3-{step}.md"
+    if not p.is_file():
+        return None, "缺 D-1-3"
+    text = read_text(p)
+    m = re.search(r"结束\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}(?::\d{2})?)", text)
+    if not m:
+        return None, "D-1-3 没有结束时刻"
+    t = m.group(2) if m.group(2).count(":") == 2 else m.group(2) + ":00"
+    try:
+        return datetime.strptime(f"{m.group(1)} {t}", "%Y-%m-%d %H:%M:%S"), ""
+    except ValueError:
+        return None, f"D-1-3 结束时刻不可解析：{t}"
+
+
+def events(task_root: Path, step: str) -> list[dict]:
+    p = task_root / "取证事件.jsonl"
+    if not p.is_file():
+        return []
+    since = ""
+    bp = task_root / "批次状态.json"
+    if bp.is_file():
+        try:
+            since = str(json.loads(bp.read_text(encoding="utf-8")).get("issued_at") or "")
+        except Exception:
+            since = ""
+    out = []
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") != "publish" or str(rec.get("step")) != str(step):
+            continue
+        if since and str(rec.get("ts") or "")[:16] < since[:16]:
+            continue
+        out.append(rec)
+    return out
+
+
+def check_order(task_root: Path, step_dir: Path, step: str) -> list[str]:
+    fs: list[str] = []
+    evs = events(task_root, step)
+    prev = None
+    for e in evs:
+        name = str(e.get("out") or e.get("document") or "")
+        if e.get("stage") is not None:
+            n, sname = int(e["stage"]), str(e.get("stage_name") or "")
+        else:
+            n, sname = stage_of(name)
+        if e.get("revision"):
+            continue
+        if prev is not None and n < prev:
+            fs.append(f"发布次序：{Path(name).name}（{sname}）在阶段 {prev} 之后回退")
+        prev = n if prev is None else max(prev, n)
+    end, why = end_of_d3(step_dir, step)
+    if why:
+        fs.append(why)
+        return fs
+    latest = {}
+    for e in evs:
+        name = str(e.get("out") or e.get("document") or "")
+        n, sname = ((int(e["stage"]), str(e.get("stage_name") or ""))
+                    if e.get("stage") is not None else stage_of(name))
+        t = ts_of(str(e.get("ts") or ""))
+        if not t:
+            continue
+        latest[n] = (name, sname, t)
+    for n, (name, sname, t) in latest.items():
+        if n in (2, 3) and (t - end).total_seconds() > TOL:
+            fs.append(f"{sname}发布晚于 D-1-3 结束：{Path(name).name} {t:%H:%M:%S} > {end:%H:%M:%S}")
+        if n in (4, 5, 6) and (end - t).total_seconds() > TOL:
+            fs.append(f"{sname}发布早于 D-1-3 结束：{Path(name).name} {t:%H:%M:%S} < {end:%H:%M:%S}")
+    if any(e.get("revision") for e in evs):
+        p = step_dir / f"D-1-3-{step}.md"
+        if p.is_file() and "修订" not in read_text(p):
+            fs.append("有修订发布，但 D-1-3 没有「修订」行")
+    return fs
+
+
+def check_audit(step_dir: Path, step: str) -> list[str]:
+    p = step_dir / f"D-1-4-{step}.md"
+    if not p.is_file():
+        return ["缺 D-1-4"]
+    fs: list[str] = []
+    for t in parse_tables(read_text(p)):
+        h = t["header"]
+        if not any("文档名称" in x for x in h):
+            continue
+        fp_i = next((i for i, x in enumerate(h) if "指纹" in x), None)
+        name_i = next(i for i, x in enumerate(h) if "文档名称" in x)
+        if fp_i is None:
+            fs.append("D-1-4 缺「被审件指纹」列")
+            return fs
+        for ln, row in t["rows"]:
+            if len(row) <= max(fp_i, name_i):
+                continue
+            raw = re.sub(r"[（(].*?[）)]", "", row[name_i]).strip().strip("`")
+            if not raw or "至" in raw:
+                continue
+            f = step_dir / raw
+            if not f.is_file():
+                continue
+            got = row[fp_i].strip().strip("`")
+            if not got:
+                fs.append(f"D-1-4 第 {ln} 行审核未绑指纹：{raw}")
+            elif got != sha8(f):
+                fs.append(f"D-1-4 第 {ln} 行审核过期：{raw} 记 {got}，现行 {sha8(f)}")
+    return fs
+
+
+def check_examples(step_dir: Path, step: str) -> tuple[list[str], list[str]]:
+    p = step_dir / f"D-1-1-{step}.md"
+    if not p.is_file():
+        return ["缺 D-1-1"], []
+    fs: list[str] = []
+    warns: list[str] = []
+    good: list[str] = []
+    bad: list[str] = []
+    quotes: list[str] = []
+    for t in parse_tables(read_text(p)):
+        h = t["header"]
+        if any("例别类型" in x for x in h) and any("原文摘句" in x for x in h):
+            i_type = next(i for i, x in enumerate(h) if "例别类型" in x)
+            i_q = next(i for i, x in enumerate(h) if "原文摘句" in x)
+            for _, row in t["rows"]:
+                if len(row) <= max(i_type, i_q):
+                    continue
+                typ, q = row[i_type].strip(), row[i_q].strip()
+                if "合例" in typ:
+                    good.append(q)
+                elif "反例" in typ:
+                    bad.append(q)
+        if any("原文引句" in x for x in h):
+            i_q = next(i for i, x in enumerate(h) if "原文引句" in x)
+            for _, row in t["rows"]:
+                if i_q < len(row):
+                    quotes.append(row[i_q].strip())
+    for q in bad:
+        if q and q in good:
+            fs.append(f"反例与合例同句：{q[:40]}")
+        if q and any(q in x or x in q for x in quotes if x):
+            warns.append(f"反例只引规则原句，判读里才说毛病：{q[:40]}")
+    return fs, warns
+
+
+def check_bias(task_root: Path, step_dir: Path, step: str) -> list[str]:
+    if not any(e.get("revision") for e in events(task_root, step)):
+        return []
+    p = step_dir / f"D-1-3-{step}.md"
+    if not p.is_file():
+        return []
+    lines = p.read_text(encoding="utf-8").splitlines()
+    header = None
+    idx = None
+    vals = []
+    for ln in lines:
+        if not ln.strip().startswith("|"):
+            continue
+        cs = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if header is None:
+            if "偏差" in cs:
+                header, idx = cs, cs.index("偏差")
+            continue
+        if all(set(c) <= set("-: ") for c in cs):
+            continue
+        if idx is not None and idx < len(cs):
+            vals.append(cs[idx])
+    if vals and all(v in ("无", "—", "-", "") for v in vals):
+        return ["有修订发布，但 D-1-3 偏差栏全写无"]
+    return []
+
+
+def check_evidence(task_root: Path, step_dir: Path, step: str) -> list[str]:
+    p = step_dir / "自检与展示.md"
+    if not p.is_file():
+        return []
+    repo = Path(__file__).resolve().parents[4]
+    lines = p.read_text(encoding="utf-8").splitlines()
+    header = None
+    idx = None
+    fs = []
+    for ln in lines:
+        if not ln.strip().startswith("|"):
+            continue
+        cs = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if header is None:
+            if "证据位置" in cs:
+                header, idx = cs, cs.index("证据位置")
+            continue
+        if all(set(c) <= set("-: ") for c in cs):
+            continue
+        if idx is None or idx >= len(cs) or len(cs) != len(header):
+            continue
+        cell = cs[idx]
+        tokens = re.findall(r"[^\s，、；|]+\.(?:md|jsonl|json|py|txt)", cell)
+        residual = cell
+        for t in tokens:
+            residual = residual.replace(t, "")
+        residual = re.sub(r"§[一二三四五六七八九十\d]+", "", residual)
+        residual = re.sub(r"[至的的行节第条款run\d.\-\s，、；;,]+", "", residual)
+        residual = re.sub(r"[A-Za-z_][A-Za-z0-9_]*", "", residual)
+        opens = bool(tokens)
+        for t in tokens:
+            if not any((base / t).exists() for base in (step_dir, task_root, repo)):
+                opens = False
+        if not opens or residual:
+            fs.append(f"证据位置不是可打开路径：{cell}")
+    return fs
+
+
+def main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--step-dir", required=True)
+    ap.add_argument("--report", action="store_true")
+    args = ap.parse_args()
+    task_root = Path(args.task_root).resolve()
+    step_dir = Path(args.step_dir).resolve()
+    step = step_dir.name
+    fs: list[str] = []
+    warns: list[str] = []
+    fs += check_order(task_root, step_dir, step)
+    fs += check_bias(task_root, step_dir, step)
+    fs += check_evidence(task_root, step_dir, step)
+    fs += check_audit(step_dir, step)
+    e_fs, e_ws = check_examples(step_dir, step)
+    fs += e_fs
+    warns += e_ws
+    print(f"过程件核对：{step}")
+    for w in warns:
+        print(f"[WARN] {w}")
+    for x in fs:
+        print(f"[FAIL] {x}")
+    print(f"{'FAIL' if fs else 'PASS'}  过程件次序、审核与例证"
+          + ("，有发现" if fs else "，齐"))
+    return 0 if (args.report or not fs) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

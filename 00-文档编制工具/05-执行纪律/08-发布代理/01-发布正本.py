@@ -9,6 +9,7 @@ JSON 入，回执出，退出码 0 或 2。
 from __future__ import annotations
 
 import json
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -103,6 +104,68 @@ def whitelist_ok(task_root: Path, out: Path, allowed: list) -> tuple[bool, str]:
     return False, "本步没有产出白名单；先发卡"
 
 
+
+STAGES = {
+    "D-1-2": (0, "计划"),
+    "D-1-1": (1, "源"),
+    "D-1-3": (3, "结果"),
+    "D-1-4": (4, "审核"),
+    "D-1-6": (5, "记录"),
+    "D-1-5": (6, "展示"),
+}
+
+
+def stage_of(out: Path) -> tuple[int, str]:
+    for key, val in STAGES.items():
+        if out.name.startswith(key):
+            return val
+    return 2, "内容"
+
+
+def last_stage(task_root: Path, step: str, since: str = "") -> int | None:
+    p = task_root / "取证事件.jsonl"
+    if not p.is_file():
+        return None
+    top = None
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") != "publish" or str(rec.get("step")) != str(step):
+            continue
+        if since and str(rec.get("ts") or "")[:16] < since[:16]:
+            continue
+        if rec.get("stage") is not None:
+            n = int(rec["stage"])
+        else:
+            n, _ = stage_of(Path(str(rec.get("out") or rec.get("document") or "")))
+        top = n if top is None else max(top, n)
+    return top
+
+
+def stage_name(n: int) -> str:
+    for key, val in STAGES.items():
+        if val[0] == n:
+            return val[1]
+    return "内容"
+
+
+def result_end(p: Path):
+    """D-1-3 声明的结束时刻；解析不了返回 None。"""
+    try:
+        text = p.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return None
+    m = re.search(r"结束\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}(?::\d{2})?)", text)
+    if not m:
+        return None
+    t = m.group(2) if m.group(2).count(":") == 2 else m.group(2) + ":00"
+    try:
+        return datetime.strptime(f"{m.group(1)} {t}", "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
+
 def main() -> int:
     ensure_utf8()
     raw = sys.stdin.read()
@@ -165,6 +228,20 @@ def main() -> int:
     if not ok:
         return fail("not_in_whitelist", why)
 
+    stage, sname = stage_of(out)
+    revision = bool(payload.get("revision"))
+    reason = str(payload.get("reason") or "").strip()
+    if not revision and out.name.startswith("D-1-3-"):
+        end = result_end(src)
+        if end and datetime.now() < end:
+            return fail("result_before_end",
+                        f"D-1-3 结束时间 {end:%Y-%m-%d %H:%M:%S} 晚于发布时刻；"
+                        "结果记录须做完再发布，不许提前写结束时间")
+    prev = last_stage(task_root, str(payload["step"]), str(batch.get("issued_at") or ""))
+    if prev is not None and stage < prev and not revision:
+        return fail("stage_order",
+                    f"发布次序：应先{stage_name(prev)}后{sname}；返工重发加 --revision --reason")
+
     base = last_version(task_root, out)
     if base and out.is_file() and sha8(out) != base:
         return fail("baseline_mismatch",
@@ -216,6 +293,10 @@ def main() -> int:
         "version": fp,
         "read_id": read_id,
         "fp": fp,
+        "stage": stage,
+        "stage_name": sname,
+        "revision": revision,
+        "reason": reason,
         "ts": now,
     }
     Ledger(task_root / "取证事件.jsonl").append({**receipt, "event": "publish", "out": str(out)})

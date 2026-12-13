@@ -35,8 +35,17 @@ from 脚本底座 import (  # noqa: E402
 
 
 
+SKIP_DISCOVER = {"临时", "清单", "10-入口", "90-停点清单",
+                 "50-监视机制改进", "00-开工"}
+
+
 def discover(root: Path, profile: dict) -> list[Path]:
-    return sorted({p.parent for p in root.rglob(profile["steps"]["discover"])})
+    out = set()
+    for p in root.rglob(profile["steps"]["discover"]):
+        if any(part in SKIP_DISCOVER for part in p.parts):
+            continue
+        out.add(p.parent)
+    return sorted(out)
 
 
 def run_one(step_dir: Path, ctx: dict) -> tuple[list[dict], str]:

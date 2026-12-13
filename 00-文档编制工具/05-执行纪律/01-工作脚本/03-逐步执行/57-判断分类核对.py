@@ -263,7 +263,17 @@ def 步_main() -> int:
     cls = (args.declared.strip() or class_from_card(step_dir)
            or class_from_state(task_root, step_dir.name))
     if cls in ("", "未标", "待标", "—", "-"):
-        print("N/A  本步未标判断类别；按 6.2 补标后再核（红线 7 不判）")
+        files = output_files(step_dir)
+        judged = []
+        for p in files:
+            _, findings, _ = find_false_mechanical(p, "机械件")
+            if findings:
+                judged.append(p.name)
+        if judged:
+            print(f"FAIL  本步未标判断类别，且 {', '.join(judged)} 有判断列；"
+                  "先按 6.2 补标判断件、机械件或决策件（红线 7）")
+            return 0 if args.report else 1
+        print("N/A  本步未标判断类别，表中无判断列；按机械件放行")
         return 0
     if cls != "机械件":
         print(f"PASS  步 {step_dir.name}：声明{cls}，不核红线 7")

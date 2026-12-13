@@ -204,7 +204,7 @@ def main() -> int:
 | 输入 | {args.input[0] if args.input else '（未填）'} |
 | 产出 | {args.output} |
 | 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
-| 判断类别 | {args.judgment_class or (old_state.get('judgment_class') if str(old_state.get('judgment_class_step') or '') == str(args.step) else '') or step.get('judgment_class') or '未标'} |
+| 判断类别 | {args.judgment_class or (old_state.get('judgment_class') if str(old_state.get('judgment_class_step') or '') == str(args.step) else '') or step.get('judgment_class') or '判断件'} |
 | 判据 | {step.get('criteria', {}).get('clause') or args.criteria} |
 | 判据行 | {args.criteria} |
 | 停点与授权 | {step.get('stop') or '无'} |
@@ -238,7 +238,7 @@ def main() -> int:
     same_step = str(old_state.get("judgment_class_step") or "") == str(args.step)
     judgment_class = (args.judgment_class
                       or (old_state.get("judgment_class") if same_step else "")
-                      or step.get("judgment_class") or "")
+                      or step.get("judgment_class") or "判断件")
     state = {
         **old_state,
         "active": True,
