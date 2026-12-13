@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""取证：取引句与发布产出。\n\n用法：\n    python 15-取证工具.py 取引句 --step 1.2 --file <源文件> --lines 573-577 --for "内涵与道理" --task-root <任务根> [--match 关键词]\n    python 15-取证工具.py 发布 --step 1.2 --from <暂存稿> --out <产出路径> --task-root <任务根>"""
+"""取证：取引句与发布产出。\n\n用法：\n    python 15-取证工具.py 取引句 --step 1.2 --file <源文件> --lines 573-577 --for "内涵与道理" --task-root <任务根> [--match 关键词]\n    python 15-取证工具.py 发布 --step 1.2 --from <暂存稿> --out <产出路径> --task-root <任务根>\n    python 15-取证工具.py 发布链 --step 1.2 --stage-dir <暂存目录> --task-root <任务根> [--dry-run]"""
 
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     Ledger, active_state, atomic_write_text, claim_document, document_conflict,
-    ensure_utf8, new_run_id, owner_session, parse_ranges, read_text,
-    session_id, sha8, state_at,
+    ensure_utf8, new_run_id, owner_session, parse_ranges, publish_stages,
+    read_text, session_id, sha8, state_at,
 )
 
 REPO = Path(__file__).resolve().parents[4]
@@ -142,7 +142,7 @@ def 发布_main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--task-root", default=".")
     ap.add_argument("--revision", action="store_true",
-                    help="返工重发前阶段；须配 --reason")
+                    help="同阶段重发；须配 --reason。回退到更早阶段请走 发布链")
     ap.add_argument("--reason", default="")
     args = ap.parse_args()
 
@@ -181,9 +181,124 @@ def 发布_main() -> int:
         sys.stderr.write(r.stderr)
     return r.returncode
 
+INFRA = ("路由卡", "停点动作清单", "审查拆分单", "回执", "修订说明")
+
+
+def _broker(payload: dict) -> int:
+    broker = Path(__file__).resolve().parents[2] / "08-发布代理" / "01-发布正本.py"
+    if not broker.is_file():
+        print(f"发布 broker 不存在：{broker}；正本只由 broker 写，拒发布。")
+        return 2
+    r = subprocess.run(
+        [sys.executable, str(broker)], input=json.dumps(payload, ensure_ascii=False),
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    )
+    if r.stdout:
+        sys.stdout.write(r.stdout)
+    if r.stderr:
+        sys.stderr.write(r.stderr)
+    return r.returncode
+
+
+def 发布链_main() -> int:
+    """按阶段配置整链发布：缺件不发，旧件移 old-，回退走 chain。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--step", required=True)
+    ap.add_argument("--stage-dir", required=True)
+    ap.add_argument("--task-root", default=".")
+    ap.add_argument("--reason", default="")
+    ap.add_argument("--dry-run", action="store_true")
+    args = ap.parse_args()
+    task_root = Path(args.task_root).resolve()
+    stage_dir = Path(args.stage_dir).resolve()
+    if not stage_dir.is_dir():
+        print(f"暂存目录不存在：{stage_dir}")
+        return 2
+    pub = publish_stages()
+    order = pub.get("order") or []
+    files: list[tuple[str, Path]] = []
+    for key in order:
+        if key.startswith("D-1-"):
+            f = stage_dir / f"{key}-{args.step}.md"
+            if not f.is_file():
+                print(f"发布链不发半套：缺 {f.name}")
+                return 2
+            files.append((key, f))
+        else:
+            for f in sorted(stage_dir.glob("*.md")):
+                if f.name.startswith("D-1-"):
+                    continue
+                if any(k in f.name for k in INFRA):
+                    continue
+                files.append((key, f))
+    if not files:
+        print("暂存目录没有可发布件")
+        return 2
+    if args.dry_run:
+        for key, f in files:
+            print(f"{key}\t{f.name}")
+        return 0
+    d3 = next((f for k, f in files if k == "D-1-3"), None)
+    if d3:
+        m = re.search(r"结束\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}(?::\d{2})?)", read_text(d3))
+        if m:
+            t = m.group(2) if m.group(2).count(":") == 2 else m.group(2) + ":00"
+            try:
+                end = datetime.strptime(f"{m.group(1)} {t}", "%Y-%m-%d %H:%M:%S")
+                if datetime.now() < end:
+                    print("暂存 D-1-3 结束时间晚于当前；结果记录须做完再发布")
+                    return 2
+            except ValueError:
+                pass
+    prior = False
+    ev = task_root / "取证事件.jsonl"
+    if ev.is_file():
+        for line in ev.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            if rec.get("event") == "publish" and str(rec.get("step")) == str(args.step):
+                prior = True
+                break
+    step_dir = stage_dir.parent
+    for key, f in files:
+        target = step_dir / f.name
+        existed = target.exists()
+        if existed:
+            backup = stage_dir / ("old-" + f.name)
+            if backup.exists():
+                backup.unlink()
+            target.rename(backup)
+        payload = {
+            "step": args.step, "from": str(f), "out": str(target),
+            "task_root": str(task_root), "revision": prior or existed,
+            "chain": True, "reason": args.reason.strip() or "发布链整链发布",
+        }
+        st = task_root / "批次状态.json"
+        if st.is_file():
+            try:
+                sd = json.loads(st.read_text(encoding="utf-8"))
+            except Exception:
+                sd = {}
+            for k in ("nonce", "token_expires"):
+                if sd.get(k):
+                    payload[k] = sd[k]
+        rc = _broker(payload)
+        if rc != 0:
+            print(f"发布链在 {f.name} 停了；下游未发")
+            return rc
+    print(f"发布链完成：{len(files)} 件")
+    return 0
+
+
 子命令 = {
     "取引句": 取引句_main,
     "发布": 发布_main,
+    "发布链": 发布链_main,
 }
 
 

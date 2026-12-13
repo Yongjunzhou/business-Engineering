@@ -254,6 +254,37 @@ def check_publish_stages() -> bool:
     return ok_map and ok_msg and ok_order
 
 
+def check_publish_chain() -> bool:
+    """整链发布：dry-run 按计划先于源；缺件不发；回退须 revision+chain。"""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "broker", TOOL / "08-发布代理" / "01-发布正本.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    ok_rule = (not m.stage_regress_ok(0, 1, False, False)
+               and not m.stage_regress_ok(0, 1, True, False)
+               and not m.stage_regress_ok(0, 1, False, True)
+               and m.stage_regress_ok(0, 1, True, True))
+    tmp = Path(tempfile.mkdtemp(prefix="chain-"))
+    stage = tmp / "4.4" / "临时"
+    stage.mkdir(parents=True)
+    for n in ("D-1-2-4.4.md", "D-1-1-4.4.md", "D-1-3-4.4.md",
+              "D-1-4-4.4.md", "D-1-6-4.4.md", "D-1-5-4.4.md", "概念清单.md"):
+        (stage / n).write_text("# x\n", encoding="utf-8")
+    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "15-取证工具.py"
+    r_ok = run([str(tool), "发布链", "--step", "4.4", "--stage-dir", str(stage),
+                "--task-root", str(tmp), "--dry-run"])
+    order_ok = False
+    if r_ok.returncode == 0:
+        lines = [l for l in (r_ok.stdout or "").splitlines() if "\t" in l]
+        keys = [l.split("\t")[0] for l in lines]
+        order_ok = keys[:3] == ["D-1-2", "D-1-1", "content"]
+    (stage / "D-1-3-4.4.md").unlink()
+    r_bad = run([str(tool), "发布链", "--step", "4.4", "--stage-dir", str(stage),
+                 "--task-root", str(tmp), "--dry-run"])
+    return ok_rule and order_ok and r_bad.returncode == 2 and "缺 D-1-3-4.4.md" in (r_bad.stdout or "")
+
+
 def check_snapshot_fp() -> bool:
     """冻结快照：记录指纹与现行件不符但快照同指纹时，真查放行；无快照拦。"""
     import hashlib
@@ -414,8 +445,13 @@ def main() -> int:
     else:
         print("FAIL  发布阶段次序  期望 0，实际 1")
         bad += 1
+    if check_publish_chain():
+        print("PASS  整链发布  期望 0/2，实际符合")
+    else:
+        print("FAIL  整链发布  期望 0/2，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 13
+    total = len(cases) + 14
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

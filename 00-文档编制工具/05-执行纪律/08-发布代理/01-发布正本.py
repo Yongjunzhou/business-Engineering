@@ -131,6 +131,11 @@ def stage_order_message(prev: int, stage: int, prev_name: str, sname: str) -> st
             f"首次发布按阶段号递增：{ORDER_TEXT}。")
 
 
+def stage_regress_ok(stage: int, prev: int | None, revision: bool, chain: bool) -> bool:
+    """阶段只许前进；回退须同时有 revision 与 chain，单发 --revision 不放行。"""
+    return prev is None or stage >= prev or (revision and chain)
+
+
 def stage_of(out: Path) -> tuple[int, str]:
     for key, val in STAGES.items():
         if out.name.startswith(key):
@@ -252,6 +257,7 @@ def main() -> int:
 
     stage, sname = stage_of(out)
     revision = bool(payload.get("revision"))
+    chain = bool(payload.get("chain"))
     reason = str(payload.get("reason") or "").strip()
     # 重发已有产出即修订，按结构判定，不靠调用者记得加旗标；修订须写缘由。
     if not revision and out.is_file():
@@ -263,10 +269,10 @@ def main() -> int:
                         f"D-1-3 结束时间 {end:%Y-%m-%d %H:%M:%S} 晚于发布时刻；"
                         "结果记录须做完再发布，不许提前写结束时间")
     prev = last_stage(task_root, str(payload["step"]), str(batch.get("issued_at") or ""))
-    if prev is not None and stage < prev and not revision:
+    if not stage_regress_ok(stage, prev, revision, chain):
         return fail("stage_order",
                     stage_order_message(prev, stage, stage_name(prev), sname)
-                    + "返工重发加 --revision --reason。")
+                    + "回退须走发布链（--chain）；同阶段重发加 --revision --reason。")
 
     base = last_version(task_root, out)
     if base and out.is_file() and sha8(out) != base:
