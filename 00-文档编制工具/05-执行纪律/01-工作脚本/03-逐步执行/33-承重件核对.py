@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import parse_tables, read_text  # noqa: E402
+from 脚本底座 import load_profile, parse_tables, read_text  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[4]
 REG = REPO / "00-文档编制工具/05-执行纪律/03-判据参数/06-承重件类型/01-承重件类型.json"
@@ -32,8 +32,14 @@ def required_rules(step: str) -> list[dict]:
         d = json.loads(RULES.read_text(encoding="utf-8"))
     except Exception:
         return []
-    items = list((d.get("steps") or {}).get(step) or [])
-    items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
+    rules = d.get("output_rules") or {}
+    if rules:
+        items = list((rules.get("steps") or {}).get(step) or [])
+        items += list((rules.get("prefix") or {}).get(str(step).split(".")[0]) or [])
+    else:
+        # 旧版登记：steps 与 prefix_rules 顶层并列。
+        items = list((d.get("steps") or {}).get(step) or [])
+        items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
     merged = {}
     for r in items:
         f = str(r.get("file") or "").strip()
@@ -48,34 +54,236 @@ def required_rules(step: str) -> list[dict]:
     return [{"file": f, "clauses": c} for f, c in merged.items()]
 
 
-def check_rule_coverage(step: Path, root: Path) -> list[str]:
-    """本步必读规则集：每件在 D-1-1 读据里要有带 read_id 的一行，否则按未读或形状充数。"""
-    rules = required_rules(step.name)
-    if not rules:
-        return []
-    d1 = step / f"D-1-1-{step.name}.md"
-    if not d1.is_file():
-        return ["缺 D-1-1，本步必读规则无法核"]
-    covered = set()
-    for t in parse_tables(read_text(d1)):
-        h = t.get("header") or []
+HEAD_RE = re.compile(r"^(#{1,6})\s*(\d+(?:\.\d+)*)(?:\s|$)")
+RANGE_RE = re.compile(r"(\d+)\s*[—\-~－]\s*(\d+)")
+CLAUSE_RE = re.compile(r"^§?\s*(\d+(?:\.\d+)*)$")
+SPAN_RE = re.compile(r"^§?\s*(\d+(?:\.\d+)*)\s*至\s*§?\s*(\d+(?:\.\d+)*)$")
+CLAUSE_ANY = re.compile(r"(§\d|\d+\.\d+)")
+
+
+def clause_tokens(clauses: str) -> list[str]:
+    out: list[str] = []
+    for part in re.split(r"[、，,；;]\s*", clauses or ""):
+        p = part.strip()
+        if not p:
+            continue
+        m = SPAN_RE.match(p)
+        if m:
+            a, b = m.group(1), m.group(2)
+            if "." not in a and "." not in b:
+                out.extend(str(n) for n in range(int(a), int(b) + 1))
+            else:
+                out.extend([a, b])
+            continue
+        m = CLAUSE_RE.match(p)
+        if m:
+            out.append(m.group(1))
+    return out
+
+
+def section_ranges(path: Path, tokens: list[str]) -> dict[str, tuple[int, int] | None]:
+    lines = read_text(path).splitlines()
+    heads: list[tuple[int, int, str]] = []
+    for i, line in enumerate(lines, 1):
+        m = HEAD_RE.match(line)
+        if m:
+            heads.append((i, len(m.group(1)), m.group(2)))
+    out: dict[str, tuple[int, int] | None] = {}
+    for tok in tokens:
+        hit = next(((i, level) for i, level, num in heads if num == tok), None)
+        if not hit:
+            out[tok] = None
+            continue
+        start, level = hit
+        end = len(lines)
+        for i, lv, _ in heads:
+            if i > start and lv <= level:
+                end = i - 1
+                break
+        out[tok] = (start, end)
+    return out
+
+
+def read_rows(path: Path) -> list[dict]:
+    rows: list[dict] = []
+    for t in parse_tables(read_text(path)):
+        h = t["header"]
         if "文件路径" not in h:
             continue
         pi = h.index("文件路径")
-        ri = next((h.index(x) for x in h if x in ("检索记录", "read_id")), None)
-        for _, row in t.get("rows") or []:
+        si = next((i for i, x in enumerate(h) if "行号" in x), None)
+        ri = next((i for i, x in enumerate(h) if x in ("检索记录", "read_id")), None)
+        for ln, row in t["rows"]:
             if pi >= len(row):
                 continue
-            rid = row[ri].strip() if ri is not None and ri < len(row) else ""
-            if rid:
-                covered.add(Path(str(row[pi]).strip().strip("`")).name)
-    out = []
-    for r in rules:
-        if Path(r["file"]).name not in covered:
-            out.append(
-                f"规则件未读：{r['file']}（{r['clauses']}）；"
+            rows.append({
+                "line": ln,
+                "file": row[pi].strip().strip("`"),
+                "spec": row[si].strip() if si is not None and si < len(row) else "",
+                "read_id": row[ri].strip() if ri is not None and ri < len(row) else "",
+            })
+    return rows
+
+
+def parse_ranges(spec: str) -> list[tuple[int, int]]:
+    head = spec.split("（")[0].split("(")[0]
+    ranges: list[tuple[int, int]] = []
+    for m in RANGE_RE.finditer(head):
+        a, b = int(m.group(1)), int(m.group(2))
+        if a >= 1 and b >= a:
+            ranges.append((a, b))
+    if not ranges:
+        m = re.fullmatch(r"\s*(\d+)\s*", head)
+        if m:
+            n = int(m.group(1))
+            ranges.append((n, n))
+    return ranges
+
+
+def overlap(row_ranges: list[tuple[int, int]], span: tuple[int, int]) -> bool:
+    return any(a <= span[1] and b >= span[0] for a, b in row_ranges)
+
+
+def check_rule_coverage(step: Path, root: Path,
+                        mode: str = "strict") -> tuple[list[str], list[str]]:
+    """本步规则集：文件要有读据行，条款要被该行行段覆盖。"""
+    if mode == "off":
+        return [], []
+    rules = required_rules(step.name)
+    if not rules:
+        return [], []
+    d1 = step / f"D-1-1-{step.name}.md"
+    if not d1.is_file():
+        return ["缺 D-1-1，本步必读规则无法核"], []
+    by_file: dict[str, list[dict]] = {}
+    for r in read_rows(d1):
+        if not r["read_id"]:
+            continue
+        by_file.setdefault(Path(r["file"]).name, []).append(r)
+    fs: list[str] = []
+    ws: list[str] = []
+    sev = fs if mode == "strict" else ws
+    for rule in rules:
+        fname = Path(rule["file"]).name
+        file_rows = by_file.get(fname) or []
+        if not file_rows:
+            sev.append(
+                f"规则件未读：{rule['file']}（{rule['clauses']}）；"
                 "D-1-1 读据缺该件 read_id，按未读或形状充数处置")
-    return out
+            continue
+        src = Path(rule["file"]) if Path(rule["file"]).is_absolute() \
+            else REPO / rule["file"]
+        if not src.is_file():
+            sev.append(f"规则件找不到：{rule['file']}")
+            continue
+        toks = clause_tokens(rule["clauses"])
+        spans = section_ranges(src, toks)
+        for tok in toks:
+            span = spans.get(tok)
+            if not span:
+                sev.append(f"条款无法定位：{rule['file']} {tok}")
+                continue
+            if not any(overlap(parse_ranges(r["spec"]), span) for r in file_rows):
+                sev.append(
+                    f"条款未读：{rule['file']} {tok}（{rule['clauses']}）；"
+                    "读据行段未覆盖该条款")
+    return fs, ws
+
+
+LEVEL_RE = re.compile(r"(?:质量)?等级\s*[:：]\s*(一般|合格|良好|优秀|优加)")
+
+
+def check_review_coverage(step: Path, mode: str = "strict") -> tuple[list[str], list[str]]:
+    """按 D-1-1 声明的质量等级，核审查规则是否读到位。"""
+    if mode == "off":
+        return [], []
+    d1 = step / f"D-1-1-{step.name}.md"
+    if not d1.is_file():
+        return ["缺 D-1-1，审查规则无法核"], []
+    text = read_text(d1)
+    m = LEVEL_RE.search(text)
+    if not m:
+        msg = "D-1-1 未声明质量等级，审查规则无法核"
+        return ([msg], []) if mode == "strict" else ([], [msg])
+    level = m.group(1)
+    d = {}
+    if RULES.is_file():
+        try:
+            d = json.loads(RULES.read_text(encoding="utf-8"))
+        except Exception:
+            d = {}
+    clauses = ((d.get("review_rules") or {}).get(level) or {}).get("clauses") or []
+    if not clauses:
+        return [], []
+    by_file: dict[str, list[dict]] = {}
+    for r in read_rows(d1):
+        if r["read_id"]:
+            by_file.setdefault(Path(r["file"]).name, []).append(r)
+    fs: list[str] = []
+    ws: list[str] = []
+    sev = fs if mode == "strict" else ws
+    for rule in clauses:
+        fname = Path(rule["file"]).name
+        file_rows = by_file.get(fname) or []
+        if not file_rows:
+            sev.append(
+                f"审查规则未读：{rule['file']}（{rule['clauses']}，等级 {level}）；"
+                "D-1-1 读据缺该件 read_id")
+            continue
+        src = Path(rule["file"]) if Path(rule["file"]).is_absolute() \
+            else REPO / rule["file"]
+        if not src.is_file():
+            sev.append(f"审查规则找不到：{rule['file']}")
+            continue
+        toks = clause_tokens(rule["clauses"])
+        spans = section_ranges(src, toks)
+        for tok in toks:
+            span = spans.get(tok)
+            if not span:
+                sev.append(f"审查规则条款无法定位：{rule['file']} {tok}")
+                continue
+            if not any(overlap(parse_ranges(r["spec"]), span) for r in file_rows):
+                sev.append(
+                    f"审查规则条款未读：{rule['file']} {tok}"
+                    f"（{rule['clauses']}，等级 {level}）；读据行段未覆盖")
+    return fs, ws
+
+
+AUDIT_COLS = ("过程文档", "审核依据", "要求内容", "读据位置", "合例说明", "反例说明")
+
+
+def check_audit_basis(step: Path, mode: str = "strict") -> tuple[list[str], list[str]]:
+    """D-1-1 的过程文档审核依据表：表在、六列有值、审核依据写条款。"""
+    if mode == "off":
+        return [], []
+    d1 = step / f"D-1-1-{step.name}.md"
+    if not d1.is_file():
+        return ["缺 D-1-1，过程文档审核依据无法核"], []
+    t = next((x for x in parse_tables(read_text(d1))
+              if "过程文档" in x["header"] and "审核依据" in x["header"]), None)
+    if not t:
+        msg = "D-1-1 缺「过程文档审核依据」表"
+        return ([msg], []) if mode == "strict" else ([], [msg])
+    fs: list[str] = []
+    ws: list[str] = []
+    sev = fs if mode == "strict" else ws
+    h = t["header"]
+    if not t["rows"]:
+        sev.append("过程文档审核依据表无行")
+    for ln, row in t["rows"]:
+        for col in AUDIT_COLS:
+            if col not in h:
+                continue
+            i = h.index(col)
+            v = row[i].strip() if i < len(row) else ""
+            if not v:
+                sev.append(f"过程文档审核依据第 {ln} 行「{col}」为空")
+        if "审核依据" in h:
+            i = h.index("审核依据")
+            v = row[i].strip() if i < len(row) else ""
+            if v and not CLAUSE_ANY.search(v):
+                sev.append(f"过程文档审核依据第 {ln} 行审核依据未写条款：{v}")
+    return fs, ws
 
 
 def load_reg() -> dict:
@@ -308,10 +516,38 @@ def check_step(step: Path, root: Path, reg: dict) -> list[str]:
     return fs
 
 
+def resolve_clause_mode(arg: str, root: Path, profile: str = "") -> str:
+    """auto：批次状态优先，其次档型；两处都没写按 strict。"""
+    if arg != "auto":
+        return arg
+    p = root / "批次状态.json"
+    if p.is_file():
+        try:
+            d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            d = {}
+        v = str(d.get("clause_check") or "").strip()
+        if v in ("strict", "warn", "off"):
+            return v
+        profile = profile or str(d.get("profile") or "")
+    if profile:
+        try:
+            prof = load_profile(profile)
+            v = str(prof.get("clause_check") or "").strip()
+            if v in ("strict", "warn", "off"):
+                return v
+        except Exception:
+            pass
+    return "strict"
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--task-root", required=True)
     ap.add_argument("--step-dir", default="")
+    ap.add_argument("--profile", default="")
+    ap.add_argument("--clause-mode", choices=["auto", "strict", "warn", "off"],
+                    default="auto")
     args = ap.parse_args()
     root = Path(args.task_root).resolve()
     if not root.is_dir():
@@ -322,22 +558,31 @@ def main() -> int:
     except Exception as exc:
         print(f"承重件类型登记读不了：{exc}")
         return 2
+    mode = resolve_clause_mode(args.clause_mode, root, args.profile)
     if args.step_dir:
         steps = [Path(args.step_dir).resolve()]
     else:
         steps = steps_of(root)
     total = 0
+    warns = 0
     for step in steps:
         fs = check_step(step, root, reg)
-        fs += check_rule_coverage(step, root)
-        if fs:
-            print(f"步 {step.name}：{len(fs)} 条")
+        cfs, cws = check_rule_coverage(step, root, mode)
+        afs, aws = check_audit_basis(step, mode)
+        rfs, rws = check_review_coverage(step, mode)
+        fs += cfs + afs + rfs
+        ws = cws + aws + rws
+        if fs or ws:
+            print(f"步 {step.name}：FAIL {len(fs)}，WARN {len(ws)}")
             for x in fs:
                 print(f"  [FAIL] {x}")
+            for x in ws:
+                print(f"  [WARN] {x}")
             total += len(fs)
+            warns += len(ws)
         else:
             print(f"步 {step.name}：通过")
-    print(f"合计 {len(steps)} 步，FAIL {total}")
+    print(f"合计 {len(steps)} 步，FAIL {total}，WARN {warns}")
     return 1 if total else 0
 
 

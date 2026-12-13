@@ -89,6 +89,10 @@ def check(step_dir: Path, task_root: Path) -> list[str]:
     if len(rows) < len(exp):
         fs.append(f"展示行 {len(rows)} 少于应有件 {len(exp)}；按汇总件替代逐件处置")
 
+    names = [c[i_name].strip() for _, c in rows if i_name < len(c)]
+    if not any("规则" in n and "范例" in n for n in names):
+        fs.append("分项展示缺「规则与范例」项（6.6 的三项之一）")
+
     bases = [step_dir, task_root, REPO]
     for ln, c in rows:
         raw = c[i_path].strip().strip("`")

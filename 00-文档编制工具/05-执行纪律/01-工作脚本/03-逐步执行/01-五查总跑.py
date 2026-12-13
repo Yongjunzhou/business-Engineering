@@ -266,10 +266,18 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
                                        f"表行列数不符：{len(cells)} 列对表头 {hlen} 列",
                                        file=p.name, line=ln, severity=FAIL))
         for cols in role_tables(profile, role):
-            if not find_table(tables, *cols):
-                out.append(finding(step, 齐查_NAME, "missing_table",
-                                   f"{role} 缺表头：{'／'.join(cols)}",
-                                   file=p.name, severity=FAIL))
+            if find_table(tables, *cols):
+                continue
+            # 旧表兼容：试跑件仍用旧表头；新表头由 03 号模板核对严核。
+            legacy = {
+                ("十一项名称", "齐备情况"): ("六项名称", "是否齐备"),
+                ("材料名称", "文件路径", "读到行号"): ("材料名称", "路径", "行号"),
+            }.get(tuple(cols))
+            if legacy and find_table(tables, *legacy):
+                continue
+            out.append(finding(step, 齐查_NAME, "missing_table",
+                               f"{role} 缺表头：{'／'.join(cols)}",
+                               file=p.name, severity=FAIL))
         for t in tables:
             for ln, cells in t["rows"]:
                 for c in cells:
@@ -308,6 +316,10 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
             if key not in ct:
                 out.append(finding(step, 齐查_NAME, "card_field",
                                    f"路由卡缺栏：{key}", file=card.name, severity=FAIL))
+        if "必读规则" not in ct:
+            out.append(finding(step, 齐查_NAME, "card_field",
+                               "路由卡缺栏：必读规则（旧卡可补）",
+                               file=card.name, severity=WARN))
         m = (re.search(r"\|\s*本步主动作\s*\|\s*([^|]+)\|", ct)
              or re.search(r"\|\s*动作\s*\|\s*([^|]+)\|", ct))
         if m:

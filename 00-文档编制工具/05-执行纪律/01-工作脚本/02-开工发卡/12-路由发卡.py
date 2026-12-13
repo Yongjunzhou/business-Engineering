@@ -39,8 +39,14 @@ def required_rules(step: str) -> list[dict]:
         d = json.loads(p.read_text(encoding="utf-8"))
     except Exception:
         return []
-    items = list((d.get("steps") or {}).get(step) or [])
-    items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
+    rules = d.get("output_rules") or {}
+    if rules:
+        items = list((rules.get("steps") or {}).get(step) or [])
+        items += list((rules.get("prefix") or {}).get(str(step).split(".")[0]) or [])
+    else:
+        # 旧版登记：steps 与 prefix_rules 顶层并列。
+        items = list((d.get("steps") or {}).get(step) or [])
+        items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
     merged = {}
     for r in items:
         f = str(r.get("file") or "").strip()

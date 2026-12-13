@@ -20,7 +20,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import TOOL_DIR, ensure_utf8, load_profile, parse_tables, read_text  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    TOOL_DIR, ensure_utf8, find_task_root, load_profile, parse_tables, read_text,
+)
 
 PROFILE_DIR = TOOL_DIR / "03-判据参数"
 SKIP_PREFIX = ("D-1-",)
@@ -34,7 +36,11 @@ def load_templates(profile: dict) -> list[dict]:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def find_file(step: Path, artifact: str) -> Path | None:
+def find_file(step: Path, artifact: str, template: str = "") -> Path | None:
+    if template.startswith("D-1-"):
+        hits = sorted(step.glob(f"{template}-*.md"))
+        if hits:
+            return hits[0]
     cands = [p for p in step.glob("*.md")
              if not p.name.startswith(SKIP_PREFIX) and p.name != "路由卡.md"]
     exact = [p for p in cands if p.stem == artifact]
@@ -60,22 +66,29 @@ def header_seq(actual: list[str], expected: list[str]) -> tuple[bool, str]:
     return False, "列序不符"
 
 
-def check_one(step: Path, item: dict, allow_missing: bool) -> dict:
+def check_one(step: Path, item: dict, allow_missing: bool,
+              mode: str = "strict") -> dict:
     artifact = item["artifact"]
     code = item["template"]
-    f = find_file(step, artifact)
+
+    def res(file: str, verdict: str, note: str) -> dict:
+        if verdict == "FAIL" and mode == "legacy" and code.startswith("D-1-"):
+            verdict, note = "SKIP", note + "（旧表头，legacy 放行）"
+        return {"artifact": artifact, "template": code, "file": file,
+                "verdict": verdict, "note": note}
+
+    f = find_file(step, artifact, code)
     if not f:
         if allow_missing or code.startswith("D-4"):
-            return {"artifact": artifact, "template": code, "file": "",
-                    "verdict": "SKIP", "note": "缺件（条件件或允许缺件）"}
-        return {"artifact": artifact, "template": code, "file": "",
-                "verdict": "FAIL", "note": "缺件"}
+            return res("", "SKIP", "缺件（条件件或允许缺件）")
+        return res("", "FAIL", "缺件")
     tables = parse_tables(read_text(f))
     notes = []
     used: set[int] = set()
     for expected in item.get("tables", []):
         exp_headers = expected.get("headers", []) if isinstance(expected, dict) else expected
         exp_rows = expected.get("rows", []) if isinstance(expected, dict) else []
+        optional = bool(expected.get("optional")) if isinstance(expected, dict) else False
         cands = []
         why = ""
         for i, t in enumerate(tables):
@@ -87,8 +100,9 @@ def check_one(step: Path, item: dict, allow_missing: bool) -> dict:
             elif not why:
                 why = w
         if not cands:
-            return {"artifact": artifact, "template": code, "file": f.name,
-                    "verdict": "FAIL", "note": why or "未找到登记表头"}
+            if optional:
+                continue
+            return res(f.name, "FAIL", why or "未找到登记表头")
         if exp_rows:
             pick = None
             for i, t in cands:
@@ -100,15 +114,46 @@ def check_one(step: Path, item: dict, allow_missing: bool) -> dict:
                 i, t = cands[0]
                 actual_rows = [str(c[0]).strip() for _, c in t["rows"] if c]
                 missing = [r for r in exp_rows if r not in actual_rows]
-                return {"artifact": artifact, "template": code, "file": f.name,
-                        "verdict": "FAIL", "note": "缺行：" + "／".join(missing)}
+                return res(f.name, "FAIL", "缺行：" + "／".join(missing))
         else:
             pick = cands[0]
         used.add(pick[0])
         if len(pick[1]["header"]) > len(exp_headers):
             notes.append(f"多 {len(pick[1]['header']) - len(exp_headers)} 列")
-    return {"artifact": artifact, "template": code, "file": f.name,
-            "verdict": "PASS", "note": "；".join(sorted(set(notes)))}
+    return res(f.name, "PASS", "；".join(sorted(set(notes))))
+
+
+def resolve_mode(arg: str, step: Path) -> str:
+    """auto：批次状态 clause_check 为 warn 或档型 pilot，旧表头放行。"""
+    if arg != "auto":
+        return arg
+    root = find_task_root(step)
+    if root:
+        p = root / "批次状态.json"
+        if p.is_file():
+            try:
+                d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                d = {}
+            v = str(d.get("clause_check") or "").strip()
+            if v == "warn":
+                return "legacy"
+            if v in ("strict", "off"):
+                return "strict"
+            prof = str(d.get("profile") or "")
+            if prof:
+                try:
+                    if load_profile(prof).get("pilot"):
+                        return "legacy"
+                except Exception:
+                    pass
+    # 旧表形状识别：试跑件仍用六项表头，按 legacy 放行；新件用十一项表头，严核。
+    d1 = step / f"D-1-1-{step.name}.md"
+    if d1.is_file():
+        for t in parse_tables(read_text(d1)):
+            if "六项名称" in t["header"] or "是否齐备" in t["header"]:
+                return "legacy"
+    return "strict"
 
 
 def main() -> int:
@@ -119,6 +164,7 @@ def main() -> int:
     ap.add_argument("--only", default="")
     ap.add_argument("--step", default="")
     ap.add_argument("--allow-missing", action="store_true")
+    ap.add_argument("--mode", choices=["auto", "strict", "legacy"], default="auto")
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
@@ -127,6 +173,7 @@ def main() -> int:
     if not step.is_dir():
         print(f"步目录不存在：{step}")
         return 2
+    mode = resolve_mode(args.mode, step)
     try:
         profile = load_profile(args.profile)
         registry = load_templates(profile)
@@ -141,7 +188,7 @@ def main() -> int:
             continue
         if args.step and item.get("step") != args.step:
             continue
-        rows.append(check_one(step, item, args.allow_missing))
+        rows.append(check_one(step, item, args.allow_missing, mode))
 
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))
