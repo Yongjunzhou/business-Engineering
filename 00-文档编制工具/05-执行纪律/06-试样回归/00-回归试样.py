@@ -137,6 +137,65 @@ def check_gate_hardening() -> bool:
             and "临时" not in steps and "9.9" in steps)
 
 
+def check_rework_timeline() -> bool:
+    """返工段与回执声明：重发批次不截断旧事件；起止不得晚于首行；回执不得代沉默、指纹须对现行件。"""
+    import hashlib
+    import json
+    import os
+    tmp = Path(tempfile.mkdtemp(prefix="rework-"))
+    (tmp / "批次状态.json").write_text(json.dumps({
+        "issued_at": "2026-12-13 15:59", "rework_range": ["3.5"],
+    }, ensure_ascii=False), encoding="utf-8")
+    step = tmp / "3.5"
+    step.mkdir()
+    d1 = step / "D-1-1-3.5.md"
+    d1.write_text("# 源\n", encoding="utf-8")
+    d3 = step / "D-1-3-3.5.md"
+    d3.write_text(
+        "| 序号 | 事项 | 起止时间 |\n|---|---|---|\n"
+        "| 1 | 读 8.4 | 15:21:31–15:22:00 |\n\n"
+        "开始 2026-12-13 15:21:31，结束 2026-12-13 15:22:00。\n",
+        encoding="utf-8")
+    d4 = step / "D-1-4-3.5.md"
+    d4.write_text("# 审核\n", encoding="utf-8")
+    for p, t in ((d1, 1765610491), (d3, 1765610520), (d4, 1765610530)):
+        os.utime(p, (t, t))
+    (tmp / "取证事件.jsonl").write_text(
+        json.dumps({"event": "read", "step": "3.5", "ts": "2026-12-13 15:21:31",
+                    "read_id": "r1", "intent": "读"}, ensure_ascii=False) + "\n"
+        + json.dumps({"event": "publish", "step": "3.5", "ts": "2026-12-13 15:22:00",
+                      "out": str(d3)}, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+    r_ok = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
+                "--task-root", str(tmp), "--step-dir", str(step)])
+    d3.write_text(
+        "| 序号 | 事项 | 起止时间 |\n|---|---|---|\n"
+        "| 1 | 读 8.4 | 15:21:31–15:22:00 |\n\n"
+        "开始 2026-12-13 15:59:40，结束 2026-12-13 16:00:00。\n",
+        encoding="utf-8")
+    r_bad = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
+                 "--task-root", str(tmp), "--step-dir", str(step)])
+    rec = step / "读者回执.md"
+    rec.write_text(
+        "| 项目编号 | 材料名称 | 文件版本 | 页码位置 |\n|---|---|---|---|\n"
+        "| 1 | 3.4 标题清单 | 改后 deadbeef（34 题） | 35 |\n\n"
+        "| 项目编号 | 读到位置 | 卡点类型 | 回执数目 | 处置类别 | 处置位置 |\n"
+        "|---|---|---|---|---|---|\n"
+        "| R-01 | 块题 | 无卡点 | 0 | 不改 | — |\n",
+        encoding="utf-8")
+    fp = hashlib.sha256(rec.read_bytes()).hexdigest()[:8]
+    (step / "D-1-4-3.5.md").write_text(
+        "| 序号 | 文档名称 | 被审件指纹 |\n|---|---|---|\n"
+        f"| 1 | 读者回执.md | {fp} |\n", encoding="utf-8")
+    r_rec = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "65-过程件核对.py"),
+                 "--task-root", str(tmp), "--step-dir", str(step)])
+    return (r_ok.returncode == 0 and r_bad.returncode == 1
+            and "开始晚于首行起" in (r_bad.stdout or "")
+            and r_rec.returncode == 1
+            and "无卡点" in (r_rec.stdout or "")
+            and "不对应现行件" in (r_rec.stdout or ""))
+
+
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
@@ -217,6 +276,10 @@ def main() -> int:
         print("PASS  新增闸门 负样  期望 1/1/不入发现，实际符合")
     else:
         print("FAIL  新增闸门 负样  期望 1/1/不入发现，实际不符")
+    if check_rework_timeline():
+        print("PASS  返工时间线与回执声明  期望 0/1/1，实际符合")
+    else:
+        print("FAIL  返工时间线与回执声明  期望 0/1/1，实际不符")
         bad += 1
     print("")
     total = len(cases) + 10

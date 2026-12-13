@@ -60,11 +60,14 @@ def find_read_tables(lines):
 
 def resolve(path_text, md_dir, snapshot_dir, fp):
     p = Path(path_text)
-    snap = snapshot_dir / p.name
-    if snap.is_file() and fp:
-        snap_fp = hashlib.sha256(snap.read_bytes()).hexdigest()[:8]
-        if snap_fp.lower() == fp.lower():
-            return snap, True
+    snaps = [snapshot_dir / p.name]
+    if fp:
+        snaps.append(snapshot_dir / ("%s-%s%s" % (p.stem, fp, p.suffix)))
+    for snap in snaps:
+        if snap.is_file() and fp:
+            snap_fp = hashlib.sha256(snap.read_bytes()).hexdigest()[:8]
+            if snap_fp.lower() == fp.lower():
+                return snap, True
     candidates = [p] if p.is_absolute() else [
         ROOT / p,
         md_dir / p,
@@ -103,7 +106,12 @@ def check_row(row, header, md_dir, snapshot_dir, step_name="", events=None, requ
             spec = get(name)
             break
     quote = get("原文引句").strip("「」“”\"' ")
-    retrieval = get("检索记录") if "检索记录" in idx else ""
+    if "检索记录" in idx:
+        retrieval = get("检索记录")
+    elif "read_id" in idx:
+        retrieval = get("read_id")
+    else:
+        retrieval = ""
     fp = get("指纹前八位") or get("指纹")
 
     if quote in ("无", "—", "") and retrieval.strip():
@@ -151,6 +159,8 @@ def check_row(row, header, md_dir, snapshot_dir, step_name="", events=None, requ
             return "FAIL", "read_id 不在取证台账：%s" % retrieval
         if str(ev.get("step", "")) != step_name:
             return "FAIL", "read_id 属于步 %s，不是 %s" % (ev.get("step", ""), step_name)
+        if not str(ev.get("intent", "")).strip():
+            return "FAIL", "读迹无用途，不作读据：%s" % retrieval
         if str(ev.get("fp", "")).lower() != fp.lower():
             return "FAIL", "read_id 指纹不符：台账 %s，读据 %s" % (ev.get("fp", ""), fp)
         ev_quote = str(ev.get("quote", ""))

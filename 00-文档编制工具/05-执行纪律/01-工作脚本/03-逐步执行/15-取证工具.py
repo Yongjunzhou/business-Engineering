@@ -99,6 +99,14 @@ def 取引句_main() -> int:
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     rel = src.relative_to(task_root) if src.is_relative_to(task_root) else src
 
+    # 取引即定版：把所读版本存进本步读据快照，上游日后改动仍可复核。
+    snap_dir = task_root / args.step / "读据快照"
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    raw = src.read_bytes()
+    snap = snap_dir / f"{src.stem}-{fp}{src.suffix}"
+    if not snap.is_file():
+        snap.write_bytes(raw)
+
     ledger = Ledger(task_root / "取证事件.jsonl")
     ledger.append({
         "event": "read",

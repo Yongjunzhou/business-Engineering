@@ -25,7 +25,8 @@ TIME_RE = re.compile(
 
 def parse_dt(text: str) -> datetime | None:
     text = text.strip()
-    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S"):
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M", "%Y-%m-%d %H:%M:%S",
+                "%Y-%m-%dT%H:%M:%S"):
         try:
             return datetime.strptime(text, fmt)
         except ValueError:
@@ -43,6 +44,43 @@ def batch_issued(task_root: Path) -> datetime | None:
     except Exception:
         return None
     return parse_dt(str(d.get("issued_at", "")))
+
+
+def rework_steps(task_root: Path) -> set[str]:
+    """返工段内的步骤：本批是返工批次时，步骤时间线用该步全量事件，不按 issued_at 截断。"""
+    p = task_root / "批次状态.json"
+    if not p.is_file():
+        return set()
+    try:
+        d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return set()
+    return {str(x) for x in (d.get("rework_range") or [])}
+
+
+def row_times(text: str) -> list[tuple[str, str]]:
+    """D-1-3 表内「起止时间」列的时:分[:秒]对，用于核起止与行时间。"""
+    out: list[tuple[str, str]] = []
+    header = None
+    idx = None
+    for line in text.splitlines():
+        if not line.strip().startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if header is None:
+            if "起止时间" in cells:
+                header, idx = cells, cells.index("起止时间")
+            continue
+        if all(set(c) <= set("-: ") for c in cells):
+            continue
+        if idx is None or idx >= len(cells):
+            continue
+        m = re.search(
+            r"(\d{1,2}:\d{2}(?::\d{2})?)\s*[–—\-~－]\s*(\d{1,2}:\d{2}(?::\d{2})?)",
+            cells[idx])
+        if m:
+            out.append((m.group(1), m.group(2)))
+    return out
 
 
 def mtime(p: Path) -> datetime:
@@ -93,7 +131,11 @@ def ledger_times(task_root: Path, step: str) -> list[datetime]:
             rec = json.loads(line)
         except Exception:
             continue
-        if str(rec.get("step", "")) != step and str(rec.get("step_dir", "")).rstrip("/\\").split("/")[-1] != step:
+        rec_step = str(rec.get("step", ""))
+        run_steps = rec.get("steps") if isinstance(rec.get("steps"), dict) else {}
+        if (rec_step != step
+                and step not in run_steps
+                and str(rec.get("step_dir", "")).rstrip("/\\").split("/")[-1] != step):
             continue
         for key in ("ts", "at", "time"):
             if rec.get(key):
@@ -159,7 +201,8 @@ def main() -> int:
     step = step_dir.name
     now = parse_dt(args.now) if args.now else datetime.now()
     issued = batch_issued(task_root)
-    cutoff = None if args.all_events else issued
+    # 返工段内的步骤按全量事件核：批次重发只重置新步的时间原点，不改已做步骤的历程。
+    cutoff = None if (args.all_events or step in rework_steps(task_root)) else issued
     if now is None:
         print("--now 解析不了")
         return 2
@@ -182,6 +225,20 @@ def main() -> int:
     for label, dt in (("开始", start), ("结束", end)):
         if dt > now + timedelta(seconds=60):
             out.append(f"{label}时间在未来：{dt:%Y-%m-%d %H:%M}，现在 {now:%Y-%m-%d %H:%M}")
+
+    rows = row_times(result.read_text(encoding="utf-8", errors="replace"))
+    if rows:
+        day = start.strftime("%Y-%m-%d")
+        row_starts = [parse_dt(f"{day} {a}") for a, _ in rows]
+        row_ends = [parse_dt(f"{day} {b}") for _, b in rows]
+        row_starts = [t for t in row_starts if t]
+        row_ends = [t for t in row_ends if t]
+        if row_starts and start > min(row_starts) + timedelta(minutes=2):
+            out.append(
+                f"开始晚于首行起：记录 {start:%H:%M}，首行 {min(row_starts):%H:%M}")
+        if row_ends and end < max(row_ends) - timedelta(minutes=2):
+            out.append(
+                f"结束早于末行止：记录 {end:%H:%M}，末行 {max(row_ends):%H:%M}")
 
     if args.reader_events:
         led = task_root / "子代理台账.jsonl"

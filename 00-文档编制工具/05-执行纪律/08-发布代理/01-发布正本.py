@@ -46,6 +46,20 @@ def open_red_cards(task_root: Path) -> list[dict]:
     return [v for k, v in issued.items() if k not in closed]
 
 
+def step_dir_of(task_root: Path, step: str) -> Path:
+    """按步骤进度取该步目录；缺记录时退回任务根/步号。"""
+    p = task_root / "步骤进度.json"
+    if p.is_file():
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            sd = ((d.get("steps") or {}).get(step) or {}).get("step_dir") or ""
+            if sd:
+                return Path(sd).resolve()
+        except Exception:
+            pass
+    return (task_root / step).resolve()
+
+
 def batch_state(task_root: Path) -> dict:
     p = task_root / "批次状态.json"
     if not p.is_file():
@@ -187,16 +201,19 @@ def main() -> int:
     out = out.resolve() if out.is_absolute() else (task_root / out).resolve()
 
     state = read_state(task_root)
+    batch = batch_state(task_root)
+    step = str(payload["step"])
+    current = str(batch.get("current_step") or "").strip()
+    rework = {str(x) for x in (batch.get("rework_range") or [])}
     focus = state.get("focus") or ""
+    # 返工段内的非当前步：用该步自己的工作项，不借用当前步的持用者与产出白名单。
+    if step != current and step in rework:
+        focus = f"{batch.get('batch')}-{step}"
     rec = (state.get("work_items") or {}).get(focus)
     if not rec:
         # 旧批次没有工作项状态：按批次状态回退，兼容 B4 前开工的批次。
         batch_file = task_root / "批次状态.json"
         if batch_file.is_file():
-            try:
-                batch = json.loads(batch_file.read_text(encoding="utf-8"))
-            except Exception:
-                batch = {}
             if batch.get("active"):
                 focus = str(batch.get("work_item") or batch.get("batch") or "batch")
                 rec = {
@@ -219,18 +236,24 @@ def main() -> int:
     if open_red_cards(task_root):
         return fail("red_card", "有未闭合红牌")
 
-    batch = batch_state(task_root)
-    current = str(batch.get("current_step") or "").strip()
-    if current and str(payload["step"]) != current:
+    if current and step != current and step not in rework:
         return fail("step_mismatch",
-                    f"本步不是当前步：请求 {payload['step']}，当前 {current}")
-    ok, why = whitelist_ok(task_root, out, batch.get("allowed_outputs") or [])
-    if not ok:
-        return fail("not_in_whitelist", why)
+                    f"本步不是当前步：请求 {step}，当前 {current}")
+    if step != current and step in rework:
+        sd = step_dir_of(task_root, step)
+        if not out.is_relative_to(sd):
+            return fail("not_in_whitelist", f"返工步产出不在 {sd}：{out}")
+    else:
+        ok, why = whitelist_ok(task_root, out, batch.get("allowed_outputs") or [])
+        if not ok:
+            return fail("not_in_whitelist", why)
 
     stage, sname = stage_of(out)
     revision = bool(payload.get("revision"))
     reason = str(payload.get("reason") or "").strip()
+    # 重发已有产出即修订，按结构判定，不靠调用者记得加旗标；修订须写缘由。
+    if not revision and out.is_file():
+        revision = True
     if not revision and out.name.startswith("D-1-3-"):
         end = result_end(src)
         if end and datetime.now() < end:
@@ -278,8 +301,20 @@ def main() -> int:
     if not ok:
         return fail("document_conflict", why)
 
+    if revision and not reason:
+        return fail("revision_reason", "重发已有产出须写 --reason，记明修订缘由")
     text = src.read_text(encoding="utf-8", errors="replace")
+    if out.is_file():
+        try:
+            out.chmod(0o644)
+        except OSError:
+            pass
     atomic_write_text(out, text)
+    # 发布后只读：步目录产出只许 broker 再写，挡住直写与误改。
+    try:
+        out.chmod(0o444)
+    except OSError:
+        pass
     fp = sha8(out)
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     receipt = {

@@ -76,7 +76,10 @@ def events(task_root: Path, step: str) -> list[dict]:
     bp = task_root / "批次状态.json"
     if bp.is_file():
         try:
-            since = str(json.loads(bp.read_text(encoding="utf-8")).get("issued_at") or "")
+            d = json.loads(bp.read_text(encoding="utf-8"))
+            # 返工段内的步骤看全量事件；批次重发只重置新步的时间原点。
+            if str(step) not in {str(x) for x in (d.get("rework_range") or [])}:
+                since = str(d.get("issued_at") or "")
         except Exception:
             since = ""
     out = []
@@ -97,13 +100,19 @@ def check_order(task_root: Path, step_dir: Path, step: str) -> list[str]:
     fs: list[str] = []
     evs = events(task_root, step)
     prev = None
+    seen: set[str] = set()
     for e in evs:
         name = str(e.get("out") or e.get("document") or "")
+        key = str(Path(name).resolve()) if name else ""
+        # 重发即修订，按结构判定：同一产出第二次及以后的发布不再当作首次次序。
+        is_rev = bool(e.get("revision")) or (key and key in seen)
+        if key:
+            seen.add(key)
         if e.get("stage") is not None:
             n, sname = int(e["stage"]), str(e.get("stage_name") or "")
         else:
             n, sname = stage_of(name)
-        if e.get("revision"):
+        if is_rev:
             continue
         if prev is not None and n < prev:
             fs.append(f"发布次序：{Path(name).name}（{sname}）在阶段 {prev} 之后回退")
@@ -200,7 +209,11 @@ def check_examples(step_dir: Path, step: str) -> tuple[list[str], list[str]]:
 
 
 def check_bias(task_root: Path, step_dir: Path, step: str) -> list[str]:
-    if not any(e.get("revision") for e in events(task_root, step)):
+    evs = events(task_root, step)
+    outs = [str(Path(str(e.get("out") or e.get("document") or "")).resolve())
+            for e in evs if e.get("out") or e.get("document")]
+    revised = any(e.get("revision") for e in evs) or len(outs) != len(set(outs))
+    if not revised:
         return []
     p = step_dir / f"D-1-3-{step}.md"
     if not p.is_file():
@@ -224,6 +237,51 @@ def check_bias(task_root: Path, step_dir: Path, step: str) -> list[str]:
     if vals and all(v in ("无", "—", "-", "") for v in vals):
         return ["有修订发布，但 D-1-3 偏差栏全写无"]
     return []
+
+
+def check_receipt(task_root: Path, step_dir: Path, step: str) -> list[str]:
+    """读者回执两处声明：不代读者说「无卡点」；改后版本与题数对现行件。"""
+    p = step_dir / "读者回执.md"
+    if not p.is_file():
+        return []
+    fs: list[str] = []
+    for t in parse_tables(read_text(p)):
+        h = t["header"]
+        if "卡点类型" in h:
+            i = h.index("卡点类型")
+            for ln, row in t["rows"]:
+                if i < len(row) and "无卡点" in row[i]:
+                    fs.append(
+                        f"读者回执第 {ln} 行以「无卡点」代读者沉默；未报记未报，未读记未读")
+        if "文件版本" in h:
+            i = h.index("文件版本")
+            for ln, row in t["rows"]:
+                if i >= len(row):
+                    continue
+                m = re.search(
+                    r"改后\s*([0-9a-fA-F]{8})\s*[（(]\s*(\d+)\s*题\s*[）)]", row[i])
+                if not m:
+                    continue
+                fp, n = m.group(1).lower(), int(m.group(2))
+                hits = [f for f in task_root.rglob("*.md")
+                        if f.is_file() and sha8(f) == fp]
+                if not hits:
+                    fs.append(
+                        f"读者回执第 {ln} 行「改后 {fp}」不对应现行件，题数无法核")
+                    continue
+                counted = False
+                for f in hits:
+                    tbl = next((x for x in parse_tables(read_text(f))
+                                if "题面" in x["header"]), None)
+                    if tbl is not None:
+                        counted = True
+                        if len(tbl["rows"]) != n:
+                            fs.append(
+                                f"读者回执第 {ln} 行记 {n} 题，{f.name} 实为 {len(tbl['rows'])} 题")
+                        break
+                if not counted:
+                    fs.append(f"读者回执第 {ln} 行所指文件无题面表，题数无法核")
+    return fs
 
 
 def check_evidence(task_root: Path, step_dir: Path, step: str) -> list[str]:
@@ -280,6 +338,7 @@ def main() -> int:
     fs += check_bias(task_root, step_dir, step)
     fs += check_evidence(task_root, step_dir, step)
     fs += check_audit(step_dir, step)
+    fs += check_receipt(task_root, step_dir, step)
     e_fs, e_ws = check_examples(step_dir, step)
     fs += e_fs
     warns += e_ws
