@@ -167,14 +167,13 @@ def main() -> int:
                     help="本步主动作；须为单一动作，齐查按它判原子性")
     ap.add_argument("--judgment-class", default="",
                     choices=["", "机械件", "判断件", "决策件"],
-                    help="本步产出按 3.7 判类；机械件在收工时核红线 7")
+                    help="本步产出按 3.7 判类")
     ap.add_argument("--steps", default="",
                     help="返工范围，如 5.1-5.5；一次签字放开连续几步，每步仍各自收工")
     ap.add_argument("--confirmer", default="确认人")
     ap.add_argument("--open-nonce", default="",
                     help="开工确认的登记号；签发首段时写入 prev_sign_nonce")
     ap.add_argument("--reason", default="", help="跳步理由；与确认人一起才放行")
-    ap.add_argument("--stage-exit", default="", help="阶段末名；非空时 03 跑 17 出口")
     ap.add_argument("--semantic-review", action="store_true",
                     help="本批要求语义审查回执；收工与门禁都核")
     ap.add_argument("--force", action="store_true")
@@ -572,7 +571,6 @@ def main() -> int:
         "split_sheet": "",
         "routes": [],
         "rework_range": rework_range,
-        "stage_exit": args.stage_exit.strip(),
         "manifest_kind": manifest.get("kind", ""),
         "nonce": nonce,
         "token_expires": (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S"),

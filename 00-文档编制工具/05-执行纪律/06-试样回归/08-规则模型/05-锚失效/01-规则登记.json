@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "guide": "01-表3-3.md",
+  "guide": "01-表6-1.md",
   "table": {
-    "clause": "3.4/表3-3",
+    "clause": "6/表6-1",
     "header": [
       "序号",
       "红线",
@@ -20,8 +20,8 @@
       "status": "已覆盖",
       "owner": "确认人",
       "source": {
-        "file": "01-表3-3.md",
-        "clause": "3.4/表3-3/1",
+        "file": "01-表6-1.md",
+        "clause": "6/表6-1/1",
         "anchor": "deadbeef"
       },
       "claim": {

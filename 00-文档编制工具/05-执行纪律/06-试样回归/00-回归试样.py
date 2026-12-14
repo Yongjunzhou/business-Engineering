@@ -576,12 +576,16 @@ def check_rule_coverage() -> bool:
     import hashlib
     gpath = TOOL.parent / "00-指南手册" / "00-文档编制通用指南.md"
     gtext = gpath.read_text(encoding="utf-8")
-    gline = next(i for i, ln in enumerate(gtext.splitlines(), 1)
+    glines = gtext.splitlines()
+    gline = next(i for i, ln in enumerate(glines, 1)
                  if "不是把旧稿小修小补" in ln)
+    h63 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 6.3"))
+    h65 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 6.5"))
+    qspan = f"{h63}-{h65 - 1}"
     gfp = hashlib.sha256(gpath.read_bytes()).hexdigest()[:8]
     guide = (f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
              f"{gfp} | r1 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n"
-             f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | 511-550 | "
+             f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {qspan} | "
              f"{gfp} | r4 | 每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。 |\n")
     d1.write_text(audit + head + guide, encoding="utf-8")
     (step / "D-1-2-计划清单-4.4.md").write_text(

@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -19,15 +20,18 @@ REPO = TOOL.parents[1]
 HOOK00 = TOOL / "05-钩子脚本" / "00-会话启动.py"
 HOOK01 = TOOL / "05-钩子脚本" / "01-写入前查.py"
 HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
+EXEMPT_PATH = REPO / "闸门豁免.json"
+PROMPT_LEDGER = REPO / ".ai-agent" / "work" / ".运行态" / "提示词事件.jsonl"
+CONFIRM_LEDGER = REPO / ".ai-agent" / "work" / "_回归豁免" / "确认事件.jsonl"
 
 
-def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -> Path:
+def make_root(active: bool = False) -> Path:
     root = Path(tempfile.mkdtemp(prefix="_gate-")).resolve()
     (root / "10-入口").mkdir(parents=True)
     (root / "10-入口" / "00-入口文件.md").write_text("# 入口\n", encoding="utf-8")
     (root / "4.4").mkdir()
     (root / "临时").mkdir()
-    if active or stage_exit:
+    if active:
         manifest = {"kind": "执行清单", "steps": [
             {"id": "4.4", "monitor": "关",
              "gate": ["python -c \"print('gate ok')\""]}
@@ -40,7 +44,7 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
             "current_step": "4.4", "step_dir": str(root / "4.4"),
             "monitor": "关", "monitor_mode": "",
             "semantic_review_required": False,
-            "split": "按特征", "split_sheet": "", "stage_exit": stage_exit,
+            "split": "按特征", "split_sheet": "",
             "stop_attempts": 0, "passed": False,
         }
         (root / "批次状态.json").write_text(
@@ -49,8 +53,14 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
         d1 = step / "D-1-1-研读记录-4.4.md"
         guide_path = REPO / "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
         guide_text = guide_path.read_text(encoding="utf-8")
-        gline = next(i for i, ln in enumerate(guide_text.splitlines(), 1)
+        glines = guide_text.splitlines()
+        gline = next(i for i, ln in enumerate(glines, 1)
                      if "不是把旧稿小修小补" in ln)
+        qline = next(i for i, ln in enumerate(glines, 1)
+                     if "每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。" in ln)
+        h63 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 6.3"))
+        h65 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 6.5"))
+        qspan = f"{h63}-{h65 - 1}"
         gfp = hashlib.sha256(guide_path.read_bytes()).hexdigest()[:8]
         d1.write_text(
             "# 研读记录\n\n> 质量等级：一般\n\n"
@@ -96,7 +106,7 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
             "r2 | 10:00 | 10:00 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
             "| Q-03 | 00-文档编制工具/02-规则集合/01-文风优化.md | 259 | 0e31baf6 | "
             "r3 | 10:00 | 10:00 | 本节管词层，要在全篇一次扫净。 |\n"
-            f"| Q-04 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | 511-550 | "
+            f"| Q-04 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {qspan} | "
             f"{gfp} | r4 | 10:00 | 10:00 | 每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。 |\n",
             encoding="utf-8")
         (step / "D-1-2-计划清单-4.4.md").write_text(
@@ -167,7 +177,7 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
              "ts": "2026-01-01 09:58:02"},
             {"event": "read", "step": "4.4", "read_id": "r4",
              "file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-             "lines": "511-550", "intent": "写作前研读", "fp": gfp,
+             "lines": qspan, "intent": "写作前研读", "fp": gfp,
              "quote": "每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。",
              "ts": "2026-01-01 09:58:03"},
         ]
@@ -179,19 +189,6 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
         (root / "取证事件.jsonl").write_text(
             "\n".join(json.dumps(x, ensure_ascii=False) for x in reads + pubs) + "\n",
             encoding="utf-8")
-    if stage_exit:
-        (root / "90-停点清单").mkdir()
-        status = "已办" if closed else "未办"
-        (root / "90-停点清单" / f"阶段出口-{stage_exit}.md").write_text(
-            "| 项 | 类型 | 状态 | 证据 |\n|---|---|---|---|\n"
-            f"| 出口一 | 机械 | {status} | 入口文件 |\n", encoding="utf-8")
-        (root / "40-正文编写").mkdir()
-        (root / "40-正文编写" / "10-第二批改动记录.md").write_text(
-            "| 块次 | 范围 | 状态 | 证据 |\n|---|---|---|---|\n"
-            "| 块一 | 正文 | 已办 | 入口文件 |\n", encoding="utf-8")
-        (root / "40-正文编写" / "09-第二批方案.md").write_text(
-            "| 块次 | 改动单元 | 位置 |\n|---|---|---|\n"
-            "| 块一 | B-01 | 4.4 |\n", encoding="utf-8")
     return root
 
 
@@ -207,20 +204,60 @@ def make_exempt_root() -> tuple[Path, dict]:
     return root, old
 
 
+def _snapshot(p: Path) -> tuple[bool, bytes]:
+    return (p.is_file(), p.read_bytes() if p.is_file() else b"")
+
+
+def _restore(p: Path, snap: tuple[bool, bytes]) -> None:
+    existed, data = snap
+    if existed:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(data)
+    elif p.is_file():
+        p.unlink()
+        try:
+            p.parent.rmdir()
+        except OSError:
+            pass
+
+
 def add_grant(grant: dict) -> dict:
-    p = REPO / "闸门豁免.json"
-    old = json.loads(p.read_text(encoding="utf-8"))
-    d = json.loads(json.dumps(old))
-    d.setdefault("grants", []).append(grant)
+    old = {
+        "exempt": _snapshot(EXEMPT_PATH),
+        "prompt": _snapshot(PROMPT_LEDGER),
+        "confirm": _snapshot(CONFIRM_LEDGER),
+    }
+    d = json.loads(EXEMPT_PATH.read_text(encoding="utf-8"))
+    g = dict(grant)
+    nonce = uuid.uuid4().hex[:8]
+    pnonce = uuid.uuid4().hex[:8]
+    confirmer = g.get("confirmer") or "确认人"
+    answer = g.get("answer") or "同意"
+    g["confirmer"] = confirmer
+    g["nonce"] = nonce
+    g["prompt_nonce"] = pnonce
+    d.setdefault("grants", []).append(g)
+    d.setdefault("confirmer", confirmer)
+    d.setdefault("reason", "回归试样豁免")
     # 顶层过期会让整份豁免作废，按次授予随之失效；试样期把顶层一起续到 2027。
     d["expires"] = "2027-12-31"
-    p.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    EXEMPT_PATH.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+    PROMPT_LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    with PROMPT_LEDGER.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"event": "prompt", "nonce": pnonce,
+                             "exemption_requested": True}, ensure_ascii=False) + "\n")
+    CONFIRM_LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    with CONFIRM_LEDGER.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps({"event": "confirm", "kind": "exemption",
+                             "nonce": nonce, "confirmer": confirmer,
+                             "answer": answer}, ensure_ascii=False) + "\n")
     return old
 
 
 def restore_exemption(old: dict) -> None:
-    p = REPO / "闸门豁免.json"
-    p.write_text(json.dumps(old, ensure_ascii=False, indent=2), encoding="utf-8")
+    _restore(EXEMPT_PATH, old["exempt"])
+    _restore(PROMPT_LEDGER, old["prompt"])
+    _restore(CONFIRM_LEDGER, old["confirm"])
 
 
 def run_hook(hook: Path, payload: dict, root: Path):
@@ -291,10 +328,6 @@ def main() -> int:
                 file_payload(root, root / "批次状态.json"))
     root = make_root()
     bad += case("03 无运行态-入口", 2, root, HOOK03, stop_payload(root))
-    root = make_root(stage_exit="测试", closed=True)
-    bad += case("03 阶段出口-闭", 0, root, HOOK03, stop_payload(root))
-    root = make_root(stage_exit="测试", closed=False)
-    bad += case("03 阶段出口-开", 2, root, HOOK03, stop_payload(root))
     root = make_root()
     bad += case("00 未开工提醒", 0, root, HOOK00,
                 {"cwd": str(root)}, check_out="未开工")
@@ -361,7 +394,7 @@ def main() -> int:
         finally:
             restore_exemption(old)
     print("")
-    total = 23
+    total = 21
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

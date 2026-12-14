@@ -340,7 +340,7 @@ def main() -> int:
                            release="阻断", next_action="停批",
                            evidence=segment.get("nonce", ""))
                 open_red_card(task_root, f"overseg-{segment.get('id', '')}",
-                              "红线5 跳过关口",
+                              "越段",
                               f"停点 {segment.get('end_stop_id', '')} 未签就请求下一卡",
                               evidence=segment.get("nonce", ""))
                 print("越段发卡：停点未签就请求下一卡；已开牌，停批。")

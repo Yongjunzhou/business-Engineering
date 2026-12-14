@@ -16,6 +16,7 @@
     锚：归一文本 sha256 前 10 位，带同文序次 #n，@ 后是显示用句号与分句区间。
         锚由本脚本生成，作者只读；核对只认 # 前的哈希与序次，@ 后过时只告警。
     骨架：散文句出整句一行与各分句一行候选；表格行只出每格候选；编号 C-001 起排，
+          为候选工作号；首次发布按保留行从 C-001 起连续重编（04 号第 3 节）。
           主张栏预填原文。
     核对：R1 每分句至少被一行覆盖；R2 每行锚在正文存在；R3 编号非空且唯一；
           R4 显示段与现位置不符，告警不拦；R5 类型属五类且归类理由已填；
@@ -28,7 +29,7 @@
         原料：<路径>:<起>-<止>
         网上：<网址>，取用 <日期>，快照 <路径>
         对话：<记录>，第<N>轮
-        确认：第<N>轮
+        确认：<记录>，第<N>轮
 
 退出码：0 通过；1 有发现；2 用法或读取错误。
 """
@@ -71,6 +72,7 @@ _URL = re.compile(r"https?://\S+")
 _USED_AT = re.compile(r"取用\s*[:：]?\s*\d{4}-\d{2}-\d{2}")
 _SNAP = re.compile(r"快照\s*[:：]?\s*([^\s；;]+)")
 _TURN = re.compile(r"第\s*\d+\s*轮")
+_REC_TURN = re.compile(r"^(.+?)[，,]\s*第\s*\d+\s*轮")
 
 
 def normalize(text: str) -> str:
@@ -282,12 +284,10 @@ def parse_source(cell: str, body_dir: Path) -> list[dict]:
                     ok, note = False, "网上来源缺快照路径"
                 elif resolve_file(sm.group(1), body_dir) is None:
                     ok, note = False, "快照文件找不到"
-        elif kind == "对话":
-            if not _TURN.search(rest):
-                ok, note = False, "对话来源缺轮次，应写第N轮"
-        elif kind == "确认":
-            if not _TURN.search(rest):
-                ok, note = False, "确认来源缺轮次，应写第N轮"
+        elif kind in ("对话", "确认"):
+            m = _REC_TURN.match(rest)
+            if not m or not m.group(1).strip():
+                ok, note = False, f"{kind}来源缺记录名或轮次，应写 记录，第N轮"
         out.append({"kind": kind, "loc": s, "ok": ok, "note": note})
     return out
 

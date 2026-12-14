@@ -1,13 +1,13 @@
 {
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-    "fp": "67c6607e",
+    "fp": "5bcdcefc",
     "lines": 2495,
     "section_anchor": "290a107e"
   },
   "profile": "doc-authoring",
   "mode": "base",
-  "confirmed_at": "2026-12-14T17:18:38",
+  "confirmed_at": "2026-12-15T07:32:41",
   "confirmed_by": "用户",
   "kind": "来源清单",
   "count": 49,
@@ -1877,7 +1877,7 @@
         "line": 1441,
         "quote": "收工与交接",
         "clause": "8.5",
-        "anchor": "ddda965e",
+        "anchor": "71e92b2c",
         "refs": []
       },
       "evidence": "读据；交付说明；run_id",

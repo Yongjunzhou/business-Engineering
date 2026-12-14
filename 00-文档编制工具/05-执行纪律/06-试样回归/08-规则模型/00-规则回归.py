@@ -80,7 +80,7 @@ def main_registry() -> int:
         r = subprocess.run(
             [sys.executable, str(CHECK),
              "--registry", str(d / "01-规则登记.json"),
-             "--guide", str(d / "01-表3-3.md"),
+             "--guide", str(d / "01-表6-1.md"),
              "--today", "2026-12-13"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=60,

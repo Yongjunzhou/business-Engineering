@@ -273,7 +273,7 @@ def segment_gate(st: dict, data: dict) -> tuple[bool, int, str]:
                    cursor=current, stop_judge="越段", exception="无",
                    reason="当前步越过段终点", release="阻断", next_action="停批",
                    evidence=seg.get("nonce", ""))
-        open_red_card(root, f"overseg-{seg.get('id', '')}", "红线5 跳过关口",
+        open_red_card(root, f"overseg-{seg.get('id', '')}", "越段",
                       f"当前步 {current} 越过段终点 {end_id}",
                       evidence=seg.get("nonce", ""))
         return False, 2, f"越段：当前步 {current} 越过段终点 {end_id}；已开牌，停批。"
