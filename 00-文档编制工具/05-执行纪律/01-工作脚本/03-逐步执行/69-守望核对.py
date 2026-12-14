@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""守望核对：比对正本与最近一次发布事件，发现没有事件的变化。
+"""守望核对：比对正本与最近一次发布或回退事件，发现没有事件的变化。
 
 正本只应由发布 broker 写。文件指纹与最近一次发布事件记的指纹不符，
 说明有人绕过发布改了正本。本脚本只报告，不回退；回退由人跑发布代理的 `--restore`。
@@ -34,7 +34,7 @@ def load_events(root: Path) -> list[dict]:
             rec = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if isinstance(rec, dict) and rec.get("event") == "publish":
+        if isinstance(rec, dict) and rec.get("event") in ("publish", "restore"):
             out.append(rec)
     return out
 

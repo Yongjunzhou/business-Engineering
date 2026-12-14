@@ -498,6 +498,40 @@ def check_semantic_key() -> bool:
     return True
 
 
+def check_restore() -> bool:
+    """守望回退：有快照按指纹恢复并记 restore；无此指纹即拒。"""
+    import hashlib
+    import json
+    tmp = Path(tempfile.mkdtemp(prefix="restore-"))
+    (tmp / "快照").mkdir()
+    (tmp / "入口文件.md").write_text("# 入口\n", encoding="utf-8")
+    doc = tmp / "产出.md"
+    old = "# 稿\n\n第一版。\n".encode("utf-8")
+    doc.write_bytes("# 稿\n\n被人改过。\n".encode("utf-8"))
+    snap = tmp / "快照" / "产出-aaaa1111-20261214-100000.md"
+    snap.write_bytes(old)
+    fp_old = hashlib.sha256(old).hexdigest()[:8]
+    (tmp / "快照索引.jsonl").write_text(json.dumps({
+        "event": "snapshot", "document": str(doc), "fp": fp_old,
+        "snapshot": str(snap), "ts": "2026-12-14 10:00:00"}, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+    broker = TOOL / "08-发布代理" / "01-发布正本.py"
+
+    def call(fp):
+        payload = {"mode": "restore", "out": str(doc), "task_root": str(tmp), "fp": fp}
+        return subprocess.run([sys.executable, str(broker)],
+                              input=json.dumps(payload, ensure_ascii=False),
+                              capture_output=True, text=True, encoding="utf-8")
+
+    r_ok = call(fp_old)
+    now_fp = hashlib.sha256(doc.read_bytes()).hexdigest()[:8]
+    watch = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "69-守望核对.py"),
+                 "--task-root", str(tmp)])
+    r_bad = call("deadbeef")
+    return (r_ok.returncode == 0 and now_fp == fp_old
+            and watch.returncode == 0 and r_bad.returncode == 2)
+
+
 def check_rule_coverage() -> bool:
     """必读规则集：D-1-1 缺规则件读据，33 报未读；补上即过。"""
     import tempfile
@@ -685,8 +719,13 @@ def main() -> int:
     else:
         print("FAIL  语义毒样凭证  期望 三处承诺哈希与 issuer，实际不符")
         bad += 1
+    if check_restore():
+        print("PASS  守望回退  期望 0/0/2，实际符合")
+    else:
+        print("FAIL  守望回退  期望 0/0/2，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 21
+    total = len(cases) + 22
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

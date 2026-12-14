@@ -4,6 +4,8 @@
 
 JSON 入，回执出，退出码 0 或 2。
 输入字段：step、from、out、task_root；可选 token_expires（YYYY-MM-DD HH:MM:SS）。
+回退：输入 mode 写 restore，带 out、task_root 与 fp，按快照索引恢复，记 restore 事件。
+发布覆盖正本之前，旧件先存任务根 `快照/`，并记 `快照索引.jsonl`。
 """
 
 from __future__ import annotations
@@ -187,6 +189,61 @@ def result_end(p: Path):
     except ValueError:
         return None
 
+def restore(payload: dict) -> int:
+    """回退：按快照索引把正本恢复到指定指纹，记 restore 事件。
+
+    由人看守望报告后触发，不接受自动回退；没有快照即拒。
+    """
+    task_root = Path(payload["task_root"]).resolve()
+    out = Path(payload.get("out") or "")
+    out = out.resolve() if out.is_absolute() else (task_root / out).resolve()
+    want = str(payload.get("fp") or "").strip()
+    idx = task_root / "快照索引.jsonl"
+    if not idx.is_file():
+        return fail("no_snapshot", "没有快照索引；先发布一次再回退")
+    pick = None
+    for line in idx.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if rec.get("document") != str(out):
+            continue
+        if want and rec.get("fp") != want:
+            continue
+        pick = rec
+    if not pick:
+        return fail("no_snapshot", f"没有 {out} 的快照 {want or '（任意）'}")
+    snap = Path(str(pick.get("snapshot") or ""))
+    if not snap.is_file():
+        return fail("no_snapshot_file", f"快照文件不在：{snap}")
+    try:
+        out.chmod(0o644)
+    except OSError:
+        pass
+    out.write_bytes(snap.read_bytes())
+    try:
+        out.chmod(0o444)
+    except OSError:
+        pass
+    fp_now = sha8(out)
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    receipt = {
+        "ok": True,
+        "event": "restore",
+        "document": str(out),
+        "fp": fp_now,
+        "restored_from": str(snap),
+        "ts": now,
+    }
+    Ledger(task_root / "取证事件.jsonl").append({**receipt, "out": str(out)})
+    print(json.dumps(receipt, ensure_ascii=False))
+    return 0
+
+
 def main() -> int:
     ensure_utf8()
     raw = sys.stdin.read()
@@ -194,6 +251,8 @@ def main() -> int:
         payload = json.loads(raw)
     except Exception:
         return fail("bad_json", "输入不是 JSON")
+    if str(payload.get("mode") or "") == "restore":
+        return restore(payload)
     for key in ("step", "from", "out", "task_root"):
         if not payload.get(key):
             return fail("missing_field", f"缺字段：{key}")
@@ -318,6 +377,17 @@ def main() -> int:
             out.chmod(0o644)
         except OSError:
             pass
+        # 覆盖前存旧件：守望发现未登记改动时，靠这份快照回退。
+        snap_dir = task_root / "快照"
+        snap_dir.mkdir(exist_ok=True)
+        old_fp = sha8(out)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        snap = snap_dir / f"{out.stem}-{old_fp}-{stamp}{out.suffix}"
+        snap.write_bytes(out.read_bytes())
+        Ledger(task_root / "快照索引.jsonl").append({
+            "event": "snapshot", "document": str(out), "fp": old_fp,
+            "snapshot": str(snap), "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        })
     atomic_write_text(out, text)
     # 发布后只读：步目录产出只许 broker 再写，挡住直写与误改。
     try:
