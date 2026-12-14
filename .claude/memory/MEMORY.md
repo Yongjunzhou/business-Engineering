@@ -3,7 +3,7 @@
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
-  - [先读后写白盒链](progress-read-before-write-whitebox.md) — 2026-12-14 已落；指南 v3.18；回归 37/37；清单 fp `00c0a357` 待确认人复核
+  - [先读后写白盒链](progress-read-before-write-whitebox.md) — 2026-12-14 已落；指南 v3.19、运行方案 v1.21（03 号）；回归 37/37；清单 fp `20c05978` 待确认人复核
   - [执行纪律对齐三份正本](pending-realign-three-sources.md) — 交付说明已交 e2f17498；余 RL-8 真实批次跑通
   - [挂账：6.3 审核依据与规则归属](pending-rule-attribution-split.md) — 6.1 至 7.4 已过；工具修 `c50fbd5a`；A 12 与 B 25 均已处理；67 已落 `2195a4b2`；正本同步 v1.15/v3.13 `48ba3259`，已双推
   - [挂账：通用指南自修订试跑](pending-general-guide-self-revision.md) — 用户裁停，明天重新做；旧任务根已释放
@@ -19,7 +19,7 @@
   - [通用指南全文重写](progress-general-guide-rewrite.md) — 12-07 已交 v2.0，迭代至 v3.7；现行 2206 行；7.x 试点对象是复盘，不是指南
   - [防 AI 偷懒执行协议落地](progress-anti-laziness-protocol.md) — 五查脚本与三钩子；毒样 48/48；六次提交
   - [反馈：偷懒点要在动笔前警告](feedback-pre-step-anti-laziness-warning.md) — 卡片加「本步反偷懒点」；落 5.1 与 05
-  - [反馈：白盒化与文档化是总机制](feedback-whitebox-documentation.md) — 可审计的必要条件；读、提示词、写、审、发五件互指
+  - [反馈：白盒化与文档化是总机制](feedback-whitebox-documentation.md) — 可审计的必要条件；输入输出走文档，人类对话先落纸
   - [反馈：同意、好、OK、继续都算肯定](feedback-affirmative-words.md) — 按次豁免照此认定
   - [反馈：子代理任务先拆再并行](feedback-subagent-parallel-split.md) — 先写拆分单再同批启动；每路一份回执
   - [挂账：子代理拆分未先立单](pending-guide-subagent-split.md) — P-09 第五特征未过；R-14 五件待落

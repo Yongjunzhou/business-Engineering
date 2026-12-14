@@ -270,7 +270,7 @@ def cmd_audit(args) -> int:
     root = root if root.is_absolute() else ROOT / root
     check_dir = Path(args.dir)
     check_dir = check_dir if check_dir.is_absolute() else ROOT / check_dir
-    skip = {"README.md", "00-通用指南架构清单.md",
+    skip = {"README.md", "02-通用指南架构清单.md",
             "01-文档编制路由说明.md", "04-分层与调用接口.md"}
     rows = []
     for p in sorted(root.glob("*.md")):

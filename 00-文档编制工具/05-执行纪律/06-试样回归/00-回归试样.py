@@ -593,6 +593,14 @@ def check_rule_coverage() -> bool:
              f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | 511-550 | "
              f"{gfp} | r4 | 每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。 |\n")
     d1.write_text(audit + head + guide, encoding="utf-8")
+    (step / "D-1-2-计划清单-4.4.md").write_text(
+        "| 项目编号 | 计划事项 | 依据条款 | 产出文档 | 判据条款 | 审查角色 |\n"
+        "|---|---|---|---|---|---|\n"
+        "| P-01 | 写产出 | 7.4.4 | 产出.md | 7.4.4 | 主笔 |\n\n"
+        "| 项目编号 | 输入文档 | 起止行 | 用途 | read_id |\n"
+        "|---|---|---|---|---|\n"
+        f"| I-01 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
+        "本步判据 | r1 |\n", encoding="utf-8")
     r_bad = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"),
                  "--task-root", str(tmp), "--step-dir", str(step)])
     style = ("| 00-文档编制工具/02-规则集合/01-文风优化.md | 132 | 0e31baf6 | "
@@ -607,26 +615,35 @@ def check_rule_coverage() -> bool:
 
 
 def check_read_before_write() -> bool:
-    """读前于写：D-1-1 齐时发内容放行；抽掉写作提示词即拒。"""
+    """读前于写：D-1-1 齐时发内容放行；抽掉写作提示词或输入表即拒。"""
     import importlib.util
     gate_path = BASE / "06-门禁回归" / "01-门禁回归.py"
     spec = importlib.util.spec_from_file_location("gate_fixture", gate_path)
     gate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gate)
-    root = gate.make_root(active=True)
-    step = root / "4.4"
     broker_path = TOOL / "08-发布代理" / "01-发布正本.py"
     bspec = importlib.util.spec_from_file_location("broker", broker_path)
     m = importlib.util.module_from_spec(bspec)
     bspec.loader.exec_module(m)
+    root = gate.make_root(active=True)
+    step = root / "4.4"
     ok, _ = m.coverage_fail("4.4", root, step)
     d1 = step / "D-1-1-研读记录-4.4.md"
     kept = [ln for ln in d1.read_text(encoding="utf-8").splitlines()
             if not ln.startswith("| W-")
             and "| 项目编号 | 提示词条目" not in ln]
     d1.write_text("\n".join(kept) + "\n", encoding="utf-8")
-    bad, why = m.coverage_fail("4.4", root, step)
-    return (not ok) and bad and "写作提示词" in why
+    prompt_bad, prompt_why = m.coverage_fail("4.4", root, step)
+    root2 = gate.make_root(active=True)
+    step2 = root2 / "4.4"
+    d2 = step2 / "D-1-2-计划清单-4.4.md"
+    kept2 = [ln for ln in d2.read_text(encoding="utf-8").splitlines()
+             if not ln.startswith("| I-")
+             and "| 项目编号 | 输入文档" not in ln]
+    d2.write_text("\n".join(kept2) + "\n", encoding="utf-8")
+    input_bad, input_why = m.coverage_fail("4.4", root2, step2)
+    return (not ok and prompt_bad and "写作提示词" in prompt_why
+            and input_bad and "输入表" in input_why)
 
 
 def main() -> int:

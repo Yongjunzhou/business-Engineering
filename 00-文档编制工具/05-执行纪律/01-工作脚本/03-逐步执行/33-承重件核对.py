@@ -401,6 +401,66 @@ def check_writing_prompt(step: Path, root: Path,
     return fs, ws
 
 
+def check_input_sources(step: Path, root: Path,
+                        mode: str = "strict") -> tuple[list[str], list[str]]:
+    """D-1-2 的输入表：输入从文档行段取，逐行有路径、行段、用途与 read_id。"""
+    if mode == "off":
+        return [], []
+    d2 = find_process_doc(step, "D-1-2", step.name)
+    if not d2.is_file():
+        return ["缺 D-1-2，输入来源无法核"], []
+    t = next((x for x in parse_tables(read_text(d2))
+              if "输入文档" in x["header"]
+              and ("起止行" in x["header"] or "行号" in x["header"])), None)
+    if not t:
+        msg = "D-1-2 缺「输入表」；输入须从文档行段取，不从对话取"
+        return ([msg], []) if mode == "strict" else ([], [msg])
+    fs: list[str] = []
+    ws: list[str] = []
+    sev = fs if mode == "strict" else ws
+    h = t["header"]
+
+    def cell(row: list[str], name: str) -> str:
+        i = h.index(name) if name in h else -1
+        return row[i].strip() if 0 <= i < len(row) else ""
+
+    line_col = "起止行" if "起止行" in h else ("行号" if "行号" in h else "")
+    if not line_col:
+        sev.append("输入表缺「起止行」列")
+    if "read_id" not in h:
+        sev.append("输入表缺 read_id 列")
+    ledger_path = root / "取证事件.jsonl"
+    ledger = ledger_reads(root, step.name) if ledger_path.is_file() else None
+    if not t["rows"]:
+        sev.append("输入表无行")
+    for ln, row in t["rows"]:
+        doc = cell(row, "输入文档")
+        lines = cell(row, line_col) if line_col else ""
+        rid = cell(row, "read_id")
+        use = cell(row, "用途")
+        if not doc:
+            sev.append(f"输入表第 {ln} 行「输入文档」为空")
+        if not lines:
+            sev.append(f"输入表第 {ln} 行「{line_col or '起止行'}」为空")
+        if not rid:
+            sev.append(f"输入表第 {ln} 行「read_id」为空")
+        if not use:
+            sev.append(f"输入表第 {ln} 行「用途」为空")
+        if lines and not parse_ranges(lines):
+            sev.append(f"输入表第 {ln} 行行段不可解析：{lines}")
+        if doc:
+            src = Path(doc) if Path(doc).is_absolute() else REPO / doc
+            if not src.is_file():
+                alt = root / doc
+                if alt.is_file():
+                    src = alt
+                else:
+                    sev.append(f"输入文档打不开：{doc}")
+        if rid and ledger is not None and rid not in ledger:
+            sev.append(f"输入表第 {ln} 行 read_id 不在取证台账：{rid}")
+    return fs, ws
+
+
 AUDIT_COLS = ("过程文档", "审核依据", "要求内容", "读据位置", "合例说明", "反例说明")
 AUDIT_NAMES = {
     "D-1-1": "研读记录", "D-1-2": "计划清单", "D-1-3": "结果记录",
@@ -779,6 +839,7 @@ def main() -> int:
                   lambda: check_audit_basis(step, root, mode, bind=new_gate)]
         if new_gate:
             checks.append(lambda: check_writing_prompt(step, root, mode))
+            checks.append(lambda: check_input_sources(step, root, mode))
         for fn in checks:
             afs, aws = fn()
             fs += afs
@@ -806,8 +867,9 @@ def main() -> int:
         afs, aws = check_audit_basis(step, root, mode, bind=new_gate)
         rfs, rws = check_review_coverage(step, root, mode)
         wfs, wws = check_writing_prompt(step, root, mode) if new_gate else ([], [])
-        fs += cfs + afs + rfs + wfs
-        ws = cws + aws + rws + wws
+        ifs, iws = check_input_sources(step, root, mode) if new_gate else ([], [])
+        fs += cfs + afs + rfs + wfs + ifs
+        ws = cws + aws + rws + wws + iws
         if fs or ws:
             print(f"步 {step.name}：FAIL {len(fs)}，WARN {len(ws)}")
             for x in fs:
