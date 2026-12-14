@@ -6,7 +6,7 @@
   - [执行纪律对齐三份正本](pending-realign-three-sources.md) — 交付说明已交 e2f17498；余 RL-8 真实批次跑通
   - [挂账：6.3 审核依据与规则归属](pending-rule-attribution-split.md) — 6.1 至 7.4 已过；工具修 `c50fbd5a`；A 12 与 B 25 均已处理；67 已落 `2195a4b2`；正本同步 v1.15/v3.13 `48ba3259`，已双推
   - [挂账：通用指南自修订试跑](pending-general-guide-self-revision.md) — 用户裁停，明天重新做；旧任务根已释放
-  - [两份报告：多对多机制与修改方案](pending-multidoc-two-reports.md) — 报告一 v1.17 定稿验收（1845 行，新增第五问连续性）；报告二 v1.1 已验收归档；余派生两项
+  - [两份报告：多对多机制与修改方案](pending-multidoc-two-reports.md) — 报告一 v1.18 定稿验收（1845 行，第五问连续性；v1.18 修 1.1）；报告二 v1.1 已验收归档；余派生两项
   - [规则集已交：防偷懒](pending-anti-laziness-ruleset.md) — 04 号 v1.0，50 条；机制审查已交，独立审查未跑
   - [7.x 交接](pending-4x-kickoff.md) — 7.1 至 7.4 收口；审计补修 34/54/55 与 03；待裁项沿用
   - [第二份试点：10 号](pending-second-guide.md) — 5.8 十四步已冻；1.1 样板已验，1.2 起待续
