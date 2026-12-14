@@ -21,9 +21,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
 from _钩子共用 import active_state, ensure_stdio, marker_state, run_checks  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    ROOT, atomic_write_text, exempted, load_profile, new_run_id, parse_split_sheet,
-    set_progress, split_sheet_ok, step_by_id,
+    ROOT, atomic_write_text, exempted, first_unpassed, load_profile, new_run_id,
+    open_red_card, parse_split_sheet, read_progress, set_progress, split_sheet_ok,
+    step_by_id, stop_event,
 )
+from 段授权模型 import get_segment, registered_pause, step_index  # noqa: E402
 
 
 def result_started_before_batch(st: dict) -> bool:
@@ -194,6 +196,94 @@ def split_gate(st: dict) -> list[str]:
     return errors
 
 
+def segment_gate(st: dict, data: dict) -> tuple[bool, int, str]:
+    """段位置核：段内阻断，段终点放行，登记交接或例外放行，越段开牌。"""
+    if not st.get("segment_required"):
+        return True, 0, ""
+    root = Path(str(st.get("task_root") or ""))
+    manifest_path = Path(str(st.get("manifest") or ""))
+    if not manifest_path.is_file():
+        return False, 2, "段授权核：找不到冻结清单"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return False, 2, "段授权核：冻结清单读不了"
+    steps = [s for s in manifest.get("steps", []) if s.get("id") not in ("Start", "End")]
+    seg = st.get("segment") or {}
+    if not seg:
+        seg, _ = get_segment(root, str(st.get("work_item") or ""))
+    if not seg:
+        return False, 2, "段授权未签发；先跑 11-批次开工.py"
+    if str(seg.get("status") or "") != "有效":
+        return False, 2, f"段授权状态是 {seg.get('status', '空')}；不推下一卡"
+    cursor = first_unpassed(steps, read_progress(root))
+    cursor_id = str(cursor.get("id")) if cursor else ""
+    current = str(st.get("current_step") or "")
+    end_id = str(seg.get("end_step") or "")
+    current_i = step_index(manifest, current)
+    end_i = step_index(manifest, end_id)
+    cur_i = step_index(manifest, cursor_id) if cursor_id else len(steps)
+    if current_i < 0 or end_i < 0:
+        return False, 2, "段授权或当前步不在清单里"
+    pause = registered_pause(root, str(st.get("batch") or ""),
+                             str(seg.get("issued_at") or ""))
+    if pause:
+        stop_event(root, "forced_pause", work_item=st.get("work_item", ""),
+                   session=str(data.get("session_id") or ""),
+                   turn=int(st.get("turn_seq", 0)), segment=seg.get("id", ""),
+                   start_step=seg.get("start_step", ""), end_step=end_id,
+                   cursor=cursor_id or current, stop_judge="停",
+                   exception=str(pause.get("event") or "例外"),
+                   reason=str(pause.get("reason") or "登记过的交接或例外"),
+                   release="放行", next_action="搬同一段",
+                   evidence=str(pause.get("nonce") or pause.get("ts") or ""))
+        return True, 0, ""
+    if current_i > end_i:
+        stop_event(root, "overrun", work_item=st.get("work_item", ""),
+                   session=str(data.get("session_id") or ""),
+                   turn=int(st.get("turn_seq", 0)), segment=seg.get("id", ""),
+                   start_step=seg.get("start_step", ""), end_step=end_id,
+                   cursor=current, stop_judge="越段", exception="无",
+                   reason="当前步越过段终点", release="阻断", next_action="停批",
+                   evidence=seg.get("nonce", ""))
+        open_red_card(root, f"overseg-{seg.get('id', '')}", "红线5 跳过关口",
+                      f"当前步 {current} 越过段终点 {end_id}",
+                      evidence=seg.get("nonce", ""))
+        return False, 2, f"越段：当前步 {current} 越过段终点 {end_id}；已开牌，停批。"
+    if current_i == end_i:
+        stop_event(root, "stop_reached", work_item=st.get("work_item", ""),
+                   session=str(data.get("session_id") or ""),
+                   turn=int(st.get("turn_seq", 0)), segment=seg.get("id", ""),
+                   start_step=seg.get("start_step", ""), end_step=end_id,
+                   cursor=cursor_id or current, stop_judge="停",
+                   exception="无", reason="到段终点", release="放行",
+                   next_action="推停点卡", evidence=seg.get("nonce", ""))
+        return True, 0, ""
+    last = str(st.get("early_stop_cursor") or "")
+    streak = int(st.get("early_stop_streak") or 0)
+    if cursor_id and cursor_id == last:
+        streak += 1
+    else:
+        streak = 1
+    st["early_stop_streak"] = streak
+    st["early_stop_cursor"] = cursor_id
+    frozen = streak >= 3
+    stop_event(root, "early_stop", work_item=st.get("work_item", ""),
+               session=str(data.get("session_id") or ""),
+               turn=int(st.get("turn_seq", 0)), segment=seg.get("id", ""),
+               start_step=seg.get("start_step", ""), end_step=end_id,
+               cursor=cursor_id or current, stop_judge="不停", exception="无",
+               reason=f"段内早停第 {streak} 次",
+               release="冻结" if frozen else "阻断",
+               next_action=f"推步骤卡 {cursor_id}" if cursor_id else "无下一步",
+               evidence=seg.get("nonce", ""))
+    if frozen:
+        st["frozen"] = True
+        return False, 2, (f"段内早停连续三次，已冻结；下一张步骤卡：{cursor_id or '无'}。")
+    return False, 2, (f"段内不停：下一张步骤卡 {cursor_id or '无'}；"
+                      "跑 12 取卡，不问继续。")
+
+
 def main() -> int:
     ensure_stdio()
     try:
@@ -204,10 +294,6 @@ def main() -> int:
         print("收工检查未接钩子输入（cwd、session_id）；本次结果不作收工凭证。",
               file=sys.stderr)
         return 3
-    if data.get("stop_hook_active"):
-        # 因上一次拦截而续跑的再次停止不再重判，防两会话共用活动批次时互锁；
-        # 每回合第一次停止仍过闸。
-        return 0
     cwd = Path(data.get("cwd") or os.getcwd()).resolve()
     sid = str(data.get("session_id") or "").strip()
     state_path, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
@@ -225,6 +311,7 @@ def main() -> int:
             return 2
         return 0
 
+    st["turn_seq"] = int(st.get("turn_seq", 0)) + 1
     mm = manifest_monitor(st)
     if mm == "开" and st.get("monitor") != "开":
         print("步骤执行清单写开，批次状态写关；先按清单改状态再收工", file=sys.stderr)
@@ -572,12 +659,18 @@ def main() -> int:
                 print(f"关末审查回执不齐：拆 {len(routes)} 路，回执 {len(receipts)} 份",
                       file=sys.stderr)
                 return 2
-        st["passed"] = True
-        st["stop_attempts"] = 0
-        save(state_path, st)
         set_progress(st["task_root"], str(st.get("current_step")),
                      "passed", batch=st.get("batch", ""),
                      step_dir=st.get("step_dir", ""), run_id=new_run_id())
+        ok, code, msg = segment_gate(st, data)
+        if not ok:
+            st["stop_attempts"] = 0
+            save(state_path, st)
+            print(msg, file=sys.stderr)
+            return code
+        st["passed"] = True
+        st["stop_attempts"] = 0
+        save(state_path, st)
         return 0
 
     st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
@@ -599,3 +692,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+# F2 段位置核：2026-12-14 定稿

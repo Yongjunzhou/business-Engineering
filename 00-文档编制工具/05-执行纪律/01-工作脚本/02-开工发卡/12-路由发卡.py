@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""发下一步的路由卡。上一步五查不过，不发卡。
+"""发下一步的卡：段内发步骤卡，到段终点或停点未签发停点卡。
 
 用法：
     python 12-路由发卡.py --task-root <任务根> --batch <批次> \
-        --step 1.3 --name 目的与目标 --action 写目的与目标 \
-        --input "源文件.md:573-577" --output "第一关展示件第五节" \
-        --criteria "00 号 6.1.3；关内清单第 3 行" [--prev 1.2] [--mode strict]
+        --work-item <工作项号>
+
+只认工作项号；当前步由冻结清单与步骤进度推导，不由调用者传。
+越段、停点未签、段授权过期，一律拒发；越段另开红牌。
 """
 
 from __future__ import annotations
@@ -24,9 +25,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     TOOL_DIR, Ledger, artifact, atomic_write_text, claim_document,
     concrete_outputs, document_conflict, ensure_utf8, find_task_root,
-    load_profile, owner_session, publish_stages, read_progress, session_id,
-    set_progress, step_by_id,
+    first_unpassed, load_profile, open_red_card, owner_session, publish_stages,
+    read_json_file, read_progress, red_cards_open, session_id, set_progress,
+    step_by_id, stop_event,
 )
+from 段授权模型 import (  # noqa: E402
+    get_segment, segment_end, segment_problem, segment_signature, step_index,
+    stop_info,
+)
+from 工作项状态 import issue_segment, set_segment_status  # noqa: E402
 
 
 def required_rules(step: str) -> list[dict]:
@@ -44,7 +51,6 @@ def required_rules(step: str) -> list[dict]:
         items = list((rules.get("steps") or {}).get(step) or [])
         items += list((rules.get("prefix") or {}).get(str(step).split(".")[0]) or [])
     else:
-        # 旧版登记：steps 与 prefix_rules 顶层并列。
         items = list((d.get("steps") or {}).get(step) or [])
         items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
     merged = {}
@@ -61,31 +67,80 @@ def required_rules(step: str) -> list[dict]:
     return [{"file": f, "clauses": c} for f, c in merged.items()]
 
 
-def open_red_cards(root: Path) -> bool:
-    p = root / "红牌台账.jsonl"
-    if not p.is_file():
-        return False
-    issued, closed = set(), set()
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
-        if rec.get("event") == "issue":
-            issued.add(rec.get("card_id"))
-        elif rec.get("event") == "close":
-            closed.add(rec.get("card_id"))
-    return bool(issued - closed)
-
-
 def find_step_dir(root: Path, step: str, profile: dict | None = None):
     glob = ((profile or {}).get("steps") or {}).get("discover", "*-产出.md")
     for p in root.rglob("*"):
         if p.is_dir() and p.name == step and (artifact(p, 1) or any(p.glob(glob))):
             return p
     return None
+
+
+def fill_from_step(args, step: dict) -> None:
+    args.step = str(step.get("id") or "")
+    args.name = str(step.get("name") or "")
+    args.action = str(step.get("action") or "")
+    args.output = str((step.get("outputs") or [""])[0])
+    args.criteria = str((step.get("criteria") or {}).get("clause")
+                        or (step.get("criteria") or {}).get("quote") or "")
+    if not args.input:
+        args.input = list(step.get("inputs") or [])
+
+
+def card_header(args, step: dict, focus: str, nonce: str, now: str,
+                segment: dict, stop: dict) -> str:
+    inputs = "\n".join(f"- `{x}`" for x in args.input) or "- （未填，开工前补）"
+    rules = required_rules(args.step)
+    rules_cell = "；".join(
+        f"`{Path(r['file']).name}`（{r['clauses']}）" for r in rules) or "（未登记）"
+    rules_list = "\n".join(
+        f"- `{r['file']}`（{r['clauses']}）" for r in rules) or "- （未登记）"
+    pub_order = publish_stages()["order_text"]
+    seg_text = (f"{segment.get('id', '')}｜{segment.get('start_step', '')} 至 "
+                f"{segment.get('end_step', '')}｜{segment.get('status', '')}"
+                if segment else "无段授权")
+    stop_text = (f"{stop.get('id', '')}｜{stop.get('type', '')}"
+                 if stop.get("point") else "无")
+    return f"""# 路由卡 {args.step}
+
+| 栏目 | 内容 |
+|---|---|
+| 步号 | {args.step} |
+| 名称 | {args.name} |
+| 动作 | {args.action} |
+| 卡型 | 步骤卡 |
+| 段授权 | {seg_text} |
+| 本步停点 | {stop_text} |
+| 输入 | {args.input[0] if args.input else '（未填）'} |
+| 必读规则 | {rules_cell} |
+| 产出 | {args.output} |
+| 发布次序 | {pub_order} |
+| 反偷懒点 | 同一判读理由超过五成按空转退回；6.7 断点不得少于 6.8 冷读 |
+| 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
+| 判断类别 | {args.judgment_class or step.get('judgment_class') or '判断件'} |
+| 判据 | {step.get('criteria', {}).get('clause') or args.criteria} |
+| 判据行 | {args.criteria} |
+| 停点与授权 | {step.get('stop') or '无'} |
+| 禁止读项 | {step.get('forbidden') or '全库、别步产出、别路回执'} |
+| 工作项 | {focus} |
+| 焦点 | {focus} |
+| 批次 | {args.batch} |
+| 拆分 | {step.get('split', '按特征')} |
+| 工作目录 | {args.work_dir or step.get('work_dir') or args.step} |
+| 闸门 | {len(step.get('gate') or [])} 条 |
+| 代理 | {args.agent or '主笔'} |
+| nonce | {nonce} |
+| 发卡时间 | {now} |
+
+开工只读上面输入行段；写产出只走 发布.py；本步五查不过，不发下一步卡。
+
+输入清单：
+
+{inputs}
+
+必读规则（D-1-1 第一项逐件列，留 read_id）：
+
+{rules_list}
+"""
 
 
 def main() -> int:
@@ -115,18 +170,13 @@ def main() -> int:
     task_root = Path(args.task_root).resolve()
     if not task_root.is_dir():
         task_root = find_task_root(task_root)
-    if open_red_cards(task_root):
+    if red_cards_open(task_root):
         print("有未闭合红牌；不发卡")
         return 2
 
     progress = read_progress(task_root)
     state_path = task_root / "批次状态.json"
-    old_state = {}
-    if state_path.is_file():
-        try:
-            old_state = json.loads(state_path.read_text(encoding="utf-8", errors="replace"))
-        except Exception:
-            old_state = {}
+    old_state = read_json_file(state_path)
     sid = session_id()
     old_owner = owner_session(old_state)
     if old_state.get("active") and old_owner and old_owner != sid:
@@ -142,53 +192,115 @@ def main() -> int:
             return 2
         print("WARN " + msg + "（legacy 档放行，窗口结束后删）")
 
-    if args.work_item:
-        mf = Path(args.manifest) if args.manifest else Path(str(old_state.get("manifest") or ""))
-        if mf and not mf.is_absolute():
-            mf = task_root / mf
-        if not mf.is_file():
-            print("按工作项发卡但找不到冻结清单")
-            return 2
-        try:
-            m = json.loads(mf.read_text(encoding="utf-8", errors="replace"))
-        except Exception:
-            print("冻结清单读不了")
-            return 2
-        current = str(old_state.get("current_step") or "")
-        s = step_by_id(m, current) if current else None
-        if not s:
-            print("工作项没有当前步；先跑 11 开工")
-            return 2
-        args.step = current
-        args.name = str(s.get("name") or "")
-        args.action = str(s.get("action") or "")
-        args.output = str((s.get("outputs") or [""])[0])
-        args.criteria = str((s.get("criteria") or {}).get("clause")
-                            or (s.get("criteria") or {}).get("quote") or "")
-        if not args.input:
-            args.input = list(s.get("inputs") or [])
-        if not (args.name and args.action and args.output):
-            print(f"步 {current} 缺名称、动作或产出；清单不完整")
-            return 2
-    elif not (args.step and args.name and args.action and args.output and args.criteria):
-        print("发卡须给 --work-item，或给齐 --step、--name、--action、--output、--criteria")
-        return 2
-
-    manifest_path = Path(args.manifest) if args.manifest else Path(old_state.get("manifest", ""))
+    manifest_path = Path(args.manifest) if args.manifest else Path(str(old_state.get("manifest") or ""))
     if manifest_path and not manifest_path.is_absolute():
         manifest_path = task_root / manifest_path
     manifest = {}
-    step = {}
+    steps: list[dict] = []
     if manifest_path.is_file():
         try:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8", errors="replace"))
-            step = step_by_id(manifest, args.step) or {}
+            steps = [s for s in manifest.get("steps", [])
+                     if s.get("id") not in ("Start", "End")]
         except Exception:
-            manifest = {}
+            print("冻结清单读不了")
+            return 2
+    elif args.work_item:
+        print("按工作项发卡但找不到冻结清单")
+        return 2
+
+    segment_required = bool(old_state.get("segment_required"))
+    segment = old_state.get("segment") or {}
+    if not segment and segment_required:
+        segment, _ = get_segment(task_root, str(old_state.get("work_item") or ""))
+
+    cursor = None
+    if steps:
+        cursor = first_unpassed(steps, progress)
+        if cursor:
+            fill_from_step(args, cursor)
+        elif not segment_required:
+            print("全部步已过；走收口")
+            return 0
+
+    if not steps:
+        if not (args.step and args.name and args.action and args.output and args.criteria):
+            print("发卡须给 --work-item，或给齐 --step、--name、--action、--output、--criteria")
+            return 2
+        cursor = {"id": args.step, "name": args.name, "action": args.action,
+                  "outputs": [args.output], "inputs": args.input, "stop": "无"}
+
+    cur_i = step_index(manifest, args.step) if steps else 0
+    if cursor is None and steps:
+        cur_i = len(steps)
+
+    if segment_required:
+        if not segment:
+            print("不发卡：段授权未签发；先跑 11-批次开工.py")
+            return 2
+        problem = segment_problem(segment, manifest, str(segment.get("end_step") or ""))
+        if problem:
+            print(f"不发卡：{problem}")
+            return 2
+        start_i = step_index(manifest, segment.get("start_step"))
+        end_i = step_index(manifest, segment.get("end_step"))
+        end_step = step_by_id(manifest, segment.get("end_step")) or {}
+        end_stop = stop_info(end_step)
+        signed = segment_signature(task_root, segment,
+                                   str(segment.get("end_stop_id") or ""))
+        if cur_i < start_i:
+            print(f"不发卡：游标 {args.step or '末步后'} 在段起点之前")
+            return 2
+        if cur_i > end_i:
+            if not signed:
+                if cur_i == end_i + 1:
+                    return issue_stop_card(task_root, state_path, old_state, segment,
+                                           end_step, end_stop, args.batch, sid)
+                stop_event(task_root, "overrun", work_item=old_state.get("work_item", ""),
+                           session=sid, turn=0, segment=segment.get("id", ""),
+                           start_step=segment.get("start_step", ""),
+                           end_step=segment.get("end_step", ""), cursor=args.step,
+                           stop_judge="越段", exception="无",
+                           reason=f"停点 {segment.get('end_stop_id', '')} 未签就请求下一卡",
+                           release="阻断", next_action="停批",
+                           evidence=segment.get("nonce", ""))
+                open_red_card(task_root, f"overseg-{segment.get('id', '')}",
+                              "红线5 跳过关口",
+                              f"停点 {segment.get('end_stop_id', '')} 未签就请求下一卡",
+                              evidence=segment.get("nonce", ""))
+                print("越段发卡：停点未签就请求下一卡；已开牌，停批。")
+                return 2
+            if cursor is None:
+                print("全部步已过；走收口")
+                return 0
+            set_segment_status(task_root, str(old_state.get("work_item") or ""),
+                               "用完", "停点已签")
+            grade = str(old_state.get("grade") or "")
+            nxt = segment_end(manifest, args.step, grade)
+            if not nxt:
+                print("清单没有可用的段终点")
+                return 1
+            segment = issue_segment(
+                task_root, str(old_state.get("work_item") or ""),
+                str(signed.get("confirmer") or old_state.get("confirmer") or ""),
+                args.step, str(nxt["step_id"]), str(nxt.get("id") or ""),
+                str(nxt.get("type") or ""), prev_stop_id=str(segment.get("end_stop_id") or ""),
+                prev_sign_nonce=str(segment.get("nonce") or ""),
+                basis=f"停点 {segment.get('end_stop_id', '')} 签署",
+            ) or {}
+            stop_event(task_root, "segment_issue",
+                       work_item=old_state.get("work_item", ""), session=sid, turn=0,
+                       segment=segment.get("id", ""),
+                       start_step=segment.get("start_step", ""),
+                       end_step=segment.get("end_step", ""), cursor=args.step,
+                       stop_judge="停" if nxt.get("type") != "末步" else "不停",
+                       exception="无", reason="停点签署后签发下一段",
+                       release="放行", next_action=f"推步骤卡 {args.step}",
+                       evidence=signed.get("nonce", ""))
 
     prev_id = args.prev
-    if not prev_id and manifest:
-        ids = [str(s.get("id")) for s in manifest.get("steps", [])]
+    if not prev_id and steps:
+        ids = [str(s.get("id")) for s in steps]
         if str(args.step) in ids:
             i = ids.index(str(args.step))
             prev_id = ids[i - 1] if i > 0 else ""
@@ -228,56 +340,13 @@ def main() -> int:
     focus = read_state(task_root).get("focus") or "—"
 
     nonce = uuid.uuid4().hex[:8]
-    step_dir = task_root / (args.work_dir or step.get("work_dir") or args.step)
+    step_dir = task_root / (args.work_dir or (cursor or {}).get("work_dir") or args.step)
     step_dir.mkdir(parents=True, exist_ok=True)
     card = step_dir / "路由卡.md"
-
-    inputs = "\n".join(f"- `{x}`" for x in args.input) or "- （未填，开工前补）"
-    rules = required_rules(args.step)
-    rules_cell = "；".join(
-        f"`{Path(r['file']).name}`（{r['clauses']}）" for r in rules) or "（未登记）"
-    rules_list = "\n".join(
-        f"- `{r['file']}`（{r['clauses']}）" for r in rules) or "- （未登记）"
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
-    pub_order = publish_stages()["order_text"]
-    card.write_text(f"""# 路由卡 {args.step}
-
-| 栏目 | 内容 |
-|---|---|
-| 步号 | {args.step} |
-| 名称 | {args.name} |
-| 动作 | {args.action} |
-| 输入 | {args.input[0] if args.input else '（未填）'} |
-| 必读规则 | {rules_cell} |
-| 产出 | {args.output} |
-| 发布次序 | {pub_order} |
-| 反偷懒点 | 同一判读理由超过五成按空转退回；6.7 断点不得少于 6.8 冷读 |
-| 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
-| 判断类别 | {args.judgment_class or (old_state.get('judgment_class') if str(old_state.get('judgment_class_step') or '') == str(args.step) else '') or step.get('judgment_class') or '判断件'} |
-| 判据 | {step.get('criteria', {}).get('clause') or args.criteria} |
-| 判据行 | {args.criteria} |
-| 停点与授权 | {step.get('stop') or '无'} |
-| 禁止读项 | {step.get('forbidden') or '全库、别步产出、别路回执'} |
-| 工作项 | {focus} |
-| 焦点 | {focus} |
-| 批次 | {args.batch} |
-| 拆分 | {step.get('split', '按特征')} |
-| 工作目录 | {args.work_dir or step.get('work_dir') or args.step} |
-| 闸门 | {len(step.get('gate') or [])} 条 |
-| 代理 | {args.agent or '主笔'} |
-| nonce | {nonce} |
-| 发卡时间 | {now} |
-
-开工只读上面输入行段；写产出只走 发布.py；本步五查不过，不发下一步卡。
-
-输入清单：
-
-{inputs}
-
-必读规则（D-1-1 第一项逐件列，留 read_id）：
-
-{rules_list}
-""", encoding="utf-8")
+    step = step_by_id(manifest, args.step) or cursor or {}
+    card.write_text(card_header(args, step, focus, nonce, now, segment, stop_info(step)),
+                    encoding="utf-8")
 
     outs = concrete_outputs(args.output, task_root)
     for doc in outs:
@@ -317,6 +386,8 @@ def main() -> int:
         "nonce": nonce,
         "token_expires": (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S"),
         "allowed_outputs": [args.output],
+        "segment": segment,
+        "card_kind": "步骤卡",
         "stop_attempts": 0,
         "passed": False,
         "issued_at": now,
@@ -339,14 +410,97 @@ def main() -> int:
         "step": args.step,
         "nonce": nonce,
         "prev": args.prev,
+        "card_kind": "步骤卡",
         "ts": now,
     })
+    if segment_required:
+        stop_event(task_root, "step_card", work_item=old_state.get("work_item", ""),
+                   session=sid, turn=0, segment=segment.get("id", ""),
+                   start_step=segment.get("start_step", ""),
+                   end_step=segment.get("end_step", ""), cursor=args.step,
+                   stop_judge="不停", exception="无", reason="段内发步骤卡",
+                   release="放行", next_action=f"写 {args.step}", evidence=nonce)
 
     print(f"已发卡 {card}")
     print(f"nonce {nonce}")
     print(f"产出白名单 {args.output}")
+    if segment_required:
+        print(f"段授权 {segment.get('id', '')}｜{segment.get('start_step', '')} 至 "
+              f"{segment.get('end_step', '')}")
+    return 0
+
+
+def issue_stop_card(task_root: Path, state_path: Path, old_state: dict,
+                    segment: dict, end_step: dict, stop: dict,
+                    batch: str, sid: str) -> int:
+    """段终点，停点未签：发停点卡，不推进。"""
+    step_id = str(segment.get("end_step") or end_step.get("id") or "")
+    step_dir = task_root / (end_step.get("work_dir") or step_id)
+    step_dir.mkdir(parents=True, exist_ok=True)
+    nonce = uuid.uuid4().hex[:8]
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    card = step_dir / "停点卡.md"
+    card.write_text(f"""# 停点卡 {stop.get('id', '') or step_id}
+
+| 栏目 | 内容 |
+|---|---|
+| 停点号 | {stop.get('id', '') or '—'} |
+| 位置 | 步 {step_id} {end_step.get('name', '')} |
+| 类型 | {stop.get('type', '')} |
+| 段授权 | {segment.get('id', '')}｜{segment.get('start_step', '')} 至 {segment.get('end_step', '')} |
+| 停点判定 | 停 |
+| 触发条件 | 本步已过，段到终点 |
+| 确认角色 | {stop.get('confirm_role', '确认人')} |
+| 展示内容 | 本段已完成步、产出与证据；结果件指纹 |
+| 记录落点 | 停点台账、确认事件 |
+| 授权事件 | {stop.get('auth', '关口')} |
+| nonce | {nonce} |
+| 发卡时间 | {now} |
+
+本卡只展示，不推进。确认人答后，用 37-确认登记.py 登记，再由 12 签下一段。
+
+```bash
+python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/37-确认登记.py \\
+  --task-root {task_root} --step-dir {step_dir} --confirmer <姓名> \\
+  --kind {"acceptance" if stop.get('type') == "最终验收" else "gate"} \\
+  --stop-id {stop.get('id', '')} --nonce {nonce} \\
+  --artifact <结果件> --answer <原话>
+```
+""", encoding="utf-8")
+    state = {
+        **old_state,
+        "active": True,
+        "batch": batch,
+        "current_step": step_id,
+        "step_dir": str(step_dir),
+        "work_dir": str(step_dir),
+        "work_dir_rel": str(end_step.get("work_dir") or step_id),
+        "allowed_outputs": old_state.get("allowed_outputs") or [],
+        "segment": segment,
+        "card_kind": "停点卡",
+        "stop_card_nonce": nonce,
+        "stop_attempts": 0,
+        "passed": False,
+        "issued_at": now,
+    }
+    atomic_write_text(state_path,
+                      json.dumps(state, ensure_ascii=False, indent=2))
+    stop_event(task_root, "stop_card", work_item=old_state.get("work_item", ""),
+               session=sid, turn=0, segment=segment.get("id", ""),
+               start_step=segment.get("start_step", ""),
+               end_step=segment.get("end_step", ""), cursor=step_id,
+               stop_judge="停点未签", exception="无", reason="段到终点，等确认人签",
+               release="放行", next_action=f"推停点卡 {stop.get('id', '')}",
+               evidence=nonce)
+    Ledger(task_root / "五查运行台账.jsonl").append({
+        "event": "card", "role": "system", "batch": batch, "step": step_id,
+        "nonce": nonce, "card_kind": "停点卡", "ts": now,
+    })
+    print(f"已发停点卡 {card}")
+    print(f"停点 {stop.get('id', '')}｜nonce {nonce}｜等确认人签")
     return 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+# F1 段授权落地：2026-12-14 定稿（定2）

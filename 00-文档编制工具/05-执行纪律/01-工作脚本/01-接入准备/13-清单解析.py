@@ -29,6 +29,7 @@ from 脚本底座 import (  # noqa: E402
     ROOT, TOOL_DIR, clause_anchor, ensure_utf8, load_profile, parse_tables,
     read_text, row_get, sha8, step_list_dir, step_table_anchor,
 )
+from 段授权模型 import stop_info  # noqa: E402
 
 GATE_DEFAULT = (
     "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py "
@@ -41,6 +42,14 @@ def split_policy(name: str, action: str) -> str:
     """步骤名或动作含多路代理字样的，标必拆；其余按特征判。"""
     text = f"{name}{action}"
     return "必拆" if any(k in text for k in MUST_SPLIT) else "按特征"
+
+
+def stop_type_override(stop: str) -> str:
+    """旧表用「按 5.4：第某关」指停点，字面没有「停」；这里补成中间停点。"""
+    text = str(stop or "")
+    if "5.4" in text and "不停" not in text and "验收" not in text:
+        return "中间停点"
+    return ""
 
 
 def is_step_table(t: dict) -> bool:
@@ -138,6 +147,10 @@ def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], st
                     or row_get(cells, header, "停点").strip() or "无")
             forbidden = (row_get(cells, header, "禁读项").strip()
                          or "全库、别步产出、别路回执")
+            override = stop_type_override(stop)
+            info = stop_info({"id": sid, "stop": stop,
+                              "stop_point": "停" if override else "",
+                              "stop_type": override})
             if manual:
                 gaps = []
                 if not inputs:
@@ -161,6 +174,12 @@ def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], st
                 "evidence": evidence,
                 "role": role,
                 "stop": stop,
+                "stop_point": "停" if info["point"] else "不停",
+                "stop_type": info["type"],
+                "stop_id": info["id"],
+                "stop_condition": info["condition"],
+                "confirm_role": info["confirm_role"],
+                "stop_auth": info["auth"],
                 "forbidden": forbidden,
                 "monitor": "开",
                 "split": split_policy(name, action),
@@ -171,15 +190,59 @@ def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], st
     return steps, ""
 
 
+def backfill_stop(path: Path) -> int:
+    """给旧清单补六个停点字段；stop 原文、步号与确认人不动。"""
+    if not path.is_file():
+        print(f"清单不存在：{path}")
+        return 2
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"清单读不了：{exc}")
+        return 2
+    steps = data.get("steps") or []
+    if not steps:
+        print("清单没有步骤")
+        return 1
+    for s in steps:
+        base = {k: v for k, v in s.items()
+                if k not in ("stop_point", "stop_type", "stop_id",
+                             "stop_condition", "confirm_role", "stop_auth")}
+        override = stop_type_override(str(s.get("stop") or ""))
+        info = stop_info({**base,
+                          "stop_point": "停" if override else "",
+                          "stop_type": override})
+        s["stop_point"] = "停" if info["point"] else "不停"
+        s["stop_type"] = info["type"]
+        s["stop_id"] = info["id"]
+        s["stop_condition"] = info["condition"]
+        s["confirm_role"] = info["confirm_role"]
+        s["stop_auth"] = info["auth"]
+    data["stop_schema"] = 1
+    data["stop_backfilled_at"] = datetime.now().isoformat(timespec="seconds")
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8")
+    print(f"已回填 {len(steps)} 步：{path}")
+    return 0
+
+
 def main() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--guide", required=True)
-    ap.add_argument("--profile", required=True)
+    ap.add_argument("--guide", default="")
+    ap.add_argument("--profile", default="")
     ap.add_argument("--out", default="")
     ap.add_argument("--confirm", action="store_true")
     ap.add_argument("--confirmer", default="")
+    ap.add_argument("--backfill-stop", default="",
+                    help="给旧清单补六个停点字段；只增字段，不改步与确认人")
     args = ap.parse_args()
+
+    if args.backfill_stop:
+        return backfill_stop(Path(args.backfill_stop))
+    if not (args.guide and args.profile):
+        print("解析清单须 --guide 与 --profile；补字段用 --backfill-stop <清单>")
+        return 2
 
     guide = Path(args.guide)
     if not guide.is_absolute():
@@ -259,3 +322,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+# F4 停点字段与回填：2026-12-14 定稿

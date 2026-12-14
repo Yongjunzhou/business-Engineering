@@ -103,6 +103,11 @@ def check_process() -> bool:
     return r.returncode == 0
 
 
+def check_continuity() -> bool:
+    r = run([str(BASE / "13-连续性组" / "01-连续性回归.py")])
+    return r.returncode == 0
+
+
 def check_gate_hardening() -> bool:
     """新增闸门的负样：未标判断类别、底本无状态来源、临时目录不入发现。"""
     import importlib.util
@@ -724,11 +729,17 @@ def main() -> int:
     else:
         print("FAIL  守望回退  期望 0/0/2，实际不符")
         bad += 1
+    if check_continuity():
+        print("PASS  第五问连续性  期望 一正三负全过，实际 4/4")
+    else:
+        print("FAIL  第五问连续性  期望 一正三负全过，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 22
+    total = len(cases) + 23
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
 
 if __name__ == "__main__":
     sys.exit(main())
+# F5 注册第五问连续性组：2026-12-14 定稿

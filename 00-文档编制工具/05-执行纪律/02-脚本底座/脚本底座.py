@@ -570,6 +570,48 @@ class Ledger:
         return rec
 
 
+def stop_ledger(task_root) -> Ledger:
+    return Ledger(Path(task_root) / "停点台账.jsonl")
+
+
+def red_cards_open(root) -> bool:
+    p = Path(root) / "红牌台账.jsonl"
+    if not p.is_file():
+        return False
+    issued, closed = set(), set()
+    for rec in Ledger(p).load():
+        if rec.get("event") == "issue":
+            issued.add(rec.get("card_id"))
+        elif rec.get("event") == "close":
+            closed.add(rec.get("card_id"))
+    return bool(issued - closed)
+
+
+def open_red_card(root, card_id: str, rule: str, reason: str,
+                  evidence: str = "") -> dict:
+    """开一张红牌；同一卡号已开过则不重复开。"""
+    p = Path(root) / "红牌台账.jsonl"
+    for rec in Ledger(p).load():
+        if rec.get("event") == "issue" and str(rec.get("card_id")) == str(card_id):
+            return rec
+    return Ledger(p).append({
+        "event": "issue",
+        "card_id": str(card_id),
+        "rule": str(rule),
+        "reason": str(reason),
+        "evidence": str(evidence),
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+
+
+def stop_event(task_root, event: str, **fields) -> dict:
+    """写一条停点台账事件；字段按命名传入。"""
+    rec = {"event": str(event)}
+    rec.update({k: v for k, v in fields.items() if v is not None})
+    rec.setdefault("ts", datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+    return stop_ledger(task_root).append(rec)
+
+
 # ---------------------------------------------------------------- 表与章节的共用解析
 
 def _is_separator(cells: list[str]) -> bool:
@@ -1274,3 +1316,4 @@ def concrete_outputs(text, root) -> list[str]:
         p = Path(s)
         out.append(str((p if p.is_absolute() else Path(root) / p).resolve()))
     return out
+# F1 段授权落地：2026-12-14 定稿（定2）

@@ -25,17 +25,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import (  # noqa: E402
     active_state, ensure_stdio, is_under, marker_state, owner_session, state_at,
 )
-from 脚本底座 import EXEMPT_FILE, ROOT, exempted, read_json_file  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    EXEMPT_FILE, ROOT, exempted, open_red_card, read_json_file,
+)
 
 PROTECTED = {
     "五查运行台账.jsonl", "批次状态.json", "红牌台账.jsonl",
     "通行证.md", "人工抽检台账.md", "取证事件.jsonl",
     "指南执行.json", "偷懒监视.jsonl", "settings.json",
+    "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl", "停点清单.json",
 }
 STATE_FILES = {
     "批次状态.json", "指南执行.json", "步骤进度.json",
     "子代理台账.jsonl", "开关台账.jsonl", "五查运行台账.jsonl",
     "偷懒监视.jsonl", "停点快照.json", "红牌台账.jsonl", "取证事件.jsonl",
+    "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl", "停点清单.json",
 }
 MANAGE_DIRS = ("临时", "清单", "10-入口", "90-停点清单", "50-监视机制改进", "00-开工")
 MANAGE_NAMES = ("入口文件.md", "00-入口文件.md")
@@ -76,6 +80,51 @@ def open_red_cards(root: Path) -> bool:
         elif rec.get("event") == "close":
             closed.add(rec.get("card_id"))
     return bool(issued - closed)
+
+
+def segment_integrity(root: Path) -> int:
+    """工作项上的段授权与停点台账的签发事件逐字段对上；对不上开牌拒写。"""
+    ws = read_json_file(root / "工作项状态.json")
+    focus = str(ws.get("focus") or "")
+    rec = (ws.get("work_items") or {}).get(focus) or {}
+    seg = rec.get("segment_auth") or {}
+    if not seg:
+        return 0
+    p = root / "停点台账.jsonl"
+    last = None
+    if p.is_file():
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except Exception:
+                continue
+            if (row.get("event") == "segment_issue"
+                    and str(row.get("segment") or "") == str(seg.get("id") or "")):
+                last = row
+    if not last:
+        open_red_card(root, f"seg-{seg.get('id', '')}", "段授权被改写",
+                      "工作项有段授权，停点台账无签发记录",
+                      evidence=str(seg.get("nonce") or ""))
+        return deny("段授权与停点台账不符：缺签发事件；写入拒")
+    for key in ("start_step", "end_step"):
+        if str(last.get(key)) != str(seg.get(key)):
+            open_red_card(root, f"seg-{seg.get('id', '')}", "段授权被改写",
+                          f"段授权与停点台账不符：{key}",
+                          evidence=str(seg.get("nonce") or ""))
+            return deny(f"段授权与停点台账不符：{key}；写入拒")
+    if str(last.get("nonce") or "") and str(last.get("nonce")) != str(seg.get("nonce")):
+        open_red_card(root, f"seg-{seg.get('id', '')}", "段授权被改写",
+                      "段授权与停点台账不符：nonce",
+                      evidence=str(seg.get("nonce") or ""))
+        return deny("段授权与停点台账不符：nonce；写入拒")
+    if str(seg.get("status") or "") not in ("有效", "用完", "挂起"):
+        open_red_card(root, f"seg-{seg.get('id', '')}", "段授权被改写",
+                      f"段授权状态不在三值内：{seg.get('status', '空')}",
+                      evidence=str(seg.get("nonce") or ""))
+        return deny("段授权状态不在三值内；写入拒")
+    return 0
 
 
 def task_root_of(target: Path) -> Path | None:
@@ -139,6 +188,9 @@ def lock_check(target: Path, st: dict) -> int:
     step_dir = Path(st["step_dir"]).resolve()
     if open_red_cards(root):
         return deny("有未闭合红牌；写入拒")
+    rc = segment_integrity(root)
+    if rc != 0:
+        return rc
     ws = read_json_file(root / "工作项状态.json")
     if ws.get("work_items") and not ws.get("focus"):
         return deny("没有焦点工作项；先聚焦或交接")
@@ -252,3 +304,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+# F3 写入保护与台账：2026-12-14 定稿

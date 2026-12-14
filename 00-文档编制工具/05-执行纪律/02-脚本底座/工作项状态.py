@@ -8,7 +8,8 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
+import uuid
+from datetime import datetime, timedelta
 from pathlib import Path
 
 
@@ -50,6 +51,7 @@ def new_work_item(task_root, work_item: str, document: str, mode: str,
         "execution_session": session,
         "focus": True,
         "created_at": now,
+        "segment_auth": None,
         "events": [{"event": "open", "mode": mode, "session": session, "ts": now}],
     }
     data["work_items"][work_item] = rec
@@ -147,3 +149,66 @@ def complete(task_root, work_item: str, confirmer: str, evidence: str = "") -> b
         data["focus"] = ""
     write_state(task_root, data)
     return True
+
+
+def issue_segment(task_root, work_item: str, confirmer: str, start_step: str,
+                  end_step: str, end_stop_id: str = "", end_type: str = "",
+                  prev_stop_id: str = "", prev_sign_nonce: str = "",
+                  basis: str = "", ttl_hours: int = 8,
+                  nonce: str = "") -> dict | None:
+    """签发一条段授权。只由 11、12 调用；AI 不直写。"""
+    data = read_state(task_root)
+    rec = data["work_items"].get(work_item)
+    if not rec:
+        return None
+    now = datetime.now()
+    nonce = nonce or uuid.uuid4().hex[:8]
+    seg = {
+        "id": f"SA-{nonce}",
+        "confirmer": confirmer.strip(),
+        "issued_at": now.strftime("%Y-%m-%d %H:%M:%S"),
+        "nonce": nonce,
+        "start_step": str(start_step),
+        "end_step": str(end_step),
+        "end_stop_id": str(end_stop_id),
+        "end_type": str(end_type),
+        "expires_at": (now + timedelta(hours=ttl_hours)).strftime("%Y-%m-%d %H:%M:%S"),
+        "status": "有效",
+        "prev_stop_id": str(prev_stop_id),
+        "prev_sign_nonce": str(prev_sign_nonce),
+        "basis": str(basis),
+    }
+    rec["segment_auth"] = seg
+    rec.setdefault("events", []).append({
+        "event": "segment_issue",
+        "segment": seg["id"],
+        "start_step": seg["start_step"],
+        "end_step": seg["end_step"],
+        "confirmer": seg["confirmer"],
+        "ts": seg["issued_at"],
+    })
+    write_state(task_root, data)
+    return seg
+
+
+def set_segment_status(task_root, work_item: str, status: str,
+                       reason: str = "") -> bool:
+    data = read_state(task_root)
+    rec = data["work_items"].get(work_item)
+    seg = (rec or {}).get("segment_auth") or {}
+    if not rec or not seg:
+        return False
+    if status not in ("有效", "用完", "挂起"):
+        return False
+    seg["status"] = status
+    rec["segment_auth"] = seg
+    rec.setdefault("events", []).append({
+        "event": "segment_status",
+        "segment": seg.get("id", ""),
+        "status": status,
+        "reason": reason,
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    })
+    write_state(task_root, data)
+    return True
+# F1 段授权落地：2026-12-14 定稿（定2）

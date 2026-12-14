@@ -107,6 +107,12 @@ def 批次_main() -> int:
     if errors:
         problems.append(f"运行台账哈希链断开 {len(errors)} 处")
 
+    stop_p = root / "停点台账.jsonl"
+    if stop_p.is_file():
+        serr = Ledger(stop_p).verify()
+        if serr:
+            problems.append(f"停点台账哈希链断开 {len(serr)} 处")
+
     red = Ledger(root / "红牌台账.jsonl")
     issued = {x["card_id"]: x for x in red.load() if x.get("event") == "issue"}
     closed = {x["card_id"] for x in red.load() if x.get("event") == "close"}
@@ -286,3 +292,4 @@ def 红牌_main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+# F3 写入保护与台账：2026-12-14 定稿

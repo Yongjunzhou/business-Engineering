@@ -36,6 +36,10 @@ def main() -> int:
     ap.add_argument("--source", default="用户消息")
     ap.add_argument("--note", default="")
     ap.add_argument("--nonce", default="")
+    ap.add_argument("--stop-id", default="",
+                    help="停点号，如 S-7.4；停点签署时与 nonce 一起绑定")
+    ap.add_argument("--segment", default="",
+                    help="段号；停点签署时可选")
     ap.add_argument("--artifact", default="",
                     help="结果件；非步类事件可指入口文件或其他确认件")
     args = ap.parse_args()
@@ -73,6 +77,8 @@ def main() -> int:
         "source": args.source.strip(),
         "note": args.note.strip(),
         "nonce": args.nonce.strip() or uuid.uuid4().hex[:8],
+        "stop_id": args.stop_id.strip(),
+        "segment": args.segment.strip(),
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
     if args.template:
@@ -90,3 +96,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+# F1 段授权落地：2026-12-14 定稿（定2）

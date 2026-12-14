@@ -166,6 +166,41 @@ def 交接(args) -> int:
     return 0
 
 
+def 例外(args) -> int:
+    """登记停点例外：交接或例外；只由确认人发起，记停点台账与开关台账。"""
+    root = Path(args.task_root).resolve()
+    if not (args.confirmer.strip() and args.reason.strip()):
+        print("例外须 --confirmer 与 --reason")
+        return 2
+    kind = args.type.strip()
+    if kind not in ("交接", "例外"):
+        print("例外类型只许「交接」或「例外」")
+        return 2
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    rec = {
+        "event": "exception",
+        "work_item": args.work_item or "",
+        "type": kind,
+        "confirmer": args.confirmer.strip(),
+        "reason": args.reason.strip(),
+        "until": args.until.strip(),
+        "status": "放行",
+        "ts": now,
+    }
+    Ledger(root / "停点台账.jsonl").append(rec)
+    Ledger(root / "开关台账.jsonl").append({
+        "event": "exception",
+        "work_item": args.work_item or "",
+        "type": kind,
+        "confirmer": args.confirmer.strip(),
+        "reason": args.reason.strip(),
+        "until": args.until.strip(),
+        "ts": now,
+    })
+    print(f"已登记例外：{kind}｜{args.reason.strip()}")
+    return 0
+
+
 def 收口(args) -> int:
     root = Path(args.task_root).resolve()
     progress = read_progress(root)
@@ -332,6 +367,13 @@ def main() -> int:
     p8.add_argument("--confirmer", required=True)
     p8.add_argument("--reason", required=True)
     p8.add_argument("--takeover", action="store_true")
+    p9 = sub.add_parser("例外")
+    p9.add_argument("--task-root", required=True)
+    p9.add_argument("--work-item", default="")
+    p9.add_argument("--type", default="例外", choices=["交接", "例外"])
+    p9.add_argument("--confirmer", required=True)
+    p9.add_argument("--reason", required=True)
+    p9.add_argument("--until", default="")
     args = ap.parse_args()
     if args.cmd == "查看":
         return 查看(args)
@@ -347,8 +389,11 @@ def main() -> int:
         return 暂停(args)
     if args.cmd == "设置":
         return 设置(args)
+    if args.cmd == "例外":
+        return 例外(args)
     return 关闭(args)
 
 
 if __name__ == "__main__":
     sys.exit(main())
+# F3 写入保护与台账：2026-12-14 定稿

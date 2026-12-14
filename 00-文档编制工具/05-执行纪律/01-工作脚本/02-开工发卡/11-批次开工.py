@@ -26,9 +26,13 @@ from 脚本底座 import (  # noqa: E402
     clause_anchor, concrete_outputs, document_conflict, ensure_utf8,
     first_unpassed, is_under, load_profile, manifest_path_for, owner_session,
     parse_tables, read_json_file, read_progress, read_text, release_documents,
-    session_id, set_progress, sha8, step_table_anchor,
+    session_id, set_progress, sha8, step_table_anchor, stop_event,
 )
-from 工作项状态 import new_work_item  # noqa: E402
+from 工作项状态 import issue_segment, new_work_item  # noqa: E402
+from 段授权模型 import (  # noqa: E402
+    map_stop_rows, read_grade, read_stop_list, segment_end,
+    stop_list_gaps, write_stop_list,
+)
 
 
 def open_red_cards(task_root: Path) -> bool:
@@ -165,6 +169,8 @@ def main() -> int:
     ap.add_argument("--steps", default="",
                     help="返工范围，如 5.1-5.5；一次签字放开连续几步，每步仍各自收工")
     ap.add_argument("--confirmer", default="确认人")
+    ap.add_argument("--open-nonce", default="",
+                    help="开工确认的登记号；签发首段时写入 prev_sign_nonce")
     ap.add_argument("--reason", default="", help="跳步理由；与确认人一起才放行")
     ap.add_argument("--stage-exit", default="", help="阶段末名；非空时 03 跑 17 出口")
     ap.add_argument("--semantic-review", action="store_true",
@@ -482,6 +488,51 @@ def main() -> int:
     work_item_id = f"{args.batch}-{step['id']}"
     new_work_item(task_root, work_item_id, args.output, args.mode, args.batch, sid)
 
+    segment_required = bool(profile.get("segment_auth_required"))
+    segment = None
+    grade = ""
+    stop_list_path = ""
+    if segment_required:
+        if not args.confirmer.strip() or args.confirmer.strip() == "确认人":
+            print("段授权须实名确认人；--confirmer 写姓名再开工")
+            return 1
+        grade = read_grade(task_root)
+        if not grade:
+            print("入口页缺质量等级；段授权算不出停点")
+            return 1
+        stop_data = read_stop_list(task_root)
+        if stop_data["errors"]:
+            print("停点清单不可用：" + "；".join(stop_data["errors"]))
+            return 1
+        mapped = map_stop_rows(manifest, stop_data["rows"])
+        gaps = stop_list_gaps(manifest, mapped, grade)
+        if gaps:
+            print("停点清单与清单对不上：" + "；".join(gaps))
+            return 1
+        stop_list_path = str(write_stop_list(
+            task_root, mapped, stop_data["source"], stop_data["source_fp"], grade))
+        end = segment_end(manifest, str(step["id"]), grade)
+        if not end:
+            print("清单没有可用的段终点")
+            return 1
+        segment = issue_segment(
+            task_root, work_item_id, args.confirmer.strip(), str(step["id"]),
+            str(end["step_id"]), str(end.get("id") or ""),
+            str(end.get("type") or ""), prev_stop_id="开工",
+            prev_sign_nonce=args.open_nonce.strip(), basis="开工确认",
+        )
+        if not segment:
+            print("段授权写入失败：工作项不在")
+            return 1
+        stop_event(task_root, "segment_issue",
+                   work_item=work_item_id, session=sid, turn=0,
+                   segment=segment["id"], start_step=segment["start_step"],
+                   end_step=segment["end_step"], cursor=str(step["id"]),
+                   stop_judge="停" if end.get("type") != "末步" else "不停",
+                   exception="无", reason="开工签发首段", release="放行",
+                   next_action=f"推步骤卡 {step['id']}",
+                   evidence=stop_data["source_fp"])
+
     owner = {"session_id": sid, "pid": os.getpid(), "started_at": now}
     state = {
         "active": True,
@@ -518,7 +569,16 @@ def main() -> int:
         "manifest_kind": manifest.get("kind", ""),
         "nonce": nonce,
         "token_expires": (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S"),
-        "allowed_outputs": [args.output],
+        "segment": segment,
+        "segment_required": segment_required,
+        "grade": grade,
+        "stop_list": stop_list_path,
+        "turn_seq": 0,
+        "early_stop_streak": 0,
+        "early_stop_cursor": "",
+        "allowed_outputs": [args.output] + [
+            str(step_dir / f"D-1-{n}-{step['id']}.md") for n in (3, 4, 5, 6)
+        ],
         "base_versions": base_versions,
         "target_files": list(profile.get("target_files") or step.get("target_files") or []),
         "stop_attempts": 0,
@@ -595,3 +655,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+# F1 段授权落地：2026-12-14 定稿（定2）

@@ -81,5 +81,6 @@
   "allowed_agent_ids": [
     "审",
     "R-"
-  ]
+  ],
+  "segment_auth_required": false
 }
