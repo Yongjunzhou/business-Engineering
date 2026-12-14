@@ -29,7 +29,7 @@ def make_root(plan: bool = True, read: bool = True,
     (root / "1.1").mkdir()
     target = root / "target.py"
     if plan:
-        (root / "1.1" / "D-1-2-1.1.md").write_text(
+        (root / "1.1" / "D-1-2-计划清单-1.1.md").write_text(
             "# D-1-2\n\n| 项目编号 | 计划事项 | 依据条款 | 产出文档 | 判据条款 | 审查角色 |\n"
             "|---|---|---|---|---|---|\n"
             "| P-01 | 写目标 | 测试 | target.py | 测试 | 主笔 |\n",

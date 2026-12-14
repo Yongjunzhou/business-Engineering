@@ -20,7 +20,7 @@ from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, sha8  # noqa: E402
+from 脚本底座 import ensure_utf8, process_doc_path, sha8  # noqa: E402
 
 
 def table(header: list[str], rows: list[list[str]]) -> str:
@@ -37,12 +37,12 @@ def build(root: Path, step: str = "1.1") -> Path:
     step_dir.mkdir(parents=True, exist_ok=True)
     now = datetime.now().replace(microsecond=0)
     t0 = now - timedelta(minutes=10)
-    d1 = step_dir / f"D-1-1-{step}.md"
-    d2 = step_dir / f"D-1-2-{step}.md"
-    d3 = step_dir / f"D-1-3-{step}.md"
-    d4 = step_dir / f"D-1-4-{step}.md"
-    d6 = step_dir / f"D-1-6-{step}.md"
-    d5 = step_dir / f"D-1-5-{step}.md"
+    d1 = process_doc_path(step_dir, "D-1-1", step)
+    d2 = process_doc_path(step_dir, "D-1-2", step)
+    d3 = process_doc_path(step_dir, "D-1-3", step)
+    d4 = process_doc_path(step_dir, "D-1-4", step)
+    d6 = process_doc_path(step_dir, "D-1-6", step)
+    d5 = process_doc_path(step_dir, "D-1-5", step)
     out = step_dir / "产出1.md"
     rule = root / "规则.md"
     out.write_text("# 产出\n\n实质产出一行。\n", encoding="utf-8")
@@ -136,10 +136,10 @@ def build(root: Path, step: str = "1.1") -> Path:
 ## 一 审核
 
 {table(["文档名称", "被审件指纹", "审核判定"],
-       [["D-1-1-" + step + ".md", sha8(d1), "齐"],
-        ["D-1-2-" + step + ".md", sha8(d2), "齐"],
-        ["D-1-3-" + step + ".md", sha8(d3), "齐"],
-        ["D-1-6-" + step + ".md", sha8(d6), "齐"],
+       [[d1.name, sha8(d1), "齐"],
+        [d2.name, sha8(d2), "齐"],
+        [d3.name, sha8(d3), "齐"],
+        [d6.name, sha8(d6), "齐"],
         ["产出1.md", sha8(out), "齐"]])}
 """, encoding="utf-8")
 

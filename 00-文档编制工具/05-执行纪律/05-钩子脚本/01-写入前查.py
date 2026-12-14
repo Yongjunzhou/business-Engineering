@@ -26,8 +26,9 @@ from _钩子共用 import (  # noqa: E402
     active_state, ensure_stdio, is_under, marker_state, owner_session, state_at,
 )
 from 脚本底座 import (  # noqa: E402
-    EXEMPT_FILE, ROOT, exempted, find_table, open_red_card, parse_tables,
-    read_json_file, read_progress, read_text, resolve_location, row_get,
+    EXEMPT_FILE, ROOT, exempted, find_process_doc, find_table, open_red_card,
+    parse_tables, read_json_file, read_progress, read_text, resolve_location,
+    row_get,
 )
 
 PROTECTED = {
@@ -187,7 +188,7 @@ def bash_targets(cmd: str) -> list[str]:
 def plan_paths(st: dict, root: Path) -> tuple[list[Path] | None, Path]:
     step = str(st.get("current_step") or "")
     step_dir = Path(str(st.get("step_dir") or ""))
-    p = step_dir / f"D-1-2-{step}.md"
+    p = find_process_doc(step_dir, "D-1-2", step)
     if not p.is_file():
         return None, p
     t = find_table(parse_tables(read_text(p)), "产出文档")

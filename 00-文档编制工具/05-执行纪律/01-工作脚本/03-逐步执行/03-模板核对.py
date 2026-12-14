@@ -21,7 +21,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    TOOL_DIR, ensure_utf8, find_task_root, load_profile, parse_tables, read_text,
+    TOOL_DIR, ensure_utf8, find_process_doc, find_task_root, load_profile,
+    parse_tables, read_text,
 )
 
 PROFILE_DIR = TOOL_DIR / "03-判据参数"
@@ -148,8 +149,8 @@ def resolve_mode(arg: str, step: Path) -> str:
                 except Exception:
                     pass
     # 旧表形状识别：试跑件仍用六项表头，按 legacy 放行；新件用十一项表头，严核。
-    d1 = step / f"D-1-1-{step.name}.md"
-    if d1.is_file():
+    d1 = find_process_doc(step, "D-1-1", step.name)
+    if d1 and d1.is_file():
         for t in parse_tables(read_text(d1)):
             if "六项名称" in t["header"] or "是否齐备" in t["header"]:
                 return "legacy"

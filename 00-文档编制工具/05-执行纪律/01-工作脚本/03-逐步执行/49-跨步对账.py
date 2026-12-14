@@ -33,7 +33,9 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text, sha8  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    ensure_utf8, find_process_doc, parse_tables, read_text, sha8,
+)
 
 
 def table_with(tables, *cols):
@@ -65,8 +67,8 @@ def prose_count(body: Path) -> int:
 
 
 def check6(root: Path, d8: Path) -> int:
-    d6 = root / "6.6" / "D-1-3-6.6.md"
-    d68 = root / "6.8" / "D-1-3-6.8.md"
+    d6 = find_process_doc(root / "6.6", "D-1-3", "6.6")
+    d68 = find_process_doc(root / "6.8", "D-1-3", "6.8")
     body = root / "4.4" / "正文.md"
     for p in (d6, d68, d8, body):
         if not p.is_file():
@@ -146,11 +148,11 @@ def main() -> int:
     args = ap.parse_args()
 
     root = Path(args.task_root)
-    if Path(args.d3).name.startswith("D-1-3-6."):
+    if re.search(r"[-/]6\.\d+\.md$", str(args.d3)):
         code = check6(root, Path(args.d3))
         return 0 if args.report else code
-    d5 = root / "5.6" / "D-1-3-5.6.md"
-    d7 = root / "5.7" / "D-1-3-5.7.md"
+    d5 = find_process_doc(root / "5.6", "D-1-3", "5.6")
+    d7 = find_process_doc(root / "5.7", "D-1-3", "5.7")
     d8 = Path(args.d3)
     body = root / "4.4" / "正文.md"
     for p in (d5, d7, d8, body):
@@ -195,7 +197,8 @@ def main() -> int:
         fails.append(f"改动条数不递进：5.6 {n5}、5.7 {n7}、5.8 {n8}")
 
     # 4 一致性四类计数
-    a2 = table_with(parse_tables(read_text(root / "5.2" / "D-1-3-5.2.md")),
+    a2 = table_with(parse_tables(read_text(
+        find_process_doc(root / "5.2", "D-1-3", "5.2"))),
                     "术语", "权威级别", "一致性判定")
     a7 = table_with(t7, "术语", "权威级别", "一致性判定")
     if a2 is None or a7 is None:
@@ -212,7 +215,8 @@ def main() -> int:
                                 or ("正文位置" in h and ("不一致内容" in h or "未收内容" in h))):
                 n += len(t["rows"])
         return n
-    i3 = inc_rows(parse_tables(read_text(root / "5.3" / "D-1-3-5.3.md")))
+    i3 = inc_rows(parse_tables(read_text(
+        find_process_doc(root / "5.3", "D-1-3", "5.3"))))
     i7 = inc_rows(t7)
     i6 = inc_rows(t5) + inc_rows(parse_tables(read_text(root / "5.6" / "代理报告-R3.md")))
     if i7 != i3 + i6:

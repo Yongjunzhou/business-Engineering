@@ -16,7 +16,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import TOOL_DIR, ensure_utf8, session_id, sha8_text  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    TOOL_DIR, ensure_utf8, process_doc_filename, session_id, sha8_text,
+)
 
 
 def main() -> int:
@@ -227,10 +229,11 @@ def make(clean: Path, out_dir: Path, key: Path, seed: str) -> int:
             parts = p.stem.split("-")
             if len(parts) >= 3:
                 n = parts[2]
-                (step / f"D-1-{n}-{seed}.md").write_text(
+                (step / process_doc_filename(f"D-1-{n}", seed)).write_text(
                     p.read_text(encoding="utf-8", errors="replace"),
                     encoding="utf-8")
-        (step / f"D-1-1-{seed}.md").write_text(positive, encoding="utf-8")
+        (step / process_doc_filename("D-1-1", seed)).write_text(
+            positive, encoding="utf-8")
         for name in ("路由卡.md", "停点动作清单.md"):
             if (src_step / name).is_file():
                 (step / name).write_text(

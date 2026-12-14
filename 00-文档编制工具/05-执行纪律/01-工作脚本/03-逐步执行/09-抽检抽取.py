@@ -16,7 +16,9 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import FAIL, ROOT, TOOL_DIR, ensure_utf8  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    FAIL, ROOT, TOOL_DIR, ensure_utf8, process_doc_filename,
+)
 
 
 def main() -> int:
@@ -96,12 +98,12 @@ def 风险_main() -> int:
             "",
             "## 二 源证",
             "",
-            f"打开 `{step_dir}/D-1-1-文档审核依据研读记录.md` 的读据表；"
+            f"打开 `{step_dir}/{process_doc_filename('D-1-1', s)}` 的读据表；"
             "逐行核对引句、行号、指纹。",
             "",
             "## 三 果证",
             "",
-            f"打开 `{step_dir}/D-1-5-分项展示.md` 与产出落点；"
+            f"打开 `{step_dir}/{process_doc_filename('D-1-5', s)}` 与产出落点；"
             "核对摘句与指纹。",
             "",
             "## 四 复跑",

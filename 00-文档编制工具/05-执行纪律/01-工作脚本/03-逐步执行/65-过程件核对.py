@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""过程件核对：发布次序、结果记录结束时间、审核指纹、例证不同句。
+"""过程件核对：文件名形状、发布次序、结果记录结束时间、审核指纹、例证不同句。
 
 用法：
     python 65-过程件核对.py --task-root <根> --step-dir <步> [--report]
 
-三项：
+五项：
+    文件名  过程件文件名须为「编号-短名-步号」；缺短名或短名不符即红。
     次序  发布阶段按 计划→源→内容→结果→审核→记录→展示；非修订不得回退。
-          内容与结果发布不晚于 D-1-3 结束；审核、记录、展示不早于结束。
           结果之后有修订发布，D-1-3 须有「修订」行。
+    结束  内容与结果发布不晚于 D-1-3 结束；审核、记录、展示不早于结束。
     审核  D-1-4 须有「被审件指纹」列；逐行与现行件比，不符即审核过期。
     例证  D-1-1 的反例摘句不得与合例同句；只引规则原句的记 WARN。
 
@@ -25,7 +26,10 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, publish_stages, read_text, sha8  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    ensure_utf8, find_process_doc, parse_tables, process_doc_name,
+    publish_stages, read_text, sha8,
+)
 
 _PUBLISH = publish_stages()
 STAGES = {k: (v["stage"], v["name"]) for k, v in _PUBLISH["stages"].items()}
@@ -51,7 +55,7 @@ def ts_of(s: str):
 
 
 def end_of_d3(step_dir: Path, step: str):
-    p = step_dir / f"D-1-3-{step}.md"
+    p = find_process_doc(step_dir, "D-1-3", step)
     if not p.is_file():
         return None, "缺 D-1-3"
     text = read_text(p)
@@ -91,6 +95,26 @@ def events(task_root: Path, step: str) -> list[dict]:
             continue
         out.append(rec)
     return out
+
+
+_NAME_RE = re.compile(r"^D-1-([1-6])-(.+)-(.+)\.md$")
+
+
+def check_names(step_dir: Path, step: str) -> list[str]:
+    """过程件文件名须是「编号-四至六汉字短名-步号」；纯编号按形状充数。"""
+    fs: list[str] = []
+    for p in sorted(step_dir.glob("D-1-*.md")):
+        m = _NAME_RE.match(p.name)
+        if not m:
+            fs.append(f"过程件文件名缺短名：{p.name}；应为 D-1-x-短名-步号.md")
+            continue
+        code = f"D-1-{m.group(1)}"
+        want = process_doc_name(code)
+        if m.group(2) != want:
+            fs.append(f"过程件短名不符：{p.name}；{code} 应为「{want}」")
+        if m.group(3) != step:
+            fs.append(f"过程件步号不符：{p.name}；本步 {step}")
+    return fs
 
 
 def check_order(task_root: Path, step_dir: Path, step: str) -> list[str]:
@@ -139,14 +163,14 @@ def check_order(task_root: Path, step_dir: Path, step: str) -> list[str]:
         if n in (4, 5, 6) and (end - t).total_seconds() > TOL:
             fs.append(f"{sname}发布早于 D-1-3 结束：{Path(name).name} {t:%H:%M:%S} < {end:%H:%M:%S}")
     if any(e.get("revision") for e in evs):
-        p = step_dir / f"D-1-3-{step}.md"
+        p = find_process_doc(step_dir, "D-1-3", step)
         if p.is_file() and "修订" not in read_text(p):
             fs.append("有修订发布，但 D-1-3 没有「修订」行")
     return fs
 
 
 def check_audit(step_dir: Path, step: str) -> list[str]:
-    p = step_dir / f"D-1-4-{step}.md"
+    p = find_process_doc(step_dir, "D-1-4", step)
     if not p.is_file():
         return ["缺 D-1-4"]
     fs: list[str] = []
@@ -177,7 +201,7 @@ def check_audit(step_dir: Path, step: str) -> list[str]:
 
 
 def check_examples(step_dir: Path, step: str) -> tuple[list[str], list[str]]:
-    p = step_dir / f"D-1-1-{step}.md"
+    p = find_process_doc(step_dir, "D-1-1", step)
     if not p.is_file():
         return ["缺 D-1-1"], []
     fs: list[str] = []
@@ -218,7 +242,7 @@ def check_bias(task_root: Path, step_dir: Path, step: str) -> list[str]:
     revised = any(e.get("revision") for e in evs) or len(outs) != len(set(outs))
     if not revised:
         return []
-    p = step_dir / f"D-1-3-{step}.md"
+    p = find_process_doc(step_dir, "D-1-3", step)
     if not p.is_file():
         return []
     lines = p.read_text(encoding="utf-8").splitlines()
@@ -337,6 +361,7 @@ def main() -> int:
     step = step_dir.name
     fs: list[str] = []
     warns: list[str] = []
+    fs += check_names(step_dir, step)
     fs += check_order(task_root, step_dir, step)
     fs += check_bias(task_root, step_dir, step)
     fs += check_evidence(task_root, step_dir, step)

@@ -29,7 +29,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import approved, ensure_utf8, parse_tables, read_text, sha8  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    approved, ensure_utf8, find_process_doc, parse_tables, read_text, sha8,
+)
 
 CANDIDATE_NAMES = ("完成声明.md", "未完成声明.md", "交付说明.md")
 TYPE_WORDS = ("声明类型", "类型", "声明")
@@ -225,7 +227,7 @@ def real_name_record(task_root: Path, step: str, step_dir: Path,
             candidates[x.resolve()] = sha8(x)
 
     add(artifact)
-    add(step_dir / f"D-1-3-{step}.md")
+    add(find_process_doc(step_dir, "D-1-3", step))
     add(entry_file(task_root))
     if not candidates:
         return False, "没有可绑的确认件（声明、D-1-3、入口文件都不在）"

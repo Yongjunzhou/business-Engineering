@@ -13,7 +13,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    ensure_utf8, find_process_doc, parse_tables, read_text,
+)
 
 
 def get(cells, header, name):
@@ -56,7 +58,8 @@ def main() -> int:
         quote = get(cells, table["header"], "原文引句")
         old_fp = get(cells, table["header"], "指纹")
         cmd = [sys.executable, str(tool), "取引句",
-               "--step", step, "--file", f"{args.upstream}/D-1-3-{args.upstream}.md",
+               "--step", step, "--file",
+               str(find_process_doc(args.upstream, "D-1-3", args.upstream)),
                "--lines", lines, "--match", quote, "--for", f"{step} 重取 {args.upstream}",
                "--task-root", str(root)]
         r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)

@@ -24,7 +24,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text, sha8  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    ensure_utf8, find_process_doc, parse_tables, read_text, sha8,
+)
 
 REPO = Path(__file__).resolve().parents[4]
 INFRA = ("路由卡", "停点动作清单", "审查拆分单", "审查回执", "读者回执",
@@ -44,7 +46,7 @@ def resolve(text: str, bases: list[Path]) -> Path:
 
 
 def display_file(step_dir: Path) -> Path | None:
-    p = step_dir / f"D-1-5-{step_dir.name}.md"
+    p = find_process_doc(step_dir, "D-1-5", step_dir.name)
     if p.is_file():
         return p
     hits = sorted(step_dir.glob("D-1-5-*.md"))

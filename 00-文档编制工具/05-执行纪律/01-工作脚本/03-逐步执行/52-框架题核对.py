@@ -3,8 +3,8 @@
 """框架题核对：框架结构表的块题、节题逐条对正文 H2、H3。
 
 用法：
-    python 52-框架题核对.py <D-1-3-6.1.md> --task-root <任务根>
-        [--framework 3.1/D-1-3-3.1.md] [--body 4.4/正文.md] [--report]
+    python 52-框架题核对.py <D-1-3-结果记录-6.1.md> --task-root <任务根>
+        [--framework 3.1/D-1-3-结果记录-3.1.md] [--body 4.4/正文.md] [--report]
 
 判据：
     1. 正文 H2 为块题集合，H3 为节题集合。
@@ -22,7 +22,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    ensure_utf8, find_process_doc, parse_tables, read_text,
+)
 
 H2 = re.compile(r"^##\s+(.+?)\s*$")
 H3 = re.compile(r"^###\s+(.+?)\s*$")
@@ -72,7 +74,8 @@ def main() -> int:
 
     root = Path(a.task_root)
     body = Path(a.body) if a.body else root / "4.4" / "正文.md"
-    frame = Path(a.framework) if a.framework else root / "3.1" / "D-1-3-3.1.md"
+    frame = (Path(a.framework) if a.framework
+             else find_process_doc(root / "3.1", "D-1-3", "3.1"))
     if not body.is_file():
         print(f"正文不存在：{body}")
         return 2

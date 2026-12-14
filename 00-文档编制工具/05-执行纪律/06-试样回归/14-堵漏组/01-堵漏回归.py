@@ -45,7 +45,7 @@ def broker_case() -> bool:
     root = Path(tempfile.mkdtemp(prefix="broker-")).resolve()
     try:
         (root / "1.1").mkdir()
-        out = root / "1.1" / "D-1-3-1.1.md"
+        out = root / "1.1" / "D-1-3-结果记录-1.1.md"
         out.write_text("# old\n", encoding="utf-8")
         src = root / "1.1" / "src.md"
         src.write_text("# D-1-3\n\n开始 2026-01-01 10:00，结束 2099-01-01 10:00。\n",

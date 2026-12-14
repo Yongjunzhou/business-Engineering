@@ -27,33 +27,33 @@ def sha8(p: Path) -> str:
 def build(root: Path, *, swap_plan=False, bad_fp=False, same_quote=False) -> Path:
     step = root / "1.1"
     step.mkdir(parents=True)
-    src = step / "D-1-1-1.1.md"
+    src = step / "D-1-1-研读记录-1.1.md"
     good = "合例摘句：目的写一句概括。"
     bad = good if same_quote else "反例摘句：目的写成提升效率的口号。"
     src.write_text(
         "# 研读记录\n\n| 项目编号 | 例别类型 | 原文摘句 |\n|---|---|---|\n"
         f"| E-01 | 合例 | {good} |\n| E-02 | 反例 | {bad} |\n", encoding="utf-8")
-    (step / "D-1-2-1.1.md").write_text("# 计划\n", encoding="utf-8")
+    (step / "D-1-2-计划清单-1.1.md").write_text("# 计划\n", encoding="utf-8")
     content = step / "内容.md"
     content.write_text("# 内容\n", encoding="utf-8")
-    (step / "D-1-3-1.1.md").write_text(
+    (step / "D-1-3-结果记录-1.1.md").write_text(
         "# 结果\n\n开始 2026-12-13 10:00:00，结束 2026-12-13 10:00:03。\n",
         encoding="utf-8")
     fp = "deadbeef" if bad_fp else sha8(src)
-    (step / "D-1-4-1.1.md").write_text(
+    (step / "D-1-4-审核记录-1.1.md").write_text(
         "# 审核\n\n| 文档名称 | 被审件指纹 | 判定 |\n|---|---|---|\n"
-        f"| D-1-1-1.1.md | {fp} | 通过 |\n", encoding="utf-8")
-    (step / "D-1-6-1.1.md").write_text("# 记录\n", encoding="utf-8")
-    (step / "D-1-5-1.1.md").write_text("# 展示\n", encoding="utf-8")
+        f"| D-1-1-研读记录-1.1.md | {fp} | 通过 |\n", encoding="utf-8")
+    (step / "D-1-6-展示记录-1.1.md").write_text("# 记录\n", encoding="utf-8")
+    (step / "D-1-5-分项展示-1.1.md").write_text("# 展示\n", encoding="utf-8")
 
     seq = [
-        ("D-1-2-1.1.md", 0, "计划", "10:00:00"),
-        ("D-1-1-1.1.md", 1, "源", "10:00:01"),
+        ("D-1-2-计划清单-1.1.md", 0, "计划", "10:00:00"),
+        ("D-1-1-研读记录-1.1.md", 1, "源", "10:00:01"),
         ("内容.md", 2, "内容", "10:00:02"),
-        ("D-1-3-1.1.md", 3, "结果", "10:00:03"),
-        ("D-1-4-1.1.md", 4, "审核", "10:00:04"),
-        ("D-1-6-1.1.md", 5, "记录", "10:00:05"),
-        ("D-1-5-1.1.md", 6, "展示", "10:00:06"),
+        ("D-1-3-结果记录-1.1.md", 3, "结果", "10:00:03"),
+        ("D-1-4-审核记录-1.1.md", 4, "审核", "10:00:04"),
+        ("D-1-6-展示记录-1.1.md", 5, "记录", "10:00:05"),
+        ("D-1-5-分项展示-1.1.md", 6, "展示", "10:00:06"),
     ]
     if swap_plan:
         seq[0], seq[1] = seq[1], seq[0]

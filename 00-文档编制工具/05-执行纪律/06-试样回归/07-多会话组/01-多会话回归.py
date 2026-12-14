@@ -99,7 +99,7 @@ def make_task(root, name, sid, monitor="关", gate=FAIL_GATE):
         "monitor_mode": state["monitor_mode"],
         "owner": {"session_id": sid, "pid": 0},
     })
-    (step / "D-1-3-1.1.md").write_text(
+    (step / "D-1-3-结果记录-1.1.md").write_text(
         "# 执行结果\n\n开始 2026-01-01 10:00 结束 2026-01-01 10:01\n",
         encoding="utf-8")
     return task

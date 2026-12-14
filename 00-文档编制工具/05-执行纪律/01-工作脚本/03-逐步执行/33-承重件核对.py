@@ -18,7 +18,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import load_profile, parse_tables, read_text  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    find_process_doc, load_profile, parse_tables, read_text,
+)
 
 REPO = Path(__file__).resolve().parents[4]
 REG = REPO / "00-文档编制工具/05-执行纪律/03-判据参数/06-承重件类型/01-承重件类型.json"
@@ -152,7 +154,7 @@ def check_rule_coverage(step: Path, root: Path,
     rules = required_rules(step.name)
     if not rules:
         return [], []
-    d1 = step / f"D-1-1-{step.name}.md"
+    d1 = find_process_doc(step, "D-1-1", step.name)
     if not d1.is_file():
         return ["缺 D-1-1，本步必读规则无法核"], []
     by_file: dict[str, list[dict]] = {}
@@ -197,7 +199,7 @@ def check_review_coverage(step: Path, mode: str = "strict") -> tuple[list[str], 
     """按 D-1-1 声明的质量等级，核审查规则是否读到位。"""
     if mode == "off":
         return [], []
-    d1 = step / f"D-1-1-{step.name}.md"
+    d1 = find_process_doc(step, "D-1-1", step.name)
     if not d1.is_file():
         return ["缺 D-1-1，审查规则无法核"], []
     text = read_text(d1)
@@ -256,7 +258,7 @@ def check_audit_basis(step: Path, mode: str = "strict") -> tuple[list[str], list
     """D-1-1 的过程文档审核依据表：表在、六列有值、审核依据写条款。"""
     if mode == "off":
         return [], []
-    d1 = step / f"D-1-1-{step.name}.md"
+    d1 = find_process_doc(step, "D-1-1", step.name)
     if not d1.is_file():
         return ["缺 D-1-1，过程文档审核依据无法核"], []
     t = next((x for x in parse_tables(read_text(d1))

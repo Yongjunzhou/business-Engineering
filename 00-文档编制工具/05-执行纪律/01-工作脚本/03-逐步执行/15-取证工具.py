@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     Ledger, active_state, atomic_write_text, claim_document, document_conflict,
     ensure_utf8, find_task_root, new_run_id, owner_session, parse_ranges,
-    publish_stages, read_text, session_id, sha8, state_at,
+    find_process_doc, publish_stages, read_text, session_id, sha8, state_at,
 )
 
 REPO = Path(__file__).resolve().parents[4]
@@ -223,8 +223,8 @@ def 发布链_main() -> int:
     files: list[tuple[str, Path]] = []
     for key in order:
         if key.startswith("D-1-"):
-            f = stage_dir / f"{key}-{args.step}.md"
-            if not f.is_file():
+            f = find_process_doc(stage_dir, key, args.step)
+            if f is None or not f.is_file():
                 print(f"发布链不发半套：缺 {f.name}")
                 return 2
             files.append((key, f))

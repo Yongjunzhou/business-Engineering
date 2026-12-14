@@ -3,7 +3,7 @@
 """概念覆盖：正文里高频出现、清单未收的候选词，逐条列出。
 
 用法：
-    python 46-概念覆盖.py <D-1-3-5.1.md> --task-root <任务根>
+    python 46-概念覆盖.py <D-1-3-结果记录-5.1.md> --task-root <任务根>
         [--body 4.4/正文.md] [--min-count 3] [--report]
 
 判据：

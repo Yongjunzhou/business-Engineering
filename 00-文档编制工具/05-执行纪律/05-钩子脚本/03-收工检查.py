@@ -21,10 +21,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
 from _钩子共用 import active_state, ensure_stdio, marker_state, run_checks  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    ROOT, atomic_write_text, exempted, find_table, first_unpassed, load_profile,
-    new_run_id, open_red_card, parse_split_sheet, parse_tables, read_progress,
-    read_text, resolve_location, row_get, set_progress, sha8, split_sheet_ok,
-    step_by_id, stop_event,
+    ROOT, atomic_write_text, exempted, find_process_doc, find_table,
+    first_unpassed, load_profile, new_run_id, open_red_card, parse_split_sheet,
+    parse_tables, read_progress, read_text, resolve_location, row_get,
+    set_progress, sha8, split_sheet_ok, step_by_id, stop_event,
 )
 from 段授权模型 import get_segment, registered_pause, step_index  # noqa: E402
 from 来源锁 import source_problems  # noqa: E402
@@ -33,7 +33,7 @@ from 来源锁 import source_problems  # noqa: E402
 def result_started_before_batch(st: dict) -> bool:
     """D-1-3 的开始是否早于本批 issued_at；早于才按历史返工读全量事件。"""
     step = str(st.get("current_step") or "")
-    d = Path(str(st.get("step_dir") or "")) / f"D-1-3-{step}.md"
+    d = find_process_doc(str(st.get("step_dir") or ""), "D-1-3", step)
     try:
         text = d.read_text(encoding="utf-8", errors="replace")
     except Exception:
@@ -88,7 +88,7 @@ def reader_check(step_dir: str, task_root: str, min_routes: int,
 
 def backfill_check(step_dir: str, task_root: str, step: str, title_step: str,
                    form_artifact: str = "") -> subprocess.CompletedProcess:
-    d3 = Path(step_dir) / f"D-1-3-{step}.md"
+    d3 = find_process_doc(step_dir, "D-1-3", step)
     if not d3.is_file():
         return subprocess.CompletedProcess([], 1, "", f"缺结果件：{d3.name}")
     cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "35-改题回填核对.py"),
@@ -202,7 +202,7 @@ def planned_outputs(st: dict) -> list[dict]:
     """从本步 D-1-2 的产出文档列取计划落点与指纹，供前步保护用。"""
     step = str(st.get("current_step") or "")
     step_dir = Path(str(st.get("step_dir") or ""))
-    p = step_dir / f"D-1-2-{step}.md"
+    p = find_process_doc(step_dir, "D-1-2", step)
     if not p.is_file():
         return []
     t = find_table(parse_tables(read_text(p)), "产出文档")

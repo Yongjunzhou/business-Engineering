@@ -17,6 +17,9 @@ import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 脚本底座 import find_process_doc  # noqa: E402
+
 TIME_RE = re.compile(
     r"开始\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?)"
     r".*?结束\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?)"
@@ -208,7 +211,7 @@ def main() -> int:
         return 2
 
     out: list[str] = []
-    result = step_dir / f"D-1-3-{step}.md"
+    result = find_process_doc(step_dir, "D-1-3", step)
     if not result.is_file():
         print(f"缺执行结果记录：{result}")
         return 2

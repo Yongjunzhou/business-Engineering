@@ -210,6 +210,46 @@ def row_has(header: list[str], name: str) -> bool:
     return any(name in h for h in header)
 
 
+PROCESS_DOCS = {
+    "D-1-1": "研读记录",
+    "D-1-2": "计划清单",
+    "D-1-3": "结果记录",
+    "D-1-4": "审核记录",
+    "D-1-5": "分项展示",
+    "D-1-6": "展示记录",
+}
+
+
+def process_doc_name(code: str) -> str:
+    return PROCESS_DOCS.get(str(code), "")
+
+
+def process_doc_filename(code: str, step_id: str) -> str:
+    """过程件文件名：编号-短名-步号.md；未登记短名的退回旧形状。"""
+    name = process_doc_name(code)
+    return f"{code}-{name}-{step_id}.md" if name else f"{code}-{step_id}.md"
+
+
+def process_doc_path(step_dir, code: str, step_id: str) -> Path:
+    return Path(step_dir) / process_doc_filename(code, step_id)
+
+
+def find_process_doc(step_dir, code: str, step_id: str = ""):
+    """先认新名，再认旧名，最后按编号通配；旧现场仍可读。
+
+    找不到时返回新名路径（一个不存在的 Path），调用方照常 .is_file() 判缺件。
+    """
+    d = Path(step_dir)
+    if step_id:
+        for name in (process_doc_filename(code, step_id), f"{code}-{step_id}.md"):
+            p = d / name
+            if p.is_file():
+                return p
+        return d / process_doc_filename(code, step_id)
+    found = artifact(d, int(str(code)[-1]))
+    return found or (d / f"{code}.md")
+
+
 def artifact(step_dir, n: int):
     step_dir = Path(step_dir)
     for p in sorted(step_dir.glob(f"D-1-{n}-*.md")):

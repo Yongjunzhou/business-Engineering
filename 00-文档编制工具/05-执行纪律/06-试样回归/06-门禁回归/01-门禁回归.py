@@ -46,7 +46,7 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
         (root / "批次状态.json").write_text(
             json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
         step = root / "4.4"
-        d1 = step / "D-1-1-4.4.md"
+        d1 = step / "D-1-1-研读记录-4.4.md"
         guide_path = REPO / "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
         guide_text = guide_path.read_text(encoding="utf-8")
         gline = next(i for i, ln in enumerate(guide_text.splitlines(), 1)
@@ -89,51 +89,51 @@ def make_root(active: bool = False, stage_exit: str = "", closed: bool = True) -
             "| Q-03 | 00-文档编制工具/02-规则集合/01-文风优化.md | 259 | 0e31baf6 | "
             "r3 | 10:00 | 10:00 | 本节管词层，要在全篇一次扫净。 |\n",
             encoding="utf-8")
-        (step / "D-1-2-4.4.md").write_text(
+        (step / "D-1-2-计划清单-4.4.md").write_text(
             "# 执行计划\n\n"
             "| 项目编号 | 计划事项 | 依据条款 | 产出文档 | 判据条款 | 审查角色 |\n"
             "|---|---|---|---|---|---|\n"
             "| A-01 | 重做正文 | 7.4.4 | 正文初稿 | 7.4.4 | 主笔 |\n",
             encoding="utf-8")
-        d3 = step / "D-1-3-4.4.md"
+        d3 = step / "D-1-3-结果记录-4.4.md"
         d3.write_text(
             "# 执行结果\n\n开始 2026-01-01 10:00:00 结束 2026-01-01 10:00:03\n",
             encoding="utf-8")
         fp3 = hashlib.sha256(d3.read_bytes()).hexdigest()[:8]
         fp1 = hashlib.sha256(d1.read_bytes()).hexdigest()[:8]
-        (step / "D-1-4-4.4.md").write_text(
+        (step / "D-1-4-审核记录-4.4.md").write_text(
             "# 审核\n\n| 文档名称 | 被审件指纹 | 判定 |\n|---|---|---|\n"
-            f"| D-1-1-4.4.md | {fp1} | 通过 |\n", encoding="utf-8")
-        (step / "D-1-6-4.4.md").write_text("# 展示记录\n", encoding="utf-8")
+            f"| D-1-1-研读记录-4.4.md | {fp1} | 通过 |\n", encoding="utf-8")
+        (step / "D-1-6-展示记录-4.4.md").write_text("# 展示记录\n", encoding="utf-8")
         (root / "五查运行台账.jsonl").write_text(
             json.dumps({"run_id": "gate-run", "command": "gate test",
                         "exit": 0, "ts": "2026-01-01 10:00", "role": "writer",
                         "summary": {}}, ensure_ascii=False) + "\n",
             encoding="utf-8")
-        fp2 = hashlib.sha256((step / "D-1-2-4.4.md").read_bytes()).hexdigest()[:8]
-        fp4 = hashlib.sha256((step / "D-1-4-4.4.md").read_bytes()).hexdigest()[:8]
-        fp6 = hashlib.sha256((step / "D-1-6-4.4.md").read_bytes()).hexdigest()[:8]
+        fp2 = hashlib.sha256((step / "D-1-2-计划清单-4.4.md").read_bytes()).hexdigest()[:8]
+        fp4 = hashlib.sha256((step / "D-1-4-审核记录-4.4.md").read_bytes()).hexdigest()[:8]
+        fp6 = hashlib.sha256((step / "D-1-6-展示记录-4.4.md").read_bytes()).hexdigest()[:8]
         fp_guide = hashlib.sha256(
             (REPO / "00-文档编制工具/00-指南手册/00-文档编制通用指南.md").read_bytes()
         ).hexdigest()[:8]
-        d5 = step / "D-1-5-4.4.md"
+        d5 = step / "D-1-5-分项展示-4.4.md"
         d5.write_text(
             "| 序号 | 展示项目 | 内容落点 | 文件指纹 |\n"
             "|---|---|---|---|\n"
-            f"| 1 | D-1-1 | D-1-1-4.4.md | {fp1} |\n"
-            f"| 2 | D-1-2 | D-1-2-4.4.md | {fp2} |\n"
-            f"| 3 | D-1-3 | D-1-3-4.4.md | {fp3} |\n"
-            f"| 4 | D-1-4 | D-1-4-4.4.md | {fp4} |\n"
-            f"| 5 | D-1-6 | D-1-6-4.4.md | {fp6} |\n"
+            f"| 1 | D-1-1 | D-1-1-研读记录-4.4.md | {fp1} |\n"
+            f"| 2 | D-1-2 | D-1-2-计划清单-4.4.md | {fp2} |\n"
+            f"| 3 | D-1-3 | D-1-3-结果记录-4.4.md | {fp3} |\n"
+            f"| 4 | D-1-4 | D-1-4-审核记录-4.4.md | {fp4} |\n"
+            f"| 5 | D-1-6 | D-1-6-展示记录-4.4.md | {fp6} |\n"
             f"| 6 | 约束本件的规则与范例 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {fp_guide} |\n",
             encoding="utf-8")
         ev = [
-            ("D-1-2-4.4.md", 0, "计划", "09:59:59"),
-            ("D-1-1-4.4.md", 1, "源", "10:00:00"),
-            ("D-1-3-4.4.md", 3, "结果", "10:00:02"),
-            ("D-1-4-4.4.md", 4, "审核", "10:00:03"),
-            ("D-1-6-4.4.md", 5, "记录", "10:00:04"),
-            ("D-1-5-4.4.md", 6, "展示", "10:00:05"),
+            ("D-1-2-计划清单-4.4.md", 0, "计划", "09:59:59"),
+            ("D-1-1-研读记录-4.4.md", 1, "源", "10:00:00"),
+            ("D-1-3-结果记录-4.4.md", 3, "结果", "10:00:02"),
+            ("D-1-4-审核记录-4.4.md", 4, "审核", "10:00:03"),
+            ("D-1-6-展示记录-4.4.md", 5, "记录", "10:00:04"),
+            ("D-1-5-分项展示-4.4.md", 6, "展示", "10:00:05"),
         ]
         (root / "取证事件.jsonl").write_text(
             "\n".join(json.dumps({

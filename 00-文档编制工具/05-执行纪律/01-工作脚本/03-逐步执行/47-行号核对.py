@@ -22,7 +22,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ROOT, ensure_utf8, parse_tables, read_text  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    ROOT, ensure_utf8, find_process_doc, parse_tables, read_text,
+)
 
 REF = re.compile(r"([^\s：:，；、|「」]+)\s*[:：]\s*(\d+)")
 LINE = re.compile(r"第\s*(\d+)\s*行")
@@ -43,7 +45,7 @@ def resolve(path_text: str, root: Path) -> Path | None:
     if path_text in ALIAS and ALIAS[path_text].is_file():
         return ALIAS[path_text]
     if path_text == "1.7":
-        c = root / "1.7" / "D-1-3-1.7.md"
+        c = find_process_doc(root / "1.7", "D-1-3", "1.7")
         if c.is_file():
             return c
     return None

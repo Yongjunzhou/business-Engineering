@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ROOT, ensure_utf8, read_text  # noqa: E402
+from 脚本底座 import ROOT, ensure_utf8, find_process_doc, read_text  # noqa: E402
 
 RULES = ROOT / "00-文档编制工具" / "05-执行纪律" / "03-判据参数" / "09-规则归属" / "01-规则归属.json"
 
@@ -71,10 +71,10 @@ def pick_example(rules: dict, typ: str) -> tuple[str, str, str]:
 
 
 def step_has(step: Path, expected: str) -> tuple[bool, str]:
-    for name in (f"D-1-5-{step.name}.md", f"D-1-1-{step.name}.md"):
-        p = step / name
+    for code in ("D-1-5", "D-1-1"):
+        p = find_process_doc(step, code, step.name)
         if p.is_file() and expected in read_text(p):
-            return True, name
+            return True, p.name
     return False, ""
 
 

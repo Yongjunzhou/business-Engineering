@@ -12,7 +12,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    ensure_utf8, find_process_doc, parse_tables, read_text,
+)
 
 
 def get(cells, header, name):
@@ -38,9 +40,11 @@ def main() -> int:
         return 2
     step = d3.parent
     task_root = Path(args.task_root) if args.task_root else step
-    src = task_root / args.title_step / f"D-1-3-{args.title_step}.md"
+    src = find_process_doc(task_root / args.title_step, "D-1-3",
+                           args.title_step)
     if not src.is_file():
-        src = step.parent / args.title_step / f"D-1-3-{args.title_step}.md"
+        src = find_process_doc(step.parent / args.title_step, "D-1-3",
+                               args.title_step)
     if not src.is_file():
         print(f"标题清单不存在：{src}")
         return 2

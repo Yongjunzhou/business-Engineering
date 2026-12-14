@@ -21,7 +21,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    ensure_utf8, find_process_doc, parse_tables, read_text,
+)
 
 
 def get(cells, header, name):
@@ -62,7 +64,7 @@ def main() -> int:
         agg_text = read_text(aggregate)
 
     change_map: dict[str, str] = {}
-    d3_step = step / f"D-1-3-{step.name}.md"
+    d3_step = find_process_doc(step, "D-1-3", step.name)
     if d3_step.is_file():
         ct = next((t for t in parse_tables(read_text(d3_step))
                    if "原题面" in t["header"] and "改后题面" in t["header"]), None)
@@ -194,7 +196,7 @@ def main() -> int:
         fails.append("汇总缺确认结论")
 
     if args.require_confirm_event:
-        d3 = step / f"D-1-3-{step.name}.md"
+        d3 = find_process_doc(step, "D-1-3", step.name)
         fp = hashlib.sha256(d3.read_bytes()).hexdigest()[:8] if d3.is_file() else ""
         ev = task_root / "确认事件.jsonl"
         hit = None

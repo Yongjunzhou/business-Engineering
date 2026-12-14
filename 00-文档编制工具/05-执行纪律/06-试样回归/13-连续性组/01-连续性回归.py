@@ -73,7 +73,7 @@ def make_root(end: str, stop_id: str, progress: list[str],
                    ensure_ascii=False), encoding="utf-8")
     step_dir = root / current
     step_dir.mkdir(parents=True, exist_ok=True)
-    (step_dir / "D-1-3-1.1.md").write_text("# x\n", encoding="utf-8")
+    (step_dir / "D-1-3-结果记录-1.1.md").write_text("# x\n", encoding="utf-8")
     st = {
         "active": True, "owner": {"session_id": "", "pid": 0}, "batch": "测试",
         "work_item": "测试-1.1", "focus": "测试-1.1", "mode": "编制型",

@@ -20,7 +20,8 @@ from pathlib import Path
 TOOL_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ensure_utf8, find_table, parse_tables, read_text, resolve_location, row_get,
+    ensure_utf8, find_process_doc, find_table, parse_tables, read_text,
+    resolve_location, row_get,
 )
 
 BRANCHES = tuple(x for x in (
@@ -78,7 +79,7 @@ def main() -> int:
     args = ap.parse_args()
     root = Path(args.task_root).resolve()
     step_dir = Path(args.step_dir).resolve()
-    plan = step_dir / f"D-1-2-{args.step}.md"
+    plan = find_process_doc(step_dir, "D-1-2", args.step)
     if not plan.is_file():
         print(f"[FAIL] 缺计划：{plan}")
         return 1

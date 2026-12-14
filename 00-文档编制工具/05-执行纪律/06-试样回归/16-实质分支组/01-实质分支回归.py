@@ -44,7 +44,7 @@ def substantive(change: str) -> int:
     try:
         target = root / "target.py"
         target.write_text("x = 1\n", encoding="utf-8")
-        (root / "1.1" / "D-1-2-1.1.md").write_text(
+        (root / "1.1" / "D-1-2-计划清单-1.1.md").write_text(
             "# D-1-2\n\n| 项目编号 | 计划事项 | 依据条款 | 产出文档 | 判据条款 | 审查角色 |\n"
             "|---|---|---|---|---|---|\n"
             "| P-01 | 写 | 测试 | target.py | 测试 | 主笔 |\n",
@@ -67,7 +67,7 @@ def branch(rows: str) -> int:
         (tests / "t.py").write_text(
             "def test_cond():\n    pass\n\ndef test_else():\n    pass\n",
             encoding="utf-8")
-        (root / "1.1" / "D-1-2-1.1.md").write_text(
+        (root / "1.1" / "D-1-2-计划清单-1.1.md").write_text(
             "# D-1-2\n\n| 项目编号 | 计划事项 | 依据条款 | 产出文档 | 判据条款 | 审查角色 |\n"
             "|---|---|---|---|---|---|\n"
             "| P-01 | 写 | 测试 | mod.py | 测试 | 主笔 |\n\n"

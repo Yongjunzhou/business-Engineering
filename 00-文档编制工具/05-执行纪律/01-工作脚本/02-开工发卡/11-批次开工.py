@@ -25,8 +25,9 @@ from 脚本底座 import (  # noqa: E402
     ROOT, TOOL_DIR, Ledger, active_states, atomic_write_text, claim_document,
     clause_anchor, concrete_outputs, document_conflict, ensure_utf8,
     first_unpassed, is_under, load_profile, manifest_path_for, owner_session,
-    parse_tables, read_json_file, read_progress, read_text, release_documents,
-    session_id, set_progress, sha8, step_table_anchor, stop_event,
+    parse_tables, process_doc_path, read_json_file, read_progress, read_text,
+    release_documents, session_id, set_progress, sha8, step_table_anchor,
+    stop_event,
 )
 from 工作项状态 import issue_segment, new_work_item  # noqa: E402
 from 段授权模型 import (  # noqa: E402
@@ -585,7 +586,8 @@ def main() -> int:
         "early_stop_streak": 0,
         "early_stop_cursor": "",
         "allowed_outputs": [args.output] + [
-            str(step_dir / f"D-1-{n}-{step['id']}.md") for n in (3, 4, 5, 6)
+            str(process_doc_path(step_dir, f"D-1-{n}", step["id"]))
+            for n in (3, 4, 5, 6)
         ],
         "base_versions": base_versions,
         "target_files": list(profile.get("target_files") or step.get("target_files") or []),

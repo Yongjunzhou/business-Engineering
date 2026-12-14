@@ -30,9 +30,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, active_states, atomic_write_text, ensure_utf8, find_table,
-    owner_session, parse_tables, purge_claims, read_claims, read_json_file,
-    read_progress, read_text, resolve_location, set_progress, sha8,
-    release_documents, session_id,
+    find_process_doc, owner_session, parse_tables, process_doc_path, purge_claims,
+    read_claims,
+    read_json_file, read_progress, read_text, resolve_location, set_progress,
+    sha8, release_documents, session_id,
 )
 from 工作项状态 import (  # noqa: E402
     close as close_item, complete as complete_item, handoff, new_work_item,
@@ -262,7 +263,7 @@ def 重开(args) -> int:
         "work_dir": str(step_dir),
         "work_dir_rel": str(args.work_dir or target.get("work_dir") or step),
         "allowed_outputs": [output] + [
-            str(step_dir / f"D-1-{n}-{step}.md") for n in (3, 4, 5, 6)
+            str(process_doc_path(step_dir, f"D-1-{n}", step)) for n in (3, 4, 5, 6)
         ],
         "passed": False,
         "stop_attempts": 0,
@@ -361,7 +362,7 @@ def 快照(args) -> int:
         return 2
     step = str(args.step or st.get("current_step") or "")
     step_dir = Path(str(st.get("step_dir") or root / step))
-    plan = step_dir / f"D-1-2-{step}.md"
+    plan = find_process_doc(step_dir, "D-1-2", step)
     if not plan.is_file():
         print(f"缺计划：{plan}")
         return 2

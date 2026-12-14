@@ -147,7 +147,7 @@ def check_gate_hardening() -> bool:
                "步", "--task-root", str(tmp), "--step-dir", str(step57)])
     step33 = tmp / "2.3"
     step33.mkdir()
-    (step33 / "D-1-1-2.3.md").write_text(
+    (step33 / "D-1-1-研读记录-2.3.md").write_text(
         "| 材料名称 | 路径 | 判定档次 | 判定理由 | 状态来源 |\n"
         "|---|---|---|---|---|\n"
         "| A | 00-文档编制工具/README.md | 底本 | 正本 |  |\n",
@@ -155,9 +155,9 @@ def check_gate_hardening() -> bool:
     r33 = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"),
                "--task-root", str(tmp), "--step-dir", str(step33)])
     (tmp / "临时" / "9.9").mkdir(parents=True)
-    (tmp / "临时" / "9.9" / "D-1-1-9.9.md").write_text("# x\n", encoding="utf-8")
+    (tmp / "临时" / "9.9" / "D-1-1-研读记录-9.9.md").write_text("# x\n", encoding="utf-8")
     (tmp / "9.9").mkdir()
-    (tmp / "9.9" / "D-1-1-9.9.md").write_text("# x\n", encoding="utf-8")
+    (tmp / "9.9" / "D-1-1-研读记录-9.9.md").write_text("# x\n", encoding="utf-8")
     spec = importlib.util.spec_from_file_location(
         "wc", TOOL / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py")
     m = importlib.util.module_from_spec(spec)
@@ -178,15 +178,15 @@ def check_rework_timeline() -> bool:
     }, ensure_ascii=False), encoding="utf-8")
     step = tmp / "3.5"
     step.mkdir()
-    d1 = step / "D-1-1-3.5.md"
+    d1 = step / "D-1-1-研读记录-3.5.md"
     d1.write_text("# 源\n", encoding="utf-8")
-    d3 = step / "D-1-3-3.5.md"
+    d3 = step / "D-1-3-结果记录-3.5.md"
     d3.write_text(
         "| 序号 | 事项 | 起止时间 |\n|---|---|---|\n"
         "| 1 | 读 8.4 | 15:21:31–15:22:00 |\n\n"
         "开始 2026-12-13 15:21:31，结束 2026-12-13 15:22:00。\n",
         encoding="utf-8")
-    d4 = step / "D-1-4-3.5.md"
+    d4 = step / "D-1-4-审核记录-3.5.md"
     d4.write_text("# 审核\n", encoding="utf-8")
     for p, t in ((d1, 1765610491), (d3, 1765610520), (d4, 1765610530)):
         os.utime(p, (t, t))
@@ -214,7 +214,7 @@ def check_rework_timeline() -> bool:
         "| R-01 | 块题 | 无卡点 | 0 | 不改 | — |\n",
         encoding="utf-8")
     fp = hashlib.sha256(rec.read_bytes()).hexdigest()[:8]
-    (step / "D-1-4-3.5.md").write_text(
+    (step / "D-1-4-审核记录-3.5.md").write_text(
         "| 序号 | 文档名称 | 被审件指纹 |\n|---|---|---|\n"
         f"| 1 | 读者回执.md | {fp} |\n", encoding="utf-8")
     r_rec = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "65-过程件核对.py"),
@@ -298,8 +298,8 @@ def check_publish_chain() -> bool:
     tmp = Path(tempfile.mkdtemp(prefix="chain-"))
     stage = tmp / "4.4" / "临时"
     stage.mkdir(parents=True)
-    for n in ("D-1-2-4.4.md", "D-1-1-4.4.md", "D-1-3-4.4.md",
-              "D-1-4-4.4.md", "D-1-6-4.4.md", "D-1-5-4.4.md", "概念清单.md"):
+    for n in ("D-1-2-计划清单-4.4.md", "D-1-1-研读记录-4.4.md", "D-1-3-结果记录-4.4.md",
+              "D-1-4-审核记录-4.4.md", "D-1-6-展示记录-4.4.md", "D-1-5-分项展示-4.4.md", "概念清单.md"):
         (stage / n).write_text("# x\n", encoding="utf-8")
     tool = TOOL / "01-工作脚本" / "03-逐步执行" / "15-取证工具.py"
     r_ok = run([str(tool), "发布链", "--step", "4.4", "--stage-dir", str(stage),
@@ -309,10 +309,10 @@ def check_publish_chain() -> bool:
         lines = [l for l in (r_ok.stdout or "").splitlines() if "\t" in l]
         keys = [l.split("\t")[0] for l in lines]
         order_ok = keys[:3] == ["D-1-2", "D-1-1", "content"]
-    (stage / "D-1-3-4.4.md").unlink()
+    (stage / "D-1-3-结果记录-4.4.md").unlink()
     r_bad = run([str(tool), "发布链", "--step", "4.4", "--stage-dir", str(stage),
                  "--task-root", str(tmp), "--dry-run"])
-    return ok_rule and order_ok and r_bad.returncode == 2 and "缺 D-1-3-4.4.md" in (r_bad.stdout or "")
+    return ok_rule and order_ok and r_bad.returncode == 2 and "缺 D-1-3-结果记录-4.4.md" in (r_bad.stdout or "")
 
 
 def check_idle_ratio() -> bool:
@@ -356,7 +356,7 @@ def check_snapshot_fp() -> bool:
     snap = step / "读据快照" / f"src-{old_fp}.md"
     snap.write_bytes(old.encode("utf-8"))
     src.write_bytes("# 源\n\n改过的第一句。\n第二句。\n".encode("utf-8"))
-    (step / "D-1-1-4.4.md").write_text(
+    (step / "D-1-1-研读记录-4.4.md").write_text(
         "| 文件路径 | 读到行号 | 指纹 | read_id | 原文引句 |\n"
         "|---|---|---|---|---|\n"
         f"| src.md | 3 | {old_fp} | r1 | 第一句。 |\n",
@@ -568,7 +568,7 @@ def check_rule_coverage() -> bool:
     tmp = Path(tempfile.mkdtemp(prefix="rules-"))
     step = tmp / "4.4"
     step.mkdir()
-    d1 = step / "D-1-1-4.4.md"
+    d1 = step / "D-1-1-研读记录-4.4.md"
     audit = ("> 质量等级：一般\n\n"
              "| 项目编号 | 过程文档 | 审核依据 | 要求内容 | 读据位置 | 合例说明 | 反例说明 |\n"
              "|---|---|---|---|---|---|---|\n"

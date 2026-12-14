@@ -1,6 +1,6 @@
 ---
 name: pending-multidoc-two-reports
-description: 多对多严格编制：报告一 v1.18 定稿验收（1845 行，第五问连续性；v1.18 修 1.1）；报告二 v1.1 已验收归档；余报告二派生两项
+description: 多对多严格编制：报告一 v1.19 待验收（过程件文件名短名；v1.18 第五问连续性定稿）；报告二 v1.1 已验收归档；余报告二派生两项
 metadata:
   node_type: memory
   type: project

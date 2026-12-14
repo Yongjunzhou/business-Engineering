@@ -4,7 +4,7 @@
 
 用法：
     python 45-单字扫描.py <正文.md> [--report]
-    python 45-单字扫描.py <D-1-3-6.6.md> --task-root <任务根>
+    python 45-单字扫描.py <D-1-3-结果记录-6.6.md> --task-root <任务根>
         [--body 4.4/正文.md] [--table <单字与指代处理表>] [--report]
 
 口径：
