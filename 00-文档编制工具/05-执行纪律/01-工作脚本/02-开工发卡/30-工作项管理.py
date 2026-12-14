@@ -29,12 +29,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, active_states, atomic_write_text, ensure_utf8, owner_session,
-    purge_claims, read_claims, read_json_file, read_progress,
+    purge_claims, read_claims, read_json_file, read_progress, set_progress,
     release_documents, session_id,
 )
 from 工作项状态 import (  # noqa: E402
-    close as close_item, complete as complete_item, handoff, pause as pause_item,
-    read_state, set_focus, write_state,
+    close as close_item, complete as complete_item, handoff, new_work_item,
+    pause as pause_item, read_state, set_focus, write_state,
 )
 
 
@@ -198,6 +198,136 @@ def 例外(args) -> int:
         "ts": now,
     })
     print(f"已登记例外：{kind}｜{args.reason.strip()}")
+    return 0
+
+
+def 重开(args) -> int:
+    """把一步退回 current，保留台账，记 reopen；段授权挂起，须重签。"""
+    root = Path(args.task_root).resolve()
+    if not (args.confirmer.strip() and args.reason.strip()):
+        print("重开须 --confirmer 与 --reason")
+        return 2
+    sp = root / "批次状态.json"
+    st = read_json_file(sp)
+    if not st:
+        print(f"任务根没有批次状态：{sp}")
+        return 2
+    step = str(args.step).strip()
+    manifest_path = Path(str(st.get("manifest") or ""))
+    if not manifest_path.is_file():
+        print("找不到冻结清单")
+        return 2
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception:
+        print("冻结清单读不了")
+        return 2
+    steps = [s for s in manifest.get("steps", []) if s.get("id") not in ("Start", "End")]
+    target = next((s for s in steps if str(s.get("id")) == step), None)
+    if not target:
+        print(f"清单里没有步 {step}")
+        return 2
+    progress = read_progress(root)
+    rec = (progress.get("steps") or {}).get(step) or {}
+    from_status = str(rec.get("status") or "pending")
+    if from_status not in ("passed", "failed", "current"):
+        print(f"步 {step} 状态是 {from_status}；只重开已过、已失败或正在做的步")
+        return 2
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    sid = session_id()
+    step_dir = root / (args.work_dir or target.get("work_dir") or step)
+    step_dir.mkdir(parents=True, exist_ok=True)
+    output = args.output.strip() or str(step_dir / "01-改动记录.md")
+    batch = str(st.get("batch") or "")
+    work_item = f"{batch}-{step}"
+    new_work_item(root, work_item, output, str(st.get("mode") or "编制型"), batch, sid)
+    seg = st.get("segment") or {}
+    if seg:
+        seg["status"] = "挂起"
+        st["segment"] = seg
+        Ledger(root / "停点台账.jsonl").append({
+            "event": "segment_status", "segment": seg.get("id", ""),
+            "status": "挂起", "reason": "重开一步，段授权挂起",
+            "ts": now,
+        })
+    st.update({
+        "active": True,
+        "owner": {"session_id": sid, "pid": os.getpid(), "started_at": now},
+        "work_item": work_item,
+        "focus": work_item,
+        "current_step": step,
+        "step_dir": str(step_dir),
+        "work_dir": str(step_dir),
+        "work_dir_rel": str(args.work_dir or target.get("work_dir") or step),
+        "allowed_outputs": [output] + [
+            str(step_dir / f"D-1-{n}-{step}.md") for n in (3, 4, 5, 6)
+        ],
+        "passed": False,
+        "stop_attempts": 0,
+        "early_stop_streak": 0,
+        "early_stop_cursor": "",
+        "issued_at": now,
+        "reopened": {"by": args.confirmer.strip(), "reason": args.reason.strip(),
+                     "at": now, "from": from_status},
+    })
+    atomic_write_text(sp, json.dumps(st, ensure_ascii=False, indent=2))
+    set_progress(root, step, "current", batch=batch, step_dir=str(step_dir))
+    Ledger(root / "开关台账.jsonl").append({
+        "event": "reopen", "step": step, "from": from_status,
+        "confirmer": args.confirmer.strip(), "reason": args.reason.strip(),
+        "session": sid, "ts": now,
+    })
+    print(f"已重开 {step}（原 {from_status}）；台账保留，段授权挂起")
+    return 0
+
+
+def 偏差(args) -> int:
+    """偏差登记：规则、范围、确认人、到期与关闭判据；或按编号关闭。"""
+    root = Path(args.task_root).resolve()
+    p = root / "偏差登记.jsonl"
+    if not args.confirmer.strip():
+        print("偏差须 --confirmer")
+        return 2
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    if args.close.strip():
+        if not args.reason.strip():
+            print("关闭偏差须 --reason")
+            return 2
+        hit = None
+        for rec in Ledger(p).load():
+            if rec.get("event") == "open" and str(rec.get("id")) == args.close.strip():
+                hit = rec
+        if not hit:
+            print(f"找不到偏差 {args.close.strip()}")
+            return 2
+        Ledger(p).append({
+            "event": "close", "id": args.close.strip(),
+            "confirmer": args.confirmer.strip(), "reason": args.reason.strip(),
+            "ts": now,
+        })
+        print(f"已关闭偏差 {args.close.strip()}")
+        return 0
+    if not (args.rule.strip() and args.scope.strip() and args.reason.strip()
+            and args.expires.strip() and args.close_when.strip()):
+        print("偏差须 --rule、--scope、--reason、--expires 与 --close-when")
+        return 2
+    try:
+        datetime.strptime(args.expires.strip(), "%Y-%m-%d")
+    except ValueError:
+        print(f"到期日写法不合：{args.expires.strip()}；用 YYYY-MM-DD")
+        return 2
+    opens = [r for r in Ledger(p).load() if r.get("event") == "open"]
+    seq = len(opens) + 1
+    dev_id = f"DEV-{datetime.now().strftime('%Y%m%d')}-{seq:02d}"
+    Ledger(p).append({
+        "event": "open", "id": dev_id, "rule": args.rule.strip(),
+        "scope": args.scope.strip(), "reason": args.reason.strip(),
+        "confirmer": args.confirmer.strip(),
+        "opened": datetime.now().strftime("%Y-%m-%d"),
+        "expires": args.expires.strip(), "close_when": args.close_when.strip(),
+        "status": "open", "ts": now,
+    })
+    print(f"已登记偏差 {dev_id}；到期 {args.expires.strip()}")
     return 0
 
 
@@ -374,6 +504,22 @@ def main() -> int:
     p9.add_argument("--confirmer", required=True)
     p9.add_argument("--reason", required=True)
     p9.add_argument("--until", default="")
+    p10 = sub.add_parser("重开")
+    p10.add_argument("--task-root", required=True)
+    p10.add_argument("--step", required=True)
+    p10.add_argument("--confirmer", required=True)
+    p10.add_argument("--reason", required=True)
+    p10.add_argument("--output", default="")
+    p10.add_argument("--work-dir", default="")
+    p11 = sub.add_parser("偏差")
+    p11.add_argument("--task-root", required=True)
+    p11.add_argument("--rule", default="")
+    p11.add_argument("--scope", default="")
+    p11.add_argument("--reason", default="")
+    p11.add_argument("--confirmer", required=True)
+    p11.add_argument("--expires", default="")
+    p11.add_argument("--close-when", default="")
+    p11.add_argument("--close", default="")
     args = ap.parse_args()
     if args.cmd == "查看":
         return 查看(args)
@@ -391,6 +537,10 @@ def main() -> int:
         return 设置(args)
     if args.cmd == "例外":
         return 例外(args)
+    if args.cmd == "重开":
+        return 重开(args)
+    if args.cmd == "偏差":
+        return 偏差(args)
     return 关闭(args)
 
 

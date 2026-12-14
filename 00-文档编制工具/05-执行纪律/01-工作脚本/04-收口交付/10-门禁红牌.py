@@ -11,7 +11,7 @@ import re
 import subprocess
 import sys
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -68,6 +68,48 @@ def step_pass(records: list[dict], step: str, roles: set[str]) -> str | None:
     return None
 
 
+def open_deviations(root: Path) -> list[dict]:
+    p = root / "偏差登记.jsonl"
+    if not p.is_file():
+        return []
+    opens = {}
+    closed = set()
+    for rec in Ledger(p).load():
+        if rec.get("event") == "open":
+            opens[str(rec.get("id"))] = rec
+        elif rec.get("event") == "close":
+            closed.add(str(rec.get("id")))
+    return [r for i, r in opens.items() if i not in closed]
+
+
+def deviation_problems(devs: list[dict]) -> list[tuple[str, str]]:
+    out = []
+    today = date.today()
+    for d in devs:
+        if not (d.get("confirmer") and d.get("expires") and d.get("close_when")):
+            out.append(("偏差", f"偏差 {d.get('id')} 缺确认人、到期或关闭判据"))
+            continue
+        try:
+            exp = date.fromisoformat(str(d.get("expires")))
+        except ValueError:
+            out.append(("偏差", f"偏差 {d.get('id')} 到期日写法不合：{d.get('expires')}"))
+            continue
+        if exp < today:
+            out.append(("偏差", f"偏差 {d.get('id')} 已过期未闭（到期 {d.get('expires')}）"))
+    return out
+
+
+def waived(problem: tuple[str, str], devs: list[dict]) -> dict | None:
+    rule, text = problem
+    for d in devs:
+        if str(d.get("rule")) != rule:
+            continue
+        scope = str(d.get("scope") or "")
+        if scope in ("全部", "全批", "batch") or (scope and scope in text):
+            return d
+    return None
+
+
 def 批次_main() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -100,37 +142,37 @@ def 批次_main() -> int:
         r = step_pass(records, sid, {"reviewer"})
         rows.append((sid, w or "—", r or "—"))
         if not w:
-            problems.append(f"{sid} 无主笔五查通过记录")
+            problems.append(("主笔五查", f"{sid} 无主笔五查通过记录"))
         if not r:
-            problems.append(f"{sid} 无独立审查通过记录")
+            problems.append(("独立审查", f"{sid} 无独立审查通过记录"))
 
     if errors:
-        problems.append(f"运行台账哈希链断开 {len(errors)} 处")
+        problems.append(("运行台账", f"运行台账哈希链断开 {len(errors)} 处"))
 
     stop_p = root / "停点台账.jsonl"
     if stop_p.is_file():
         serr = Ledger(stop_p).verify()
         if serr:
-            problems.append(f"停点台账哈希链断开 {len(serr)} 处")
+            problems.append(("停点台账", f"停点台账哈希链断开 {len(serr)} 处"))
 
     red = Ledger(root / "红牌台账.jsonl")
     issued = {x["card_id"]: x for x in red.load() if x.get("event") == "issue"}
     closed = {x["card_id"] for x in red.load() if x.get("event") == "close"}
     open_cards = [x for cid, x in issued.items() if cid not in closed]
     if open_cards:
-        problems.append(f"有未闭合红牌 {len(open_cards)} 张")
+        problems.append(("红牌", f"有未闭合红牌 {len(open_cards)} 张"))
 
     samples = root / "抽检单" / "抽检名单.md"
     ledger = root / "人工抽检台账.md"
     if args.mode == "strict":
         if not samples.is_file():
-            problems.append("未出抽检名单")
+            problems.append(("抽检", "未出抽检名单"))
         elif not ledger.is_file():
-            problems.append("抽检名单在，人工抽检台账不在")
+            problems.append(("抽检", "抽检名单在，人工抽检台账不在"))
         else:
             text = ledger.read_text(encoding="utf-8", errors="replace")
             if "不过" in text:
-                problems.append("人工抽检有「不过」")
+                problems.append(("抽检", "人工抽检有「不过」"))
 
     state_p = root / "批次状态.json"
     required = False
@@ -142,7 +184,7 @@ def 批次_main() -> int:
             pass
     receipts = sorted(root.rglob("*语义审查回执.md"))
     if required and not receipts:
-        problems.append("要求语义审查，但没有回执")
+        problems.append(("语义审查", "要求语义审查，但没有回执"))
     checker = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"
     for rp in receipts:
         rr = subprocess.run(
@@ -151,7 +193,7 @@ def 批次_main() -> int:
             timeout=60,
         )
         if rr.returncode != 0:
-            problems.append(f"语义审查回执未过：{rp.relative_to(root)}")
+            problems.append(("语义审查", f"语义审查回执未过：{rp.relative_to(root)}"))
 
     rule = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "60-规则对账.py"
     if rule.is_file():
@@ -162,7 +204,7 @@ def 批次_main() -> int:
         )
         if rr.returncode != 0:
             fails = [x for x in (rr.stdout or "").splitlines() if "[FAIL]" in x]
-            problems.append("规则模型未闭合：" + ("；".join(fails[:5]) or "见 60 号输出"))
+            problems.append(("规则模型", "规则模型未闭合：" + ("；".join(fails[:5]) or "见 60 号输出")))
 
     trace = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "64-追溯核对.py"
     if trace.is_file():
@@ -173,11 +215,21 @@ def 批次_main() -> int:
         )
         if rr.returncode != 0:
             fails = [x for x in (rr.stdout or "").splitlines() if "[FAIL]" in x]
-            problems.append("追溯边表未闭合：" + ("；".join(fails[:5]) or "见 64 号输出"))
+            problems.append(("追溯锚", "追溯边表未闭合：" + ("；".join(fails[:5]) or "见 64 号输出")))
 
+    devs = open_deviations(root)
+    kept = []
+    for prob in problems:
+        hit = waived(prob, devs)
+        if hit:
+            print(f"  按偏差 {hit.get('id')} 放行：{prob[1]}")
+        else:
+            kept.append(prob)
+    kept.extend(deviation_problems(devs))
+    problems = kept
     if problems:
         print("门禁未通过：")
-        for p in problems:
+        for _, p in problems:
             print("  - " + p)
         return 1
 

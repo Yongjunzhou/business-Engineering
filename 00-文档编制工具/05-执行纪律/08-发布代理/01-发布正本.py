@@ -321,12 +321,12 @@ def main() -> int:
     # 重发已有产出即修订，按结构判定，不靠调用者记得加旗标；修订须写缘由。
     if not revision and out.is_file():
         revision = True
-    if not revision and out.name.startswith("D-1-3-"):
+    if out.name.startswith("D-1-3-"):
         end = result_end(src)
         if end and datetime.now() < end:
             return fail("result_before_end",
                         f"D-1-3 结束时间 {end:%Y-%m-%d %H:%M:%S} 晚于发布时刻；"
-                        "结果记录须做完再发布，不许提前写结束时间")
+                        "结果记录须做完再发布，不许提前写结束时间；修订同样核")
     prev = last_stage(task_root, str(payload["step"]), str(batch.get("issued_at") or ""))
     if not stage_regress_ok(stage, prev, revision, chain):
         return fail("stage_order",

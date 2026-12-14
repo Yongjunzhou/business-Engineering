@@ -108,6 +108,11 @@ def check_continuity() -> bool:
     return r.returncode == 0
 
 
+def check_leak_plug() -> bool:
+    r = run([str(BASE / "14-堵漏组" / "01-堵漏回归.py")])
+    return r.returncode == 0
+
+
 def check_gate_hardening() -> bool:
     """新增闸门的负样：未标判断类别、底本无状态来源、临时目录不入发现。"""
     import importlib.util
@@ -734,8 +739,13 @@ def main() -> int:
     else:
         print("FAIL  第五问连续性  期望 一正三负全过，实际不符")
         bad += 1
+    if check_leak_plug():
+        print("PASS  B0 堵漏  期望 修订核、重开、偏差三过，实际 3/3")
+    else:
+        print("FAIL  B0 堵漏  期望 修订核、重开、偏差三过，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 23
+    total = len(cases) + 24
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
