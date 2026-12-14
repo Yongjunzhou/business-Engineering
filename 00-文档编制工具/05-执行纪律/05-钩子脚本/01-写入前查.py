@@ -36,12 +36,14 @@ PROTECTED = {
     "通行证.md", "人工抽检台账.md", "取证事件.jsonl",
     "指南执行.json", "偷懒监视.jsonl", "settings.json",
     "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl", "停点清单.json",
+    "提示词事件.jsonl",
 }
 STATE_FILES = {
     "批次状态.json", "指南执行.json", "步骤进度.json",
     "子代理台账.jsonl", "开关台账.jsonl", "五查运行台账.jsonl",
     "偷懒监视.jsonl", "停点快照.json", "红牌台账.jsonl", "取证事件.jsonl",
     "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl", "停点清单.json",
+    "提示词事件.jsonl",
 }
 MANAGE_DIRS = ("临时", "清单", "10-入口", "90-停点清单", "50-监视机制改进", "00-开工")
 MANAGE_NAMES = ("入口文件.md", "00-入口文件.md")
@@ -344,10 +346,9 @@ def lock_check(target: Path, st: dict) -> int:
 def check_target(target: Path, sid: str, cwd: Path) -> int:
     if str(target) in ("/dev/null", "/dev/stdout", "/dev/stderr") or target.name.upper() == "NUL":
         return 0
-    # 按次豁免的写入口：仓根这一份豁免文件本身必须可写，否则
-    # 「确认人答同意后由 AI 写一条 grant」在活动批次里走不通。
+    # 豁免文件只认 37 号实名事件；AI 不得直写，也不得借 Bash 旁路写。
     if target == (ROOT / EXEMPT_FILE).resolve():
-        return 0
+        return deny("豁免文件只认 37-确认登记.py --kind exemption 的实名事件；AI 不得直写。")
     if target.name in STATE_FILES:
         return deny(f"状态与台账由脚本写，不许直写：{target.name}")
 
@@ -396,9 +397,21 @@ def main() -> int:
     cwd = Path(data.get("cwd") or os.getcwd()).resolve()
     sid = str(data.get("session_id") or "").strip()
     if tool == "Bash":
+        cmd = str(inp.get("command", ""))
+        if ("闸门豁免" in cmd or EXEMPT_FILE in cmd) and "37-确认登记.py" not in cmd:
+            writes = bool(bash_targets(cmd)) or bool(re.search(
+                r"(open\s*\([^)]*['\"]w|write_text|json\.dump|\.write\s*\()", cmd))
+            if writes:
+                return deny("豁免文件只认 37-确认登记.py --kind exemption 的实名事件；"
+                            "禁止用 Bash 直写或改豁免文件。")
+        if "提示词事件" in cmd and "06-提示词前置.py" not in cmd:
+            writes = bool(bash_targets(cmd)) or bool(re.search(
+                r"(open\s*\([^)]*['\"]w|write_text|json\.dump|\.write\s*\()", cmd))
+            if writes:
+                return deny("提示词台账只由 06 提示词前置钩子写；AI 不得直写或改写。")
         targets = [
             Path(t) if Path(t).is_absolute() else (cwd / t)
-            for t in bash_targets(str(inp.get("command", "")))
+            for t in bash_targets(cmd)
         ]
         for target in targets:
             rc = check_target(target.resolve(), sid, cwd)

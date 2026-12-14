@@ -1032,22 +1032,78 @@ def approved(answer) -> bool:
     return any(a.lower() in s for a in AFFIRMATIVE)
 
 
+def _confirm_nonce(root, nonce, confirmer="", answer="") -> bool:
+    """豁免 grant 必须指得回一条 37 号实名事件；指不回的一律不认。"""
+    nonce = str(nonce or "").strip()
+    if not nonce:
+        return False
+    roots = [Path(root or ROOT)]
+    work = Path(ROOT) / ".ai-agent" / "work"
+    if work.is_dir():
+        roots.extend(p.parent for p in work.rglob("确认事件.jsonl"))
+    seen = set()
+    for base in roots:
+        p = Path(base) / "确认事件.jsonl"
+        if not p.is_file() or str(p) in seen:
+            continue
+        seen.add(str(p))
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            if rec.get("event") != "confirm" or rec.get("kind") != "exemption":
+                continue
+            if str(rec.get("nonce") or "").strip() != nonce:
+                continue
+            if confirmer and str(rec.get("confirmer") or "").strip() != str(confirmer).strip():
+                continue
+            if answer and str(rec.get("answer") or "").strip() != str(answer).strip():
+                continue
+            return True
+    return False
+
+
+def _prompt_ok(nonce) -> bool:
+    """提示词事件必须由 06 钩子写入，且标为肯定豁免请求。"""
+    nonce = str(nonce or "").strip()
+    if not nonce:
+        return False
+    p = Path(ROOT) / ".ai-agent" / "work" / ".运行态" / "提示词事件.jsonl"
+    if not p.is_file():
+        return False
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") == "prompt" and str(rec.get("nonce") or "").strip() == nonce:
+            cur = session_id()
+            sid = str(rec.get("session_id") or "").strip()
+            if cur and sid and sid != cur:
+                continue
+            return bool(rec.get("exemption_requested"))
+    return False
+
+
 def exempted(target, root=None) -> bool:
     d = read_exemption(root)
     if not d:
         return False
     base = Path(root or ROOT)
     t = Path(target).resolve()
-    for x in d.get("paths") or []:
-        if _match(x, t, base):
-            return True
-    for x in d.get("dirs") or []:
-        if _match(x, t, base, under=True):
-            return True
     for g in d.get("grants") or []:
         if not approved(g.get("answer")):
             continue
         if _expired(g.get("expires")):
+            continue
+        if not _confirm_nonce(base, g.get("nonce"), g.get("confirmer", ""), g.get("answer", "")):
+            continue
+        if not _prompt_ok(g.get("prompt_nonce")):
             continue
         if _match(g.get("target"), t, base):
             return True

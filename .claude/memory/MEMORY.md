@@ -2,6 +2,8 @@
 
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
+- [反馈：过程件不得合装](feedback-process-docs-never-merge.md) — 一步一件一文件；合装按严重偷懒；入口矩阵与分件核对三时点跑
+
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
   - [先读后写白盒链](progress-read-before-write-whitebox.md) — 2026-12-14 已落；指南 v3.19、运行方案 v1.22（03 号）；回归 37/37；清单 fp `7f5f4853` 已复核
   - [执行纪律对齐三份正本](pending-realign-three-sources.md) — 交付说明已交 e2f17498；余 RL-8 真实批次跑通

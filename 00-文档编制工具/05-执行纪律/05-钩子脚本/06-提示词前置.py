@@ -7,9 +7,55 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 import sys
+from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _钩子共用 import ensure_stdio  # noqa: E402
+
+
+def _prompt_ledger() -> Path:
+    return (Path(__file__).resolve().parents[3]
+            / ".ai-agent" / "work" / ".运行态" / "提示词事件.jsonl")
+
+
+def record_prompt(data: dict) -> None:
+    """把带「豁免」字样的用户提示词记成事件；只有肯定语气的才标为请求。
+
+    这份台账只由本钩子写，AI 不得直写；37 号登记豁免时凭此核对原话。
+    """
+    prompt = str(data.get("prompt") or "")
+    if "豁免" not in prompt:
+        return
+    neg = bool(re.search(
+        r"(不要|禁止|杜绝|不许|不得|别再|不能|勿|杜绝)[^。；\n]{0,12}豁免",
+        prompt))
+    pos = (not neg) and bool(re.search(
+        r"(要求|批准|同意|允许|这次|本轮|可以|走|给|准)[^。；\n]{0,12}豁免",
+        prompt))
+    ts = datetime.now()
+    rec = {
+        "event": "prompt",
+        "ts": ts.strftime("%Y-%m-%d %H:%M:%S"),
+        "session_id": str(data.get("session_id") or ""),
+        "nonce": hashlib.sha256(
+            (prompt + str(data.get("session_id") or "") + ts.isoformat()).encode("utf-8")
+        ).hexdigest()[:8],
+        "prompt_sha": hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16],
+        "prompt": prompt,
+        "exemption_requested": pos,
+    }
+    p = _prompt_ledger()
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    except Exception:
+        return
 
 
 def task_root_from(cwd: Path) -> Path | None:
@@ -20,10 +66,12 @@ def task_root_from(cwd: Path) -> Path | None:
 
 
 def main() -> int:
+    ensure_stdio()
     try:
         data = json.load(sys.stdin)
     except Exception:
         return 0
+    record_prompt(data)
     cwd = Path(data.get("cwd") or ".").resolve()
     root = task_root_from(cwd)
     if not root:

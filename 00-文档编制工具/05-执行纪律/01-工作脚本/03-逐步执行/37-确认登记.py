@@ -19,7 +19,36 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, find_process_doc  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    EXEMPT_FILE, ROOT, approved, ensure_utf8, find_process_doc, session_id,
+)
+
+
+def prompt_event_ok(nonce: str) -> bool:
+    """提示词事件必须由 06 钩子写入，且标为肯定豁免请求。"""
+    nonce = str(nonce or "").strip()
+    if not nonce:
+        return False
+    p = Path(ROOT) / ".ai-agent" / "work" / ".运行态" / "提示词事件.jsonl"
+    if not p.is_file():
+        return False
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") != "prompt":
+            continue
+        if str(rec.get("nonce") or "").strip() != nonce:
+            continue
+        cur = session_id()
+        sid = str(rec.get("session_id") or "").strip()
+        if cur and sid and sid != cur:
+            continue
+        return bool(rec.get("exemption_requested"))
+    return False
 
 
 def main() -> int:
@@ -42,6 +71,14 @@ def main() -> int:
                     help="段号；停点签署时可选")
     ap.add_argument("--artifact", default="",
                     help="结果件；非步类事件可指入口文件或其他确认件")
+    ap.add_argument("--exemption-target", default="",
+                    help="豁免对象；--kind exemption 时必填，路径相对仓根")
+    ap.add_argument("--exemption-expires", default="",
+                    help="豁免到期日；--kind exemption 时必填，形如 2026-12-20")
+    ap.add_argument("--exemption-dir", action="store_true",
+                    help="豁免对象是目录，写入 grants.dirs；缺省写入 grants.paths")
+    ap.add_argument("--prompt-nonce", default="",
+                    help="提示词事件号；--kind exemption 时必填，由 06 提示词前置钩子写入")
     args = ap.parse_args()
 
     task_root = Path(args.task_root)
@@ -88,8 +125,49 @@ def main() -> int:
             return 2
         rec["template"] = tp.name
         rec["template_fp"] = hashlib.sha256(tp.read_bytes()).hexdigest()[:8]
+    if args.kind == "exemption":
+        if not args.exemption_target or not args.exemption_expires:
+            print("豁免登记缺 --exemption-target 或 --exemption-expires")
+            return 2
+        if not approved(rec["answer"]):
+            print("确认人答复不是肯定语；豁免不登记")
+            return 2
+        if not prompt_event_ok(args.prompt_nonce):
+            print("豁免登记缺有效的提示词事件：--prompt-nonce 指不回 06 钩子记下的肯定豁免请求")
+            return 2
     with (task_root / "确认事件.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    if args.kind == "exemption":
+        ep = Path(ROOT) / EXEMPT_FILE
+        data = {}
+        if ep.is_file():
+            try:
+                data = json.loads(ep.read_text(encoding="utf-8"))
+            except Exception:
+                data = {}
+        data.setdefault("confirmer", rec["confirmer"])
+        data.setdefault("reason", rec["note"] or "确认人显性要求豁免")
+        data.setdefault("expires", args.exemption_expires)
+        data.setdefault("dirs", [])
+        data.setdefault("grants", [])
+        grant = {
+            "target": args.exemption_target,
+            "gate": "写入前查",
+            "reason": rec["note"],
+            "answer": rec["answer"],
+            "confirmer": rec["confirmer"],
+            "issued_by": rec["confirmer"],
+            "nonce": rec["nonce"],
+            "prompt_nonce": args.prompt_nonce.strip(),
+            "expires": args.exemption_expires,
+        }
+        if args.exemption_dir:
+            grant["dirs"] = [args.exemption_target]
+        else:
+            grant["paths"] = [args.exemption_target]
+        data["grants"].append(grant)
+        ep.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"已登记豁免：{args.exemption_target} 到期 {args.exemption_expires} nonce {rec['nonce']}")
     print(f"已登记确认：{step} {fp} 确认人 {rec['confirmer']}")
     return 0
 
