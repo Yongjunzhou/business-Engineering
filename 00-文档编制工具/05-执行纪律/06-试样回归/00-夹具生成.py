@@ -91,12 +91,26 @@ def build(root: Path, step: str = "1.1") -> Path:
         ["R-03", guide, "593-685", sha8(gpath), "r3", "10:00-10:01", "10:01-10:02",
          "目的确立是七阶的第一阶，交内涵、目的、目标、主线与内容概要。"],
         ["R-04", style, "107-317", sha8(spath), "r4", "10:00-10:01", "10:01-10:02",
-         "句子骨架与风格、词层清理两节合读。"]] )}
+         "句子骨架与风格、词层清理两节合读。"],
+        ["R-05", guide, "511-550", sha8(gpath), "r5", "10:00-10:01", "10:01-10:02",
+         "每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。"]] )}
 
-## 六 审核
+## 六 写作提示词
+
+{table(["项目编号", "提示词条目", "依据条款", "read_id", "落实位置"],
+       [["W-01", "题目从提示词或上位文档取，抄原题；无题不开工。", "7.1.1", "r3", "§一"],
+        ["W-02", "每段只装一件事，段长不超过 200 汉字。", "§3.3", "r4", "全文"],
+        ["W-03", "句子能判对错，一口气读懂，一句只推进一件事。", "§3.3", "r4", "全文"],
+        ["W-06", "词层写全，单字不悬空。", "§3.5", "r4", "全文"],
+        ["W-04", "良好等级读关末审查规则。", "8.1、8.2", "r1", "本步审查"],
+        ["W-05", "审查按 03 号 §11 第 3 至 6 条。", "§11、§3 至 §6", "r2", "本步审查"]])}
+
+## 七 审核
 
 {table(["项目编号", "过程文档", "审核依据", "要求内容", "读据位置", "合例说明", "反例说明"],
-       [["A-01", "D-1-1", "3.7", "齐", "第五节", "两条在行段", "不以未读充数"]])}
+       [["A-01", "D-1-1", "6.3、6.4", "六项齐", "R-05", "读据在行段", "不以未读充数"],
+        ["A-02", "D-1-2", "6.3", "计划在产出前一页", "R-05", "计划列出产出", "计划晚于产出"],
+        ["A-03", "D-1-3", "6.4", "结果记录有起止", "R-05", "结果落点可开", "结果无时间"]])}
 """, encoding="utf-8")
 
     d2.write_text(f"""# D-1-2 执行计划（{step}）
@@ -214,9 +228,14 @@ def build(root: Path, step: str = "1.1") -> Path:
         return (t0 + timedelta(minutes=m)).strftime("%Y-%m-%d %H:%M:%S")
 
     events = [
-        ev("read", read_id="r1", file=guide, lines="1038-1110", ts=ts(-5)),
-        ev("read", read_id="r2", file=review, lines="76-330", ts=ts(-5)),
-        ev("publish", out=str(out), fp=sha8(out), stage=2, stage_name="内容", ts=ts(-2)),
+        ev("read", read_id="r1", file=guide, lines="1038-1110", intent="写作前研读", fp=sha8(gpath), quote="审查代理按关口分配脚本，见表8-1。表里的脚本跑两次：主笔一次，代理独立再一次；两次都贴命令、退出码与失败行。", ts=ts(-5)),
+        ev("read", read_id="r2", file=review, lines="76-330", intent="写作前研读", fp=sha8(rpath), quote="等级为良好、优秀、优加的，独立审查照此办：良好做关末审查；优秀做关末审查，另在两次中间确认做讨论，并做步末审查；优加做步末审查与关末审查。", ts=ts(-5)),
+        ev("read", read_id="r3", file=guide, lines="593-685", intent="写作前研读", fp=sha8(gpath), quote="目的确立是七阶的第一阶，交内涵、目的、目标、主线与内容概要。", ts=ts(-5)),
+        ev("read", read_id="r4", file=style, lines="107-317", intent="写作前研读", fp=sha8(spath), quote="句子骨架与风格、词层清理两节合读。", ts=ts(-5)),
+        ev("read", read_id="r5", file=guide, lines="511-550", intent="写作前研读", fp=sha8(gpath), quote="每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。", ts=ts(-5)),
+        ev("publish", out=str(out), fp=sha8(out), stage=2, stage_name="内容", ts=ts(-2),
+           read_basis={"d1": d1.name, "fp": sha8(d1),
+                       "read_ids": ["r1", "r2", "r3", "r4", "r5"]}),
         ev("publish", out=str(d3), fp=sha8(d3), stage=3, stage_name="结果", ts=ts(-1)),
         ev("publish", out=str(d4), fp=sha8(d4), stage=4, stage_name="审核", ts=ts(6)),
         ev("publish", out=str(d6), fp=sha8(d6), stage=5, stage_name="记录", ts=ts(6)),

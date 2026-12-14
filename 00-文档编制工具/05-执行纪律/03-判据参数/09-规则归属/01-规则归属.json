@@ -1,7 +1,7 @@
 {
  "version": "2.0",
  "status": "active",
- "note": "本步规则登记。三块：output_rules 是本步产出要守的规则，audit_basis 是过程文档的审核依据，review_rules 是按等级的审查规则，examples 是通用范例来源。12 发卡带入 output_rules；33 核 output_rules 的条款覆盖与 audit_basis 表。",
+ "note": "本步规则登记。四块：output_rules 是本步产出要守的规则，audit_basis 是过程文档的审核依据，review_rules 是按等级的审查规则，examples 是按类型范例来源。12 发卡带入 output_rules、review_rules 与按类型范例；33 核 output_rules 与 review_rules 的条款覆盖、本步写作提示词与 audit_basis 表。",
  "guide": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
  "output_rules": {
   "note": "本步产出要守的规则。步骤条目与步号前缀合并使用。",

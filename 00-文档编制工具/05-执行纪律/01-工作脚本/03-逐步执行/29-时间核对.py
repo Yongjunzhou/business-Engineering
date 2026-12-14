@@ -301,6 +301,8 @@ def main() -> int:
 
     ev_path = task_root / "取证事件.jsonl"
     reads, pubs = [], []
+    read_by_id: dict[str, dict] = {}
+    basis_pubs: list[dict] = []
     if ev_path.is_file():
         for line in ev_path.read_text(encoding="utf-8", errors="replace").splitlines():
             if not line.strip():
@@ -316,8 +318,24 @@ def main() -> int:
                 continue
             if rec.get("event") == "read":
                 reads.append(dt)
+                if rec.get("read_id"):
+                    read_by_id[str(rec["read_id"])] = rec
             elif rec.get("event") == "publish":
                 pubs.append(dt)
+                if rec.get("read_basis"):
+                    basis_pubs.append(rec)
+    for rec in basis_pubs:
+        pub_t = parse_dt(str(rec.get("ts", "")))
+        basis = rec.get("read_basis") or {}
+        for rid in basis.get("read_ids") or []:
+            rr = read_by_id.get(str(rid))
+            if not rr:
+                out.append(f"内容发布所依据的 read_id 不在台账：{rid}")
+                continue
+            rt = parse_dt(str(rr.get("ts", "")))
+            if pub_t and rt and rt > pub_t:
+                out.append(f"内容发布早于所依据的读事件：{rid} "
+                           f"{rt:%H:%M:%S} > {pub_t:%H:%M:%S}")
     tol = timedelta(minutes=args.tolerance_minutes)
     if reads and pubs:
         first_read, last_pub = min(reads), max(pubs)

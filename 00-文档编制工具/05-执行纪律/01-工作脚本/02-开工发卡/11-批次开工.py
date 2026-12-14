@@ -579,6 +579,7 @@ def main() -> int:
         "segment": segment,
         "segment_required": segment_required,
         "write_precheck": bool(profile.get("write_precheck")),
+        "read_before_write": bool(profile.get("read_before_write")),
         "source_lock": bool(profile.get("source_lock")),
         "grade": grade,
         "stop_list": stop_list_path,

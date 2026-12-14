@@ -570,9 +570,16 @@ def check_rule_coverage() -> bool:
     step.mkdir()
     d1 = step / "D-1-1-研读记录-4.4.md"
     audit = ("> 质量等级：一般\n\n"
+             "| 项目编号 | 提示词条目 | 依据条款 | read_id | 落实位置 |\n"
+             "|---|---|---|---|---|\n"
+             "| W-01 | 整篇重做对着最新底本。 | 7.4.4 | r1 | 全文 |\n"
+             "| W-02 | 每段只装一件事。 | §3.3 | r2 | 全文 |\n"
+             "| W-03 | 词层写全。 | §3.5 | r3 | 全文 |\n\n"
              "| 项目编号 | 过程文档 | 审核依据 | 要求内容 | 读据位置 | 合例说明 | 反例说明 |\n"
              "|---|---|---|---|---|---|---|\n"
-             "| P-01 | 阅读记录 | 6.3、7.4.4 | 六项齐 | r1 | 本文 §二 | 只列书名不列行号 |\n\n")
+             "| P-01 | D-1-1 | 6.3、6.4 | 六项齐 | r4 | 本文 §二 | 只列书名不列行号 |\n"
+             "| P-02 | D-1-2 | 6.3 | 计划在产出前 | r4 | 计划列出产出 | 计划晚于产出 |\n"
+             "| P-03 | D-1-3 | 6.4 | 结果有起止 | r4 | 结果落点可开 | 结果无时间 |\n\n")
     head = ("| 文件路径 | 读到行号 | 指纹 | read_id | 原文引句 |\n"
             "|---|---|---|---|---|\n")
     import hashlib
@@ -582,7 +589,9 @@ def check_rule_coverage() -> bool:
                  if "不是把旧稿小修小补" in ln)
     gfp = hashlib.sha256(gpath.read_bytes()).hexdigest()[:8]
     guide = (f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
-             f"{gfp} | r1 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n")
+             f"{gfp} | r1 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n"
+             f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | 511-550 | "
+             f"{gfp} | r4 | 每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。 |\n")
     d1.write_text(audit + head + guide, encoding="utf-8")
     r_bad = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"),
                  "--task-root", str(tmp), "--step-dir", str(step)])
@@ -595,6 +604,29 @@ def check_rule_coverage() -> bool:
                 "--task-root", str(tmp), "--step-dir", str(step)])
     return (r_bad.returncode == 1 and "规则件未读" in (r_bad.stdout or "")
             and r_ok.returncode == 0)
+
+
+def check_read_before_write() -> bool:
+    """读前于写：D-1-1 齐时发内容放行；抽掉写作提示词即拒。"""
+    import importlib.util
+    gate_path = BASE / "06-门禁回归" / "01-门禁回归.py"
+    spec = importlib.util.spec_from_file_location("gate_fixture", gate_path)
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    root = gate.make_root(active=True)
+    step = root / "4.4"
+    broker_path = TOOL / "08-发布代理" / "01-发布正本.py"
+    bspec = importlib.util.spec_from_file_location("broker", broker_path)
+    m = importlib.util.module_from_spec(bspec)
+    bspec.loader.exec_module(m)
+    ok, _ = m.coverage_fail("4.4", root, step)
+    d1 = step / "D-1-1-研读记录-4.4.md"
+    kept = [ln for ln in d1.read_text(encoding="utf-8").splitlines()
+            if not ln.startswith("| W-")
+            and "| 项目编号 | 提示词条目" not in ln]
+    d1.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    bad, why = m.coverage_fail("4.4", root, step)
+    return (not ok) and bad and "写作提示词" in why
 
 
 def main() -> int:
@@ -694,6 +726,11 @@ def main() -> int:
     else:
         print("FAIL  必读规则集覆盖  期望 1/0，实际不符")
         bad += 1
+    if check_read_before_write():
+        print("PASS  读前于写  期望 0/1，实际符合")
+    else:
+        print("FAIL  读前于写  期望 0/1，实际不符")
+        bad += 1
     if check_rule_settings():
         print("PASS  工作项设置  期望 0/2，实际符合")
     else:
@@ -785,7 +822,7 @@ def main() -> int:
         print("FAIL  通过态 03 端到端  期望 0，实际不符")
         bad += 1
     print("")
-    total = len(cases) + 28
+    total = len(cases) + 29
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

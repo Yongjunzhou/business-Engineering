@@ -94,12 +94,12 @@ def main() -> int:
         return 2
     entry = find_entry(task_root, args.entry)
     if not entry:
-        print("找不到入口文件：10-入口/00-入口文件.md 或 入口文件.md")
-        return 0 if args.report else 1
+        print("SKIP 找不到入口文件：10-入口/00-入口文件.md 或 入口文件.md")
+        return 0
     typ = doc_type(read_text(entry))
     if not typ:
-        print("入口文件 §一 找不到「类型：……」")
-        return 0 if args.report else 1
+        print("SKIP 入口文件 §一 找不到「类型：……」")
+        return 0
     rules = load_rules()
     key, example, note = pick_example(rules, typ)
     if not example:

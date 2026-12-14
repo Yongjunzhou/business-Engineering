@@ -122,5 +122,6 @@
   ],
   "segment_auth_required": false,
   "write_precheck": true,
+  "read_before_write": true,
   "source_lock": true
 }

@@ -91,6 +91,7 @@ def make_task(root, name, sid, monitor="关", gate=FAIL_GATE):
         "semantic_review_required": False, "split": "按特征",
         "split_sheet": "", "routes": [], "rework_range": [], "stage_exit": "",
         "stop_attempts": 0, "passed": False, "allowed_outputs": [],
+        "read_before_write": False,
     }
     write_json(task / "批次状态.json", state)
     write_json(task / "指南执行.json", {

@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import uuid
@@ -37,15 +38,21 @@ from 工作项状态 import issue_segment, set_segment_status  # noqa: E402
 from 来源锁 import source_problems  # noqa: E402
 
 
-def required_rules(step: str) -> list[dict]:
-    """本步产出要守的规则集：步骤条目 + 步号首段的前缀规则，按文件合并条款。"""
+def load_registry() -> dict:
     p = (Path(__file__).resolve().parents[2] / "03-判据参数"
          / "09-规则归属" / "01-规则归属.json")
     if not p.is_file():
-        return []
+        return {}
     try:
-        d = json.loads(p.read_text(encoding="utf-8"))
+        return json.loads(p.read_text(encoding="utf-8"))
     except Exception:
+        return {}
+
+
+def required_rules(step: str) -> list[dict]:
+    """本步产出要守的规则集：步骤条目 + 步号首段的前缀规则，按文件合并条款。"""
+    d = load_registry()
+    if not d:
         return []
     rules = d.get("output_rules") or {}
     if rules:
@@ -68,6 +75,41 @@ def required_rules(step: str) -> list[dict]:
     return [{"file": f, "clauses": c} for f, c in merged.items()]
 
 
+def required_review_rules(level: str) -> list[dict]:
+    d = load_registry()
+    item = ((d.get("review_rules") or {}).get(level) or {})
+    return [{"file": str(r.get("file") or ""), "clauses": str(r.get("clauses") or "")}
+            for r in (item.get("clauses") or [])
+            if str(r.get("file") or "").strip()]
+
+
+def entry_type(task_root: Path) -> str:
+    for p in (task_root / "10-入口" / "00-入口文件.md", task_root / "入口文件.md"):
+        if p.is_file():
+            m = re.search(r"类型[：:]\s*([^；;。\n]+)",
+                          p.read_text(encoding="utf-8", errors="replace"))
+            if m:
+                return m.group(1).strip()
+    return ""
+
+
+def example_for(task_root: Path) -> str:
+    typ = entry_type(task_root)
+    if not typ:
+        return ""
+    d = load_registry()
+    examples = d.get("examples") or {}
+    by_type = examples.get("by_type") or {}
+    if typ:
+        if typ in by_type:
+            return str(by_type[typ])
+        hits = [k for k in by_type if k and k in typ]
+        if hits:
+            return str(by_type[max(hits, key=len)])
+    style = examples.get("style") or []
+    return str(style[0].get("file") or "") if style else ""
+
+
 def find_step_dir(root: Path, step: str, profile: dict | None = None):
     glob = ((profile or {}).get("steps") or {}).get("discover", "*-产出.md")
     for p in root.rglob("*"):
@@ -88,13 +130,24 @@ def fill_from_step(args, step: dict) -> None:
 
 
 def card_header(args, step: dict, focus: str, nonce: str, now: str,
-                segment: dict, stop: dict) -> str:
+                segment: dict, stop: dict, grade: str,
+                task_root: Path) -> str:
     inputs = "\n".join(f"- `{x}`" for x in args.input) or "- （未填，开工前补）"
     rules = required_rules(args.step)
+    review = required_review_rules(grade)
+    example = example_for(task_root)
     rules_cell = "；".join(
         f"`{Path(r['file']).name}`（{r['clauses']}）" for r in rules) or "（未登记）"
+    if example:
+        rules_cell += f"；范例 `{Path(example).name}`"
     rules_list = "\n".join(
         f"- `{r['file']}`（{r['clauses']}）" for r in rules) or "- （未登记）"
+    review_cell = "；".join(
+        f"`{Path(r['file']).name}`（{r['clauses']}）" for r in review) or "（未登记）"
+    review_list = "\n".join(
+        f"- `{r['file']}`（{r['clauses']}）" for r in review) or "- （未登记）"
+    example_cell = f"`{example}`" if example else "（未登记）"
+    example_list = f"- `{example}`（按类型取）" if example else "- （未登记）"
     pub_order = publish_stages()["order_text"]
     seg_text = (f"{segment.get('id', '')}｜{segment.get('start_step', '')} 至 "
                 f"{segment.get('end_step', '')}｜{segment.get('status', '')}"
@@ -112,7 +165,9 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
 | 段授权 | {seg_text} |
 | 本步停点 | {stop_text} |
 | 输入 | {args.input[0] if args.input else '（未填）'} |
-| 必读规则 | {rules_cell} |
+| 必读规则与范例 | {rules_cell} |
+| 本步审查规则 | {review_cell} |
+| 必读范例 | {example_cell} |
 | 产出 | {args.output} |
 | 发布次序 | {pub_order} |
 | 反偷懒点 | 同一判读理由超过五成按空转退回；6.7 断点不得少于 6.8 冷读 |
@@ -138,9 +193,21 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
 
 {inputs}
 
-必读规则（D-1-1 第一项逐件列，留 read_id）：
+必读规则与范例（D-1-1 第一项逐件列，留 read_id）：
 
 {rules_list}
+
+本步审查规则（按质量等级 {grade or '未登记'}）：
+
+{review_list}
+
+必读范例（D-1-1 材料或读据逐件列，留 read_id）：
+
+{example_list}
+
+读件与读据须在内容发布之前留下读事件；D-1-1 只列件名、没有 read_id 的，按未读。
+
+读完规则与范例，先写 D-1-1 的「本步写作提示词」一节，再动笔；提示词逐条写依据条款、read_id 与落实位置。范例与规则一样要有一条提示词条目。内容发布时，发布事件记 D-1-1 指纹与 read_id。
 """
 
 
@@ -351,7 +418,9 @@ def main() -> int:
     card = step_dir / "路由卡.md"
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     step = step_by_id(manifest, args.step) or cursor or {}
-    card.write_text(card_header(args, step, focus, nonce, now, segment, stop_info(step)),
+    card.write_text(card_header(args, step, focus, nonce, now, segment,
+                                stop_info(step), str(old_state.get("grade") or ""),
+                                task_root),
                     encoding="utf-8")
 
     outs = concrete_outputs(args.output, task_root)

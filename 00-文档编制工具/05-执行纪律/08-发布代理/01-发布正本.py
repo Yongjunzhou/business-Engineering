@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -19,7 +20,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     Ledger, atomic_write_text, claim_document, document_conflict,
-    ensure_utf8, publish_stages, session_id, sha8,
+    ensure_utf8, find_process_doc, load_profile, parse_tables,
+    publish_stages, read_text, session_id, sha8,
 )
 from 工作项状态 import read_state  # noqa: E402
 
@@ -143,6 +145,66 @@ def stage_of(out: Path) -> tuple[int, str]:
         if out.name.startswith(key):
             return val
     return 2, "内容"
+
+
+INFRA = ("路由卡", "停点动作清单", "审查拆分单", "修订说明")
+INFRA_RECEIPT = ("审查回执", "冷读回执", "对抗回执", "代理回执", "回执-R", "回执R")
+
+
+def is_infra(name: str) -> bool:
+    return any(k in name for k in INFRA) or (
+        "回执" in name and any(k in name for k in INFRA_RECEIPT))
+
+
+def read_before_write(batch: dict) -> bool:
+    if "read_before_write" in batch:
+        return bool(batch.get("read_before_write"))
+    name = str(batch.get("profile") or "").strip()
+    if not name:
+        return False
+    try:
+        return bool(load_profile(name).get("read_before_write"))
+    except Exception:
+        return False
+
+
+def read_basis(step: str, step_dir: Path) -> dict:
+    d1 = find_process_doc(step_dir, "D-1-1", step)
+    if not d1.is_file():
+        return {}
+    ids: list[str] = []
+    for t in parse_tables(read_text(d1)):
+        h = t["header"]
+        if "read_id" not in h:
+            continue
+        i = h.index("read_id")
+        for _, row in t["rows"]:
+            if i < len(row):
+                rid = row[i].strip().strip("`")
+                if rid:
+                    ids.append(rid)
+    return {"d1": d1.name, "fp": sha8(d1), "read_ids": sorted(set(ids))}
+
+
+def coverage_fail(step: str, root: Path, step_dir: Path) -> tuple[bool, str]:
+    tool = Path(__file__).resolve().parents[1] / "01-工作脚本" / "03-逐步执行"
+    d1 = find_process_doc(step_dir, "D-1-1", step)
+    if not d1.is_file():
+        return True, "缺 D-1-1 研读记录；先读规则与范例，再发内容"
+    runs = [
+        [sys.executable, str(tool / "18-读据核对.py"), str(d1),
+         "--task-root", str(root), "--require-read-id"],
+        [sys.executable, str(tool / "33-承重件核对.py"),
+         "--task-root", str(root), "--step-dir", str(step_dir),
+         "--only-coverage"],
+    ]
+    for cmd in runs:
+        r = subprocess.run(cmd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=120)
+        if r.returncode != 0:
+            tail = [x for x in (r.stdout or "").splitlines() if x.strip()][-8:]
+            return True, "；".join(tail) or f"{Path(cmd[1]).name} 退出 {r.returncode}"
+    return False, ""
 
 
 def last_stage(task_root: Path, step: str, since: str = "") -> int | None:
@@ -315,6 +377,12 @@ def main() -> int:
             return fail("not_in_whitelist", why)
 
     stage, sname = stage_of(out)
+    if stage == 2 and not is_infra(out.name) and read_before_write(batch):
+        step_dir = step_dir_of(task_root, str(payload["step"]))
+        bad, why = coverage_fail(str(payload["step"]), task_root, step_dir)
+        if bad:
+            return fail("read_before_write",
+                        "读前于写未过；先补 D-1-1 与本步写作提示词：" + why)
     revision = bool(payload.get("revision"))
     chain = bool(payload.get("chain"))
     reason = str(payload.get("reason") or "").strip()
@@ -396,6 +464,9 @@ def main() -> int:
         pass
     fp = sha8(out)
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    basis = (read_basis(str(payload["step"]),
+                        step_dir_of(task_root, str(payload["step"])))
+             if stage == 2 else {})
     receipt = {
         "ok": True,
         "event": "publish",
@@ -411,6 +482,7 @@ def main() -> int:
         "stage_name": sname,
         "revision": revision,
         "reason": reason,
+        "read_basis": basis,
         "ts": now,
     }
     Ledger(task_root / "取证事件.jsonl").append({**receipt, "event": "publish", "out": str(out)})

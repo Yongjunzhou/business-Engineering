@@ -620,6 +620,21 @@ def main() -> int:
                 print("展示覆盖核对未过（红线 4：展示缺件或汇总替代），"
                       "先改再收工：\n" + "\n".join(tail), file=sys.stderr)
                 return 2
+        ex = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "67-范例类型核对.py"
+        if ex.is_file():
+            rc = subprocess.run(
+                [sys.executable, str(ex), "--task-root", st["task_root"],
+                 "--step-dir", st["step_dir"], "--strict"],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=60,
+            )
+            if rc.returncode != 0:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                tail = [x for x in (rc.stdout or "").splitlines() if x.strip()][-8:]
+                print("范例类型核对未过（缺按类型范例），先改再收工：\n"
+                      + "\n".join(tail), file=sys.stderr)
+                return 2
         chat = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "63-对话正文核对.py"
         if chat.is_file():
             tp = str(data.get("transcript_path") or data.get("agent_transcript_path") or "")
