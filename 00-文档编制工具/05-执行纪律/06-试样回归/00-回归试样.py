@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -18,13 +19,16 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parent
+# 子进程与 importlib 载入的模块都按 UTF-8 跑，免得 Windows 控制台默认 cp936 误报。
+os.environ["PYTHONIOENCODING"] = "utf-8"
+CHILD_ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess:
     return subprocess.run(
         [sys.executable] + args,
         capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=120,
+        env=CHILD_ENV, timeout=120,
     )
 
 

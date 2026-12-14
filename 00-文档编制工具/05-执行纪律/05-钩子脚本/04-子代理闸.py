@@ -2,12 +2,13 @@
 # -*- coding: utf-8 -*-
 """子代理闸：Agent 起跑前核并行收益、独立性与回执。
 
-与批次无关。两种模式：
+与批次无关。三种模式：
 
-- 拆分：核拆分单、路次、回执、覆盖；每路至少一个完整项。
+- 拆分：核拆分单、路次、回执、覆盖；每路至少三条检查项。
 - 单件：核目标、回执、任务来源、独立声明。
+- 助力：核任务来源与产出类型；不核拆分单、路次与回执。
 
-两种都要任务来源与子代理台账；缺任务、缺回执、回执越界，退 2。
+三种都要任务来源与子代理台账；前两种缺回执、回执越界，退 2。
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, parse_prompt_header, parse_split_sheet,
     range_targets, read_text, split_sheet_ok, validate_ranges,
 )
+
+ASSIST_OUTPUTS = ("材料", "探索", "命令输出", "读数")
 
 
 def deny(msg: str) -> int:
@@ -83,6 +86,7 @@ def record(root: Path, mode: str, header: dict, receipt: Path | None,
         "target": str(target) if target else "",
         "receipt": str(receipt) if receipt else "",
         "task": header.get("任务", "") or header.get("授权", ""),
+        "output": header.get("产出", ""),
         "independent": header.get("独立", ""),
         "prompt_hash": hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16],
         "session": sid,
@@ -161,8 +165,8 @@ def split_mode(header: dict, prompt: str, data: dict) -> int:
     sheet_path = resolve(str(header["拆分单"]), [cwd, task_root, ROOT])
     sheet = parse_split_sheet(sheet_path)
     policy = str(header.get("拆分策略") or "按特征").strip()
-    # 新口径：每路至少一个完整项；覆盖核对是硬门槛。
-    errors += split_sheet_ok(sheet, policy, min_checks=1)
+    # 每路至少三条检查项；覆盖核对是硬门槛。
+    errors += split_sheet_ok(sheet, policy, min_checks=3)
 
     route = str(header["路次"]).strip()
     routes = {str(r["route"]) for r in sheet.get("routes") or []}
@@ -201,6 +205,43 @@ def split_mode(header: dict, prompt: str, data: dict) -> int:
     return 0
 
 
+def assist_mode(header: dict, prompt: str, data: dict) -> int:
+    sid = str(data.get("session_id") or "").strip()
+    cwd = Path(data.get("cwd") or ROOT).resolve()
+    errors: list[str] = []
+
+    task = str(header.get("任务") or header.get("授权") or "").strip()
+    if not task:
+        errors.append("助力缺任务来源：任务: <工作项/批次/用户指令>")
+    elif not task_ok(task):
+        errors.append("助力任务来源写法不合：以工作项、批次、用户指令或确认人开头")
+
+    output = str(header.get("产出") or "").strip()
+    if not output:
+        errors.append("助力缺产出类型：产出: <" + "/".join(ASSIST_OUTPUTS) + ">")
+    elif output not in ASSIST_OUTPUTS:
+        errors.append("助力产出类型越界：" + output + "；只许写 " + "、".join(ASSIST_OUTPUTS))
+
+    if header.get("拆分单") or header.get("路次") or header.get("回执"):
+        errors.append("助力不带拆分单、路次或回执；审查任务走拆分或单件")
+
+    task_raw = str(header.get("任务根") or "").strip()
+    task_root = resolve(task_raw, [cwd, ROOT]) if task_raw else cwd
+
+    target = None
+    out_raw = str(header.get("产出件") or "").strip()
+    if out_raw:
+        target = resolve(out_raw, [task_root, cwd, ROOT])
+        if ".git" in target.parts:
+            errors.append(f"助力产出件不许落在 .git 内：{target}")
+
+    if errors:
+        return deny("助力未过：\n" + "\n".join(f"- {e}" for e in errors))
+
+    record(task_root, "助力", header, None, target, "助力", prompt, sid)
+    return 0
+
+
 def main() -> int:
     ensure_stdio()
     try:
@@ -215,9 +256,11 @@ def main() -> int:
 
     if mode == "单件":
         return single_mode(header, prompt, data)
+    if mode == "助力":
+        return assist_mode(header, prompt, data)
     if mode in ("拆分", ""):
         return split_mode(header, prompt, data)
-    return deny("模式只写「拆分」或「单件」；现在的写法是：" + mode)
+    return deny("模式只写「拆分」「单件」或「助力」；现在的写法是：" + mode)
 
 
 if __name__ == "__main__":

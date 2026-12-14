@@ -3,6 +3,7 @@
 """子代理收工：核回执路次与提示词，记 done。
 
 回执不存在、缺路次行、路次与提示词不符，退 2，子代理不许停。
+助力记 done，不核回执；转录含判断词记一条告警。
 不是带拆分单头三行的子代理，放行。
 """
 
@@ -18,6 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import ensure_stdio  # noqa: E402
 from 脚本底座 import ROOT, Ledger, parse_prompt_header  # noqa: E402
+
+REVIEW_MARKERS = ("审查结论", "发现清单", "退回", "补正", "判留", "转裁定", "不通过", "风险档")
 
 
 def texts_of(rec: dict) -> str:
@@ -42,9 +45,25 @@ def find_prompt(transcript: Path) -> str:
         except Exception:
             continue
         blob = texts_of(rec)
-        if ("拆分单" in blob and "路次" in blob and "回执" in blob) or ("模式" in blob and "单件" in blob):
+        if (("拆分单" in blob and "路次" in blob and "回执" in blob)
+                or ("模式" in blob and ("单件" in blob or "助力" in blob))):
             return blob
     return ""
+
+
+def assistant_text(transcript: Path) -> str:
+    if not transcript.is_file():
+        return ""
+    out = []
+    for line in transcript.read_text(encoding="utf-8", errors="replace").splitlines():
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        kind = str(rec.get("type") or (rec.get("message") or {}).get("role") or "")
+        if kind == "assistant":
+            out.append(texts_of(rec))
+    return "\n".join(out)
 
 
 def main() -> int:
@@ -60,12 +79,39 @@ def main() -> int:
         prompt = str(data.get("last_assistant_message") or "")
     header = parse_prompt_header(prompt)
     mode = str(header.get("模式") or "").strip()
-    if mode != "单件" and not header.get("拆分单"):
+    if mode not in ("单件", "助力") and not header.get("拆分单"):
         return 0
 
     cwd = Path(data.get("cwd") or ROOT).resolve()
     task_raw = str(header.get("任务根") or header.get("审阅根") or "").strip()
     task_root = (cwd / task_raw).resolve() if task_raw and not Path(task_raw).is_absolute() else (Path(task_raw).resolve() if task_raw else cwd)
+
+    if mode == "助力":
+        ledger = task_root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+        ledger.parent.mkdir(parents=True, exist_ok=True)
+        Ledger(ledger).append({
+            "event": "done",
+            "mode": "助力",
+            "route": "",
+            "task_root": str(task_root),
+            "receipt": "",
+            "agent_id": str(data.get("agent_id", "")),
+            "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        })
+        text = assistant_text(tp) or str(data.get("last_assistant_message") or "")
+        hits = [w for w in REVIEW_MARKERS if w in text]
+        if hits:
+            Ledger(ledger).append({
+                "event": "assist_warning",
+                "mode": "助力",
+                "task_root": str(task_root),
+                "agent_id": str(data.get("agent_id", "")),
+                "hits": hits,
+                "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            })
+            print("助力告警：转录含判断词 " + "、".join(hits)
+                  + "；助力不得出判断，按 04 号规则集处置", file=sys.stderr)
+        return 0
 
     receipt = Path(header["回执"])
     if not receipt.is_absolute():

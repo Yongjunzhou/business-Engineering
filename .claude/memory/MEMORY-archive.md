@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: reference
   originSessionId: 9293bf7a-ddd3-4406-9613-d8a60ef4b983
-  modified: 2026-12-03T14:20:06.744Z
+  modified: 2026-12-14T03:19:12.876Z
 ---
 
 # 记忆索引·归档
@@ -205,3 +205,4 @@ metadata:
 - [91 附录A 两处自相抵](91-appendix-a-internal-conflicts.md) — 图5-1 两条退回
 - [md2pdf 锚点修复](md2pdf-anchor-slug-github-compat.md) — slug 与 GitHub 一致
 - [95 号报告](95-product-data-itemization-tree-allocation-report.md) — 只取材外部权威
+- [子代理拆分闸与助力模式（2026-12-14 收口）](pending-guide-subagent-split.md) — 三模式；检查项三条、单路五条；指纹 7f5f4853；回归 25/25、37/37
