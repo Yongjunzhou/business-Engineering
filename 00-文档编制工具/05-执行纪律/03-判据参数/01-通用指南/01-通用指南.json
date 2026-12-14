@@ -83,6 +83,6 @@
     "R-"
   ],
   "segment_auth_required": false,
-  "write_precheck": false,
-  "source_lock": false
+  "write_precheck": true,
+  "source_lock": true
 }
