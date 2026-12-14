@@ -501,6 +501,42 @@
           "evidence": "57 接入 03；毒样三张 FAIL、干净表 PASS"
         }
       ]
+    },
+    {
+      "id": "RL-8",
+      "slug": "semantic-poison-credential",
+      "name": "语义毒样凭证与出题分离",
+      "kind": "规则",
+      "norm": "毒样凭证不写原句与行号，只写承诺哈希与缺陷类型；出题者不是被考审查者。",
+      "status": "未覆盖",
+      "owner": "mickeychow",
+      "source": {
+        "file": "00-文档编制工具/00-指南手册/00-基于作业指南的多对话多文档编制机制与方案.md",
+        "clause": "4.5",
+        "anchor": ""
+      },
+      "claim": {
+        "text": "毒样凭证不写原句与行号，只写承诺哈希与缺陷类型；出题者不是被考审查者。",
+        "scope": [
+          "凭证只写承诺哈希",
+          "出题者分离"
+        ]
+      },
+      "enforcement": [],
+      "samples": {
+        "positive": [],
+        "negative": []
+      },
+      "deferral": {
+        "trigger": "档型要求语义审查而 04 报缺语义毒样或凭证不存在，或凭证出现 original 与 line 字段",
+        "owner": "mickeychow",
+        "due": "2027-01-31",
+        "close_when": "四条齐即关：08 出承诺哈希凭证并记 issuer；04 比对 issuer 不等于审查会话且在语义审查档强制核凭证；通用指南 8.2 答案不进批次根；回归正负样与一次真实批次三处全报",
+        "uncovered": [
+          "凭证只写承诺哈希",
+          "出题者分离"
+        ]
+      }
     }
   ],
   "samples_manifest": {

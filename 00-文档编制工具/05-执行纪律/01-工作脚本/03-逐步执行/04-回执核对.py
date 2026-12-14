@@ -305,10 +305,18 @@ def main() -> int:
                     typ = str(dft.get("type", "")).strip() if isinstance(dft, dict) else ""
                     if typ not in ("引句与断言对不上", "定义与用法相抵", "跨件口径不一"):
                         fails.append(f"语义毒样第 {i} 处类型不合：{typ or '空'}")
-                    for k in ("line", "original", "poisoned"):
-                        if not isinstance(dft, dict) or not dft.get(k):
-                            fails.append(f"语义毒样第 {i} 处缺 {k}")
+                    if not isinstance(dft, dict) or not str(dft.get("commit") or "").strip():
+                        fails.append(f"语义毒样第 {i} 处缺承诺哈希")
+                    if isinstance(dft, dict) and ("original" in dft or "line" in dft):
+                        fails.append(f"语义毒样第 {i} 处凭证含原句或行号")
                     key_defects.append(typ)
+                issuer = str(d.get("issuer") or "").strip()
+                reviewer = next((get(r, hh, "内容") for r in head_rows
+                                 if get(r, hh, "项目") == "代理标识"), "")
+                if not issuer:
+                    fails.append("毒样凭证缺出题会话 issuer")
+                elif re.fullmatch(r"[0-9a-fA-F-]{8,}", reviewer or "") and reviewer == issuer:
+                    fails.append("出题者与会话审查者为同一会话")
                 if poison is not None:
                     receipt_defects = [get(r, poison["header"], "缺陷")
                                        for r in rows_of(poison)]

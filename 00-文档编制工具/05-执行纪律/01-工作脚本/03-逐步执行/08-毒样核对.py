@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import TOOL_DIR, ensure_utf8  # noqa: E402
+from 脚本底座 import TOOL_DIR, ensure_utf8, session_id, sha8_text  # noqa: E402
 
 
 def main() -> int:
@@ -334,8 +334,8 @@ def apply_sem_quote(lines, rng):
     original = cs[-1]
     cs[-1] = original[:8] + "……"
     lines[i] = join(cs)
-    return {"type": SEM_TYPES[0], "line": i + 1,
-            "original": original, "poisoned": cs[-1]}
+    return {"type": SEM_TYPES[0],
+            "commit": sha8_text(SEM_TYPES[0] + "|" + original + "|" + cs[-1])}
 
 
 def apply_sem_definition(lines, rng):
@@ -349,8 +349,9 @@ def apply_sem_definition(lines, rng):
                 if j != i and term in t:
                     original = t
                     lines[j] = t.replace(term, "错用词", 1)
-                    return {"type": SEM_TYPES[1], "line": j + 1,
-                            "original": original, "poisoned": lines[j]}
+                    return {"type": SEM_TYPES[1],
+                            "commit": sha8_text(SEM_TYPES[1] + "|" + original
+                                                + "|" + lines[j])}
     return None
 
 
@@ -367,8 +368,8 @@ def apply_sem_cross(lines, rng):
             continue
         original = s
         lines[i] = s.replace(m.group(0), new + m.group(2), 1)
-        return {"type": SEM_TYPES[2], "line": i + 1,
-                "original": original, "poisoned": lines[i]}
+        return {"type": SEM_TYPES[2],
+                "commit": sha8_text(SEM_TYPES[2] + "|" + original + "|" + lines[i])}
     return None
 
 
@@ -417,6 +418,7 @@ def 语义_main() -> int:
         "package_fp": fp,
         "defects": defects,
         "seed": seed,
+        "issuer": session_id(),
     }, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"语义毒样包：{out_dir / name}；答案在 {key}，未打印")
     return 0

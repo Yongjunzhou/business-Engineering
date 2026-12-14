@@ -471,6 +471,33 @@ def check_admission() -> bool:
             and r_none.returncode == 1)
 
 
+def check_semantic_key() -> bool:
+    """语义毒样凭证：三处类型与承诺哈希，记出题会话，不含原句与行号。"""
+    import json
+    tmp = Path(tempfile.mkdtemp(prefix="semkey-"))
+    clean = tmp / "clean.md"
+    clean.write_text(
+        "# 稿\n\n苹果，指一种水果。\n\n苹果，可食。\n\n本件共三项：甲、乙、丙。\n\n"
+        "| 编号 | 项 | 引句 |\n|---|---|---|\n"
+        "| 1 | 甲 | 这是一条足够长的引句用于埋点测试。 |\n", encoding="utf-8")
+    key = tmp / "key.json"
+    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "08-毒样核对.py"
+    r = run([str(tool), "语义", "--clean", str(clean),
+             "--out-dir", str(tmp / "out"), "--key", str(key)])
+    if r.returncode != 0 or not key.is_file():
+        return False
+    d = json.loads(key.read_text(encoding="utf-8"))
+    defs = d.get("defects") or []
+    if len(defs) != 3 or not str(d.get("issuer") or "").strip():
+        return False
+    for x in defs:
+        if not x.get("type") or not x.get("commit"):
+            return False
+        if "original" in x or "line" in x:
+            return False
+    return True
+
+
 def check_rule_coverage() -> bool:
     """必读规则集：D-1-1 缺规则件读据，33 报未读；补上即过。"""
     import tempfile
@@ -653,8 +680,13 @@ def main() -> int:
     else:
         print("FAIL  八条准入  期望 0/1/1，实际不符")
         bad += 1
+    if check_semantic_key():
+        print("PASS  语义毒样凭证  期望 三处承诺哈希与 issuer，实际符合")
+    else:
+        print("FAIL  语义毒样凭证  期望 三处承诺哈希与 issuer，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 20
+    total = len(cases) + 21
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
