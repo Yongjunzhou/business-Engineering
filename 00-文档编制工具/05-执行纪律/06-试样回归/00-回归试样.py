@@ -122,11 +122,6 @@ def check_write_precheck() -> bool:
     return r.returncode == 0
 
 
-def check_substance_branch() -> bool:
-    r = run([str(BASE / "16-实质分支组" / "01-实质分支回归.py")])
-    return r.returncode == 0
-
-
 def check_source_finish() -> bool:
     r = run([str(BASE / "17-依据收尾组" / "01-依据收尾回归.py")])
     return r.returncode == 0
@@ -141,14 +136,6 @@ def check_gate_hardening() -> bool:
     """新增闸门的负样：未标判断类别、底本无状态来源、临时目录不入发现。"""
     import importlib.util
     tmp = Path(tempfile.mkdtemp(prefix="gate-"))
-    step57 = tmp / "1.1"
-    step57.mkdir()
-    (step57 / "产出.md").write_text(
-        "| 项目 | 判断理由 |\n|---|---|\n"
-        "| A | 甲 |\n| B | 乙 |\n| C | 丙 |\n| D | 丁 |\n| E | 戊 |\n",
-        encoding="utf-8")
-    r57 = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "57-判断分类核对.py"),
-               "步", "--task-root", str(tmp), "--step-dir", str(step57)])
     step33 = tmp / "2.3"
     step33.mkdir()
     (step33 / "D-1-1-研读记录-2.3.md").write_text(
@@ -167,7 +154,7 @@ def check_gate_hardening() -> bool:
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     steps = [p.name for p in m.discover(tmp, {"steps": {"discover": "D-1-1-*.md"}})]
-    return (r57.returncode == 1 and r33.returncode == 1
+    return (r33.returncode == 1
             and "临时" not in steps and "9.9" in steps)
 
 
@@ -827,11 +814,6 @@ def main() -> int:
     else:
         print("FAIL  B1 写入前置  期望 五过，实际不符")
         bad += 1
-    if check_substance_branch():
-        print("PASS  B2 实质与分支  期望 四过，实际 4/4")
-    else:
-        print("FAIL  B2 实质与分支  期望 四过，实际不符")
-        bad += 1
     if check_source_finish():
         print("PASS  B3 依据与收尾  期望 四过，实际 4/4")
     else:
@@ -843,7 +825,7 @@ def main() -> int:
         print("FAIL  通过态 03 端到端  期望 0，实际不符")
         bad += 1
     print("")
-    total = len(cases) + 29
+    total = len(cases) + 28
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

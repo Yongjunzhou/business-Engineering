@@ -113,7 +113,7 @@ def _row_anchor(cells) -> str:
 
 
 def clause_anchor(text: str, cid: str) -> str:
-    m = re.match(r"^(\d+(?:\.\d+)+)/表([\d-]+)/(\d+)$", cid or "")
+    m = re.match(r"^(\d+(?:\.\d+)*)/表([\d-]+)/(\d+)$", cid or "")
     if m:
         for t in parse_tables(text):
             if not any("序号" in x for x in t["header"]):

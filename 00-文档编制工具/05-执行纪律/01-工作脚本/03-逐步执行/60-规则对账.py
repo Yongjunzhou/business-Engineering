@@ -11,7 +11,7 @@
     二、声明射程不超检测射程。已覆盖规则的 claim.scope 须是检测射程的并集。
         未覆盖规则的挂账 uncovered 须是 claim.scope 的子集。
     三、挂账有触发与到期。触发、责任人、到期、关闭判据四项齐；到期早于今日即逾期。
-    另核双向完备：表3-3 每行有登记项，每个红线登记项有表行；名称与条款锚相符。
+    另核双向完备：表6-1 每行有登记项，每个红线登记项有表行；名称与条款锚相符。
 
 退出码：0 通过；1 有发现；2 用法或读取错误。
 """
@@ -33,8 +33,8 @@ from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 REPO = Path(__file__).resolve().parents[4]
 TOOL_DIR = REPO / "00-文档编制工具" / "05-执行纪律"
 DEFAULT_REG = (TOOL_DIR / "03-判据参数" / "08-规则登记" / "01-规则登记.json")
-DEFAULT_GUIDE = (REPO / "00-文档编制工具" / "00-指南手册"
-                 / "00-文档编制通用指南.md")
+DEFAULT_GUIDE = (REPO / "00-文档编制工具" / "02-规则集合"
+                 / "04-规则集-防偷懒.md")
 STATUS = ("已覆盖", "未覆盖", "停用")
 
 
@@ -165,17 +165,17 @@ def check(reg: dict, guide_text: str, today: date) -> tuple[list[str], dict]:
 
     table = red_table(guide_text)
     if table is None:
-        fs.append("指南里找不到表3-3")
+        fs.append("指南里找不到表6-1")
         return fs, {"rules": len(rules), "rows": 0,
                     "covered": covered, "deferred": deferred}
     rows = {str(cells[0]).strip(): cells for _, cells in table["rows"] if cells}
     reds = {rule_no(r): r for r in rules
             if str(r.get("kind")) == "红线"
-            and str((r.get("source") or {}).get("clause") or "").startswith("3.4/表3-3")}
+            and str((r.get("source") or {}).get("clause") or "").startswith("6/表6-1")}
     for no, cells in rows.items():
         r = reds.get(no)
         if not r:
-            fs.append(f"表3-3 第 {no} 行无登记项")
+            fs.append(f"表6-1 第 {no} 行无登记项")
             continue
         name = str(r.get("name") or "").strip()
         if norm(name) != norm(str(cells[1])):

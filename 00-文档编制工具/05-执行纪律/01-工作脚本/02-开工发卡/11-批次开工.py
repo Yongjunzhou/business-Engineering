@@ -607,22 +607,11 @@ def main() -> int:
         "passed": False,
         "issued_at": now,
     }
-    monitor_script = Path(__file__).resolve().parents[1] / "04-收口交付" / "17-偷懒监视.py"
-    r = subprocess.run(
-        [sys.executable, str(monitor_script), "自检", "--task-root", str(task_root)],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=60,
-    )
-    if r.returncode != 0:
-        print((r.stdout or r.stderr or "偷懒监视自检未过").strip())
-        return 2
-
     marker = {
         "guide": str(guide),
         "profile": state["profile"],
         "task_root": str(task_root),
         "step_dir": str(step_dir),
-        "monitor_script": str(monitor_script),
         "monitor_mode": "strict" if step_monitor == "开" else "",
         "confirmer": args.confirmer,
         "started_at": now,

@@ -5,6 +5,9 @@
 - [反馈：过程件不得合装](feedback-process-docs-never-merge.md) — 一步一件一文件；合装按严重偷懒；入口矩阵与分件核对三时点跑
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
+  - [盲重建与防偷懒重构](progress-blind-reconstruction.md) — 第二章三路站不住 2.5/18.4/15.8，极差 15.9 点，不作基线；15 条分歧全在部分一档；下一步把边界做成行号可复现；29 件已判留 9 退 20；04 v2.0、00 v3.22
+  - [防偷懒模型：主张表新方向](progress-anti-laziness-model.md) — 04 号 v3.0、78 号三子命令（骨架、核对、差异）、使用测验表5-1；29 件按新模型重订留21退8并删8件；回归 33/36，余三项旧红
+  - [挂账：编制依据的两条路径](pending-authoring-guide-chain.md) — 直达 00 号或经类型手册调用 00 号；确认卡与批次开工未区分
   - [先读后写白盒链](progress-read-before-write-whitebox.md) — 2026-12-14 已落；指南 v3.19、运行方案 v1.22（03 号）；回归 37/37；清单 fp `7f5f4853` 已复核
   - [执行纪律对齐三份正本](pending-realign-three-sources.md) — 交付说明已交 e2f17498；余 RL-8 真实批次跑通
   - [挂账：6.3 审核依据与规则归属](pending-rule-attribution-split.md) — 6.1 至 7.4 已过；工具修 `c50fbd5a`；A 12 与 B 25 均已处理；67 已落 `2195a4b2`；正本同步 v1.15/v3.13 `48ba3259`，已双推
@@ -69,7 +72,7 @@
 - [定名：步骤执行清单](term-step-execution-checklist.md) — 不用「步骤单」
 - [定案：过程文档改名](term-rename-basis-record-and-display.md) — 旧名「依据理解」「三段展示」
 - [定案：目录重排](project-directory-migration-2026-10-19.md) — 项目提升顶层，主线降 20-eos-engineering
-- [文档编制工具：现行目录与裁决](doc-tooling-layout.md) — 十三份正本；51 号 949 行
+- [文档编制工具：现行目录与裁决](doc-tooling-layout.md) — 十四份正本；51 号 949 行
 - [定案：第六阶段增设单字与指代专扫](sixth-stage-word-layer-step.md) — 落 6.6.6 第四步
 - [定案：附录整合 A/B/C](appendix-regroup-a-b-c.md) — 清单在 C；D 留模板
 - [反馈：问题与方案报告章法](feedback-report-chapter-model.md) — 缺省五章

@@ -51,7 +51,8 @@ def marker_state(anchor=None, session_id: str = ""):
 
 def run_checks(step_dir: str, mode: str = "strict",
                ledger: bool = False, role: str = "writer",
-               batch: str = "", profile: str = "doc-authoring") -> subprocess.CompletedProcess:
+               batch: str = "", profile: str = "doc-authoring",
+               timeout: float = 60) -> subprocess.CompletedProcess:
     cmd = [
         sys.executable,
         str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"),
@@ -63,6 +64,6 @@ def run_checks(step_dir: str, mode: str = "strict",
         cmd += ["--batch", batch]
     try:
         return subprocess.run(cmd, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=60)
+                              encoding="utf-8", errors="replace", timeout=timeout)
     except Exception as exc:  # 钩子不许因自身故障卡住会话
         return subprocess.CompletedProcess(cmd, 0, "", str(exc))
