@@ -387,6 +387,7 @@ def main() -> int:
         "token_expires": (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S"),
         "allowed_outputs": [args.output],
         "segment": segment,
+        "write_precheck": bool(old_state.get("write_precheck")),
         "card_kind": "步骤卡",
         "stop_attempts": 0,
         "passed": False,

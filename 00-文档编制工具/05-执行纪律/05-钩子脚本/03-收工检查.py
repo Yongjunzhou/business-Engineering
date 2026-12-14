@@ -21,8 +21,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
 from _钩子共用 import active_state, ensure_stdio, marker_state, run_checks  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    ROOT, atomic_write_text, exempted, first_unpassed, load_profile, new_run_id,
-    open_red_card, parse_split_sheet, read_progress, set_progress, split_sheet_ok,
+    ROOT, atomic_write_text, exempted, find_table, first_unpassed, load_profile,
+    new_run_id, open_red_card, parse_split_sheet, parse_tables, read_progress,
+    read_text, resolve_location, row_get, set_progress, sha8, split_sheet_ok,
     step_by_id, stop_event,
 )
 from 段授权模型 import get_segment, registered_pause, step_index  # noqa: E402
@@ -194,6 +195,31 @@ def split_gate(st: dict) -> list[str]:
         if str(r["route"]) not in done:
             errors.append(f"路 {r['route']} 缺回执")
     return errors
+
+
+def planned_outputs(st: dict) -> list[dict]:
+    """从本步 D-1-2 的产出文档列取计划落点与指纹，供前步保护用。"""
+    step = str(st.get("current_step") or "")
+    step_dir = Path(str(st.get("step_dir") or ""))
+    p = step_dir / f"D-1-2-{step}.md"
+    if not p.is_file():
+        return []
+    t = find_table(parse_tables(read_text(p)), "产出文档")
+    if not t:
+        return []
+    root = Path(str(st.get("task_root") or ""))
+    out = []
+    for _, cells in t["rows"]:
+        raw = row_get(cells, t["header"], "产出文档")
+        for v in re.split(r"[、，;；]", raw):
+            v = v.strip().strip("`")
+            if not v:
+                continue
+            loc = resolve_location(v, step_dir, root)
+            path = Path(loc["path"]).resolve() if loc else (root / v).resolve()
+            if path.is_file():
+                out.append({"path": str(path), "fp": sha8(path)})
+    return out
 
 
 def segment_gate(st: dict, data: dict) -> tuple[bool, int, str]:
@@ -661,7 +687,8 @@ def main() -> int:
                 return 2
         set_progress(st["task_root"], str(st.get("current_step")),
                      "passed", batch=st.get("batch", ""),
-                     step_dir=st.get("step_dir", ""), run_id=new_run_id())
+                     step_dir=st.get("step_dir", ""), run_id=new_run_id(),
+                     outputs=planned_outputs(st))
         ok, code, msg = segment_gate(st, data)
         if not ok:
             st["stop_attempts"] = 0

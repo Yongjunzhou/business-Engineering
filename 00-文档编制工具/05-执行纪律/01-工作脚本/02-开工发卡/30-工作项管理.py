@@ -331,6 +331,25 @@ def 偏差(args) -> int:
     return 0
 
 
+def 覆盖(args) -> int:
+    """登记前步产出的覆盖：旧步、路径、确认人与理由。"""
+    root = Path(args.task_root).resolve()
+    if not (args.old_step.strip() and args.path.strip()
+            and args.confirmer.strip() and args.reason.strip()):
+        print("覆盖须 --old-step、--path、--confirmer 与 --reason")
+        return 2
+    p = Path(args.path.strip())
+    p = p.resolve() if p.is_absolute() else (root / p).resolve()
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    Ledger(root / "开关台账.jsonl").append({
+        "event": "supersede", "old_step": args.old_step.strip(),
+        "path": str(p), "confirmer": args.confirmer.strip(),
+        "reason": args.reason.strip(), "session": session_id(), "ts": now,
+    })
+    print(f"已登记覆盖：{args.old_step.strip()} 的 {p}")
+    return 0
+
+
 def 收口(args) -> int:
     root = Path(args.task_root).resolve()
     progress = read_progress(root)
@@ -520,6 +539,12 @@ def main() -> int:
     p11.add_argument("--expires", default="")
     p11.add_argument("--close-when", default="")
     p11.add_argument("--close", default="")
+    p12 = sub.add_parser("覆盖")
+    p12.add_argument("--task-root", required=True)
+    p12.add_argument("--old-step", required=True)
+    p12.add_argument("--path", required=True)
+    p12.add_argument("--confirmer", required=True)
+    p12.add_argument("--reason", required=True)
     args = ap.parse_args()
     if args.cmd == "查看":
         return 查看(args)
@@ -541,6 +566,8 @@ def main() -> int:
         return 重开(args)
     if args.cmd == "偏差":
         return 偏差(args)
+    if args.cmd == "覆盖":
+        return 覆盖(args)
     return 关闭(args)
 
 

@@ -26,7 +26,8 @@ from _钩子共用 import (  # noqa: E402
     active_state, ensure_stdio, is_under, marker_state, owner_session, state_at,
 )
 from 脚本底座 import (  # noqa: E402
-    EXEMPT_FILE, ROOT, exempted, open_red_card, read_json_file,
+    EXEMPT_FILE, ROOT, exempted, find_table, open_red_card, parse_tables,
+    read_json_file, read_progress, read_text, resolve_location, row_get,
 )
 
 PROTECTED = {
@@ -183,6 +184,107 @@ def bash_targets(cmd: str) -> list[str]:
     return out
 
 
+def plan_paths(st: dict, root: Path) -> tuple[list[Path] | None, Path]:
+    step = str(st.get("current_step") or "")
+    step_dir = Path(str(st.get("step_dir") or ""))
+    p = step_dir / f"D-1-2-{step}.md"
+    if not p.is_file():
+        return None, p
+    t = find_table(parse_tables(read_text(p)), "产出文档")
+    if not t:
+        return [], p
+    out = []
+    for _, cells in t["rows"]:
+        raw = row_get(cells, t["header"], "产出文档")
+        for v in re.split(r"[、，;；]", raw):
+            v = v.strip().strip("`")
+            if not v:
+                continue
+            loc = resolve_location(v, step_dir, root)
+            if loc:
+                out.append(Path(loc["path"]).resolve())
+            else:
+                # 新件在首次写入前还不存在，计划落点按路径收下，不按存在与否筛。
+                out.append((root / v).resolve())
+    return out, p
+
+
+def step_read_exists(root: Path, step: str, issued: str) -> bool:
+    p = root / "取证事件.jsonl"
+    if not p.is_file():
+        return False
+    cut = str(issued or "")[:16]
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") != "read" or str(rec.get("step")) != str(step):
+            continue
+        if cut and str(rec.get("ts") or "")[:16] < cut:
+            continue
+        return True
+    return False
+
+
+def superseded(root: Path, old_step: str, path: Path) -> bool:
+    p = root / "开关台账.jsonl"
+    if not p.is_file():
+        return False
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") != "supersede":
+            continue
+        if str(rec.get("old_step")) != str(old_step):
+            continue
+        try:
+            if Path(str(rec.get("path"))).resolve() == path.resolve():
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def prior_conflict(root: Path, step: str, target: Path) -> tuple[str, Path] | None:
+    prog = read_progress(root)
+    for sid, rec in (prog.get("steps") or {}).items():
+        if str(sid) == str(step) or rec.get("status") != "passed":
+            continue
+        for out in rec.get("outputs") or []:
+            try:
+                p = Path(str(out.get("path") or "")).resolve()
+            except Exception:
+                continue
+            if str(p) == str(target) or is_under(target, p):
+                if not superseded(root, str(sid), p):
+                    return str(sid), p
+    return None
+
+
+def precheck_target(target: Path, st: dict, root: Path) -> int:
+    plans, plan_file = plan_paths(st, root)
+    if plans is None:
+        return deny(f"写入前置：缺计划 {plan_file.name}；先写计划，或 30 重开")
+    if not plans:
+        return deny("写入前置：计划没有产出文档表；先补计划")
+    if not any(str(target) == str(p) or is_under(target, p) for p in plans):
+        return deny(f"写入前置：{target} 不在本步计划；先补计划，或 30 重开")
+    if not step_read_exists(root, str(st.get("current_step") or ""),
+                            str(st.get("issued_at") or "")):
+        return deny("写入前置：本步没有取引事件；先取引句再写")
+    hit = prior_conflict(root, str(st.get("current_step") or ""), target)
+    if hit:
+        return deny(f"写入前置：{target} 属于前步 {hit[0]} 的产出；先 30 覆盖")
+    return 0
+
+
 def lock_check(target: Path, st: dict) -> int:
     root = Path(st["task_root"]).resolve()
     step_dir = Path(st["step_dir"]).resolve()
@@ -220,6 +322,10 @@ def lock_check(target: Path, st: dict) -> int:
         return 0
     for tf in st.get("target_files") or []:
         if is_under(target, (root / str(tf)).resolve()):
+            if st.get("write_precheck"):
+                rc = precheck_target(target, st, root)
+                if rc != 0:
+                    return rc
             return 0
     rework_dirs = [(root / str(sid)).resolve()
                    for sid in (st.get("rework_range") or [])]

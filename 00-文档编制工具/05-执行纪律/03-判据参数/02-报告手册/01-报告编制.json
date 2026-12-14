@@ -155,5 +155,6 @@
     "审",
     "R-"
   ],
-  "segment_auth_required": false
+  "segment_auth_required": false,
+  "write_precheck": false
 }

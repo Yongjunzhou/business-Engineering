@@ -571,6 +571,7 @@ def main() -> int:
         "token_expires": (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S"),
         "segment": segment,
         "segment_required": segment_required,
+        "write_precheck": bool(profile.get("write_precheck")),
         "grade": grade,
         "stop_list": stop_list_path,
         "turn_seq": 0,
