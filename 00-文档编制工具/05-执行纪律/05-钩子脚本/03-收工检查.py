@@ -685,6 +685,25 @@ def main() -> int:
                 print(f"关末审查回执不齐：拆 {len(routes)} 路，回执 {len(receipts)} 份",
                       file=sys.stderr)
                 return 2
+        if st.get("write_precheck"):
+            for tool in ("72-改动实质核对.py", "73-分支覆盖核对.py"):
+                cmd = [
+                    sys.executable,
+                    str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / tool),
+                    "--task-root", st["task_root"], "--step-dir", st["step_dir"],
+                    "--step", str(st.get("current_step")),
+                ]
+                rp = subprocess.run(cmd, capture_output=True, text=True,
+                                    encoding="utf-8", errors="replace",
+                                    timeout=120)
+                if rp.returncode != 0:
+                    st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                    save(state_path, st)
+                    tail = [x for x in (rp.stdout or rp.stderr or "").splitlines()
+                            if x.strip()][-8:]
+                    print(f"{tool} 未过，先改再收工：\n" + "\n".join(tail),
+                          file=sys.stderr)
+                    return 2
         set_progress(st["task_root"], str(st.get("current_step")),
                      "passed", batch=st.get("batch", ""),
                      step_dir=st.get("step_dir", ""), run_id=new_run_id(),

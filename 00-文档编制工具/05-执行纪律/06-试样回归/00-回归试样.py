@@ -118,6 +118,11 @@ def check_write_precheck() -> bool:
     return r.returncode == 0
 
 
+def check_substance_branch() -> bool:
+    r = run([str(BASE / "16-实质分支组" / "01-实质分支回归.py")])
+    return r.returncode == 0
+
+
 def check_gate_hardening() -> bool:
     """新增闸门的负样：未标判断类别、底本无状态来源、临时目录不入发现。"""
     import importlib.util
@@ -754,8 +759,13 @@ def main() -> int:
     else:
         print("FAIL  B1 写入前置  期望 五过，实际不符")
         bad += 1
+    if check_substance_branch():
+        print("PASS  B2 实质与分支  期望 四过，实际 4/4")
+    else:
+        print("FAIL  B2 实质与分支  期望 四过，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 25
+    total = len(cases) + 26
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

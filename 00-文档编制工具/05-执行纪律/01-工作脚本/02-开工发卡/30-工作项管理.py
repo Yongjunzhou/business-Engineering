@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -28,8 +29,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, Ledger, active_states, atomic_write_text, ensure_utf8, owner_session,
-    purge_claims, read_claims, read_json_file, read_progress, set_progress,
+    ROOT, Ledger, active_states, atomic_write_text, ensure_utf8, find_table,
+    owner_session, parse_tables, purge_claims, read_claims, read_json_file,
+    read_progress, read_text, resolve_location, set_progress, sha8,
     release_documents, session_id,
 )
 from 工作项状态 import (  # noqa: E402
@@ -350,6 +352,53 @@ def 覆盖(args) -> int:
     return 0
 
 
+def 快照(args) -> int:
+    """按本步 D-1-2 的产出文档列，存计划时的文件快照与指纹。"""
+    root = Path(args.task_root).resolve()
+    st = read_json_file(root / "批次状态.json")
+    if not st:
+        print("任务根没有批次状态")
+        return 2
+    step = str(args.step or st.get("current_step") or "")
+    step_dir = Path(str(st.get("step_dir") or root / step))
+    plan = step_dir / f"D-1-2-{step}.md"
+    if not plan.is_file():
+        print(f"缺计划：{plan}")
+        return 2
+    t = find_table(parse_tables(read_text(plan)), "产出文档")
+    if not t:
+        print("计划没有产出文档表")
+        return 2
+    snap_dir = root / "计划快照" / step
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    files = []
+    for _, cells in t["rows"]:
+        raw = ""
+        for i, h in enumerate(t["header"]):
+            if "产出文档" in h:
+                raw = cells[i] if i < len(cells) else ""
+                break
+        for v in raw.replace("、", ";").replace("，", ";").split(";"):
+            v = v.strip().strip("`")
+            if not v:
+                continue
+            loc = resolve_location(v, step_dir, root)
+            p = Path(loc["path"]).resolve() if loc else (root / v).resolve()
+            rec = {"path": str(p), "fp": ""}
+            if p.is_file():
+                fp = sha8(p)
+                rec["fp"] = fp
+                dest = snap_dir / f"{p.name}-{fp}"
+                shutil.copy2(p, dest)
+                rec["snapshot"] = str(dest)
+            files.append(rec)
+    (snap_dir / "清单.json").write_text(json.dumps({
+        "step": step, "taken_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "files": files}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"已存计划快照：{step}，{len(files)} 件")
+    return 0
+
+
 def 收口(args) -> int:
     root = Path(args.task_root).resolve()
     progress = read_progress(root)
@@ -545,6 +594,9 @@ def main() -> int:
     p12.add_argument("--path", required=True)
     p12.add_argument("--confirmer", required=True)
     p12.add_argument("--reason", required=True)
+    p13 = sub.add_parser("快照")
+    p13.add_argument("--task-root", required=True)
+    p13.add_argument("--step", default="")
     args = ap.parse_args()
     if args.cmd == "查看":
         return 查看(args)
@@ -568,6 +620,8 @@ def main() -> int:
         return 偏差(args)
     if args.cmd == "覆盖":
         return 覆盖(args)
+    if args.cmd == "快照":
+        return 快照(args)
     return 关闭(args)
 
 

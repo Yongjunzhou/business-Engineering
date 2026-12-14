@@ -34,6 +34,11 @@ def make_root(plan: bool = True, read: bool = True,
             "|---|---|---|---|---|---|\n"
             "| P-01 | 写目标 | 测试 | target.py | 测试 | 主笔 |\n",
             encoding="utf-8")
+    snap = root / "计划快照" / "1.1"
+    snap.mkdir(parents=True, exist_ok=True)
+    (snap / "清单.json").write_text(json.dumps({
+        "step": "1.1", "files": [{"path": str(target), "fp": ""}]},
+        ensure_ascii=False), encoding="utf-8")
     if read:
         (root / "取证事件.jsonl").write_text(json.dumps({
             "event": "read", "step": "1.1", "read_id": "r1",
