@@ -29,7 +29,7 @@ metadata:
 
 ## 交接 2026-12-14（换机）
 
-基线提交 `1fbbe050`。到机先 `git pull --ff-only`、`git rev-parse HEAD` 不低于它、`git cat-file -e 1fbbe050`，再跑 `node .ai-agent/tools/check-handoff.js --require "00-文档编制工具/02-规则集合/04-规则集-防偷懒.md" --require "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/78-主张表锚核.py" --require "00-文档编制工具/05-执行纪律/90-设计文档/33-脚本处置表.md"`。
+基线提交 `749df7c0`。到机先 `git pull --ff-only`、`git rev-parse HEAD` 不低于它、`git cat-file -e 749df7c0`，再跑 `node .ai-agent/tools/check-handoff.js --require "00-文档编制工具/02-规则集合/04-规则集-防偷懒.md" --require "00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/78-主张表锚核.py" --require "00-文档编制工具/05-执行纪律/90-设计文档/33-脚本处置表.md"`。
 
 必需文件：04 号 v3.0、78 号锚核（骨架/核对/差异）、00 号 v3.23（8.6 主张表）、33 号处置表、`90-设计文档/37-主张表试填-20261214/`、本记忆与 `progress-blind-reconstruction.md`、`pending-authoring-guide-chain.md`。
 
