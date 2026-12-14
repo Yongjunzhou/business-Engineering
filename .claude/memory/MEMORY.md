@@ -3,7 +3,7 @@
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
-  - [先读后写白盒链](progress-read-before-write-whitebox.md) — 2026-12-14 已落；指南 v3.19、运行方案 v1.22（03 号）；回归 37/37；清单 fp `7f5f4853` 待确认人复核
+  - [先读后写白盒链](progress-read-before-write-whitebox.md) — 2026-12-14 已落；指南 v3.19、运行方案 v1.22（03 号）；回归 37/37；清单 fp `7f5f4853` 已复核
   - [执行纪律对齐三份正本](pending-realign-three-sources.md) — 交付说明已交 e2f17498；余 RL-8 真实批次跑通
   - [挂账：6.3 审核依据与规则归属](pending-rule-attribution-split.md) — 6.1 至 7.4 已过；工具修 `c50fbd5a`；A 12 与 B 25 均已处理；67 已落 `2195a4b2`；正本同步 v1.15/v3.13 `48ba3259`，已双推
   - [挂账：通用指南自修订试跑](pending-general-guide-self-revision.md) — 用户裁停，明天重新做；旧任务根已释放
