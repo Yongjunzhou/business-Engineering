@@ -128,6 +128,11 @@ def check_source_finish() -> bool:
     return r.returncode == 0
 
 
+def check_passing_fixture() -> bool:
+    r = run([str(BASE / "18-通过态" / "01-通过态回归.py")])
+    return r.returncode == 0
+
+
 def check_gate_hardening() -> bool:
     """新增闸门的负样：未标判断类别、底本无状态来源、临时目录不入发现。"""
     import importlib.util
@@ -774,8 +779,13 @@ def main() -> int:
     else:
         print("FAIL  B3 依据与收尾  期望 四过，实际不符")
         bad += 1
+    if check_passing_fixture():
+        print("PASS  通过态 03 端到端  期望 0，实际 0")
+    else:
+        print("FAIL  通过态 03 端到端  期望 0，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 27
+    total = len(cases) + 28
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

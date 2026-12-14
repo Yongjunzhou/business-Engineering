@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""通过态夹具生成：造一套能过 03 九组检查的最小步。
+
+用法：
+    python 00-夹具生成.py --out <任务根>
+
+生成 D-1-1 至 D-1-6、路由卡、停点动作清单、产出、规则件、取证事件与五查台账。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import datetime, timedelta
+from pathlib import Path
+
+TOOL_DIR = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
+from 脚本底座 import ensure_utf8, sha8  # noqa: E402
+
+
+def table(header: list[str], rows: list[list[str]]) -> str:
+    out = ["| " + " | ".join(header) + " |",
+           "|" + "|".join("---" for _ in header) + "|"]
+    for r in rows:
+        out.append("| " + " | ".join(r) + " |")
+    return "\n".join(out)
+
+
+def build(root: Path, step: str = "1.1") -> Path:
+    root = Path(root).resolve()
+    step_dir = root / step
+    step_dir.mkdir(parents=True, exist_ok=True)
+    now = datetime.now().replace(microsecond=0)
+    t0 = now - timedelta(minutes=10)
+    d1 = step_dir / f"D-1-1-{step}.md"
+    d2 = step_dir / f"D-1-2-{step}.md"
+    d3 = step_dir / f"D-1-3-{step}.md"
+    d4 = step_dir / f"D-1-4-{step}.md"
+    d6 = step_dir / f"D-1-6-{step}.md"
+    d5 = step_dir / f"D-1-5-{step}.md"
+    out = step_dir / "产出1.md"
+    rule = root / "规则.md"
+    out.write_text("# 产出\n\n实质产出一行。\n", encoding="utf-8")
+    rule.write_text("# 规则与范例\n\n规则原文。\n", encoding="utf-8")
+    guide = "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
+    review = "00-文档编制工具/02-规则集合/03-代理审查.md"
+    style = "00-文档编制工具/02-规则集合/01-文风优化.md"
+    gpath = TOOL_DIR.parents[1] / guide
+    rpath = TOOL_DIR.parents[1] / review
+    spath = TOOL_DIR.parents[1] / style
+
+    d1.write_text(f"""# D-1-1 研读记录（{step}）
+
+> 步骤：{step}。批次：夹具。开始 {t0:%Y-%m-%d %H:%M}，结束 {(t0 + timedelta(minutes=3)):%Y-%m-%d %H:%M}。
+>
+> 质量等级：良好。
+
+## 一 十一项
+
+{table(["项目编号", "十一项名称", "六项分组", "落实位置", "齐备情况"],
+       [["1", "题目", "文本", str(step_dir / "产出1.md").replace("\\", "/"), "齐"]])}
+
+## 二 材料
+
+{table(["项目编号", "材料名称", "文件版本", "文件路径", "读到行号", "阅读深度", "元文件或工作件", "支撑段落", "要求或长相"],
+       [["M-01", "规则件", "2026-12-14", str(rule).replace("\\", "/"), "1-2", "全读", "工作件", "全文", "一行"]])}
+
+## 三 依据
+
+{table(["项目编号", "依据条款", "理解起止", "产出起止", "落实位置"],
+       [["J-01", "夹具", "10:00-10:01", "10:01-10:02", str(out).replace("\\", "/")]])}
+
+## 四 例证
+
+{table(["项目编号", "例别类型", "所引位置", "原文摘句", "判读说明"],
+       [["L-01", "合例", guide + " 1038", "审查代理按关口分配脚本。", "工具路"],
+        ["L-02", "反例", guide + " 610", "收工只拦第一次停止。", "断点"]])}
+
+## 五 读据
+
+{table(["项目编号", "文件路径", "读到行号", "指纹前八位", "read_id", "阅读起止", "理解起止", "原文引句"],
+       [["R-01", guide, "1038-1110", sha8(gpath), "r1", "10:00-10:01", "10:01-10:01",
+         "审查代理按关口分配脚本，见表8-1。表里的脚本跑两次：主笔一次，代理独立再一次；两次都贴命令、退出码与失败行。"],
+        ["R-02", review, "76-330", sha8(rpath), "r2", "10:00-10:01", "10:01-10:02",
+         "等级为良好、优秀、优加的，独立审查照此办：良好做关末审查；优秀做关末审查，另在两次中间确认做讨论，并做步末审查；优加做步末审查与关末审查。"],
+        ["R-03", guide, "593-685", sha8(gpath), "r3", "10:00-10:01", "10:01-10:02",
+         "目的确立是七阶的第一阶，交内涵、目的、目标、主线与内容概要。"],
+        ["R-04", style, "107-317", sha8(spath), "r4", "10:00-10:01", "10:01-10:02",
+         "句子骨架与风格、词层清理两节合读。"]] )}
+
+## 六 审核
+
+{table(["项目编号", "过程文档", "审核依据", "要求内容", "读据位置", "合例说明", "反例说明"],
+       [["A-01", "D-1-1", "3.7", "齐", "第五节", "两条在行段", "不以未读充数"]])}
+""", encoding="utf-8")
+
+    d2.write_text(f"""# D-1-2 执行计划（{step}）
+
+## 一 计划
+
+{table(["项目编号", "计划事项", "依据条款", "产出文档", "判据条款", "审查角色"],
+       [["P-01", "写产出", "夹具", "产出1.md", "夹具判据", "主笔"]])}
+
+## 二 分支
+
+{table(["分支", "代码位置", "用例"],
+       [["无代码", "产出1.md:1", "夹具无分支"]])}
+""", encoding="utf-8")
+
+    d3.write_text(f"""# D-1-3 执行结果（{step}）
+
+> 步骤：{step}。批次：夹具。开始 {t0:%Y-%m-%d %H:%M}，结束 {(t0 + timedelta(minutes=5)):%Y-%m-%d %H:%M}。
+
+## 一 结果
+
+{table(["实际事项", "产出位置"],
+       [["写产出", str(out).replace("\\", "/")]])}
+
+## 二 偏差
+
+无。
+""", encoding="utf-8")
+
+    d6.write_text(f"""# D-1-6 执行记录（{step}）
+
+{table(["步骤编号", "记录事项"], [[step, "夹具通过态"]])}
+""", encoding="utf-8")
+
+    d4.write_text(f"""# D-1-4 过程文档审核记录（{step}）
+
+## 一 审核
+
+{table(["文档名称", "被审件指纹", "审核判定"],
+       [["D-1-1-" + step + ".md", sha8(d1), "齐"],
+        ["D-1-2-" + step + ".md", sha8(d2), "齐"],
+        ["D-1-3-" + step + ".md", sha8(d3), "齐"],
+        ["D-1-6-" + step + ".md", sha8(d6), "齐"],
+        ["产出1.md", sha8(out), "齐"]])}
+""", encoding="utf-8")
+
+    rows = [
+        ["D-1-1 研读", str(d1).replace("\\", "/"), sha8(d1)],
+        ["D-1-2 计划", str(d2).replace("\\", "/"), sha8(d2)],
+        ["D-1-3 结果", str(d3).replace("\\", "/"), sha8(d3)],
+        ["D-1-4 审核", str(d4).replace("\\", "/"), sha8(d4)],
+        ["D-1-6 记录", str(d6).replace("\\", "/"), sha8(d6)],
+        ["产出", str(out).replace("\\", "/"), sha8(out)],
+        ["规则与范例", str(rule).replace("\\", "/"), sha8(rule)],
+    ]
+    d5.write_text(f"""# D-1-5 分项展示（{step}）
+
+## 一 展示
+
+{table(["展示项目", "内容落点", "文件指纹"], rows)}
+""", encoding="utf-8")
+
+    (step_dir / "路由卡.md").write_text(f"""# 路由卡 {step}
+
+| 栏目 | 内容 |
+|---|---|
+| 步号 | {step} |
+| 名称 | 写 |
+| 动作 | 写 |
+| 产出 | 产出1 |
+| 判据 | 夹具 |
+| 停点与授权 | 无 |
+| 批次 | 夹具 |
+| 工作项 | 夹具-{step} |
+""", encoding="utf-8")
+    (step_dir / "停点动作清单.md").write_text(
+        "# 停点动作清单\n\n| 执行类别 | 动作名称 | 办理状态 | 证据位置 |\n"
+        "|---|---|---|---|\n| 机械 | 写产出 | 已办 | 产出1.md |\n", encoding="utf-8")
+
+    manifest = {"kind": "执行清单", "confirmed_by": "夹具",
+                "steps": [{"id": step, "name": "写", "action": "写",
+                           "inputs": ["规则.md:1-2"], "outputs": ["产出1.md"],
+                           "work_dir": step, "monitor": "关", "split": "按特征",
+                           "gate": ["python -c \"import sys; sys.exit(0)\""]}]}
+    (root / "执行清单.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    state = {
+        "active": True, "owner": {"session_id": "fixture", "pid": 0},
+        "batch": "夹具", "work_item": f"夹具-{step}", "focus": f"夹具-{step}",
+        "mode": "编制型", "profile": "doc-authoring",
+        "manifest": str(root / "执行清单.json"), "task_root": str(root),
+        "current_step": step, "step_dir": str(step_dir),
+        "allowed_outputs": ["产出1.md"], "monitor": "关", "monitor_mode": "",
+        "semantic_review_required": False, "split": "按特征", "split_sheet": "",
+        "routes": [], "rework_range": [], "stage_exit": "",
+        "write_precheck": False, "source_lock": False, "segment_required": False,
+        "stop_attempts": 0, "passed": False,
+        "issued_at": (t0 - timedelta(minutes=20)).strftime("%Y-%m-%d %H:%M"),
+    }
+    (root / "批次状态.json").write_text(
+        json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    (root / "工作项状态.json").write_text(json.dumps({
+        "work_items": {f"夹具-{step}": {
+            "work_item": f"夹具-{step}", "status": "active", "focus": True,
+            "mode": "编制型", "batch": "夹具",
+            "execution_session": "fixture"}},
+        "focus": f"夹具-{step}"}, ensure_ascii=False), encoding="utf-8")
+
+    def ev(kind, **kw):
+        rec = {"event": kind, "step": step, "ts": kw.pop("ts")}
+        rec.update(kw)
+        return json.dumps(rec, ensure_ascii=False) + "\n"
+
+    def ts(m):
+        return (t0 + timedelta(minutes=m)).strftime("%Y-%m-%d %H:%M:%S")
+
+    events = [
+        ev("read", read_id="r1", file=guide, lines="1038-1110", ts=ts(-5)),
+        ev("read", read_id="r2", file=review, lines="76-330", ts=ts(-5)),
+        ev("publish", out=str(out), fp=sha8(out), stage=2, stage_name="内容", ts=ts(-2)),
+        ev("publish", out=str(d3), fp=sha8(d3), stage=3, stage_name="结果", ts=ts(-1)),
+        ev("publish", out=str(d4), fp=sha8(d4), stage=4, stage_name="审核", ts=ts(6)),
+        ev("publish", out=str(d6), fp=sha8(d6), stage=5, stage_name="记录", ts=ts(6)),
+        ev("publish", out=str(d5), fp=sha8(d5), stage=6, stage_name="展示", ts=ts(7)),
+    ]
+    (root / "取证事件.jsonl").write_text("".join(events), encoding="utf-8")
+    (root / "五查运行台账.jsonl").write_text(json.dumps({
+        "event": "run", "step": step, "run_id": "fixture", "command": "fixture",
+        "exit": 0, "role": "writer", "ts": ts(3),
+        "steps": {step: {"pass": True}}}, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+
+    for p, off in ((d1, -4), (d2, -4), (d3, -1), (d4, 1), (d6, 1),
+                   (d5, 2), (out, -2), (rule, -5)):
+        t = t0.timestamp() + off * 60
+        os.utime(p, (t, t))
+    return root
+
+
+def main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--step", default="1.1")
+    args = ap.parse_args()
+    root = build(Path(args.out), args.step)
+    print(f"夹具已生成：{root}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
