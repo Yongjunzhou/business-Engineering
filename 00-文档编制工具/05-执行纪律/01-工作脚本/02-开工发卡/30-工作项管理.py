@@ -399,6 +399,28 @@ def 快照(args) -> int:
     return 0
 
 
+def 依据(args) -> int:
+    """登记依据换版：路径、现行指纹、确认人与理由。"""
+    root = Path(args.task_root).resolve()
+    if not (args.path.strip() and args.confirmer.strip() and args.reason.strip()):
+        print("依据换版须 --path、--confirmer 与 --reason")
+        return 2
+    p = Path(args.path.strip())
+    p = p.resolve() if p.is_absolute() else (ROOT / p).resolve()
+    if not p.is_file():
+        print(f"依据文件不存在：{p}")
+        return 2
+    fp = sha8(p)
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    Ledger(root / "开关台账.jsonl").append({
+        "event": "source_rebind", "path": str(p), "fp": fp,
+        "confirmer": args.confirmer.strip(), "reason": args.reason.strip(),
+        "ts": now,
+    })
+    print(f"已登记依据换版：{p}｜{fp}")
+    return 0
+
+
 def 收口(args) -> int:
     root = Path(args.task_root).resolve()
     progress = read_progress(root)
@@ -597,6 +619,11 @@ def main() -> int:
     p13 = sub.add_parser("快照")
     p13.add_argument("--task-root", required=True)
     p13.add_argument("--step", default="")
+    p14 = sub.add_parser("依据")
+    p14.add_argument("--task-root", required=True)
+    p14.add_argument("--path", required=True)
+    p14.add_argument("--confirmer", required=True)
+    p14.add_argument("--reason", required=True)
     args = ap.parse_args()
     if args.cmd == "查看":
         return 查看(args)
@@ -622,6 +649,8 @@ def main() -> int:
         return 覆盖(args)
     if args.cmd == "快照":
         return 快照(args)
+    if args.cmd == "依据":
+        return 依据(args)
     return 关闭(args)
 
 

@@ -34,6 +34,7 @@ from 段授权模型 import (  # noqa: E402
     stop_info,
 )
 from 工作项状态 import issue_segment, set_segment_status  # noqa: E402
+from 来源锁 import source_problems  # noqa: E402
 
 
 def required_rules(step: str) -> list[dict]:
@@ -183,6 +184,11 @@ def main() -> int:
         print(f"批次由另一会话持有：{old_owner}｜批次 {old_state.get('batch', '')}｜"
               f"步 {old_state.get('current_step', '')}；本会话不发卡。")
         return 2
+    if old_state.get("source_lock"):
+        probs = source_problems(task_root)
+        if probs:
+            print("依据锁未过：\n" + "\n".join(probs))
+            return 2
 
     if args.step and not args.work_item:
         msg = ("发卡只认工作项号：当前步由冻结清单与步骤进度推导，不由调用者传。"
@@ -388,6 +394,7 @@ def main() -> int:
         "allowed_outputs": [args.output],
         "segment": segment,
         "write_precheck": bool(old_state.get("write_precheck")),
+        "source_lock": bool(old_state.get("source_lock")),
         "card_kind": "步骤卡",
         "stop_attempts": 0,
         "passed": False,

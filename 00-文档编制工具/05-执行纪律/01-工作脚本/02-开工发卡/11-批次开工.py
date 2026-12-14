@@ -33,6 +33,7 @@ from 段授权模型 import (  # noqa: E402
     map_stop_rows, read_grade, read_stop_list, segment_end,
     stop_list_gaps, write_stop_list,
 )
+from 来源锁 import source_problems  # noqa: E402
 
 
 def open_red_cards(task_root: Path) -> bool:
@@ -333,6 +334,11 @@ def main() -> int:
     if open_red_cards(task_root):
         print("有未闭合红牌；不开工")
         return 2
+    if profile.get("source_lock"):
+        probs = source_problems(task_root)
+        if probs:
+            print("依据锁未过：\n" + "\n".join(probs))
+            return 1
     state_file = task_root / "批次状态.json"
     old_state = read_json_file(state_file)
     taken: list[str] = []
@@ -572,6 +578,7 @@ def main() -> int:
         "segment": segment,
         "segment_required": segment_required,
         "write_precheck": bool(profile.get("write_precheck")),
+        "source_lock": bool(profile.get("source_lock")),
         "grade": grade,
         "stop_list": stop_list_path,
         "turn_seq": 0,

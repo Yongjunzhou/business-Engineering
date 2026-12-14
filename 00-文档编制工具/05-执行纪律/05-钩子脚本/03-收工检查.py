@@ -27,6 +27,7 @@ from 脚本底座 import (  # noqa: E402
     step_by_id, stop_event,
 )
 from 段授权模型 import get_segment, registered_pause, step_index  # noqa: E402
+from 来源锁 import source_problems  # noqa: E402
 
 
 def result_started_before_batch(st: dict) -> bool:
@@ -704,6 +705,14 @@ def main() -> int:
                     print(f"{tool} 未过，先改再收工：\n" + "\n".join(tail),
                           file=sys.stderr)
                     return 2
+        if st.get("source_lock"):
+            probs = source_problems(Path(st["task_root"]))
+            if probs:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                print("依据锁未过，先改再收工：\n" + "\n".join(probs),
+                      file=sys.stderr)
+                return 2
         set_progress(st["task_root"], str(st.get("current_step")),
                      "passed", batch=st.get("batch", ""),
                      step_dir=st.get("step_dir", ""), run_id=new_run_id(),

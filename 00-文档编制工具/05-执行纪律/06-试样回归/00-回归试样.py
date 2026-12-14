@@ -123,6 +123,11 @@ def check_substance_branch() -> bool:
     return r.returncode == 0
 
 
+def check_source_finish() -> bool:
+    r = run([str(BASE / "17-依据收尾组" / "01-依据收尾回归.py")])
+    return r.returncode == 0
+
+
 def check_gate_hardening() -> bool:
     """新增闸门的负样：未标判断类别、底本无状态来源、临时目录不入发现。"""
     import importlib.util
@@ -764,8 +769,13 @@ def main() -> int:
     else:
         print("FAIL  B2 实质与分支  期望 四过，实际不符")
         bad += 1
+    if check_source_finish():
+        print("PASS  B3 依据与收尾  期望 四过，实际 4/4")
+    else:
+        print("FAIL  B3 依据与收尾  期望 四过，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 26
+    total = len(cases) + 27
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

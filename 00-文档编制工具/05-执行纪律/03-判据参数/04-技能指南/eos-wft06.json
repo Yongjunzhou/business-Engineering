@@ -109,5 +109,6 @@
     "R-"
   ],
   "segment_auth_required": false,
-  "write_precheck": false
+  "write_precheck": false,
+  "source_lock": false
 }
