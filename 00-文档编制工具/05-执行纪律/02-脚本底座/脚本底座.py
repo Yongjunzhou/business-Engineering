@@ -127,11 +127,12 @@ def clause_anchor(text: str, cid: str) -> str:
 
 
 def step_table_anchor(text: str) -> str:
-    need = ("步号", "步骤名称", "动作", "输入", "产出", "判据",
-            "证据落点", "角色", "停点与授权", "禁读项")
+    need = (("步号", "步骤编号"), ("步骤名称", "名称"), ("动作",), ("输入",),
+            ("产出",), ("判据",), ("证据落点",), ("角色",),
+            ("停点与授权", "停点"), ("禁读项",))
     for t in parse_tables(text):
         h = t["header"]
-        if not all(any(n in x for x in h) for n in need):
+        if not all(any(any(n in x for x in h) for n in grp) for grp in need):
             continue
         rows = ["|".join(norm_anchor(c) for c in h)]
         rows += ["|".join(norm_anchor(c) for c in cells) for _, cells in t["rows"]]

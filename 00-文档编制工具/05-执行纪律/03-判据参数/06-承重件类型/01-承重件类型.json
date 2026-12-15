@@ -1,7 +1,7 @@
 {
-  "_note": "第五步同源对齐：与修订稿表C-5 承重件类型视图 52 行同源；保留原六类 predicates 并修 steps 与 globs，新类 predicates 暂空，checker 栏记脚本号。",
-  "version": 2,
-  "source": "00-文档编制通用指南 v3.28 表C-5 承重件类型视图",
+  "_note": "同源对齐：与 00 号 v3.29 表C-5 承重件类型视图 52 行同源，逐类记 declaration 声明落点；保留原六类 predicates 与 watch 用的次序条目，新类 predicates 暂空，checker 栏记脚本号。",
+  "version": 3,
+  "source": "00-文档编制通用指南 v3.29 表C-5 承重件类型视图",
   "types": {
     "读据": {
       "file_glob": "D-1-1-*.md",
@@ -21,28 +21,32 @@
       ],
       "template": "D-1-1（节）",
       "checker": "01-承重件类型.json:读据；18-读据核对",
-      "step_text": "各步"
+      "step_text": "各步",
+      "declaration": "D-1-1 内 D-0-1 节"
     },
     "研读记录": {
       "template": "D-1-1",
       "checker": "03-模板核对；18-读据核对；33-承重件核对",
       "step_text": "各步；1.1、4.5 加节",
       "file_glob": "D-1-1-*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-1-1 内 D-0-1 节"
     },
     "执行计划清单": {
       "template": "D-1-2",
       "checker": "03-模板核对；33-承重件核对",
       "step_text": "各步",
       "file_glob": "D-1-2-*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-1-2 内 D-0-1 节"
     },
     "过程文档审核记录": {
       "template": "D-1-4",
       "checker": "65-过程件核对",
       "step_text": "各步",
       "file_glob": "D-1-4-*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-1-4 内 D-0-1 节"
     },
     "审查回执": {
       "file_globs": [
@@ -63,70 +67,80 @@
       ],
       "template": "D-2-11",
       "checker": "01-承重件类型.json:审查回执；04-回执核对",
-      "step_text": "1.9、3.5、6.8、7.4"
+      "step_text": "1.9、3.5、6.8、7.4",
+      "declaration": "D-2-11 内 D-0-1 节"
     },
     "内涵": {
       "template": "D-3-1-2",
       "checker": "03-模板核对；40-目的核对",
       "step_text": "1.2",
       "file_glob": "内涵*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-1-2 内 D-0-1 节"
     },
     "目的与目标": {
       "template": "D-3-1-3",
       "checker": "40-目的核对；03-模板核对",
       "step_text": "1.3",
       "file_glob": "目的与目标*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-1-3 内 D-0-1 节"
     },
     "主线与气脉": {
       "template": "D-3-1-4",
       "checker": "41-主线核对；03-模板核对",
       "step_text": "1.4",
       "file_glob": "主线与气脉*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-1-4 内 D-0-1 节"
     },
     "内容概要": {
       "template": "D-3-1-5",
       "checker": "03-模板核对",
       "step_text": "1.5",
       "file_glob": "内容概要*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-1-5 内 D-0-1 节"
     },
     "读者问题": {
       "template": "D-3-1-6",
       "checker": "03-模板核对",
       "step_text": "1.5",
       "file_glob": "读者问题*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-1-6 内 D-0-1 节"
     },
     "架构清单": {
       "template": "D-3-1-7",
       "checker": "02 号规则集；03-模板核对",
       "step_text": "1.6",
       "file_glob": "架构清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-1-7 内 D-0-1 节"
     },
     "术语清单": {
       "template": "D-3-1-8",
       "checker": "03-模板核对",
       "step_text": "1.7",
       "file_glob": "术语清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-1-8 内 D-0-1 节"
     },
     "覆盖矩阵": {
       "template": "D-3-1-10",
       "checker": "03-模板核对",
       "step_text": "1.8",
       "file_glob": "覆盖矩阵*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-1-10 内 D-0-1 节"
     },
     "自检表": {
       "template": "D-3-1-12",
       "checker": "—",
       "step_text": "1.9",
       "file_glob": "自检表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-1-12 内 D-0-1 节"
     },
     "读者回执": {
       "file_glob": "读者回执*.md",
@@ -152,14 +166,16 @@
       ],
       "template": "D-3-1-13",
       "checker": "01-承重件类型.json:读者回执；34-读者回执核对",
-      "step_text": "1.9、3.5、4.6、7.2"
+      "step_text": "1.9、3.5、4.6、7.2",
+      "declaration": "D-3-1-13 内 D-0-1 节"
     },
     "事实句表": {
       "template": "D-3-1-14",
       "checker": "06-事实句表核对",
       "step_text": "各步",
       "file_glob": "事实句表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-1-14 内 D-0-1 节"
     },
     "点检表": {
       "file_glob": "点检表*.md",
@@ -211,42 +227,48 @@
       ],
       "template": "D-3-2-1",
       "checker": "01-承重件类型.json:点检表；05-表结构核对",
-      "step_text": "2.3"
+      "step_text": "2.3",
+      "declaration": "D-3-2-1 内 D-0-1 节"
     },
     "料单": {
       "template": "D-3-2-2",
       "checker": "05-表结构核对",
       "step_text": "2.4",
       "file_glob": "料单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-2-2 内 D-0-1 节"
     },
     "承重句表": {
       "template": "D-3-2-3",
       "checker": "05-表结构核对；77-承重句签收",
       "step_text": "2.5、4.7",
       "file_glob": "承重句表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-2-3 内 D-0-1 节"
     },
     "料单核对": {
       "template": "D-3-2-4",
       "checker": "—",
       "step_text": "2.6",
       "file_glob": "料单核对*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-2-4 内 D-0-1 节"
     },
     "框架条目": {
       "template": "D-3-3-1",
       "checker": "03-模板核对",
       "step_text": "3.1",
       "file_glob": "框架条目*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-3-1 内 D-0-1 节"
     },
     "标题理解": {
       "template": "D-3-3-2",
       "checker": "03-模板核对",
       "step_text": "3.2",
       "file_glob": "标题理解*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-3-2 内 D-0-1 节"
     },
     "标题清单": {
       "file_glob": "标题清单*.md",
@@ -266,210 +288,240 @@
       ],
       "template": "D-3-3-3",
       "checker": "01-承重件类型.json:标题清单；19-标题形式",
-      "step_text": "3.4"
+      "step_text": "3.4",
+      "declaration": "D-3-3-3 内 D-0-1 节"
     },
     "底本核对表": {
       "template": "D-3-4-1",
       "checker": "03-模板核对；07-全库检索核对",
       "step_text": "4.1",
       "file_glob": "底本核对表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-4-1 内 D-0-1 节"
     },
     "现状量测表": {
       "template": "D-3-4-2",
       "checker": "22-文风量尺",
       "step_text": "4.2",
       "file_glob": "现状量测表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-4-2 内 D-0-1 节"
     },
     "改动记录": {
       "template": "D-3-4-3",
       "checker": "03-模板核对",
       "step_text": "4.4",
       "file_glob": "改动记录*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-4-3 内 D-0-1 节"
     },
     "重复清单": {
       "template": "D-3-4-4",
       "checker": "03-模板核对",
       "step_text": "4.4",
       "file_glob": "重复清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-4-4 内 D-0-1 节"
     },
     "关口前全篇读记录": {
       "template": "D-3-4-6",
       "checker": "03-模板核对",
       "step_text": "4.6",
       "file_glob": "关口前全篇读记录*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-4-6 内 D-0-1 节"
     },
     "复算表": {
       "template": "D-3-4-7",
       "checker": "22-文风量尺；77-承重句签收",
       "step_text": "4.7",
       "file_glob": "复算表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-4-7 内 D-0-1 节"
     },
     "扫描单": {
       "template": "D-3-4-8",
       "checker": "20-扫描覆盖",
       "step_text": "4.8",
       "file_glob": "扫描单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-4-8 内 D-0-1 节"
     },
     "概念清单": {
       "template": "D-3-5-1",
       "checker": "03-模板核对",
       "step_text": "5.1",
       "file_glob": "概念清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-5-1 内 D-0-1 节"
     },
     "权威定义汇编": {
       "template": "D-3-5-2",
       "checker": "03-模板核对",
       "step_text": "5.2",
       "file_glob": "权威定义汇编*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-5-2 内 D-0-1 节"
     },
     "不一致清单": {
       "template": "D-3-5-3",
       "checker": "03-模板核对",
       "step_text": "5.3",
       "file_glob": "不一致清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-5-3 内 D-0-1 节"
     },
     "术语分级表": {
       "template": "D-3-5-4",
       "checker": "03-模板核对",
       "step_text": "5.4",
       "file_glob": "术语分级表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-5-4 内 D-0-1 节"
     },
     "同词同义表": {
       "template": "D-3-5-8",
       "checker": "03-模板核对",
       "step_text": "5.5",
       "file_glob": "同词同义表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-5-8 内 D-0-1 节"
     },
     "代理报告": {
       "template": "D-3-5-5",
       "checker": "—",
       "step_text": "5.6",
       "file_glob": "代理报告*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-5-5 内 D-0-1 节"
     },
     "概念一致性清单": {
       "template": "—",
       "checker": "—",
       "step_text": "5.7",
       "file_glob": "概念一致性清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "清单首部 D-0-1 节（无独立模板）"
     },
     "处置记录与处置建议汇总表": {
       "template": "D-3-5-7",
       "checker": "—",
       "step_text": "5.7",
       "file_glob": "处置记录与处置建议汇总表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-5-7 内 D-0-1 节"
     },
     "名实检查表": {
       "template": "D-3-6-1",
       "checker": "03-模板核对",
       "step_text": "6.1",
       "file_glob": "名实检查表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-1 内 D-0-1 节"
     },
     "数字与喻体清单": {
       "template": "D-3-6-2",
       "checker": "16-覆盖核对",
       "step_text": "6.2",
       "file_glob": "数字与喻体清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-2 内 D-0-1 节"
     },
     "全库引用清单": {
       "template": "D-3-6-3",
       "checker": "07-全库检索核对",
       "step_text": "6.3",
       "file_glob": "全库引用清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-3 内 D-0-1 节"
     },
     "表达边界表": {
       "template": "D-3-6-4",
       "checker": "03-模板核对",
       "step_text": "6.4",
       "file_glob": "表达边界表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-4 内 D-0-1 节"
     },
     "功能句表": {
       "template": "D-3-6-5",
       "checker": "03-模板核对",
       "step_text": "6.5",
       "file_glob": "功能句表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-5 内 D-0-1 节"
     },
     "逐段处理表": {
       "template": "D-3-6-6",
       "checker": "16-覆盖核对",
       "step_text": "6.6",
       "file_glob": "逐段处理表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-6 内 D-0-1 节"
     },
     "未动段清单": {
       "template": "D-3-6-7",
       "checker": "03-模板核对",
       "step_text": "6.6",
       "file_glob": "未动段清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-7 内 D-0-1 节"
     },
     "单字与量词指代清单": {
       "template": "D-3-6-8",
       "checker": "23-单字形式",
       "step_text": "6.6",
       "file_glob": "单字与量词指代清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-8 内 D-0-1 节"
     },
     "断点清单": {
       "template": "D-3-6-9",
       "checker": "03-模板核对",
       "step_text": "6.7、7.1",
       "file_glob": "断点清单*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-9 内 D-0-1 节"
     },
     "冷读记录": {
       "template": "D-3-6-10",
       "checker": "—",
       "step_text": "6.8",
       "file_glob": "冷读记录*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-10 内 D-0-1 节"
     },
     "对抗复核记录": {
       "template": "D-3-6-11",
       "checker": "—",
       "step_text": "6.8",
       "file_glob": "对抗复核记录*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-11 内 D-0-1 节"
     },
     "读数": {
       "template": "D-3-6-13",
       "checker": "22 至 26 号形式关",
       "step_text": "6.9",
       "file_glob": "读数*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-13 内 D-0-1 节"
     },
     "判留表": {
       "template": "D-3-6-14",
       "checker": "16-覆盖核对",
       "step_text": "6.9",
       "file_glob": "判留表*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-6-14 内 D-0-1 节"
     },
     "交付说明": {
       "template": "D-3-7-4",
       "checker": "65-过程件核对",
       "step_text": "7.4",
       "file_glob": "交付说明*.md",
-      "predicates": []
+      "predicates": [],
+      "declaration": "D-3-7-4 内 D-0-1 节"
     },
     "次序": {
       "predicates": [

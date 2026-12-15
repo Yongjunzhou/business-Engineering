@@ -748,6 +748,49 @@ def check_enum(step: Path, pred: dict, fs: list[str]) -> None:
             fs.append(f"标题清单/格式：第 {ln} 行「{v}」不在 {'、'.join(pred['values'])} 之内")
 
 
+DECL_HEADERS = (
+    ["文档标识", "转换类型", "单元数", "单元表指针"],
+    ["项目编号", "单元号", "转换类型", "输入", "转换规则或判据",
+     "输出元素与定位", "核验方式与证据", "责任与状态", "组合与理由"],
+    ["文档标识", "转换类型", "单元数", "单元表指针", "项目编号", "单元号",
+     "转换类型", "输入", "转换规则或判据", "输出元素与定位", "核验方式与证据",
+     "责任与状态", "组合与理由"],
+)
+
+
+def declaration_ok(path: Path, declaration: str) -> bool:
+    text = read_text(path)
+    if "工具渲染" in (declaration or ""):
+        return any(k in text for k in ("D-0-1", "工具渲染", "转换单元声明"))
+    for t in parse_tables(text):
+        if t.get("header") in DECL_HEADERS:
+            return True
+    return False
+
+
+def check_declarations(step: Path, reg: dict) -> list[str]:
+    """承重件按表C-5 的声明落点补核 D-0-1 节或工具渲染说明。"""
+    fs: list[str] = []
+    names = list(reg.get("always") or [])
+    names.extend((reg.get("steps") or {}).get(step.name, []))
+    for name in dict.fromkeys(names):
+        typ = (reg.get("types") or {}).get(name)
+        if not typ:
+            continue
+        decl = typ.get("declaration")
+        if not decl:
+            continue
+        globs = []
+        if typ.get("file_glob"):
+            globs.append(typ["file_glob"])
+        globs += list(typ.get("file_globs") or [])
+        for g in globs:
+            for p in sorted(step.glob(g)):
+                if not declaration_ok(p, decl):
+                    fs.append(f"承重件/声明：{p.name} 缺 D-0-1 转换单元声明节（{name}）")
+    return fs
+
+
 CHECKERS = {
     "no_reuse": lambda step, root, pred, fs: check_no_reuse(step, root, pred, fs),
     "one_per": lambda step, root, pred, fs: check_one_per(step, pred, fs),
@@ -863,6 +906,7 @@ def main() -> int:
     warns = 0
     for step in steps:
         fs = check_step(step, root, reg)
+        fs += check_declarations(step, reg)
         cfs, cws = check_rule_coverage(step, root, mode)
         afs, aws = check_audit_basis(step, root, mode, bind=new_gate)
         rfs, rws = check_review_coverage(step, root, mode)

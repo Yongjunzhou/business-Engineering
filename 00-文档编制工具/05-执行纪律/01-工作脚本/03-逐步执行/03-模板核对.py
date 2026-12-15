@@ -67,8 +67,26 @@ def header_seq(actual: list[str], expected: list[str]) -> tuple[bool, str]:
     return False, "列序不符"
 
 
+def declaration_headers(registry: list[dict]) -> list[list[str]]:
+    item = next((x for x in registry if x.get("template") == "D-0-1"), None)
+    if not item:
+        return []
+    return [list(t.get("headers") or []) for t in item.get("tables", [])]
+
+
+def has_declaration(tables: list[dict], headers: list[list[str]]) -> bool:
+    if not headers:
+        return True
+    for t in tables:
+        h = t.get("header") or []
+        if h in headers:
+            return True
+    return False
+
+
 def check_one(step: Path, item: dict, allow_missing: bool,
-              mode: str = "strict") -> dict:
+              mode: str = "strict",
+              decl_headers: list[list[str]] | None = None) -> dict:
     artifact = item["artifact"]
     code = item["template"]
 
@@ -83,7 +101,15 @@ def check_one(step: Path, item: dict, allow_missing: bool,
         if allow_missing or code.startswith("D-4") or item.get("optional"):
             return res("", "SKIP", "缺件（条件件或允许缺件）")
         return res("", "FAIL", "缺件")
-    tables = parse_tables(read_text(f))
+    raw = read_text(f)
+    tables = parse_tables(raw)
+    decl = item.get("declaration")
+    if decl == "工具渲染":
+        if not any(k in raw for k in ("D-0-1", "工具渲染", "转换单元声明")):
+            return res(f.name, "FAIL", "缺工具渲染说明")
+    elif decl == "D-0-1":
+        if not has_declaration(tables, decl_headers or []):
+            return res(f.name, "FAIL", "缺 D-0-1 转换单元声明节")
     notes = []
     used: set[int] = set()
     for expected in item.get("tables", []):
@@ -183,13 +209,17 @@ def main() -> int:
         return 2
 
     only = {x.strip() for x in args.only.split(",") if x.strip()}
+    decl_headers = declaration_headers(registry)
     rows = []
     for item in registry:
+        if item.get("declaration_only"):
+            continue
         if only and item["template"] not in only:
             continue
         if args.step and item.get("step") != args.step:
             continue
-        rows.append(check_one(step, item, args.allow_missing, mode))
+        rows.append(check_one(step, item, args.allow_missing, mode,
+                              decl_headers))
 
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=1))

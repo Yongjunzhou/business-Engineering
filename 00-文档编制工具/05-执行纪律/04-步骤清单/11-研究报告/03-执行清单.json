@@ -3,54 +3,54 @@
   "mode": "extend",
   "guide": {
     "path": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-    "fp": "6f603a72",
-    "lines": 847,
-    "section_anchor": "719f0e4e"
+    "fp": "4f2656d1",
+    "lines": 1371,
+    "section_anchor": "b99b5b87"
   },
   "profile": "doc-authoring",
   "binding": {
     "base": {
       "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "fp": "16f92526",
+      "fp": "983d12bd",
       "steps": 49
     },
     "owner": {
       "path": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "fp": "6f603a72",
+      "fp": "4f2656d1",
       "steps": 9
     },
     "insert_after": {
-      "2.6": [
-        "2-7"
-      ],
       "4.8": [
-        "4-10",
-        "4-11"
+        "4.9",
+        "4.10"
       ],
-      "5.6": [
-        "5-9"
+      "5.8": [
+        "5.9"
       ],
       "6.9": [
-        "6-10"
-      ],
-      "7.4": [
-        "7-5"
+        "6.10"
       ]
     },
     "overlay": {
-      "1.4": [
-        "1-4"
+      "1.3": [
+        "1.3"
       ],
       "1.5": [
-        "1-5"
+        "1.5"
+      ],
+      "2.2": [
+        "2.2"
       ],
       "4.4": [
-        "4-4"
+        "4.4"
+      ],
+      "7.4": [
+        "7.4"
       ]
     }
   },
-  "count": 55,
-  "confirmed_at": "2026-12-15T10:10:25",
+  "count": 53,
+  "confirmed_at": "2026-12-15T14:08:36",
   "confirmed_by": "用户",
   "steps": [
     {
@@ -72,7 +72,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1402,
+        "line": 1413,
         "quote": "题目确定与原料阅读",
         "clause": "7.1.1",
         "anchor": "adee83f8",
@@ -115,7 +115,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1403,
+        "line": 1414,
         "quote": "内涵与道理",
         "clause": "7.1.2",
         "anchor": "26247581",
@@ -147,7 +147,8 @@
         "1.2 内涵与道理"
       ],
       "outputs": [
-        "目的与目标"
+        "目的与目标",
+        "目的与目标；研究对象与边界表"
       ],
       "load_bearing": [
         "读据",
@@ -158,7 +159,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1404,
+        "line": 1415,
         "quote": "目的与目标",
         "clause": "7.1.3",
         "anchor": "dab980f6",
@@ -178,9 +179,60 @@
       "split": "按特征",
       "work_dir": "1.3",
       "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}",
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "overlays": [
+        {
+          "id": "1.3",
+          "name": "目的与目标",
+          "action": "写目的四要素与目标；写研究对象与边界表",
+          "inputs": [
+            "1.2 内涵与道理",
+            "研究对象线索"
+          ],
+          "outputs": [
+            "目的与目标；研究对象与边界表"
+          ],
+          "load_bearing": [
+            "读据",
+            "研读记录",
+            "执行计划清单",
+            "过程文档审核记录",
+            "目的与目标",
+            "事实句表"
+          ],
+          "criteria": {
+            "line": 915,
+            "quote": "目的与目标",
+            "clause": "本手册 3.1、4.1、5.3 第 2 项；00 号 7.1.3",
+            "anchor": "14b1a089",
+            "refs": [
+              "4.1",
+              "5.3",
+              "7.1.3"
+            ]
+          },
+          "evidence": "步骤层：03-模板核对.py、18-读据核对.py；语义层：审查代理；果证：目的与目标、研究对象与边界表、run_id",
+          "role": "主笔",
+          "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
+          "forbidden": "别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "1.3",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+        }
+      ]
     },
     {
       "id": "1.4",
@@ -190,8 +242,7 @@
         "1.3 目的与目标"
       ],
       "outputs": [
-        "主线与气脉",
-        "研究对象与边界表"
+        "主线与气脉"
       ],
       "load_bearing": [
         "读据",
@@ -202,7 +253,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1405,
+        "line": 1416,
         "quote": "主线与气脉",
         "clause": "7.1.4",
         "anchor": "81bd35ef",
@@ -222,49 +273,9 @@
       "split": "按特征",
       "work_dir": "1.4",
       "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}",
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "overlays": [
-        {
-          "id": "1-4",
-          "name": "写研究对象与边界表",
-          "action": "写对象、时间范围、地域范围、不研究的对象",
-          "inputs": [
-            "1.1 至 1.3 产出",
-            "研究对象线索"
-          ],
-          "outputs": [
-            "研究对象与边界表"
-          ],
-          "load_bearing": [
-            "读据"
-          ],
-          "criteria": {
-            "line": 575,
-            "quote": "写研究对象与边界表",
-            "clause": "做与不做两半都写；不研究的对象不少于一项"
-          },
-          "evidence": "读据；研究对象与边界表；run_id",
-          "role": "主笔",
-          "stop": "无",
-          "stop_point": "不停",
-          "stop_type": "",
-          "stop_id": "",
-          "stop_condition": "",
-          "confirm_role": "",
-          "stop_auth": "",
-          "forbidden": "别步产出、别路回执",
-          "monitor": "开",
-          "split": "按特征",
-          "work_dir": "1-4",
-          "gate": [
-            "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
-          ],
-          "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
-        }
-      ]
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.5",
@@ -275,7 +286,7 @@
       ],
       "outputs": [
         "内容概要；读者问题",
-        "读者问题清单"
+        "内容概要；读者问题；读者问题清单"
       ],
       "load_bearing": [
         "读据",
@@ -287,7 +298,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1406,
+        "line": 1417,
         "quote": "内容概要与读者问题",
         "clause": "7.1.5",
         "anchor": "c5ed8ee4",
@@ -313,24 +324,36 @@
       "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
       "overlays": [
         {
-          "id": "1-5",
-          "name": "提读者问题",
-          "action": "按读者认知顺序提四到八个问题",
+          "id": "1.5",
+          "name": "内容概要与读者问题",
+          "action": "写内容分组与读者问题；提读者问题清单",
           "inputs": [
-            "1-4 研究对象与边界表"
+            "1.4 主线与气脉",
+            "研究对象与边界表"
           ],
           "outputs": [
-            "读者问题清单"
+            "内容概要；读者问题；读者问题清单"
           ],
           "load_bearing": [
-            "读据"
+            "读据",
+            "研读记录",
+            "执行计划清单",
+            "过程文档审核记录",
+            "内容概要",
+            "读者问题",
+            "事实句表"
           ],
           "criteria": {
-            "line": 576,
-            "quote": "提读者问题",
-            "clause": "覆盖判据；条数不等于内容组数；每条一问"
+            "line": 916,
+            "quote": "内容概要与读者问题",
+            "clause": "本手册 3.1、4.4；00 号 7.1.5",
+            "anchor": "14b1a089",
+            "refs": [
+              "4.4",
+              "7.1.5"
+            ]
           },
-          "evidence": "读据；读者问题清单；run_id",
+          "evidence": "步骤层：03-模板核对.py、18-读据核对.py；语义层：审查代理；果证：内容概要、读者问题清单、run_id",
           "role": "主笔",
           "stop": "无",
           "stop_point": "不停",
@@ -342,7 +365,7 @@
           "forbidden": "全库、别步产出、别路回执",
           "monitor": "开",
           "split": "按特征",
-          "work_dir": "1-5",
+          "work_dir": "1.5",
           "gate": [
             "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
           ],
@@ -369,7 +392,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1407,
+        "line": 1418,
         "quote": "架构所指与架构清单",
         "clause": "7.1.6",
         "anchor": "943acbd1",
@@ -412,7 +435,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1408,
+        "line": 1419,
         "quote": "术语定义与清单",
         "clause": "7.1.7",
         "anchor": "8628c244",
@@ -455,7 +478,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1409,
+        "line": 1420,
         "quote": "推演与覆盖",
         "clause": "7.1.8",
         "anchor": "300ce4e9",
@@ -500,7 +523,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1410,
+        "line": 1421,
         "quote": "自检与展示",
         "clause": "7.1.9",
         "anchor": "8dc4ec85",
@@ -543,7 +566,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1411,
+        "line": 1422,
         "quote": "取料步骤",
         "clause": "7.2.1",
         "anchor": "56ce9d56",
@@ -575,7 +598,8 @@
         "2.1 点检表"
       ],
       "outputs": [
-        "点检表（判定列）"
+        "点检表（判定列）",
+        "点检表；证据登记"
       ],
       "load_bearing": [
         "读据",
@@ -585,7 +609,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1412,
+        "line": 1423,
         "quote": "判定档次",
         "clause": "7.2.2",
         "anchor": "9fcf2b94",
@@ -605,9 +629,58 @@
       "split": "按特征",
       "work_dir": "2.2",
       "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}",
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "overlays": [
+        {
+          "id": "2.2",
+          "name": "判定档次",
+          "action": "给每份材料四档判定；建证据登记",
+          "inputs": [
+            "2.1 点检表产出",
+            "来源材料"
+          ],
+          "outputs": [
+            "点检表；证据登记"
+          ],
+          "load_bearing": [
+            "读据",
+            "研读记录",
+            "执行计划清单",
+            "过程文档审核记录",
+            "事实句表"
+          ],
+          "criteria": {
+            "line": 936,
+            "quote": "判定档次",
+            "clause": "本手册 3.2、5.5；00 号 7.2.2",
+            "anchor": "f4acef69",
+            "refs": [
+              "5.5",
+              "7.2.2"
+            ]
+          },
+          "evidence": "步骤层：03-模板核对.py、05-表结构核对.py、18-读据核对.py；语义层：审查代理；果证：点检表、证据登记、run_id",
+          "role": "主笔",
+          "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
+          "forbidden": "全库、别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "2.2",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+        }
+      ]
     },
     {
       "id": "2.3",
@@ -628,7 +701,7 @@
         "点检表"
       ],
       "criteria": {
-        "line": 1413,
+        "line": 1424,
         "quote": "点检表",
         "clause": "7.2.3",
         "anchor": "7c167962",
@@ -671,7 +744,7 @@
         "料单"
       ],
       "criteria": {
-        "line": 1414,
+        "line": 1425,
         "quote": "料单",
         "clause": "7.2.4",
         "anchor": "8561f1a5",
@@ -715,7 +788,7 @@
         "承重句表"
       ],
       "criteria": {
-        "line": 1415,
+        "line": 1426,
         "quote": "承重句表",
         "clause": "7.2.5",
         "anchor": "947ef31f",
@@ -759,7 +832,7 @@
         "料单核对"
       ],
       "criteria": {
-        "line": 1416,
+        "line": 1427,
         "quote": "料单核对",
         "clause": "7.2.6",
         "anchor": "5d5bfad6",
@@ -784,44 +857,6 @@
       "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
-      "id": "2-7",
-      "name": "建证据登记",
-      "action": "逐条登记证据来源、级别与位置",
-      "inputs": [
-        "2.1 至 2.6 产出",
-        "来源材料"
-      ],
-      "outputs": [
-        "证据登记"
-      ],
-      "load_bearing": [
-        "读据"
-      ],
-      "criteria": {
-        "line": 594,
-        "quote": "建证据登记",
-        "clause": "每条结论有级别；一手与二手分开"
-      },
-      "evidence": "读据；证据登记；run_id",
-      "role": "主笔",
-      "stop": "无",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": "",
-      "forbidden": "全库、别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "2-7",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "insert_after": "2.6"
-    },
-    {
       "id": "3.1",
       "name": "框架条目",
       "action": "写主张、结构、重做清单等七项",
@@ -840,7 +875,7 @@
         "框架条目"
       ],
       "criteria": {
-        "line": 1417,
+        "line": 1428,
         "quote": "框架条目",
         "clause": "7.3.1",
         "anchor": "2321178f",
@@ -883,7 +918,7 @@
         "标题理解"
       ],
       "criteria": {
-        "line": 1418,
+        "line": 1429,
         "quote": "标题规则理解",
         "clause": "7.3.2",
         "anchor": "431e309e",
@@ -926,7 +961,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1419,
+        "line": 1430,
         "quote": "标题形式关",
         "clause": "7.3.3",
         "anchor": "2937d8dc",
@@ -969,7 +1004,7 @@
         "标题清单"
       ],
       "criteria": {
-        "line": 1420,
+        "line": 1431,
         "quote": "标题清单",
         "clause": "7.3.4",
         "anchor": "0f84cb62",
@@ -1014,7 +1049,7 @@
         "次序"
       ],
       "criteria": {
-        "line": 1421,
+        "line": 1432,
         "quote": "读者试读",
         "clause": "7.3.5（按 8.4 办）",
         "anchor": "d93e96c1",
@@ -1060,7 +1095,7 @@
         "底本核对表"
       ],
       "criteria": {
-        "line": 1422,
+        "line": 1433,
         "quote": "底本核对",
         "clause": "7.4.1",
         "anchor": "977782a6",
@@ -1103,7 +1138,7 @@
         "现状量测表"
       ],
       "criteria": {
-        "line": 1423,
+        "line": 1434,
         "quote": "现状量测",
         "clause": "7.4.2",
         "anchor": "66465124",
@@ -1145,7 +1180,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1424,
+        "line": 1435,
         "quote": "写作次序",
         "clause": "7.4.3",
         "anchor": "34775766",
@@ -1179,7 +1214,7 @@
       ],
       "outputs": [
         "正文初稿；改动记录",
-        "报告正文"
+        "正文初稿；报告正文"
       ],
       "load_bearing": [
         "读据",
@@ -1191,7 +1226,7 @@
         "重复清单"
       ],
       "criteria": {
-        "line": 1425,
+        "line": 1436,
         "quote": "整篇重做",
         "clause": "7.4.4",
         "anchor": "57549160",
@@ -1217,25 +1252,39 @@
       "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
       "overlays": [
         {
-          "id": "4-4",
-          "name": "写五章正文",
-          "action": "按第四章版式写前置件、五章正文与后置件",
+          "id": "4.4",
+          "name": "整篇重做",
+          "action": "按次序重做全篇；按第四章版式写前置件、五章正文与后置件",
           "inputs": [
-            "1.x、2.x、3.x 产出",
-            "框架"
+            "3.1 框架",
+            "4.3 次序",
+            "料单"
           ],
           "outputs": [
-            "报告正文"
+            "正文初稿；报告正文"
           ],
           "load_bearing": [
-            "读据"
+            "读据",
+            "研读记录",
+            "执行计划清单",
+            "过程文档审核记录",
+            "事实句表",
+            "改动记录",
+            "重复清单"
           ],
           "criteria": {
-            "line": 627,
-            "quote": "写五章正文",
-            "clause": "正文覆盖框架；同一发现只展开一处"
+            "line": 973,
+            "quote": "整篇重做",
+            "clause": "本手册 3.4、4.1 至 4.9、5.8；00 号 7.4.4",
+            "anchor": "5b859481",
+            "refs": [
+              "4.1",
+              "4.9",
+              "5.8",
+              "7.4.4"
+            ]
           },
-          "evidence": "读据；报告正文；run_id",
+          "evidence": "步骤层：01-五查总跑.py、03-模板核对.py、20-扫描覆盖.py；语义层：审查代理；果证：报告正文、run_id",
           "role": "主笔",
           "stop": "无",
           "stop_point": "不停",
@@ -1247,7 +1296,7 @@
           "forbidden": "全库、别步产出、别路回执",
           "monitor": "开",
           "split": "按特征",
-          "work_dir": "4-4",
+          "work_dir": "4.4",
           "gate": [
             "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
           ],
@@ -1273,7 +1322,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1426,
+        "line": 1437,
         "quote": "研读与表理解",
         "clause": "7.4.5",
         "anchor": "f7093018",
@@ -1317,7 +1366,7 @@
         "关口前全篇读记录"
       ],
       "criteria": {
-        "line": 1427,
+        "line": 1438,
         "quote": "关口通读",
         "clause": "7.4.6",
         "anchor": "124d1187",
@@ -1362,7 +1411,7 @@
         "复算表"
       ],
       "criteria": {
-        "line": 1428,
+        "line": 1439,
         "quote": "复算回填",
         "clause": "7.4.7",
         "anchor": "def327db",
@@ -1406,7 +1455,7 @@
         "扫描单"
       ],
       "criteria": {
-        "line": 1429,
+        "line": 1440,
         "quote": "文风扫描",
         "clause": "7.4.8",
         "anchor": "8e3d9a54",
@@ -1431,11 +1480,11 @@
       "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
-      "id": "4-10",
+      "id": "4.9",
       "name": "核对版式指标",
       "action": "逐条核摘要、范围、方法章、结论句、章目、结论与建议、引用、表图",
       "inputs": [
-        "4-4 报告正文"
+        "4.4 报告正文"
       ],
       "outputs": [
         "版式核对单"
@@ -1444,11 +1493,16 @@
         "读据"
       ],
       "criteria": {
-        "line": 628,
+        "line": 974,
         "quote": "核对版式指标",
-        "clause": "八条逐条有结果"
+        "clause": "本手册 3.4、5.3；00 号 7.4.7",
+        "anchor": "5b859481",
+        "refs": [
+          "5.3",
+          "7.4.7"
+        ]
       },
-      "evidence": "读据；版式核对单；run_id",
+      "evidence": "步骤层：03-模板核对.py、16-覆盖核对.py；语义层：审查代理；果证：版式核对单、run_id",
       "role": "主笔",
       "stop": "无",
       "stop_point": "不停",
@@ -1460,7 +1514,7 @@
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
-      "work_dir": "4-10",
+      "work_dir": "4.9",
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
@@ -1468,11 +1522,11 @@
       "insert_after": "4.8"
     },
     {
-      "id": "4-11",
+      "id": "4.10",
       "name": "做水分检测",
       "action": "逐页问删掉一段少知道什么",
       "inputs": [
-        "4-4 报告正文"
+        "4.4 报告正文"
       ],
       "outputs": [
         "水分检测单"
@@ -1481,11 +1535,16 @@
         "读据"
       ],
       "criteria": {
-        "line": 629,
+        "line": 975,
         "quote": "做水分检测",
-        "clause": "每页至少一项判断、事实、数值或判据"
+        "clause": "本手册 3.4、5.4；00 号 7.4.8",
+        "anchor": "5b859481",
+        "refs": [
+          "5.4",
+          "7.4.8"
+        ]
       },
-      "evidence": "读据；水分检测单；run_id",
+      "evidence": "步骤层：03-模板核对.py；语义层：审查代理；果证：水分检测单、run_id",
       "role": "主笔",
       "stop": "无",
       "stop_point": "不停",
@@ -1497,7 +1556,7 @@
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
-      "work_dir": "4-11",
+      "work_dir": "4.10",
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
@@ -1524,7 +1583,7 @@
         "概念清单"
       ],
       "criteria": {
-        "line": 1430,
+        "line": 1441,
         "quote": "概念清单",
         "clause": "7.5.1",
         "anchor": "cae705a8",
@@ -1568,7 +1627,7 @@
         "权威定义汇编"
       ],
       "criteria": {
-        "line": 1431,
+        "line": 1442,
         "quote": "权威定义",
         "clause": "7.5.2",
         "anchor": "704ff4fe",
@@ -1611,7 +1670,7 @@
         "不一致清单"
       ],
       "criteria": {
-        "line": 1432,
+        "line": 1443,
         "quote": "不一致分组",
         "clause": "7.5.3",
         "anchor": "9b4c9872",
@@ -1654,7 +1713,7 @@
         "术语分级表"
       ],
       "criteria": {
-        "line": 1433,
+        "line": 1444,
         "quote": "术语分级",
         "clause": "7.5.4",
         "anchor": "ffdc6098",
@@ -1697,7 +1756,7 @@
         "同词同义表"
       ],
       "criteria": {
-        "line": 1434,
+        "line": 1445,
         "quote": "同词同义表",
         "clause": "7.5.5",
         "anchor": "7e7c79f5",
@@ -1740,7 +1799,7 @@
         "代理报告"
       ],
       "criteria": {
-        "line": 1435,
+        "line": 1446,
         "quote": "代理核对",
         "clause": "7.5.6",
         "anchor": "c2a8b5b5",
@@ -1765,44 +1824,6 @@
       "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
-      "id": "5-9",
-      "name": "写报告术语表",
-      "action": "从研究问题与判据提术语，写两列",
-      "inputs": [
-        "4.x 正文",
-        "研究问题与判据"
-      ],
-      "outputs": [
-        "报告术语表"
-      ],
-      "load_bearing": [
-        "读据"
-      ],
-      "criteria": {
-        "line": 647,
-        "quote": "写报告术语表",
-        "clause": "非日常且不定义会读错才收；来源、类别、首现、权威与架构落点不进表"
-      },
-      "evidence": "读据；报告术语表；run_id",
-      "role": "主笔",
-      "stop": "无",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": "",
-      "forbidden": "全库、别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "5-9",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "insert_after": "5.6"
-    },
-    {
       "id": "5.7",
       "name": "清单结构",
       "action": "按六节写清单",
@@ -1822,7 +1843,7 @@
         "处置记录与处置建议汇总表"
       ],
       "criteria": {
-        "line": 1436,
+        "line": 1447,
         "quote": "清单结构",
         "clause": "7.5.7",
         "anchor": "7a25420d",
@@ -1865,7 +1886,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1437,
+        "line": 1448,
         "quote": "记录核对",
         "clause": "7.5.8",
         "anchor": "ff9c3587",
@@ -1890,6 +1911,49 @@
       "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
+      "id": "5.9",
+      "name": "写报告术语表",
+      "action": "从研究问题与判据提术语，写两列",
+      "inputs": [
+        "4.x 正文",
+        "研究问题与判据"
+      ],
+      "outputs": [
+        "报告术语表"
+      ],
+      "load_bearing": [
+        "读据"
+      ],
+      "criteria": {
+        "line": 995,
+        "quote": "写报告术语表",
+        "clause": "本手册 3.5、5.7；00 号 7.5.7",
+        "anchor": "8ff0e341",
+        "refs": [
+          "5.7",
+          "7.5.7"
+        ]
+      },
+      "evidence": "步骤层：03-模板核对.py、18-读据核对.py；语义层：审查代理；果证：报告术语表、run_id",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.9",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
+      "insert_after": "5.8"
+    },
+    {
       "id": "6.1",
       "name": "名实检查",
       "action": "核名实、首句、主线与全库",
@@ -1909,7 +1973,7 @@
         "名实检查表"
       ],
       "criteria": {
-        "line": 1438,
+        "line": 1449,
         "quote": "名实检查",
         "clause": "7.6.1",
         "anchor": "da444371",
@@ -1952,7 +2016,7 @@
         "数字与喻体清单"
       ],
       "criteria": {
-        "line": 1439,
+        "line": 1450,
         "quote": "数字与喻体",
         "clause": "7.6.2",
         "anchor": "5c7a65f6",
@@ -1995,7 +2059,7 @@
         "全库引用清单"
       ],
       "criteria": {
-        "line": 1440,
+        "line": 1451,
         "quote": "全库引用",
         "clause": "7.6.3",
         "anchor": "1c9ce76e",
@@ -2038,7 +2102,7 @@
         "表达边界表"
       ],
       "criteria": {
-        "line": 1441,
+        "line": 1452,
         "quote": "表达边界",
         "clause": "7.6.4",
         "anchor": "18a946e9",
@@ -2081,7 +2145,7 @@
         "功能句表"
       ],
       "criteria": {
-        "line": 1442,
+        "line": 1453,
         "quote": "功能句",
         "clause": "7.6.5",
         "anchor": "7e5d86bd",
@@ -2126,7 +2190,7 @@
         "单字与量词指代清单"
       ],
       "criteria": {
-        "line": 1443,
+        "line": 1454,
         "quote": "逐段循环",
         "clause": "7.6.6",
         "anchor": "5d1019c3",
@@ -2169,7 +2233,7 @@
         "断点清单"
       ],
       "criteria": {
-        "line": 1444,
+        "line": 1455,
         "quote": "整篇通读",
         "clause": "7.6.7",
         "anchor": "c3d148cc",
@@ -2214,7 +2278,7 @@
         "对抗复核记录"
       ],
       "criteria": {
-        "line": 1445,
+        "line": 1456,
         "quote": "代理规程",
         "clause": "7.6.8",
         "anchor": "b5843945",
@@ -2259,7 +2323,7 @@
         "判留表"
       ],
       "criteria": {
-        "line": 1446,
+        "line": 1457,
         "quote": "对表读数",
         "clause": "7.6.9",
         "anchor": "8aacfcca",
@@ -2284,7 +2348,7 @@
       "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
-      "id": "6-10",
+      "id": "6.10",
       "name": "复算四项读数",
       "action": "清点摘要页、清点正文各章、清点引用对应与指标通过",
       "inputs": [
@@ -2298,11 +2362,16 @@
         "读据"
       ],
       "criteria": {
-        "line": 664,
+        "line": 1014,
         "quote": "复算四项读数",
-        "clause": "四项与改前逐项比对"
+        "clause": "本手册 3.6、5.2；00 号 7.6.9",
+        "anchor": "eca1b902",
+        "refs": [
+          "5.2",
+          "7.6.9"
+        ]
       },
-      "evidence": "读据；复算表；run_id",
+      "evidence": "步骤层：03-模板核对.py、16-覆盖核对.py、22-文风量尺.py；语义层：审查代理；果证：复算表、run_id",
       "role": "主笔",
       "stop": "无",
       "stop_point": "不停",
@@ -2314,7 +2383,7 @@
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
-      "work_dir": "6-10",
+      "work_dir": "6.10",
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
@@ -2340,7 +2409,7 @@
         "断点清单"
       ],
       "criteria": {
-        "line": 1447,
+        "line": 1458,
         "quote": "读者视角通读",
         "clause": "7.7.1",
         "anchor": "34a43d63",
@@ -2383,7 +2452,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1448,
+        "line": 1459,
         "quote": "读者终读",
         "clause": "7.7.2",
         "anchor": "a6293a7d",
@@ -2426,7 +2495,7 @@
         "事实句表"
       ],
       "criteria": {
-        "line": 1449,
+        "line": 1460,
         "quote": "提交与推送",
         "clause": "7.7.3",
         "anchor": "9112f397",
@@ -2458,7 +2527,8 @@
         "7.3 提交记录"
       ],
       "outputs": [
-        "交付说明；写回记录"
+        "交付说明；写回记录",
+        "交付说明；交付单"
       ],
       "load_bearing": [
         "读据",
@@ -2470,7 +2540,7 @@
         "交付说明"
       ],
       "criteria": {
-        "line": 1450,
+        "line": 1461,
         "quote": "收工与交接",
         "clause": "8.5",
         "anchor": "71e92b2c",
@@ -2490,48 +2560,63 @@
       "split": "按特征",
       "work_dir": "7.4",
       "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}",
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
-    },
-    {
-      "id": "7-5",
-      "name": "填交付单",
-      "action": "按版式指标与四项读数填交付单",
-      "inputs": [
-        "6.x 正文",
-        "版式指标",
-        "四项读数"
-      ],
-      "outputs": [
-        "交付单"
-      ],
-      "load_bearing": [
-        "读据"
-      ],
-      "criteria": {
-        "line": 681,
-        "quote": "填交付单",
-        "clause": "版式指标与四项读数逐条有结果"
-      },
-      "evidence": "读据；交付单；run_id",
-      "role": "主笔、确认人",
-      "stop": "按 5.4：最终验收",
-      "stop_point": "停",
-      "stop_type": "最终验收",
-      "stop_id": "S-7-5",
-      "stop_condition": "",
-      "confirm_role": "确认人",
-      "stop_auth": "验收",
-      "forbidden": "全库、别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "7-5",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "insert_after": "7.4"
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "overlays": [
+        {
+          "id": "7.4",
+          "name": "收工与交接",
+          "action": "五问收工，留一件入口；按版式指标与四项读数填交付单",
+          "inputs": [
+            "6.x 正文",
+            "版式指标",
+            "四项读数"
+          ],
+          "outputs": [
+            "交付说明；交付单"
+          ],
+          "load_bearing": [
+            "读据",
+            "研读记录",
+            "执行计划清单",
+            "过程文档审核记录",
+            "审查回执",
+            "事实句表",
+            "交付说明"
+          ],
+          "criteria": {
+            "line": 1033,
+            "quote": "收工与交接",
+            "clause": "本手册 3.7、5.2、5.9；00 号 7.7.4、8.5",
+            "anchor": "5cede3da",
+            "refs": [
+              "5.2",
+              "5.9",
+              "7.7.4",
+              "8.5"
+            ]
+          },
+          "evidence": "步骤层：03-模板核对.py、21-停点形式.py、18-读据核对.py；语义层：审查代理；果证：交付单、run_id",
+          "role": "主笔、确认人",
+          "stop": "按 00 号 5.4：最终验收",
+          "stop_point": "停",
+          "stop_type": "最终验收",
+          "stop_id": "S-7.4",
+          "stop_condition": "",
+          "confirm_role": "确认人",
+          "stop_auth": "验收",
+          "forbidden": "全库、别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "7.4",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+        }
+      ]
     }
   ]
 }

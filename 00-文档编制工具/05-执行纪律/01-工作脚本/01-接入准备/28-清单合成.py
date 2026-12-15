@@ -88,12 +88,14 @@ def compose(base: dict, owner: dict, binding: dict) -> tuple[list[dict], dict]:
     base_map = index_steps(base_steps, "base")
     owner_map = index_steps(owner_steps, "owner")
 
-    both = set(base_map) & set(owner_map)
-    if both:
-        raise ValueError("两套来源步号相撞：" + "、".join(sorted(both)))
-
     insert_after = {k: as_list(v) for k, v in (binding.get("insert_after") or {}).items()}
     overlay = {k: as_list(v) for k, v in (binding.get("overlay") or {}).items()}
+    # 同号叠加：owner 步号与 base 步号相同，且绑定表 overlay 明确把该号叠到自身，属有意叠加。
+    allowed_same = {oid for base_id, ids in overlay.items()
+                    for oid in ids if oid == base_id}
+    both = set(base_map) & set(owner_map) - allowed_same
+    if both:
+        raise ValueError("两套来源步号相撞：" + "、".join(sorted(both)))
 
     placements: dict[str, list[tuple[str, str]]] = {}
     for base_id, ids in insert_after.items():

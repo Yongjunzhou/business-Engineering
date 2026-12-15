@@ -319,6 +319,76 @@ def check_receipt(task_root: Path, step_dir: Path, step: str) -> list[str]:
     return fs
 
 
+DECL_HEADERS = (
+    ["文档标识", "转换类型", "单元数", "单元表指针"],
+    ["项目编号", "单元号", "转换类型", "输入", "转换规则或判据",
+     "输出元素与定位", "核验方式与证据", "责任与状态", "组合与理由"],
+    ["文档标识", "转换类型", "单元数", "单元表指针", "项目编号", "单元号",
+     "转换类型", "输入", "转换规则或判据", "输出元素与定位", "核验方式与证据",
+     "责任与状态", "组合与理由"],
+)
+
+
+def check_declaration(step_dir: Path, step: str) -> list[str]:
+    """每份过程件带 D-0-1 转换单元声明节：作者件有声明表，工具件有渲染说明。"""
+    fs: list[str] = []
+    for code in ("D-1-1", "D-1-2", "D-1-4"):
+        p = find_process_doc(step_dir, code, step)
+        if not p.is_file():
+            continue
+        tables = parse_tables(read_text(p))
+        decls = [t for t in tables if t["header"] in DECL_HEADERS]
+        if not decls:
+            fs.append(f"{code} 缺 D-0-1 转换单元声明节")
+            continue
+        unit_ids: set[str] = set()
+        filled = 0
+        for t in decls:
+            h = t["header"]
+            for ln, row in t["rows"]:
+                if not any(c.strip() for c in row):
+                    fs.append(f"{code} 的 D-0-1 声明表第 {ln} 行空白")
+                    continue
+                filled += 1
+                if h in (DECL_HEADERS[1], DECL_HEADERS[2]):
+                    iu = h.index("单元号")
+                    io = h.index("输出元素与定位")
+                    uid = row[iu].strip() if iu < len(row) else ""
+                    out = row[io].strip() if io < len(row) else ""
+                    if not uid or not out:
+                        fs.append(f"{code} 第 {ln} 行 D-0-1 声明行缺单元号或输出元素定位")
+                    elif uid in unit_ids:
+                        fs.append(f"{code} 第 {ln} 行单元号重复：{uid}")
+                    else:
+                        unit_ids.add(uid)
+                    if h == DECL_HEADERS[2]:
+                        it = h.index("转换类型")
+                        typ = row[it].strip() if it < len(row) else ""
+                        if "混合型" in typ:
+                            fs.append(f"{code} 第 {ln} 行合写行只用于单类型单单元，不得写混合型")
+                elif h == DECL_HEADERS[0]:
+                    it = h.index("转换类型")
+                    typ = row[it].strip() if it < len(row) else ""
+                    if not typ:
+                        fs.append(f"{code} 第 {ln} 行文档级声明缺转换类型")
+                    elif "混合型" in typ:
+                        ic = h.index("单元数")
+                        ip = h.index("单元表指针")
+                        if ic >= len(row) or not row[ic].strip():
+                            fs.append(f"{code} 第 {ln} 行文档级混合型声明缺单元数")
+                        if ip >= len(row) or not row[ip].strip():
+                            fs.append(f"{code} 第 {ln} 行文档级混合型声明缺单元表指针")
+        if not filled:
+            fs.append(f"{code} 的 D-0-1 声明表无单元行")
+    for code in ("D-1-3", "D-1-5", "D-1-6"):
+        p = find_process_doc(step_dir, code, step)
+        if p.is_file():
+            raw = read_text(p)
+            if not any(k in raw for k in ("D-0-1", "工具渲染", "转换单元声明")):
+                fs.append(f"{code} 缺工具渲染声明说明")
+    return fs
+
+
 def check_evidence(task_root: Path, step_dir: Path, step: str) -> list[str]:
     p = step_dir / "自检与展示.md"
     if not p.is_file():
@@ -374,6 +444,7 @@ def main() -> int:
     fs += check_bias(task_root, step_dir, step)
     fs += check_evidence(task_root, step_dir, step)
     fs += check_audit(step_dir, step)
+    fs += check_declaration(step_dir, step)
     fs += check_receipt(task_root, step_dir, step)
     e_fs, e_ws = check_examples(step_dir, step)
     fs += e_fs
