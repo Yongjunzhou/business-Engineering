@@ -8,6 +8,7 @@
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
   - [模型 1.0 自审整改](progress-model10-selfreview-remediation.md) — 五查加严、入口文件绕门堵漏、试点降样本、七手册同步、不绕门复跑；提交 `1f3553df` 双推；余项见记录
+  - [模型 1.0 自审整改跨机交接](progress-model10-handoff.md) — 基线 `1f3553df`；新机先 pull 与 cat-file 与 check-handoff，跑 setup-memory；试跑根已入白名单；下一步等确认人答复两问
   - [转换单元声明覆盖修订](progress-transition-unit-declaration.md) — 05 v1.4、00 v3.29、07 v3.1、10 第 9 版、11 第 5 版；D-0-1 与表C-2/C-5 声明落点；机器层与清单重出；专家评审复核通过；已提交 `a9110f11`
   - [11 号手册重构](progress-11-manual-refactor.md) — 按 10 号第 8 版、00 号 v3.28 与 05 号模型 v1.3 重构为第 4 版；1332 行；专家评审 9 必改与 17 建议已逐项修订；量尺与元信息过；已提交 `f5c61ef2`、`f94a0148`
   - [通用指南过程文档必要性审查](progress-process-docs-necessity-review.md)
