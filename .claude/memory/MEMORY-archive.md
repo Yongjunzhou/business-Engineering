@@ -206,3 +206,45 @@ metadata:
 - [md2pdf 锚点修复](md2pdf-anchor-slug-github-compat.md) — slug 与 GitHub 一致
 - [95 号报告](95-product-data-itemization-tree-allocation-report.md) — 只取材外部权威
 - [子代理拆分闸与助力模式（2026-12-14 收口）](pending-guide-subagent-split.md) — 三模式；检查项三条、单路五条；指纹 7f5f4853；回归 25/25、37/37
+
+## 2026-12-15 索引压缩第三批
+
+  - [盲重建与防偷懒重构](progress-blind-reconstruction.md) — 第二章三路站不住 2.5/18.4/15.8，极差 15.9 点，不作基线；15 条分歧全在部分一档；下一步把边界做成行号可复现；29 件已判留 9 退 20；04 v2.0、00 v3.22
+  - [防偷懒模型：主张表新方向](progress-anti-laziness-model.md) — 04 号 v3.3、78 号三子命令（骨架、核对、差异）、使用测验表5-1；29 件按新模型重订留21退8并删8件；00 号升 v3.24 清旧红线，回归 36/36，US-001 四条缺陷已处置，38 号扫查清单已落；已提交 0d7d4289；00 号升 v3.26 对齐 05 号模型三类件，同日校订升 v3.27，05 号升 v1.2，清单 fp `a21e1bd9`
+  - [规则集已交：防偷懒](pending-anti-laziness-ruleset.md) — 04 号 v1.0，50 条；机制审查已交，独立审查未跑
+  - [7.x 交接](pending-4x-kickoff.md) — 7.1 至 7.4 收口；审计补修 34/54/55 与 03；待裁项沿用
+  - [第二份试点：10 号](pending-second-guide.md) — 5.8 十四步已冻；1.1 样板已验，1.2 起待续
+  - [挂账：通用指南代码化](pending-guide-codeification.md) — 分类表与三脚本已落；待裁指纹重签与档型参数
+  - [步骤表归属三层口径](pending-step-table-ownership.md) — 通用步归 00 号；三处正本待补
+  - [方案：子代理抽点三段](pending-subagent-spot-check.md) — 代码随机抽、人判人签；未实现
+  - [方案：语义毒样](pending-semantic-poison.md) — 埋三处、混批盲化；未实现
+  - [通用指南全文重写](progress-general-guide-rewrite.md) — 12-07 已交 v2.0，迭代至 v3.7；现行 2206 行；7.x 试点对象是复盘，不是指南
+  - [防 AI 偷懒执行协议落地](progress-anti-laziness-protocol.md) — 五查脚本与三钩子；毒样 48/48；六次提交
+  - [步骤运行器合成试点](progress-step-runner-pilot.md) — 合成 13/13；40/41 已加；第一关已按新主线重写并收口；下一步 4.1
+  - [通用指南 v3.7 第一批与字段契约](progress-general-guide-v37.md) — 已交 `b00944c4`；下午从 7.3 重抽接
+  - [挂账：v3.5 三处偷懒检出](pending-guide-v35-laziness.md) — D-1-1 已改；04 拆分核对与覆盖核对待办
+  - [通用指南语义毒样与拆分核对](progress-general-guide-poison-split.md) — 第一、二关闭合；下一机从第三关 3.1 接
+  - [通用指南定点修订](progress-general-guide-targeted-revision.md) — 七项；指纹 `afa4c11b`
+  - [机制与方案 v1.14 定稿](progress-mechanism-doc-v114.md) — 增 1.6 全貌与 5.9 详解；全用完整脚本名
+  - [待做：10/11 合成清单重跑](pending-traceability-draft.md) — 旧基线 `2e2da234`；下一步 v3.11 试跑
+  - [规则模型最小起步](progress-rule-model.md) — 七条红线全有检测器与正负样；60/61/62/63；复检闭合
+  - [追溯边表与节点冻结](progress-traceability.md) — 边表 50/61/77/67；13/28/11 节点锚；64 接入 28/10
+  - [过程件机制](progress-过程件机制.md) — 发布阶段与修订；65 号；审核指纹与例证；试跑待重跑
+  - [v3.11 试跑验证](progress-v311-trial-validation.md) — 五处 FAIL 均真实；6.6 判过未误报
+  - [通用指南承重件模型](progress-guide-load-bearing-model.md) — v3.11 定稿后补红线 6，`b0a913db`；机制与内容两批闭合；红线 6/7 与读迹台账已接
+  - [52／50 编制手册补调用与交接](progress-21-20-manual-call-interface.md) — 52 双推；50 未推
+  - [风格范例按模板重排收口](progress-style-examples-template-alignment.md) — 八份补齐六节；提交 6b6d9a9、a3d63b5
+  - [01 号规则集卷内重构](progress-01-ruleset-restructure.md) — 升 v2.0；A.1 46 条；改动未提交
+  - [52 号 §七判据迁入 01](progress-21-rule-migration-to-01.md) — 01 v1.22；52 删旧判据
+  - [52 号第七章按工序重构](progress-21-ch7-restructure.md) — 7.1～7.5 工序线；量尺零破线
+  - [52 号风格范例模板与基线重采](progress-21-style-template-and-rebase.md) — v4 线；样本重采
+  - [13 号手册第 2 版重写](progress-13-manual-rewrite.md) — 1504 行；提交 `0d20d70`
+  - [12 号手册第 3 版重写收口](progress-12-manual-rewrite.md) — 1072 行；提交 `9fda11b2`
+  - [通用指南收口与停点判定补正](progress-general-guide-closeout-stop-fix.md) — 4671 行；提交 `dd8f14d`
+  - [14 号手册第 2 版重写](progress-method-concept-manual-rewrite.md) — 六章＋附录；提交 ff919be
+  - [16 号 skill 编制手册重写](progress-16-skill-manual-rewrite.md) — 1135 行；提交 `0f9e4a7`
+  - [过程文档模板范例](progress-process-doc-templates.md) — 八十件模板、八份范例
+  - [通用指南去 AI 味文风优化](progress-general-guide-deai-sweep.md) — 句中位 23→22、单字 6→0
+  - [记忆机制建设](progress-dsh-memory-mechanism.md) — 读写触发入 AGENTS §八
+  - [15 号手册第 2 版重写收口](progress-15-manual-rewrite.md) — 970 行；提交 `f8013093`
+  - [SKILL 指南规范与三份试点](progress-93-skill-guide.md) — 93/abr/abp/cr 版次
