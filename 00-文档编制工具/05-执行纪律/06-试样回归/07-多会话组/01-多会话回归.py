@@ -72,6 +72,7 @@ def make_task(root, name, sid, monitor="关", gate=FAIL_GATE):
     (task / "10-入口").mkdir(parents=True)
     (task / "10-入口" / "00-入口文件.md").write_text(
         "# 入口\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+        "| 质量等级 | 合格 |\n"
         "| 预算与范围 | 可用时间：1 天；可验证步数：1；质量上限：合格 |\n",
         encoding="utf-8")
     step = task / "1.1"
@@ -202,6 +203,7 @@ def main() -> int:
             (t / "src.md").write_text("源\n", encoding="utf-8")
             (t / "入口文件.md").write_text(
                 "# 入口\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+                "| 质量等级 | 合格 |\n"
                 "| 预算与范围 | 可用时间：1 天；可验证步数：1；质量上限：合格 |\n",
                 encoding="utf-8")
         shared = root / "共享文档.md"

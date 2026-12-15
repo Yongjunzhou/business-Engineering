@@ -38,6 +38,7 @@ def run_pilot(name: str, mutate, want: int, must: str = "") -> int:
     root.mkdir()
     (root / "入口文件.md").write_text(
         "# 入口文件\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+        "| 质量等级 | 合格 |\n"
         "| 预算与范围 | 可用时间：1 天；可验证步数：49；质量上限：优秀 |\n",
         encoding="utf-8")
     r = subprocess.run(

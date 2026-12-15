@@ -55,6 +55,68 @@ def run_one(step_dir: Path, ctx: dict) -> tuple[list[dict], str]:
     return out, Path(step_dir).name
 
 
+def _model20_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
+    """模型 2.0 的五查：查正文产出、引文定位、模板复制与外部证据，不查六件自填件。"""
+    out: list[dict] = []
+    step = step_dir.name
+    # 齐查：当前步的计划产出存在且非空
+    outs = []
+    for raw in state.get("allowed_outputs") or []:
+        p = Path(str(raw))
+        if not p.is_absolute():
+            p = task_root / p
+        if p.is_file() and p.stat().st_size > 0:
+            outs.append(p)
+    if not outs:
+        out.append(finding(step, 齐查_NAME, "missing_output",
+                           "缺本步正文产出；先写产出再收工", severity=FAIL))
+    # 真查：有引文定位则跑 18 号核对
+    cite = step_dir / "引文定位.md"
+    if not cite.is_file():
+        cite = task_root / "1.1" / "引文定位.md" if step == "1.1" else cite
+    if cite.is_file():
+        r = subprocess.run(
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "18-读据核对.py"),
+             str(cite), "--task-root", str(task_root), "--require-read-id"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        if r.returncode != 0:
+            out.append(finding(step, 真查_NAME, "cite_check",
+                               "引文定位未过 18 号核对", severity=FAIL))
+    # 异查：外部证据与模板复制
+    chk79 = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "79-外部证据与模板核对.py"
+    if chk79.is_file():
+        r = subprocess.run(
+            [sys.executable, str(chk79), "--task-root", str(task_root),
+             "--step-dir", str(step_dir), "--require-external"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        if r.returncode != 0:
+            out.append(finding(step, 异查_NAME, "external_or_template",
+                               "外部证据或模板复制核对未过", severity=FAIL))
+    # 落查：管理卡与正文位置可打开
+    if not (step_dir / "路由卡.md").is_file() and not (step_dir / "停点卡.md").is_file():
+        out.append(finding(step, 落查_NAME, "missing_card",
+                           "缺路由卡或停点卡", severity=WARN))
+    return out
+
+
+def run_model20(steps: list[Path], task_root: Path, state: dict) -> int:
+    by_step = {}
+    for sd in steps:
+        fs = _model20_check(sd, task_root, state)
+        fails = sum(1 for f in fs if f["severity"] == FAIL)
+        warns = sum(1 for f in fs if f["severity"] == WARN)
+        by_step[sd.name] = {"pass": fails == 0, "fail": fails, "warn": warns, "findings": fs}
+    total_fail = sum(v["fail"] for v in by_step.values())
+    print("== 五查总跑（模型 2.0）==")
+    for step in sorted(by_step):
+        v = by_step[step]
+        print(f"步 {step}  {'通过' if v['pass'] else '未过'}  FAIL {v['fail']} / WARN {v['warn']}")
+        for f in v["findings"]:
+            print(f"  [{f['severity']}] {f['check']} {f['rule']}：{f['detail']}")
+    print(f"批次合计：{len(by_step)} 步，FAIL {total_fail}")
+    return 1 if total_fail else 0
+
+
 def main() -> int:
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -96,6 +158,14 @@ def main() -> int:
     if not steps:
         print("未找到步目录（需含 D-1-1-*.md）")
         return 2
+
+    state_path = task_root / "批次状态.json"
+    try:
+        state = json.loads(state_path.read_text(encoding="utf-8", errors="replace")) if state_path.is_file() else {}
+    except Exception:
+        state = {}
+    if str(state.get("model_version") or "") == "2.0":
+        return run_model20(steps, task_root, state)
 
     ledger_path = task_root / "五查运行台账.jsonl"
     ctx = {

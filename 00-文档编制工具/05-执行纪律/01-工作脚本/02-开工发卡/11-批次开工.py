@@ -446,6 +446,7 @@ def main() -> int:
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     inputs_text = "\n".join(f"- `{x}`" for x in inputs) or "- （未填）"
     card = step_dir / "路由卡.md"
+    lb_text = "正文、引文定位与缺口登记"
     card.write_text(f"""# 路由卡 {step['id']}
 
 | 栏目 | 内容 |
@@ -456,7 +457,7 @@ def main() -> int:
 | 本步主动作 | {primary_action} |
 | 输入 | {inputs[0] if inputs else '（未填）'} |
 | 产出 | {args.output} |
-| 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
+| 承重件 | {lb_text} |
 | 判断类别 | {args.judgment_class or '判断件'} |
 | 判据 | {step.get('criteria', {}).get('clause') or step.get('criteria', {}).get('quote', '')} |
 | 判据行 | {guide.name} 第 {step.get('criteria', {}).get('line', '')} 行 |
@@ -500,6 +501,12 @@ def main() -> int:
     segment_required = bool(profile.get("segment_auth_required"))
     segment = None
     grade = read_grade(task_root)
+    if not grade:
+        print("入口页缺质量等级/保证级别；不开工")
+        return 1
+    if grade not in ("一般", "合格", "良好", "优秀", "优加", "草稿", "AI 审过稿"):
+        print(f"入口页等级写法不合：{grade}；不开工")
+        return 1
     stop_list_path = ""
     stop_set: list[str] = []
     if grade in GRADE_STOP_LEVELS:
@@ -606,10 +613,7 @@ def main() -> int:
         "turn_seq": 0,
         "early_stop_streak": 0,
         "early_stop_cursor": "",
-        "allowed_outputs": [args.output] + [
-            str(process_doc_path(step_dir, f"D-1-{n}", step["id"]))
-            for n in (3, 4, 5, 6)
-        ],
+        "allowed_outputs": [args.output],
         "base_versions": base_versions,
         "target_files": list(profile.get("target_files") or step.get("target_files") or []),
         "stop_attempts": 0,

@@ -156,6 +156,10 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
     stop_text = (f"{stop.get('id', '')}｜{stop.get('type', '')}"
                  if stop.get("point") else "无")
     if str(model_version or "") == "2.0":
+        lb_text = "正文、引文定位与缺口登记"
+    else:
+        lb_text = "、".join(step.get('load_bearing') or []) or "按表C-5"
+    if str(model_version or "") == "2.0":
         tail = ("读件与读据须在内容发布之前留下读事件；读据由取引句工具记入自动取证日志，手打没有 read_id 的按未读。\n\n"
                 "输入只从文档行段取，不从对话上下文直接取；人类对话也是输入，先落进入口文件、输入登记或提示词拷贝。\n\n"
                 "作者只写正文、引文定位与缺口登记；不得写审查、确认、读者或使用测验记录。缺口登记写缺口位置、缺什么、影响哪句主张、已检索范围与待谁补。")
@@ -180,7 +184,7 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
 | 产出 | {args.output} |
 | 发布次序 | {pub_order} |
 | 反偷懒点 | 同一判读理由超过五成按空转退回；6.7 断点不得少于 6.8 冷读 |
-| 承重件 | {'、'.join(step.get('load_bearing') or []) or '按表C-5'} |
+| 承重件 | {lb_text} |
 | 判断类别 | {args.judgment_class or step.get('judgment_class') or '判断件'} |
 | 判据 | {step.get('criteria', {}).get('clause') or args.criteria} |
 | 判据行 | {args.criteria} |
