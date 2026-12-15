@@ -148,7 +148,12 @@ def main() -> int:
     args = ap.parse_args()
 
     target = Path(args.target)
-    receipt = find_file(target, "语义审查回执.md") if target.is_dir() else target
+    if target.is_dir():
+        receipt = find_file(target, "语义审查回执.md")
+        if not receipt.is_file():
+            receipt = find_file(target, "审查回执.md")
+    else:
+        receipt = target
     if not receipt.is_file():
         print(f"回执不存在：{receipt}")
         return 1

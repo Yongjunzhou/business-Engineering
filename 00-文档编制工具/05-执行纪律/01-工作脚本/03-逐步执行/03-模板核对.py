@@ -6,7 +6,7 @@
 
 用法：
     python 03-模板核对.py <步目录> [--profile doc-authoring]
-        [--step 1.1] [--only D-3-1-1,D-3-1-2]
+        [--step 1.1] [--only D-3-1-2,D-3-1-3]
         [--allow-missing] [--report] [--json]
 
 退出码：0 全过；1 有 FAIL；2 用法或读取错误。
@@ -80,7 +80,7 @@ def check_one(step: Path, item: dict, allow_missing: bool,
 
     f = find_file(step, artifact, code)
     if not f:
-        if allow_missing or code.startswith("D-4"):
+        if allow_missing or code.startswith("D-4") or item.get("optional"):
             return res("", "SKIP", "缺件（条件件或允许缺件）")
         return res("", "FAIL", "缺件")
     tables = parse_tables(read_text(f))

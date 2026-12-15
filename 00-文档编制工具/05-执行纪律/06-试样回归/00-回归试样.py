@@ -138,8 +138,8 @@ def check_gate_hardening() -> bool:
     tmp = Path(tempfile.mkdtemp(prefix="gate-"))
     step33 = tmp / "2.3"
     step33.mkdir()
-    (step33 / "D-1-1-研读记录-2.3.md").write_text(
-        "| 材料名称 | 路径 | 判定档次 | 判定理由 | 状态来源 |\n"
+    (step33 / "点检表.md").write_text(
+        "| 材料名称 | 文件路径 | 判定档次 | 判定理由 | 状态来源 |\n"
         "|---|---|---|---|---|\n"
         "| A | 00-文档编制工具/README.md | 底本 | 正本 |  |\n",
         encoding="utf-8")
@@ -645,7 +645,7 @@ def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
                           str(BASE / "03-模板核对" / "01-正样文件"),
-                          "--only", "D-3-1-1,D-3-1-2", "--allow-missing"], 0),
+                          "--only", "D-3-1-2", "--allow-missing"], 0),
         ("模板核对 负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
                           str(BASE / "03-模板核对" / "02-负样文件"),
                           "--only", "D-3-1-2", "--allow-missing"], 1),

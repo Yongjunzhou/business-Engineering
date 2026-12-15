@@ -242,9 +242,12 @@ def check_bias(task_root: Path, step_dir: Path, step: str) -> list[str]:
     revised = any(e.get("revision") for e in evs) or len(outs) != len(set(outs))
     if not revised:
         return []
-    p = find_process_doc(step_dir, "D-1-3", step)
-    if not p.is_file():
+    cands = sorted(step_dir.glob("D-3-7-4*.md"))
+    if not cands:
+        cands = sorted(step_dir.glob("*交付说明*.md"))
+    if not cands:
         return []
+    p = cands[0]
     lines = p.read_text(encoding="utf-8").splitlines()
     header = None
     idx = None
@@ -256,13 +259,18 @@ def check_bias(task_root: Path, step_dir: Path, step: str) -> list[str]:
         if header is None:
             if "偏差" in cs:
                 header, idx = cs, cs.index("偏差")
+            else:
+                for j, c in enumerate(cs):
+                    if "偏差" in c:
+                        header, idx = cs, j
+                        break
             continue
         if all(set(c) <= set("-: ") for c in cs):
             continue
         if idx is not None and idx < len(cs):
             vals.append(cs[idx])
     if vals and all(v in ("无", "—", "-", "") for v in vals):
-        return ["有修订发布，但 D-1-3 偏差栏全写无"]
+        return ["有修订发布，但 D-3-7-4 计划偏差栏全写无"]
     return []
 
 

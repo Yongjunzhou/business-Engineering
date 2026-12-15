@@ -3,19 +3,20 @@
   "mode": "extend",
   "guide": {
     "path": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-    "fp": "32ab2111",
-    "lines": 845
+    "fp": "6f603a72",
+    "lines": 847,
+    "section_anchor": "719f0e4e"
   },
   "profile": "doc-authoring",
   "binding": {
     "base": {
       "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "fp": "2e2da234",
+      "fp": "16f92526",
       "steps": 49
     },
     "owner": {
       "path": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "fp": "32ab2111",
+      "fp": "6f603a72",
       "steps": 9
     },
     "insert_after": {
@@ -49,7 +50,7 @@
     }
   },
   "count": 55,
-  "confirmed_at": "2026-12-12T20:51:21",
+  "confirmed_at": "2026-12-15T10:10:25",
   "confirmed_by": "用户",
   "steps": [
     {
@@ -61,16 +62,31 @@
         "原料库"
       ],
       "outputs": [
-        "阅读记录"
+        "研读记录（含题目与作者问答）"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表"
       ],
       "criteria": {
-        "line": 1317,
+        "line": 1402,
         "quote": "题目确定与原料阅读",
-        "clause": "7.1.1"
+        "clause": "7.1.1",
+        "anchor": "adee83f8",
+        "refs": []
       },
-      "evidence": "读据；阅读记录；run_id",
+      "evidence": "读据；研读记录；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -78,32 +94,42 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.2",
       "name": "内涵与道理",
       "action": "写内涵六层与道理五条",
       "inputs": [
-        "1.1 阅读记录"
+        "1.1 研读记录"
       ],
       "outputs": [
         "内涵一页；道理五条"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "内涵",
+        "事实句表"
+      ],
       "criteria": {
-        "line": 1318,
+        "line": 1403,
         "quote": "内涵与道理",
-        "clause": "7.1.2"
+        "clause": "7.1.2",
+        "anchor": "26247581",
+        "refs": []
       },
       "evidence": "读据；内涵文档；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -111,13 +137,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.3",
@@ -129,14 +149,30 @@
       "outputs": [
         "目的与目标"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "目的与目标",
+        "事实句表"
+      ],
       "criteria": {
-        "line": 1319,
+        "line": 1404,
         "quote": "目的与目标",
-        "clause": "7.1.3"
+        "clause": "7.1.3",
+        "anchor": "dab980f6",
+        "refs": []
       },
       "evidence": "读据；目的文档；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -144,13 +180,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.4",
@@ -163,14 +193,30 @@
         "主线与气脉",
         "研究对象与边界表"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "主线与气脉",
+        "事实句表"
+      ],
       "criteria": {
-        "line": 1320,
+        "line": 1405,
         "quote": "主线与气脉",
-        "clause": "7.1.4"
+        "clause": "7.1.4",
+        "anchor": "81bd35ef",
+        "refs": []
       },
       "evidence": "读据；主线文档；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -192,14 +238,23 @@
           "outputs": [
             "研究对象与边界表"
           ],
+          "load_bearing": [
+            "读据"
+          ],
           "criteria": {
-            "line": 573,
+            "line": 575,
             "quote": "写研究对象与边界表",
             "clause": "做与不做两半都写；不研究的对象不少于一项"
           },
           "evidence": "读据；研究对象与边界表；run_id",
           "role": "主笔",
           "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
           "forbidden": "别步产出、别路回执",
           "monitor": "开",
           "split": "按特征",
@@ -209,13 +264,7 @@
           ],
           "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
         }
-      ],
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      ]
     },
     {
       "id": "1.5",
@@ -228,14 +277,31 @@
         "内容概要；读者问题",
         "读者问题清单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "内容概要",
+        "读者问题",
+        "事实句表"
+      ],
       "criteria": {
-        "line": 1321,
+        "line": 1406,
         "quote": "内容概要与读者问题",
-        "clause": "7.1.5"
+        "clause": "7.1.5",
+        "anchor": "c5ed8ee4",
+        "refs": []
       },
       "evidence": "读据；概要文档；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -256,14 +322,23 @@
           "outputs": [
             "读者问题清单"
           ],
+          "load_bearing": [
+            "读据"
+          ],
           "criteria": {
-            "line": 574,
+            "line": 576,
             "quote": "提读者问题",
             "clause": "覆盖判据；条数不等于内容组数；每条一问"
           },
           "evidence": "读据；读者问题清单；run_id",
           "role": "主笔",
           "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
           "forbidden": "全库、别步产出、别路回执",
           "monitor": "开",
           "split": "按特征",
@@ -273,13 +348,7 @@
           ],
           "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
         }
-      ],
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      ]
     },
     {
       "id": "1.6",
@@ -291,14 +360,30 @@
       "outputs": [
         "架构清单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "架构清单",
+        "事实句表"
+      ],
       "criteria": {
-        "line": 1322,
+        "line": 1407,
         "quote": "架构所指与架构清单",
-        "clause": "7.1.6"
+        "clause": "7.1.6",
+        "anchor": "943acbd1",
+        "refs": []
       },
       "evidence": "读据；清单文档；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -306,13 +391,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.7",
@@ -322,16 +401,32 @@
         "1.6 架构清单"
       ],
       "outputs": [
-        "术语清单；同词同义表"
+        "术语清单"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "术语清单",
+        "事实句表"
       ],
       "criteria": {
-        "line": 1323,
+        "line": 1408,
         "quote": "术语定义与清单",
-        "clause": "7.1.7"
+        "clause": "7.1.7",
+        "anchor": "8628c244",
+        "refs": []
       },
       "evidence": "读据；术语文档；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -339,13 +434,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.8",
@@ -357,14 +446,30 @@
       "outputs": [
         "覆盖矩阵"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "覆盖矩阵",
+        "事实句表"
+      ],
       "criteria": {
-        "line": 1324,
+        "line": 1409,
         "quote": "推演与覆盖",
-        "clause": "7.1.8"
+        "clause": "7.1.8",
+        "anchor": "300ce4e9",
+        "refs": []
       },
       "evidence": "读据；矩阵文档；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -372,32 +477,44 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "1.9",
       "name": "自检与展示",
-      "action": "过防错表与自检表，交展示",
+      "action": "过自检表，交展示",
       "inputs": [
         "1.1 至 1.8"
       ],
       "outputs": [
-        "防错表；自检表；展示件"
+        "自检表；展示件"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "审查回执",
+        "自检表",
+        "读者回执",
+        "事实句表"
       ],
       "criteria": {
-        "line": 1325,
+        "line": 1410,
         "quote": "自检与展示",
-        "clause": "7.1.9"
+        "clause": "7.1.9",
+        "anchor": "8dc4ec85",
+        "refs": []
       },
       "evidence": "读据；自检文档；run_id",
       "role": "主笔",
       "stop": "优秀、优加：本阶段末停",
+      "stop_point": "停",
+      "stop_type": "中间停点",
+      "stop_id": "S-1.9",
+      "stop_condition": "优秀、优加",
+      "confirm_role": "确认人",
+      "stop_auth": "关口",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -405,13 +522,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "停",
-      "stop_type": "中间停点",
-      "stop_id": "S-1.9",
-      "stop_condition": "优秀、优加",
-      "confirm_role": "确认人",
-      "stop_auth": "关口"
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.1",
@@ -422,16 +533,31 @@
         "材料库"
       ],
       "outputs": [
-        "取料记录"
+        "点检表（全库初编）"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表"
       ],
       "criteria": {
-        "line": 1326,
+        "line": 1411,
         "quote": "取料步骤",
-        "clause": "7.2.1"
+        "clause": "7.2.1",
+        "anchor": "56ce9d56",
+        "refs": []
       },
-      "evidence": "读据；取料记录；run_id",
+      "evidence": "读据；点检表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -439,32 +565,41 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.2",
       "name": "判定档次",
       "action": "给每份材料四档判定",
       "inputs": [
-        "2.1 取料记录"
+        "2.1 点检表"
       ],
       "outputs": [
-        "判定表"
+        "点检表（判定列）"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表"
       ],
       "criteria": {
-        "line": 1327,
+        "line": 1412,
         "quote": "判定档次",
-        "clause": "7.2.2"
+        "clause": "7.2.2",
+        "anchor": "9fcf2b94",
+        "refs": []
       },
-      "evidence": "读据；判定表；run_id",
+      "evidence": "读据；点检表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -472,13 +607,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.3",
@@ -490,14 +619,30 @@
       "outputs": [
         "点检表"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "点检表"
+      ],
       "criteria": {
-        "line": 1328,
+        "line": 1413,
         "quote": "点检表",
-        "clause": "7.2.3"
+        "clause": "7.2.3",
+        "anchor": "7c167962",
+        "refs": []
       },
       "evidence": "读据；点检表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -505,13 +650,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.4",
@@ -523,14 +662,30 @@
       "outputs": [
         "料单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "料单"
+      ],
       "criteria": {
-        "line": 1329,
+        "line": 1414,
         "quote": "料单",
-        "clause": "7.2.4"
+        "clause": "7.2.4",
+        "anchor": "8561f1a5",
+        "refs": []
       },
       "evidence": "读据；料单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -538,13 +693,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.5",
@@ -557,14 +706,30 @@
       "outputs": [
         "承重句表"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "承重句表"
+      ],
       "criteria": {
-        "line": 1330,
+        "line": 1415,
         "quote": "承重句表",
-        "clause": "7.2.5"
+        "clause": "7.2.5",
+        "anchor": "947ef31f",
+        "refs": []
       },
       "evidence": "读据；承重句表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -572,13 +737,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2.6",
@@ -589,16 +748,32 @@
         "1.x 产出"
       ],
       "outputs": [
-        "料单核对留痕"
+        "料单核对"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "料单核对"
       ],
       "criteria": {
-        "line": 1331,
+        "line": 1416,
         "quote": "料单核对",
-        "clause": "7.2.6"
+        "clause": "7.2.6",
+        "anchor": "5d5bfad6",
+        "refs": []
       },
       "evidence": "读据；核对文档；run_id",
       "role": "主笔",
       "stop": "按 5.4：第二关",
+      "stop_point": "停",
+      "stop_type": "中间停点",
+      "stop_id": "S-2.6",
+      "stop_condition": "",
+      "confirm_role": "确认人",
+      "stop_auth": "关口",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -606,13 +781,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "停",
-      "stop_type": "中间停点",
-      "stop_id": "S-2.6",
-      "stop_condition": "",
-      "confirm_role": "确认人",
-      "stop_auth": "关口"
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "2-7",
@@ -625,14 +794,23 @@
       "outputs": [
         "证据登记"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 592,
+        "line": 594,
         "quote": "建证据登记",
         "clause": "每条结论有级别；一手与二手分开"
       },
       "evidence": "读据；证据登记；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -641,13 +819,7 @@
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "insert_after": "2.6",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "insert_after": "2.6"
     },
     {
       "id": "3.1",
@@ -659,14 +831,30 @@
       "outputs": [
         "框架条目"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "框架条目"
+      ],
       "criteria": {
-        "line": 1332,
+        "line": 1417,
         "quote": "框架条目",
-        "clause": "7.3.1"
+        "clause": "7.3.1",
+        "anchor": "2321178f",
+        "refs": []
       },
       "evidence": "读据；框架件；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -674,13 +862,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "3.2",
@@ -692,14 +874,30 @@
       "outputs": [
         "标题理解"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "标题理解"
+      ],
       "criteria": {
-        "line": 1333,
+        "line": 1418,
         "quote": "标题规则理解",
-        "clause": "7.3.2"
+        "clause": "7.3.2",
+        "anchor": "431e309e",
+        "refs": []
       },
       "evidence": "读据；理解件；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -707,13 +905,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "3.3",
@@ -726,14 +918,29 @@
       "outputs": [
         "形式关结果"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表"
+      ],
       "criteria": {
-        "line": 1334,
+        "line": 1419,
         "quote": "标题形式关",
-        "clause": "7.3.3"
+        "clause": "7.3.3",
+        "anchor": "2937d8dc",
+        "refs": []
       },
       "evidence": "读据；形式关回执；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -741,13 +948,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "3.4",
@@ -759,14 +960,30 @@
       "outputs": [
         "标题清单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "标题清单"
+      ],
       "criteria": {
-        "line": 1335,
+        "line": 1420,
         "quote": "标题清单",
-        "clause": "7.3.4"
+        "clause": "7.3.4",
+        "anchor": "0f84cb62",
+        "refs": []
       },
       "evidence": "读据；标题清单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -774,13 +991,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "3.5",
@@ -792,14 +1003,34 @@
       "outputs": [
         "读者回执"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "审查回执",
+        "读者回执",
+        "事实句表",
+        "次序"
+      ],
       "criteria": {
-        "line": 1336,
+        "line": 1421,
         "quote": "读者试读",
-        "clause": "7.3.5（按 8.4 办）"
+        "clause": "7.3.5（按 8.4 办）",
+        "anchor": "d93e96c1",
+        "refs": [
+          "8.4"
+        ]
       },
       "evidence": "读据；回执；run_id",
       "role": "读者",
       "stop": "按 8.4：试读点，不停",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -807,13 +1038,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.1",
@@ -826,14 +1051,30 @@
       "outputs": [
         "底本核对表"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "底本核对表"
+      ],
       "criteria": {
-        "line": 1337,
+        "line": 1422,
         "quote": "底本核对",
-        "clause": "7.4.1"
+        "clause": "7.4.1",
+        "anchor": "977782a6",
+        "refs": []
       },
       "evidence": "读据；核对表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -841,13 +1082,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.2",
@@ -859,14 +1094,30 @@
       "outputs": [
         "现状量测表"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "现状量测表"
+      ],
       "criteria": {
-        "line": 1338,
+        "line": 1423,
         "quote": "现状量测",
-        "clause": "7.4.2"
+        "clause": "7.4.2",
+        "anchor": "66465124",
+        "refs": []
       },
       "evidence": "读据；量测表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -874,13 +1125,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.3",
@@ -890,16 +1135,31 @@
         "4.1、4.2"
       ],
       "outputs": [
-        "写作次序表"
+        "改动记录"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表"
       ],
       "criteria": {
-        "line": 1339,
+        "line": 1424,
         "quote": "写作次序",
-        "clause": "7.4.3"
+        "clause": "7.4.3",
+        "anchor": "34775766",
+        "refs": []
       },
-      "evidence": "读据；次序表；run_id",
+      "evidence": "读据；次序并入改动记录；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -907,13 +1167,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.4",
@@ -927,14 +1181,31 @@
         "正文初稿；改动记录",
         "报告正文"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "改动记录",
+        "重复清单"
+      ],
       "criteria": {
-        "line": 1340,
+        "line": 1425,
         "quote": "整篇重做",
-        "clause": "7.4.4"
+        "clause": "7.4.4",
+        "anchor": "57549160",
+        "refs": []
       },
       "evidence": "读据；初稿；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -956,14 +1227,23 @@
           "outputs": [
             "报告正文"
           ],
+          "load_bearing": [
+            "读据"
+          ],
           "criteria": {
-            "line": 625,
+            "line": 627,
             "quote": "写五章正文",
             "clause": "正文覆盖框架；同一发现只展开一处"
           },
           "evidence": "读据；报告正文；run_id",
           "role": "主笔",
           "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
           "forbidden": "全库、别步产出、别路回执",
           "monitor": "开",
           "split": "按特征",
@@ -973,13 +1253,7 @@
           ],
           "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
         }
-      ],
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      ]
     },
     {
       "id": "4.5",
@@ -989,16 +1263,31 @@
         "4.4 初稿"
       ],
       "outputs": [
-        "表理解"
+        "研读记录（含表理解）"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表"
       ],
       "criteria": {
-        "line": 1341,
+        "line": 1426,
         "quote": "研读与表理解",
-        "clause": "7.4.5"
+        "clause": "7.4.5",
+        "anchor": "f7093018",
+        "refs": []
       },
-      "evidence": "读据；表理解；run_id",
+      "evidence": "读据；研读记录；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1006,13 +1295,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.6",
@@ -1024,14 +1307,31 @@
       "outputs": [
         "通读记录"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "读者回执",
+        "事实句表",
+        "关口前全篇读记录"
+      ],
       "criteria": {
-        "line": 1342,
+        "line": 1427,
         "quote": "关口通读",
-        "clause": "7.4.6"
+        "clause": "7.4.6",
+        "anchor": "124d1187",
+        "refs": []
       },
       "evidence": "读据；通读记录；run_id",
       "role": "主笔",
       "stop": "按 8.4：试读点，不停",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1039,13 +1339,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.7",
@@ -1058,14 +1352,31 @@
       "outputs": [
         "复算表；定稿句子"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "承重句表",
+        "复算表"
+      ],
       "criteria": {
-        "line": 1343,
+        "line": 1428,
         "quote": "复算回填",
-        "clause": "7.4.7"
+        "clause": "7.4.7",
+        "anchor": "def327db",
+        "refs": []
       },
       "evidence": "读据；复算表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1073,13 +1384,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4.8",
@@ -1092,14 +1397,30 @@
       "outputs": [
         "扫描单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "扫描单"
+      ],
       "criteria": {
-        "line": 1344,
+        "line": 1429,
         "quote": "文风扫描",
-        "clause": "7.4.8"
+        "clause": "7.4.8",
+        "anchor": "8e3d9a54",
+        "refs": []
       },
       "evidence": "读据；扫描单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "第一遍结果、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1107,13 +1428,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "4-10",
@@ -1125,14 +1440,23 @@
       "outputs": [
         "版式核对单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 626,
+        "line": 628,
         "quote": "核对版式指标",
         "clause": "八条逐条有结果"
       },
       "evidence": "读据；版式核对单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1141,13 +1465,7 @@
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "insert_after": "4.8",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "insert_after": "4.8"
     },
     {
       "id": "4-11",
@@ -1159,14 +1477,23 @@
       "outputs": [
         "水分检测单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 627,
+        "line": 629,
         "quote": "做水分检测",
         "clause": "每页至少一项判断、事实、数值或判据"
       },
       "evidence": "读据；水分检测单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1175,13 +1502,7 @@
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "insert_after": "4.8",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "insert_after": "4.8"
     },
     {
       "id": "5.1",
@@ -1194,14 +1515,30 @@
       "outputs": [
         "概念清单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "概念清单"
+      ],
       "criteria": {
-        "line": 1345,
+        "line": 1430,
         "quote": "概念清单",
-        "clause": "7.5.1"
+        "clause": "7.5.1",
+        "anchor": "cae705a8",
+        "refs": []
       },
       "evidence": "读据；清单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1209,13 +1546,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.2",
@@ -1228,14 +1559,30 @@
       "outputs": [
         "权威定义汇编"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "权威定义汇编"
+      ],
       "criteria": {
-        "line": 1346,
+        "line": 1431,
         "quote": "权威定义",
-        "clause": "7.5.2"
+        "clause": "7.5.2",
+        "anchor": "704ff4fe",
+        "refs": []
       },
       "evidence": "读据；汇编；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1243,13 +1590,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.3",
@@ -1261,14 +1602,30 @@
       "outputs": [
         "不一致清单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "不一致清单"
+      ],
       "criteria": {
-        "line": 1347,
+        "line": 1432,
         "quote": "不一致分组",
-        "clause": "7.5.3"
+        "clause": "7.5.3",
+        "anchor": "9b4c9872",
+        "refs": []
       },
       "evidence": "读据；清单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1276,13 +1633,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.4",
@@ -1294,14 +1645,30 @@
       "outputs": [
         "术语分级表"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "术语分级表"
+      ],
       "criteria": {
-        "line": 1348,
+        "line": 1433,
         "quote": "术语分级",
-        "clause": "7.5.4"
+        "clause": "7.5.4",
+        "anchor": "ffdc6098",
+        "refs": []
       },
       "evidence": "读据；分级表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1309,13 +1676,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.5",
@@ -1327,14 +1688,30 @@
       "outputs": [
         "同词同义表"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "同词同义表"
+      ],
       "criteria": {
-        "line": 1349,
+        "line": 1434,
         "quote": "同词同义表",
-        "clause": "7.5.5"
+        "clause": "7.5.5",
+        "anchor": "7e7c79f5",
+        "refs": []
       },
       "evidence": "读据；同义词表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1342,13 +1719,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.6",
@@ -1360,14 +1731,30 @@
       "outputs": [
         "代理报告"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "代理报告"
+      ],
       "criteria": {
-        "line": 1350,
+        "line": 1435,
         "quote": "代理核对",
-        "clause": "7.5.6"
+        "clause": "7.5.6",
+        "anchor": "c2a8b5b5",
+        "refs": []
       },
       "evidence": "读据；报告；run_id",
       "role": "审查代理",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "别路结果、别步产出、别路回执",
       "monitor": "开",
       "split": "必拆",
@@ -1375,13 +1762,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5-9",
@@ -1394,14 +1775,23 @@
       "outputs": [
         "报告术语表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 645,
+        "line": 647,
         "quote": "写报告术语表",
         "clause": "非日常且不定义会读错才收；来源、类别、首现、权威与架构落点不进表"
       },
       "evidence": "读据；报告术语表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1410,13 +1800,7 @@
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "insert_after": "5.6",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "insert_after": "5.6"
     },
     {
       "id": "5.7",
@@ -1428,14 +1812,31 @@
       "outputs": [
         "概念一致性清单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "概念一致性清单",
+        "处置记录与处置建议汇总表"
+      ],
       "criteria": {
-        "line": 1351,
+        "line": 1436,
         "quote": "清单结构",
-        "clause": "7.5.7"
+        "clause": "7.5.7",
+        "anchor": "7a25420d",
+        "refs": []
       },
       "evidence": "读据；清单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1443,13 +1844,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "5.8",
@@ -1460,16 +1855,31 @@
         "4.x 正文"
       ],
       "outputs": [
-        "核对记录"
+        "概念一致性清单（执行记录）"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表"
       ],
       "criteria": {
-        "line": 1352,
+        "line": 1437,
         "quote": "记录核对",
-        "clause": "7.5.8"
+        "clause": "7.5.8",
+        "anchor": "ff9c3587",
+        "refs": []
       },
-      "evidence": "读据；核对记录；run_id",
+      "evidence": "读据；清单执行记录；run_id",
       "role": "主笔",
       "stop": "按 5.4：第五关",
+      "stop_point": "停",
+      "stop_type": "中间停点",
+      "stop_id": "S-5.8",
+      "stop_condition": "",
+      "confirm_role": "确认人",
+      "stop_auth": "关口",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1477,13 +1887,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "停",
-      "stop_type": "中间停点",
-      "stop_id": "S-5.8",
-      "stop_condition": "",
-      "confirm_role": "确认人",
-      "stop_auth": "关口"
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.1",
@@ -1496,14 +1900,30 @@
       "outputs": [
         "名实检查表"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "名实检查表"
+      ],
       "criteria": {
-        "line": 1353,
+        "line": 1438,
         "quote": "名实检查",
-        "clause": "7.6.1"
+        "clause": "7.6.1",
+        "anchor": "da444371",
+        "refs": []
       },
       "evidence": "读据；检查表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1511,13 +1931,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.2",
@@ -1529,14 +1943,30 @@
       "outputs": [
         "数字与喻体清单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "数字与喻体清单"
+      ],
       "criteria": {
-        "line": 1354,
+        "line": 1439,
         "quote": "数字与喻体",
-        "clause": "7.6.2"
+        "clause": "7.6.2",
+        "anchor": "5c7a65f6",
+        "refs": []
       },
       "evidence": "读据；清单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1544,13 +1974,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.3",
@@ -1562,14 +1986,30 @@
       "outputs": [
         "全库引用清单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "全库引用清单"
+      ],
       "criteria": {
-        "line": 1355,
+        "line": 1440,
         "quote": "全库引用",
-        "clause": "7.6.3"
+        "clause": "7.6.3",
+        "anchor": "1c9ce76e",
+        "refs": []
       },
       "evidence": "读据；清单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1577,13 +2017,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.4",
@@ -1595,14 +2029,30 @@
       "outputs": [
         "表达边界表"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "表达边界表"
+      ],
       "criteria": {
-        "line": 1356,
+        "line": 1441,
         "quote": "表达边界",
-        "clause": "7.6.4"
+        "clause": "7.6.4",
+        "anchor": "18a946e9",
+        "refs": []
       },
       "evidence": "读据；边界表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1610,13 +2060,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.5",
@@ -1628,14 +2072,30 @@
       "outputs": [
         "功能句表"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "功能句表"
+      ],
       "criteria": {
-        "line": 1357,
+        "line": 1442,
         "quote": "功能句",
-        "clause": "7.6.5"
+        "clause": "7.6.5",
+        "anchor": "7e5d86bd",
+        "refs": []
       },
       "evidence": "读据；功能句表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1643,13 +2103,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.6",
@@ -1661,14 +2115,32 @@
       "outputs": [
         "逐段处理表；未动段清单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "逐段处理表",
+        "未动段清单",
+        "单字与量词指代清单"
+      ],
       "criteria": {
-        "line": 1358,
+        "line": 1443,
         "quote": "逐段循环",
-        "clause": "7.6.6"
+        "clause": "7.6.6",
+        "anchor": "5d1019c3",
+        "refs": []
       },
       "evidence": "读据；处理表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1676,13 +2148,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.7",
@@ -1694,14 +2160,30 @@
       "outputs": [
         "断点清单"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "断点清单"
+      ],
       "criteria": {
-        "line": 1359,
+        "line": 1444,
         "quote": "整篇通读",
-        "clause": "7.6.7"
+        "clause": "7.6.7",
+        "anchor": "c3d148cc",
+        "refs": []
       },
       "evidence": "读据；断点清单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1709,32 +2191,44 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
+    },
+    {
+      "id": "6.8",
+      "name": "代理规程",
+      "action": "复核",
+      "inputs": [
+        "6.7 断点清单"
+      ],
+      "outputs": [
+        "冷读记录；对抗记录"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "审查回执",
+        "事实句表",
+        "冷读记录",
+        "对抗复核记录"
+      ],
+      "criteria": {
+        "line": 1445,
+        "quote": "代理规程",
+        "clause": "7.6.8",
+        "anchor": "b5843945",
+        "refs": []
+      },
+      "evidence": "读据；记录；run_id",
+      "role": "审查代理（冷读与对抗）；主笔（判定）",
+      "stop": "无",
       "stop_point": "不停",
       "stop_type": "",
       "stop_id": "",
       "stop_condition": "",
       "confirm_role": "",
-      "stop_auth": ""
-    },
-    {
-      "id": "6.8",
-      "name": "代理规程",
-      "action": "冷读与对抗复核，逐条判定",
-      "inputs": [
-        "6.7 断点清单"
-      ],
-      "outputs": [
-        "冷读记录；对抗记录；判定表"
-      ],
-      "criteria": {
-        "line": 1360,
-        "quote": "代理规程",
-        "clause": "7.6.8"
-      },
-      "evidence": "读据；记录；run_id",
-      "role": "审查代理",
-      "stop": "无",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "必拆",
@@ -1742,13 +2236,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6.9",
@@ -1759,16 +2247,33 @@
         "范本"
       ],
       "outputs": [
-        "读数表"
+        "读数表；判留表"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "读数",
+        "判留表"
       ],
       "criteria": {
-        "line": 1361,
+        "line": 1446,
         "quote": "对表读数",
-        "clause": "7.6.9"
+        "clause": "7.6.9",
+        "anchor": "8aacfcca",
+        "refs": []
       },
       "evidence": "读据；读数表；run_id",
       "role": "主笔",
       "stop": "按 5.4：第六关",
+      "stop_point": "停",
+      "stop_type": "中间停点",
+      "stop_id": "S-6.9",
+      "stop_condition": "",
+      "confirm_role": "确认人",
+      "stop_auth": "关口",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1776,13 +2281,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "停",
-      "stop_type": "中间停点",
-      "stop_id": "S-6.9",
-      "stop_condition": "",
-      "confirm_role": "确认人",
-      "stop_auth": "关口"
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "6-10",
@@ -1795,14 +2294,23 @@
       "outputs": [
         "复算表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 662,
+        "line": 664,
         "quote": "复算四项读数",
         "clause": "四项与改前逐项比对"
       },
       "evidence": "读据；复算表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1811,13 +2319,7 @@
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "insert_after": "6.9",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "insert_after": "6.9"
     },
     {
       "id": "7.1",
@@ -1827,16 +2329,32 @@
         "6.x 正文"
       ],
       "outputs": [
-        "通读清单"
+        "断点清单"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表",
+        "断点清单"
       ],
       "criteria": {
-        "line": 1362,
+        "line": 1447,
         "quote": "读者视角通读",
-        "clause": "7.7.1"
+        "clause": "7.7.1",
+        "anchor": "34a43d63",
+        "refs": []
       },
-      "evidence": "读据；清单；run_id",
+      "evidence": "读据；断点清单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1844,13 +2362,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "7.2",
@@ -1860,16 +2372,32 @@
         "6.x 正文"
       ],
       "outputs": [
-        "终读回执"
+        "读者回执"
+      ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "读者回执",
+        "事实句表"
       ],
       "criteria": {
-        "line": 1363,
+        "line": 1448,
         "quote": "读者终读",
-        "clause": "7.7.2"
+        "clause": "7.7.2",
+        "anchor": "a6293a7d",
+        "refs": []
       },
-      "evidence": "读据；回执；run_id",
+      "evidence": "读据；读者回执；run_id",
       "role": "读者",
       "stop": "按 8.4：试读点，不停",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1877,13 +2405,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "7.3",
@@ -1896,14 +2418,29 @@
       "outputs": [
         "提交记录"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "事实句表"
+      ],
       "criteria": {
-        "line": 1364,
+        "line": 1449,
         "quote": "提交与推送",
-        "clause": "7.7.3"
+        "clause": "7.7.3",
+        "anchor": "9112f397",
+        "refs": []
       },
       "evidence": "读据；提交号；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1911,13 +2448,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": ""
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "7.4",
@@ -1929,14 +2460,31 @@
       "outputs": [
         "交付说明；写回记录"
       ],
+      "load_bearing": [
+        "读据",
+        "研读记录",
+        "执行计划清单",
+        "过程文档审核记录",
+        "审查回执",
+        "事实句表",
+        "交付说明"
+      ],
       "criteria": {
-        "line": 1365,
+        "line": 1450,
         "quote": "收工与交接",
-        "clause": "8.5"
+        "clause": "8.5",
+        "anchor": "71e92b2c",
+        "refs": []
       },
       "evidence": "读据；交付说明；run_id",
       "role": "主笔",
       "stop": "按 5.4：最终验收",
+      "stop_point": "停",
+      "stop_type": "最终验收",
+      "stop_id": "S-7.4",
+      "stop_condition": "",
+      "confirm_role": "确认人",
+      "stop_auth": "验收",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1944,13 +2492,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "stop_point": "停",
-      "stop_type": "最终验收",
-      "stop_id": "S-7.4",
-      "stop_condition": "",
-      "confirm_role": "确认人",
-      "stop_auth": "验收"
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
     },
     {
       "id": "7-5",
@@ -1964,14 +2506,23 @@
       "outputs": [
         "交付单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 679,
+        "line": 681,
         "quote": "填交付单",
         "clause": "版式指标与四项读数逐条有结果"
       },
       "evidence": "读据；交付单；run_id",
       "role": "主笔、确认人",
       "stop": "按 5.4：最终验收",
+      "stop_point": "停",
+      "stop_type": "最终验收",
+      "stop_id": "S-7-5",
+      "stop_condition": "",
+      "confirm_role": "确认人",
+      "stop_auth": "验收",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -1980,15 +2531,7 @@
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
       "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-      "insert_after": "7.4",
-      "stop_point": "停",
-      "stop_type": "最终验收",
-      "stop_id": "S-7-5",
-      "stop_condition": "",
-      "confirm_role": "确认人",
-      "stop_auth": "验收"
+      "insert_after": "7.4"
     }
-  ],
-  "stop_schema": 1,
-  "stop_backfilled_at": "2026-12-14T09:15:45"
+  ]
 }

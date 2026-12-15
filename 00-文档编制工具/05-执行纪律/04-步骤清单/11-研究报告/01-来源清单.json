@@ -1,12 +1,13 @@
 {
   "guide": {
     "path": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-    "fp": "32ab2111",
-    "lines": 845
+    "fp": "6f603a72",
+    "lines": 847,
+    "section_anchor": "719f0e4e"
   },
   "profile": "doc-authoring",
   "mode": "base",
-  "confirmed_at": "2026-12-12T20:51:18",
+  "confirmed_at": "2026-12-15T10:10:06",
   "confirmed_by": "用户",
   "kind": "来源清单",
   "count": 9,
@@ -22,14 +23,23 @@
       "outputs": [
         "研究对象与边界表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 573,
+        "line": 575,
         "quote": "写研究对象与边界表",
         "clause": "做与不做两半都写；不研究的对象不少于一项"
       },
       "evidence": "读据；研究对象与边界表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -49,14 +59,23 @@
       "outputs": [
         "读者问题清单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 574,
+        "line": 576,
         "quote": "提读者问题",
         "clause": "覆盖判据；条数不等于内容组数；每条一问"
       },
       "evidence": "读据；读者问题清单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -77,14 +96,23 @@
       "outputs": [
         "证据登记"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 592,
+        "line": 594,
         "quote": "建证据登记",
         "clause": "每条结论有级别；一手与二手分开"
       },
       "evidence": "读据；证据登记；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -105,14 +133,23 @@
       "outputs": [
         "报告正文"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 625,
+        "line": 627,
         "quote": "写五章正文",
         "clause": "正文覆盖框架；同一发现只展开一处"
       },
       "evidence": "读据；报告正文；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -132,14 +169,23 @@
       "outputs": [
         "版式核对单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 626,
+        "line": 628,
         "quote": "核对版式指标",
         "clause": "八条逐条有结果"
       },
       "evidence": "读据；版式核对单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -159,14 +205,23 @@
       "outputs": [
         "水分检测单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 627,
+        "line": 629,
         "quote": "做水分检测",
         "clause": "每页至少一项判断、事实、数值或判据"
       },
       "evidence": "读据；水分检测单；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -187,14 +242,23 @@
       "outputs": [
         "报告术语表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 645,
+        "line": 647,
         "quote": "写报告术语表",
         "clause": "非日常且不定义会读错才收；来源、类别、首现、权威与架构落点不进表"
       },
       "evidence": "读据；报告术语表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -215,14 +279,23 @@
       "outputs": [
         "复算表"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 662,
+        "line": 664,
         "quote": "复算四项读数",
         "clause": "四项与改前逐项比对"
       },
       "evidence": "读据；复算表；run_id",
       "role": "主笔",
       "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
@@ -244,14 +317,23 @@
       "outputs": [
         "交付单"
       ],
+      "load_bearing": [
+        "读据"
+      ],
       "criteria": {
-        "line": 679,
+        "line": 681,
         "quote": "填交付单",
         "clause": "版式指标与四项读数逐条有结果"
       },
       "evidence": "读据；交付单；run_id",
       "role": "主笔、确认人",
       "stop": "按 5.4：最终验收",
+      "stop_point": "停",
+      "stop_type": "最终验收",
+      "stop_id": "S-7-5",
+      "stop_condition": "",
+      "confirm_role": "确认人",
+      "stop_auth": "验收",
       "forbidden": "全库、别步产出、别路回执",
       "monitor": "开",
       "split": "按特征",
