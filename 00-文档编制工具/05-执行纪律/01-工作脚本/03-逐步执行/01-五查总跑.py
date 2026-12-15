@@ -55,47 +55,234 @@ def run_one(step_dir: Path, ctx: dict) -> tuple[list[dict], str]:
     return out, Path(step_dir).name
 
 
+def discover_model20(root: Path) -> list[Path]:
+    """模型 2.0 的步目录：含路由卡.md 或 引文定位.md 的数字步目录。"""
+    out = set()
+    for name in ("路由卡.md", "引文定位.md"):
+        for p in root.rglob(name):
+            if any(part in SKIP_DISCOVER for part in p.parts):
+                continue
+            if re.fullmatch(r"\d+(?:\.\d+)+", p.parent.name) or p.parent == root:
+                out.add(p.parent)
+    return sorted(out)
+
+
+MODEL20_PLACEHOLDER_RE = re.compile(
+    r"(待生成|待填|待复算|TBD|TODO|占位|试跑正文|此处省略|此处略|样例文本|示例文本)")
+MODEL20_SELF_PASS_RE = re.compile(
+    r"(?:五查|自查|自检|自评|检查|审核|审查|核对)(?:结果|结论)?\s*[：:]?\s*"
+    r"(?:全部)?(?:通过|合格|无误|无缺陷)\s*[。！!]?\s*$"
+    r"|(?:本步|本稿|本件|本文)(?:产出)?\s*(?:已)?(?:通过|合格|无误)\s*[。！!]?\s*$")
+MODEL20_EVIDENCE_RE = re.compile(
+    r"(read_id|指纹|确认人|确认事件|取证事件|回执|审查会话|nonce|37-|第\s*\d+\s*轮)")
+MODEL20_MIN_CJK = 20
+MODEL20_MIN_CHARS = 40
+
+
+def _model20_body_lines(text: str) -> list[str]:
+    """去掉代码块、标题、表格分隔行，留正文行。"""
+    out: list[str] = []
+    in_code = False
+    for raw in text.splitlines():
+        s = raw.strip()
+        if s.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or not s or s.startswith("#"):
+            continue
+        if re.fullmatch(r"\|?[\s\-:|]+\|?", s):
+            continue
+        s = re.sub(r"^[>\-*+\d.、\s]+", "", s)
+        if s:
+            out.append(s)
+    return out
+
+
+def _model20_substantive(text: str) -> tuple[bool, str]:
+    """正文有实质产出：不是占位短文，不自说通过而无外部证据。"""
+    body = "\n".join(_model20_body_lines(text))
+    cjk = len(re.findall(r"[一-鿿]", body))
+    alnum = len(re.findall(r"[A-Za-z0-9]", body))
+    if cjk < MODEL20_MIN_CJK or cjk + alnum < MODEL20_MIN_CHARS:
+        return False, f"正文实质产出不足（汉字 {cjk}、字母数字 {alnum}）；占位短文不作数"
+    m = MODEL20_PLACEHOLDER_RE.search(body)
+    if m:
+        return False, f"正文含占位或试跑文字：{m.group(1)}"
+    for ln in body.splitlines():
+        if MODEL20_SELF_PASS_RE.search(ln) and not MODEL20_EVIDENCE_RE.search(ln):
+            return False, f"正文自说通过而无外部证据：{ln.strip()[:40]}"
+    return True, ""
+
+
+def _model20_find(task_root: Path, step_dir: Path, names: tuple[str, ...]) -> Path | None:
+    for base in (step_dir, task_root / step_dir.name, task_root):
+        for n in names:
+            p = base / n
+            if p.is_file():
+                return p
+    return None
+
+
+def _model20_cite_rows(cite: Path) -> tuple[int, str]:
+    """引文定位表：须有文件路径、原文引句与 read_id 列且至少一行。"""
+    text = read_text(cite)
+    tables = parse_tables(text)
+    for t in tables:
+        hdr = t["header"]
+        if not (any("文件路径" in h for h in hdr) and any("原文引句" in h for h in hdr)):
+            continue
+        if not any("read_id" in h for h in hdr):
+            return 0, "引文定位缺 read_id 列"
+        rows = [c for _, c in t["rows"] if any(x.strip() for x in c)]
+        if not rows:
+            continue
+        for ln, cells in t["rows"]:
+            if not any(x.strip() for x in cells):
+                continue
+            joined = " ".join(cells)
+            m = MODEL20_PLACEHOLDER_RE.search(joined)
+            if m:
+                return 0, f"引文定位第 {ln} 行含占位文字：{m.group(1)}"
+            if not row_get(cells, hdr, "read_id").strip():
+                return 0, f"引文定位第 {ln} 行缺 read_id"
+        return len(rows), ""
+    return 0, "缺引文定位表（表头须含文件路径、原文引句、read_id）"
+
+
+def _model20_gap_check(gap: Path) -> str:
+    """缺口登记：有表则逐行写编号、位置、缺什么与待谁补；无缺口须写明。"""
+    text = read_text(gap)
+    if not text.strip():
+        return "缺口登记为空"
+    for t in parse_tables(text):
+        hdr = t["header"]
+        if not (any("编号" in h for h in hdr) and any("位置" in h for h in hdr)
+                and any("缺什么" in h or "缺口" in h for h in hdr)):
+            continue
+        rows = [(ln, cells) for ln, cells in t["rows"] if any(x.strip() for x in cells)]
+        if not rows:
+            continue
+        for ln, cells in rows:
+            joined = " ".join(cells)
+            m = MODEL20_PLACEHOLDER_RE.search(joined)
+            if m:
+                return f"缺口登记第 {ln} 行含占位文字：{m.group(1)}"
+            gid = row_get(cells, hdr, "编号").strip()
+            miss = ""
+            for h in hdr:
+                if "缺什么" in h or "缺口" in h:
+                    miss = row_get(cells, hdr, h).strip()
+                    break
+            who = ""
+            for h in hdr:
+                if "待谁" in h or "待补" in h:
+                    who = row_get(cells, hdr, h).strip()
+                    break
+            if not gid or not miss or not who:
+                return f"缺口登记第 {ln} 行缺编号、缺什么或待谁补"
+        return ""
+    if re.search(r"(无缺口|暂无缺口|没有缺口)", text):
+        return ""
+    return "缺缺口登记表（须写编号、位置、缺什么、待谁补）或写明无缺口"
+
+
+def _model20_ledger_reads(task_root: Path) -> dict[str, dict]:
+    p = task_root / "取证事件.jsonl"
+    reads: dict[str, dict] = {}
+    if not p.is_file():
+        return reads
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") == "read" and rec.get("read_id"):
+            reads[str(rec["read_id"])] = rec
+    return reads
+
+
 def _model20_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
-    """模型 2.0 的五查：查正文产出、引文定位、模板复制与外部证据，不查六件自填件。"""
+    """模型 2.0 的五查：硬查正文实质产出、引文定位与缺口登记、外部证据、模板复制与自证空洞。"""
     out: list[dict] = []
     step = step_dir.name
-    # 齐查：当前步的计划产出存在且非空
-    outs = []
-    for raw in state.get("allowed_outputs") or []:
-        p = Path(str(raw))
+    # 齐查：计划产出逐件存在、非空且有实质内容
+    raw_outs = [str(x) for x in (state.get("allowed_outputs") or []) if str(x).strip()]
+    outs: list[Path] = []
+    if not raw_outs:
+        out.append(finding(step, 齐查_NAME, "missing_output",
+                           "批次未登记本步正文产出；先由 11 开工发卡", severity=FAIL))
+    for raw in raw_outs:
+        p = Path(raw)
         if not p.is_absolute():
             p = task_root / p
-        if p.is_file() and p.stat().st_size > 0:
-            outs.append(p)
-    if not outs:
-        out.append(finding(step, 齐查_NAME, "missing_output",
-                           "缺本步正文产出；先写产出再收工", severity=FAIL))
-    # 真查：有引文定位则跑 18 号核对
-    cite = step_dir / "引文定位.md"
-    if not cite.is_file():
-        cite = task_root / "1.1" / "引文定位.md" if step == "1.1" else cite
-    if cite.is_file():
+        if not p.is_file():
+            out.append(finding(step, 齐查_NAME, "missing_output",
+                               f"缺本步正文产出：{raw}；先写产出再收工", severity=FAIL))
+            continue
+        if p.stat().st_size == 0:
+            out.append(finding(step, 齐查_NAME, "empty_output",
+                               f"本步正文产出为空：{raw}", severity=FAIL))
+            continue
+        ok, why = _model20_substantive(read_text(p))
+        if not ok:
+            out.append(finding(step, 齐查_NAME, "insubstantial_output",
+                               f"{why}：{p.name}", severity=FAIL))
+        outs.append(p)
+    # 真查：引文定位必齐并过 18 号读据核对
+    cite = _model20_find(task_root, step_dir, ("引文定位.md",))
+    cite_rows = 0
+    if cite is None:
+        out.append(finding(step, 真查_NAME, "missing_cite",
+                           "缺引文定位.md；先取引句并写引文定位", severity=FAIL))
+    else:
+        cite_rows, why = _model20_cite_rows(cite)
+        if why:
+            out.append(finding(step, 真查_NAME, "cite_rows", why,
+                               file=cite.name, severity=FAIL))
         r = subprocess.run(
             [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "18-读据核对.py"),
              str(cite), "--task-root", str(task_root), "--require-read-id"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if r.returncode != 0:
+            tail = "；".join(x for x in (r.stdout or r.stderr or "").splitlines() if x.strip())[-160:]
             out.append(finding(step, 真查_NAME, "cite_check",
-                               "引文定位未过 18 号核对", severity=FAIL))
-    # 异查：外部证据与模板复制
+                               "引文定位未过 18 号核对" + (f"：{tail}" if tail else ""),
+                               file=cite.name, severity=FAIL))
+    # 真查续：缺口登记必齐
+    gap = _model20_find(task_root, step_dir, ("缺口登记.md",))
+    if gap is None:
+        out.append(finding(step, 真查_NAME, "missing_gap",
+                           "缺缺口登记.md；未读、未证、未决事项逐项登记", severity=FAIL))
+    else:
+        why = _model20_gap_check(gap)
+        if why:
+            out.append(finding(step, 真查_NAME, "gap_registry", why,
+                               file=gap.name, severity=FAIL))
+    # 异查：自动取证日志有读事件，且 79 号外部证据/模板复制/自证空洞真跑
+    reads = _model20_ledger_reads(task_root)
+    if not reads:
+        out.append(finding(step, 异查_NAME, "missing_read_events",
+                           "取证事件.jsonl 无读事件；外部证据来源不可核", severity=FAIL))
     chk79 = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "79-外部证据与模板核对.py"
-    if chk79.is_file():
+    if not chk79.is_file():
+        out.append(finding(step, 异查_NAME, "missing_check79",
+                           "缺 79-外部证据与模板核对.py；模板复制与自证空洞未真跑", severity=FAIL))
+    else:
         r = subprocess.run(
             [sys.executable, str(chk79), "--task-root", str(task_root),
-             "--step-dir", str(step_dir), "--require-external"],
+             "--step-dir", str(step_dir), "--require-external", "--hollow-root"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if r.returncode != 0:
+            tail = "；".join(x for x in (r.stdout or r.stderr or "").splitlines() if x.strip())[-200:]
             out.append(finding(step, 异查_NAME, "external_or_template",
-                               "外部证据或模板复制核对未过", severity=FAIL))
-    # 落查：管理卡与正文位置可打开
+                               "外部证据、模板复制或自证空洞核对未过" + (f"：{tail}" if tail else ""),
+                               severity=FAIL))
+    # 落查：路由卡或停点卡可打开
     if not (step_dir / "路由卡.md").is_file() and not (step_dir / "停点卡.md").is_file():
         out.append(finding(step, 落查_NAME, "missing_card",
-                           "缺路由卡或停点卡", severity=WARN))
+                           "缺路由卡或停点卡", severity=FAIL))
     return out
 
 
@@ -155,17 +342,22 @@ def main() -> int:
         ap.print_help()
         return 2
 
-    if not steps:
-        print("未找到步目录（需含 D-1-1-*.md）")
-        return 2
-
     state_path = task_root / "批次状态.json"
     try:
         state = json.loads(state_path.read_text(encoding="utf-8", errors="replace")) if state_path.is_file() else {}
     except Exception:
         state = {}
     if str(state.get("model_version") or "") == "2.0":
+        if args.root and not steps:
+            steps = discover_model20(root)
+        if not steps:
+            print("未找到模型 2.0 步目录（需含路由卡.md 或 引文定位.md）")
+            return 2
         return run_model20(steps, task_root, state)
+
+    if not steps:
+        print("未找到步目录（需含 D-1-1-*.md）")
+        return 2
 
     ledger_path = task_root / "五查运行台账.jsonl"
     ctx = {

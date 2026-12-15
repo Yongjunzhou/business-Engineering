@@ -1,0 +1,2 @@
+{"batch": "试点整改-20261215", "event": "card", "guide_fp": "53fb4a1d", "hash": "36bf5d3c422cc5af", "nonce": "15f41bdd", "prev": "genesis", "profile": "doc-authoring", "role": "system", "run_id": "20261215T214522-e6a07d", "step": "1.1", "ts": "2026-12-15 21:45"}
+{"batch": "试点整改2-20261215", "event": "card", "guide_fp": "53fb4a1d", "hash": "9c99f89e502ac88c", "nonce": "25f9355d", "prev": "36bf5d3c422cc5af", "profile": "doc-authoring", "role": "system", "run_id": "20261215T214539-1ec23c", "step": "1.1", "ts": "2026-12-15 21:45"}

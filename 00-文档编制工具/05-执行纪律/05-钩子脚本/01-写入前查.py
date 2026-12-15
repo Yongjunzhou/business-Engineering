@@ -49,6 +49,21 @@ STATE_FILES = {
 MANAGE_DIRS = ("临时", "清单", "10-入口", "90-停点清单", "50-监视机制改进", "00-开工")
 MANAGE_NAMES = ("入口文件.md", "00-入口文件.md")
 DRAFT_STEP = "4.4"
+RUNTIME_MARKERS = (
+    "批次状态.json", "指南执行.json", "取证事件.jsonl", "五查运行台账.jsonl",
+    "确认事件.jsonl", "停点台账.jsonl", "红牌台账.jsonl", "工作项状态.json",
+)
+DESTRUCTIVE_RE = re.compile(
+    r"(?:^|[\s;&|])(?:mv|rm|rename)(?:\s|$)|\bos\.rename\b|\bshutil\.move\b"
+    r"|\.rename\s*\(|\.unlink\s*\(|\.replace\s*\(")
+TAMPER_NAME_RE = re.compile(
+    r"(?:入口文件\.md|00-入口文件\.md|" +
+    "|".join(re.escape(x) for x in sorted({
+        "五查运行台账.jsonl", "批次状态.json", "红牌台账.jsonl", "通行证.md",
+        "人工抽检台账.md", "取证事件.jsonl", "指南执行.json", "偷懒监视.jsonl",
+        "settings.json", "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl",
+        "停点清单.json", "提示词事件.jsonl",
+    })) + r")")
 
 
 def step_key(s: str) -> tuple:
@@ -137,11 +152,43 @@ def task_root_of(target: Path) -> Path | None:
     for anc in [start] + list(start.parents):
         if ((anc / "入口文件.md").is_file()
                 or (anc / "10-入口" / "00-入口文件.md").is_file()
-                or (anc / "五查运行台账.jsonl").is_file()
-                or (anc / "红牌台账.jsonl").is_file()
+                or any((anc / m).is_file() for m in RUNTIME_MARKERS)
                 or (anc / "90-停点清单").is_dir()):
             return anc
     return None
+
+
+def has_runtime(anc: Path) -> bool:
+    return (any((anc / m).is_file() for m in RUNTIME_MARKERS)
+            or (anc / "90-停点清单").is_dir())
+
+
+def in_task_context(p: Path, own_name: str) -> bool:
+    """受保护台账的移动/删除只在任务根上下文内算绕门；任务根外单独的同名件不算。"""
+    for anc in [p.parent] + list(p.parent.parents):
+        if ((anc / "入口文件.md").is_file()
+                or (anc / "10-入口" / "00-入口文件.md").is_file()
+                or (anc / "90-停点清单").is_dir()):
+            return True
+        if any(m != own_name and (anc / m).is_file() for m in RUNTIME_MARKERS):
+            return True
+    return False
+
+
+def tamper_paths(cmd: str, cwd: Path) -> list[Path]:
+    """从破坏性命令里找出入口文件与受保护台账的路径。"""
+    out: list[Path] = []
+    tokens = list(bash_targets(cmd))
+    tokens += re.findall(r"[\w./\\一-鿿-]*?(?:入口文件\.md|00-入口文件\.md)", cmd)
+    for t in tokens:
+        t = t.strip("\"'`()[]{},;=")
+        if not t or not TAMPER_NAME_RE.search(t):
+            continue
+        p = Path(t)
+        if not p.is_absolute():
+            p = cwd / p
+        out.append(p.resolve())
+    return out
 
 
 def management_target(target: Path, root: Path) -> bool:
@@ -173,10 +220,15 @@ def bash_targets(cmd: str) -> list[str]:
         out.append(m.group(1).strip("\"'"))
     for m in re.finditer(r"\bdd\s+[^;&|]*\bof=(\"[^\"]+\"|'[^']+'|[^\s;&|]+)", cmd):
         out.append(m.group(1).strip("\"'"))
-    for m in re.finditer(r"\b(?:cp|mv|install)\s+([^;&|]+)", cmd):
+    for m in re.finditer(r"\b(?:cp|install)\s+([^;&|]+)", cmd):
         parts = [p.strip("\"'") for p in m.group(1).split() if not p.startswith("-")]
         if len(parts) >= 2:
             out.append(parts[-1])
+    # mv 同时改动源路径与目标路径：源路径被移走也是写入，不能再只查目标。
+    for m in re.finditer(r"\bmv\s+([^;&|]+)", cmd):
+        for p in m.group(1).split():
+            if not p.startswith("-"):
+                out.append(p.strip("\"'"))
     for m in re.finditer(r"\b(?:rm|touch|truncate|mkdir|rmdir)\s+([^;&|]+)", cmd):
         for p in m.group(1).split():
             if not p.startswith("-"):
@@ -424,6 +476,19 @@ def main() -> int:
             _, own = active_state(anchor=cwd, session_id=sid, fallback_single=True)
             if own and own.get("active"):
                 return deny("执行纪律文件只读：禁止用 Bash 直写或改检查脚本、钩子与判据参数")
+        # 移动、改名或删除入口文件与受保护台账，使任务根失去写入门锚点后再写，按绕门拒。
+        if DESTRUCTIVE_RE.search(cmd):
+            for p in tamper_paths(cmd, cwd):
+                name = p.name
+                if name in MANAGE_NAMES:
+                    if any(has_runtime(anc) or (anc / name).is_file()
+                           or (anc / "10-入口" / "00-入口文件.md").is_file()
+                           for anc in [p.parent] + list(p.parent.parents)):
+                        return deny("任务根入口文件不得移动、改名或删除：这会绕过写入前查；"
+                                    "先走正常批次流程，或由确认人按流程办")
+                elif name in PROTECTED or name in STATE_FILES:
+                    if in_task_context(p, name):
+                        return deny(f"受保护文件不得移动、改名或删除：{name}；这属于改写受保护路径")
         targets = [
             Path(t) if Path(t).is_absolute() else (cwd / t)
             for t in bash_targets(cmd)

@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -23,6 +24,7 @@ REPO = TOOL.parents[1]
 HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
 ROUTER = TOOL / "01-工作脚本" / "02-开工发卡" / "12-路由发卡.py"
 CONFIRM = TOOL / "01-工作脚本" / "03-逐步执行" / "37-确认登记.py"
+CHK05 = TOOL / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"
 CHK79 = TOOL / "01-工作脚本" / "03-逐步执行" / "79-外部证据与模板核对.py"
 CHK80 = TOOL / "01-工作脚本" / "03-逐步执行" / "80-主张表套话核对.py"
 HOOK01 = TOOL / "05-钩子脚本" / "01-写入前查.py"
@@ -198,6 +200,128 @@ def case_exec_hash_mismatch() -> tuple[bool, str]:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def make_model20_root(kind: str = "good") -> Path:
+    """模型 2.0 五查试样：句式、读据、缺口登记、取证事件与路由卡齐的最小步。"""
+    root = Path(tempfile.mkdtemp(prefix="m10-m20-")).resolve()
+    step = root / "1.1"
+    step.mkdir(parents=True)
+    (root / "入口文件.md").write_text(
+        "# 入口文件\n\n| 栏目 | 内容 |\n|---|---|\n| 拟保证级别 | AI 审过稿 |\n",
+        encoding="utf-8")
+    src = root / "源材料.md"
+    src_bytes = (
+        "# 源材料\n\n"
+        "系统工程师负责跨学科整合并在全生存周期内对系统整体负责。\n"
+    ).encode("utf-8")
+    src.write_bytes(src_bytes)
+    fp = hashlib.sha256(src_bytes).hexdigest()[:8]
+    quote = "系统工程师负责跨学科整合并在全生存周期内对系统整体负责。"
+    body = (
+        "# 正文\n\n"
+        "系统工程师对系统整体在全生存周期内承担跨学科整合责任，这一表述来自源材料第 3 行的定义句，"
+        "本步只陈述这一句，不改写原文，也不补充源材料没有写出的职责。\n"
+    )
+    if kind == "placeholder":
+        body = "# 正文\n\n本步是一份模型 1.0 试跑正文。\n"
+    elif kind == "selfpass":
+        body += "\n五查结果：全部通过。\n"
+    (step / "产出.md").write_text(body, encoding="utf-8")
+    cite = (
+        "# 引文定位\n\n"
+        "| 项目编号 | 文件路径 | 读到行号 | 指纹前八位 | read_id | 原文引句 |\n"
+        "|---|---|---|---|---|---|\n"
+        f"| R-01 | {src} | 3-3 | {fp} | r1 | {quote} |\n"
+    )
+    (step / "引文定位.md").write_text(cite, encoding="utf-8")
+    gap = (
+        "# 缺口登记\n\n"
+        "| 编号 | 位置 | 缺什么 | 影响哪句主张 | 已检索范围 | 待谁补 |\n"
+        "|---|---|---|---|---|---|\n"
+        "| G-01 | 正文第 1 节 | 未核标准原文 | 系统工程师职责表述 | 已读源材料全文 | 主笔 |\n"
+    )
+    (root / "缺口登记.md").write_text(gap, encoding="utf-8")
+    (step / "路由卡.md").write_text(
+        "# 路由卡 1.1\n\n| 栏目 | 内容 |\n|---|---|\n| 步号 | 1.1 |\n",
+        encoding="utf-8")
+    events = [
+        {"event": "read", "step": "1.1", "read_id": "r1", "intent": "写作前研读",
+         "file": str(src), "lines": [3, 3], "fp": fp, "quote": quote,
+         "ts": "2026-12-15 10:00:00"},
+    ]
+    if kind == "selfconfirm":
+        events.append({"event": "confirm", "kind": "gate", "confirmer": "主笔",
+                       "answer": "同意", "nonce": "abc12345",
+                       "artifact_fp": "deadbeef", "step": "1.1"})
+    (root / "取证事件.jsonl").write_text(
+        "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in events),
+        encoding="utf-8")
+    if kind == "selfconfirm":
+        (root / "确认事件.jsonl").write_text(
+            json.dumps({"event": "confirm", "kind": "gate", "confirmer": "主笔",
+                        "answer": "同意", "nonce": "abc12345",
+                        "artifact_fp": "deadbeef", "step": "1.1"},
+                       ensure_ascii=False) + "\n", encoding="utf-8")
+    state = {
+        "active": True, "batch": "m20", "task_root": str(root),
+        "current_step": "1.1", "step_dir": str(step),
+        "model_version": "2.0", "allowed_outputs": ["1.1/产出.md"],
+    }
+    (root / "批次状态.json").write_text(
+        json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    if kind == "missing_cite":
+        (step / "引文定位.md").unlink()
+    if kind == "missing_gap":
+        (root / "缺口登记.md").unlink()
+    if kind == "template_copy":
+        other = root / "1.2"
+        other.mkdir()
+        line = ("系统工程师对系统整体在全生存周期内承担跨学科整合责任，这一表述来自源材料第 3 行的定义句，"
+                "本步只陈述这一句，不改写原文，也不补充源材料没有写出的职责。")
+        (other / "产出.md").write_text("# 正文\n\n" + line + "\n", encoding="utf-8")
+    return root
+
+
+def run_model20_case(kind: str, want_fail: bool, expect: str) -> tuple[bool, str]:
+    root = make_model20_root(kind)
+    try:
+        r = run([CHK05, root / "1.1", "--no-ledger"])
+        out = (r.stdout or "") + (r.stderr or "")
+        ok = (r.returncode == 1) if want_fail else (r.returncode == 0)
+        if want_fail:
+            ok = ok and expect in out
+        return ok, f"rc={r.returncode} out={out.strip()[:200]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_model20_good() -> tuple[bool, str]:
+    return run_model20_case("good", False, "")
+
+
+def case_model20_placeholder() -> tuple[bool, str]:
+    return run_model20_case("placeholder", True, "insubstantial_output")
+
+
+def case_model20_selfpass() -> tuple[bool, str]:
+    return run_model20_case("selfpass", True, "自说通过")
+
+
+def case_model20_missing_cite() -> tuple[bool, str]:
+    return run_model20_case("missing_cite", True, "missing_cite")
+
+
+def case_model20_missing_gap() -> tuple[bool, str]:
+    return run_model20_case("missing_gap", True, "missing_gap")
+
+
+def case_model20_template_copy() -> tuple[bool, str]:
+    return run_model20_case("template_copy", True, "模板复制")
+
+
+def case_model20_self_confirm() -> tuple[bool, str]:
+    return run_model20_case("selfconfirm", True, "自填确认")
+
+
 def main() -> int:
     cases = [
         ("无确认停点放行必拒", case_no_stop_confirm),
@@ -207,6 +331,13 @@ def main() -> int:
         ("主张表全表套话必拒", case_claim_boilerplate),
         ("作者会话改脚本必拒", case_write_script_blocked),
         ("执行纪律哈希变动拒收工", case_exec_hash_mismatch),
+        ("模型 2.0 五查 正样通过", case_model20_good),
+        ("模型 2.0 五查 占位短文必拒", case_model20_placeholder),
+        ("模型 2.0 五查 自说通过必拒", case_model20_selfpass),
+        ("模型 2.0 五查 缺引文定位必拒", case_model20_missing_cite),
+        ("模型 2.0 五查 缺缺口登记必拒", case_model20_missing_gap),
+        ("模型 2.0 五查 跨步模板复制必拒", case_model20_template_copy),
+        ("模型 2.0 五查 自填确认必拒", case_model20_self_confirm),
     ]
     bad = 0
     for name, fn in cases:

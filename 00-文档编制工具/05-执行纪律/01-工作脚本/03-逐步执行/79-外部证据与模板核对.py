@@ -20,8 +20,12 @@ from 脚本底座 import ensure_utf8, parse_tables, read_text, ROOT  # noqa: E40
 
 SKIP_DIRS = {"快照", "读据快照", "临时", ".git", "__pycache__"}
 SELF_WORDS = ("主笔", "AI", "Claude", "模型", "助手", "作者", "自查")
-HOLLOW_RE = re.compile(r"(结论|结果|判定|处置)?\s*[：:]\s*(通过|同意|已读|无缺陷)\s*$")
-EVIDENCE_RE = re.compile(r"(read_id|nonce|会话|指纹|测验人|真任务|确认人|37-|确认事件|取证事件)")
+HOLLOW_RE = re.compile(
+    r"(结论|结果|判定|处置)?\s*[：:]\s*(通过|同意|已读|无缺陷)\s*$"
+    r"|(?:五查|自查|自检|自评|检查|审核|审查|核对)(?:结果|结论)?\s*[：:]?\s*"
+    r"(?:全部)?(?:通过|合格|无误|无缺陷)\s*[。！!]?\s*$"
+    r"|(?:本步|本稿|本件|本文)(?:产出)?\s*(?:已)?(?:通过|合格|无误)\s*[。！!]?\s*$")
+EVIDENCE_RE = re.compile(r"(read_id|nonce|会话|指纹|测验人|真任务|确认人|37-|确认事件|取证事件|回执|第\s*\d+\s*轮)")
 
 
 def norm_line(line: str) -> str:
@@ -73,12 +77,14 @@ def check_template_copy(root: Path) -> list[str]:
     return hits[:8]
 
 
-def check_hollow(dir_root: Path) -> list[str]:
+def check_hollow(dir_roots) -> list[str]:
+    if isinstance(dir_roots, (str, Path)):
+        dir_roots = [dir_roots]
     out = []
-    for p in md_files(dir_root):
-        for ln, line in enumerate(read_text(p).splitlines(), 1):
-            if HOLLOW_RE.search(line.strip()) and not EVIDENCE_RE.search(line):
-                if "无缺陷" in line or "通过" in line or "同意" in line or "已读" in line:
+    for dir_root in dir_roots:
+        for p in md_files(Path(dir_root)):
+            for ln, line in enumerate(read_text(p).splitlines(), 1):
+                if HOLLOW_RE.search(line.strip()) and not EVIDENCE_RE.search(line):
                     out.append(f"自证空洞：{p.name}:{ln} 只有结论没有外部证据：{line.strip()[:60]}")
                     if len(out) >= 8:
                         return out
@@ -133,6 +139,8 @@ def main() -> int:
     ap.add_argument("--task-root", required=True)
     ap.add_argument("--step-dir", default="")
     ap.add_argument("--require-external", action="store_true")
+    ap.add_argument("--hollow-root", action="store_true",
+                    help="自证空洞连任务根一起扫（模型 2.0 五查用）")
     args = ap.parse_args()
     root = Path(args.task_root).resolve()
     if not root.is_dir():
@@ -141,7 +149,10 @@ def main() -> int:
     step_dir = Path(args.step_dir).resolve() if args.step_dir else None
     fails: list[str] = []
     fails += check_template_copy(root)
-    fails += check_hollow(step_dir or root)
+    hollow_roots = [step_dir] if step_dir else [root]
+    if args.hollow_root and step_dir and step_dir != root:
+        hollow_roots = [step_dir, root]
+    fails += check_hollow(hollow_roots)
     if args.require_external:
         fails += check_external(root, step_dir)
     for x in fails:

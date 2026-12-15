@@ -382,10 +382,28 @@ def main() -> int:
     stage, sname = stage_of(out)
     if stage == 2 and not is_infra(out.name) and read_before_write(batch):
         step_dir = step_dir_of(task_root, str(payload["step"]))
-        bad, why = coverage_fail(str(payload["step"]), task_root, step_dir)
-        if bad:
-            return fail("read_before_write",
-                        "读前于写未过；先补 D-1-1 与本步写作提示词：" + why)
+        if str(batch.get("model_version") or "") == "2.0":
+            # 模型 2.0 取消 D-1-1：发布前须有本步取引事件，且引文定位过 18 号核对。
+            cite = step_dir / "引文定位.md"
+            if not cite.is_file():
+                return fail("read_before_write",
+                            "读前于写未过：模型 2.0 缺引文定位.md；先取引句再写")
+            r18 = subprocess.run(
+                [sys.executable,
+                 str(Path(__file__).resolve().parents[1] / "01-工作脚本"
+                     / "03-逐步执行" / "18-读据核对.py"),
+                 str(cite), "--task-root", str(task_root), "--require-read-id"],
+                capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=60)
+            if r18.returncode != 0:
+                tail = [x for x in (r18.stdout or "").splitlines() if x.strip()][-6:]
+                return fail("read_before_write",
+                            "读前于写未过：引文定位未过 18 号核对；" + "；".join(tail))
+        else:
+            bad, why = coverage_fail(str(payload["step"]), task_root, step_dir)
+            if bad:
+                return fail("read_before_write",
+                            "读前于写未过；先补 D-1-1 与本步写作提示词：" + why)
     revision = bool(payload.get("revision"))
     chain = bool(payload.get("chain"))
     reason = str(payload.get("reason") or "").strip()

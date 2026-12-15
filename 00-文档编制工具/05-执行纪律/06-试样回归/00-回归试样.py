@@ -823,9 +823,9 @@ def main() -> int:
         print("FAIL  B0 堵漏  期望 修订核、重开、偏差三过，实际不符")
         bad += 1
     if check_write_precheck():
-        print("PASS  B1 写入前置  期望 五过，实际 5/5")
+        print("PASS  B1 写入前置  期望 九过，实际 9/9")
     else:
-        print("FAIL  B1 写入前置  期望 五过，实际不符")
+        print("FAIL  B1 写入前置  期望 九过，实际不符")
         bad += 1
     if check_source_finish():
         print("PASS  B3 依据与收尾  期望 四过，实际 4/4")
@@ -838,9 +838,9 @@ def main() -> int:
         print("FAIL  通过态 03 端到端  期望 0，实际不符")
         bad += 1
     if check_model_1():
-        print("PASS  模型 1.0 回归  期望 7/7，实际 7/7")
+        print("PASS  模型 1.0 回归  期望全过，实际全过")
     else:
-        print("FAIL  模型 1.0 回归  期望 7/7，实际不符")
+        print("FAIL  模型 1.0 回归  期望全过，实际不符")
         bad += 1
     print("")
     total = len(cases) + 29

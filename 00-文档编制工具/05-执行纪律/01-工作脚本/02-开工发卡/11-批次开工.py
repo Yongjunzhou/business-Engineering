@@ -236,7 +236,12 @@ def main() -> int:
             print(f"pilot 已过期或未写 pilot_until：{until or '空'}；请退出 pilot 或续期")
             return 2
     if args.manifest:
-        manifest_path = Path(args.manifest)
+        raw_manifest = Path(args.manifest)
+        if not raw_manifest.is_absolute():
+            cand_cwd = (Path.cwd() / raw_manifest)
+            cand_root = ROOT / raw_manifest
+            raw_manifest = cand_cwd if cand_cwd.is_file() else cand_root
+        manifest_path = raw_manifest.resolve()
     else:
         local = Path(args.task_root).resolve() / "清单" / "执行清单.json"
         manifest_path = (local if local.is_file()

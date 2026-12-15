@@ -81,6 +81,38 @@ def run_hook(root: Path) -> subprocess.CompletedProcess:
                           errors="replace", cwd=str(root), timeout=120)
 
 
+def make_unstarted_root() -> Path:
+    """未开工任务根：有入口文件与运行痕迹，没有活动批次。"""
+    root = Path(tempfile.mkdtemp(prefix="pre-bypass-")).resolve()
+    (root / "入口文件.md").write_text("# 入口\n", encoding="utf-8")
+    (root / "1.1").mkdir()
+    (root / "取证事件.jsonl").write_text(json.dumps({
+        "event": "read", "step": "1.1", "read_id": "r1",
+        "ts": "2026-12-15 10:00:00"}, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+    return root
+
+
+def run_bash(root: Path, cmd: str) -> subprocess.CompletedProcess:
+    payload = {"session_id": "S1", "cwd": str(root),
+               "hook_event_name": "PreToolUse", "tool_name": "Bash",
+               "tool_input": {"command": cmd}}
+    return subprocess.run([sys.executable, str(HOOK01)],
+                          input=json.dumps(payload, ensure_ascii=False),
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", cwd=str(root), timeout=120)
+
+
+def run_write(root: Path, target: Path) -> subprocess.CompletedProcess:
+    payload = {"session_id": "S1", "cwd": str(root),
+               "hook_event_name": "PreToolUse", "tool_name": "Write",
+               "tool_input": {"file_path": str(target)}}
+    return subprocess.run([sys.executable, str(HOOK01)],
+                          input=json.dumps(payload, ensure_ascii=False),
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", cwd=str(root), timeout=120)
+
+
 def case(name: str, ok: bool, detail: str = "") -> int:
     print(f"{'PASS' if ok else 'FAIL'}  {name}")
     if not ok and detail:
@@ -134,8 +166,43 @@ def main() -> int:
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
+    root = make_unstarted_root()
+    try:
+        escaped = root.parent / "escaped-entry.md"
+        r = run_bash(root, f"mv {root / '入口文件.md'} {escaped}")
+        bad += case("移走入口文件拒",
+                    r.returncode == 2 and "入口文件" in (r.stderr or ""),
+                    (r.stdout or "") + (r.stderr or ""))
+        (root / "入口文件.md").unlink()
+        r2 = run_write(root, root / "报告.md")
+        bad += case("入口文件不在仍拦未开工直写",
+                    r2.returncode == 2 and "未开工" in (r2.stderr or ""),
+                    (r2.stdout or "") + (r2.stderr or ""))
+        r3 = run_write(root, root / "入口文件.md")
+        bad += case("正常补入口文件不误伤", r3.returncode == 0,
+                    (r3.stdout or "") + (r3.stderr or ""))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+    root = make_unstarted_root()
+    try:
+        (root / "临时").mkdir()
+        (root / "临时" / "a.md").write_text("# a\n", encoding="utf-8")
+        r = run_bash(root, f"mv {root / '临时' / 'a.md'} {root / '临时' / 'b.md'}")
+        bad += case("临时目录内改名不误伤", r.returncode == 0,
+                    (r.stdout or "") + (r.stderr or ""))
+        state = root / "批次状态.json"
+        state.write_text(json.dumps({"active": False, "batch": "b"},
+                                    ensure_ascii=False), encoding="utf-8")
+        r2 = run_bash(root, f"mv {state} {root.parent / 'escaped-state.json'}")
+        bad += case("移走受保护台账拒",
+                    r2.returncode == 2 and "受保护" in (r2.stderr or ""),
+                    (r2.stdout or "") + (r2.stderr or ""))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
     print("")
-    print(f"合计：5 项，符合 {5 - bad}，不符合 {bad}")
+    print(f"合计：9 项，符合 {9 - bad}，不符合 {bad}")
     return 1 if bad else 0
 
 
