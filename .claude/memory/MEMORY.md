@@ -4,6 +4,7 @@
 
 - [反馈：过程件不得合装](feedback-process-docs-never-merge.md) — 一步一件一文件；合装按严重偷懒；入口矩阵与分件核对三时点跑
 - [反馈：开工确认卡给用户看见并问是否严格按照指南运行](feedback-confirm-card-visible-question.md) — systemMessage 与 additionalContext 双发；看见提示才回答
+- [反馈：依据手册指南编制文档即出确认卡](feedback-guide-reference-triggers-confirm-card.md) — 依据类词＋手册/指南等＋编制类动词一律出卡；剥 IDE 上下文，按编号解析指南与文档
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
   - [转换单元声明覆盖修订](progress-transition-unit-declaration.md) — 05 v1.4、00 v3.29、07 v3.1、10 第 9 版、11 第 5 版；D-0-1 与表C-2/C-5 声明落点；机器层与清单重出；专家评审复核通过；已提交 `a9110f11`
@@ -12,7 +13,7 @@
   - [07 落地方案重构为 v3.0](progress-landing-plan-refactor.md) — v2.0 按 00 号 v3.28 与 05 号模型 v1.3 重构；v3.0 按 10 号第 8 版、11 号第 4 版扩作业指南全族与主指南、清单合成；专家评审 8 必改已修；已提交 c847528e 双推
  — 专家评审已出；五步自修订完成：正本 00 号升 v3.28（`16f92526`，2487 行），表C-2 91 行总表、表C-5 52 行视图，删并 14 项、D-4-10 授权事件台账、D-1-4 升承重件；清单 00 重签、10/11 合成 63/55 步，JSON/模板档/脚本同步，回归 36/36；未提交 git；记录在 `.ai-agent/work/00-通用指南自修订-20261215/20-修订记录/`
   - [10 号手册编制指南升第 8 版](progress-10-manual-guide-v8.md) — 按 00 号 v3.28 与 05 号模型 v1.3 重构；增三类转换与声明、执行契约、四闸与授权事件、防套话；步骤表 18 步、验收 27 项；文风量尺过；未提交 git
-  - [挂账：编制依据的两条路径](pending-authoring-guide-chain.md) — 直达 00 号或经类型手册调用 00 号；确认卡与批次开工未区分
+  - [挂账：编制依据的两条路径](pending-authoring-guide-chain.md) — 直达 00 号或经类型手册调用 00 号；确认卡已补编号与元手册识别，批次开工仍未区分
   - [先读后写白盒链](progress-read-before-write-whitebox.md) — 2026-12-14 已落；指南 v3.19、运行方案 v1.22（03 号）；回归 37/37；清单 fp `7f5f4853` 已复核
   - [执行纪律对齐三份正本](pending-realign-three-sources.md) — 交付说明已交 e2f17498；余 RL-8 真实批次跑通
   - [挂账：6.3 审核依据与规则归属](pending-rule-attribution-split.md) — 6.1 至 7.4 已过；工具修 `c50fbd5a`；A 12 与 B 25 均已处理；67 已落 `2195a4b2`；正本同步 v1.15/v3.13 `48ba3259`，已双推

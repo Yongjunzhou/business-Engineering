@@ -279,6 +279,14 @@ def find_profile(key: str):
             hits = sorted(p for p in PROFILE_DIR.rglob(pattern) if p.is_file())
             if hits:
                 return hits[0]
+    # 档型文件名是编号片，内部 name 才是全名；按 name 再找一次。
+    for p in sorted(PROFILE_DIR.rglob("*.json")):
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if str(raw.get("name") or "") in names:
+            return p
     return None
 
 

@@ -70,15 +70,41 @@ ROOT = Path(__file__).resolve().parents[3]
 TOOL = Path(__file__).resolve().parents[1] / "01-工作脚本" / "03-逐步执行" / "77-承重句签收.py"
 
 AUTHORING_SKILLS = re.compile(r"/(?:doc-authoring|next-chapter)\b")
-AUTHORING_VERBS = re.compile(r"(编制|撰写|新编|重写|改写|修订|起草|写一份|写份)")
+WRITE_VERB = r"(?<![填书描抄默])写"
+AUTHORING_VERBS = re.compile(
+    r"(编制|撰写|新编|重写|改写|修订|起草|编写|写一份|写份|" + WRITE_VERB + ")")
 DOC_TARGET = re.compile(
-    r"(\.md\b|00-文档编制工具|报告|书稿|教材|手册|规范|skill|"
+    r"(\.md\b|00-文档编制工具|报告|书稿|教材|手册|规范|文档|skill|"
     r"第[一二三四五六七八九十\d]+章|这份文档|该文档)")
 QUESTION = re.compile(r"(分析|解释|为什么|是什么|怎么理解|讨论|评估|看看|判断)")
 DISCUSS = re.compile(r"(先记着|后续再处理|这个问题|怎么办|有的[\s\S]{0,30}有的|是不是|能不能)")
+# 问「怎么没有提示」「要不要改设置」这类元问题是讨论，不是编制任务。
+META_Q = re.compile(
+    r"(提示|确认卡|开工确认|入口预检|钩子|脚本|设置)")
+META_ASK = re.compile(
+    r"(怎么|为什么|为何|怎么没有|没有提示|是不是|是否|有没有|怎么办)")
+
+# 依据某某手册、指南、作业指南、编制手册、编制指南、通用指南等编制文档，
+# 不论文档类型是否写出，都要出开工确认卡。
+REF_GUIDE = re.compile(
+    r"(?:依据|根据|按照|遵照|参照|依照|按|照|依)\s*[^，。；\n]{0,60}?"
+    r"(?:手册|指南|规范|规程|规则集)")
+REF_GUIDE_VERB = (
+    r"(?:编制(?!手册|指南)|撰写|新编|重写|改写|修订|起草|编写(?!手册|指南)"
+    r"|写一份|写份|" + WRITE_VERB + ")")
+REF_GUIDE_SPAN = re.compile(
+    r"(?:依据|根据|按照|遵照|参照|依照|按|照|依)\s*"
+    r"([^，。；\n]{1,80}?)(?=" + REF_GUIDE_VERB + r"|[，。；\n]|$)")
+DOC_SPAN = re.compile(
+    r"(?:重写|改写|修订|编制|撰写|新编|起草|编写|写一份|写份|" + WRITE_VERB + r")\s*"
+    r"([^，。；\n]{1,80})")
+CONTEXT_BLOCK = re.compile(
+    r"<(ide_opened_file|ide_selection|system-reminder)>[\s\S]*?</\1>")
 
 PENDING = ROOT / ".ai-agent" / "work" / ".运行态" / "开工确认.json"
 PENDING_TTL = 600
+
+GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
 
 GUIDES = (
     (re.compile(r"方法与概念解析|概念解析|解析报告"),
@@ -102,6 +128,15 @@ GUIDES = (
     (re.compile(r"skill|技能包"),
      "00-文档编制工具/00-指南手册/16-人类与AI共用skill编制手册.md",
      "16 号《人类与AI共用skill编制手册》"),
+)
+
+# 指南名称词到手册文件的映射；编号写法另由目录扫描解析。
+GUIDE_ALIASES = (
+    (re.compile(r"通用指南|文档编制通用指南|00\s*号"), "00"),
+    (re.compile(r"路由说明|路由"), "01"),
+    (re.compile(r"通用模型|文档编制通用模型"), "05"),
+    (re.compile(r"落地方案"), "07"),
+    (re.compile(r"分层与调用接口"), "04"),
 )
 
 AFFIRM = re.compile(r"^(是|好|可以|同意|开工|确认|行|ok|OK)[。！!，,\s]*$")
@@ -146,22 +181,135 @@ def clear_pending() -> None:
         return
 
 
-def infer_guide(prompt: str) -> tuple[str, str]:
+def clean_prompt(prompt: str) -> str:
+    """去掉 IDE 注入的已打开文件与选区块，只留用户这句话。"""
+    return CONTEXT_BLOCK.sub("", prompt).strip()
+
+
+def manual_catalog() -> dict[str, tuple[str, str, Path]]:
+    """扫指南手册目录，按两位编号建表；返回相对路径、显示名与路径。"""
+    cat: dict[str, tuple[str, str, Path]] = {}
+    if not GUIDE_DIR.is_dir():
+        return cat
+    for p in sorted(GUIDE_DIR.glob("*.md")):
+        m = re.match(r"(\d{2})-(.+)\.md$", p.name)
+        if not m:
+            continue
+        num, title = m.group(1), m.group(2)
+        try:
+            rel = str(p.relative_to(ROOT))
+        except ValueError:
+            rel = str(p)
+        cat[num] = (rel, f"{num} 号《{title}》", p)
+    return cat
+
+
+def resolve_manual(text: str, catalog: dict[str, tuple[str, str, Path]]) -> tuple[str, str] | None:
+    """把一句话里的手册引用解析到文件：先看 .md 路径，再看编号，再看别名与关键词。"""
+    for m in re.finditer(r"[\w\-./一-鿿]+\.md", text):
+        raw = m.group(0)
+        p = Path(raw)
+        if not p.is_absolute():
+            p = ROOT / raw
+        if p.is_file():
+            for rel, name, mp in catalog.values():
+                if mp.resolve() == p.resolve():
+                    return rel, name
+            try:
+                return str(p.resolve().relative_to(ROOT)), raw
+            except ValueError:
+                return str(p.resolve()), raw
+    for m in re.finditer(r"(?<!\d)(\d{2})(?!\d)", text):
+        num = m.group(1)
+        if num in catalog:
+            return catalog[num][0], catalog[num][1]
+    for rel, name, mp in catalog.values():
+        title = mp.stem.split("-", 1)[1] if "-" in mp.stem else mp.stem
+        if title and title in text:
+            return rel, name
+    for pat, num in GUIDE_ALIASES:
+        if pat.search(text) and num in catalog:
+            return catalog[num][0], catalog[num][1]
     for pat, path, name in GUIDES:
-        if pat.search(prompt):
+        if pat.search(text):
             return path, name
+    return None
+
+
+def resolve_doc_file(text: str, catalog: dict[str, tuple[str, str, Path]]) -> tuple[str, str] | None:
+    """把文档指称解析成已有手册文件；只认手册名或编号，不把报告类型当文件。"""
+    if ("手册" not in text and "指南" not in text
+            and not re.search(r"(?<!\d)\d{2}\s*号", text)):
+        return None
+    for m in re.finditer(r"[\w\-./一-鿿]+\.md", text):
+        raw = m.group(0)
+        p = Path(raw)
+        if not p.is_absolute():
+            p = ROOT / raw
+        if p.is_file():
+            return str(p.resolve()), raw
+    for m in re.finditer(r"(?<!\d)(\d{2})(?!\d)", text):
+        num = m.group(1)
+        if num in catalog:
+            rel, _name, p = catalog[num]
+            return str(p.resolve()), rel
+    for rel, _name, mp in catalog.values():
+        title = mp.stem.split("-", 1)[1] if "-" in mp.stem else mp.stem
+        if title and title in text:
+            return str(mp.resolve()), rel
+    for pat, num in GUIDE_ALIASES:
+        if pat.search(text) and num in catalog:
+            rel, _name, p = catalog[num]
+            return str(p.resolve()), rel
+    return None
+
+
+def infer_guide(prompt: str) -> tuple[str, str]:
+    text = clean_prompt(prompt)
+    catalog = manual_catalog()
+    m = REF_GUIDE_SPAN.search(text)
+    if m:
+        got = resolve_manual(m.group(1), catalog)
+        if got:
+            return got
+        raw = m.group(1).strip()
+        if raw:
+            return "", f"{raw}（未对应到文件）"
+    # 没写「依据」时，把正在被编写的手册从取指南的文本里摘掉，
+    # 免得把「重写 14 号手册」里的 14 当成指南。
+    fallback = text
+    dm = DOC_SPAN.search(text)
+    if dm and resolve_doc_file(dm.group(1), catalog):
+        fallback = text[:dm.start(1)] + " " + text[dm.end(1):]
+    got = resolve_manual(fallback, catalog)
+    if got:
+        return got
     return "", "未定"
 
 
 def infer_doc(prompt: str, cwd: Path) -> tuple[str, str]:
-    m = DOC_RE.search(prompt)
-    if not m:
-        return "", ""
-    raw = m.group(0)
-    p = Path(raw)
-    if not p.is_absolute():
-        p = cwd / raw
-    return (str(p.resolve()) if p.is_file() else raw), raw
+    text = clean_prompt(prompt)
+    catalog = manual_catalog()
+    for m in DOC_SPAN.finditer(text):
+        got = resolve_doc_file(m.group(1), catalog)
+        if got:
+            return got
+    for m in DOC_SPAN.finditer(text):
+        d = DOC_RE.search(m.group(1))
+        if d:
+            raw = d.group(0)
+            p = Path(raw)
+            if not p.is_absolute():
+                p = cwd / raw
+            return (str(p.resolve()) if p.is_file() else raw), raw
+    d = DOC_RE.search(text)
+    if d:
+        raw = d.group(0)
+        p = Path(raw)
+        if not p.is_absolute():
+            p = cwd / raw
+        return (str(p.resolve()) if p.is_file() else raw), raw
+    return "", ""
 
 
 def entry_file(task_root: Path) -> Path | None:
@@ -187,8 +335,9 @@ def check_seven(task_root: Path) -> list[str]:
 def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
     guide, gname = infer_guide(prompt)
     doc_abs, doc_show = infer_doc(prompt, cwd)
+    text = clean_prompt(prompt)
     level = next((x for x in ("优加", "优秀", "良好", "合格", "一般")
-                  if x in prompt), "良好")
+                  if x in text), "良好")
     slug = Path(doc_show).stem if doc_show else "文档"
     day = datetime.now().strftime("%Y%m%d")
     root = ROOT / ".ai-agent" / "work" / f"{slug}-{day}"
@@ -213,20 +362,24 @@ def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
     }
 
 
-def emit_to_user_and_context(text: str) -> None:
-    """同一份提示既给用户看（systemMessage），也进模型上下文（additionalContext）。"""
+def emit_to_user_and_context(text: str, note: str = "") -> None:
+    """同一份提示既给用户看（systemMessage），也进模型上下文（additionalContext）。
+
+    note 只进模型上下文。给模型的指令不挪到用户那份里，免得两处混写。
+    """
+    context = text + ("\n" + note if note else "")
     print(json.dumps({
         "systemMessage": text,
         "hookSpecificOutput": {
             "hookEventName": "UserPromptSubmit",
-            "additionalContext": text,
+            "additionalContext": context,
         },
     }, ensure_ascii=False))
 
 
 def confirmation_card(rec: dict) -> str:
     lines = ["入口预检：检测到依据指南编制文档的任务。",
-             "是否严格按照指南运行？",
+             "是否严格按照作业指南编制文档？",
              f"指南：{rec['guide_name']}",
              f"文档：{rec['doc'] or '未定，请指明路径'}",
              f"等级：{rec['level']}",
@@ -256,9 +409,16 @@ def start_batch(rec: dict) -> list[str]:
         return ["入口预检：清单未冻结，未开工。先按 00 号 6.2 解析并冻结清单。"]
     tool = (Path(__file__).resolve().parents[1]
             / "01-工作脚本" / "02-开工发卡" / "11-批次开工.py")
+    profile = rec.get("profile") or "doc-authoring"
+    try:
+        mdata = json.loads(manifest.read_text(encoding="utf-8"))
+        if mdata.get("profile"):
+            profile = str(mdata["profile"])
+    except Exception:
+        pass
     cmd = [sys.executable, str(tool),
            "--guide", str(ROOT / rec["guide"]),
-           "--profile", rec.get("profile") or "doc-authoring",
+           "--profile", profile,
            "--batch", rec["batch"],
            "--task-root", str(root),
            "--output", str(doc),
@@ -278,13 +438,18 @@ def classify(prompt: str, root: Path | None) -> str:
     """判这一条提示词是不是编制文档的任务。有活动批次即活动任务。"""
     if root:
         return "active"
-    if AUTHORING_SKILLS.search(prompt):
-        return "new"
-    if DISCUSS.search(prompt) and not DOC_RE.search(prompt):
+    text = clean_prompt(prompt)
+    if META_Q.search(text) and META_ASK.search(text):
         return "none"
-    if AUTHORING_VERBS.search(prompt) and DOC_TARGET.search(prompt):
-        if QUESTION.search(prompt) and not re.search(
-                r"(编制|撰写|重写|改写|修订|起草)", prompt):
+    if AUTHORING_SKILLS.search(text):
+        return "new"
+    if REF_GUIDE.search(text) and AUTHORING_VERBS.search(text):
+        return "new"
+    if DISCUSS.search(text) and not DOC_RE.search(text):
+        return "none"
+    if AUTHORING_VERBS.search(text) and DOC_TARGET.search(text):
+        if QUESTION.search(text) and not re.search(
+                r"(编制|撰写|重写|改写|修订|起草|编写)", text):
             return "none"
         return "new"
     return "none"
@@ -372,7 +537,9 @@ def main() -> int:
     if kind == "new":
         rec = build_proposal(prompt, cwd, data)
         write_pending(rec)
-        emit_to_user_and_context(confirmation_card(rec))
+        emit_to_user_and_context(confirmation_card(rec),
+                                 "【给模型】以上确认卡须原样复述给用户，"
+                                 "并等用户答复后再继续；不得静默开工。")
         return 0
     try:
         st = json.loads((root / "批次状态.json").read_text(encoding="utf-8", errors="replace"))

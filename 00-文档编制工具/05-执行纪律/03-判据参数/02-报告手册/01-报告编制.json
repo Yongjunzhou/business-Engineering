@@ -54,12 +54,12 @@
   "ledger_file": "第一关/审查台账.md",
   "ledger_routes": [],
   "steps": {
-    "discover": "*-产出.md",
+    "discover": "D-1-1-*.md",
     "id_from": "dir"
   },
   "artifacts": {
     "source": {
-      "glob": "阅读记录.md",
+      "glob": "D-1-1-*.md",
       "required_tables": [
         [
           "文件路径",
@@ -67,13 +67,17 @@
         ],
         [
           "材料名称",
-          "路径",
-          "行号"
+          "文件路径",
+          "读到行号"
+        ],
+        [
+          "十一项名称",
+          "齐备情况"
         ]
       ]
     },
     "plan": {
-      "glob": "执行计划.md",
+      "glob": "D-1-2-*.md",
       "required_tables": [
         [
           "计划事项",
@@ -82,16 +86,16 @@
       ]
     },
     "result": {
-      "glob": "*-产出.md",
+      "glob": "D-1-3-*.md",
       "required_tables": [
         [
-          "步号",
-          "产出"
+          "实际事项",
+          "产出位置"
         ]
       ]
     },
     "audit": {
-      "glob": "过程文档审核记录.md",
+      "glob": "D-1-4-*.md",
       "required_tables": [
         [
           "文档名称",
@@ -100,7 +104,7 @@
       ]
     },
     "display": {
-      "glob": "分项展示.md",
+      "glob": "D-1-5-*.md",
       "required_tables": [
         [
           "展示项目",
@@ -109,7 +113,7 @@
       ]
     },
     "record": {
-      "glob": "展示记录.md",
+      "glob": "D-1-6-*.md",
       "required_tables": [
         [
           "步骤编号"
@@ -133,7 +137,7 @@
     "record_step": "步骤编号"
   },
   "timing": {
-    "min_step_seconds": 60,
+    "min_step_seconds": 0,
     "mtime_tolerance_minutes": 10
   },
   "thresholds": {

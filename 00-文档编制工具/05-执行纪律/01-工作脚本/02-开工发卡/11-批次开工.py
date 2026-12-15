@@ -31,8 +31,8 @@ from 脚本底座 import (  # noqa: E402
 )
 from 工作项状态 import issue_segment, new_work_item  # noqa: E402
 from 段授权模型 import (  # noqa: E402
-    map_stop_rows, read_grade, read_stop_list, segment_end,
-    stop_list_gaps, write_stop_list,
+    GRADE_STOP_LEVELS, grade_stop_set, map_stop_rows, read_grade,
+    read_stop_list, segment_end, stop_list_gaps, write_stop_list,
 )
 from 来源锁 import source_problems  # noqa: E402
 
@@ -497,13 +497,31 @@ def main() -> int:
 
     segment_required = bool(profile.get("segment_auth_required"))
     segment = None
-    grade = ""
+    grade = read_grade(task_root)
     stop_list_path = ""
+    stop_set: list[str] = []
+    if grade in GRADE_STOP_LEVELS:
+        stop_data = read_stop_list(task_root)
+        if stop_data["errors"]:
+            print("停点清单不可用：" + "；".join(stop_data["errors"]))
+            return 1
+        mapped = map_stop_rows(manifest, stop_data["rows"])
+        stop_set = grade_stop_set(manifest, grade)
+        listed = {
+            str(r.get("step_id") or "") for r in mapped
+            if r.get("step_id") and "停" in str(r.get("停点判定") or "")
+            and str(r.get("类型") or "") not in ("开工确认", "例外")
+        }
+        missing = [x for x in stop_set if x not in listed]
+        if missing:
+            print(f"停点清单缺{grade}级停点步：" + "、".join(missing))
+            return 1
+        stop_list_path = str(write_stop_list(
+            task_root, mapped, stop_data["source"], stop_data["source_fp"], grade))
     if segment_required:
         if not args.confirmer.strip() or args.confirmer.strip() == "确认人":
             print("段授权须实名确认人；--confirmer 写姓名再开工")
             return 1
-        grade = read_grade(task_root)
         if not grade:
             print("入口页缺质量等级；段授权算不出停点")
             return 1
@@ -516,7 +534,7 @@ def main() -> int:
         if gaps:
             print("停点清单与清单对不上：" + "；".join(gaps))
             return 1
-        stop_list_path = str(write_stop_list(
+        stop_list_path = stop_list_path or str(write_stop_list(
             task_root, mapped, stop_data["source"], stop_data["source_fp"], grade))
         end = segment_end(manifest, str(step["id"]), grade)
         if not end:
@@ -581,6 +599,7 @@ def main() -> int:
         "read_before_write": bool(profile.get("read_before_write")),
         "source_lock": bool(profile.get("source_lock")),
         "grade": grade,
+        "stop_set": stop_set,
         "stop_list": stop_list_path,
         "turn_seq": 0,
         "early_stop_streak": 0,

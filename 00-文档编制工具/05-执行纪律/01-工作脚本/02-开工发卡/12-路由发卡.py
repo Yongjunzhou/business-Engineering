@@ -31,8 +31,9 @@ from 脚本底座 import (  # noqa: E402
     step_by_id, stop_event,
 )
 from 段授权模型 import (  # noqa: E402
-    get_segment, segment_end, segment_problem, segment_signature, step_index,
-    stop_info,
+    get_segment, grade_stop_set, segment_end, segment_problem,
+    segment_signature, step_index, stop_confirm_recorded, stop_info,
+    stop_set_from_state,
 )
 from 工作项状态 import issue_segment, set_segment_status  # noqa: E402
 from 来源锁 import source_problems  # noqa: E402
@@ -383,6 +384,10 @@ def main() -> int:
         rec = (progress.get("steps") or {}).get(str(prev_id)) or {}
         if rec.get("status") != "passed":
             print(f"上一步 {prev_id} 未 passed，不发卡。")
+            return 1
+        stop_set = stop_set_from_state(old_state, manifest)
+        if prev_id in stop_set and not stop_confirm_recorded(task_root, prev_id):
+            print(f"上一步 {prev_id} 是停点，未实名确认；不发下一卡。先由确认人走 37-确认登记.py。")
             return 1
 
     prof = load_profile(args.profile)

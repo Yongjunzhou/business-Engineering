@@ -104,16 +104,20 @@ def check_names(step_dir: Path, step: str) -> list[str]:
     """过程件文件名须是「编号-四至六汉字短名-步号」；纯编号按形状充数。"""
     fs: list[str] = []
     for p in sorted(step_dir.glob("D-1-*.md")):
-        m = _NAME_RE.match(p.name)
+        m = re.match(r"^D-1-([1-6])-(.+)\.md$", p.name)
         if not m:
             fs.append(f"过程件文件名缺短名：{p.name}；应为 D-1-x-短名-步号.md")
             continue
         code = f"D-1-{m.group(1)}"
         want = process_doc_name(code)
-        if m.group(2) != want:
-            fs.append(f"过程件短名不符：{p.name}；{code} 应为「{want}」")
-        if m.group(3) != step:
+        mid = m.group(2)
+        suffix = f"-{step}"
+        if not mid.endswith(suffix):
             fs.append(f"过程件步号不符：{p.name}；本步 {step}")
+            continue
+        short = mid[:-len(suffix)]
+        if short != want:
+            fs.append(f"过程件短名不符：{p.name}；{code} 应为「{want}」")
     return fs
 
 

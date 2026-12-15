@@ -191,7 +191,7 @@ def map_stop_rows(manifest: dict, rows: list[dict]) -> list[dict]:
             out.append(rec)
             continue
         sid = ""
-        m = re.search(r"(?<![A-Za-z0-9])(\d+(?:\.\d+)+)(?![0-9])", pos)
+        m = re.search(r"(?<![A-Za-z0-9])(\d+(?:\.\d+)+)(?![0-9]|-\d)", pos)
         if m and step_index(manifest, m.group(1)) >= 0:
             sid = m.group(1)
         if not sid:
@@ -212,6 +212,26 @@ def map_stop_rows(manifest: dict, rows: list[dict]) -> list[dict]:
                 if pos and pos in stop_text:
                     sid = str(s.get("id"))
                     break
+        if not sid:
+            ends = stage_end_steps(manifest)
+            stage_words = (
+                ("开工", ""), ("第一关", "1"), ("目的确立", "1"),
+                ("第二关", "2"), ("原料", "2"),
+                ("第三关", "3"), ("框架", "3"),
+                ("第四关", "4"), ("正文", "4"),
+                ("第五关", "5"), ("概念审查", "5"),
+                ("第六关", "6"), ("文字定稿", "6"),
+                ("第七关", "7"), ("最终验收", "7"), ("收工", "7"),
+            )
+            for kw, stage in stage_words:
+                if kw in pos:
+                    if stage and ends.get(stage):
+                        sid = ends[stage]
+                        break
+                    if not stage and "开工" in pos:
+                        break
+            if not sid and ("验收" in pos or "收工" in pos):
+                sid = final_accept_step(manifest)
         if not sid:
             rec["error"] = f"停点行对不上步：{pos or '（位置空）'}"
             out.append(rec)
@@ -426,3 +446,98 @@ def segment_summary(segment: dict) -> str:
     return (f"{segment.get('id', '')}｜{segment.get('start_step', '')} 至 "
             f"{segment.get('end_step', '')}｜{segment.get('status', '')}")
 # F1 段授权落地：2026-12-14 定稿（定2）
+
+# ---------------------------------------------------------------- 等级停点集合
+
+GRADE_STOP_LEVELS = ("良好", "优秀", "优加")
+
+
+def stage_end_steps(manifest: dict) -> dict[str, str]:
+    """按清单里的七阶原子步号推出每阶段末步：只认 x.y 形，不认插入步。"""
+    ends: dict[str, str] = {}
+    for s in manifest.get("steps") or []:
+        sid = str(s.get("id") or "")
+        if re.fullmatch(r"\d+\.\d+", sid):
+            ends[sid.split(".")[0]] = sid
+    return ends
+
+
+def final_accept_step(manifest: dict) -> str:
+    steps = [s for s in manifest.get("steps") or []
+             if s.get("id") not in ("Start", "End")]
+    if not steps:
+        return ""
+    ends = stage_end_steps(manifest)
+    return ends.get("7") or str(steps[-1].get("id") or "")
+
+
+def grade_stop_set(manifest: dict, grade: str) -> list[str]:
+    """按 00 号表5-3 生成某等级的停点步集合；良好无中间停点，优秀两处，优加六个阶段末。"""
+    grade = str(grade or "").strip()
+    ends = stage_end_steps(manifest)
+    final = final_accept_step(manifest)
+    if grade == "良好":
+        return [final] if final else []
+    if grade == "优秀":
+        out = [ends.get("1", ""), ends.get("3", "")]
+        if final:
+            out.append(final)
+        return [x for x in out if x]
+    if grade == "优加":
+        out = [ends.get(str(i), "") for i in range(1, 7)]
+        if final:
+            out.append(final)
+        return [x for x in out if x]
+    return []
+
+
+def stop_set_from_state(st: dict, manifest: dict | None = None) -> list[str]:
+    raw = st.get("stop_set")
+    if isinstance(raw, list) and raw:
+        return [str(x) for x in raw if str(x).strip()]
+    grade = str(st.get("grade") or "").strip()
+    if not grade:
+        try:
+            grade = read_grade(st.get("task_root") or "")
+        except Exception:
+            grade = ""
+    if manifest is None:
+        mp = Path(str(st.get("manifest") or ""))
+        if mp.is_file():
+            try:
+                manifest = json.loads(mp.read_text(encoding="utf-8", errors="replace"))
+            except Exception:
+                manifest = {}
+        else:
+            manifest = {}
+    return grade_stop_set(manifest or {}, grade)
+
+
+def stop_confirm_recorded(task_root, step_id: str, stop_id: str = "") -> dict | None:
+    """查确认事件：该步停点是否有实名确认（事件类型、目标、确认人、时刻、nonce、答复、结果件指纹）。"""
+    p = Path(task_root) / "确认事件.jsonl"
+    if not p.is_file():
+        return None
+    sid = str(step_id or "").strip()
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") != "confirm":
+            continue
+        if str(rec.get("step") or "").strip() != sid:
+            continue
+        if stop_id and str(rec.get("stop_id") or "").strip() not in ("", stop_id):
+            continue
+        if rec.get("kind") not in ("gate", "acceptance"):
+            continue
+        if not (str(rec.get("confirmer") or "").strip()
+                and str(rec.get("answer") or "").strip()
+                and str(rec.get("nonce") or "").strip()
+                and str(rec.get("artifact_fp") or "").strip()):
+            continue
+        return rec
+    return None

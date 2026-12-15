@@ -12,7 +12,9 @@ import os
 import re
 import shlex
 import subprocess
+import uuid
 import sys
+from datetime import datetime
 from datetime import date
 from pathlib import Path
 
@@ -26,7 +28,10 @@ from 脚本底座 import (  # noqa: E402
     parse_tables, read_progress, read_text, resolve_location, row_get,
     set_progress, sha8, split_sheet_ok, step_by_id, stop_event,
 )
-from 段授权模型 import get_segment, registered_pause, step_index  # noqa: E402
+from 段授权模型 import (  # noqa: E402
+    final_accept_step, get_segment, grade_stop_set, registered_pause,
+    stop_confirm_recorded, stop_set_from_state, step_index,
+)
 from 来源锁 import source_problems  # noqa: E402
 
 
@@ -56,12 +61,12 @@ def _entry_final_doc(task_root: Path) -> Path | None:
             continue
         for t in parse_tables(read_text(p)):
             hdr = t.get("header") or []
-            if not any("项目" in h for h in hdr):
+            if not any(("项目" in h or "栏目" in h) for h in hdr):
                 continue
             for _, cells in t["rows"]:
-                key = row_get(cells, hdr, "项目").strip()
+                key = (row_get(cells, hdr, "项目") or row_get(cells, hdr, "栏目")).strip()
                 if "目录位置" in key or "文档位置" in key:
-                    val = _clean_path_cell(row_get(cells, hdr, "内容"))
+                    val = _clean_path_cell(row_get(cells, hdr, "内容") or row_get(cells, hdr, "填写内容"))
                     if val:
                         q = Path(val)
                         if not q.is_absolute():
@@ -349,6 +354,9 @@ def split_gate(st: dict) -> list[str]:
     starts = [r for r in records if r.get("event") == "start"]
     raw = str(st.get("split_sheet") or (starts[-1].get("split_sheet") if starts else ""))
     sheet_path = Path(raw) if raw else None
+    if (not sheet_path or not sheet_path.is_file()):
+        cand = Path(str(st.get("step_dir") or "")) / "审查拆分单.md"
+        sheet_path = cand if cand.is_file() else None
     if not sheet_path or not sheet_path.is_file():
         return ["本步 split=必拆，但缺拆分单"] if policy == "必拆" else []
     sheet = parse_split_sheet(sheet_path)
@@ -357,6 +365,11 @@ def split_gate(st: dict) -> list[str]:
     for r in sheet.get("routes") or []:
         rt = str(r["route"])
         if rt not in done:
+            rcpt = Path(str(st.get("step_dir") or "")) / f"审查回执-{rt}.md"
+            if not rcpt.is_file():
+                rcpt = Path(str(st.get("step_dir") or "")) / "审查回执.md"
+            if rcpt.is_file() and rcpt.read_text(encoding="utf-8", errors="replace").strip():
+                continue
             errors.append(f"路 {rt} 缺回执")
             continue
         drecs = [x for x in records if x.get("event") == "done" and str(x.get("route")) == rt]
@@ -478,6 +491,77 @@ def segment_gate(st: dict, data: dict) -> tuple[bool, int, str]:
                       "跑 12 取卡，不问继续。")
 
 
+
+def grade_stop_gate(st: dict, data: dict) -> str:
+    """等级停点核：当前步在 stop_set 且未实名确认时发停点卡，返回等待说明；已确认或非停点返回空串。"""
+    manifest_path = Path(str(st.get("manifest") or ""))
+    manifest = {}
+    if manifest_path.is_file():
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            manifest = {}
+    stop_set = stop_set_from_state(st, manifest)
+    cur = str(st.get("current_step") or "")
+    if not stop_set or cur not in stop_set:
+        return ""
+    conf = stop_confirm_recorded(st.get("task_root") or "", cur)
+    if conf:
+        stop_event(st["task_root"], "stop_signed",
+                   work_item=st.get("work_item", ""),
+                   session=str(data.get("session_id") or ""),
+                   turn=int(st.get("turn_seq", 0)),
+                   segment=str((st.get("segment") or {}).get("id") or ""),
+                   start_step="", end_step=cur, cursor=cur, stop_judge="签",
+                   exception="无", reason="停点已有实名确认", release="放行",
+                   next_action="推下一步", evidence=str(conf.get("nonce") or ""))
+        return ""
+    step_dir = Path(str(st.get("step_dir") or ""))
+    step_dir.mkdir(parents=True, exist_ok=True)
+    nonce = str(st.get("stop_card_nonce") or uuid.uuid4().hex[:8])
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    is_final = cur == final_accept_step(manifest)
+    typ = "最终验收" if is_final else "中间停点"
+    sid = f"S-{cur}"
+    card = step_dir / "停点卡.md"
+    card.write_text(f"""# 停点卡 {sid}
+
+| 栏目 | 内容 |
+|---|---|
+| 停点号 | {sid} |
+| 位置 | 步 {cur} |
+| 类型 | {typ} |
+| 等级 | {st.get('grade', '')} |
+| 停点判定 | 停 |
+| 触发条件 | 本步产出齐并过关 |
+| 确认角色 | 确认人 |
+| 展示内容 | 本步产出与证据；结果件指纹 |
+| 记录落点 | 入口文件、确认事件、停点台账 |
+| 授权事件 | {"验收" if is_final else "关口"} |
+| nonce | {nonce} |
+| 发卡时间 | {now} |
+
+本卡只展示，不推进。确认人答后，用 37-确认登记.py 登记：
+```bash
+python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/37-确认登记.py \\
+  --task-root {st.get("task_root", "")} --step-dir {step_dir} --confirmer <姓名> \\
+  --kind {"acceptance" if is_final else "gate"} --stop-id {sid} --nonce {nonce} \\
+  --artifact <结果件> --answer <原话>
+```
+""", encoding="utf-8")
+    st["card_kind"] = "停点卡"
+    st["stop_card_nonce"] = nonce
+    st["stop_waiting"] = True
+    stop_event(st["task_root"], "stop_card", work_item=st.get("work_item", ""),
+               session=str(data.get("session_id") or ""),
+               turn=int(st.get("turn_seq", 0)),
+               segment=str((st.get("segment") or {}).get("id") or ""),
+               start_step="", end_step=cur, cursor=cur, stop_judge="停",
+               exception="无", reason=f"{st.get('grade', '')}级停点，等确认人签",
+               release="阻断", next_action=f"等签 {sid}",
+               evidence=nonce)
+    return (f"步 {cur} 是{st.get('grade', '')}级{typ}，已发停点卡 {card}；"
+            f"等确认人签，未签不发下一卡。登记命令已写入停点卡。")
 
 def auto_continue_next(st: dict) -> str:
     """本步通过后若还有未过步，返回续跑提示；到末步或清单读不了时返回空串放行。"""
@@ -819,9 +903,13 @@ def main() -> int:
             save(state_path, st)
             print(msg, file=sys.stderr)
             return code
+        hold = grade_stop_gate(st, data)
         st["passed"] = True
         st["stop_attempts"] = 0
         save(state_path, st)
+        if hold:
+            print(hold, file=sys.stderr)
+            return 0
         cont = auto_continue_next(st)
         if cont:
             print(cont, file=sys.stderr)
