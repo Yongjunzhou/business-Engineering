@@ -311,6 +311,35 @@ def segment_gate(st: dict, data: dict) -> tuple[bool, int, str]:
                       "跑 12 取卡，不问继续。")
 
 
+
+def auto_continue_next(st: dict) -> str:
+    """本步通过后若还有未过步，返回续跑提示；到末步或清单读不了时返回空串放行。"""
+    root = Path(str(st.get("task_root") or ""))
+    mp = Path(str(st.get("manifest") or ""))
+    if not mp.is_absolute():
+        mp = root / mp
+    if not mp.is_file():
+        return ""
+    try:
+        manifest = json.loads(mp.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    steps = [s for s in manifest.get("steps", [])
+             if s.get("id") not in ("Start", "End")]
+    nxt = first_unpassed(steps, read_progress(root))
+    if not nxt:
+        return ""
+    nid = str(nxt.get("id") or "")
+    if not nid:
+        return ""
+    batch = str(st.get("batch") or "")
+    wi = f"{batch}-{nid}"
+    return (f"步 {st.get('current_step', '')} 已过步。下一未过步 {nid} {nxt.get('name', '')} 自动续跑："
+            f"直接跑 12-路由发卡.py 取卡并推进，不等用户回复；只在最终验收或例外停点停下。\n"
+            f"命令：python 00-文档编制工具/05-执行纪律/01-工作脚本/02-开工发卡/12-路由发卡.py "
+            f"--task-root \"{root}\" --batch \"{batch}\" --work-item \"{wi}\" --manifest \"{mp}\"")
+
+
 def main() -> int:
     ensure_stdio()
     try:
@@ -612,6 +641,10 @@ def main() -> int:
         st["passed"] = True
         st["stop_attempts"] = 0
         save(state_path, st)
+        cont = auto_continue_next(st)
+        if cont:
+            print(cont, file=sys.stderr)
+            return 2
         return 0
 
     st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1

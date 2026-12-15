@@ -262,7 +262,8 @@ def main() -> int:
     if manifest.get("profile") != profile.get("name", args.profile):
         print(f"步骤执行清单档型 {manifest.get('profile')} 与 {args.profile} 不符")
         return 1
-    if manifest.get("mode") and manifest.get("mode") != profile.get("mode", "base"):
+    if (manifest.get("mode") and manifest.get("mode") != "extend"
+            and manifest.get("mode") != profile.get("mode", "base")):
         print("档型 mode 与清单 mode 不符；"
               "主笔重跑 13 两次与 28，确认人重签；11 只核不编")
         return 1
