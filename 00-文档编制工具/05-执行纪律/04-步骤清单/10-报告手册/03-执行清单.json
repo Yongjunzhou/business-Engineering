@@ -11,7 +11,7 @@
   "binding": {
     "base": {
       "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "fp": "983d12bd",
+      "fp": "b2437e36",
       "steps": 49
     },
     "owner": {
@@ -2035,7 +2035,7 @@
         "line": 1446,
         "quote": "代理核对",
         "clause": "7.5.6",
-        "anchor": "c2a8b5b5",
+        "anchor": "66279bb9",
         "refs": []
       },
       "evidence": "读据；报告；run_id",
@@ -2602,7 +2602,7 @@
         "line": 1459,
         "quote": "读者终读",
         "clause": "7.7.2",
-        "anchor": "a6293a7d",
+        "anchor": "311dd391",
         "refs": []
       },
       "evidence": "读据；读者回执；run_id",
