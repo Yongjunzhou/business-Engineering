@@ -72,7 +72,7 @@
 - [定名：步骤执行清单](term-step-execution-checklist.md) — 不用「步骤单」
 - [定案：过程文档改名](term-rename-basis-record-and-display.md) — 旧名「依据理解」「三段展示」
 - [定案：目录重排](project-directory-migration-2026-10-19.md) — 项目提升顶层，主线降 20-eos-engineering
-- [文档编制工具：现行目录与裁决](doc-tooling-layout.md) — 十四份正本；51 号 949 行
+- [文档编制工具：现行目录与裁决](doc-tooling-layout.md) — 十五份正本；05 文档编制通用模型 v1.0；51 号 949 行
 - [定案：第六阶段增设单字与指代专扫](sixth-stage-word-layer-step.md) — 落 6.6.6 第四步
 - [定案：附录整合 A/B/C](appendix-regroup-a-b-c.md) — 清单在 C；D 留模板
 - [反馈：问题与方案报告章法](feedback-report-chapter-model.md) — 缺省五章
