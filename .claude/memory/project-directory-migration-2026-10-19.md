@@ -10,7 +10,7 @@ metadata:
 ## 新顶层
 
 ```
-00-candidate-businesses/  ← 原 100-subprojects/00；占 00 号，性质不是项目
+09-候选业务/  ← 原 100-subprojects/00；占 00 号，性质不是项目
 10-系统工程研究/          ← 原 100-subprojects/01
 11-AI部署研究/            ← 原 100-subprojects/02
 12-健康研究报告/          ← 原 100-subprojects/03

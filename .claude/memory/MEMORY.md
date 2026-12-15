@@ -58,7 +58,7 @@
 - **现代思维工具研究（`13-现代思维工具研究`）**：记忆独立，见其 `claude-memory/`。
 - **AI 部署研究（`11-AI部署研究`）**：记忆独立，见其 `claude-memory/`。
 - **健康主题研究（`12-健康研究报告`）**：记忆独立，见其 `claude-memory/`。
-- **候选业务池（00-candidate-businesses）**：记忆独立，存 `00-candidate-businesses/claude-memory/`；不是项目。
+- **候选业务池（09-候选业务）**：记忆独立，存 `09-候选业务/claude-memory/`；不是项目。
 - [定案：级名简称](level-name-abbreviations.md) — 首现全称，其后简称
 - [定案：反馈通道单轨](channel-single-track-ruling.md) — 线下标注退役
 - [挂账：or 链同步缺口·批 2](pending-or-chain-batch2-migration.md) — 已推

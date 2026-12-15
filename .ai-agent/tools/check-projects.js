@@ -14,7 +14,7 @@
  *
  * 【扫描范围】
  * - 仓库根下 `NN-<名>/` 的独立项目；
- * - `00-candidate-businesses/`（候选业务池，不是项目，但同样要求独立记忆）；
+ * - `09-候选业务/`（候选业务池，不是项目，但同样要求独立记忆）；
  * - 跳过 `00-文档编制工具/`——共用工具目录，不是项目，不要求独立记忆；
  * - 跳过 `20-eos-engineering/`——主线工程块使用仓库根 `.claude/memory/`。
  *
@@ -29,7 +29,7 @@ const path = require('path');
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const QUIET = process.argv.includes('--quiet');
 const MAINLINE = '20-eos-engineering';
-const CANDIDATES = '00-candidate-businesses';
+const CANDIDATES = '09-候选业务';
 const TOOLING = '00-文档编制工具';
 
 // 一个条目合规 = claude-memory/ 存在 ＋ MEMORY.md 存在 ＋ 至少一份主记忆
