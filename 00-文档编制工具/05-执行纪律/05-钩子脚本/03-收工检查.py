@@ -44,6 +44,152 @@ def result_started_before_batch(st: dict) -> bool:
     return bool(start and issued and start < issued)
 
 
+def _clean_path_cell(v: str) -> str:
+    v = (v or "").strip().strip("`").strip()
+    m = re.search(r"\[[^\]]*\]\(([^)]+)\)", v)
+    return m.group(1).strip() if m else v
+
+
+def _entry_final_doc(task_root: Path) -> Path | None:
+    for p in (task_root / "10-入口" / "00-入口文件.md", task_root / "入口文件.md"):
+        if not p.is_file():
+            continue
+        for t in parse_tables(read_text(p)):
+            hdr = t.get("header") or []
+            if not any("项目" in h for h in hdr):
+                continue
+            for _, cells in t["rows"]:
+                key = row_get(cells, hdr, "项目").strip()
+                if "目录位置" in key or "文档位置" in key:
+                    val = _clean_path_cell(row_get(cells, hdr, "内容"))
+                    if val:
+                        q = Path(val)
+                        if not q.is_absolute():
+                            q = ROOT / q
+                        return q.resolve()
+    return None
+
+
+def _find_named_artifact(task_root: Path, step_dir: Path, words: tuple[str, ...]) -> Path | None:
+    for base in (step_dir, task_root):
+        if not base.is_dir():
+            continue
+        for p in sorted(base.rglob("*.md")):
+            if any(x in p.parts for x in ("读据快照", "临时", ".git")):
+                continue
+            if any(w in p.name for w in words) and not any(x in p.name for x in ("收口确认", "确认件")):
+                return p
+    return None
+
+
+def _tail(cp: subprocess.CompletedProcess, n: int = 8) -> str:
+    return "\n".join([x for x in ((cp.stdout or "") + "\n" + (cp.stderr or "")).splitlines() if x.strip()][-n:])
+
+
+def final_anti_laziness_gate(st: dict) -> list[str]:
+    """7.4 最终验收前：04 号防偷懒四件 + 06/78/54 强制闸。"""
+    if str(st.get("current_step") or "") != "7.4":
+        return []
+    root = Path(str(st.get("task_root") or ""))
+    sd = Path(str(st.get("step_dir") or ""))
+    errors: list[str] = []
+    claim = _find_named_artifact(root, sd, ("主张表",))
+    fact = _find_named_artifact(root, sd, ("事实句表",))
+    shortcut = _find_named_artifact(root, sd, ("捷径日志",))
+    usage = _find_named_artifact(root, sd, ("使用测验",))
+    if claim is None:
+        errors.append("04号防偷懒：缺主张表；先跑 78-主张表锚核.py 骨架并填满")
+    if fact is None:
+        errors.append("04号防偷懒：缺事实句表；按 D-3-1-14 逐条写断言与来源")
+    else:
+        r06 = subprocess.run(
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "06-事实句表核对.py"),
+             str(fact), "--root", str(ROOT)],
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=120,
+        )
+        if r06.returncode != 0:
+            errors.append("06-事实句表核对未过：\n" + _tail(r06))
+    if shortcut is None:
+        errors.append("04号防偷懒：缺捷径日志；按机械件、判断件、决策件分列")
+    else:
+        stxt = read_text(shortcut)
+        miss = [w for w in ("机械件", "判断件", "决策件") if w not in stxt]
+        if miss:
+            errors.append("捷径日志缺分列：" + "、".join(miss))
+    if usage is None:
+        errors.append("04号防偷懒：缺使用测验记录；按表5-1 十栏填")
+    else:
+        utxt = read_text(usage)
+        miss = [w for w in ("记录号", "正文指纹", "主张表指纹", "测验人", "结果", "缺陷清单", "处置") if w not in utxt]
+        if miss:
+            errors.append("使用测验记录缺栏：" + "、".join(miss))
+    if claim is not None:
+        body = _entry_final_doc(root)
+        if body is None or not body.is_file():
+            errors.append("主张表锚核未跑：入口文件「目录位置」找不到定稿正文")
+        else:
+            r78 = subprocess.run(
+                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "78-主张表锚核.py"),
+                 "核对", "--body", str(body), "--table", str(claim)],
+                cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=120,
+            )
+            if r78.returncode != 0:
+                errors.append("78-主张表锚核未过：\n" + _tail(r78))
+    d3 = find_process_doc(str(sd), "D-1-3", "7.4")
+    if d3.is_file():
+        r54 = subprocess.run(
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "54-收口五问核对.py"),
+             str(d3), "--task-root", str(root)],
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=60,
+        )
+        if r54.returncode != 0:
+            errors.append("54-收口五问核对未过：\n" + _tail(r54))
+    else:
+        errors.append("7.4 缺 D-1-3 结果记录，无法核收口五问")
+    return errors
+
+
+def reader_final_gate(st: dict) -> list[str]:
+    """7.2 读者终读：实名读者不得占位，三问与实名记录要齐。"""
+    step = str(st.get("current_step") or "")
+    sobj = load_step(st) or {}
+    name = str(sobj.get("name") or "")
+    if step != "7.2" and "读者终读" not in name:
+        return []
+    p = Path(str(st.get("step_dir") or "")) / "读者回执.md"
+    if not p.is_file():
+        return ["读者终读缺汇总：读者回执.md"]
+    t = read_text(p)
+    errors: list[str] = []
+    for k in ("会去请教别人", "会自己猜", "不敢照着做"):
+        if k not in t:
+            errors.append("读者回执缺第七关三问：" + k)
+    rec: dict[str, str] = {}
+    for tb in parse_tables(t):
+        hdr = tb.get("header") or []
+        if any("项目名称" in h for h in hdr) and any("填写内容" in h for h in hdr):
+            for _, cells in tb["rows"]:
+                k = row_get(cells, hdr, "项目名称").strip()
+                v = row_get(cells, hdr, "填写内容").strip()
+                if k:
+                    rec[k] = v
+    for k in ("事件类型", "目标", "读者", "读完时刻", "nonce", "答复", "回执指纹"):
+        if not rec.get(k):
+            errors.append("读者实名记录缺栏：" + k)
+    reader = rec.get("读者", "")
+    bad = ("甲", "乙", "丙", "丁", "外部读者", "读者A", "读者B", "匿名", "测试", "甲方", "乙方", "待", "无", "AI", "Claude", "主笔")
+    if reader and any(x in reader for x in bad):
+        errors.append("读者实名记录为占位名：" + reader)
+    for k in ("读完时刻", "nonce", "回执指纹"):
+        v = rec.get(k, "")
+        if v and (v.strip() in ("-", "—", "无", "待") or "待" in v or "未填" in v):
+            errors.append(f"读者实名记录「{k}」未填实：{v}")
+    return errors
+
+
 def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
                   poison_key: str = "", poison_dir: str = "",
                   require_evidence: bool = False,
@@ -174,16 +320,32 @@ def _subst(tok: str, vals: dict) -> str:
 def split_gate(st: dict) -> list[str]:
     step = load_step(st)
     policy = str(st.get("split") or (step or {}).get("split") or "按特征")
-    ledger_path = Path(st.get("task_root", "")) / "子代理台账.jsonl"
+    tr = Path(str(st.get("task_root") or ""))
+    ledger_paths = [
+        tr / "子代理台账.jsonl",
+        tr / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl",
+        ROOT / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl",
+    ]
     records = []
-    if ledger_path.is_file():
+    seen_rec = set()
+    for ledger_path in ledger_paths:
+        if not ledger_path.is_file():
+            continue
         for line in ledger_path.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
                 rec = json.loads(line)
             except Exception:
                 continue
-            if str(rec.get("step")) == str(st.get("current_step")):
-                records.append(rec)
+            same_step = str(rec.get("step") or "") == str(st.get("current_step"))
+            same_root = str(rec.get("task_root") or "") == str(tr)
+            if not (same_step or same_root):
+                continue
+            key = (str(rec.get("event")), str(rec.get("route")), str(rec.get("ts")),
+                   str(rec.get("agent_id")))
+            if key in seen_rec:
+                continue
+            seen_rec.add(key)
+            records.append(rec)
     starts = [r for r in records if r.get("event") == "start"]
     raw = str(st.get("split_sheet") or (starts[-1].get("split_sheet") if starts else ""))
     sheet_path = Path(raw) if raw else None
@@ -193,8 +355,13 @@ def split_gate(st: dict) -> list[str]:
     errors = split_sheet_ok(sheet, policy)
     done = {str(r.get("route")) for r in records if r.get("event") == "done"}
     for r in sheet.get("routes") or []:
-        if str(r["route"]) not in done:
-            errors.append(f"路 {r['route']} 缺回执")
+        rt = str(r["route"])
+        if rt not in done:
+            errors.append(f"路 {rt} 缺回执")
+            continue
+        drecs = [x for x in records if x.get("event") == "done" and str(x.get("route")) == rt]
+        if drecs and all(not str(x.get("agent_id") or "").strip() for x in drecs):
+            errors.append(f"路 {rt} 缺独立代理来源：子代理台账 done 无 agent_id")
     return errors
 
 
@@ -628,6 +795,20 @@ def main() -> int:
                 print("依据锁未过，先改再收工：\n" + "\n".join(probs),
                       file=sys.stderr)
                 return 2
+        rgate = reader_final_gate(st)
+        if rgate:
+            st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+            save(state_path, st)
+            print("读者终读核验未过：\n" + "\n".join("- " + e for e in rgate),
+                  file=sys.stderr)
+            return 2
+        agate = final_anti_laziness_gate(st)
+        if agate:
+            st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+            save(state_path, st)
+            print("防偷懒核验未过，先补再收工：\n" + "\n".join("- " + e for e in agate),
+                  file=sys.stderr)
+            return 2
         set_progress(st["task_root"], str(st.get("current_step")),
                      "passed", batch=st.get("batch", ""),
                      step_dir=st.get("step_dir", ""), run_id=new_run_id(),

@@ -186,6 +186,28 @@ def main() -> int:
                for _, c in card_table["rows"]) and change is None and keep is None:
             fails.append("有卡点但缺改题清单/保留理由表")
 
+    rec: dict[str, str] = {}
+    for tb in agg_tables:
+        hdr = tb.get("header") or []
+        if any("项目名称" in h for h in hdr) and any("填写内容" in h for h in hdr):
+            for _, cells in tb["rows"]:
+                k = get(cells, hdr, "项目名称")
+                v = get(cells, hdr, "填写内容")
+                if k:
+                    rec[k] = v
+    if "读者" in rec:
+        reader = rec.get("读者", "")
+        bad = ("甲", "乙", "丙", "丁", "外部读者", "读者A", "读者B", "匿名", "测试", "甲方", "乙方", "待", "无", "AI", "Claude", "主笔")
+        if not reader or any(x in reader for x in bad):
+            fails.append(f"实名记录读者为占位名或缺失：{reader or '空'}")
+        for k in ("事件类型", "目标", "读完时刻", "nonce", "答复", "回执指纹"):
+            v = rec.get(k, "")
+            if not v:
+                fails.append(f"实名记录缺栏：{k}")
+            elif (k in ("读完时刻", "nonce", "回执指纹")
+                  and (v.strip() in ("-", "—", "无", "待") or "待" in v or "未填" in v)):
+                fails.append(f"实名记录{k}未填实：{v}")
+
     m = re.search(r"确认人\s*[:：]\s*(.+)", agg_text)
     signer = m.group(1).strip() if m else ""
     if not signer:

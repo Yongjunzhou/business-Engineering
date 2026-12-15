@@ -66,21 +66,26 @@ def main() -> int:
     tables = parse_tables(read_text(p))
     fails: list[str] = []
 
-    five = next((t for t in tables
-                 if "问项" in t["header"] and "答案" in t["header"]), None)
+    def _is_five(tb):
+        return ("问项" in tb["header"]
+                and any(k in tb["header"] for k in ("答案", "答复")))
+    five = next((t for t in tables if _is_five(t)), None)
     if five is None:
         alt = step / "交付说明.md"
         if alt.is_file() and alt.resolve() != p.resolve():
             alt_tables = parse_tables(read_text(alt))
-            five = next((t for t in alt_tables
-                         if "问项" in t["header"] and "答案" in t["header"]), None)
+            five = next((t for t in alt_tables if _is_five(t)), None)
     if five is None:
         fails.append("缺五问表：表头须含问项、答案、证据")
     else:
         if len(five["rows"]) < 5:
             fails.append(f"五问表不足五行：{len(five['rows'])} 行")
         i_a = col(five["header"], "答案")
+        if i_a < 0:
+            i_a = col(five["header"], "答复")
         i_e = col(five["header"], "证据")
+        if i_e < 0:
+            i_e = col(five["header"], "依据")
         for _, cells in five["rows"]:
             ans = cells[i_a].strip() if 0 <= i_a < len(cells) else ""
             ev = cells[i_e].strip() if 0 <= i_e < len(cells) else ""
