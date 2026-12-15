@@ -99,8 +99,16 @@ def main() -> int:
         if not d3.is_file():
             print(f"缺结果件：{d3}；非步类事件用 --artifact 或入口文件")
             return 2
-    if not args.confirmer.strip():
+    confirmer = args.confirmer.strip()
+    if not confirmer:
         print("确认人为空")
+        return 2
+    bad_conf = ("主笔", "AI", "Claude", "模型", "助手", "作者", "自查", "自动")
+    if confirmer in ("确认人", "待", "无") or any(x in confirmer for x in bad_conf):
+        print(f"确认人不是实名确认人：{confirmer}；自填确认不成立")
+        return 2
+    if not args.answer.strip():
+        print("答复为空；确认人未答，不登记")
         return 2
     fp = hashlib.sha256(d3.read_bytes()).hexdigest()[:8]
     rec = {

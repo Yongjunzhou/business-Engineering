@@ -77,6 +77,11 @@ def check_subagent() -> bool:
     return r.returncode == 0
 
 
+def check_model_1() -> bool:
+    r = run([str(BASE / "19-模型1.0回归" / "01-模型1.0回归.py")])
+    return r.returncode == 0
+
+
 def check_gates() -> bool:
     r = run([str(BASE / "06-门禁回归" / "01-门禁回归.py")])
     return r.returncode == 0
@@ -832,8 +837,13 @@ def main() -> int:
     else:
         print("FAIL  通过态 03 端到端  期望 0，实际不符")
         bad += 1
+    if check_model_1():
+        print("PASS  模型 1.0 回归  期望 7/7，实际 7/7")
+    else:
+        print("FAIL  模型 1.0 回归  期望 7/7，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 28
+    total = len(cases) + 29
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

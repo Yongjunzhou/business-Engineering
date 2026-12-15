@@ -147,6 +147,33 @@ def sha8(path) -> str:
     return h.hexdigest()[:8]
 
 
+EXECUTION_DISCIPLINE_DIR = TOOL_DIR
+EXECUTION_HASH_DIRS = (
+    "01-工作脚本", "02-脚本底座", "03-判据参数",
+    "04-步骤清单", "05-钩子脚本", "08-发布代理",
+)
+
+
+def execution_discipline_hash() -> str:
+    """执行纪律文件冻结哈希：脚本、底座、判据参数与钩子逐文件同源。"""
+    h = hashlib.sha256()
+    for sub in EXECUTION_HASH_DIRS:
+        base = EXECUTION_DISCIPLINE_DIR / sub
+        if not base.is_dir():
+            continue
+        for fp in sorted(base.rglob("*")):
+            if not fp.is_file() or "__pycache__" in fp.parts:
+                continue
+            if fp.suffix not in (".py", ".json"):
+                continue
+            rel = fp.relative_to(EXECUTION_DISCIPLINE_DIR).as_posix()
+            h.update(rel.encode("utf-8"))
+            h.update(b"\0")
+            h.update(fp.read_bytes())
+            h.update(b"\0")
+    return h.hexdigest()[:16]
+
+
 def read_text(path) -> str:
     return Path(path).read_text(encoding="utf-8", errors="replace")
 

@@ -132,7 +132,7 @@ def fill_from_step(args, step: dict) -> None:
 
 def card_header(args, step: dict, focus: str, nonce: str, now: str,
                 segment: dict, stop: dict, grade: str,
-                task_root: Path) -> str:
+                task_root: Path, model_version: str = "") -> str:
     inputs = "\n".join(f"- `{x}`" for x in args.input) or "- （未填，开工前补）"
     rules = required_rules(args.step)
     review = required_review_rules(grade)
@@ -155,6 +155,14 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
                 if segment else "无段授权")
     stop_text = (f"{stop.get('id', '')}｜{stop.get('type', '')}"
                  if stop.get("point") else "无")
+    if str(model_version or "") == "2.0":
+        tail = ("读件与读据须在内容发布之前留下读事件；读据由取引句工具记入自动取证日志，手打没有 read_id 的按未读。\n\n"
+                "输入只从文档行段取，不从对话上下文直接取；人类对话也是输入，先落进入口文件、输入登记或提示词拷贝。\n\n"
+                "作者只写正文、引文定位与缺口登记；不得写审查、确认、读者或使用测验记录。缺口登记写缺口位置、缺什么、影响哪句主张、已检索范围与待谁补。")
+    else:
+        tail = ("读件与读据须在内容发布之前留下读事件；D-1-1 只列件名、没有 read_id 的，按未读。\n\n"
+                "输入只从文档行段取，不从对话上下文直接取；人类对话也是输入，先落进入口文件、输入登记或提示词拷贝，再列入 D-1-2 的输入表。\n\n"
+                "读完规则与范例，先写 D-1-1 的「本步写作提示词」一节，再动笔；提示词逐条写依据条款、read_id 与落实位置。范例与规则一样要有一条提示词条目。内容发布时，发布事件记 D-1-1 指纹与 read_id。")
     return f"""# 路由卡 {args.step}
 
 | 栏目 | 内容 |
@@ -194,23 +202,19 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
 
 {inputs}
 
-必读规则与范例（D-1-1 第一项逐件列，留 read_id）：
+必读规则与范例（逐件列，留 read_id）：
 
 {rules_list}
 
-本步审查规则（按质量等级 {grade or '未登记'}）：
+本步审查规则（按保证级别 {grade or '未登记'}）：
 
 {review_list}
 
-必读范例（D-1-1 材料或读据逐件列，留 read_id）：
+必读范例（按读据或材料逐件列，留 read_id）：
 
 {example_list}
 
-读件与读据须在内容发布之前留下读事件；D-1-1 只列件名、没有 read_id 的，按未读。
-
-输入只从文档行段取，不从对话上下文直接取；人类对话也是输入，先落进入口文件、输入登记或提示词拷贝，再列入 D-1-2 的输入表。
-
-读完规则与范例，先写 D-1-1 的「本步写作提示词」一节，再动笔；提示词逐条写依据条款、read_id 与落实位置。范例与规则一样要有一条提示词条目。内容发布时，发布事件记 D-1-1 指纹与 read_id。
+{tail}
 """
 
 
@@ -427,7 +431,7 @@ def main() -> int:
     step = step_by_id(manifest, args.step) or cursor or {}
     card.write_text(card_header(args, step, focus, nonce, now, segment,
                                 stop_info(step), str(old_state.get("grade") or ""),
-                                task_root),
+                                task_root, str(old_state.get("model_version") or "")),
                     encoding="utf-8")
 
     outs = concrete_outputs(args.output, task_root)

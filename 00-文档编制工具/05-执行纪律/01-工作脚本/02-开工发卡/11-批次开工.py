@@ -27,7 +27,7 @@ from 脚本底座 import (  # noqa: E402
     first_unpassed, is_under, load_profile, manifest_path_for, owner_session,
     parse_tables, process_doc_path, read_json_file, read_progress, read_text,
     release_documents, session_id, set_progress, sha8, step_table_anchor,
-    stop_event,
+    stop_event, execution_discipline_hash,
 )
 from 工作项状态 import issue_segment, new_work_item  # noqa: E402
 from 段授权模型 import (  # noqa: E402
@@ -203,6 +203,8 @@ def main() -> int:
             "allowed_outputs": [],
             "stop_attempts": 0,
             "passed": False,
+            "model_version": "2.0",
+            "exec_hash": execution_discipline_hash(),
         }
         atomic_write_text(task_root / "批次状态.json",
                           json.dumps(state, ensure_ascii=False, indent=2))
@@ -611,6 +613,8 @@ def main() -> int:
         "base_versions": base_versions,
         "target_files": list(profile.get("target_files") or step.get("target_files") or []),
         "stop_attempts": 0,
+        "model_version": "2.0",
+        "exec_hash": execution_discipline_hash(),
         "semantic_review_required": bool(args.semantic_review or step.get("semantic_items")),
         "reader_receipt_required": bool(step.get("reader_receipt_required")),
         "reader_test": bool(profile.get("reader_test") or step.get("reader_test")),

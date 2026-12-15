@@ -272,7 +272,10 @@ def restore(payload: dict) -> int:
             rec = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if rec.get("document") != str(out):
+        try:
+            if Path(str(rec.get("document") or "")).resolve() != out:
+                continue
+        except Exception:
             continue
         if want and rec.get("fp") != want:
             continue

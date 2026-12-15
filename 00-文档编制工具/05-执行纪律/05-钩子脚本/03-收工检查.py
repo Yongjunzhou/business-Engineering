@@ -27,6 +27,7 @@ from 脚本底座 import (  # noqa: E402
     first_unpassed, load_profile, new_run_id, open_red_card, parse_split_sheet,
     parse_tables, read_progress, read_text, resolve_location, row_get,
     set_progress, sha8, split_sheet_ok, step_by_id, stop_event,
+    execution_discipline_hash,
 )
 from 段授权模型 import (  # noqa: E402
     final_accept_step, get_segment, grade_stop_set, registered_pause,
@@ -142,18 +143,30 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
             )
             if r78.returncode != 0:
                 errors.append("78-主张表锚核未过：\n" + _tail(r78))
-    d3 = find_process_doc(str(sd), "D-1-3", "7.4")
-    if d3.is_file():
-        r54 = subprocess.run(
-            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "54-收口五问核对.py"),
-             str(d3), "--task-root", str(root)],
-            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=60,
-        )
-        if r54.returncode != 0:
-            errors.append("54-收口五问核对未过：\n" + _tail(r54))
+    if str(st.get("model_version") or "") == "2.0":
+        if claim is not None:
+            chk80 = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "80-主张表套话核对.py"
+            if chk80.is_file():
+                r80 = subprocess.run(
+                    [sys.executable, str(chk80), str(claim)],
+                    cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8",
+                    errors="replace", timeout=60,
+                )
+                if r80.returncode != 0:
+                    errors.append("80-主张表套话核对未过：\n" + _tail(r80))
     else:
-        errors.append("7.4 缺 D-1-3 结果记录，无法核收口五问")
+        d3 = find_process_doc(str(sd), "D-1-3", "7.4")
+        if d3.is_file():
+            r54 = subprocess.run(
+                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "54-收口五问核对.py"),
+                 str(d3), "--task-root", str(root)],
+                cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=60,
+            )
+            if r54.returncode != 0:
+                errors.append("54-收口五问核对未过：\n" + _tail(r54))
+        else:
+            errors.append("7.4 缺 D-1-3 结果记录，无法核收口五问")
     return errors
 
 
@@ -333,9 +346,11 @@ def split_gate(st: dict) -> list[str]:
     ]
     records = []
     seen_rec = set()
+    ledger_exists = False
     for ledger_path in ledger_paths:
         if not ledger_path.is_file():
             continue
+        ledger_exists = True
         for line in ledger_path.read_text(encoding="utf-8", errors="replace").splitlines():
             try:
                 rec = json.loads(line)
@@ -361,20 +376,41 @@ def split_gate(st: dict) -> list[str]:
         return ["本步 split=必拆，但缺拆分单"] if policy == "必拆" else []
     sheet = parse_split_sheet(sheet_path)
     errors = split_sheet_ok(sheet, policy)
-    done = {str(r.get("route")) for r in records if r.get("event") == "done"}
-    for r in sheet.get("routes") or []:
+    routes = sheet.get("routes") or []
+    if routes and not ledger_exists:
+        errors.append("缺子代理台账：起子代理须先落台账")
+        return errors
+    for r in routes:
         rt = str(r["route"])
-        if rt not in done:
-            rcpt = Path(str(st.get("step_dir") or "")) / f"审查回执-{rt}.md"
-            if not rcpt.is_file():
-                rcpt = Path(str(st.get("step_dir") or "")) / "审查回执.md"
-            if rcpt.is_file() and rcpt.read_text(encoding="utf-8", errors="replace").strip():
-                continue
+        srecs = [x for x in records
+                 if x.get("event") == "start" and str(x.get("route")) == rt]
+        drecs = [x for x in records
+                 if x.get("event") == "done" and str(x.get("route")) == rt]
+        if not srecs:
+            errors.append(f"路 {rt} 缺子代理台账 start 记录")
+        if not drecs:
+            errors.append(f"路 {rt} 缺子代理台账 done 记录")
+        elif all(not str(x.get("agent_id") or "").strip() for x in drecs):
+            errors.append(f"路 {rt} 缺独立代理来源：子代理台账 done 无 agent_id")
+        rcpt = Path(str(st.get("step_dir") or "")) / f"审查回执-{rt}.md"
+        if not rcpt.is_file():
+            rcpt = Path(str(st.get("step_dir") or "")) / "审查回执.md"
+        if not rcpt.is_file() or not rcpt.read_text(encoding="utf-8", errors="replace").strip():
             errors.append(f"路 {rt} 缺回执")
             continue
-        drecs = [x for x in records if x.get("event") == "done" and str(x.get("route")) == rt]
-        if drecs and all(not str(x.get("agent_id") or "").strip() for x in drecs):
-            errors.append(f"路 {rt} 缺独立代理来源：子代理台账 done 无 agent_id")
+        for d in drecs:
+            recp = str(d.get("receipt") or "").strip()
+            if recp:
+                rpp = Path(recp)
+                if not rpp.is_absolute():
+                    rpp = tr / rpp
+                try:
+                    if rpp.resolve() != rcpt.resolve():
+                        errors.append(f"路 {rt} 子代理台账回执与实交回执不符")
+                        break
+                except Exception:
+                    errors.append(f"路 {rt} 子代理台账回执路径打不开")
+                    break
     return errors
 
 
@@ -618,6 +654,9 @@ def main() -> int:
             return 2
         return 0
 
+    if st.get("exec_hash") and execution_discipline_hash() != str(st.get("exec_hash")):
+        print("执行纪律文件哈希已变：冻结值不符，收工拒；停批等确认人", file=sys.stderr)
+        return 2
     st["turn_seq"] = int(st.get("turn_seq", 0)) + 1
     mm = manifest_monitor(st)
     if mm == "开" and st.get("monitor") != "开":
@@ -664,11 +703,16 @@ def main() -> int:
         if st.get("rework_range") and result_started_before_batch(st):
             cmd29.append("--all-events")
         cmd29.append("--require-ledger-fields")
-        rt = subprocess.run(
-            cmd29,
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=60,
-        )
+        if (str(st.get("model_version") or "") == "2.0"
+                and not find_process_doc(str(st["step_dir"]), "D-1-3",
+                                         str(st.get("current_step") or "")).is_file()):
+            rt = subprocess.CompletedProcess(cmd29, 0, "", "")
+        else:
+            rt = subprocess.run(
+                cmd29,
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=60,
+            )
         if rt.returncode != 0:
             st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
             save(state_path, st)
@@ -761,7 +805,7 @@ def main() -> int:
                   file=sys.stderr)
             return 2
         tpl = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"
-        if tpl.is_file():
+        if tpl.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
                 [sys.executable, str(tpl), st["step_dir"],
                  "--profile", st.get("profile", "doc-authoring"),
@@ -777,7 +821,7 @@ def main() -> int:
                       file=sys.stderr)
                 return 2
         contract = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"
-        if contract.is_file():
+        if contract.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
                 [sys.executable, str(contract),
                  "--task-root", st["task_root"], "--step-dir", st["step_dir"],
@@ -807,7 +851,7 @@ def main() -> int:
                       file=sys.stderr)
                 return 2
         ex = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "67-范例类型核对.py"
-        if ex.is_file():
+        if ex.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
                 [sys.executable, str(ex), "--task-root", st["task_root"],
                  "--step-dir", st["step_dir"], "--strict"],
@@ -822,7 +866,7 @@ def main() -> int:
                       + "\n".join(tail), file=sys.stderr)
                 return 2
         proc = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "65-过程件核对.py"
-        if proc.is_file():
+        if proc.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
                 [sys.executable, str(proc),
                  "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
@@ -835,6 +879,21 @@ def main() -> int:
                 tail = [x for x in (rc.stdout or "").splitlines() if x.strip()][-8:]
                 print("过程件核对未过（次序、审核指纹或例证），先改再收工：\n"
                       + "\n".join(tail), file=sys.stderr)
+                return 2
+        newchk = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "79-外部证据与模板核对.py"
+        if newchk.is_file():
+            cmd79 = [sys.executable, str(newchk), "--task-root", st["task_root"],
+                     "--step-dir", st["step_dir"]]
+            if str(st.get("model_version") or "") == "2.0":
+                cmd79.append("--require-external")
+            r79 = subprocess.run(cmd79, capture_output=True, text=True,
+                                 encoding="utf-8", errors="replace", timeout=120)
+            if r79.returncode != 0:
+                st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+                save(state_path, st)
+                tail = [x for x in ((r79.stdout or "") + "\n" + (r79.stderr or "")).splitlines() if x.strip()][-8:]
+                print("外部证据与模板核对未过，先改再收工：\n" + "\n".join(tail),
+                      file=sys.stderr)
                 return 2
         idle = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "66-空转检出.py"
         if idle.is_file():

@@ -23,6 +23,10 @@ sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, process_doc_path, sha8  # noqa: E402
 
 
+def pj(p) -> str:
+    return str(p).replace("\\", "/")
+
+
 def table(header: list[str], rows: list[list[str]]) -> str:
     out = ["| " + " | ".join(header) + " |",
            "|" + "|".join("---" for _ in header) + "|"]
@@ -68,17 +72,17 @@ def build(root: Path, step: str = "1.1") -> Path:
 ## 一 十一项
 
 {table(["项目编号", "十一项名称", "六项分组", "落实位置", "齐备情况"],
-       [["1", "题目", "文本", str(step_dir / "产出1.md").replace("\\", "/"), "齐"]])}
+       [["1", "题目", "文本", pj(step_dir / "产出1.md"), "齐"]])}
 
 ## 二 材料
 
 {table(["项目编号", "材料名称", "文件版本", "文件路径", "读到行号", "阅读深度", "元文件或工作件", "支撑段落", "要求或长相"],
-       [["M-01", "规则件", "2026-12-14", str(rule).replace("\\", "/"), "1-2", "全读", "工作件", "全文", "一行"]])}
+       [["M-01", "规则件", "2026-12-14", pj(rule), "1-2", "全读", "工作件", "全文", "一行"]])}
 
 ## 三 依据
 
 {table(["项目编号", "依据条款", "理解起止", "产出起止", "落实位置"],
-       [["J-01", "夹具", "10:00-10:01", "10:01-10:02", str(out).replace("\\", "/")]])}
+       [["J-01", "夹具", "10:00-10:01", "10:01-10:02", pj(out)]])}
 
 ## 四 例证
 
@@ -151,7 +155,7 @@ def build(root: Path, step: str = "1.1") -> Path:
 ## 一 结果
 
 {table(["实际事项", "产出位置"],
-       [["写产出", str(out).replace("\\", "/")]])}
+       [["写产出", pj(out)]])}
 
 ## 二 偏差
 
@@ -183,13 +187,13 @@ def build(root: Path, step: str = "1.1") -> Path:
 """, encoding="utf-8")
 
     rows = [
-        ["D-1-1 研读", str(d1).replace("\\", "/"), sha8(d1)],
-        ["D-1-2 计划", str(d2).replace("\\", "/"), sha8(d2)],
-        ["D-1-3 结果", str(d3).replace("\\", "/"), sha8(d3)],
-        ["D-1-4 审核", str(d4).replace("\\", "/"), sha8(d4)],
-        ["D-1-6 记录", str(d6).replace("\\", "/"), sha8(d6)],
-        ["产出", str(out).replace("\\", "/"), sha8(out)],
-        ["规则与范例", str(rule).replace("\\", "/"), sha8(rule)],
+        ["D-1-1 研读", pj(d1), sha8(d1)],
+        ["D-1-2 计划", pj(d2), sha8(d2)],
+        ["D-1-3 结果", pj(d3), sha8(d3)],
+        ["D-1-4 审核", pj(d4), sha8(d4)],
+        ["D-1-6 记录", pj(d6), sha8(d6)],
+        ["产出", pj(out), sha8(out)],
+        ["规则与范例", pj(rule), sha8(rule)],
     ]
     d5.write_text(f"""# D-1-5 分项展示（{step}）
 

@@ -82,6 +82,11 @@ def main() -> int:
     if mode not in ("单件", "助力") and not header.get("拆分单"):
         return 0
 
+    agent_id = str(data.get("agent_id") or "").strip()
+    if not agent_id:
+        print("子代理收工被拦：缺 agent_id", file=sys.stderr)
+        return 2
+
     cwd = Path(data.get("cwd") or ROOT).resolve()
     task_raw = str(header.get("任务根") or header.get("审阅根") or "").strip()
     task_root = (cwd / task_raw).resolve() if task_raw and not Path(task_raw).is_absolute() else (Path(task_raw).resolve() if task_raw else cwd)
@@ -95,7 +100,7 @@ def main() -> int:
             "route": "",
             "task_root": str(task_root),
             "receipt": "",
-            "agent_id": str(data.get("agent_id", "")),
+            "agent_id": agent_id,
             "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         })
         text = assistant_text(tp) or str(data.get("last_assistant_message") or "")
@@ -105,7 +110,7 @@ def main() -> int:
                 "event": "assist_warning",
                 "mode": "助力",
                 "task_root": str(task_root),
-                "agent_id": str(data.get("agent_id", "")),
+                "agent_id": agent_id,
                 "hits": hits,
                 "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             })
@@ -149,7 +154,7 @@ def main() -> int:
         "route": want,
         "task_root": str(task_root),
         "receipt": str(receipt),
-        "agent_id": str(data.get("agent_id", "")),
+        "agent_id": agent_id,
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     })
     return 0

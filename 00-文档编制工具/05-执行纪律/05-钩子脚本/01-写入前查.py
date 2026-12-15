@@ -26,9 +26,9 @@ from _钩子共用 import (  # noqa: E402
     active_state, ensure_stdio, is_under, marker_state, owner_session, state_at,
 )
 from 脚本底座 import (  # noqa: E402
-    EXEMPT_FILE, ROOT, exempted, find_process_doc, find_table, open_red_card,
-    parse_tables, read_json_file, read_progress, read_text, resolve_location,
-    row_get,
+    EXEMPT_FILE, ROOT, exempted, execution_discipline_hash, find_process_doc,
+    find_table, open_red_card, parse_tables, read_json_file, read_progress,
+    read_text, resolve_location, row_get,
 )
 
 PROTECTED = {
@@ -38,6 +38,7 @@ PROTECTED = {
     "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl", "停点清单.json",
     "提示词事件.jsonl",
 }
+EXEC_DIR = (ROOT / "00-文档编制工具" / "05-执行纪律").resolve()
 STATE_FILES = {
     "批次状态.json", "指南执行.json", "步骤进度.json",
     "子代理台账.jsonl", "开关台账.jsonl", "五查运行台账.jsonl",
@@ -295,6 +296,10 @@ def lock_check(target: Path, st: dict) -> int:
     step_dir = Path(st["step_dir"]).resolve()
     if open_red_cards(root):
         return deny("有未闭合红牌；写入拒")
+    if st.get("exec_hash") and execution_discipline_hash() != str(st.get("exec_hash")):
+        return deny("执行纪律文件哈希已变：冻结值不符，写入拒；停批等确认人")
+    if is_under(target, EXEC_DIR):
+        return deny("执行纪律文件只读：作者会话不得改检查脚本、钩子或判据参数")
     rc = segment_integrity(root)
     if rc != 0:
         return rc
@@ -367,8 +372,12 @@ def check_target(target: Path, sid: str, cwd: Path) -> int:
                 f"先跑 30-工作项管理.py 查看；由占用方收口，或由确认人释放。")
         return lock_check(target, here)
 
-    _, own = active_state(session_id=sid, fallback_single=True)
+    _, own = active_state(anchor=cwd, session_id=sid, fallback_single=True)
     if own:
+        if own.get("exec_hash") and execution_discipline_hash() != str(own.get("exec_hash")):
+            return deny("执行纪律文件哈希已变：冻结值不符，写入拒；停批等确认人")
+        if is_under(target, EXEC_DIR):
+            return deny("执行纪律文件只读：作者会话不得改检查脚本、钩子或判据参数")
         return lock_check(target, own)
 
     if exempted(target):
@@ -409,6 +418,12 @@ def main() -> int:
                 r"(open\s*\([^)]*['\"]w|write_text|json\.dump|\.write\s*\()", cmd))
             if writes:
                 return deny("提示词台账只由 06 提示词前置钩子写；AI 不得直写或改写。")
+        if re.search(r"(05-执行纪律|02-脚本底座|05-钩子脚本)", cmd) and re.search(
+                r"(>>?\s*\S*(05-执行纪律|\.py)|open\s*\([^)]*['\"][wa]|"
+                r"write_text|write_bytes|json\.dump|sed\s+-i|\btee\b|\bcp\b|\bmv\b)", cmd):
+            _, own = active_state(anchor=cwd, session_id=sid, fallback_single=True)
+            if own and own.get("active"):
+                return deny("执行纪律文件只读：禁止用 Bash 直写或改检查脚本、钩子与判据参数")
         targets = [
             Path(t) if Path(t).is_absolute() else (cwd / t)
             for t in bash_targets(cmd)
