@@ -9,7 +9,7 @@ metadata:
 
 ## 一、源头
 
-英文成品：`00-系统工程相关研究报告/SOSA参考架构技术标准-v1.0.2/`（16 册＋合订本＋`assets/` 50 图＋`README.md`＋`99-转换说明与已知差异.md`），391,080 字符。转换过程见 [`progress-SOSA标准转md.md`](progress-SOSA标准转md.md)。
+英文成品：`01-相关标准/SOSA参考架构技术标准-v1.0.2/`（16 册＋合订本＋`assets/` 50 图＋`README.md`＋`99-转换说明与已知差异.md`），391,080 字符。转换过程见 [`progress-SOSA标准转md.md`](progress-SOSA标准转md.md)。
 
 **对照版落点**：同目录下新建 `对照/` 子目录（与英文侧对称、图按 `../assets/` 引用、不复制不重画）。施工状态见 [`progress-SOSA对照版.md`](progress-SOSA对照版.md)。
 

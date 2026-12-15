@@ -23,7 +23,7 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..',
-                    '00-系统工程相关研究报告')
+                    '00-原始素材')
 SRC = {
     '42010': os.path.join(ROOT, 'ISO_IEC_IEEE 42010 2023.md'),
     '42020': os.path.join(ROOT, 'ISO-IEC-IEEE 42020 2019.md'),
