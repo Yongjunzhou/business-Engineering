@@ -27,6 +27,7 @@ from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, parse_prompt_header, parse_split_sheet,
     range_targets, read_text, split_sheet_ok, validate_ranges,
 )
+import 模型30  # noqa: E402
 
 ASSIST_OUTPUTS = ("材料", "探索", "命令输出", "读数")
 
@@ -88,10 +89,97 @@ def record(root: Path, mode: str, header: dict, receipt: Path | None,
         "task": header.get("任务", "") or header.get("授权", ""),
         "output": header.get("产出", ""),
         "independent": header.get("独立", ""),
+        "review_class": header.get("类别", "") or header.get("审查类别", ""),
+        "round": 模型30.parse_round(header.get("轮次")) or "",
         "prompt_hash": hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16],
         "session": sid,
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     })
+
+
+def v3_gate(header: dict, prompt: str, data: dict, st: dict,
+            cwd: Path, sid: str) -> int:
+    """模型 3.0 审查子代理闸：核类别、轮次、路次、回执路径与拆分方案。"""
+    errors: list[str] = []
+    phase = str(st.get("phase") or "")
+    if phase != "待审查":
+        return deny(f"模型 3.0 当前阶段 {phase or '空'} 不许起审查子代理；"
+                    "待审查阶段才许起两路审查子代理。")
+    cls = str(header.get("类别") or header.get("审查类别") or "").strip()
+    if cls not in 模型30.REVIEW_CLASSES:
+        errors.append("须写类别：类别: 过程符合性审查 或 类别: 文档质量审查")
+    round_no = 模型30.parse_round(header.get("轮次"))
+    cur_round = int(st.get("review_round") or 0)
+    if round_no is None:
+        errors.append(f"缺轮次：轮次: R{cur_round or 1}")
+    elif not cur_round:
+        errors.append("当前不在审查轮次")
+    elif round_no != cur_round:
+        errors.append(f"轮次 R{round_no} 不是当前轮次 R{cur_round}")
+    if not str(header.get("路次") or "").strip():
+        errors.append("缺路次：路次: <拆分方案里的路次>")
+    route = 模型30.parse_route_id(header.get("路次"))
+    target_raw = str(header.get("目标") or "").strip()
+    receipt_raw = str(header.get("回执") or "").strip()
+    task = str(header.get("任务") or header.get("授权") or "").strip()
+    indep = str(header.get("独立") or "").strip()
+    root_raw = str(header.get("任务根") or header.get("审阅根") or "").strip()
+    if not target_raw:
+        errors.append("缺目标：目标: <文件或目录>")
+    if not receipt_raw:
+        errors.append("缺回执：回执: <路次回执路径>")
+    if not task:
+        errors.append("缺任务来源：任务: <工作项/批次/用户指令>")
+    elif not task_ok(task):
+        errors.append("任务来源写法不合：以工作项、批次、用户指令或确认人开头")
+    if not independent_ok(indep):
+        errors.append("缺独立声明或声明为否：独立: 是")
+    task_root = resolve(root_raw, [cwd, ROOT]) if root_raw else cwd
+    target = resolve(target_raw, [cwd, task_root, ROOT]) if target_raw else None
+    if target is not None and not target.exists():
+        errors.append(f"目标打不开：{target_raw}")
+    step_dir = Path(str(st.get("step_dir") or "")).resolve()
+    receipt = None
+    if receipt_raw:
+        receipt = resolve(receipt_raw, [step_dir, task_root, cwd, ROOT])
+        if not is_under(receipt, step_dir):
+            errors.append(f"回执路径不在本步目录内：{receipt}")
+        if ".git" in receipt.parts:
+            errors.append("回执不许落在 .git 内")
+    sheet_raw = str(header.get("拆分方案") or header.get("拆分单") or "").strip()
+    plan_path = None
+    if sheet_raw:
+        cand = Path(sheet_raw)
+        if not cand.is_absolute():
+            for base in (step_dir, task_root, cwd, ROOT):
+                if (base / sheet_raw).is_file():
+                    cand = base / sheet_raw
+                    break
+        plan_path = cand if cand.is_file() else None
+    if plan_path is None:
+        plan_path = 模型30.review_plan_path(st)
+    if plan_path is None:
+        errors.append("拆分方案打不开；先按 D-5-5 写审查拆分方案")
+        info: dict = {"routes": [], "errors": [], "text": ""}
+        plan_errors: list[str] = []
+    else:
+        info = 模型30.parse_review_plan(st, plan_path)
+        plan_errors = 模型30.validate_review_plan(st, info, require_coverage=False)
+        errors.extend(plan_errors)
+    row = next((r for r in info.get("routes") or []
+                if r["route"] == route and (not cls or r["class"] == cls)), None)
+    if route and row is None:
+        errors.append(f"路次 {route} 不在拆分方案的{cls or '该'}类路由里")
+    elif row is not None:
+        if row.get("round") not in (None, cur_round):
+            errors.append(f"拆分方案路次 {route} 轮次是 R{row.get('round')}，不是本轮 R{cur_round}")
+        expected = 模型30.resolve_receipt_path(st, row.get("receipt") or "")
+        if receipt and expected and receipt.resolve() != expected.resolve():
+            errors.append(f"回执路径与拆分方案不符；路次 {route} 应为 {expected}")
+    if errors:
+        return deny("模型 3.0 子代理闸未过：\n" + "\n".join(f"- {e}" for e in errors))
+    record(task_root, "单件", header, receipt, target, route, prompt, sid)
+    return 0
 
 
 def single_mode(header: dict, prompt: str, data: dict) -> int:
@@ -100,6 +188,8 @@ def single_mode(header: dict, prompt: str, data: dict) -> int:
     errors: list[str] = []
 
     _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
+    if st and str(st.get("model_version") or "") == "3.0":
+        return v3_gate(header, prompt, data, st, cwd, sid)
     if st and str(st.get("current_step") or "") in ("1.9", "3.5", "7.4"):
         return deny("关末审查须走拆分模式；单件只用于非关末审查。"
                     "先立审查拆分单，再按路次起子代理。")
@@ -147,6 +237,10 @@ def split_mode(header: dict, prompt: str, data: dict) -> int:
     sid = str(data.get("session_id") or "").strip()
     cwd = Path(data.get("cwd") or ROOT).resolve()
     errors: list[str] = []
+
+    _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
+    if st and str(st.get("model_version") or "") == "3.0":
+        return v3_gate(header, prompt, data, st, cwd, sid)
 
     missing = [k for k in ("拆分单", "路次", "回执") if not header.get(k)]
     if missing:
@@ -209,6 +303,12 @@ def assist_mode(header: dict, prompt: str, data: dict) -> int:
     sid = str(data.get("session_id") or "").strip()
     cwd = Path(data.get("cwd") or ROOT).resolve()
     errors: list[str] = []
+
+    _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
+    if st and str(st.get("model_version") or "") == "3.0":
+        if str(st.get("phase") or "") == "待审查":
+            return deny("模型 3.0 待审查阶段只许起两类审查子代理；"
+                        "助力只能在待读依据、可产出或待修改阶段用。")
 
     task = str(header.get("任务") or header.get("授权") or "").strip()
     if not task:

@@ -453,12 +453,15 @@ GRADE_STOP_LEVELS = ("良好", "优秀", "优加")
 
 
 def stage_end_steps(manifest: dict) -> dict[str, str]:
-    """按清单里的七阶原子步号推出每阶段末步：只认 x.y 形，不认插入步。"""
+    """按清单里的七阶原子步号推出每阶段末步：只认 x.y 形，不认插入步。模型 3.0 按 1 至 7 步号直接取。"""
     ends: dict[str, str] = {}
+    is_v3 = str(manifest.get("model_version") or "") == "3.0"
     for s in manifest.get("steps") or []:
         sid = str(s.get("id") or "")
         if re.fullmatch(r"\d+\.\d+", sid):
             ends[sid.split(".")[0]] = sid
+        elif is_v3 and re.fullmatch(r"\d+", sid) and 1 <= int(sid) <= 7:
+            ends[sid] = sid
     return ends
 
 

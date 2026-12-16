@@ -82,6 +82,11 @@ def check_model_1() -> bool:
     return r.returncode == 0
 
 
+def check_model_3() -> bool:
+    r = run([str(BASE / "20-模型3.0回归" / "01-模型3.0回归.py")])
+    return r.returncode == 0
+
+
 def check_gates() -> bool:
     r = run([str(BASE / "06-门禁回归" / "01-门禁回归.py")])
     return r.returncode == 0
@@ -842,8 +847,13 @@ def main() -> int:
     else:
         print("FAIL  模型 1.0 回归  期望全过，实际不符")
         bad += 1
+    if check_model_3():
+        print("PASS  模型 3.0 回归  期望全过，实际全过")
+    else:
+        print("FAIL  模型 3.0 回归  期望全过，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 29
+    total = len(cases) + 30
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

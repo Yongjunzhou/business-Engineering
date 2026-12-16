@@ -446,14 +446,14 @@ def find_task_root(step_dir):
     p = Path(step_dir).resolve()
     chain = [p] + list(p.parents)
     for anc in chain:
-        if re.fullmatch(r"\d+\.\d+", anc.name):
+        if re.fullmatch(r"\d+(?:\.\d+)?", anc.name):
             continue
         if ((anc / "入口文件.md").is_file()
                 or (anc / "10-入口" / "00-入口文件.md").is_file()
                 or (anc / "五查运行台账.jsonl").is_file()):
             return anc
     for anc in chain:
-        if (anc / "临时").is_dir() and not re.fullmatch(r"\d+\.\d+", anc.name):
+        if (anc / "临时").is_dir() and not re.fullmatch(r"\d+(?:\.\d+)?", anc.name):
             return anc
     return p.parents[1] if len(p.parents) > 1 else p
 
@@ -951,7 +951,7 @@ def split_sheet_ok(sheet: dict, policy: str, min_checks: int = 3) -> list[str]:
 def parse_prompt_header(text: str) -> dict:
     out = {}
     for line in (text or "").splitlines()[:15]:
-        for key in ("模式", "拆分单", "路次", "回执", "提示词", "目标", "授权", "任务", "审阅根", "独立", "任务根", "拆分策略", "读者源", "产出", "产出件"):
+        for key in ("模式", "拆分单", "路次", "回执", "提示词", "目标", "授权", "任务", "审阅根", "独立", "任务根", "拆分策略", "读者源", "产出", "产出件", "类别", "审查类别", "轮次", "拆分方案"):
             m = re.match(rf"^\s*{key}\s*[:：]\s*(.+?)\s*$", line)
             if m and key not in out:
                 out[key] = m.group(1).strip().strip("`")

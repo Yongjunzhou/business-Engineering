@@ -1,0 +1,655 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""模型 3.0 回归：覆盖方案 8.1 十条用例与清单必读行段。
+
+用法：
+    python 00-文档编制工具/05-执行纪律/06-试样回归/20-模型3.0回归/01-模型3.0回归.py
+
+退出码：0 全过；1 有不符合。
+"""
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+TOOL = BASE.parents[1]
+REPO = TOOL.parents[1]
+HOOK01 = TOOL / "05-钩子脚本" / "01-写入前查.py"
+HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
+HOOK04 = TOOL / "05-钩子脚本" / "04-子代理闸.py"
+HOOK05 = TOOL / "05-钩子脚本" / "05-子代理收工.py"
+HOOK07 = TOOL / "05-钩子脚本" / "07-首动作锁.py"
+CHK05 = TOOL / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"
+PARSE13 = TOOL / "01-工作脚本" / "01-接入准备" / "13-清单解析.py"
+GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
+
+sys.path.insert(0, str(TOOL / "02-脚本底座"))
+import 模型30  # noqa: E402
+
+
+def run(args, **kw):
+    return subprocess.run([sys.executable] + [str(x) for x in args],
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", timeout=120, **kw)
+
+
+def hook(script: Path, payload: dict, cwd: Path):
+    return subprocess.run(
+        [sys.executable, str(script)],
+        input=json.dumps(payload, ensure_ascii=False),
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        cwd=str(cwd), timeout=120)
+
+
+# ---------------------------------------------------------------- 夹具
+
+def step_manifest() -> list[dict]:
+    return [
+        {
+            "id": "1", "name": "目的确立", "stage": "目的确立",
+            "action": "1A 题旨与框架",
+            "outputs": ["内涵一页"],
+            "substeps": [{"id": "1A", "name": "题旨与框架", "orig_steps": "1.1–1.5",
+                          "outputs": ["内涵一页"]}],
+            "required_reading": [
+                {"kind": "规则", "path": "依据/规则.md", "start": 1, "end": 10,
+                 "purpose": "本步判据"},
+            ],
+            "generation_note": True, "max_rounds": 3, "work_dir": "1",
+            "stop": "按等级停点",
+        },
+        {
+            "id": "2", "name": "原料选取", "stage": "原料选取",
+            "action": "2A 全库点检",
+            "outputs": ["点检表"],
+            "substeps": [{"id": "2A", "name": "全库点检", "orig_steps": "2.1–2.3",
+                          "outputs": ["点检表"]}],
+            "required_reading": [
+                {"kind": "规则", "path": "依据/规则.md", "start": 1, "end": 10,
+                 "purpose": "本步判据"},
+            ],
+            "generation_note": True, "max_rounds": 3, "work_dir": "2",
+            "stop": "按等级停点",
+        },
+    ]
+
+
+def write_manifest(root: Path, steps: list[dict] | None = None) -> Path:
+    mp = root / "执行清单.json"
+    data = {
+        "kind": "来源清单", "model_version": "3.0", "profile": "doc-authoring",
+        "mode": "base",
+        "guide": {"path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+                  "fp": "00000000", "section_anchor": ""},
+        "confirmed_by": "用户", "confirmed_at": "2026-12-16T09:00:00",
+        "count": len(steps or step_manifest()),
+        "steps": steps or step_manifest(),
+    }
+    mp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    return mp
+
+
+def make_root(phase: str = "待读依据", step: str = "1", round_no: int = 0,
+              steps: list[dict] | None = None) -> Path:
+    root = Path(tempfile.mkdtemp(prefix="m30-")).resolve()
+    (root / "入口文件.md").write_text(
+        "# 入口文件\n\n| 栏目 | 内容 |\n|---|---|\n"
+        "| 预算与范围 | 可用时间：2小时；可验证步数：7；质量上限：良好 |\n"
+        "| 质量等级 | 良好 |\n", encoding="utf-8")
+    (root / "依据").mkdir()
+    (root / "依据" / "规则.md").write_text(
+        "".join(f"规则第 {i} 行：必遵要点。\n" for i in range(1, 21)), encoding="utf-8")
+    sd = root / step
+    sd.mkdir()
+    (sd / "路由卡.md").write_text(
+        "# 路由卡 1\n\n| 栏目 | 内容 |\n|---|---|\n| 步号 | 1 |\n"
+        "| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查。 |\n",
+        encoding="utf-8")
+    write_manifest(root, steps)
+    write_state(root, phase, step=step, round_no=round_no)
+    return root
+
+
+def write_state(root: Path, phase: str, step: str = "1", round_no: int = 0,
+                **extra) -> dict:
+    sd = root / step
+    state = {
+        "active": True, "batch": "b", "work_item": f"b-{step}",
+        "focus": f"b-{step}",
+        "owner": {"session_id": "test", "pid": 0, "started_at": "2026-12-16 09:00"},
+        "profile": "doc-authoring", "grade": "良好",
+        "model_version": "3.0", "task_root": str(root),
+        "manifest": str(root / "执行清单.json"),
+        "current_step": step, "step_dir": str(sd), "work_dir": str(sd),
+        "allowed_outputs": [], "exec_hash": "",
+        "phase": phase, "review_round": round_no, "review_plan": "",
+        "snapshot_fp": "", "final_receipts": [], "read_requirements": [],
+        "stop_attempts": 0, "passed": False,
+        "issued_at": "2026-12-16 09:00", "segment_required": False,
+        "allowed_agent_ids": [], "target_files": [],
+    }
+    state.update(extra)
+    (root / "批次状态.json").write_text(
+        json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+    return state
+
+
+def read_state(root: Path) -> dict:
+    return json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+
+
+def write_reads(root: Path, step: str = "1", read_id: str = "r-1a-001",
+                lines: tuple[int, int] = (1, 10)) -> None:
+    rec = {"event": "read", "step": step, "read_id": read_id,
+           "file": "依据/规则.md", "lines": [lines[0], lines[1]],
+           "quote": "规则第 1 行：必遵要点。", "fp": "abcd1234",
+           "intent": "读必读依据", "ts": "2026-12-16 10:00"}
+    (root / "取证事件.jsonl").write_text(
+        json.dumps(rec, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def write_research(sd: Path, read_id: str = "r-1a-001") -> Path:
+    p = sd / "研读记录.md"
+    p.write_text(
+        "# 研读记录（步 1）\n\n"
+        "| 依据类型 | 文件路径 | 行段 | 必遵要点 | 拟落实位置 | read_id |\n"
+        "|---|---|---|---|---|---|\n"
+        f"| 规则 | 依据/规则.md | 1-10 | 按判据写 | 内涵一页 | {read_id} |\n\n"
+        "理解摘要：\n\n| 序号 | 摘要 |\n|---|---|\n| 1 | 必读规则已读全并留读迹。 |\n",
+        encoding="utf-8")
+    return p
+
+
+def write_output(sd: Path, name: str = "内涵一页.md") -> Path:
+    p = sd / name
+    p.write_text(
+        "# 内涵一页\n\n"
+        "本页把本步要立的内涵写到结构层，讲清对象由哪些部分组成、各部分之间怎样相互支撑，"
+        "以及为什么这样组织才把目的立住，避免只写现象与口号。\n",
+        encoding="utf-8")
+    return p
+
+
+def write_gen(sd: Path) -> Path:
+    p = sd / "生成说明.md"
+    p.write_text(
+        "# 生成说明（步 1）\n\n"
+        "| 产出位置 | 依据类别 | 依据来源（文件与行段、模板栏或范例落点） | 落实方式 | 取舍与未落项 | 待确认 |\n"
+        "|---|---|---|---|---|---|\n"
+        "| 内涵一页 | 规则 | 依据/规则.md 行 1-10 | 按必读规则逐条落实 | 无 | 无 |\n",
+        encoding="utf-8")
+    return p
+
+
+def write_plan(root: Path, sd: Path, round_no: int = 1,
+               drop_route: str = "", coverage_gap: bool = False) -> Path:
+    routes = []
+    for rid, cls in (("P1", "过程符合性审查"), ("P2", "过程符合性审查"),
+                     ("Q1", "文档质量审查"), ("Q2", "文档质量审查")):
+        if rid == drop_route:
+            continue
+        routes.append(f"| {rid} | {cls} | R{round_no} | 内涵一页.md:1-40 | 本路判据 | 3 | "
+                      f"审查回执/{rid}-R{round_no}.md |")
+    cov_item = "别的件" if coverage_gap else "内涵一页"
+    text = (
+        f"# 审查拆分方案（步 1，第 {round_no} 轮）\n\n"
+        "| 路次 | 类别 | 轮次 | 输入行段 | 判据 | 检查项数 | 回执路径 |\n"
+        "|---|---|---|---|---|---|---|\n"
+        + "\n".join(routes) + "\n\n"
+        "覆盖清单：\n\n"
+        "| 产出件或章节 | 覆盖路次 |\n|---|---|\n"
+        f"| {cov_item} | P1、P2、Q1、Q2 |\n"
+    )
+    p = sd / "审查拆分方案.md"
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+def receipt_text(cls: str, route: str, round_no: int, conclusion: str = "合格",
+                 must_fix: int = 0) -> str:
+    finding = ("| F1 | 必改 | 内涵一页 行 3 | 缺一处线索 | 补线索 |\n"
+               if must_fix else "| F1 | 建议 | 内涵一页 行 3 | 可更具体 | 酌改 |\n")
+    return (
+        f"# {'过程符合性审查回执' if cls == '过程符合性审查' else '文档质量审查回执'}\n\n"
+        "| 栏目 | 内容 |\n|---|---|\n"
+        f"| 类别 | {cls} |\n"
+        f"| 轮次 | R{round_no} |\n"
+        f"| 路次 | {route} |\n"
+        "| 被审范围与输入行段 | 内涵一页.md 1-40 |\n"
+        "| 被审件指纹 | 12345678 |\n"
+        "| agent_id |  |\n"
+        f"| 审查会话号与父会话号 | S-{route}-R{round_no} / S-MAIN |\n"
+        f"| 结论 | {conclusion} |\n\n"
+        "核对项：\n\n"
+        "| 编号 | 检查项 | 判据 | 证据 | 结果 |\n|---|---|---|---|---|\n"
+        f"| {route}-01 | 一 | 判据一 | 行 1 | 通过 |\n"
+        f"| {route}-02 | 二 | 判据二 | 行 2 | 通过 |\n"
+        f"| {route}-03 | 三 | 判据三 | 行 3 | 通过 |\n\n"
+        "发现清单：\n\n"
+        "| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n"
+        "|---|---|---|---|---|\n"
+        + finding
+    )
+
+
+def finish_review(root: Path, route: str, cls: str, round_no: int,
+                  agent_id: str, conclusion: str = "合格", must_fix: int = 0):
+    sd = root / "1"
+    rec_dir = sd / "审查回执"
+    rec_dir.mkdir(parents=True, exist_ok=True)
+    receipt = rec_dir / f"{route}-R{round_no}.md"
+    receipt.write_text(receipt_text(cls, route, round_no, conclusion, must_fix),
+                       encoding="utf-8")
+    prompt = (
+        f"模式: 单件\n类别: {cls}\n轮次: R{round_no}\n路次: {route}\n"
+        f"任务根: {root}\n目标: {sd}\n回执: {receipt}\n"
+        f"任务: 工作项 b-1\n独立: 是\n"
+    )
+    payload = {"cwd": str(root), "session_id": "test", "agent_id": agent_id,
+               "agent_transcript_path": "", "last_assistant_message": prompt}
+    r = hook(HOOK05, payload, root)
+    return r, receipt, prompt
+
+
+def finish_all(root: Path, round_no: int = 1, agent_prefix: str = "a",
+               overrides: dict | None = None) -> None:
+    overrides = overrides or {}
+    for i, (rid, cls) in enumerate((
+            ("P1", "过程符合性审查"), ("P2", "过程符合性审查"),
+            ("Q1", "文档质量审查"), ("Q2", "文档质量审查"))):
+        opts = overrides.get(rid, {})
+        r, _, _ = finish_review(
+            root, rid, cls, round_no, f"{agent_prefix}-{i + 1}",
+            conclusion=opts.get("conclusion", "合格"),
+            must_fix=opts.get("must_fix", 0))
+        if r.returncode != 0:
+            raise RuntimeError(f"子代理收工夹具未过：{rid}：{r.stderr}")
+
+
+def ready_step(root: Path, phase: str = "可产出", round_no: int = 0,
+               with_plan: bool = False, round_plan: int | None = None) -> Path:
+    """补齐读迹、研读记录、产出与生成说明。"""
+    write_reads(root)
+    sd = root / "1"
+    write_research(sd)
+    write_output(sd)
+    write_gen(sd)
+    if with_plan:
+        rp = round_plan if round_plan is not None else (round_no or 1)
+        write_plan(root, sd, rp)
+    return sd
+
+
+def set_snapshot(root: Path, round_no: int = 1, **kw) -> dict:
+    st = read_state(root)
+    st.update(round_no=round_no) if False else None
+    st["review_round"] = round_no
+    st["snapshot_fp"] = 模型30.compute_snapshot_fp(st)
+    st.update(kw)
+    (root / "批次状态.json").write_text(
+        json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    return st
+
+
+# ---------------------------------------------------------------- 用例
+
+def case_unread_blocks_output() -> tuple[bool, str]:
+    root = make_root("待读依据")
+    try:
+        sd = root / "1"
+        write_research(sd)  # 先有研读记录表，但还没有读事件
+        target = sd / "内涵一页.md"
+        payload = {"cwd": str(root), "session_id": "test", "tool_name": "Write",
+                   "tool_input": {"file_path": str(target)}}
+        r1 = hook(HOOK01, payload, root)
+        ok1 = r1.returncode == 2 and "读迹闸" in (r1.stderr or "")
+        # 只读 1-5 行：缺 6-10 行段
+        write_reads(root, lines=(1, 5))
+        r2 = hook(HOOK01, payload, root)
+        ok2 = r2.returncode == 2 and "6-10" in (r2.stderr or "")
+        # 读全但研读记录未列 read_id
+        write_reads(root, lines=(1, 10))
+        (sd / "研读记录.md").write_text("# 研读记录\n\n没有读据表。\n", encoding="utf-8")
+        r3 = hook(HOOK01, payload, root)
+        ok3 = r3.returncode == 2 and "研读记录" in (r3.stderr or "")
+        # 读迹与研读记录齐：放行并转 可产出
+        write_research(sd)
+        r4 = hook(HOOK01, payload, root)
+        ok4 = r4.returncode == 0 and read_state(root).get("phase") == "可产出"
+        ok = ok1 and ok2 and ok3 and ok4
+        return ok, f"rc={r1.returncode}/{r2.returncode}/{r3.returncode}/{r4.returncode} " \
+                   f"err1={(r1.stderr or '').strip()[:80]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_missing_gen_note() -> tuple[bool, str]:
+    root = make_root("可产出")
+    try:
+        sd = root / "1"
+        write_reads(root)
+        write_research(sd)
+        write_output(sd)  # 缺生成说明
+        payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+        r = hook(HOOK03, payload, root)
+        ok = r.returncode == 2 and "生成说明" in (r.stderr or "")
+        # 补齐生成说明与拆分方案后，收工转待审查并给出下一路调用
+        write_gen(sd)
+        write_plan(root, sd, 1)
+        r2 = hook(HOOK03, payload, root)
+        st = read_state(root)
+        ok2 = (r2.returncode == 2 and "下一路审查调用" in (r2.stderr or "")
+               and st.get("phase") == "待审查" and st.get("review_round") == 1
+               and bool(st.get("snapshot_fp")))
+        return ok and ok2, f"rc={r.returncode}/{r2.returncode} err={(r.stderr or '').strip()[:120]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_first_action_lock() -> tuple[bool, str]:
+    root = make_root("待审查", round_no=1)
+    try:
+        sd = root / "1"
+        ready_step(root, phase="待读依据")
+        write_state(root, "待审查", round_no=1)
+        write_plan(root, sd, 1)
+        payload = {"cwd": str(root), "session_id": "test", "tool_name": "Read",
+                   "tool_input": {"file_path": str(sd / "内涵一页.md")}}
+        r1 = hook(HOOK07, payload, root)
+        out1 = (r1.stdout or "") + (r1.stderr or "")
+        ok1 = (r1.returncode == 2 and "首动作锁" in out1
+               and "下一路审查调用" in out1 and "permissionDecision" in out1)
+        payload_agent = {"cwd": str(root), "session_id": "test",
+                         "tool_name": "Agent", "tool_input": {}}
+        r2 = hook(HOOK07, payload_agent, root)
+        ok2 = r2.returncode == 0
+        # 写入门同样拒写
+        payload_w = {"cwd": str(root), "session_id": "test", "tool_name": "Write",
+                     "tool_input": {"file_path": str(sd / "内涵一页.md")}}
+        r3 = hook(HOOK01, payload_w, root)
+        ok3 = r3.returncode == 2 and "首动作锁" in (r3.stderr or "")
+        return ok1 and ok2 and ok3, f"rc={r1.returncode}/{r2.returncode}/{r3.returncode} out={out1[:120]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_quality_fail_blocks_pass() -> tuple[bool, str]:
+    root = make_root("待审查", round_no=1)
+    try:
+        sd = root / "1"
+        ready_step(root, with_plan=True, round_plan=1)
+        set_snapshot(root, 1)
+        finish_all(root, round_no=1,
+                   overrides={"Q2": {"conclusion": "不合格"}})
+        payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+        r = hook(HOOK03, payload, root)
+        st = read_state(root)
+        ok = (r.returncode == 2 and "待修改" in (r.stderr or "")
+              and st.get("phase") == "待修改" and not st.get("passed"))
+        return ok, f"rc={r.returncode} phase={st.get('phase')} err={(r.stderr or '').strip()[:120]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_plan_gap_not_closed() -> tuple[bool, str]:
+    # 子例一：缺一路回执
+    root = make_root("待审查", round_no=1)
+    try:
+        sd = root / "1"
+        ready_step(root, with_plan=True, round_plan=1)
+        set_snapshot(root, 1)
+        finish_review(root, "P1", "过程符合性审查", 1, "a-1")
+        finish_review(root, "P2", "过程符合性审查", 1, "a-2")
+        payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+        r1 = hook(HOOK03, payload, root)
+        ok1 = r1.returncode == 2 and "未闭合" in (r1.stderr or "")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    # 子例二：覆盖清单有缺口
+    root = make_root("待审查", round_no=1)
+    try:
+        sd = root / "1"
+        ready_step(root, with_plan=False)
+        write_plan(root, sd, 1, coverage_gap=True)
+        set_snapshot(root, 1)
+        payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+        r2 = hook(HOOK03, payload, root)
+        ok2 = r2.returncode == 2 and "覆盖清单" in (r2.stderr or "")
+        return ok1 and ok2, f"rc={r1.returncode}/{r2.returncode} err2={(r2.stderr or '').strip()[:120]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_receipt_protected_and_done() -> tuple[bool, str]:
+    root = make_root("可产出")
+    try:
+        sd = root / "1"
+        ready_step(root, phase="可产出")
+        rec = sd / "审查回执"
+        rec.mkdir(parents=True, exist_ok=True)
+        target = rec / "P1-R1.md"
+        payload = {"cwd": str(root), "session_id": "test", "tool_name": "Write",
+                   "tool_input": {"file_path": str(target)}}
+        r1 = hook(HOOK01, payload, root)
+        ok1 = r1.returncode == 2 and "审查回执" in (r1.stderr or "")
+        # 子代理写回执放行
+        payload_sub = dict(payload, agent_id="a-1")
+        r2 = hook(HOOK01, payload_sub, root)
+        ok2 = r2.returncode == 0
+        # 主会话写审查台账被拒
+        ledger = root / "审查台账.jsonl"
+        payload_l = {"cwd": str(root), "session_id": "test", "tool_name": "Write",
+                     "tool_input": {"file_path": str(ledger)}}
+        r3 = hook(HOOK01, payload_l, root)
+        ok3 = r3.returncode == 2 and "审查台账" in (r3.stderr or "")
+        # 无 agent_id 的子代理收工被拒
+        rec2 = sd / "审查回执"
+        receipt = rec2 / "P1-R1.md"
+        receipt.write_text(receipt_text("过程符合性审查", "P1", 1), encoding="utf-8")
+        prompt = (f"模式: 单件\n类别: 过程符合性审查\n轮次: R1\n路次: P1\n"
+                  f"任务根: {root}\n目标: {sd}\n回执: {receipt}\n"
+                  f"任务: 工作项 b-1\n独立: 是\n")
+        p5 = {"cwd": str(root), "session_id": "test",
+              "agent_transcript_path": "", "last_assistant_message": prompt}
+        r4 = hook(HOOK05, p5, root)
+        ok4 = r4.returncode == 2 and "agent_id" in (r4.stderr or "")
+        return ok1 and ok2 and ok3 and ok4, \
+            f"rc={r1.returncode}/{r2.returncode}/{r3.returncode}/{r4.returncode} " \
+            f"err={(r4.stderr or '').strip()[:100]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_done_without_agent_id_not_counted() -> tuple[bool, str]:
+    root = make_root("待审查", round_no=1)
+    try:
+        sd = root / "1"
+        ready_step(root, with_plan=True, round_plan=1)
+        set_snapshot(root, 1)
+        finish_all(root, round_no=1)
+        ledger = root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+        rows = [json.loads(x) for x in ledger.read_text(encoding="utf-8").splitlines() if x.strip()]
+        for row in rows:
+            if row.get("event") == "done" and str(row.get("route")) == "Q2":
+                row["agent_id"] = ""
+        ledger.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows),
+                          encoding="utf-8")
+        payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+        r = hook(HOOK03, payload, root)
+        ok = r.returncode == 2 and "未闭合" in (r.stderr or "") and "agent_id" in (r.stderr or "")
+        return ok, f"rc={r.returncode} err={(r.stderr or '').strip()[:140]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_round3_freezes() -> tuple[bool, str]:
+    root = make_root("待审查", round_no=3)
+    try:
+        sd = root / "1"
+        ready_step(root, with_plan=False)
+        write_plan(root, sd, 3)
+        set_snapshot(root, 3)
+        finish_all(root, round_no=3, overrides={"Q1": {"must_fix": 1}})
+        payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+        r = hook(HOOK03, payload, root)
+        st = read_state(root)
+        ok = (r.returncode == 0 and st.get("phase") == "冻结升级"
+              and "冻结升级" in (r.stderr or ""))
+        return ok, f"rc={r.returncode} phase={st.get('phase')} err={(r.stderr or '').strip()[:120]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_all_pass_auto_next() -> tuple[bool, str]:
+    root = make_root("待审查", round_no=1)
+    try:
+        sd = root / "1"
+        ready_step(root, with_plan=True, round_plan=1)
+        set_snapshot(root, 1)
+        finish_all(root, round_no=1)
+        payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+        r = hook(HOOK03, payload, root)
+        st = read_state(root)
+        card2 = root / "2" / "路由卡.md"
+        prog = json.loads((root / "步骤进度.json").read_text(encoding="utf-8")) \
+            if (root / "步骤进度.json").is_file() else {}
+        ok = (r.returncode == 2
+              and "已自动发下一步卡" in (r.stderr or "")
+              and card2.is_file()
+              and "本步产出将接受独立审查" in card2.read_text(encoding="utf-8")
+              and st.get("current_step") == "2"
+              and st.get("phase") == "待读依据"
+              and ((prog.get("steps") or {}).get("1") or {}).get("status") == "passed")
+        return ok, (f"rc={r.returncode} step={st.get('current_step')} "
+                    f"phase={st.get('phase')} err={(r.stderr or '').strip()[:160]}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_stop_sets() -> tuple[bool, str]:
+    manifest = {"model_version": "3.0", "steps": [{"id": str(i)} for i in range(1, 8)]}
+    from 段授权模型 import grade_stop_set
+    ok = (grade_stop_set(manifest, "良好") == ["7"]
+          and grade_stop_set(manifest, "优秀") == ["1", "3", "7"]
+          and grade_stop_set(manifest, "优加") == [str(i) for i in range(1, 8)])
+    return ok, ""
+
+
+def case_model20_unchanged() -> tuple[bool, str]:
+    spec = importlib.util.spec_from_file_location(
+        "m10", TOOL / "06-试样回归" / "19-模型1.0回归" / "01-模型1.0回归.py")
+    m10 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m10)
+    root = m10.make_model20_root("good")
+    try:
+        r = run([CHK05, root / "1.1", "--no-ledger"])
+        ok1 = r.returncode == 0
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    # 2.0 旧清单指纹与新指南不符时按步骤表锚兼容（28 的 check_source）
+    spec28 = importlib.util.spec_from_file_location(
+        "m28", TOOL / "01-工作脚本" / "01-接入准备" / "28-清单合成.py")
+    m28 = importlib.util.module_from_spec(spec28)
+    spec28.loader.exec_module(m28)
+    old = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"
+    try:
+        m28.check_source(json.loads(old.read_text(encoding="utf-8")), "base")
+        ok2 = True
+    except Exception:
+        ok2 = False
+    return ok1 and ok2, f"model20_rc={r.returncode} compat={ok2}"
+
+
+def case_three_oh_manifest() -> tuple[bool, str]:
+    cmd = [sys.executable, str(PARSE13), "--guide", str(GUIDE),
+           "--profile", "doc-authoring", "--model-version", "3.0"]
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=60)
+    ok1 = r.returncode == 0 and "步数 7" in (r.stdout or "")
+    tmp = Path(tempfile.mkdtemp(prefix="m30-man-"))
+    try:
+        out = tmp / "清单.json"
+        r2 = subprocess.run(cmd + ["--confirm", "--confirmer", "用户", "--out", str(out)],
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", timeout=60)
+        data = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
+        lines = GUIDE.read_text(encoding="utf-8").splitlines()
+        ok2 = r2.returncode == 0 and data.get("model_version") == "3.0" \
+            and data.get("count") == 7
+        for s in data.get("steps") or []:
+            reqs = s.get("required_reading") or []
+            if not reqs:
+                ok2 = False
+            for rq in reqs:
+                if not (1 <= int(rq.get("start", 0)) <= int(rq.get("end", 0)) <= len(lines)):
+                    ok2 = False
+                if not (REPO / str(rq.get("path", ""))).is_file():
+                    ok2 = False
+        return ok1 and ok2, f"rc={r.returncode}/{r2.returncode}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def case_subagent_gate_v3() -> tuple[bool, str]:
+    root = make_root("待审查", round_no=1)
+    try:
+        sd = root / "1"
+        ready_step(root, with_plan=True, round_plan=1)
+        set_snapshot(root, 1)
+        good = (f"模式: 单件\n类别: 过程符合性审查\n轮次: R1\n路次: P1\n"
+                f"任务根: {root}\n目标: {sd}\n回执: {sd}/审查回执/P1-R1.md\n"
+                f"任务: 工作项 b-1\n独立: 是\n")
+        p_good = {"cwd": str(root), "session_id": "test", "tool_name": "Agent",
+                  "tool_input": {"prompt": good}}
+        r1 = hook(HOOK04, p_good, root)
+        bad = good.replace("轮次: R1", "轮次: R2")
+        r2 = hook(HOOK04, dict(p_good, tool_input={"prompt": bad}), root)
+        bad_route = good.replace("路次: P1", "路次: Q1")
+        r3 = hook(HOOK04, dict(p_good, tool_input={"prompt": bad_route}), root)
+        ok = (r1.returncode == 0 and r2.returncode == 2 and r3.returncode == 2)
+        return ok, f"rc={r1.returncode}/{r2.returncode}/{r3.returncode} " \
+                   f"err3={(r3.stdout or '')[:120]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def main() -> int:
+    cases = [
+        ("1 未读全必读依据不能写产出", case_unread_blocks_output),
+        ("2 缺生成说明不能进审查", case_missing_gen_note),
+        ("3 待审阶段非 Agent 工具被拒且给下一路参数", case_first_action_lock),
+        ("4 过程合格质量不合格不能过步", case_quality_fail_blocks_pass),
+        ("5 拆分方案缺一路或覆盖缺口不闭合", case_plan_gap_not_closed),
+        ("6 主会话代写回执或台账被拒、无 agent_id 的 done 不算",
+         case_receipt_protected_and_done),
+        ("6b 台账 done 无 agent_id 不闭合", case_done_without_agent_id_not_counted),
+        ("7 三轮后仍有必改冻结交确认人", case_round3_freezes),
+        ("8 两类合格后自动发下一步卡", case_all_pass_auto_next),
+        ("9 三档 stop_set 七步映射", case_stop_sets),
+        ("10 模型 2.0 旧批次行为不变且旧指纹按锚兼容", case_model20_unchanged),
+        ("11 七步制来源清单必读行段齐", case_three_oh_manifest),
+        ("12 子代理闸核类别轮次路次与回执路径", case_subagent_gate_v3),
+    ]
+    bad = 0
+    for name, fn in cases:
+        try:
+            ok, detail = fn()
+        except Exception as exc:  # 夹具异常按不符合记
+            ok, detail = False, f"异常 {exc}"
+        print(("PASS  " if ok else "FAIL  ") + name)
+        if not ok:
+            print("      " + str(detail)[:400])
+            bad += 1
+    print(f"合计 {len(cases)} 项，通过 {len(cases) - bad}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+# F6 模型 3.0 回归：2026-12-16

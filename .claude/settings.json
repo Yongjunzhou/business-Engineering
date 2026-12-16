@@ -13,6 +13,15 @@
   "hooks": {
     "PreToolUse": [
       {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/07-首动作锁.py\""
+          }
+        ]
+      },
+      {
         "matcher": "Write|Edit|NotebookEdit",
         "hooks": [
           {

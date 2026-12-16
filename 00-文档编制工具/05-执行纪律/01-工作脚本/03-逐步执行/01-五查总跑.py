@@ -30,6 +30,7 @@ from 脚本底座 import (  # noqa: E402
     resolve_location, role_path, role_tables, row_get, row_has, sha8,
     to_datetime,
 )
+import 模型30  # noqa: E402
 
 
 
@@ -63,6 +64,18 @@ def discover_model20(root: Path) -> list[Path]:
             if any(part in SKIP_DISCOVER for part in p.parts):
                 continue
             if re.fullmatch(r"\d+(?:\.\d+)+", p.parent.name) or p.parent == root:
+                out.add(p.parent)
+    return sorted(out)
+
+
+def discover_model30(root: Path) -> list[Path]:
+    """模型 3.0 的步目录：含路由卡.md 或 引文定位.md 的一级步目录 1 至 7。"""
+    out = set()
+    for name in ("路由卡.md", "引文定位.md"):
+        for p in root.rglob(name):
+            if any(part in SKIP_DISCOVER for part in p.parts):
+                continue
+            if re.fullmatch(r"[1-7]", p.parent.name):
                 out.add(p.parent)
     return sorted(out)
 
@@ -304,6 +317,87 @@ def run_model20(steps: list[Path], task_root: Path, state: dict) -> int:
     return 1 if total_fail else 0
 
 
+def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
+    """模型 3.0 的五查：正式产出实质、研读记录与读迹闸、生成说明、审查预告栏与卡。"""
+    out: list[dict] = []
+    step = step_dir.name
+    gate_state = {**state, "current_step": step, "step_dir": str(step_dir)}
+    outs = 模型30.formal_outputs(step_dir)
+    if not outs:
+        out.append(finding(step, 齐查_NAME, "missing_output",
+                           "缺本步正式产出（研读记录与生成说明等过程件之外的产出文档）",
+                           severity=FAIL))
+    else:
+        for p in outs:
+            if p.stat().st_size == 0:
+                out.append(finding(step, 齐查_NAME, "empty_output",
+                                   f"本步正式产出为空：{p.name}", file=p.name, severity=FAIL))
+                continue
+            ok, why = _model20_substantive(read_text(p))
+            if not ok:
+                out.append(finding(step, 齐查_NAME, "insubstantial_output",
+                                   f"{why}：{p.name}", file=p.name, severity=FAIL))
+    if not 模型30.find_research_notes(step_dir):
+        out.append(finding(step, 真查_NAME, "missing_research",
+                           "缺研读记录（研读记录*.md；模板 D-5-1）", severity=FAIL))
+    res = 模型30.check_read_gate(gate_state)
+    if res.get("note_problem"):
+        out.append(finding(step, 真查_NAME, "research_note", res["note_problem"],
+                           severity=FAIL))
+    for m in res.get("missing") or []:
+        detail = (f"必读依据未过：{m.get('kind', '依据')} {m.get('path', '')} "
+                  f"行 {m.get('start', '')}-{m.get('end', '')}：{m.get('reason', '')}")
+        if m.get("gaps"):
+            detail += "，缺行段 " + "、".join(f"{a}-{b}" for a, b in m["gaps"])
+        if m.get("read_ids"):
+            detail += "，已有 read_id " + "、".join(m["read_ids"])
+        out.append(finding(step, 真查_NAME, "read_trace", detail, severity=FAIL))
+    gen = step_dir / "生成说明.md"
+    if not gen.is_file():
+        out.append(finding(step, 真查_NAME, "missing_generation_note",
+                           "缺生成说明.md（模板 D-5-2）", severity=FAIL))
+    else:
+        r = subprocess.run(
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "81-生成说明核对.py"),
+             str(gen)],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        if r.returncode != 0:
+            tail = "；".join(x for x in (r.stdout or r.stderr or "").splitlines() if x.strip())[-200:]
+            out.append(finding(step, 真查_NAME, "generation_note",
+                               "生成说明未过 81 核对" + (f"：{tail}" if tail else ""),
+                               file="生成说明.md", severity=FAIL))
+    if not any(str(e.get("step")) == str(step) and str(e.get("read_id") or "").strip()
+               for e in 模型30.read_events(task_root)):
+        out.append(finding(step, 异查_NAME, "missing_read_events",
+                           "取证事件.jsonl 本步无读事件；读迹与 read_id 不可核", severity=FAIL))
+    card = step_dir / "路由卡.md"
+    if not card.is_file():
+        out.append(finding(step, 落查_NAME, "missing_card", "缺路由卡", severity=FAIL))
+    elif "本步产出将接受独立审查" not in read_text(card):
+        out.append(finding(step, 齐查_NAME, "missing_review_notice",
+                           "路由卡缺「本步产出将接受独立审查」栏（E.6）",
+                           file=card.name, severity=FAIL))
+    return out
+
+
+def run_model30(steps: list[Path], task_root: Path, state: dict) -> int:
+    by_step = {}
+    for sd in steps:
+        fs = _model30_check(sd, task_root, state)
+        fails = sum(1 for f in fs if f["severity"] == FAIL)
+        warns = sum(1 for f in fs if f["severity"] == WARN)
+        by_step[sd.name] = {"pass": fails == 0, "fail": fails, "warn": warns, "findings": fs}
+    total_fail = sum(v["fail"] for v in by_step.values())
+    print("== 五查总跑（模型 3.0）==")
+    for step in sorted(by_step):
+        v = by_step[step]
+        print(f"步 {step}  {'通过' if v['pass'] else '未过'}  FAIL {v['fail']} / WARN {v['warn']}")
+        for f in v["findings"]:
+            print(f"  [{f['severity']}] {f['check']} {f['rule']}：{f['detail']}")
+    print(f"批次合计：{len(by_step)} 步，FAIL {total_fail}")
+    return 1 if total_fail else 0
+
+
 def main() -> int:
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -347,6 +441,13 @@ def main() -> int:
         state = json.loads(state_path.read_text(encoding="utf-8", errors="replace")) if state_path.is_file() else {}
     except Exception:
         state = {}
+    if str(state.get("model_version") or "") == "3.0":
+        if args.root and not steps:
+            steps = discover_model30(root)
+        if not steps:
+            print("未找到模型 3.0 步目录（需含路由卡.md 或 引文定位.md 的 1 至 7 步目录）")
+            return 2
+        return run_model30(steps, task_root, state)
     if str(state.get("model_version") or "") == "2.0":
         if args.root and not steps:
             steps = discover_model20(root)

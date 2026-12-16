@@ -451,6 +451,7 @@ def main() -> int:
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     inputs_text = "\n".join(f"- `{x}`" for x in inputs) or "- （未填）"
     card = step_dir / "路由卡.md"
+    model_version = str((manifest or {}).get("model_version") or "2.0") if isinstance(manifest, dict) else "2.0"
     lb_text = "正文、引文定位与缺口登记"
     card.write_text(f"""# 路由卡 {step['id']}
 
@@ -482,6 +483,61 @@ def main() -> int:
 输入清单：
 
 {inputs_text}
+""", encoding="utf-8")
+
+    if model_version == "3.0":
+        substeps = step.get("substeps") or []
+        sub_text = "\n".join(
+            f"- {s.get('id', '')} {s.get('name', '')}（原步 {s.get('orig_steps', '')}）："
+            f"{'；'.join(s.get('outputs') or []) or '（未列产出）'}"
+            for s in substeps) or "- （清单未列工序）"
+        readings = step.get("required_reading") or []
+        reading_lines = []
+        for r in readings:
+            if isinstance(r, dict):
+                reading_lines.append(
+                    f"- {r.get('kind', '依据')} `{r.get('path', '')}` 行 "
+                    f"{r.get('start', '')}-{r.get('end', '')}：{r.get('purpose', '')}")
+            else:
+                reading_lines.append(f"- {r}")
+        reading_text = "\n".join(reading_lines) or "- （按本步必读规则、模板与范例；发卡前补必读范围）"
+        outputs = "；".join(step.get("outputs") or []) or args.output or "（未填）"
+        crit = step.get("criteria", {}).get("clause") or step.get("criteria", {}).get("quote", "")
+        card.write_text(f"""# 路由卡 {step['id']}
+
+| 栏目 | 内容 |
+|---|---|
+| 步号 | {step['id']} |
+| 名称 | {step.get('name', '')} |
+| 阶段 | 模型 3.0 七步制 |
+| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。有必改项须修改再审，最多三轮，三轮不合格冻结交确认人。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。 |
+| 必读依据 | 见下方必读依据清单 |
+| 产出 | {outputs} |
+| 判据 | {crit} |
+| 轮次上限 | {int(step.get('max_rounds') or 3)} 轮（首审加两次复审） |
+| 停点与授权 | {step.get('stop') or '按等级停点'} |
+| 禁止读项 | {step.get('forbidden') or '全库、别步产出、别路回执'} |
+| 批次 | {args.batch} |
+| 工作目录 | {args.work_dir or step.get('work_dir') or step['id']} |
+| 代理 | {args.agent} |
+| nonce | {nonce} |
+| 发卡时间 | {now} |
+
+## 审查预告
+
+本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查有必改项须修改后再审，最多三轮；三轮后仍不合格冻结交确认人。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。
+
+## 必读依据清单
+
+{reading_text}
+
+## 工序清单
+
+{sub_text}
+
+## 要求
+
+读前留读迹与 read_id 并写研读记录；未读全不许写正式产出。产出须附生成说明，按产出位置逐项写依据类别、依据来源、落实方式、取舍与未落项。进入待审查后只可调用 Agent 起审查子代理；两类全部合格且必改清零才发下一步卡。
 """, encoding="utf-8")
 
     monitor_file = step_dir / "停点动作清单.md"
@@ -573,6 +629,7 @@ def main() -> int:
                    evidence=stop_data["source_fp"])
 
     owner = {"session_id": sid, "pid": os.getpid(), "started_at": now}
+    mv = str(manifest.get("model_version") or "2.0")
     state = {
         "active": True,
         "owner": owner,
@@ -622,7 +679,13 @@ def main() -> int:
         "base_versions": base_versions,
         "target_files": list(profile.get("target_files") or step.get("target_files") or []),
         "stop_attempts": 0,
-        "model_version": "2.0",
+        "model_version": mv,
+        "phase": "待读依据" if mv == "3.0" else "",
+        "review_round": 0 if mv == "3.0" else 0,
+        "review_plan": "",
+        "snapshot_fp": "",
+        "final_receipts": [] if mv == "3.0" else [],
+        "read_requirements": [],
         "exec_hash": execution_discipline_hash(),
         "semantic_review_required": bool(args.semantic_review or step.get("semantic_items")),
         "reader_receipt_required": bool(step.get("reader_receipt_required")),

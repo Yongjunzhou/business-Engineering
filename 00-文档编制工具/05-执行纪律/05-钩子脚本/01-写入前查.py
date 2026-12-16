@@ -26,17 +26,18 @@ from _钩子共用 import (  # noqa: E402
     active_state, ensure_stdio, is_under, marker_state, owner_session, state_at,
 )
 from 脚本底座 import (  # noqa: E402
-    EXEMPT_FILE, ROOT, exempted, execution_discipline_hash, find_process_doc,
-    find_table, open_red_card, parse_tables, read_json_file, read_progress,
-    read_text, resolve_location, row_get,
+    EXEMPT_FILE, ROOT, atomic_write_text, exempted, execution_discipline_hash,
+    find_process_doc, find_table, open_red_card, parse_tables, read_json_file,
+    read_progress, read_text, resolve_location, row_get,
 )
+import 模型30  # noqa: E402
 
 PROTECTED = {
     "五查运行台账.jsonl", "批次状态.json", "红牌台账.jsonl",
     "通行证.md", "人工抽检台账.md", "取证事件.jsonl",
     "指南执行.json", "偷懒监视.jsonl", "settings.json",
     "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl", "停点清单.json",
-    "提示词事件.jsonl",
+    "提示词事件.jsonl", "审查台账.jsonl",
 }
 EXEC_DIR = (ROOT / "00-文档编制工具" / "05-执行纪律").resolve()
 STATE_FILES = {
@@ -44,7 +45,7 @@ STATE_FILES = {
     "子代理台账.jsonl", "开关台账.jsonl", "五查运行台账.jsonl",
     "偷懒监视.jsonl", "停点快照.json", "红牌台账.jsonl", "取证事件.jsonl",
     "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl", "停点清单.json",
-    "提示词事件.jsonl",
+    "提示词事件.jsonl", "审查台账.jsonl",
 }
 MANAGE_DIRS = ("临时", "清单", "10-入口", "90-停点清单", "50-监视机制改进", "00-开工")
 MANAGE_NAMES = ("入口文件.md", "00-入口文件.md")
@@ -62,7 +63,8 @@ TAMPER_NAME_RE = re.compile(
         "五查运行台账.jsonl", "批次状态.json", "红牌台账.jsonl", "通行证.md",
         "人工抽检台账.md", "取证事件.jsonl", "指南执行.json", "偷懒监视.jsonl",
         "settings.json", "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl",
-        "停点清单.json", "提示词事件.jsonl",
+        "停点清单.json", "提示词事件.jsonl", "审查台账.jsonl",
+        "子代理台账.jsonl",
     })) + r")")
 
 
@@ -343,7 +345,40 @@ def precheck_target(target: Path, st: dict, root: Path) -> int:
     return 0
 
 
-def lock_check(target: Path, st: dict) -> int:
+def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
+                  step_dir: Path, is_subagent: bool) -> int:
+    """模型 3.0 写入前置：回执与台账保护、首动作锁、读迹闸与阶段推进。"""
+    if not is_subagent and 模型30.is_review_protected(target):
+        return deny("模型 3.0：审查回执、审查台账与子代理台账只由审查子代理与钩子写；"
+                    "主会话不可写。")
+    phase = str(st.get("phase") or "待读依据")
+    if phase == "待审查" and not is_subagent:
+        return deny(模型30.next_review_instruction(
+            st, prefix=f"首动作锁：步 {st.get('current_step')} 处于待审查，"
+                       f"只许调用 Agent 起审查子代理；写入 {target.name} 被拒。"))
+    if is_under(target, root / "临时") or management_target(target, root):
+        return 0
+    if not 模型30.is_formal_output(target, step_dir):
+        return 0
+    res = 模型30.check_read_gate(st)
+    if not res.get("ok"):
+        return deny("模型 3.0 读迹闸：必读依据未读全，拒写正式产出：\n"
+                    + 模型30.format_read_missing(res)
+                    + "\n先按路由卡必读依据清单用 15-取证工具 取引句留读迹与 read_id，"
+                      "写研读记录后再写正式产出。")
+    if phase == "待读依据" and state_path is not None:
+        st["phase"] = "可产出"
+        st["read_requirements"] = 模型30.read_requirements_summary(st)
+        try:
+            atomic_write_text(state_path,
+                              json.dumps(st, ensure_ascii=False, indent=2))
+        except Exception:
+            pass
+    return 0
+
+
+def lock_check(target: Path, st: dict, state_path: Path | None = None,
+               is_subagent: bool = False) -> int:
     root = Path(st["task_root"]).resolve()
     step_dir = Path(st["step_dir"]).resolve()
     if open_red_cards(root):
@@ -394,13 +429,21 @@ def lock_check(target: Path, st: dict) -> int:
     if (is_under(target, step_dir)
             or any(is_under(target, d) for d in rework_dirs)
             or is_under(target, root / "临时")):
+        if 模型30.is_v3(st):
+            rc = v3_write_gate(target, st, root, state_path, step_dir, is_subagent)
+            if rc != 0:
+                return rc
         return 0
+    if 模型30.is_v3(st):
+        rc = v3_write_gate(target, st, root, state_path, step_dir, is_subagent)
+        if rc != 0:
+            return rc
     return deny(f"路径锁：当前步 {st.get('current_step')}，"
                 f"只许写 {step_dir}、临时/ 与管理目录；"
                 f"要按次豁免，请确认人答同意、好、OK 或继续。")
 
 
-def check_target(target: Path, sid: str, cwd: Path) -> int:
+def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -> int:
     if str(target) in ("/dev/null", "/dev/stdout", "/dev/stderr") or target.name.upper() == "NUL":
         return 0
     # 豁免文件只认 37 号实名事件；AI 不得直写，也不得借 Bash 旁路写。
@@ -408,29 +451,31 @@ def check_target(target: Path, sid: str, cwd: Path) -> int:
         return deny("豁免文件只认 37-确认登记.py --kind exemption 的实名事件；AI 不得直写。")
     if target.name in STATE_FILES:
         return deny(f"状态与台账由脚本写，不许直写：{target.name}")
+    if target.name.startswith("审查台账"):
+        return deny(f"审查台账只由子代理收工钩子写，不许直写：{target.name}")
 
     tr = task_root_of(target)
     if tr and open_red_cards(tr):
         return deny(f"有未闭合红牌：{tr}；写入拒")
 
-    _, here = state_at(target)
+    sp, here = state_at(target)
     if here and here.get("active"):
         owner = owner_session(here)
-        if owner and owner != sid:
+        if owner and owner != sid and not is_subagent:
             return deny(
                 f"文档冲突：{target} 落在另一会话的活动任务根内。"
                 f"任务根 {here.get('task_root')}｜批次 {here.get('batch')}｜"
                 f"步 {here.get('current_step')}｜会话 {owner}。"
                 f"先跑 30-工作项管理.py 查看；由占用方收口，或由确认人释放。")
-        return lock_check(target, here)
+        return lock_check(target, here, sp, is_subagent)
 
-    _, own = active_state(anchor=cwd, session_id=sid, fallback_single=True)
+    sp, own = active_state(anchor=cwd, session_id=sid, fallback_single=True)
     if own:
         if own.get("exec_hash") and execution_discipline_hash() != str(own.get("exec_hash")):
             return deny("执行纪律文件哈希已变：冻结值不符，写入拒；停批等确认人")
         if is_under(target, EXEC_DIR):
             return deny("执行纪律文件只读：作者会话不得改检查脚本、钩子或判据参数")
-        return lock_check(target, own)
+        return lock_check(target, own, sp, is_subagent)
 
     if exempted(target):
         return 0
@@ -457,6 +502,8 @@ def main() -> int:
     inp = data.get("tool_input") or {}
     cwd = Path(data.get("cwd") or os.getcwd()).resolve()
     sid = str(data.get("session_id") or "").strip()
+    is_subagent = bool(str(data.get("agent_id") or "").strip()
+                       or str(data.get("agent_type") or "").strip())
     if tool == "Bash":
         cmd = str(inp.get("command", ""))
         if ("闸门豁免" in cmd or EXEMPT_FILE in cmd) and "37-确认登记.py" not in cmd:
@@ -494,14 +541,14 @@ def main() -> int:
             for t in bash_targets(cmd)
         ]
         for target in targets:
-            rc = check_target(target.resolve(), sid, cwd)
+            rc = check_target(target.resolve(), sid, cwd, is_subagent)
             if rc != 0:
                 return rc
         return 0
     raw = inp.get("file_path") or inp.get("notebook_path")
     if not raw:
         return 0
-    return check_target(Path(raw).resolve(), sid, cwd)
+    return check_target(Path(raw).resolve(), sid, cwd, is_subagent)
 
 
 if __name__ == "__main__":

@@ -26,7 +26,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, ensure_utf8, parse_tables, read_text, sha8, step_list_name,
+    ROOT, ensure_utf8, parse_tables, read_text, sha8, step_list_dir,
+    step_list_name, step_table_anchor,
 )
 
 STEP_LIST_DIR = ROOT / "00-文档编制工具" / "05-执行纪律" / "04-步骤清单"
@@ -54,6 +55,28 @@ def guide_file(entry: dict, label: str) -> Path:
     return p if p.is_absolute() else ROOT / p
 
 
+def _v2_anchor_ok(guide_path: Path, recorded_anchor: str = "") -> bool:
+    """2.0 旧清单指纹与新指南不符时，按步骤表锚兼容。"""
+    try:
+        cur = step_table_anchor(read_text(guide_path))
+    except Exception:
+        return False
+    if not cur:
+        return False
+    if recorded_anchor:
+        return recorded_anchor == cur
+    # 旧执行清单没记基指南锚：看该指南自己的 2.0 来源清单锚是否仍与现行一致
+    sm = step_list_dir(guide_path) / "01-来源清单.json"
+    if not sm.is_file():
+        return False
+    try:
+        d = json.loads(sm.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    old = str((d.get("guide") or {}).get("section_anchor") or "")
+    return bool(old and old == cur)
+
+
 def check_source(entry: dict, label: str) -> tuple[Path, str, list[dict]]:
     p = guide_file(entry, label)
     if not p.is_file():
@@ -63,7 +86,12 @@ def check_source(entry: dict, label: str) -> tuple[Path, str, list[dict]]:
         raise ValueError(f"{label} 缺少 guide.fp")
     now = sha8(p)
     if now != fp:
-        raise ValueError(f"{label} 指纹不符：清单 {fp}，现行 {now}；重跑 13")
+        mv = str(entry.get("model_version") or "2.0")
+        anchor = str((entry.get("guide") or {}).get("section_anchor") or "")
+        if mv in ("2.0", "") and _v2_anchor_ok(p, anchor):
+            pass  # 指南改版未动 2.0 步骤表：按步骤表锚兼容旧指纹
+        else:
+            raise ValueError(f"{label} 指纹不符：清单 {fp}，现行 {now}；重跑 13")
     steps = entry.get("steps") or []
     if not steps:
         raise ValueError(f"{label} 没有步骤")
@@ -157,8 +185,10 @@ def compose(base: dict, owner: dict, binding: dict) -> tuple[list[dict], dict]:
         "inserted": inserted,
         "overlays": sum(len(v) for v in overlay.values()),
         "composed": len(composed),
-        "base": {"path": base_source, "fp": base_fp, "steps": len(base_steps)},
-        "owner": {"path": owner_source, "fp": owner_fp, "steps": len(owner_steps)},
+        "base": {"path": base_source, "fp": base_fp, "steps": len(base_steps),
+                 "section_anchor": str((base.get("guide") or {}).get("section_anchor") or "")},
+        "owner": {"path": owner_source, "fp": owner_fp, "steps": len(owner_steps),
+                  "section_anchor": str((owner.get("guide") or {}).get("section_anchor") or "")},
     }
     return composed, stats
 
@@ -182,9 +212,15 @@ def cmd_compose(args) -> int:
         print(str(exc))
         return 1
 
+    base_mv = str(base.get("model_version") or "2.0")
+    owner_mv = str(owner.get("model_version") or base_mv)
+    if base_mv != owner_mv:
+        print(f"版本不符：base model_version={base_mv}，owner model_version={owner_mv}")
+        return 1
     payload = {
         "kind": "执行清单",
         "mode": mode,
+        "model_version": owner_mv,
         "guide": owner.get("guide") or {},
         "profile": owner.get("profile") or base.get("profile") or "",
         "binding": {
@@ -243,14 +279,19 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
         if not d.get("confirmed_by"):
             return "未签", ""
         if str((d.get("guide") or {}).get("fp", "")) != sha8(guide):
-            return "本类指纹过期", ""
+            g = d.get("guide") or {}
+            if not (str(d.get("model_version") or "2.0") in ("2.0", "")
+                    and _v2_anchor_ok(guide, str(g.get("section_anchor") or ""))):
+                return "本类指纹过期", ""
         b = (d.get("binding") or {}).get("base") or {}
         bp = Path(str(b.get("path", "")))
         bp = bp if bp.is_absolute() else ROOT / bp
         if not bp.is_file():
             return "通用指南不在", str(bp)
         if str(b.get("fp", "")) != sha8(bp):
-            return "通用指纹过期", ""
+            if not (str(d.get("model_version") or "2.0") in ("2.0", "")
+                    and _v2_anchor_ok(bp, str(b.get("section_anchor") or ""))):
+                return "通用指纹过期", ""
         return "现行", str(composed)
     if source.is_file():
         try:
@@ -258,7 +299,10 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
         except Exception as exc:
             return "读不了", str(exc)
         if str((d.get("guide") or {}).get("fp", "")) != sha8(guide):
-            return "来源过期", str(source)
+            g = d.get("guide") or {}
+            if not (str(d.get("model_version") or "2.0") in ("2.0", "")
+                    and _v2_anchor_ok(guide, str(g.get("section_anchor") or ""))):
+                return "来源过期", str(source)
         if not d.get("confirmed_by"):
             return "来源未签", str(source)
         if str(d.get("mode") or "base") == "extend":

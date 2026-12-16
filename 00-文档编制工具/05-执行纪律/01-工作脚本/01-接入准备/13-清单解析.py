@@ -190,6 +190,149 @@ def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], st
     return steps, ""
 
 
+SUBSTEP_OUTPUTS = {
+    "1A": ["研读记录（含题目与作者问答）", "内涵一页", "道理五条", "目的与目标", "主线与气脉", "内容概要", "读者问题"],
+    "1B": ["架构清单", "术语清单"],
+    "1C": ["覆盖矩阵"],
+    "1D": ["自检表", "展示件"],
+    "2A": ["点检表"],
+    "2B": ["料单", "承重句表"],
+    "2C": ["料单核对"],
+    "3A": ["框架条目", "标题理解", "形式关结果", "标题清单"],
+    "3B": ["读者回执"],
+    "4A": ["底本核对表", "现状量测表"],
+    "4B": ["改动记录", "正文初稿"],
+    "4C": ["研读记录（含表理解）", "通读记录"],
+    "4D": ["复算表", "定稿句子", "扫描单"],
+    "5A": ["概念清单", "权威定义汇编", "不一致清单"],
+    "5B": ["术语分级表", "同词同义表"],
+    "5C": ["代理报告", "概念一致性清单"],
+    "6A": ["名实检查表", "数字与喻体清单", "全库引用清单", "表达边界表"],
+    "6B": ["功能句表", "逐段处理表", "未动段清单", "单字与量词指代清单"],
+    "6C": ["断点清单", "冷读记录", "对抗复核记录"],
+    "6D": ["读数表", "判留表"],
+    "7A": ["断点清单", "读者回执（终读）"],
+    "7B": ["提交记录", "交付说明", "写回记录", "下一件入口"],
+}
+SUBSTEP_RE = re.compile(r"([0-9]+[A-Z])\s*([^（(]+?)\s*[（(]([^）)]+)[）)]")
+
+
+def _section_range(lines: list[str], predicate):
+    for i, line in enumerate(lines, 1):
+        if not predicate(line):
+            continue
+        m = re.match(r"^(#+)", line)
+        level = len(m.group(1)) if m else 6
+        end = len(lines)
+        for j in range(i + 1, len(lines) + 1):
+            l2 = lines[j - 1]
+            m2 = re.match(r"^(#+)\s", l2)
+            if m2 and len(m2.group(1)) <= level:
+                end = j - 1
+                break
+        return i, end
+    return None
+
+
+def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[dict]:
+    """模型 3.0 每步必读依据：本步判据、每步闭环与过步条件、研读记录与生成说明模板。"""
+    lines = guide_text.splitlines()
+    out: list[dict] = []
+    r7 = _section_range(lines, lambda l: bool(re.match(rf"^###\s+7\.{re.escape(sid)}(?:\s|$)", l)))
+    if r7:
+        out.append({"kind": "规则", "path": source_label, "start": r7[0], "end": r7[1],
+                    "purpose": f"第 {sid} 步判据（§7.{sid}）"})
+    re2 = _section_range(lines, lambda l: bool(re.match(r"^####\s+E\.2(?:\s|$)", l)))
+    if re2:
+        out.append({"kind": "规则", "path": source_label, "start": re2[0], "end": re2[1],
+                    "purpose": "每步六阶段与过步条件"})
+    re4 = _section_range(lines, lambda l: bool(re.match(r"^####\s+E\.4(?:\s|$)", l)))
+    if re4:
+        out.append({"kind": "规则", "path": source_label, "start": re4[0], "end": re4[1],
+                    "purpose": "两类独立审查与拆分合并规则"})
+    d51 = _section_range(lines, lambda l: "研读记录（模型 3.0）" in l and l.startswith("#"))
+    if d51:
+        out.append({"kind": "模板", "path": source_label, "start": d51[0], "end": d51[1],
+                    "purpose": "研读记录模板 D-5-1 表头与栏目"})
+    d52 = _section_range(lines, lambda l: "生成说明（模型 3.0）" in l and l.startswith("#"))
+    if d52:
+        out.append({"kind": "模板", "path": source_label, "start": d52[0], "end": d52[1],
+                    "purpose": "生成说明模板 D-5-2 表头与栏目"})
+    d55 = _section_range(lines, lambda l: "审查拆分方案（模型 3.0）" in l and l.startswith("#"))
+    if d55:
+        out.append({"kind": "模板", "path": source_label, "start": d55[0], "end": d55[1],
+                    "purpose": "审查拆分方案模板 D-5-5"})
+    return out
+
+
+def parse_steps_v3(guide_text: str, source_label: str = "") -> tuple[list[dict], str]:
+    """模型 3.0：解析附录 E.1 七步与工序表，产出七步制来源清单。"""
+    candidates = []
+    for t in parse_tables(guide_text):
+        header = t["header"]
+        if (any("步" == h.strip() or "步号" in h for h in header)
+                and any("步名" in h for h in header)
+                and any("工序" in h for h in header)):
+            candidates.append(t)
+    if not candidates:
+        return [], "未找到模型 3.0 步骤表（表头须含 步、步名、工序；见 00 号附录 E.1）"
+    steps = []
+    for t in candidates:
+        header = t["header"]
+        for ln, cells in t["rows"]:
+            sid = row_get(cells, header, "步").strip() or row_get(cells, header, "步号").strip()
+            name = row_get(cells, header, "步名").strip()
+            proc_text = row_get(cells, header, "工序").strip()
+            if not sid or not name or not re.fullmatch(r"\d+", sid):
+                continue
+            substeps = []
+            for part in [p.strip() for p in proc_text.split("、") if p.strip()]:
+                m = SUBSTEP_RE.search(part)
+                if not m:
+                    continue
+                sub_id, sub_name, orig = m.group(1), m.group(2).strip(), m.group(3).strip()
+                substeps.append({
+                    "id": sub_id,
+                    "name": sub_name,
+                    "orig_steps": orig,
+                    "outputs": list(SUBSTEP_OUTPUTS.get(sub_id, [])),
+                })
+            if not substeps:
+                return [], f"步 {sid} 没有解析出工序：{proc_text}"
+            outputs = []
+            for sub in substeps:
+                outputs.extend(sub["outputs"])
+            steps.append({
+                "id": sid,
+                "name": name,
+                "stage": name,
+                "action": "；".join(f"{s['id']} {s['name']}" for s in substeps),
+                "inputs": [],
+                "outputs": list(dict.fromkeys(outputs)),
+                "substeps": substeps,
+                "required_reading": v3_required_reading(guide_text, sid, source_label),
+                "generation_note": True,
+                "review_process": {"surfaces": ["读前与引据", "件齐与模板", "证据与台账", "生成说明与产出一致性"],
+                                   "max_items": 12},
+                "review_quality": {"role": "资深专家", "dimensions": ["规则忠实性", "内容准确完整", "结构逻辑", "表达可读性"],
+                                   "max_items": 10, "max_chars": 3000},
+                "max_rounds": 3,
+                "stop": "按等级停点",
+                "load_bearing": [],
+                "criteria": {"line": ln, "clause": "附录E.1", "quote": name},
+                "evidence": "读据；研读记录；生成说明；两类审查回执",
+                "role": "主笔",
+                "forbidden": "全库、别步产出、别路回执",
+                "monitor": "开",
+                "split": "按特征",
+                "work_dir": sid,
+                "gate": [GATE_DEFAULT],
+                "source": source_label,
+                "model_version": "3.0",
+            })
+    return steps, ""
+
+
 def backfill_stop(path: Path) -> int:
     """给旧清单补六个停点字段；stop 原文、步号与确认人不动。"""
     if not path.is_file():
@@ -234,6 +377,8 @@ def main() -> int:
     ap.add_argument("--out", default="")
     ap.add_argument("--confirm", action="store_true")
     ap.add_argument("--confirmer", default="")
+    ap.add_argument("--model-version", default="2.0",
+                    help="模型版本；2.0 按原步骤表，3.0 按 00 号附录 E.1 七步与工序表")
     ap.add_argument("--backfill-stop", default="",
                     help="给旧清单补六个停点字段；只增字段，不改步与确认人")
     args = ap.parse_args()
@@ -255,7 +400,10 @@ def main() -> int:
     source_label = (str(guide.relative_to(ROOT)).replace("\\", "/")
                     if guide.is_relative_to(ROOT) else str(guide))
     guide_text = read_text(guide)
-    steps, err = parse_steps(guide_text, source_label)
+    if args.model_version == "3.0":
+        steps, err = parse_steps_v3(guide_text, source_label)
+    else:
+        steps, err = parse_steps(guide_text, source_label)
     if err:
         print(err)
         return 1
@@ -304,6 +452,7 @@ def main() -> int:
         },
         "profile": profile.get("name", args.profile),
         "mode": profile.get("mode", "base"),
+        "model_version": args.model_version,
         "confirmed_at": datetime.now().isoformat(timespec="seconds"),
         "confirmed_by": args.confirmer.strip(),
         "kind": "来源清单",
@@ -311,7 +460,9 @@ def main() -> int:
         "steps": steps,
     }
     out = Path(args.out) if args.out else (
-        step_list_dir(guide) / "01-来源清单.json"
+        step_list_dir(guide) / "01-来源清单-模型3.0.json"
+        if args.model_version == "3.0"
+        else step_list_dir(guide) / "01-来源清单.json"
     )
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2),

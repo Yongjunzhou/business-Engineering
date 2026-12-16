@@ -582,8 +582,10 @@ def main() -> int:
     card = Path(str(st.get("step_dir") or "")) / "路由卡.md"
     for line in precheck_active(root, st, step_id):
         print(line)
+    phase = str(st.get("phase") or "")
+    phase_text = f"｜阶段 {phase}" if phase else ""
     print(f"提示词前置：批次 {st.get('batch', '')}｜步 {step_id}｜"
-          f"工作项 {st.get('work_item') or st.get('batch', '')}")
+          f"工作项 {st.get('work_item') or st.get('batch', '')}{phase_text}")
     if card.is_file():
         print(card.read_text(encoding="utf-8", errors="replace"))
     else:

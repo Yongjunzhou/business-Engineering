@@ -34,6 +34,7 @@ from 段授权模型 import (  # noqa: E402
     stop_confirm_recorded, stop_set_from_state, step_index,
 )
 from 来源锁 import source_problems  # noqa: E402
+import 模型30  # noqa: E402
 
 
 def result_started_before_batch(st: dict) -> bool:
@@ -627,6 +628,175 @@ def auto_continue_next(st: dict) -> str:
             f"--task-root \"{root}\" --batch \"{batch}\" --work-item \"{wi}\" --manifest \"{mp}\"")
 
 
+def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
+    """模型 3.0 收工门：按六阶段推进；读迹、机械关、拆分方案、两类回执与轮次逐关核。"""
+    task_root = Path(str(st.get("task_root") or ""))
+    step_dir = Path(str(st.get("step_dir") or ""))
+    step = str(st.get("current_step") or "")
+    phase = str(st.get("phase") or "待读依据")
+
+    def block(msg: str) -> int:
+        st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
+        save(state_path, st)
+        print(msg, file=sys.stderr)
+        return 2
+
+    def allow(msg: str = "") -> int:
+        save(state_path, st)
+        if msg:
+            print(msg, file=sys.stderr)
+        return 0
+
+    card = step_dir / "路由卡.md"
+    if not card.is_file():
+        return block(f"步 {step} 缺路由卡；先按 11/12 发卡")
+    if "本步产出将接受独立审查" not in read_text(card):
+        return block(f"步 {step} 路由卡缺「本步产出将接受独立审查」栏；按 00 号附录 E.6 重发步骤卡")
+
+    if phase == "已通过":
+        cont = auto_continue_next(st)
+        if cont:
+            print(cont, file=sys.stderr)
+            return 2
+        return 0
+
+    if phase == "冻结升级":
+        print(f"步 {step} 已冻结升级：三轮审查后仍有必改项；交确认人裁定接受挂账、重做或降级。",
+              file=sys.stderr)
+        return 0
+
+    if phase not in ("待读依据", "可产出", "待审查", "待修改"):
+        return block(f"步 {step} 阶段写法不合：{phase}；应为 待读依据/可产出/待审查/待修改/已通过/冻结升级")
+
+    if phase in ("待读依据", "可产出"):
+        res = 模型30.check_read_gate(st)
+        if not res.get("ok"):
+            return block(f"步 {step} 必读依据读迹未齐：\n"
+                         + 模型30.format_read_missing(res)
+                         + "\n先按路由卡必读依据清单用 15-取证工具 取引句留读迹与 read_id，"
+                           "写研读记录后再收工。")
+        if phase == "待读依据":
+            st["phase"] = "可产出"
+            st["read_requirements"] = 模型30.read_requirements_summary(st)
+            return allow(f"步 {step} 必读依据读迹与研读记录齐；阶段转 可产出。")
+
+    if phase in ("可产出", "待修改"):
+        r = run_checks(str(step_dir), mode="strict", ledger=True, role="writer",
+                       batch=str(st.get("batch") or ""),
+                       profile=str(st.get("profile") or "doc-authoring"))
+        if r.returncode != 0:
+            tail = [x for x in (r.stdout or r.stderr or "").splitlines() if x.strip()][-8:]
+            return block("步 %s 五查未过，先改再收工：\n%s" % (step, "\n".join(tail)))
+        plan = 模型30.review_plan_path(st)
+        if plan is None:
+            return block(f"步 {step} 缺审查拆分方案（模板 D-5-5）；先写审查拆分方案并随快照冻结再收工。")
+        perr = 模型30.validate_review_plan(st)
+        if perr:
+            return block(f"步 {step} 审查拆分方案未过：\n- " + "\n- ".join(perr))
+        if phase == "待修改":
+            if int(st.get("review_round") or 0) >= 3:
+                st["phase"] = "冻结升级"
+                save(state_path, st)
+                print(f"步 {step} 第 3 轮审查仍有必改项，修改后冻结升级；交确认人裁定接受挂账、重做或降级。",
+                      file=sys.stderr)
+                return 0
+            next_round = int(st.get("review_round") or 1) + 1
+        else:
+            next_round = max(1, int(st.get("review_round") or 0))
+        round_problem = 模型30.plan_round_problem(st, next_round)
+        if round_problem:
+            return block(f"步 {step} {round_problem}")
+        st["review_round"] = next_round
+        st["snapshot_fp"] = 模型30.compute_snapshot_fp(st)
+        st["review_plan"] = str(plan)
+        st["phase"] = "待审查"
+        save(state_path, st)
+        return block(模型30.next_review_instruction(
+            st,
+            prefix=(f"步 {step} 机械关已过，冻结快照 {st['snapshot_fp']}，"
+                    f"进入待审查（第 {st['review_round']} 轮）。")))
+
+    if phase == "待审查":
+        if st.get("snapshot_fp") and st["snapshot_fp"] != 模型30.compute_snapshot_fp(st):
+            st["phase"] = "待修改"
+            return block(f"步 {step} 冻结快照与现行产出或生成说明不符：审查期间改动过产出；"
+                         "旧回执作废，回待修改重冻再审。")
+        summary = 模型30.review_closure(st)
+        if summary["plan_errors"]:
+            return block(f"步 {step} 审查未闭合，拆分方案未过：\n- "
+                         + "\n- ".join(summary["plan_errors"]))
+        if summary["pending"]:
+            lines = []
+            for s in summary["pending"]:
+                lines.append(f"- {s['route']}（{s['class']}）：{'；'.join(s['problems'])}")
+            return block(f"步 {step} 待审查未闭合：\n" + "\n".join(lines) + "\n"
+                         + 模型30.next_review_instruction(st))
+        if summary["fails"]:
+            detail = "\n".join(
+                f"- {s['route']}（{s['class']}）：{'；'.join(s['problems'])}"
+                for s in summary["fails"])
+            if int(st.get("review_round") or 1) >= 3:
+                st["phase"] = "冻结升级"
+                save(state_path, st)
+                print(f"步 {step} 第 {st.get('review_round')} 轮审查仍不合格或必改未清零：\n"
+                      + detail + "\n冻结升级，交确认人裁定接受挂账、重做或降级。",
+                      file=sys.stderr)
+                return 0
+            st["phase"] = "待修改"
+            save(state_path, st)
+            return block(f"步 {step} 审查有不合格或必改项，转待修改：\n" + detail
+                         + "\n按回执修改并同步生成说明，重跑机械关后收工进入下一轮复审。")
+        if not summary["closed"]:
+            return block(f"步 {step} 审查未闭合：缺路或无有效回执。\n"
+                         + 模型30.next_review_instruction(st))
+        set_progress(str(task_root), step, "passed",
+                     batch=str(st.get("batch") or ""), step_dir=str(step_dir),
+                     run_id=new_run_id(), outputs=planned_outputs(st))
+        st["phase"] = "已通过"
+        st["passed"] = True
+        st["final_receipts"] = summary["receipts"]
+        st["stop_attempts"] = 0
+        save(state_path, st)
+        hold = grade_stop_gate(st, data)
+        if hold:
+            print(hold, file=sys.stderr)
+            return 0
+        mp = Path(str(st.get("manifest") or ""))
+        if not mp.is_absolute():
+            mp = task_root / mp
+        try:
+            manifest = json.loads(mp.read_text(encoding="utf-8")) if mp.is_file() else {}
+        except Exception:
+            manifest = {}
+        steps = [s for s in manifest.get("steps", []) if s.get("id") not in ("Start", "End")]
+        nxt = first_unpassed(steps, read_progress(task_root)) if steps else None
+        if nxt:
+            wi = f"{st.get('batch', '')}-{nxt.get('id', '')}"
+            cmd = [sys.executable,
+                   str(TOOL_DIR / "01-工作脚本" / "02-开工发卡" / "12-路由发卡.py"),
+                   "--task-root", str(task_root), "--batch", str(st.get("batch", "")),
+                   "--work-item", wi, "--manifest", str(mp)]
+            env = dict(os.environ)
+            env["CLAUDE_CODE_SESSION_ID"] = str(data.get("session_id") or "")
+            try:
+                cp = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                                    errors="replace", env=env, timeout=120)
+                if cp.returncode == 0:
+                    print("已自动发下一步卡：\n" + (cp.stdout or "").strip(), file=sys.stderr)
+                    return 2
+                print("自动发卡失败：\n" + ((cp.stdout or "") + (cp.stderr or "")).strip()[-400:],
+                      file=sys.stderr)
+            except Exception as exc:
+                print(f"自动发卡未跑：{exc}", file=sys.stderr)
+            return 2
+        cont = auto_continue_next(st)
+        if cont:
+            print(cont, file=sys.stderr)
+            return 2
+        return 0
+    return 0
+
+
 def main() -> int:
     ensure_stdio()
     try:
@@ -657,6 +827,8 @@ def main() -> int:
     if st.get("exec_hash") and execution_discipline_hash() != str(st.get("exec_hash")):
         print("执行纪律文件哈希已变：冻结值不符，收工拒；停批等确认人", file=sys.stderr)
         return 2
+    if str(st.get("model_version") or "") == "3.0":
+        return v3_closeout(st, state_path, data)
     st["turn_seq"] = int(st.get("turn_seq", 0)) + 1
     mm = manifest_monitor(st)
     if mm == "开" and st.get("monitor") != "开":

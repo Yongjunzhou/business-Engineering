@@ -1,0 +1,878 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""模型 3.0 步内闭环共用件。
+
+读迹闸（必读依据读迹与 read_id）、研读记录、审查拆分方案、两类审查回执与台账、
+冻结快照指纹与下一路审查调用参数。只做读判与格式化，不写台账。
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from 脚本底座 import parse_tables, read_text, row_get, sha8  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[3]
+
+REVIEW_CLASSES = ("过程符合性审查", "文档质量审查")
+PROCESS_NAMES = ("路由卡.md", "停点动作清单.md", "停点卡.md", "生成说明.md", "修订说明.md")
+PROCESS_DIR_PARTS = ("读据快照", "临时", "审查回执", "旧稿")
+
+
+def is_v3(state) -> bool:
+    return str((state or {}).get("model_version") or "") == "3.0"
+
+
+# ---------------------------------------------------------------- 文件分类
+
+def is_process_name(name: str) -> bool:
+    n = str(name or "").strip()
+    if n in PROCESS_NAMES:
+        return True
+    if n.startswith(("研读记录", "审查拆分方案", "审查台账")):
+        return True
+    if "审查回执" in n:
+        return True
+    return False
+
+
+def formal_outputs(step_dir: Path) -> list[Path]:
+    """本步正式产出：步目录里除过程件与过程目录以外的 md 文件。"""
+    step_dir = Path(step_dir)
+    if not step_dir.is_dir():
+        return []
+    out: list[Path] = []
+    for p in sorted(step_dir.rglob("*.md")):
+        rel = p.relative_to(step_dir)
+        if any(part in PROCESS_DIR_PARTS for part in rel.parts[:-1]):
+            continue
+        if is_process_name(p.name) or p.name.startswith("D-"):
+            continue
+        out.append(p)
+    return out
+
+
+def is_formal_output(target: Path, step_dir: Path) -> bool:
+    try:
+        rel = Path(target).resolve().relative_to(Path(step_dir).resolve())
+    except ValueError:
+        return False
+    if any(part in PROCESS_DIR_PARTS for part in rel.parts[:-1]):
+        return False
+    return not is_process_name(Path(target).name)
+
+
+def is_review_protected(target: Path) -> bool:
+    """审查回执路径、审查台账与子代理台账只由审查子代理与钩子写。"""
+    parts = set(Path(target).parts)
+    if "审查回执" in parts:
+        return True
+    n = Path(target).name
+    if "审查回执" in n:
+        return True
+    if n.startswith("审查台账") or n == "子代理台账.jsonl":
+        return True
+    return False
+
+
+# ---------------------------------------------------------------- 读迹闸
+
+def _to_int(v):
+    if isinstance(v, int):
+        return v
+    m = re.search(r"\d+", str(v or ""))
+    return int(m.group(0)) if m else None
+
+
+def load_manifest(state: dict) -> dict:
+    raw = str((state or {}).get("manifest") or "").strip()
+    if not raw:
+        return {}
+    root = Path(str((state or {}).get("task_root") or ""))
+    p = Path(raw)
+    if not p.is_absolute():
+        p = root / raw
+    if not p.is_file():
+        return {}
+    try:
+        return json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return {}
+
+
+def step_of(state: dict, manifest: dict | None = None) -> dict:
+    m = manifest if manifest is not None else load_manifest(state)
+    sid = str((state or {}).get("current_step") or "")
+    for s in m.get("steps") or []:
+        if str(s.get("id")) == sid:
+            return s
+    return {}
+
+
+def required_readings(state: dict, manifest: dict | None = None) -> list[dict]:
+    step = step_of(state, manifest)
+    out: list[dict] = []
+    for r in step.get("required_reading") or []:
+        if isinstance(r, dict):
+            out.append({
+                "kind": str(r.get("kind") or "依据"),
+                "path": str(r.get("path") or ""),
+                "start": _to_int(r.get("start")),
+                "end": _to_int(r.get("end")),
+                "purpose": str(r.get("purpose") or ""),
+            })
+        elif isinstance(r, str):
+            m = re.match(r"^(.*?)\s*[:：]\s*(\d+)\s*[-—~]\s*(\d+)$", r.strip())
+            if m:
+                out.append({"kind": "依据", "path": m.group(1).strip(),
+                            "start": int(m.group(2)), "end": int(m.group(3)),
+                            "purpose": ""})
+    return out
+
+
+def read_events(task_root) -> list[dict]:
+    p = Path(str(task_root or "")) / "取证事件.jsonl"
+    if not p.is_file():
+        return []
+    out: list[dict] = []
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if rec.get("event") == "read":
+            out.append(rec)
+    return out
+
+
+def _abs_candidates(raw, task_root: Path) -> set[str]:
+    raw = str(raw or "").strip().strip("`")
+    if not raw:
+        return set()
+    q = Path(raw)
+    cands = []
+    if q.is_absolute():
+        cands.append(q)
+    else:
+        for base in (task_root, ROOT, Path.cwd()):
+            try:
+                cands.append(Path(base) / raw)
+            except Exception:
+                continue
+    out = set()
+    for c in cands:
+        try:
+            out.add(os.path.normcase(str(Path(c).resolve())))
+        except Exception:
+            out.add(os.path.normcase(str(c)))
+    return out
+
+
+def same_file(a: str, b: str, task_root: Path) -> bool:
+    ca = _abs_candidates(a, task_root)
+    cb = _abs_candidates(b, task_root)
+    if ca & cb:
+        return True
+    sa = str(a or "").replace("\\", "/").lstrip("/")
+    sb = str(b or "").replace("\\", "/").lstrip("/")
+    if re.match(r"^[A-Za-z]:/", sa):
+        sa = sa[2:]
+    if re.match(r"^[A-Za-z]:/", sb):
+        sb = sb[2:]
+    return bool(sa and sb and (sa.endswith("/" + sb) or sb.endswith("/" + sa)))
+
+
+def _intervals(events: list[dict]) -> list[tuple[int, int]]:
+    out: list[tuple[int, int]] = []
+    for e in events:
+        lines = e.get("lines")
+        if isinstance(lines, list) and len(lines) == 2:
+            try:
+                a, b = int(lines[0]), int(lines[1])
+            except Exception:
+                continue
+            if a > b:
+                a, b = b, a
+            out.append((a, b))
+    return out
+
+
+def _gaps(intervals: list[tuple[int, int]], start: int, end: int) -> list[tuple[int, int]]:
+    if start is None or end is None:
+        return []
+    if start > end:
+        start, end = end, start
+    cur = start
+    gaps: list[tuple[int, int]] = []
+    for a, b in sorted(intervals):
+        if b < cur:
+            continue
+        if a > cur:
+            gaps.append((cur, min(a - 1, end)))
+        cur = max(cur, b + 1)
+        if cur > end:
+            break
+    if cur <= end:
+        gaps.append((cur, end))
+    return gaps
+
+
+def find_research_notes(step_dir: Path) -> list[Path]:
+    step_dir = Path(step_dir)
+    if not step_dir.is_dir():
+        return []
+    return sorted(p for p in step_dir.glob("研读记录*.md") if p.is_file())
+
+
+def research_note_problem(notes: list[Path]) -> str:
+    """研读记录须有读据表（表头含文件路径/行段与 read_id，模板 D-5-1）。"""
+    if not notes:
+        return "缺研读记录（研读记录*.md；模板 D-5-1）"
+    text = "\n".join(read_text(p) for p in notes)
+    has_table = False
+    for t in parse_tables(text):
+        hdr = [str(h).strip() for h in t["header"]]
+        rid_col = next((h for h in hdr if "read_id" in h.lower() or "读迹" in h), "")
+        if not rid_col:
+            continue
+        if not any(("文件路径" in h or "依据" in h or "行段" in h) for h in hdr):
+            continue
+        rows = [cells for _, cells in t["rows"] if any(str(c).strip() for c in cells)]
+        if not rows:
+            continue
+        has_table = True
+        for cells in rows:
+            if not row_get(cells, hdr, rid_col).strip().strip("`"):
+                return "研读记录读据表有行缺 read_id"
+    if not has_table:
+        return "研读记录缺读据表（表头须含 文件路径、行段 与 read_id；模板 D-5-1）"
+    return ""
+
+
+def check_read_gate(state: dict, manifest: dict | None = None) -> dict:
+    """核必读依据读迹与研读记录 read_id。"""
+    root = Path(str(state.get("task_root") or ""))
+    step_dir = Path(str(state.get("step_dir") or ""))
+    step_id = str(state.get("current_step") or "")
+    reqs = required_readings(state, manifest)
+    issued = str(state.get("issued_at") or "")[:16]
+    events: list[dict] = []
+    for e in read_events(root):
+        if str(e.get("step")) != step_id:
+            continue
+        if not str(e.get("read_id") or "").strip():
+            continue
+        ts = str(e.get("ts") or "")[:16]
+        if issued and ts and ts < issued:
+            continue
+        events.append(e)
+    notes = find_research_notes(step_dir)
+    note_problem = research_note_problem(notes)
+    note_text = "\n".join(read_text(p) for p in notes) if notes else ""
+    missing: list[dict] = []
+    covered_ids: list[str] = []
+    for r in reqs:
+        if not r["path"] or r["start"] is None or r["end"] is None:
+            missing.append({**r, "reason": "必读依据缺路径或行段", "gaps": [], "read_ids": []})
+            continue
+        matching = [e for e in events if same_file(e.get("file", ""), r["path"], root)]
+        gaps = _gaps(_intervals(matching), r["start"], r["end"])
+        if gaps:
+            missing.append({**r, "reason": "无读迹" if not matching else "未读全",
+                            "gaps": gaps, "read_ids": []})
+            continue
+        rids: list[str] = []
+        for e in matching:
+            for a, b in _intervals([e]):
+                if b >= r["start"] and a <= r["end"]:
+                    rid = str(e.get("read_id") or "").strip()
+                    if rid and rid not in rids:
+                        rids.append(rid)
+        covered_ids.extend(rids)
+        if note_problem:
+            missing.append({**r, "reason": "研读记录未过：" + note_problem,
+                            "gaps": [], "read_ids": rids})
+        elif rids and not any(rid in note_text for rid in rids):
+            missing.append({**r, "reason": "研读记录未列 read_id",
+                            "gaps": [], "read_ids": rids})
+    ok = bool(not missing and not note_problem)
+    return {"ok": ok, "missing": missing, "note_problem": note_problem,
+            "read_ids": sorted(set(covered_ids))}
+
+
+def format_read_missing(res: dict) -> str:
+    lines: list[str] = []
+    if res.get("note_problem"):
+        lines.append("- 研读记录：" + res["note_problem"])
+    for m in res.get("missing") or []:
+        desc = (f"- {m.get('kind', '依据')} `{m.get('path', '')}` "
+                f"行 {m.get('start', '')}-{m.get('end', '')}（{m.get('purpose', '')}）："
+                f"{m.get('reason', '')}")
+        if m.get("gaps"):
+            desc += "，缺行段 " + "、".join(f"{a}-{b}" for a, b in m["gaps"])
+        if m.get("read_ids"):
+            desc += "，已有 read_id " + "、".join(m["read_ids"])
+        lines.append(desc)
+    return "\n".join(lines) or "- 必读依据已读全"
+
+
+def read_requirements_summary(state: dict, manifest: dict | None = None) -> list[dict]:
+    root = Path(str(state.get("task_root") or ""))
+    step_id = str(state.get("current_step") or "")
+    reqs = required_readings(state, manifest)
+    events = [e for e in read_events(root)
+              if str(e.get("step")) == step_id and str(e.get("read_id") or "").strip()]
+    out: list[dict] = []
+    for r in reqs:
+        rids: list[str] = []
+        for e in events:
+            if not same_file(e.get("file", ""), r["path"], root):
+                continue
+            for a, b in _intervals([e]):
+                if (r["start"] is not None and r["end"] is not None
+                        and b >= r["start"] and a <= r["end"]):
+                    rids.append(str(e.get("read_id")))
+        out.append({"kind": r["kind"], "path": r["path"], "start": r["start"],
+                    "end": r["end"], "purpose": r["purpose"],
+                    "read_ids": sorted(set(rids)), "done": bool(rids)})
+    return out
+
+
+# ---------------------------------------------------------------- 审查拆分方案
+
+def parse_round(v):
+    m = re.search(r"\d+", str(v or ""))
+    return int(m.group(0)) if m else None
+
+
+def parse_route_id(v) -> str:
+    s = str(v or "").strip().strip("`").strip()
+    if not s:
+        return ""
+    return s.split()[0].upper()
+
+
+def review_plan_path(state: dict) -> Path | None:
+    step_dir = Path(str(state.get("step_dir") or ""))
+    root = Path(str(state.get("task_root") or ""))
+    raw = str(state.get("review_plan") or "").strip()
+    cands: list[Path] = []
+    if raw:
+        p = Path(raw)
+        if p.is_absolute():
+            cands.append(p)
+        else:
+            cands += [step_dir / raw, root / raw, ROOT / raw]
+    cands.append(step_dir / "审查拆分方案.md")
+    cands += sorted(step_dir.glob("审查拆分方案*.md"))
+    for p in cands:
+        if p.is_file():
+            return p
+    return None
+
+
+def parse_review_plan(state: dict, path: Path | None = None) -> dict:
+    p = path or review_plan_path(state)
+    res: dict = {"path": p, "routes": [], "coverage": [], "errors": [], "text": ""}
+    if p is None or not p.is_file():
+        res["errors"].append("缺审查拆分方案（模板 D-5-5）")
+        return res
+    text = read_text(p)
+    res["text"] = text
+    route_table = None
+    coverage_table = None
+    for t in parse_tables(text):
+        hdr = [str(h).strip() for h in t["header"]]
+        if (any("路次" in h for h in hdr) and any("类别" in h for h in hdr)
+                and any("回执" in h for h in hdr)):
+            route_table = route_table or t
+        elif any("覆盖路次" in h for h in hdr):
+            coverage_table = coverage_table or t
+    if route_table is None:
+        res["errors"].append("拆分方案缺路由表（表头须含 路次、类别、回执路径）")
+        return res
+    hdr = [str(h).strip() for h in route_table["header"]]
+
+    def idx(*keys):
+        for i, h in enumerate(hdr):
+            if any(k in h for k in keys):
+                return i
+        return -1
+
+    i_route = idx("路次")
+    i_class = idx("类别")
+    i_round = idx("轮次")
+    i_range = idx("输入行段", "读入行段", "范围与输入行段")
+    i_crit = idx("判据")
+    i_checks = idx("检查项数", "检查项")
+    i_receipt = idx("回执路径", "回执")
+    for _, cells in route_table["rows"]:
+        if not any(str(c).strip() for c in cells):
+            continue
+
+        def cell(i):
+            return str(cells[i]).strip().strip("`") if 0 <= i < len(cells) else ""
+
+        raw_class = cell(i_class)
+        cls = ("过程符合性审查" if "过程" in raw_class
+               else ("文档质量审查" if "质量" in raw_class else ""))
+        m = re.search(r"\d+", cell(i_checks))
+        res["routes"].append({
+            "route": parse_route_id(cell(i_route)),
+            "class": cls,
+            "raw_class": raw_class,
+            "round": parse_round(cell(i_round)) if i_round >= 0 else None,
+            "ranges": cell(i_range),
+            "criteria": cell(i_crit),
+            "checks": int(m.group(0)) if m else None,
+            "receipt": cell(i_receipt),
+        })
+    if coverage_table is not None:
+        chdr = [str(h).strip() for h in coverage_table["header"]]
+        j_routes = next((i for i, h in enumerate(chdr) if "覆盖路次" in h), 1)
+        for _, cells in coverage_table["rows"]:
+            if not any(str(c).strip() for c in cells):
+                continue
+            item = str(cells[0]).strip() if cells else ""
+            rts = str(cells[j_routes]).strip() if j_routes < len(cells) else ""
+            if item:
+                res["coverage"].append({"item": item, "routes": rts})
+    return res
+
+
+def _norm_name(s: str) -> str:
+    return re.sub(r"[\s（）()、，,。：:;；]", "", str(s or ""))
+
+
+def validate_review_plan(state: dict, plan_info: dict | None = None,
+                         manifest: dict | None = None,
+                         require_coverage: bool = True) -> list[str]:
+    info = plan_info if plan_info is not None else parse_review_plan(state)
+    errors = list(info.get("errors") or [])
+    routes = info.get("routes") or []
+    if not routes:
+        if not errors:
+            errors.append("拆分方案没有路由行")
+        return errors
+    ids = [r["route"] for r in routes]
+    if any(not x for x in ids):
+        errors.append("拆分方案有路次为空的行")
+    dups = sorted({x for x in ids if x and ids.count(x) > 1})
+    if dups:
+        errors.append("路次重复：" + "、".join(dups))
+    for r in routes:
+        if not r["class"]:
+            errors.append(f"路 {r['route']} 缺类别（过程符合性审查或文档质量审查）")
+        if r["checks"] is None:
+            errors.append(f"路 {r['route']} 缺检查项数")
+        elif r["checks"] < 3:
+            errors.append(f"路 {r['route']} 检查项数 {r['checks']} 少于 3 条")
+        if not r["receipt"]:
+            errors.append(f"路 {r['route']} 缺回执路径")
+    classes = {r["class"] for r in routes if r["class"]}
+    if "过程符合性审查" not in classes:
+        errors.append("拆分方案缺过程符合性审查一路")
+    if "文档质量审查" not in classes:
+        errors.append("拆分方案缺文档质量审查一路")
+    text = info.get("text") or ""
+    for cls in REVIEW_CLASSES:
+        sub = [r for r in routes if r["class"] == cls]
+        if len(sub) == 1:
+            m = re.search(r"单路理由[\s\S]{0,800}", text)
+            reason_txt = m.group(0) if m else ""
+            reason_ok = (bool(m) and "不适用" not in reason_txt.split("\n")[0]
+                         and "不成立" in reason_txt)
+            sig = re.search(r"确认人签字\s*[:：]\s*([^\n]*)", text)
+            signer = sig.group(1).strip().strip("_").strip() if sig else ""
+            if not reason_ok or not signer:
+                errors.append(f"{cls}只有 1 路，须写单路理由并经确认人签字")
+    if require_coverage:
+        cov = info.get("coverage") or []
+        if not cov:
+            errors.append("拆分方案缺覆盖清单（每份产出映射到至少一路）")
+        else:
+            referenced = set()
+            for row in cov:
+                for rid in re.findall(r"[A-Za-z]*-?\d+", row["routes"]):
+                    referenced.add(rid.upper())
+            for r in routes:
+                if r["route"].upper() not in referenced:
+                    errors.append(f"覆盖清单未覆盖路次 {r['route']}")
+            step = step_of(state, manifest)
+            for out_name in step.get("outputs") or []:
+                base = _norm_name(out_name)
+                if not base:
+                    continue
+                hit = False
+                for row in cov:
+                    item = _norm_name(row["item"])
+                    if item and (base in item or item in base):
+                        hit = True
+                        break
+                if not hit:
+                    errors.append(f"覆盖清单缺口：产出「{out_name}」未映射到任何路")
+    return errors
+
+
+def resolve_receipt_path(state: dict, receipt_raw: str) -> Path | None:
+    raw = str(receipt_raw or "").strip().strip("`")
+    if not raw:
+        return None
+    step_dir = Path(str(state.get("step_dir") or ""))
+    root = Path(str(state.get("task_root") or ""))
+    p = Path(raw)
+    if p.is_absolute():
+        return p.resolve()
+    for base in (step_dir, root):
+        cand = base / raw
+        if cand.exists():
+            return cand.resolve()
+    return (step_dir / raw).resolve()
+
+
+def list_receipts(step_dir: Path) -> list[Path]:
+    step_dir = Path(step_dir)
+    out: list[Path] = []
+    d = step_dir / "审查回执"
+    if d.is_dir():
+        out += sorted(d.rglob("*.md"))
+    if step_dir.is_dir():
+        out += sorted(step_dir.rglob("*审查回执*.md"))
+    seen: set[str] = set()
+    res: list[Path] = []
+    for p in out:
+        if not p.is_file():
+            continue
+        k = str(p.resolve())
+        if k in seen:
+            continue
+        seen.add(k)
+        res.append(p)
+    return res
+
+
+KNOWN_FIELDS = ("类别", "轮次", "路次", "被审范围与输入行段", "审查范围", "被审件指纹",
+                "agent_id", "审查会话号与父会话号", "结论", "毒样报出情况", "读迹覆盖")
+
+
+def parse_receipt_text(text: str) -> dict:
+    fields: dict[str, str] = {}
+    for t in parse_tables(text):
+        hdr = [str(h).strip() for h in t["header"]]
+        if any("栏目" in h for h in hdr):
+            ki = next((i for i, h in enumerate(hdr) if "栏目" in h), 0)
+            vi = next((i for i, h in enumerate(hdr) if "内容" in h), 1)
+            for _, cells in t["rows"]:
+                if len(cells) > max(ki, vi):
+                    k = cells[ki].strip()
+                    v = cells[vi].strip()
+                    if k and k not in fields:
+                        fields[k] = v
+    for t in parse_tables(text):
+        hdr = [str(h).strip() for h in t["header"]]
+        if any("栏目" in h for h in hdr):
+            continue
+        if len(hdr) < 2 or any("编号" in h for h in hdr):
+            continue
+        for _, cells in t["rows"]:
+            if len(cells) >= 2 and cells[0].strip() in KNOWN_FIELDS:
+                fields.setdefault(cells[0].strip(), cells[1].strip())
+    for key in KNOWN_FIELDS:
+        if not fields.get(key):
+            m = re.search(rf"(?:^|\n)\s*[-*]?\s*{re.escape(key)}\s*[:：]\s*([^\n|]+)", text)
+            if m:
+                fields[key] = m.group(1).strip()
+    concl_raw = fields.get("结论", "")
+    if "不合格" in concl_raw:
+        conclusion = "不合格"
+    elif "合格" in concl_raw:
+        conclusion = "合格"
+    else:
+        conclusion = ""
+    cat_raw = fields.get("类别", "")
+    cls = ("过程符合性审查" if "过程" in cat_raw
+           else ("文档质量审查" if "质量" in cat_raw else ""))
+    must_fix = 0
+    findings_total = 0
+    has_find_table = False
+    for t in parse_tables(text):
+        hdr = [str(h).strip() for h in t["header"]]
+        if not any("档位" in h for h in hdr):
+            continue
+        has_find_table = True
+        col = next(h for h in hdr if "档位" in h)
+        for _, cells in t["rows"]:
+            if not any(str(c).strip() for c in cells):
+                continue
+            findings_total += 1
+            if "必改" in row_get(cells, hdr, col):
+                must_fix += 1
+    has_check_table = any(
+        any("结果" in str(h) for h in t["header"])
+        and any("判据" in str(h) for h in t["header"])
+        for t in parse_tables(text))
+    return {"fields": fields, "class": cls,
+            "round": parse_round(fields.get("轮次", "")),
+            "route": parse_route_id(fields.get("路次", "")),
+            "conclusion": conclusion,
+            "agent_id": str(fields.get("agent_id", "")).strip().strip("`").strip(),
+            "must_fix": must_fix, "findings_total": findings_total,
+            "has_find_table": has_find_table, "has_check_table": has_check_table}
+
+
+def receipt_problems(pr: dict) -> list[str]:
+    p: list[str] = []
+    if not pr.get("class"):
+        p.append("缺类别")
+    if not pr.get("round"):
+        p.append("缺轮次")
+    if not pr.get("route"):
+        p.append("缺路次")
+    if not pr.get("conclusion"):
+        p.append("缺结论（合格或不合格）")
+    if not pr.get("agent_id"):
+        p.append("缺 agent_id")
+    if not pr.get("has_check_table"):
+        p.append("缺核对项表")
+    if not pr.get("has_find_table"):
+        p.append("缺发现清单表")
+    return p
+
+
+def subagent_ledger_rows(task_root) -> list[dict]:
+    p = Path(str(task_root or "")) / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+    if not p.is_file():
+        return []
+    out: list[dict] = []
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            out.append(json.loads(line))
+        except Exception:
+            continue
+    return out
+
+
+def review_ledger_path(task_root) -> Path:
+    return Path(str(task_root or "")) / "审查台账.jsonl"
+
+
+def review_ledger_rows(task_root) -> list[dict]:
+    p = review_ledger_path(task_root)
+    if not p.is_file():
+        return []
+    out: list[dict] = []
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            out.append(json.loads(line))
+        except Exception:
+            continue
+    return out
+
+
+def _abs_norm(raw, root) -> str:
+    p = Path(str(raw))
+    if not p.is_absolute():
+        p = Path(root) / p
+    return os.path.normcase(str(p.resolve()))
+
+
+def same_receipt(a, b, task_root) -> bool:
+    try:
+        if _abs_norm(a, task_root) == _abs_norm(b, task_root):
+            return True
+    except Exception:
+        pass
+    return str(a).replace("\\", "/").endswith(str(b).replace("\\", "/"))
+
+
+def review_closure(state: dict, manifest: dict | None = None) -> dict:
+    """核当前轮两类审查：拆分方案、每路回执、带 agent_id 的 done 与审查台账。"""
+    root = Path(str(state.get("task_root") or ""))
+    cur_round = int(state.get("review_round") or 1)
+    info = parse_review_plan(state)
+    errors = validate_review_plan(state, info, manifest, require_coverage=True)
+    routes = info.get("routes") or []
+    done_rows = [r for r in subagent_ledger_rows(root) if r.get("event") == "done"]
+    rev_rows = review_ledger_rows(root)
+    statuses: list[dict] = []
+    receipts_out: list[dict] = []
+    for r in routes:
+        if r.get("class") not in REVIEW_CLASSES:
+            continue
+        if r.get("round") not in (None, cur_round):
+            continue
+        rec_path = resolve_receipt_path(state, r["receipt"])
+        st = {"route": r["route"], "class": r["class"], "round": cur_round,
+              "receipt": str(rec_path) if rec_path else "", "state": "todo",
+              "problems": [], "must_fix": 0, "conclusion": "", "agent_id": ""}
+        if rec_path is None or not rec_path.is_file():
+            st["problems"].append("回执未到")
+            statuses.append(st)
+            continue
+        text = read_text(rec_path)
+        pr = parse_receipt_text(text)
+        probs = receipt_problems(pr)
+        if pr["class"] and pr["class"] != r["class"]:
+            probs.append(f"回执类别 {pr['class']} 与拆分方案 {r['class']} 不符")
+        if pr["round"] and pr["round"] != cur_round:
+            probs.append(f"回执轮次 R{pr['round']} 不是本轮 R{cur_round}")
+        if pr["route"] and pr["route"].upper() != r["route"].upper():
+            probs.append(f"回执路次 {pr['route']} 与拆分方案路次 {r['route']} 不符")
+        st.update(problems=probs, must_fix=pr["must_fix"],
+                  conclusion=pr["conclusion"], agent_id=pr["agent_id"],
+                  receipt_fp=sha8(rec_path))
+        if probs:
+            st["state"] = "todo"
+            statuses.append(st)
+            continue
+        matched_done = [
+            d for d in done_rows
+            if str(d.get("agent_id") or "").strip()
+            and d.get("agent_id") == pr["agent_id"]
+            and str(d.get("route") or "").upper() == r["route"].upper()
+            and str(d.get("review_class") or "") in ("", r["class"])
+            and (d.get("round") in (None, "", cur_round))
+            and (not d.get("receipt") or same_receipt(d.get("receipt"), rec_path, root))
+        ]
+        if not matched_done:
+            st["problems"].append("无带 agent_id 的子代理台账 done 记录")
+            statuses.append(st)
+            continue
+        matched_rev = [
+            x for x in rev_rows
+            if str(x.get("route") or "").upper() == r["route"].upper()
+            and int(x.get("round") or 0) == cur_round
+            and str(x.get("agent_id") or "") == pr["agent_id"]
+        ]
+        if not matched_rev:
+            st["problems"].append("审查台账缺本路本行（或轮次、agent_id 不符）")
+            statuses.append(st)
+            continue
+        if pr["conclusion"] == "合格" and pr["must_fix"] == 0:
+            st["state"] = "ok"
+            receipts_out.append({"class": r["class"], "route": r["route"],
+                                 "round": cur_round, "path": str(rec_path),
+                                 "fp": st.get("receipt_fp", ""),
+                                 "agent_id": pr["agent_id"]})
+        else:
+            st["state"] = "fail"
+            if pr["conclusion"] == "不合格":
+                st["problems"].append("结论不合格")
+            if pr["must_fix"]:
+                st["problems"].append(f"必改项 {pr['must_fix']} 条未清零")
+        statuses.append(st)
+    pending = [s for s in statuses if s["state"] == "todo"]
+    fails = [s for s in statuses if s["state"] == "fail"]
+    return {"plan": str(info.get("path") or ""), "plan_errors": errors,
+            "routes": statuses, "pending": pending, "fails": fails,
+            "closed": bool(not errors and statuses and not pending and not fails),
+            "receipts": receipts_out}
+
+
+def plan_round_problem(state: dict, round_no: int) -> str:
+    """拆分方案是否有本轮两类路由行；轮次列空算通用。"""
+    info = parse_review_plan(state)
+    routes = [r for r in info.get("routes") or []
+              if r.get("class") in REVIEW_CLASSES
+              and r.get("round") in (None, round_no)]
+    missing = [c for c in REVIEW_CLASSES if not any(r["class"] == c for r in routes)]
+    if missing:
+        return (f"拆分方案没有第 {round_no} 轮的{'、'.join(missing)}路；"
+                f"按 D-5-5 补本轮路由再收工")
+    return ""
+
+
+def next_review_instruction(state: dict, prefix: str = "") -> str:
+    """给出下一路审查子代理的完整 Agent 调用参数。"""
+    lines: list[str] = []
+    if prefix:
+        lines.append(prefix)
+    summary = review_closure(state)
+    if summary["plan_errors"]:
+        lines.append("拆分方案未过：\n- " + "\n- ".join(summary["plan_errors"]))
+        return "\n".join(lines)
+    target = next((s for s in summary["routes"] if s["state"] == "todo"), None)
+    if target is None:
+        if summary["fails"]:
+            lines.append("本轮审查有不合格或必改项：")
+            for s in summary["fails"]:
+                lines.append(f"- {s['route']}（{s['class']}）：{'；'.join(s['problems'])}")
+        return "\n".join(lines)
+    info = parse_review_plan(state)
+    row = next((x for x in info.get("routes") or []
+                if x["route"] == target["route"] and x["class"] == target["class"]), {})
+    step_dir = Path(str(state.get("step_dir") or ""))
+    task_root = Path(str(state.get("task_root") or ""))
+    target_path = step_dir
+    rng = str(row.get("ranges") or "")
+    m = re.match(r"^\s*([^:：|]+?)\s*(?:[:：|]\s*\d+.*)?$", rng)
+    if m:
+        raw = m.group(1).strip().strip("`")
+        if raw:
+            for base in (step_dir, task_root):
+                cand = base / raw
+                if cand.exists():
+                    target_path = cand
+                    break
+    round_no = int(state.get("review_round") or 1)
+    work_item = str(state.get("work_item") or state.get("batch") or "")
+    receipt_raw = row.get("receipt") or ""
+    receipt = str(resolve_receipt_path(state, receipt_raw) or receipt_raw)
+    lines += [
+        f"下一路审查调用：轮次 R{round_no}｜路次 {target['route']}｜类别 {target['class']}",
+        "Agent 调用参数：",
+        f'  description: "审查 {target["route"]} R{round_no}"',
+        '  subagent_type: "general-purpose"',
+        "  prompt: |",
+        "    模式: 单件",
+        f"    类别: {target['class']}",
+        f"    轮次: R{round_no}",
+        f"    路次: {target['route']}",
+        f"    任务根: {task_root}",
+        f"    目标: {target_path}",
+        f"    回执: {receipt}",
+        f"    任务: 工作项 {work_item}",
+        "    独立: 是",
+        f"    拆分方案: {info.get('path') or ''}",
+        "",
+        "按拆分方案本路输入行段、判据与检查项起子代理审查；回执只由该子代理写，不改被审件；"
+        "回执照 D-5-3/D-5-4 写全，agent_id 栏留空由收工钩子回填。",
+    ]
+    return "\n".join(lines)
+
+
+def compute_snapshot_fp(state: dict) -> str:
+    """冻结快照指纹：正式产出、生成说明与审查拆分方案逐件入哈希。"""
+    step_dir = Path(str(state.get("step_dir") or ""))
+    files: list[Path] = list(formal_outputs(step_dir))
+    gen = step_dir / "生成说明.md"
+    if gen.is_file():
+        files.append(gen)
+    files += [p for p in sorted(step_dir.glob("审查拆分方案*.md")) if p.is_file()]
+    h = hashlib.sha256()
+    for p in sorted({str(f.resolve()) for f in files}):
+        q = Path(p)
+        try:
+            rel = q.relative_to(step_dir.resolve()).as_posix()
+        except Exception:
+            rel = q.name
+        h.update(rel.encode("utf-8"))
+        h.update(b"\0")
+        h.update(q.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()[:8]
+
+
+# F6 模型 3.0 步内闭环：2026-12-16

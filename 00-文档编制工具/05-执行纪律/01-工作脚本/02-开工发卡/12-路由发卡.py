@@ -114,7 +114,8 @@ def example_for(task_root: Path) -> str:
 def find_step_dir(root: Path, step: str, profile: dict | None = None):
     glob = ((profile or {}).get("steps") or {}).get("discover", "*-产出.md")
     for p in root.rglob("*"):
-        if p.is_dir() and p.name == step and (artifact(p, 1) or any(p.glob(glob))):
+        if (p.is_dir() and p.name == step
+                and (artifact(p, 1) or any(p.glob(glob)) or (p / "路由卡.md").is_file())):
             return p
     return None
 
@@ -133,6 +134,64 @@ def fill_from_step(args, step: dict) -> None:
 def card_header(args, step: dict, focus: str, nonce: str, now: str,
                 segment: dict, stop: dict, grade: str,
                 task_root: Path, model_version: str = "") -> str:
+    if str(model_version or "") == "3.0":
+        substeps = step.get("substeps") or []
+        sub_text = "\n".join(
+            f"- {s.get('id', '')} {s.get('name', '')}（原步 {s.get('orig_steps', '')}）："
+            f"{'；'.join(s.get('outputs') or []) or '（未列产出）'}"
+            for s in substeps) or "- （清单未列工序）"
+        readings = step.get("required_reading") or []
+        reading_lines = []
+        for r in readings:
+            if isinstance(r, dict):
+                reading_lines.append(
+                    f"- {r.get('kind', '依据')} `{r.get('path', '')}` 行 "
+                    f"{r.get('start', '')}-{r.get('end', '')}：{r.get('purpose', '')}")
+            else:
+                reading_lines.append(f"- {r}")
+        reading_text = "\n".join(reading_lines) or "- （按本步必读规则、模板与范例；发卡前补必读范围）"
+        outputs = "；".join(step.get("outputs") or []) or args.output or "（未填）"
+        crit = step.get("criteria", {}).get("clause") or args.criteria
+        stop_text = step.get("stop") or "按等级停点"
+        forbidden = step.get("forbidden") or "全库、别步产出、别路回执"
+        return f"""# 路由卡 {args.step}
+
+| 栏目 | 内容 |
+|---|---|
+| 步号 | {args.step} |
+| 名称 | {step.get('name', args.name)} |
+| 阶段 | 模型 3.0 七步制 |
+| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。有必改项须修改再审，最多三轮，三轮不合格冻结交确认人。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。 |
+| 必读依据 | 见下方必读依据清单 |
+| 产出 | {outputs} |
+| 判据 | {crit} |
+| 轮次上限 | {int(step.get('max_rounds') or 3)} 轮（首审加两次复审） |
+| 停点与授权 | {stop_text} |
+| 禁止读项 | {forbidden} |
+| 工作项 | {focus} |
+| 焦点 | {focus} |
+| 批次 | {args.batch} |
+| 工作目录 | {args.work_dir or step.get('work_dir') or args.step} |
+| 代理 | {args.agent or '主笔'} |
+| nonce | {nonce} |
+| 发卡时间 | {now} |
+
+## 审查预告
+
+本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查有必改项须修改后再审，最多三轮；三轮后仍不合格冻结交确认人。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。
+
+## 必读依据清单
+
+{reading_text}
+
+## 工序清单
+
+{sub_text}
+
+## 要求
+
+读前留读迹与 read_id 并写研读记录；未读全不许写正式产出。产出须附生成说明，按产出位置逐项写依据类别、依据来源、落实方式、取舍与未落项。进入待审查后只可调用 Agent 起审查子代理；两类全部合格且必改清零才发下一步卡。
+"""
     inputs = "\n".join(f"- `{x}`" for x in args.input) or "- （未填，开工前补）"
     rules = required_rules(args.step)
     review = required_review_rules(grade)
@@ -480,6 +539,14 @@ def main() -> int:
         "write_precheck": bool(old_state.get("write_precheck")),
         "source_lock": bool(old_state.get("source_lock")),
         "card_kind": "步骤卡",
+        "model_version": old_state.get("model_version") or "2.0",
+        "phase": ("待读依据" if str(old_state.get("model_version") or "") == "3.0"
+                  else old_state.get("phase", "")),
+        "review_round": 0,
+        "review_plan": "",
+        "snapshot_fp": "",
+        "final_receipts": [],
+        "read_requirements": [],
         "stop_attempts": 0,
         "passed": False,
         "issued_at": now,
