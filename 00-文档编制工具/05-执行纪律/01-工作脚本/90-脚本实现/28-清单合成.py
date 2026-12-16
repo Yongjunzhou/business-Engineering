@@ -318,10 +318,10 @@ def cmd_audit(args) -> int:
     print(f"共 {len(rows)} 本；现行 {len(rows) - len(bad)}；待办 {len(bad)}")
 
     rule = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
-            / "03-逐步执行" / "60-规则对账.py")
+            / "05-现行命令" / "09-收口维护.py")
     if rule.is_file():
         rr = subprocess.run(
-            [sys.executable, str(rule)],
+            [sys.executable, str(rule), "规则对账"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=60,
         )
@@ -335,10 +335,10 @@ def cmd_audit(args) -> int:
         print("规则模型闭合")
 
     trace = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
-             / "03-逐步执行" / "64-追溯核对.py")
+             / "05-现行命令" / "09-收口维护.py")
     if trace.is_file():
         rr = subprocess.run(
-            [sys.executable, str(trace), "核对"],
+            [sys.executable, str(trace), "追溯核对", "核对"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=120,
         )

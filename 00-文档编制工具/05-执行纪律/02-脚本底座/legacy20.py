@@ -110,8 +110,8 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
         errors.append("04号防偷懒：缺事实句表；按 D-3-1-14 逐条写断言与来源")
     else:
         r06 = subprocess.run(
-            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "06-事实句表核对.py"),
-             str(fact), "--root", str(ROOT)],
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+             "事实句核对", str(fact), "--root", str(ROOT)],
             cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=120,
         )
@@ -137,8 +137,8 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
             errors.append("主张表锚核未跑：入口文件「目录位置」找不到定稿正文")
         else:
             r78 = subprocess.run(
-                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "78-主张表锚核.py"),
-                 "核对", "--body", str(body), "--table", str(claim)],
+                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+                 "主张表锚核", "核对", "--body", str(body), "--table", str(claim)],
                 cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=120,
             )
@@ -146,10 +146,10 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
                 errors.append("78-主张表锚核未过：\n" + _tail(r78))
     if str(st.get("model_version") or "") == "2.0":
         if claim is not None:
-            chk80 = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "80-主张表套话核对.py"
+            chk80 = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
             if chk80.is_file():
                 r80 = subprocess.run(
-                    [sys.executable, str(chk80), str(claim)],
+                    [sys.executable, str(chk80), "主张表套话", str(claim)],
                     cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8",
                     errors="replace", timeout=60,
                 )
@@ -159,8 +159,8 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
         d3 = find_process_doc(str(sd), "D-1-3", "7.4")
         if d3.is_file():
             r54 = subprocess.run(
-                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "54-收口五问核对.py"),
-                 str(d3), "--task-root", str(root)],
+                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"),
+                 "收口五问", str(d3), "--task-root", str(root)],
                 cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=60,
             )
@@ -214,8 +214,8 @@ def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
                   require_evidence: bool = False,
                   require_independent: bool = False,
                   allowed_agent_ids: list[str] | None = None) -> subprocess.CompletedProcess:
-    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
-           step_dir, "--task-root", task_root]
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"),
+           "回执核对", step_dir, "--task-root", task_root]
     if require_poison:
         cmd.append("--require-poison-key")
     if poison_key:
@@ -237,8 +237,8 @@ def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
 
 def reader_check(step_dir: str, task_root: str, min_routes: int,
                  title_source: str = "", questions: bool = False) -> subprocess.CompletedProcess:
-    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "34-读者回执核对.py"),
-           step_dir, "--task-root", task_root, "--min-routes", str(min_routes),
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"),
+           "读者回执", step_dir, "--task-root", task_root, "--min-routes", str(min_routes),
            "--require-confirm-event"]
     if questions:
         cmd += ["--reader-questions"]
@@ -256,8 +256,8 @@ def backfill_check(step_dir: str, task_root: str, step: str, title_step: str,
     d3 = find_process_doc(step_dir, "D-1-3", step)
     if not d3.is_file():
         return subprocess.CompletedProcess([], 1, "", f"缺结果件：{d3.name}")
-    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "35-改题回填核对.py"),
-           str(d3), "--task-root", task_root, "--title-step", title_step]
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"),
+           "改题回填", str(d3), "--task-root", task_root, "--title-step", title_step]
     if form_artifact:
         cmd += ["--form-artifact", form_artifact]
     return subprocess.run(
@@ -665,7 +665,8 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print(f"pilot 已过期或未写 pilot_until：{until or '空'}", file=sys.stderr)
                 return 2
         cmd29 = [sys.executable,
-                 str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
+                 str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"),
+                 "时间核对",
                  "--task-root", st["task_root"], "--step-dir", st["step_dir"]]
         if st.get("agent_events"):
             cmd29 += ["--pilot", "--reader-events", "--tolerance-minutes", "2"]
@@ -703,8 +704,8 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                       file=sys.stderr)
                 return 2
             cmd70 = [sys.executable,
-                     str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "70-断言核对.py"),
-                     str(arts[0]),
+                     str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+                     "断言核对", str(arts[0]),
                      "--ledger", str(Path(st["task_root"]) / "取证事件.jsonl")]
             r70 = subprocess.run(cmd70, capture_output=True, text=True,
                                  encoding="utf-8", errors="replace", timeout=60)
@@ -777,10 +778,10 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
             print("子代理闸未闭合：\n" + "\n".join(f"- {e}" for e in split_errors),
                   file=sys.stderr)
             return 2
-        tpl = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"
+        tpl = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "06-结构核对.py"
         if tpl.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
-                [sys.executable, str(tpl), st["step_dir"],
+                [sys.executable, str(tpl), "模板核对", st["step_dir"],
                  "--profile", st.get("profile", "doc-authoring"),
                  "--only", "D-1-1,D-1-2", "--mode", "auto"],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -793,10 +794,10 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("模板核对未过，先改再收工：\n" + "\n".join(tail),
                       file=sys.stderr)
                 return 2
-        contract = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"
+        contract = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
         if contract.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
-                [sys.executable, str(contract),
+                [sys.executable, str(contract), "承重件核对",
                  "--task-root", st["task_root"], "--step-dir", st["step_dir"],
                  "--profile", st.get("profile", "doc-authoring")],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -809,10 +810,10 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("承重件核对未过，先改再收工：\n" + "\n".join(tail),
                       file=sys.stderr)
                 return 2
-        rule = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "60-规则对账.py"
+        rule = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
         if rule.is_file():
             rc = subprocess.run(
-                [sys.executable, str(rule)],
+                [sys.executable, str(rule), "规则对账"],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=60,
             )
@@ -823,10 +824,10 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("规则模型未闭合，先改再收工：\n" + "\n".join(tail),
                       file=sys.stderr)
                 return 2
-        ex = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "67-范例类型核对.py"
+        ex = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
         if ex.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
-                [sys.executable, str(ex), "--task-root", st["task_root"],
+                [sys.executable, str(ex), "范例类型核对", "--task-root", st["task_root"],
                  "--step-dir", st["step_dir"], "--strict"],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=60,
@@ -838,10 +839,10 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("范例类型核对未过（缺按类型范例），先改再收工：\n"
                       + "\n".join(tail), file=sys.stderr)
                 return 2
-        proc = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "65-过程件核对.py"
+        proc = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
         if proc.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
-                [sys.executable, str(proc),
+                [sys.executable, str(proc), "过程件核对",
                  "--task-root", st["task_root"], "--step-dir", st["step_dir"]],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=120,
@@ -853,9 +854,9 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("过程件核对未过（次序、审核指纹或例证），先改再收工：\n"
                       + "\n".join(tail), file=sys.stderr)
                 return 2
-        newchk = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "79-外部证据与模板核对.py"
+        newchk = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
         if newchk.is_file():
-            cmd79 = [sys.executable, str(newchk), "--task-root", st["task_root"],
+            cmd79 = [sys.executable, str(newchk), "外部证据核对", "--task-root", st["task_root"],
                      "--step-dir", st["step_dir"]]
             if str(st.get("model_version") or "") == "2.0":
                 cmd79.append("--require-external")
@@ -868,10 +869,10 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("外部证据与模板核对未过，先改再收工：\n" + "\n".join(tail),
                       file=sys.stderr)
                 return 2
-        idle = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "66-空转检出.py"
+        idle = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"
         if idle.is_file():
             rc = subprocess.run(
-                [sys.executable, str(idle), st["step_dir"]],
+                [sys.executable, str(idle), "空转检出", st["step_dir"]],
                 capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=60,
             )

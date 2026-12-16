@@ -221,8 +221,8 @@ def run_checks(step_dir: str, mode: str = "strict",
     """运行五查总跑子进程；钩子与提示词模型共用。"""
     cmd = [
         sys.executable,
-        str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"),
-        step_dir, "--mode", mode, "--role", role, "--profile", profile,
+        str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"),
+        "总跑", step_dir, "--mode", mode, "--role", role, "--profile", profile,
     ]
     if not ledger:
         cmd.append("--no-ledger")

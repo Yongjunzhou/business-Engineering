@@ -62,7 +62,7 @@
           ]
         },
         {
-          "detector": "31-路径核对.py",
+          "detector": "72-路径核对.py",
           "subcommand": "",
           "exit_code": 1,
           "scope": [

@@ -129,7 +129,7 @@ def item_detectors(name: str) -> list[str]:
     if "阅读记录" in name or "读据" in name:
         return ["18-读据核对.py", "06-事实句表核对.py"]
     if "点检表" in name:
-        return ["33-承重件核对.py", "31-路径核对.py"]
+        return ["33-承重件核对.py", "72-路径核对.py"]
     if "读者回执" in name or "终读回执" in name:
         return ["34-读者回执核对.py"]
     if "审查回执" in name:

@@ -255,7 +255,7 @@
     {
       "type": "核",
       "from": "rule:RL-1",
-      "to": "detector:31-路径核对.py",
+      "to": "detector:72-路径核对.py",
       "source": "规则登记表"
     },
     {
@@ -350,42 +350,6 @@
     },
     {
       "type": "证",
-      "from": "detector:31-路径核对.py",
-      "to": "sample:77-承重句正样",
-      "source": "规则登记表或待补"
-    },
-    {
-      "type": "证",
-      "from": "detector:31-路径核对.py",
-      "to": "sample:77-承重句负样",
-      "source": "规则登记表或待补"
-    },
-    {
-      "type": "证",
-      "from": "detector:31-路径核对.py",
-      "to": "sample:红线1-读据正样",
-      "source": "规则登记表或待补"
-    },
-    {
-      "type": "证",
-      "from": "detector:31-路径核对.py",
-      "to": "sample:红线1-读据负样",
-      "source": "规则登记表或待补"
-    },
-    {
-      "type": "证",
-      "from": "detector:31-路径核对.py",
-      "to": "sample:红线1-路径正样",
-      "source": "规则登记表或待补"
-    },
-    {
-      "type": "证",
-      "from": "detector:31-路径核对.py",
-      "to": "sample:红线1-路径负样",
-      "source": "规则登记表或待补"
-    },
-    {
-      "type": "证",
       "from": "detector:33-承重件核对.py",
       "to": "sample:待补",
       "source": "规则登记表或待补"
@@ -394,6 +358,42 @@
       "type": "证",
       "from": "detector:34-读者回执核对.py",
       "to": "sample:待补",
+      "source": "规则登记表或待补"
+    },
+    {
+      "type": "证",
+      "from": "detector:72-路径核对.py",
+      "to": "sample:77-承重句正样",
+      "source": "规则登记表或待补"
+    },
+    {
+      "type": "证",
+      "from": "detector:72-路径核对.py",
+      "to": "sample:77-承重句负样",
+      "source": "规则登记表或待补"
+    },
+    {
+      "type": "证",
+      "from": "detector:72-路径核对.py",
+      "to": "sample:红线1-读据正样",
+      "source": "规则登记表或待补"
+    },
+    {
+      "type": "证",
+      "from": "detector:72-路径核对.py",
+      "to": "sample:红线1-读据负样",
+      "source": "规则登记表或待补"
+    },
+    {
+      "type": "证",
+      "from": "detector:72-路径核对.py",
+      "to": "sample:红线1-路径正样",
+      "source": "规则登记表或待补"
+    },
+    {
+      "type": "证",
+      "from": "detector:72-路径核对.py",
+      "to": "sample:红线1-路径负样",
       "source": "规则登记表或待补"
     },
     {

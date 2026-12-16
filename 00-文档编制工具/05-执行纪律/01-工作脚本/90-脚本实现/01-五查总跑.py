@@ -255,8 +255,8 @@ def _model20_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
             out.append(finding(step, 真查_NAME, "cite_rows", why,
                                file=cite.name, severity=FAIL))
         r = subprocess.run(
-            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "18-读据核对.py"),
-             str(cite), "--task-root", str(task_root), "--require-read-id"],
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+             "读据核对", str(cite), "--task-root", str(task_root), "--require-read-id"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if r.returncode != 0:
             tail = "；".join(x for x in (r.stdout or r.stderr or "").splitlines() if x.strip())[-160:]
@@ -278,13 +278,13 @@ def _model20_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
     if not reads:
         out.append(finding(step, 异查_NAME, "missing_read_events",
                            "取证事件.jsonl 无读事件；外部证据来源不可核", severity=FAIL))
-    chk79 = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "79-外部证据与模板核对.py"
+    chk79 = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
     if not chk79.is_file():
         out.append(finding(step, 异查_NAME, "missing_check79",
                            "缺 79-外部证据与模板核对.py；模板复制与自证空洞未真跑", severity=FAIL))
     else:
         r = subprocess.run(
-            [sys.executable, str(chk79), "--task-root", str(task_root),
+            [sys.executable, str(chk79), "外部证据核对", "--task-root", str(task_root),
              "--step-dir", str(step_dir), "--require-external", "--hollow-root"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if r.returncode != 0:
@@ -438,8 +438,8 @@ def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
                            "缺生成说明.md（模板 D-5-2）", severity=FAIL))
     else:
         r = subprocess.run(
-            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "81-生成说明核对.py"),
-             str(gen)],
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"),
+             "生成说明核对", str(gen)],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if r.returncode != 0:
             tail = "；".join(x for x in (r.stdout or r.stderr or "").splitlines() if x.strip())[-200:]
@@ -812,37 +812,37 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
 
     p_result = role_path(step_dir, profile, "result")
     task_root = ctx.get("task_root") or find_task_root(Path(step_dir))
-    for key, script in (
-        ("path_check", "31-路径核对.py"),
-        ("section_check", "32-落点核对.py"),
-        ("nine_check", "68-九项核对.py"),
-        ("purpose_check", "40-目的核对.py"),
-        ("mainline_check", "41-主线核对.py"),
-        ("landing_check", "42-落证核对.py"),
-        ("scan_check", "43-扫描裁定核对.py"),
-        ("coverage_check", "46-概念覆盖.py"),
-        ("incidence_check", "47-行号核对.py"),
-        ("digit_name_check", "48-数字名候选.py"),
-        ("cross_step_check", "49-跨步对账.py"),
-        ("heading_count_check", "50-节数核对.py"),
-        ("paragraph_check", "51-段数核对.py"),
-        ("single_char_check", "45-单字扫描.py"),
-        ("framework_check", "52-框架题核对.py"),
-        ("walkthrough_check", "53-通读清单核对.py"),
-        ("closeout_check", "54-收口五问核对.py"),
-        ("commit_confirm_check", "55-提交确认核对.py"),
+    for key, command_file, subcommand in (
+        ("path_check", "05-证据核对.py", "路径核对"),
+        ("section_check", "05-证据核对.py", "落点核对"),
+        ("nine_check", "06-结构核对.py", "九项核对"),
+        ("purpose_check", "07-形式扫描.py", "目的核对"),
+        ("mainline_check", "07-形式扫描.py", "主线核对"),
+        ("landing_check", "05-证据核对.py", "落证核对"),
+        ("scan_check", "08-审查抽检.py", "扫描裁定"),
+        ("coverage_check", "07-形式扫描.py", "概念覆盖"),
+        ("incidence_check", "05-证据核对.py", "行号核对"),
+        ("digit_name_check", "07-形式扫描.py", "数字名候选"),
+        ("cross_step_check", "06-结构核对.py", "跨步对账"),
+        ("heading_count_check", "06-结构核对.py", "节数核对"),
+        ("paragraph_check", "06-结构核对.py", "段数核对"),
+        ("single_char_check", "07-形式扫描.py", "单字扫描"),
+        ("framework_check", "06-结构核对.py", "框架题核对"),
+        ("walkthrough_check", "06-结构核对.py", "通读清单"),
+        ("closeout_check", "09-收口维护.py", "收口五问"),
+        ("commit_confirm_check", "09-收口维护.py", "提交确认"),
     ):
         if not profile.get(key) or not p_result:
             continue
         r = subprocess.run(
-            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / script),
-             str(p_result), "--task-root", str(task_root)],
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / command_file),
+             subcommand, str(p_result), "--task-root", str(task_root)],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=60,
         )
         if r.returncode != 0:
             detail = "；".join(x for x in (r.stdout or "").splitlines() if x.strip())[-200:]
-            out.append(finding(step, 齐查_NAME, key, detail or f"{script} 未过",
+            out.append(finding(step, 齐查_NAME, key, detail or f"{command_file} {subcommand} 未过",
                                file=p_result.name, severity=FAIL))
 
     return out
@@ -992,8 +992,8 @@ def 真查_run(step_dir, ctx: dict) -> list[dict]:
 
     if ctx.get("run09", True):
         cmd = [sys.executable,
-               str(ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本" / "03-逐步执行" / "18-读据核对.py"),
-               str(src)]
+               str(ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+               "读据核对", str(src)]
         snap = ctx.get("snapshot_dir")
         if snap:
             cmd += ["--snapshot-dir", str(snap)]

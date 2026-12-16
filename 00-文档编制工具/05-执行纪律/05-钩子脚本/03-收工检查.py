@@ -106,7 +106,8 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         if nxt:
             wi = f"{st.get('batch', '')}-{nxt.get('id', '')}"
             cmd = [sys.executable,
-                   str(TOOL_DIR / "01-工作脚本" / "02-开工发卡" / "12-路由发卡.py"),
+                   str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"),
+                   "发卡",
                    "--task-root", str(task_root), "--batch", str(st.get("batch", "")),
                    "--work-item", wi, "--manifest", str(mp)]
             env = dict(os.environ)

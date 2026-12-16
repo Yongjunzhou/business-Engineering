@@ -61,7 +61,7 @@ def record_prompt(data: dict) -> None:
 
 
 ROOT = Path(__file__).resolve().parents[3]
-TOOL = Path(__file__).resolve().parents[1] / "01-工作脚本" / "03-逐步执行" / "77-承重句签收.py"
+TOOL = Path(__file__).resolve().parents[1] / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
 
 AUTHORING_SKILLS = re.compile(r"/(?:doc-authoring|next-chapter)\b")
 WRITE_VERB = r"(?<![填书描抄默])写"
@@ -408,7 +408,7 @@ def start_batch(rec: dict) -> list[str]:
     if manifest is None:
         return ["入口预检：清单未冻结，未开工。先按 00 号 6.2 解析并冻结清单。"]
     tool = (Path(__file__).resolve().parents[1]
-            / "01-工作脚本" / "02-开工发卡" / "11-批次开工.py")
+            / "01-工作脚本" / "05-现行命令" / "02-批次管理.py")
     profile = rec.get("profile") or "doc-authoring"
     try:
         mdata = json.loads(manifest.read_text(encoding="utf-8"))
@@ -416,7 +416,7 @@ def start_batch(rec: dict) -> list[str]:
             profile = str(mdata["profile"])
     except Exception:
         pass
-    cmd = [sys.executable, str(tool),
+    cmd = [sys.executable, str(tool), "开工",
            "--guide", str(ROOT / rec["guide"]),
            "--profile", profile,
            "--batch", rec["batch"],
@@ -483,7 +483,7 @@ def precheck_active(root: Path, st: dict, step_id: str) -> list[str]:
     if table and doc.is_file() and TOOL.is_file():
         try:
             cp2 = subprocess.run(
-                [sys.executable, str(TOOL), "--table", str(table), "--doc", str(doc)],
+                [sys.executable, str(TOOL), "承重句签收", "--table", str(table), "--doc", str(doc)],
                 capture_output=True, text=True, encoding="utf-8",
                 errors="replace", timeout=10)
             if cp2.returncode == 0:

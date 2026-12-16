@@ -433,9 +433,9 @@ def 收口(args) -> int:
     if pending:
         print("收口前仍有未过步：" + "、".join(sorted(pending)))
         return 1
-    audit = (Path(__file__).resolve().parents[1] / "03-逐步执行" / "52-状态审计.py")
+    audit = (Path(__file__).resolve().parents[1] / "05-现行命令" / "02-批次管理.py")
     if audit.is_file():
-        cp = subprocess.run([sys.executable, str(audit), str(root)],
+        cp = subprocess.run([sys.executable, str(audit), "审计", str(root)],
                             capture_output=True, text=True, encoding="utf-8",
                             errors="replace", timeout=30)
         if cp.returncode != 0:
@@ -479,9 +479,9 @@ def 暂停(args) -> int:
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     })
     if args.out and args.version > 0 and args.machine.strip():
-        packer = Path(__file__).resolve().parents[2] / "08-发布代理" / "02-包格式表.py"
+        packer = Path(__file__).resolve().parents[2] / "08-发布代理" / "04-发布代理.py"
         r = subprocess.run(
-            [sys.executable, str(packer), "打包", "--task-root", str(root),
+            [sys.executable, str(packer), "包格式", "打包", "--task-root", str(root),
              "--out", args.out, "--version", str(args.version),
              "--machine", args.machine.strip(), "--work-item", args.work_item],
             capture_output=True, text=True, encoding="utf-8", errors="replace",

@@ -150,7 +150,7 @@ def 发布_main() -> int:
 
     task_root = Path(args.task_root).resolve()
 
-    broker = Path(__file__).resolve().parents[2] / "08-发布代理" / "01-发布正本.py"
+    broker = Path(__file__).resolve().parents[2] / "08-发布代理" / "04-发布代理.py"
     if not broker.is_file():
         print(f"发布 broker 不存在：{broker}；正本只由 broker 写，拒发布。")
         return 2
@@ -173,7 +173,7 @@ def 发布_main() -> int:
             if st.get(key):
                 payload[key] = st[key]
     r = subprocess.run(
-        [sys.executable, str(broker)],
+        [sys.executable, str(broker), "正本"],
         input=json.dumps(payload, ensure_ascii=False),
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
@@ -188,12 +188,12 @@ INFRA_RECEIPT = ("审查回执", "冷读回执", "对抗回执", "代理回执",
 
 
 def _broker(payload: dict) -> int:
-    broker = Path(__file__).resolve().parents[2] / "08-发布代理" / "01-发布正本.py"
+    broker = Path(__file__).resolve().parents[2] / "08-发布代理" / "04-发布代理.py"
     if not broker.is_file():
         print(f"发布 broker 不存在：{broker}；正本只由 broker 写，拒发布。")
         return 2
     r = subprocess.run(
-        [sys.executable, str(broker)], input=json.dumps(payload, ensure_ascii=False),
+        [sys.executable, str(broker), "正本"], input=json.dumps(payload, ensure_ascii=False),
         capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if r.stdout:

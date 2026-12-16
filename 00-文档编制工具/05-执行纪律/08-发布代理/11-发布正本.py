@@ -188,14 +188,14 @@ def read_basis(step: str, step_dir: Path) -> dict:
 
 
 def coverage_fail(step: str, root: Path, step_dir: Path) -> tuple[bool, str]:
-    tool = Path(__file__).resolve().parents[1] / "01-工作脚本" / "03-逐步执行"
+    tool = Path(__file__).resolve().parents[1] / "01-工作脚本" / "05-现行命令"
     d1 = find_process_doc(step_dir, "D-1-1", step)
     if not d1.is_file():
         return True, "缺 D-1-1 研读记录；先读规则与范例，再发内容"
     runs = [
-        [sys.executable, str(tool / "18-读据核对.py"), str(d1),
+        [sys.executable, str(tool / "05-证据核对.py"), "读据核对", str(d1),
          "--task-root", str(root), "--require-read-id"],
-        [sys.executable, str(tool / "33-承重件核对.py"),
+        [sys.executable, str(tool / "05-证据核对.py"), "承重件核对",
          "--task-root", str(root), "--step-dir", str(step_dir),
          "--only-coverage"],
     ]

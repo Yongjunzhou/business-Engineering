@@ -185,20 +185,20 @@ def 批次_main() -> int:
     receipts = sorted(root.rglob("*语义审查回执.md"))
     if required and not receipts:
         problems.append(("语义审查", "要求语义审查，但没有回执"))
-    checker = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"
+    checker = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"
     for rp in receipts:
         rr = subprocess.run(
-            [sys.executable, str(checker), str(rp), "--task-root", str(root)],
+            [sys.executable, str(checker), "回执核对", str(rp), "--task-root", str(root)],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=60,
         )
         if rr.returncode != 0:
             problems.append(("语义审查", f"语义审查回执未过：{rp.relative_to(root)}"))
 
-    rule = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "60-规则对账.py"
+    rule = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
     if rule.is_file():
         rr = subprocess.run(
-            [sys.executable, str(rule)],
+            [sys.executable, str(rule), "规则对账"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=60,
         )
@@ -206,10 +206,10 @@ def 批次_main() -> int:
             fails = [x for x in (rr.stdout or "").splitlines() if "[FAIL]" in x]
             problems.append(("规则模型", "规则模型未闭合：" + ("；".join(fails[:5]) or "见 60 号输出")))
 
-    trace = TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "64-追溯核对.py"
+    trace = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
     if trace.is_file():
         rr = subprocess.run(
-            [sys.executable, str(trace), "核对"],
+            [sys.executable, str(trace), "追溯核对", "核对"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=120,
         )

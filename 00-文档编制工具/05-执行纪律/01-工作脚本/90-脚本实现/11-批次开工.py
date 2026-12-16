@@ -299,13 +299,13 @@ def main() -> int:
 
     if profile.get("admission_required"):
         tool71 = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
-                  / "01-接入准备" / "71-准入核对.py")
+                  / "05-现行命令" / "01-清单接入.py")
         checklist = manifest_path.parent / "准入清单.json"
         if not checklist.is_file():
             print(f"档型要求准入清单，{checklist.name} 不在；第二至六条与第八条按未查，拒开工")
             return 1
         r71 = subprocess.run(
-            [sys.executable, str(tool71), "--guide", str(guide),
+            [sys.executable, str(tool71), "准入", "--guide", str(guide),
              "--manifest", str(manifest_path), "--checklist", str(checklist)],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=60,
