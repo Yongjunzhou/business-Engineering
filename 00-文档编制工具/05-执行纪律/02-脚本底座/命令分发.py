@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import importlib.util
+import inspect
 import json
 import sys
 from pathlib import Path
@@ -41,7 +42,14 @@ def _run_impl(tool: Path, impl_rel: str, args: list[str]) -> int:
     old_argv = list(sys.argv)
     sys.argv = [str(p)] + list(args)
     try:
-        rc = mod.main()
+        fn = mod.main
+        try:
+            req = [q for q in inspect.signature(fn).parameters.values()
+                   if q.kind in (q.POSITIONAL_ONLY, q.POSITIONAL_OR_KEYWORD)
+                   and q.default is inspect.Parameter.empty]
+        except (TypeError, ValueError):
+            req = []
+        rc = fn(list(args)) if req else fn()
         return int(rc) if isinstance(rc, int) else 0
     except SystemExit as exc:
         code = exc.code
