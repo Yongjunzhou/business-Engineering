@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""发布 broker：唯一写正本的非交互入口。
+"""发布代理引擎：发布正本、包格式表、台账核对。
 
-JSON 入，回执出，退出码 0 或 2。
-输入字段：step、from、out、task_root；可选 token_expires（YYYY-MM-DD HH:MM:SS）。
-回退：输入 mode 写 restore，带 out、task_root 与 fp，按快照索引恢复，记 restore 事件。
-发布覆盖正本之前，旧件先存任务根 `快照/`，并记 `快照索引.jsonl`。
+命令入口为 08-发布代理/04-发布代理.py；
+本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+from 脚本底座 import (  # noqa: E402
+    Ledger, atomic_write_text, claim_document, document_conflict, ensure_utf8,
+    find_process_doc, load_profile, parse_tables, publish_stages, read_text,
+    session_id, sha8,
+)
+import legacy20  # noqa: E402
+from 工作项状态 import read_state  # noqa: E402
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
@@ -310,7 +320,7 @@ def restore(payload: dict) -> int:
     return 0
 
 
-def main() -> int:
+def _main_发布正本() -> int:
     ensure_utf8()
     raw = sys.stdin.read()
     try:
@@ -498,6 +508,215 @@ def main() -> int:
     Ledger(task_root / "发布回执.jsonl").append(receipt)
     print(json.dumps(receipt, ensure_ascii=False))
     return 0
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+from 脚本底座 import ensure_utf8, sha8  # noqa: E402
+
+
+PACK_FILES = [
+    "当前正文.md",
+    "工作项状态.json", "批次状态.json", "指南执行.json", "步骤进度.json",
+    "文档登记.jsonl", "提交历史.jsonl", "快照索引.jsonl", "取证事件.jsonl",
+    "发布回执.jsonl", "五查运行台账.jsonl", "红牌台账.jsonl", "开关台账.jsonl",
+    "子代理台账.jsonl", "确认事件.jsonl", "偷懒监视.jsonl",
+]
+PACK_DIRS = ["快照", "证据", "共享区"]
+
+
+def 打包(args) -> int:
+    task_root = Path(args.task_root).resolve()
+    out = Path(args.out).resolve()
+    if out.exists():
+        print(f"包目录已存在：{out}")
+        return 2
+    out.mkdir(parents=True)
+    body = task_root / "当前正文.md"
+    if not body.is_file():
+        body.write_text("", encoding="utf-8")
+    files: list[dict] = []
+    for rel in PACK_FILES:
+        src = task_root / rel
+        if not src.is_file():
+            continue
+        dst = out / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, dst)
+        files.append({"path": rel, "hash": sha8(dst)})
+    dirs: list[str] = []
+    for rel in PACK_DIRS:
+        src = task_root / rel
+        if not src.is_dir():
+            continue
+        dst = out / rel
+        shutil.copytree(src, dst)
+        dirs.append(rel)
+        for p in sorted(dst.rglob("*")):
+            if p.is_file():
+                files.append({"path": str(p.relative_to(out)).replace("\\", "/"),
+                              "hash": sha8(p)})
+    manifest = {
+        "version": int(args.version),
+        "work_item": args.work_item,
+        "machine_id": args.machine,
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "body": "当前正文.md",
+        "hash": sha8(out / "当前正文.md"),
+        "files": files,
+        "dirs": dirs,
+    }
+    (out / "包清单.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"ok": True, "package": str(out), **manifest}, ensure_ascii=False))
+    return 0
+
+
+def 校验(args) -> int:
+    pkg = Path(args.package).resolve()
+    mf = pkg / "包清单.json"
+    if not mf.is_file():
+        print(json.dumps({"ok": False, "code": "no_manifest", "error": "缺包清单"}, ensure_ascii=False))
+        return 2
+    try:
+        m = json.loads(mf.read_text(encoding="utf-8"))
+    except Exception:
+        print(json.dumps({"ok": False, "code": "bad_manifest", "error": "包清单不是 JSON"}, ensure_ascii=False))
+        return 2
+    if int(m.get("version") or 0) < int(args.min_version):
+        print(json.dumps({"ok": False, "code": "old_package",
+                          "error": f"旧包：{m.get('version')} < {args.min_version}"}, ensure_ascii=False))
+        return 2
+    body = pkg / str(m.get("body") or "当前正文.md")
+    if not body.is_file():
+        print(json.dumps({"ok": False, "code": "no_body", "error": "缺当前正文"}, ensure_ascii=False))
+        return 2
+    actual = sha8(body)
+    if actual != str(m.get("hash") or ""):
+        print(json.dumps({"ok": False, "code": "hash_mismatch",
+                          "error": f"哈希不符：清单 {m.get('hash')}，实际 {actual}"}, ensure_ascii=False))
+        return 2
+    for rec in m.get("files") or []:
+        rel = str(rec.get("path") or "")
+        p = pkg / rel
+        if not p.is_file():
+            print(json.dumps({"ok": False, "code": "missing_file",
+                              "error": f"包内缺件：{rel}"}, ensure_ascii=False))
+            return 2
+        if sha8(p) != str(rec.get("hash") or ""):
+            print(json.dumps({"ok": False, "code": "file_hash_mismatch",
+                              "error": f"包内件哈希不符：{rel}"}, ensure_ascii=False))
+            return 2
+    print(json.dumps({"ok": True, "package": str(pkg), "version": m.get("version"),
+                      "hash": actual, "files": len(m.get("files") or [])},
+                     ensure_ascii=False))
+    return 0
+
+
+def _main_包格式表() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p1 = sub.add_parser("打包")
+    p1.add_argument("--task-root", required=True)
+    p1.add_argument("--out", required=True)
+    p1.add_argument("--version", type=int, required=True)
+    p1.add_argument("--machine", required=True)
+    p1.add_argument("--work-item", default="")
+    p2 = sub.add_parser("校验")
+    p2.add_argument("--package", required=True)
+    p2.add_argument("--min-version", type=int, required=True)
+    args = ap.parse_args()
+    if args.cmd == "打包":
+        return 打包(args)
+    return 校验(args)
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+from 脚本底座 import Ledger, ensure_utf8  # noqa: E402
+
+LEDGERS = [
+    ("运行台账", "五查运行台账.jsonl"),
+    ("取证事件", "取证事件.jsonl"),
+    ("红牌台账", "红牌台账.jsonl"),
+    ("开关台账", "开关台账.jsonl"),
+    ("步骤进度", "步骤进度.json"),
+    ("子代理台账", "子代理台账.jsonl"),
+    ("工作项状态", "工作项状态.json"),
+    ("文档登记", "文档登记.jsonl"),
+    ("提交历史", "提交历史.jsonl"),
+    ("快照索引", "快照索引.jsonl"),
+]
+
+
+def find(task_root: Path, name: str) -> Path:
+    for base in (task_root, task_root / "共享区"):
+        p = base / name
+        if p.is_file():
+            return p
+    return task_root / name
+
+
+def _main_台账核对() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    args = ap.parse_args()
+    root = Path(args.task_root).resolve()
+    rows, bad = [], 0
+    for label, name in LEDGERS:
+        p = find(root, name)
+        ok = p.is_file()
+        detail = "在" if ok else "缺"
+        if ok and name.endswith(".jsonl"):
+            try:
+                for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                    if line.strip():
+                        json.loads(line)
+                errs = Ledger(p).verify()
+                if errs:
+                    ok, detail = False, f"哈希链断 {len(errs)} 处"
+            except Exception:
+                ok, detail = False, "链上有非 JSON"
+        if not ok:
+            bad += 1
+        rows.append((label, name, detail))
+    print("| 台账 | 文件 | 判定 |")
+    print("|---|---|---|")
+    for label, name, detail in rows:
+        print(f"| {label} | {name} | {detail} |")
+    print(f"\n十项台账：{len(rows)}；不过 {bad}")
+    return 1 if bad else 0
+
+
+
+
+
+def _run_argv(fn, argv: list[str]) -> int:
+    old = list(sys.argv)
+    sys.argv = [old[0] if old else __file__] + list(argv)
+    try:
+        return fn()
+    finally:
+        sys.argv = old
+
+
+def main(argv: list[str] | None = None) -> int:
+    ensure_utf8()
+    args = list(sys.argv[1:] if argv is None else argv)
+    if not args:
+        print("用法：04-发布代理.py <子命令> [参数...]")
+        return 2
+    sub, rest = args[0], args[1:]
+    table = {
+        "正本": _main_发布正本,
+        "包格式": _main_包格式表,
+        "台账": _main_台账核对,
+    }
+    fn = table.get(sub)
+    if fn is None:
+        print(f"未知子命令：{sub}")
+        return 2
+    return _run_argv(fn, rest)
 
 
 if __name__ == "__main__":

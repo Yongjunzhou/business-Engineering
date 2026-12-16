@@ -85,7 +85,7 @@ def main() -> int:
     # stdin 型：发布代理 正本 空载荷不抛栈，与实现模块退出码一致
     payload = "{}\n"
     rb = run([str(BROKER), "正本"], input=payload)
-    ri = run([str(TOOL / "08-发布代理" / "11-发布正本.py")], input=payload)
+    ri = run([str(TOOL / "08-发布代理" / "11-发布代理引擎.py"), "正本"], input=payload)
     ok3 = (rb.returncode == ri.returncode
            and "Traceback" not in ((rb.stdout or "") + (rb.stderr or "")))
     print(("PASS  " if ok3 else "FAIL  ") + "直调 stdin 发布代理 正本")

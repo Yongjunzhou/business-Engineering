@@ -274,7 +274,7 @@ def check_rule_settings() -> bool:
 def check_publish_stages() -> bool:
     """发布阶段表与回退文案：计划 0 在源 1 前；回退文案按阶段号说先后。"""
     import importlib.util
-    p = TOOL / "08-发布代理" / "11-发布正本.py"
+    p = TOOL / "08-发布代理" / "11-发布代理引擎.py"
     spec = importlib.util.spec_from_file_location("broker", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
@@ -294,7 +294,7 @@ def check_publish_chain() -> bool:
     """整链发布：dry-run 按计划先于源；缺件不发；回退须 revision+chain。"""
     import importlib.util
     spec = importlib.util.spec_from_file_location(
-        "broker", TOOL / "08-发布代理" / "11-发布正本.py")
+        "broker", TOOL / "08-发布代理" / "11-发布代理引擎.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     ok_rule = (not m.stage_regress_ok(0, 1, False, False)
@@ -635,7 +635,7 @@ def check_read_before_write() -> bool:
     spec = importlib.util.spec_from_file_location("gate_fixture", gate_path)
     gate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gate)
-    broker_path = TOOL / "08-发布代理" / "11-发布正本.py"
+    broker_path = TOOL / "08-发布代理" / "11-发布代理引擎.py"
     bspec = importlib.util.spec_from_file_location("broker", broker_path)
     m = importlib.util.module_from_spec(bspec)
     bspec.loader.exec_module(m)
