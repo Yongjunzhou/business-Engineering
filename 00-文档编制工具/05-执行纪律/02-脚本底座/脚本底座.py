@@ -323,8 +323,8 @@ def run_checks(step_dir: str, mode: str = "strict",
     try:
         return subprocess.run(cmd, capture_output=True, text=True,
                               encoding="utf-8", errors="replace", timeout=timeout)
-    except Exception as exc:  # 钩子不许因自身故障卡住会话
-        return subprocess.CompletedProcess(cmd, 0, "", str(exc))
+    except Exception as exc:  # 超时或异常按失败即拦，不默认放行
+        return subprocess.CompletedProcess(cmd, 2, "", f"检查运行失败：{exc}")
 
 
 def split_cells(line: str) -> list[str]:

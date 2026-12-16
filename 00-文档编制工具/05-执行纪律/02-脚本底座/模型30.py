@@ -491,8 +491,10 @@ def validate_review_plan(state: dict, plan_info: dict | None = None,
             reason_txt = m.group(0) if m else ""
             reason_ok = (bool(m) and "不适用" not in reason_txt.split("\n")[0]
                          and "不成立" in reason_txt)
-            sig = re.search(r"确认人签字\s*[:：]\s*([^\n]*)", text)
-            signer = sig.group(1).strip().strip("_").strip() if sig else ""
+            sig = re.search(r"确认人签字\s*[:：]\s*([^\s_]+)", text)
+            signer = sig.group(1).strip() if sig else ""
+            if signer in ("日期：", "日期:"):
+                signer = ""
             if not reason_ok or not signer:
                 errors.append(f"{cls}只有 1 路，须写单路理由并经确认人签字")
     if require_coverage:
@@ -629,7 +631,13 @@ def parse_receipt_text(text: str) -> dict:
         any("结果" in str(h) for h in t["header"])
         and any("判据" in str(h) for h in t["header"])
         for t in parse_tables(text))
+    scope = str(fields.get("被审范围与输入行段") or fields.get("审查范围") or "").strip()
     return {"fields": fields, "class": cls,
+            "scope": scope,
+            "fingerprint": str(fields.get("被审件指纹", "")).strip().strip("`").strip(),
+            "session": str(fields.get("审查会话号与父会话号", "")).strip(),
+            "poison": str(fields.get("毒样报出情况", "")).strip(),
+            "read_trace": str(fields.get("读迹覆盖", "")).strip(),
             "round": parse_round(fields.get("轮次", "")),
             "route": parse_route_id(fields.get("路次", "")),
             "conclusion": conclusion,
@@ -649,8 +657,18 @@ def receipt_problems(pr: dict) -> list[str]:
         p.append("缺路次")
     if not pr.get("conclusion"):
         p.append("缺结论（合格或不合格）")
+    if not pr.get("scope"):
+        p.append("缺被审范围与输入行段")
+    if not pr.get("fingerprint"):
+        p.append("缺被审件指纹")
+    if not pr.get("session"):
+        p.append("缺审查会话号与父会话号")
     if not pr.get("agent_id"):
         p.append("缺 agent_id")
+    if not pr.get("poison"):
+        p.append("缺毒样报出情况")
+    if not pr.get("read_trace"):
+        p.append("缺读迹覆盖")
     if not pr.get("has_check_table"):
         p.append("缺核对项表")
     if not pr.get("has_find_table"):
@@ -912,6 +930,9 @@ def review_closure(state: dict, manifest: dict | None = None) -> dict:
             probs.append(f"回执轮次 R{pr['round']} 不是本轮 R{cur_round}")
         if pr["route"] and pr["route"].upper() != r["route"].upper():
             probs.append(f"回执路次 {pr['route']} 与拆分方案路次 {r['route']} 不符")
+        snap = str(state.get("snapshot_fp") or "").strip()
+        if pr.get("fingerprint") and snap and pr["fingerprint"].lower()[:8] != snap.lower()[:8]:
+            probs.append(f"回执被审件指纹 {pr['fingerprint']} 与冻结快照 {snap} 不符")
         st.update(problems=probs, must_fix=pr["must_fix"],
                   conclusion=pr["conclusion"], agent_id=pr["agent_id"],
                   receipt_fp=sha8(rec_path))
@@ -919,6 +940,14 @@ def review_closure(state: dict, manifest: dict | None = None) -> dict:
             st["state"] = "todo"
             statuses.append(st)
             continue
+        prior_same = [
+            d for d in done_rows
+            if str(d.get("agent_id") or "").strip() == pr["agent_id"]
+            and str(d.get("route") or "").upper() == r["route"].upper()
+            and str(d.get("round") or "") not in ("", str(cur_round))
+        ]
+        if prior_same:
+            probs.append("该 agent_id 已在此步此前轮次用过；每轮须换新子代理")
         matched_done = [
             d for d in done_rows
             if str(d.get("agent_id") or "").strip()

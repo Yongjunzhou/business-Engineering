@@ -212,7 +212,7 @@ def write_plan(root: Path, sd: Path, round_no: int = 1,
 
 
 def receipt_text(cls: str, route: str, round_no: int, conclusion: str = "合格",
-                 must_fix: int = 0) -> str:
+                 must_fix: int = 0, fingerprint: str = "12345678") -> str:
     finding = ("| F1 | 必改 | 内涵一页 行 3 | 缺一处线索 | 补线索 |\n"
                if must_fix else "| F1 | 建议 | 内涵一页 行 3 | 可更具体 | 酌改 |\n")
     return (
@@ -222,10 +222,12 @@ def receipt_text(cls: str, route: str, round_no: int, conclusion: str = "合格"
         f"| 轮次 | R{round_no} |\n"
         f"| 路次 | {route} |\n"
         "| 被审范围与输入行段 | 内涵一页.md 1-40 |\n"
-        "| 被审件指纹 | 12345678 |\n"
+        f"| 被审件指纹 | {fingerprint} |\n"
         "| agent_id |  |\n"
         f"| 审查会话号与父会话号 | S-{route}-R{round_no} / S-MAIN |\n"
-        f"| 结论 | {conclusion} |\n\n"
+        f"| 结论 | {conclusion} |\n"
+        "| 毒样报出情况 | 三处全报 |\n"
+        "| 读迹覆盖 | 内涵一页.md 1-40 |\n\n"
         "核对项：\n\n"
         "| 编号 | 检查项 | 判据 | 证据 | 结果 |\n|---|---|---|---|---|\n"
         f"| {route}-01 | 一 | 判据一 | 行 1 | 通过 |\n"
@@ -244,8 +246,15 @@ def finish_review(root: Path, route: str, cls: str, round_no: int,
     rec_dir = sd / "审查回执"
     rec_dir.mkdir(parents=True, exist_ok=True)
     receipt = rec_dir / f"{route}-R{round_no}.md"
-    receipt.write_text(receipt_text(cls, route, round_no, conclusion, must_fix),
-                       encoding="utf-8")
+    fp = "12345678"
+    sp = root / "批次状态.json"
+    if sp.is_file():
+        try:
+            fp = str(json.loads(sp.read_text(encoding="utf-8")).get("snapshot_fp") or fp)
+        except Exception:
+            pass
+    receipt.write_text(receipt_text(cls, route, round_no, conclusion, must_fix,
+                                    fingerprint=fp), encoding="utf-8")
     prompt = (
         f"模式: 单件\n类别: {cls}\n轮次: R{round_no}\n路次: {route}\n"
         f"任务根: {root}\n目标: {sd}\n回执: {receipt}\n"
@@ -882,6 +891,33 @@ def case_s3_default_start() -> tuple[bool, str]:
         shutil.rmtree(root_tmp, ignore_errors=True)
 
 
+def case_subagent_review_write_limited() -> tuple[bool, str]:
+    """待审查阶段子代理只许写本路回执，不得改被审件或其他路回执。"""
+    root = make_root("待审查", round_no=1)
+    try:
+        sd = root / "1"
+        ready_step(root, with_plan=True, round_plan=1)
+        set_snapshot(root, 1)
+        out = sd / "内涵一页.md"
+        p_out = {"cwd": str(root), "session_id": "test", "agent_id": "a-1",
+                 "tool_name": "Write", "tool_input": {"file_path": str(out)}}
+        r1 = hook(HOOK01, p_out, root)
+        ok1 = r1.returncode == 2
+        own = sd / "审查回执" / "P1-R1.md"
+        p_own = {"cwd": str(root), "session_id": "test", "agent_id": "a-1",
+                 "tool_name": "Write", "tool_input": {"file_path": str(own)}}
+        r2 = hook(HOOK01, p_own, root)
+        ok2 = r2.returncode == 0
+        other = sd / "审查回执" / "XX-R1.md"
+        p_other = {"cwd": str(root), "session_id": "test", "agent_id": "a-1",
+                   "tool_name": "Write", "tool_input": {"file_path": str(other)}}
+        r3 = hook(HOOK01, p_other, root)
+        ok3 = r3.returncode == 2
+        return ok1 and ok2 and ok3, f"rc={r1.returncode}/{r2.returncode}/{r3.returncode}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 def main() -> int:
     cases = [
         ("1 未读全必读依据不能写产出", case_unread_blocks_output),
@@ -906,6 +942,7 @@ def main() -> int:
         ("15 执行纪律哈希按版本分集", case_s3_hash_sets),
         ("16 哈希独占件互不影响", case_s3_hash_isolation),
         ("17 默认清单与 11 不带 manifest 开工", case_s3_default_start),
+        ("18 待审查阶段子代理只写本路回执", case_subagent_review_write_limited),
     ]
     bad = 0
     for name, fn in cases:

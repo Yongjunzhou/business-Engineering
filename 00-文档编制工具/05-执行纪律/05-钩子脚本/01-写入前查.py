@@ -302,14 +302,38 @@ def precheck_target(target: Path, st: dict, root: Path) -> int:
     return 0
 
 
+def _planned_receipt_paths(st: dict) -> set[str]:
+    """本步拆分方案内各路回执的规范化路径。"""
+    out: set[str] = set()
+    try:
+        info = 模型30.parse_review_plan(st)
+        for r in info.get("routes") or []:
+            rp = 模型30.resolve_receipt_path(st, r.get("receipt") or "")
+            if rp is not None:
+                out.add(str(Path(rp).resolve()))
+    except Exception:
+        pass
+    return out
+
+
 def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
                   step_dir: Path, is_subagent: bool) -> int:
     """模型 3.0 写入前置：回执与台账保护、首动作锁、读迹闸与阶段推进。"""
-    if not is_subagent and 模型30.is_review_protected(target):
+    phase = str(st.get("phase") or "待读依据")
+    if is_subagent:
+        if phase == "待审查":
+            if str(Path(target).resolve()) in _planned_receipt_paths(st):
+                return 0
+            return deny("模型 3.0：待审查阶段审查子代理只许写本路回执；"
+                        "被审件、生成说明、拆分方案、他路回执与台账不可写。")
+        if 模型30.is_review_protected(target):
+            if "审查回执" in Path(target).parts:
+                return 0
+            return deny("模型 3.0：审查台账与子代理台账只由钩子写；子代理不可写。")
+    elif 模型30.is_review_protected(target):
         return deny("模型 3.0：审查回执、审查台账与子代理台账只由审查子代理与钩子写；"
                     "主会话不可写。")
-    phase = str(st.get("phase") or "待读依据")
-    if phase == "待审查" and not is_subagent:
+    if phase == "待审查":
         return deny(模型30.next_review_instruction(
             st, prefix=f"首动作锁：步 {st.get('current_step')} 处于待审查，"
                        f"只许调用 Agent 起审查子代理；写入 {target.name} 被拒。"))
@@ -364,6 +388,10 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
     if str(target) in allowed_outputs(st, root):
         return deny("产出只许用 发布.py 写：先写暂存稿，再发布。")
     if exempted(target):
+        if 模型30.is_v3(st):
+            rc = v3_write_gate(target, st, root, state_path, step_dir, is_subagent)
+            if rc != 0:
+                return rc
         return 0
     cur = str(st.get("current_step") or "")
     draft_step = str(st.get("draft_step") or DRAFT_STEP)
