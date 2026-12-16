@@ -998,8 +998,8 @@ def legacy_read_before_write(task_root: Path, step_dir: Path, step_id: str) -> t
         return ("read_before_write", "读前于写未过：模型 2.0 缺引文定位.md；先取引句再写")
     r18 = subprocess.run(
         [sys.executable,
-         str(TOOL_DIR / "01-工作脚本" / "90-脚本实现" / "18-读据核对.py"),
-         str(cite), "--task-root", str(task_root), "--require-read-id"],
+         str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+         "读据核对", str(cite), "--task-root", str(task_root), "--require-read-id"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     if r18.returncode != 0:
         tail = [x for x in (r18.stdout or "").splitlines() if x.strip()][-6:]

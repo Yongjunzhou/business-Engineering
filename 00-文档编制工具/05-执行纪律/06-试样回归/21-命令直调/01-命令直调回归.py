@@ -76,7 +76,7 @@ def main() -> int:
         bad += 1
     # main() 型：证据核对 读据核对 直调与实现模块退出码一致
     r_new2 = run([str(CMD_DIR / "05-证据核对.py"), "读据核对", str(DOC)])
-    r_impl2 = run([str(impl_dir / "18-读据核对.py"), str(DOC)])
+    r_impl2 = run([str(impl_dir / "97-证据核对引擎.py"), "读据核对", str(DOC)])
     ok2 = (r_new2.returncode == r_impl2.returncode
            and "Traceback" not in ((r_new2.stdout or "") + (r_new2.stderr or "")))
     print(("PASS  " if ok2 else "FAIL  ") + "直调 main() 证据核对 读据核对")

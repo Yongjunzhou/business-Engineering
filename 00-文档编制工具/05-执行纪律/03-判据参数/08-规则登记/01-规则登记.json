@@ -44,7 +44,7 @@
       },
       "enforcement": [
         {
-          "detector": "18-读据核对.py",
+          "detector": "97-证据核对引擎.py:读据核对",
           "subcommand": "",
           "exit_code": 1,
           "scope": [
@@ -53,7 +53,7 @@
           ]
         },
         {
-          "detector": "06-事实句表核对.py",
+          "detector": "97-证据核对引擎.py:事实句核对",
           "subcommand": "",
           "exit_code": 1,
           "scope": [
@@ -62,7 +62,7 @@
           ]
         },
         {
-          "detector": "72-路径核对.py",
+          "detector": "97-证据核对引擎.py:路径核对",
           "subcommand": "",
           "exit_code": 1,
           "scope": [
@@ -70,7 +70,7 @@
           ]
         },
         {
-          "detector": "77-承重句签收.py",
+          "detector": "98-承重核对引擎.py:承重句签收",
           "subcommand": "",
           "exit_code": 1,
           "scope": [
