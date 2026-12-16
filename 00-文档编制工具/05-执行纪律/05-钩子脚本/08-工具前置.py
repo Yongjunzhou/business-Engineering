@@ -44,6 +44,7 @@ def run_script(name: str, payload: str) -> int:
 
 def main() -> int:
     try:
+        sys.stdin.reconfigure(encoding="utf-8")
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     except Exception:
