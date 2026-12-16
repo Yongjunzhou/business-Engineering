@@ -47,6 +47,6 @@ metadata:
 - `04-子代理闸.py` 增 3.0 审查闸（类别、轮次、路次、回执路径与拆分方案对齐；阶段须待审查；助力在待审查禁用）；`05-子代理收工.py` 3.0 核回执要素、回执 agent_id 栏留空时按 SubagentStop agent_id 回填、记带 review_class/round/receipt_fp 的 done 并追加审查台账行。
 - `13-清单解析.py` 3.0 步补 required_reading（§7.N、E.2、E.4、D-5-1、D-5-2、D-5-5 动态行段）与默认输出 `01-来源清单-模型3.0.json`（不覆盖 2.0 清单）；`28-清单合成.py` 对 2.0 旧指纹按步骤表锚兼容，审计回 10/11 两本现行；`脚本底座.parse_prompt_header` 增识别类别/审查类别/轮次/拆分方案；`find_task_root` 跳纯数字步目录；`12-路由发卡.find_step_dir` 认 3.0 步目录路由卡。
 - `20-模型3.0回归/01` 扩为 13 项（方案 8.1 十条 + 清单必读行段 + 台账无 agent_id 不闭合 + 子代理闸核头），已注册进 `00-回归试样.py`；总回归 38/38 通过。
-- 2026-12-16 用户「签字通过」：已跑 `13-清单解析.py --guide 00-文档编制通用指南.md --profile doc-authoring --model-version 3.0 --confirm --confirmer 用户`，冻结 `00-文档编制工具/05-执行纪律/04-步骤清单/00-通用指南/01-来源清单-模型3.0.json`（7 步、每步 6 条 required_reading、22 工序、max_rounds 3；指南指纹 055a45f1、锚 d659b275；2.0 清单未动）。阶段 2 出口全达成，全回归 38/38、3.0 回归 13/13。未提交 git。
+- 2026-12-16 用户「签字通过」：已跑 `13-清单解析.py --guide 00-文档编制通用指南.md --profile doc-authoring --model-version 3.0 --confirm --confirmer 用户`，冻结 `00-文档编制工具/05-执行纪律/04-步骤清单/00-通用指南/01-来源清单-模型3.0.json`（7 步、每步 6 条 required_reading、22 工序、max_rounds 3；指南指纹 055a45f1、锚 d659b275；2.0 清单未动）。阶段 2 出口全达成，全回归 38/38、3.0 回归 13/13。已提交 `004bcc0f`（未推送）。
 
 相关：[[progress-model10-handoff]]、[[progress-model10-selfreview-remediation]]。
