@@ -13,7 +13,8 @@
   - [模型 1.0 自审整改](progress-model10-selfreview-remediation.md) — 五查加严、入口文件绕门堵漏、试点降样本、七手册同步、不绕门复跑；提交 `1f3553df` 双推；余项见记录
   - [模型 1.0 自审整改跨机交接](progress-model10-handoff.md) — 基线 `1f3553df`；新机先 pull 与 cat-file 与 check-handoff，跑 setup-memory；试跑根已入白名单；下一步等确认人答复两问
   - [转换单元声明覆盖修订](progress-transition-unit-declaration.md) — 05 v1.4、00 v3.29、07 v3.1、10 第 9 版、11 第 5 版；D-0-1 与表C-2/C-5 声明落点；机器层与清单重出；专家评审复核通过；已提交 `a9110f11`
-  - [11 号手册重构](progress-11-manual-refactor.md) — 按 10 号第 8 版、00 号 v3.28 与 05 号模型 v1.3 重构为第 4 版；1332 行；专家评审 9 必改与 17 建议已逐项修订；量尺与元信息过；已提交 `f5c61ef2`、`f94a0148`
+  - [11 号手册第 7 版对齐](progress-11-manual-v7-alignment.md) — 对齐 00 v4.0、05 v5.2、07 v4.0 与 10 号第 11 版，简洁重构；1181 行、23,729 汉字；专家评审有条件通过，7 必改已修；量尺与元信息过；未提交
+- [11 号手册重构](progress-11-manual-refactor.md) — 按 10 号第 8 版、00 号 v3.28 与 05 号模型 v1.3 重构为第 4 版；1332 行；专家评审 9 必改与 17 建议已逐项修订；量尺与元信息过；已提交 `f5c61ef2`、`f94a0148`
   - [通用指南过程文档必要性审查](progress-process-docs-necessity-review.md)
   - [07 落地方案对齐 05 v5.2 与 00 v4.0](progress-07-landing-plan-alignment.md) — 2026-12-16 方案第 2 版经专家评审（有条件通过，13 必改已修）后已改写正本 v4.0（1203 行、35,977 汉字）；文风量尺全过，回归 37/38（既有节点锚冻结）；未提交 git
   - [07 落地方案重构为 v3.0](progress-landing-plan-refactor.md) — v2.0 按 00 号 v3.28 与 05 号模型 v1.3 重构；v3.0 按 10 号第 8 版、11 号第 4 版扩作业指南全族与主指南、清单合成；专家评审 8 必改已修；已提交 c847528e 双推
