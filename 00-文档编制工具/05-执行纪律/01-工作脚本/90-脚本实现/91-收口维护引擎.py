@@ -353,9 +353,6 @@ def 红牌_main() -> int:
 }
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ROOT  # noqa: E402
@@ -556,9 +553,6 @@ def _main_收口清理() -> int:
 
 
 
-
-if __name__ == "__main__":
-    sys.exit(main())
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -907,9 +901,6 @@ def _main_时间核对() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
@@ -1049,9 +1040,6 @@ def _main_收口五问() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ROOT, ensure_utf8, read_text  # noqa: E402
@@ -1145,9 +1133,6 @@ def _main_提交确认() -> int:
 
 
 
-
-if __name__ == "__main__":
-    sys.exit(main())
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -1385,9 +1370,6 @@ def _main_规则对账() -> int:
 
 
 
-
-if __name__ == "__main__":
-    sys.exit(main())
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -1700,9 +1682,6 @@ def _main_追溯核对() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, find_task_root, sha8  # noqa: E402
@@ -1787,9 +1766,6 @@ def _main_守望核对() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8  # noqa: E402
@@ -1858,9 +1834,6 @@ def _main_收尾核对() -> int:
 
 
 
-
-if __name__ == "__main__":
-    sys.exit(main())
 
 
 

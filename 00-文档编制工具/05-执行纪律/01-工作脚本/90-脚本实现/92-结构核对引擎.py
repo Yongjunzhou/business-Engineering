@@ -257,9 +257,6 @@ def _main_形式核对() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
@@ -525,9 +522,6 @@ def _main_模板核对() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
@@ -713,9 +707,6 @@ def _main_表结构核对() -> int:
 
 
 
-
-if __name__ == "__main__":
-    sys.exit(main())
 
 
 SEP = re.compile(r"^\|?[\s:|-]+\|?$")
@@ -934,9 +925,6 @@ def _main_覆盖核对() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 核查共用 import cells_plain as cells  # noqa: E402
@@ -1038,9 +1026,6 @@ def _main_字段契约() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
@@ -1070,7 +1055,7 @@ def first_int(text: str) -> int | None:
 
 def prose_count(body: Path) -> int:
     spec = importlib.util.spec_from_file_location(
-        "ruler22", Path(__file__).with_name("22-文风量尺.py"))
+        "ruler22", Path(__file__).with_name("93-形式扫描引擎.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return len(mod.prose_lines(read_text(body)))
@@ -1241,9 +1226,6 @@ def _main_跨步对账() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
@@ -1317,14 +1299,11 @@ def _main_节数核对() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
-TOOL = Path(__file__).resolve().parent / "22-文风量尺.py"
+TOOL = Path(__file__).resolve().parent / "93-形式扫描引擎.py"
 
 
 def ruler():
@@ -1388,9 +1367,6 @@ def _main_段数核对() -> int:
 
 
 
-
-if __name__ == "__main__":
-    sys.exit(main())
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -1478,9 +1454,6 @@ def _main_框架题核对() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
@@ -1563,9 +1536,6 @@ def _main_通读清单() -> int:
 
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
@@ -1627,9 +1597,6 @@ def _main_九项核对() -> int:
 
 
 
-
-if __name__ == "__main__":
-    sys.exit(main())
 
 
 

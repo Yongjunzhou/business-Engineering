@@ -69,7 +69,7 @@ def main() -> int:
     impl_dir = TOOL / "01-工作脚本" / "90-脚本实现"
     # main(argv) 型：形式扫描 文风量尺 直调与实现模块输出一致
     r_new = run([str(CMD_DIR / "07-形式扫描.py"), "文风量尺", str(DOC)])
-    r_impl = run([str(impl_dir / "22-文风量尺.py"), str(DOC)])
+    r_impl = run([str(impl_dir / "93-形式扫描引擎.py"), "文风量尺", str(DOC)])
     ok = (r_new.returncode == r_impl.returncode == 0 and r_new.stdout == r_impl.stdout)
     print(("PASS  " if ok else "FAIL  ") + "直调 main(argv) 形式扫描 文风量尺")
     if not ok:
