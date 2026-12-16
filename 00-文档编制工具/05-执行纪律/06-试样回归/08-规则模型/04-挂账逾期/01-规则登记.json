@@ -32,7 +32,7 @@
       },
       "enforcement": [
         {
-          "detector": "60-规则对账.py",
+          "detector": "91-收口维护引擎.py",
           "exit_code": 1,
           "scope": [
             "甲"
