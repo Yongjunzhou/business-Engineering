@@ -29,6 +29,9 @@ from 核查共用 import cells_plain as cells, han_count as han  # noqa: E402
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
+_RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "01-形式扫描.json"
+_RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
+
 HAN_标题 = re.compile(r'[\u4e00-\u9fff]')
 RE_H = re.compile(r'^(#{1,6})\s+(.*?)\s*$')
 RE_NUM = re.compile(r'^(\d+(?:\.\d+)*)[\s\u3000]+(.*)$')
@@ -36,21 +39,23 @@ RE_CH = re.compile(r'^第\s*\d+\s*章[\s\u3000]*(.*)$')
 RE_DOCNUM = re.compile(r'^(\d+)\s*(?:·|[-—])\s*(.*)$')
 RE_TAB = re.compile(r'^\s*(?:\*\*)?表([0-9A-Z]+)-(\d+)：\s*(.+?)(?:\*\*)?\s*$')
 
-FOURQ = ('是什么', '不是什么', '怎么用', '怎么做成')
-QNAME = ('从哪来', '从哪儿来', '往哪去', '记什么', '怎么做')
-PRON = ('它', '这', '那', '此')
-TEMPLATE = ('误解现场', '本章要回答什么', '本章的骨架', '认知反转', '小结', '附录')
-NUMWORD = re.compile(r'几[个类条件样处种道项步次条群]|哪几|[两三四五六七八九十][个类条件样处种道项步次关词层域态级组站条]')
-STOPCH = re.compile(r'[走得了的地]')
-EMPTY = ('取值', '一览', '说明')
+_TITLE = _RULES["标题形式"]
+FOURQ = tuple(_TITLE["FOURQ"])
+QNAME = tuple(_TITLE["QNAME"])
+PRON = tuple(_TITLE["PRON"])
+TEMPLATE = tuple(_TITLE["TEMPLATE"])
+NUMWORD = re.compile(_TITLE["NUMWORD"])
+STOPCH = re.compile(_TITLE["STOPCH"])
+EMPTY = tuple(_TITLE["EMPTY"])
 
-ORDER = ('四问名', '问名扩展', '阿拉伯数字', '顿号并列', '问号', '指代', '超十五字',
-         '带「的」', '撞上级', '形近复述', '首句复现', '汉字数字义',
-         '表题带数', '表题空话', '表题超十五字', '表题带「的」')
+ORDER = tuple(_TITLE["ORDER"])
 # 「的」这一条出自《文风优化规则集》v1.1 题面六条新规，语料多成于该条之前；
 # 报出来供清账，不作门槛，所以单列另报、不计入退出码。
-REPORT_ONLY = ('带「的」', '表题带「的」')
+REPORT_ONLY = tuple(_TITLE["REPORT_ONLY"])
 HARD = tuple(k for k in ORDER if k not in REPORT_ONLY)
+MAX_TITLE_HAN = _TITLE["MAX_TITLE_HAN"]
+MAX_TABLE_TITLE_HAN = _TITLE["MAX_TABLE_TITLE_HAN"]
+PARENT_EXEMPT = tuple(_TITLE["PARENT_EXEMPT"])
 
 
 def clean(s):
@@ -184,7 +189,7 @@ def scan_file(path, forced=None):
             if p in title:
                 flag('指代', '←「%s」' % p)
                 break
-        if han(title) > 15:
+        if han(title) > MAX_TITLE_HAN:
             flag('超十五字')
         if '的' in flat:
             flag('带「的」')
@@ -195,7 +200,7 @@ def scan_file(path, forced=None):
         if layer != 'chapter' and mode == 'book':
             parents, pl = parents_of(heads, idx)
             for p in parents:
-                if p in ('附录', '前言', '后记', '目录', '参考文献') and title.startswith(p):
+                if p in PARENT_EXEMPT and title.startswith(p):
                     break
                 hit = p in title or (title in p and len(title) >= 4)
                 if hit:
@@ -233,7 +238,7 @@ def scan_file(path, forced=None):
             rest = rest.replace(w, '')
         if len(re.sub(r'[、，与和的\s]', '', rest)) < 2:
             flag('表题空话', '←全由空话组成')
-        if han(cap) > 15:
+        if han(cap) > MAX_TABLE_TITLE_HAN:
             flag('表题超十五字')
         if '的' in flat:
             flag('表题带「的」')
@@ -385,92 +390,12 @@ def _main_扫描覆盖(argv) -> int:
 
 ROOT = Path(__file__).resolve().parents[4]
 
-MUST_ZERO = [
-    "00-文档编制工具/00-指南手册/01-文档编制路由说明.md",
-    "00-文档编制工具/00-指南手册/04-分层与调用接口.md",
-    "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-    "00-文档编制工具/00-指南手册/12-产品数据规范编制手册.md",
-    "00-文档编制工具/00-指南手册/13-产品数据范例编制手册.md",
-    "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md",
-    "00-文档编制工具/00-指南手册/15-问题与方案报告编制手册.md",
-    "00-文档编制工具/00-指南手册/51-通用书稿逐章编制手册.md",
-    "00-文档编制工具/00-指南手册/52-架构师书稿逐章编制手册.md",
-    "00-文档编制工具/00-指南手册/README.md",
-    "00-文档编制工具/02-规则集合/01-文风优化.md",
-    "00-文档编制工具/02-规则集合/02-架构清单.md",
-    "00-文档编制工具/02-规则集合/03-代理审查.md",
-]
-
-SEAL_ONLY = [
-    "CLAUDE.md",
-    "10-系统工程研究/CLAUDE.md",
-    ".claude/skills/doc-authoring/SKILL.md",
-    ".claude/skills/next-chapter/SKILL.md",
-    "10-系统工程研究/claude-memory/MEMORY.md",
-    "10-系统工程研究/claude-memory/feedback-步内不停不逐步请示.md",
-]
-
-PATTERNS = [
-    r"停点",
-    r"一阶一停",
-    r"一关一停",
-    r"每步两停",
-    r"一步两停",
-    r"一条一停",
-    r"各停一次",
-    r"停两次",
-    r"停顿位置",
-    r"交完即停",
-    r"交齐，停",
-    r"停：这一阶",
-    r"停点总表",
-    r"每阶一停",
-    r"每阶.*停",
-]
-
+MUST_ZERO = list(_RULES["停点形式"]["MUST_ZERO"])
+SEAL_ONLY = list(_RULES["停点形式"]["SEAL_ONLY"])
+PATTERNS = list(_RULES["停点形式"]["PATTERNS"])
 # 指针、否定与描述性提法不按违规算；等级与停点不得列入，避免掩盖重复表。
-ALLOW_ANY = [
-    r"不是停点",
-    r"不是过程停点",
-    r"不设停点",
-    r"不另立停点",
-    r"表4-1",
-    r"表4-3",
-    r"表4-4",
-    r"表5-4",
-    r"5\.11\.4",
-    r"4\.2",
-    r"4\.3",
-    r"4\.4",
-    r"不设中间停点",
-    r"中间停点数",
-    r"停点判定",
-    r"停点与授权",
-    r"停点清单",
-    r"停点正本",
-    r"停点规则",
-    r"越权定义停点",
-    r"停点按",
-    r"停点照",
-    r"停点回",
-    r"停点见",
-    r"判停点",
-    r"停点增减",
-    r"停点处",
-    r"停点前",
-    r"停点展示",
-    r"试读、停点",
-    r"关口停点",
-    r"中间停点",
-]
-
-ALLOW_SEAL = [
-    r"表4-1",
-    r"不设停点",
-    r"不是停点",
-    r"不是过程停点",
-    r"停点正本",
-]
+ALLOW_ANY = list(_RULES["停点形式"]["ALLOW_ANY"])
+ALLOW_SEAL = list(_RULES["停点形式"]["ALLOW_SEAL"])
 
 
 def check_file_停点(path: Path, allow: list[str]) -> list[tuple[int, str]]:
@@ -522,13 +447,15 @@ def _main_停点形式() -> int:
 
 HAN = re.compile(r"[\u4e00-\u9fff]")
 SENT = re.compile(r"[。！？]")
-META = ["一句：", "本轮", "★", "必须点破", "这就", "只说一点", "先立一句", "一句话说透"]
+META = list(_RULES["文风量尺"]["META"])
 
 # 判据：段只守 200 硬线，段中位与短段占比不设线（2026-11-25 用户裁：「每段不超过 200 就 ok 了，
 # 不需要设定段中位」「也不需要报」）；句中位 ≤24、加粗 ≤6、破折号 ≤10‰ 取《文风优化规则集》§9 表9-1；
 # 段 >150 只记数；段的一意判据见《文风优化规则集》第 5 章。
-L_SENT_MED, L_BOLD = 24, 6.0
-L_PARA_HARD, L_DASH = 200, 10.0
+L_SENT_MED = _RULES["文风量尺"]["L_SENT_MED"]
+L_BOLD = _RULES["文风量尺"]["L_BOLD"]
+L_PARA_HARD = _RULES["文风量尺"]["L_PARA_HARD"]
+L_DASH = _RULES["文风量尺"]["L_DASH"]
 
 
 def prose_lines(text):
@@ -649,18 +576,16 @@ def _main_文风量尺(argv) -> int:
 
 
 
-NOUN = {'号': '编号', '件': '文档', '格': '数据项', '册': '规范', '栏': '字段', '卡': '48 号卡', '名': '名称'}
-VERB = {'取': '取用', '写': '写出', '看': '查看', '改': '改动', '记': '记录', '标': '标注',
-        '挂': '挂上', '判': '判定', '核': '核对', '拆': '拆开', '列': '列出', '画': '画出',
-        '填': '填进', '查': '查得'}
-KEEP_N = set('合资严规表价品性独人蛇风')   # 合格 资格 格式 …
-KEEP_V = set()                               # 前后连汉字即词素，已由邻字判掉
+NOUN = dict(_RULES["单字形式"]["NOUN"])
+VERB = dict(_RULES["单字形式"]["VERB"])
+KEEP_N = set(_RULES["单字形式"]["KEEP_N"])
+KEEP_V = set(_RULES["单字形式"]["KEEP_V"])
 # 单字站着的样子：卡上、栏与、名的、读的。后面那个字是虚词或方位词，就不算复合词。
 # 名词把方位词算进来（卡上、栏里）；动词不算，否则挂上、判过、写到会被误报（2026-11-28 用户指「栏与不成立判定照卡写」）。
-NOUN_AFTER = set('的了与和及是不都上里中前后这那')
-VERB_AFTER = set('的了与和及是不都这那')
-PREV_FUNC = set('的了与和及是把被由对为从按照向于将并之其各每这那')
-MEASURE = '列行条份项处种位页章节约次件张个'
+NOUN_AFTER = set(_RULES["单字形式"]["NOUN_AFTER"])
+VERB_AFTER = set(_RULES["单字形式"]["VERB_AFTER"])
+PREV_FUNC = set(_RULES["单字形式"]["PREV_FUNC"])
+MEASURE = _RULES["单字形式"]["MEASURE"]
 
 def cjk_单字形式(c):
     return bool(re.match(r'[\u4e00-\u9fff]', c or ''))
@@ -713,17 +638,17 @@ HAN_对偶 = re.compile(r"[\u4e00-\u9fff]")
 SENT_SPLIT = re.compile(r"[。！？；]")
 
 # R1 数量叠压（叠字复用如「一条一条」不算，那是正常说法）
-R1 = re.compile(r"一(行|条|格|项|句|户|处|人|栏)一(个|条|样|件|号|岗|事)")
+R1 = re.compile(_RULES["对偶形式"]["R1"])
 
 # R2 写 A 不写 B 型
-R2 = re.compile(r"(写|按|记|列|判|取|给)[^，。；]{0,6}不(写|按|记|列|判|取|给)")
+R2 = re.compile(_RULES["对偶形式"]["R2"])
 
 # R4 短句对举：段内逗号分句，后句以不/只/各/均起头
-R4_HEAD = ("不", "只", "各", "均", "都")
+R4_HEAD = tuple(_RULES["对偶形式"]["R4_HEAD"])
 
 # R6 索引句：冒号后以顿号并列三个以上去处，每一段都带「的」、都不带动作字
 # 动作字只取常用的一批：名词里的「列」「分」「成」这类不算，免得把「来源」列读成动词
-ACTION = set("把写填拿取记判给送交收用查存改删挂立核数做落抄搬换")
+ACTION = set(_RULES["对偶形式"]["ACTION"])
 COLON = re.compile(r"[:：]")
 
 
@@ -745,15 +670,12 @@ def r6_hit(sent):
 
 # R5 压缩语词表（随判例库维护；命中即报，是否改由人判）
 # 不收「占号不占行」：那是规程 4.5 定死的术语，不许改字，命中不算缺陷。
-R5_WORDS = [
-    "多对多", "那一半", "认者", "落成", "按号引", "按节对数", "写指针",
-    "必列", "逐处", "各归其位", "至此", "据此", "回填表",
-]
+R5_WORDS = list(_RULES["对偶形式"]["R5_WORDS"])
 
 # R7 段首报数：段的第一句以「数词＋处・件・样・项・条」收尾
-R7 = re.compile(r"[一二三四五六七八九十两]+(处|件|样|项|条)$")
+R7 = re.compile(_RULES["对偶形式"]["R7"])
 
-VERBS = set("写记列编填取判落给算读改删并挂定立核数存归走做用带指抄搬换拆合连分标检退补加减留保压含收叫称成有在到从进出上下动排变整除")
+VERBS = set(_RULES["对偶形式"]["VERBS"])
 
 
 def cjk_only(s):
@@ -843,11 +765,13 @@ def _main_对偶形式(argv) -> int:
 
 # 48 号卡与各册 3.2 已定的中文字段名，不足四个字照卡不改（4.4 例外一）
 # 例外二（2026-11-23 用户裁）：两栏名各含一个「・」（U+30FB），是列名的一部分，非表名与字段名的分隔，照裁不改。
-CARD_NAMES = {"编号", "角色", "说明", "现状", "强制性", "关切名", "名称", "类型", "词", "序", "#", "字段名", "写法", "不成立", "处置", "规则号", "判法", "反例", "出处", "来源",
-              "主角色・被度对象", "触发事件・质量特性", "主角色"}
-PRONOUNS = ["我们", "你们", "他们", "自己", "大家", "这", "那", "该", "本", "其", "每", "某", "另",
-            "谁", "哪", "什么", "怎么", "多少", "几", "何", "彼此", "互相"]
+CARD_NAMES = set(_RULES["列名形式"]["CARD_NAMES"])
+PRONOUNS = list(_RULES["列名形式"]["PRONOUNS"])
 PRONOUNS.sort(key=len, reverse=True)
+STRIP_WORDS = tuple(_RULES["列名形式"]["STRIP_WORDS"])
+MAX_CHARS = _RULES["列名形式"]["MAX_CHARS"]
+MIN_CHARS = _RULES["列名形式"]["MIN_CHARS"]
+QUESTION_SUFFIX = tuple(_RULES["列名形式"]["QUESTION_SUFFIX"])
 
 
 def cjk_列名(s):
@@ -864,7 +788,7 @@ def scan_列名(path):
         for j, name in enumerate(cells(lines[i]), 1):
             n = cjk_列名(name)
             probe = name
-            for w in ("版本", "脚本", "基本", "文本", "样本", "成本", "资本", "本份", "本册"):
+            for w in STRIP_WORDS:
                 probe = probe.replace(w, "")
             hits = [p for p in PRONOUNS if p in probe]
             hits = [h for h in hits if not any(h != o and h in o for o in hits)]
@@ -873,7 +797,7 @@ def scan_列名(path):
                 "paren": ("（" in name) or ("(" in name),
                 "digit": bool(re.search(r"[0-9０-９]", name)),
                 "pronouns": hits,
-                "question": name.endswith(("？", "?", "吗", "呢")),
+                "question": name.endswith(QUESTION_SUFFIX),
                 "exempt": name in CARD_NAMES,
             })
     return rows
@@ -891,9 +815,9 @@ def _main_列名形式() -> int:
         flags = []
         if r["exempt"]:
             pass
-        elif r["chars"] > 8:
+        elif r["chars"] > MAX_CHARS:
             flags.append("超八"); bad += 1
-        elif r["chars"] < 4:
+        elif r["chars"] < MIN_CHARS:
             flags.append("不足四"); bad += 1
         if r["paren"]:
             flags.append("括注"); bad += 1
@@ -1032,9 +956,9 @@ def _main_元信息形式() -> int:
 
 
 
-PLAN = ("先", "再", "然后", "随后", "接着", "逐关", "第一关", "本步", "下一步", "后续关")
-STEP = ("输入", "产出", "下一关", "判据是", "步骤", "本步", "下一步")
-PROGRESS = ("只到", "还没", "尚未", "目前", "进度")
+PLAN = tuple(_RULES["目的核对"]["PLAN"])
+STEP = tuple(_RULES["目的核对"]["STEP"])
+PROGRESS = tuple(_RULES["目的核对"]["PROGRESS"])
 
 
 def section(text: str, head: str) -> str:
@@ -1094,8 +1018,8 @@ def _main_目的核对() -> int:
 
 
 
-PLAN_主线 = ("先", "再", "然后", "随后", "接着", "00 号", "10/11", "逐关", "第一关", "后续关", "步骤")
-STEP_主线 = ("00 号", "10/11", "步骤", "本步", "逐关", "第一关")
+PLAN_主线 = tuple(_RULES["主线核对"]["PLAN_主线"])
+STEP_主线 = tuple(_RULES["主线核对"]["STEP_主线"])
 
 
 def section_主线(text: str, head: str) -> str:
@@ -1154,24 +1078,10 @@ def _main_主线核对() -> int:
 
 
 
-TARGETS = "管判带分持归缺写过记核交发"
-ALLOW = {
-    "管": ("管理", "管道", "管家", "管控", "管制"),
-    "判": ("判断", "判定", "判据", "评判"),
-    "带": ("带有", "带来", "带走", "带到"),
-    "分": ("分为", "分别", "分工", "分开", "分析", "分支", "分钟", "总分", "评分", "得分"),
-    "持": ("持有", "持续", "保持", "主持"),
-    "归": ("归属", "归于", "归纳", "归到"),
-    "缺": ("缺少", "缺失", "缺陷", "缺口"),
-    "写": ("书写", "写下", "写明", "填写", "写作", "写坏", "写对", "写错"),
-    "过": ("通过", "经过", "超过", "过后", "过不了", "走过", "做过", "试过", "学过", "看过"),
-    "记": ("记录", "登记", "记住", "记载", "记下", "标记"),
-    "核": ("核对", "核实", "核算", "核心", "复核"),
-    "交": ("交付", "交办", "交给", "交齐", "交回", "提交", "交接"),
-    "发": ("发放", "发生", "发现", "发送", "发布", "发起", "发出"),
-}
-PARTICLES = "的了着过吗呢吧啊"
-ALLOW3 = {"过不了"}
+TARGETS = _RULES["单字扫描"]["TARGETS"]
+ALLOW = {k: tuple(v) for k, v in _RULES["单字扫描"]["ALLOW"].items()}
+PARTICLES = _RULES["单字扫描"]["PARTICLES"]
+ALLOW3 = set(_RULES["单字扫描"]["ALLOW3"])
 
 
 def prose_lines_单字扫描(path: str):
@@ -1269,23 +1179,7 @@ def _main_单字扫描() -> int:
 
 
 HAN_RUN = re.compile(r"[一-鿿]{2,}")
-STOP = {
-    "一个", "一种", "一些", "一样", "一起", "一直", "一次", "两个", "三个", "四个",
-    "这个", "那个", "这些", "那些", "这样", "那样", "这里", "那里", "其中", "其他",
-    "不是", "不能", "不得", "不会", "没有", "已经", "可以", "需要", "必须", "应该",
-    "因为", "所以", "如果", "但是", "而且", "以及", "或者", "并且", "然后", "因此",
-    "由于", "虽然", "然而", "同时", "只是", "还是", "就是", "也是", "都是", "才是",
-    "什么", "怎么", "为什么", "怎样", "多少", "多少", "自己", "我们", "他们", "人们",
-    "时候", "现在", "以后", "以前", "之后", "之前", "过程", "结果", "原因", "目的",
-    "要求", "规定", "做法", "事情", "东西", "工作", "使用", "知道", "看见", "写完",
-    "所有", "每个", "任何", "主要", "一般", "直接", "间接", "具体", "整个", "部分",
-    "方式", "方法", "情况", "问题", "内容", "地方", "时间", "人员", "进行", "通过",
-    "出现", "发生", "属于", "作为", "对于", "关于", "不是", "而是", "不能", "只能",
-    "看得", "看不见", "看得到", "说得", "写得", "做得", "拿到", "拿到", "回到",
-    "第一", "第二", "第三", "第四", "第五", "一是", "二是", "三是", "四是",
-    "上面", "下面", "前面", "后面", "里面", "外面", "中间", "之间", "左右",
-    "多次", "几次", "一次", "两次", "三次", "每次", "本次", "上次", "下次",
-}
+STOP = set(_RULES["概念覆盖"]["STOP"])
 
 
 def listed_terms(tables) -> set[str]:
@@ -1300,11 +1194,9 @@ def listed_terms(tables) -> set[str]:
     return out
 
 
-EDGE = set("的个一是了在把就也都和与或为对从到上下里中之其这那每各本该第两三四五六七八九十多少大小新旧再又还很最更没不有能可要会")
-SUFFIX = set("层点件权表查门据单卡项率数号关制器链线面体化对核证本句纹者人组库区段步闸账稿期限额")
-MARK = ("核对", "审查", "事件", "门禁", "矩阵", "哈希", "闸门", "回执",
-        "证据", "引句", "指纹", "版本", "底本", "回归", "脚本", "钩子",
-        "工作项", "任务根", "批次", "会话", "文档", "提交")
+EDGE = set(_RULES["概念覆盖"]["EDGE"])
+SUFFIX = set(_RULES["概念覆盖"]["SUFFIX"])
+MARK = tuple(_RULES["概念覆盖"]["MARK"])
 
 
 def dismissed(tables) -> tuple[set[str], list[str]]:
@@ -1362,7 +1254,7 @@ def _main_概念覆盖() -> int:
     ap.add_argument("d3")
     ap.add_argument("--task-root", required=True)
     ap.add_argument("--body", default="4.4/正文.md")
-    ap.add_argument("--min-count", type=int, default=3)
+    ap.add_argument("--min-count", type=int, default=_RULES["概念覆盖"]["MIN_COUNT"])
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
 
@@ -1412,11 +1304,10 @@ def _main_概念覆盖() -> int:
 
 
 
-NUM = "一二三四五六七八九十百千两0-9"
-UNIT = ("样项步章处条类件个种份张套级栏节册篇行轮层段块句词页本名位家次遍道路组批回字人天周月年"
-        "版处")
-PAT = re.compile(rf"([{NUM}]+)(样|项|步|章|处|条|类|件|个|种|份|张|套|级|栏|节|册|篇|行|轮|层|段|块|句|词|页|本|名|位|家|次|遍|道|路|组|批|回|字|人|天|周|月|年|版)")
-YEAR = re.compile(r"^(19|20)\d{2}$")
+NUM = _RULES["数字名候选"]["NUM"]
+UNIT = tuple(_RULES["数字名候选"]["UNIT"])
+PAT = re.compile(_RULES["数字名候选"]["PAT"])
+YEAR = re.compile(_RULES["数字名候选"]["YEAR"])
 
 
 def prose_lines_数字名(path: Path):
@@ -1561,8 +1452,10 @@ def _main_数字名候选() -> int:
 
 
 
-SKIP_DIRS = {"__pycache__", ".git"}
-FIXED_FILES: set[str] = set()
+SKIP_DIRS = set(_RULES["命名核对"]["SKIP_DIRS"])
+FIXED_FILES: set[str] = set(_RULES["命名核对"]["FIXED_FILES"])
+EXEMPT_FILE_PREFIX = tuple(_RULES["命名核对"]["EXEMPT_FILE_PREFIX"])
+EXEMPT_MODULE_DIRS = tuple(_RULES["命名核对"]["EXEMPT_MODULE_DIRS"])
 
 
 def stem_of(p: Path) -> str:
@@ -1578,14 +1471,14 @@ def exempt_file(p: Path, root: Path) -> bool:
     if len(rel.parts) == 2 and rel.parts[0] == "00-指南手册":
         return True
     name = p.name
-    return name.startswith("README") or name.startswith("eos-wft06")
+    return name.startswith(EXEMPT_FILE_PREFIX)
 
 
 def exempt_module(p: Path) -> bool:
     """P-12：可导入代码模块不能以数字开头，不带号。"""
     if p.suffix != ".py" or re.match(r"^\d+-", p.name):
         return False
-    return "02-脚本底座" in p.parts or "05-钩子脚本" in p.parts
+    return any(x in p.parts for x in EXEMPT_MODULE_DIRS)
 
 
 def _main_命名核对() -> int:
