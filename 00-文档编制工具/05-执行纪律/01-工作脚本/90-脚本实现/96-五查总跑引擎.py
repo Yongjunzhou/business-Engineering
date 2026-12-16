@@ -27,6 +27,9 @@ from 脚本底座 import (  # noqa: E402
 )
 import 模型30  # noqa: E402
 
+_RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "04-五查总跑.json"
+_RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
@@ -43,8 +46,7 @@ import 模型30  # noqa: E402
 
 
 
-SKIP_DISCOVER = {"临时", "清单", "10-入口", "90-停点清单",
-                 "50-监视机制改进", "00-开工"}
+SKIP_DISCOVER = set(_RULES["五查总跑"]["SKIP_DISCOVER"])
 
 
 def discover(root: Path, profile: dict) -> list[Path]:
@@ -95,8 +97,8 @@ MODEL20_SELF_PASS_RE = re.compile(
     r"|(?:本步|本稿|本件|本文)(?:产出)?\s*(?:已)?(?:通过|合格|无误)\s*[。！!]?\s*$")
 MODEL20_EVIDENCE_RE = re.compile(
     r"(read_id|指纹|确认人|确认事件|取证事件|回执|审查会话|nonce|37-|第\s*\d+\s*轮)")
-MODEL20_MIN_CJK = 20
-MODEL20_MIN_CHARS = 40
+MODEL20_MIN_CJK = _RULES["五查总跑"]["MODEL20_MIN_CJK"]
+MODEL20_MIN_CHARS = _RULES["五查总跑"]["MODEL20_MIN_CHARS"]
 
 
 def _model20_body_lines(text: str) -> list[str]:
@@ -687,10 +689,11 @@ def _main_五查总跑() -> int:
 # -------------------------------------------------------- -------- 齐查
 
 齐查_NAME = "齐查"
-PLACEHOLDERS = {"待补", "待填", "待复算", "TBD", "TODO", "未填", "空"}
-ROLES = ("source", "plan", "result", "audit", "display", "record")
-CARD_FIELDS = ("步号", "动作", "输入", "产出", "判据行", "禁止读项", "批次")
-GENERATED_ROLES = ("result", "audit", "display", "record")
+PLACEHOLDERS = set(_RULES["五查总跑"]["PLACEHOLDERS"])
+ROLES = tuple(_RULES["五查总跑"]["ROLES"])
+CARD_FIELDS = tuple(_RULES["五查总跑"]["CARD_FIELDS"])
+GENERATED_ROLES = tuple(_RULES["五查总跑"]["GENERATED_ROLES"])
+LEGACY_TABLE_HEADERS = {tuple(a): tuple(b) for a, b in _RULES["五查总跑"]["LEGACY_TABLE_HEADERS"]}
 
 
 def publish_events(task_root: Path | None) -> list[dict]:
@@ -742,10 +745,7 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
             if find_table(tables, *cols):
                 continue
             # 旧表兼容：试跑件仍用旧表头；新表头由 03 号模板核对严核。
-            legacy = {
-                ("十一项名称", "齐备情况"): ("六项名称", "是否齐备"),
-                ("材料名称", "文件路径", "读到行号"): ("材料名称", "路径", "行号"),
-            }.get(tuple(cols))
+            legacy = LEGACY_TABLE_HEADERS.get(tuple(cols))
             if legacy and find_table(tables, *legacy):
                 continue
             out.append(finding(step, 齐查_NAME, "missing_table",
@@ -821,26 +821,7 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
 
     p_result = role_path(step_dir, profile, "result")
     task_root = ctx.get("task_root") or find_task_root(Path(step_dir))
-    for key, command_file, subcommand in (
-        ("path_check", "05-证据核对.py", "路径核对"),
-        ("section_check", "05-证据核对.py", "落点核对"),
-        ("nine_check", "06-结构核对.py", "九项核对"),
-        ("purpose_check", "07-形式扫描.py", "目的核对"),
-        ("mainline_check", "07-形式扫描.py", "主线核对"),
-        ("landing_check", "05-证据核对.py", "落证核对"),
-        ("scan_check", "08-审查抽检.py", "扫描裁定"),
-        ("coverage_check", "07-形式扫描.py", "概念覆盖"),
-        ("incidence_check", "05-证据核对.py", "行号核对"),
-        ("digit_name_check", "07-形式扫描.py", "数字名候选"),
-        ("cross_step_check", "06-结构核对.py", "跨步对账"),
-        ("heading_count_check", "06-结构核对.py", "节数核对"),
-        ("paragraph_check", "06-结构核对.py", "段数核对"),
-        ("single_char_check", "07-形式扫描.py", "单字扫描"),
-        ("framework_check", "06-结构核对.py", "框架题核对"),
-        ("walkthrough_check", "06-结构核对.py", "通读清单"),
-        ("closeout_check", "09-收口维护.py", "收口五问"),
-        ("commit_confirm_check", "09-收口维护.py", "提交确认"),
-    ):
+    for key, command_file, subcommand in _RULES["五查总跑"]["PROFILE_CHECKS"]:
         if not profile.get(key) or not p_result:
             continue
         r = subprocess.run(

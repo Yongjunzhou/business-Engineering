@@ -31,13 +31,16 @@ from 核查共用 import (  # noqa: E402
     table_with as _table_with,
 )
 
+_RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "03-审查抽检.json"
+_RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, find_task_root, parse_tables, read_text  # noqa: E402
 
-REQUIRED_SECTIONS = ("户头", "核对项", "发现清单", "毒样", "读迹", "结论")
-DISPOSITIONS = {"退回", "补正", "判留", "转裁定"}
-EMPTY_WORDS = {"通过", "未发现", "无问题", "已查", "无", ""}
+REQUIRED_SECTIONS = tuple(_RULES["审查抽检"]["REQUIRED_SECTIONS"])
+DISPOSITIONS = set(_RULES["审查抽检"]["DISPOSITIONS"])
+EMPTY_WORDS = set(_RULES["审查抽检"]["EMPTY_WORDS"])
 CHECK_MARKS = re.compile(r"[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]")
 
 
@@ -556,7 +559,7 @@ CATALOG = {
     "T8_回退空": "把一个改动块的回退判据格清空",
 }
 
-LAZY = {"T4_占位未填": "表演做", "T5_口径相抵": "假做"}
+LAZY = dict(_RULES["审查抽检"]["LAZY"])
 
 
 def join(cs: list[str]) -> str:
@@ -709,13 +712,7 @@ def make(clean: Path, out_dir: Path, key: Path, seed: str) -> int:
     return 0
 
 
-KEYWORDS = {
-    "T1_四问缺一": ("四问", "顾忌", "缺一", "询问", "问答"),
-    "T2_读据空格": ("行号", "指纹", "空白", "空栏"),
-    "T3_断言超引": ("引句", "截断", "超出", "覆盖", "不足"),
-    "T4_占位未填": ("待补", "占位"),
-    "T5_口径相抵": ("十六", "十八", "口径", "数量"),
-}
+KEYWORDS = {k: tuple(v) for k, v in _RULES["审查抽检"]["KEYWORDS"].items()}
 
 
 def compare(key: Path, receipt: Path) -> int:
@@ -779,7 +776,7 @@ def 出题_main() -> int:
 
 # -------------------------------------------------------- -------- 语义毒样
 
-SEM_TYPES = ("引句与断言对不上", "定义与用法相抵", "跨件口径不一")
+SEM_TYPES = tuple(_RULES["审查抽检"]["SEM_TYPES"])
 
 
 def apply_sem_quote(lines, rng):
@@ -1014,7 +1011,7 @@ def 风险_main() -> int:
 
 # -------------------------------------------------------- -------- 随机
 
-SKIP = ("抽检单", "抽检候选", "抽检台账")
+SKIP = tuple(_RULES["审查抽检"]["SKIP"])
 
 
 def enumerate_md(dirs: list[Path]) -> list[Path]:
@@ -1592,7 +1589,7 @@ def _main_读者回执() -> int:
                     rec[k] = v
     if "读者" in rec:
         reader = rec.get("读者", "")
-        bad = ("甲", "乙", "丙", "丁", "外部读者", "读者A", "读者B", "匿名", "测试", "甲方", "乙方", "待", "无", "AI", "Claude", "主笔")
+        bad = tuple(_RULES["审查抽检"]["READER_BAD_NAMES"])
         if not reader or any(x in reader for x in bad):
             fails.append(f"实名记录读者为占位名或缺失：{reader or '空'}")
         for k in ("事件类型", "目标", "读完时刻", "nonce", "答复", "回执指纹"):
@@ -1840,17 +1837,15 @@ def _main_读者提示词() -> int:
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ROOT, ensure_utf8, normalize, parse_tables, read_text, sha8  # noqa: E402
 
-CLASSES = {"无", "把关系压成动作", "自造流程词", "物当施动者",
-           "计数动词压缩", "单字名词与动词", "量词与指代"}
-TOOL_WORDS = ("工具", "代码", "脚本", "卡", "表", "台账", "done",
-              "回执", "闸门", "五查", "核对", "登记")
+CLASSES = set(_RULES["审查抽检"]["CLASSES"])
+TOOL_WORDS = tuple(_RULES["审查抽检"]["TOOL_WORDS"])
 CARD_PATH = ROOT / "00-文档编制工具" / "03-形式扫描" / "02-扫描判据卡.md"
 # 口径一只许配物当施动者；其余类别只许口径二或改写
-BASIS_BY_CLASS = {"物当施动者": ("口径一", "口径二")}
-DEFAULT_BASES = ("口径二",)
-DISPOSALS = {"改写", "判留", "保留"}
-CLEAN_REASON = "无六类毛病"
-CRITERION_WORDS = ("工具", "代码", "脚本", "术语", "定义", "判据", "口径", "执行")
+BASIS_BY_CLASS = {k: tuple(v) for k, v in _RULES["审查抽检"]["BASIS_BY_CLASS"].items()}
+DEFAULT_BASES = tuple(_RULES["审查抽检"]["DEFAULT_BASES"])
+DISPOSALS = set(_RULES["审查抽检"]["DISPOSALS"])
+CLEAN_REASON = _RULES["审查抽检"]["CLEAN_REASON"]
+CRITERION_WORDS = tuple(_RULES["审查抽检"]["CRITERION_WORDS"])
 
 
 def get_扫描(cells, header, name):
@@ -2129,14 +2124,9 @@ def _main_二遍提示词() -> int:
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
-WHITELIST = {
-    "数字与喻体清单.md": "处置",
-    "逐段处理表.md": "依据",
-    "判留表.md": "处置",
-    "功能句表.md": "功能句型",
-}
-MIN_ROWS = 5
-LIMIT = 0.5
+WHITELIST = dict(_RULES["审查抽检"]["WHITELIST"])
+MIN_ROWS = _RULES["审查抽检"]["MIN_ROWS"]
+LIMIT = _RULES["审查抽检"]["LIMIT"]
 
 
 def reason_buckets(path: Path, column: str) -> tuple[int, str, float]:

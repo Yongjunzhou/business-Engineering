@@ -26,13 +26,16 @@ from 核查共用 import (  # noqa: E402
     table_blocks as _table_blocks, table_with as _table_with,
 )
 
+_RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "05-证据核对.json"
+_RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import parse_ranges, read_text  # noqa: E402
 from 脚本底座 import Table, tables  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
-SKIP = {"", "—", "-", "无", "对话", "对话提示词", "空"}
+SKIP = set(_RULES["证据核对"]["SKIP"])
 
 
 def get_事实句(t: Table, row: list[str], *names: str) -> str:
@@ -242,12 +245,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import split_cells, tables  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
-SUFFIXES = {
-    ".md", ".py", ".json", ".jsonl", ".js", ".ts", ".tsx", ".sh",
-    ".txt", ".yml", ".yaml", ".html", ".css", ".csv",
-}
-EXCLUDE = {".git", "__pycache__", "node_modules", ".venv", "归档", "作废"}
-DEFAULT_WORK = ".ai-agent/work"
+SUFFIXES = set(_RULES["证据核对"]["SUFFIXES"])
+EXCLUDE = set(_RULES["证据核对"]["EXCLUDE"])
+DEFAULT_WORK = _RULES["证据核对"]["DEFAULT_WORK"]
 
 
 def norm_rel(p: Path, root: Path) -> str:
@@ -689,7 +689,7 @@ def _main_落点核对() -> int:
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ROOT, ensure_utf8, parse_tables, read_text  # noqa: E402
 
-DEL_WORDS = ("删去", "删除", "删掉", "清理")
+DEL_WORDS = tuple(_RULES["证据核对"]["DEL_WORDS"])
 RID = re.compile(r"R-\d+")
 
 
@@ -950,10 +950,7 @@ from 脚本底座 import (  # noqa: E402
 
 REF = re.compile(r"([^\s：:，；、|「」]+)\s*[:：]\s*(\d+)")
 LINE = re.compile(r"第\s*(\d+)\s*行")
-ALIAS = {
-    "合同": ROOT / "00-文档编制工具" / "05-执行纪律" / "90-设计文档" / "06-步骤运行器.md",
-    "改造方案": ROOT / "00-文档编制工具" / "05-执行纪律" / "90-设计" / "工作项模型改造方案.md",
-}
+ALIAS = {k: ROOT / v for k, v in _RULES["证据核对"]["ALIAS"].items()}
 
 
 def resolve_行号(path_text: str, root: Path) -> Path | None:
@@ -1035,7 +1032,7 @@ def _main_行号核对() -> int:
                     fails.append(f"依据引文不在出处行：{src}")
         elif all(c in h for c in ("词", "本篇用法", "前序用法", "再次用法")):
             wi = h.index("词")
-            cols = [h.index(c) for c in ("本篇用法", "前序用法", "再次用法")]
+            cols = [h.index(c) for c in USAGE_COLS]
             for _, cells in t["rows"]:
                 if wi >= len(cells):
                     continue
@@ -1354,8 +1351,8 @@ def _main_路径核对() -> int:
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text, ROOT  # noqa: E402
 
-SKIP_DIRS = {"快照", "读据快照", "临时", ".git", "__pycache__"}
-SELF_WORDS = ("主笔", "AI", "Claude", "模型", "助手", "作者", "自查")
+SKIP_DIRS = set(_RULES["证据核对"]["SKIP_DIRS"])
+SELF_WORDS = tuple(_RULES["证据核对"]["SELF_WORDS"])
 HOLLOW_RE = re.compile(
     r"(结论|结果|判定|处置)?\s*[：:]\s*(通过|同意|已读|无缺陷)\s*$"
     r"|(?:五查|自查|自检|自评|检查|审核|审查|核对)(?:结果|结论)?\s*[：:]?\s*"
@@ -1500,18 +1497,16 @@ def _main_外部证据核对() -> int:
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
-COLS = ("归类理由", "推理", "检索范围", "检索词", "结果", "强度")
-PLACEHOLDERS = {
-    "按本手册判据与条款推出", "本手册说明句，按手册判据陈述",
-    "相关条款与判据", "未发现反例", "全文",
-}
+COLS = tuple(_RULES["证据核对"]["COLS"])
+PLACEHOLDERS = set(_RULES["证据核对"]["PLACEHOLDERS"])
+USAGE_COLS = tuple(_RULES["证据核对"]["USAGE_COLS"])
 
 
 def _main_主张表套话() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
     ap.add_argument("table")
-    ap.add_argument("--threshold", type=float, default=0.8)
+    ap.add_argument("--threshold", type=float, default=_RULES["证据核对"]["CLAIM_THRESHOLD"])
     args = ap.parse_args()
     p = Path(args.table)
     if not p.is_file():
@@ -1544,7 +1539,7 @@ def _main_主张表套话() -> int:
         share = n / len(vals)
         if share >= args.threshold:
             fails.append(f"全表套话：{col} 栏「{top[:40]}」占 {n}/{len(vals)}（{share:.0%}）")
-        if top in PLACEHOLDERS and share >= 0.5:
+        if top in PLACEHOLDERS and share >= _RULES["证据核对"]["PLACEHOLDER_SHARE"]:
             fails.append(f"全表套话占位语：{col} 栏反复用「{top}」")
     for x in fails:
         print("FAIL " + x)

@@ -22,6 +22,9 @@ from 核查共用 import (  # noqa: E402
     cell_exact as _cell_exact, cells_emphasis as cells, col_index as _col_index,
 )
 
+_RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "06-承重核对.json"
+_RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
@@ -467,11 +470,8 @@ def check_input_sources(step: Path, root: Path,
     return fs, ws
 
 
-AUDIT_COLS = ("过程文档", "审核依据", "要求内容", "读据位置", "合例说明", "反例说明")
-AUDIT_NAMES = {
-    "D-1-1": "研读记录", "D-1-2": "计划清单", "D-1-3": "结果记录",
-    "D-1-4": "审核记录", "D-1-5": "分项展示", "D-1-6": "展示记录",
-}
+AUDIT_COLS = tuple(_RULES["承重核对"]["AUDIT_COLS"])
+AUDIT_NAMES = dict(_RULES["承重核对"]["AUDIT_NAMES"])
 
 
 def check_audit_basis(step: Path, root: Path, mode: str = "strict",
@@ -751,14 +751,7 @@ def check_enum(step: Path, pred: dict, fs: list[str]) -> None:
             fs.append(f"标题清单/格式：第 {ln} 行「{v}」不在 {'、'.join(pred['values'])} 之内")
 
 
-DECL_HEADERS = (
-    ["文档标识", "转换类型", "单元数", "单元表指针"],
-    ["项目编号", "单元号", "转换类型", "输入", "转换规则或判据",
-     "输出元素与定位", "核验方式与证据", "责任与状态", "组合与理由"],
-    ["文档标识", "转换类型", "单元数", "单元表指针", "项目编号", "单元号",
-     "转换类型", "输入", "转换规则或判据", "输出元素与定位", "核验方式与证据",
-     "责任与状态", "组合与理由"],
-)
+DECL_HEADERS = tuple(_RULES["承重核对"]["DECL_HEADERS"])
 
 
 def declaration_ok(path: Path, declaration: str) -> bool:
@@ -936,14 +929,14 @@ from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 from 核查共用 import cells_emphasis as cells  # noqa: E402
 
 HAN = re.compile(r"[一-鿿]")
-SENT_END = "。！？；"
-DEFAULT_MARKER = r"\[(S\d+)\s*(§[0-9][0-9.]*)[^\]]*\]"
-DEFAULT_READING = r"(?:本报告读法|本篇读法|项目读法|本报告认为)"
-TABLE_COL = "定稿句子"
-APP_ID = "论断编号"
-APP_SECTION = "论断所在节"
-APP_SOURCE = "来源编号"
-APP_CLAUSE = "条款或页码"
+SENT_END = _RULES["承重核对"]["SENT_END"]
+DEFAULT_MARKER = _RULES["承重核对"]["DEFAULT_MARKER"]
+DEFAULT_READING = _RULES["承重核对"]["DEFAULT_READING"]
+TABLE_COL = _RULES["承重核对"]["TABLE_COL"]
+APP_ID = _RULES["承重核对"]["APP_ID"]
+APP_SECTION = _RULES["承重核对"]["APP_SECTION"]
+APP_SOURCE = _RULES["承重核对"]["APP_SOURCE"]
+APP_CLAUSE = _RULES["承重核对"]["APP_CLAUSE"]
 
 
 def norm(text: str) -> str:
