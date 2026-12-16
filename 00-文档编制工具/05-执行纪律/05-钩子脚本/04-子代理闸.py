@@ -29,7 +29,7 @@ from 脚本底座 import (  # noqa: E402
 )
 import 模型30  # noqa: E402
 
-ASSIST_OUTPUTS = ("材料", "探索", "命令输出", "读数")
+ASSIST_OUTPUTS = ("材料", "探索", "命令输出", "读数", "扫描")
 
 
 def deny(msg: str) -> int:
@@ -188,8 +188,6 @@ def single_mode(header: dict, prompt: str, data: dict) -> int:
     errors: list[str] = []
 
     _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
-    if st and str(st.get("model_version") or "") == "3.0":
-        return v3_gate(header, prompt, data, st, cwd, sid)
     if st and str(st.get("current_step") or "") in ("1.9", "3.5", "7.4"):
         return deny("关末审查须走拆分模式；单件只用于非关末审查。"
                     "先立审查拆分单，再按路次起子代理。")
@@ -237,10 +235,6 @@ def split_mode(header: dict, prompt: str, data: dict) -> int:
     sid = str(data.get("session_id") or "").strip()
     cwd = Path(data.get("cwd") or ROOT).resolve()
     errors: list[str] = []
-
-    _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
-    if st and str(st.get("model_version") or "") == "3.0":
-        return v3_gate(header, prompt, data, st, cwd, sid)
 
     missing = [k for k in ("拆分单", "路次", "回执") if not header.get(k)]
     if missing:
@@ -329,7 +323,14 @@ def assist_mode(header: dict, prompt: str, data: dict) -> int:
     task_root = resolve(task_raw, [cwd, ROOT]) if task_raw else cwd
 
     target = None
-    out_raw = str(header.get("产出件") or "").strip()
+    out_raw = str(header.get("产出件") or header.get("目标") or "").strip()
+    if output == "扫描":
+        if not independent_ok(str(header.get("独立") or "")):
+            errors.append("扫描产出须写独立声明：独立: 是")
+        if not out_raw:
+            errors.append("扫描产出须写产出件：产出件: <正文或扫描单>")
+        elif not resolve(out_raw, [task_root, cwd, ROOT]).exists():
+            errors.append(f"扫描产出件打不开：{out_raw}")
     if out_raw:
         target = resolve(out_raw, [task_root, cwd, ROOT])
         if ".git" in target.parts:
@@ -354,7 +355,7 @@ def scan_mode(header: dict, prompt: str, data: dict) -> int:
     if st and str(st.get("model_version") or "") == "3.0":
         phase = str(st.get("phase") or "")
         if phase not in ("可产出", "待修改", "待读依据"):
-            return deny(f"模型 3.0 扫描代理只许在可产出或待修改阶段用；当前阶段 {phase or '空'}")
+            return deny(f"模型 3.0 扫描代理只许在待读依据、可产出或待修改阶段用；当前阶段 {phase or '空'}")
     task = str(header.get("任务") or header.get("授权") or "").strip()
     if not task:
         errors.append("扫描缺任务来源：任务: <工作项/批次/用户指令>")
@@ -387,6 +388,12 @@ def main() -> int:
     header = parse_prompt_header(prompt)
     mode = str(header.get("模式") or "").strip()
 
+    if mode in ("单件", "拆分", ""):
+        sid = str(data.get("session_id") or "").strip()
+        cwd = Path(data.get("cwd") or ROOT).resolve()
+        _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
+        if st and str(st.get("model_version") or "") == "3.0":
+            return v3_gate(header, prompt, data, st, cwd, sid)
     if mode == "单件":
         return single_mode(header, prompt, data)
     if mode == "助力":
@@ -395,7 +402,7 @@ def main() -> int:
         return scan_mode(header, prompt, data)
     if mode in ("拆分", ""):
         return split_mode(header, prompt, data)
-    return deny("模式只写「拆分」「单件」「助力」或「扫描」；现在的写法是：" + mode)
+    return deny("模式只写「拆分」「单件」「助力」；旧「扫描」并入助力，产出类型写扫描；现在的写法是：" + mode)
 
 
 if __name__ == "__main__":

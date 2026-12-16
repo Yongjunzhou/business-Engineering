@@ -493,6 +493,9 @@ def case_round3_freezes() -> tuple[bool, str]:
     root = make_root("待审查", round_no=3)
     try:
         write_state(root, "待审查", round_no=3, grade="优加")
+        (root / "入口文件.md").write_text(
+            "# 入口文件\n\n| 栏目 | 内容 |\n|---|---|\n| 质量等级 | 优加 |\n",
+            encoding="utf-8")
         sd = root / "1"
         ready_step(root, with_plan=False)
         write_plan(root, sd, 3)
@@ -565,6 +568,71 @@ def case_cap_rework_gate() -> tuple[bool, str]:
         return ok, (f"1={ok1} 2={ok2} 3={ok3} 4={ok4} 5={ok5} "
                     f"r1={(r1.stderr or '').strip()[:80]} r2={(r2.stderr or '').strip()[:80]} "
                     f"r4={(r4.stderr or '').strip()[:120]} r5={(r5.stderr or '').strip()[:140]}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_cap_rework_in_gen_note() -> tuple[bool, str]:
+    """达上限时修改处置表写在生成说明分节，不再另立独立文件。"""
+    root = make_root("待审查", round_no=1)
+    try:
+        write_state(root, "待审查", round_no=1, grade="良好")
+        sd = root / "1"
+        ready_step(root, with_plan=False)
+        write_plan(root, sd, 1)
+        set_snapshot(root, 1)
+        finish_all(root, round_no=1, overrides={"Q1": {"must_fix": 1}})
+        payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+        r1 = hook(HOOK03, payload, root)
+        out = sd / "内涵一页.md"
+        out.write_text(out.read_text(encoding="utf-8")
+                       + "\n补：按 Q1-F1 修改第三条线索。\n", encoding="utf-8")
+        gen = sd / "生成说明.md"
+        gen.write_text(gen.read_text(encoding="utf-8") + (
+            "\n\n修改处置表：\n\n"
+            "| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n"
+            "|---|---|---|---|---|\n"
+            "| Q1-F1 | Q1 | 缺一处线索 | 在内涵一页第三条补线索 | 内涵一页.md 行 3 |\n"
+        ), encoding="utf-8")
+        r2 = hook(HOOK03, payload, root)
+        st2 = read_state(root)
+        ok = (r1.returncode == 2 and r1.stderr.find("待修改") >= 0
+              and r2.returncode == 2
+              and "进入下一阶段" in (r2.stderr or "")
+              and "已自动发下一步卡" in (r2.stderr or "")
+              and st2.get("current_step") == "2"
+              and not (sd / "修改处置表.md").exists())
+        return ok, f"r1={r1.returncode} r2={r2.returncode} step={st2.get('current_step')} err={(r2.stderr or '')[:160]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_grade_stop_consistency() -> tuple[bool, str]:
+    """等级与停点集合核一致性：状态等级对入口文件，停点集合对算得结果。"""
+    root = make_root("待审查", round_no=1)
+    try:
+        sd = root / "1"
+        ready_step(root, with_plan=True, round_plan=1)
+        set_snapshot(root, 1)
+        finish_all(root, round_no=1)
+        payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+        st = read_state(root)
+        st["grade"] = "优秀"
+        (root / "批次状态.json").write_text(
+            json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+        r1 = hook(HOOK03, payload, root)
+        ok1 = r1.returncode == 2 and "等级或停点集合核对未过" in (r1.stderr or "")
+        manifest = json.loads((root / "执行清单.json").read_text(encoding="utf-8"))
+        from 段授权模型 import grade_stop_set
+        derived = grade_stop_set(manifest, "良好")
+        wrong = ["1"] if derived != ["1"] else ["2"]
+        st["grade"] = "良好"
+        st["stop_set"] = wrong
+        (root / "批次状态.json").write_text(
+            json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+        r2 = hook(HOOK03, payload, root)
+        ok2 = r2.returncode == 2 and "停点集合" in (r2.stderr or "")
+        return ok1 and ok2, f"r1={r1.returncode} r2={r2.returncode} err={(r2.stderr or '')[:120]}"
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
@@ -694,6 +762,8 @@ def main() -> int:
         ("6b 台账 done 无 agent_id 不闭合", case_done_without_agent_id_not_counted),
         ("7 优加三轮上限仍有必改转待修改不再复审", case_round3_freezes),
         ("7b 达上限须按回执修改审核问题并写修改处置表才进入下一阶段", case_cap_rework_gate),
+        ("7c 修改处置表写在生成说明分节内即可过", case_cap_rework_in_gen_note),
+        ("7d 等级与停点集合核一致性", case_grade_stop_consistency),
         ("8 两类合格后自动发下一步卡", case_all_pass_auto_next),
         ("9 三档 stop_set 七步映射", case_stop_sets),
         ("10 模型 2.0 旧批次行为不变且旧指纹按锚兼容", case_model20_unchanged),

@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _钩子共用 import ensure_stdio, run_checks  # noqa: E402
+from 段授权模型 import grade_consistency_problem  # noqa: E402
 
 
 def _prompt_ledger() -> Path:
@@ -577,6 +578,10 @@ def main() -> int:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8", errors="replace"))
     except Exception:
         print("提示词前置：步骤清单读不了，退 2", file=sys.stderr)
+        return 2
+    gproblem = grade_consistency_problem(st)
+    if gproblem:
+        print(f"提示词前置：等级或停点集合核对未过：{gproblem}；要求确认人重签", file=sys.stderr)
         return 2
     step_id = str(st.get("current_step") or "")
     step = next((s for s in manifest.get("steps", [])

@@ -17,34 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/07-首动作锁.py\""
-          }
-        ]
-      },
-      {
-        "matcher": "Write|Edit|NotebookEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/01-写入前查.py\""
-          }
-        ]
-      },
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/01-写入前查.py\""
-          }
-        ]
-      },
-      {
-        "matcher": "Agent|Task",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/04-子代理闸.py\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-执行纪律/05-钩子脚本/08-工具前置.py\""
           }
         ]
       }

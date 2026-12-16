@@ -30,8 +30,8 @@ from 脚本底座 import (  # noqa: E402
     execution_discipline_hash,
 )
 from 段授权模型 import (  # noqa: E402
-    final_accept_step, get_segment, grade_stop_set, registered_pause,
-    stop_confirm_recorded, stop_set_from_state, step_index,
+    final_accept_step, get_segment, grade_consistency_problem, grade_stop_set,
+    registered_pause, stop_confirm_recorded, stop_set_from_state, step_index,
 )
 from 来源锁 import source_problems  # noqa: E402
 import 模型30  # noqa: E402
@@ -629,7 +629,7 @@ def auto_continue_next(st: dict) -> str:
 
 
 def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
-    """模型 3.0 收工门：按六阶段推进；读迹、机械关、拆分方案、两类回执与轮次逐关核。"""
+    """模型 3.0 收工门：按五阶段推进；读迹、机械关、拆分方案、两类回执与轮次逐关核。"""
     task_root = Path(str(st.get("task_root") or ""))
     step_dir = Path(str(st.get("step_dir") or ""))
     step = str(st.get("current_step") or "")
@@ -653,6 +653,35 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         if msg:
             print(msg, file=sys.stderr)
         return 0
+
+    def finish_pass(receipts=None, cap_closure=None) -> None:
+        """过步收尾：标 passed、清返工字段、存状态。"""
+        set_progress(str(task_root), step, "passed",
+                     batch=str(st.get("batch") or ""), step_dir=str(step_dir),
+                     run_id=new_run_id(), outputs=planned_outputs(st))
+        st["phase"] = "已通过"
+        st["passed"] = True
+        st["stop_attempts"] = 0
+        if receipts is not None:
+            st["final_receipts"] = receipts
+        if cap_closure is not None:
+            st["cap_closure"] = cap_closure
+        for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items"):
+            st.pop(k, None)
+        save(state_path, st)
+
+    def finish_turn(msg: str = "") -> int:
+        hold = grade_stop_gate(st, data)
+        if hold:
+            print(hold, file=sys.stderr)
+            return 0
+        if msg:
+            print(msg, file=sys.stderr)
+        return send_next_card()
+
+    gproblem = grade_consistency_problem(st)
+    if gproblem:
+        return block(f"步 {step} 等级或停点集合核对未过：{gproblem}；要求确认人重签。")
 
     def send_next_card() -> int:
         """过步后发下一步卡；到末步或清单读不了时退回续跑提示或放行。"""
@@ -703,13 +732,8 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             return 2
         return 0
 
-    if phase == "冻结升级":
-        print(f"步 {step} 已冻结升级：审查轮次达上限后仍有必改项；交确认人裁定接受挂账、重做或降级。",
-              file=sys.stderr)
-        return 0
-
     if phase not in ("待读依据", "可产出", "待审查", "待修改"):
-        return block(f"步 {step} 阶段写法不合：{phase}；应为 待读依据/可产出/待审查/待修改/已通过/冻结升级")
+        return block(f"步 {step} 阶段写法不合：{phase}；应为 待读依据/可产出/待审查/待修改/已通过")
 
     if phase in ("待读依据", "可产出"):
         res = 模型30.check_read_gate(st)
@@ -718,9 +742,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
                          + 模型30.format_read_missing(res)
                          + "\n先按路由卡必读依据清单用 15-取证工具 取引句留读迹与 read_id，"
                            "写研读记录后再收工。")
-        if phase == "待读依据":
-            st["phase"] = "可产出"
-            st["read_requirements"] = 模型30.read_requirements_summary(st)
+        if phase == "待读依据" and 模型30.advance_read_phase(st):
             return allow(f"步 {step} 必读依据读迹与研读记录齐；阶段转 可产出。")
 
     if phase in ("可产出", "待修改"):
@@ -752,36 +774,22 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
                 if prev_fp and cur_fp == prev_fp:
                     return block(f"步 {step} 达本等级审查轮次上限（{limit} 轮），"
                                  "冻结快照未变化：未见按回执修改审核问题；"
-                                 "修改产出或生成说明并写修改处置表后再收工。")
+                                 "修改产出或生成说明并在生成说明内补写修改处置表分节后再收工。")
                 rerr = 模型30.validate_cap_rework(st, items)
                 if rerr:
                     return block(f"步 {step} 达本等级审查轮次上限（{limit} 轮），"
                                  "修改处置表未过：\n- " + "\n- ".join(rerr))
-                set_progress(str(task_root), step, "passed",
-                             batch=str(st.get("batch") or ""), step_dir=str(step_dir),
-                             run_id=new_run_id(), outputs=planned_outputs(st))
                 rp = 模型30.rework_table_path(step_dir)
-                st["phase"] = "已通过"
-                st["passed"] = True
-                st["stop_attempts"] = 0
-                st["cap_closure"] = {
+                finish_pass(cap_closure={
                     "round": int(st.get("review_round") or 0),
                     "items": len(items),
                     "rework_table": str(rp) if rp else "",
                     "from_fp": prev_fp,
                     "to_fp": cur_fp,
-                }
-                for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items"):
-                    st.pop(k, None)
-                save(state_path, st)
-                hold = grade_stop_gate(st, data)
-                if hold:
-                    print(hold, file=sys.stderr)
-                    return 0
-                print(f"步 {step} 达本等级审查轮次上限（{limit} 轮），"
-                      f"已按回执修改审核问题（{len(items)} 项）并附修改处置表，进入下一阶段。",
-                      file=sys.stderr)
-                return send_next_card()
+                })
+                return finish_turn(
+                    f"步 {step} 达本等级审查轮次上限（{limit} 轮），"
+                    f"已按回执修改审核问题（{len(items)} 项）并附修改处置表，进入下一阶段。")
             next_round = int(st.get("review_round") or 1) + 1
         else:
             next_round = max(1, int(st.get("review_round") or 0))
@@ -832,28 +840,15 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
                 return block(f"步 {step} 第 {st.get('review_round')} 轮审查有不合格或必改项：\n"
                              + detail
                              + f"\n达本等级审查轮次上限（{limit} 轮），转待修改；按回执逐条修改审核问题"
-                               f"（必改项 {nitems} 项），写修改处置表，收工核过即进入下一阶段，不再复审。")
+                               f"（必改项 {nitems} 项），在生成说明内写修改处置表分节，收工核过即进入下一阶段，不再复审。")
             save(state_path, st)
             return block(f"步 {step} 审查有不合格或必改项，转待修改：\n" + detail
                          + "\n按回执修改并同步生成说明，重跑机械关后收工进入下一轮复审。")
         if not summary["closed"]:
             return block(f"步 {step} 审查未闭合：缺路或无有效回执。\n"
                          + 模型30.next_review_instruction(st))
-        set_progress(str(task_root), step, "passed",
-                     batch=str(st.get("batch") or ""), step_dir=str(step_dir),
-                     run_id=new_run_id(), outputs=planned_outputs(st))
-        st["phase"] = "已通过"
-        st["passed"] = True
-        st["final_receipts"] = summary["receipts"]
-        st["stop_attempts"] = 0
-        for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items"):
-            st.pop(k, None)
-        save(state_path, st)
-        hold = grade_stop_gate(st, data)
-        if hold:
-            print(hold, file=sys.stderr)
-            return 0
-        return send_next_card()
+        finish_pass(receipts=summary["receipts"])
+        return finish_turn()
     return 0
 
 

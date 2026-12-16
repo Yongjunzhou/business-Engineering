@@ -245,7 +245,7 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
     re2 = _section_range(lines, lambda l: bool(re.match(r"^####\s+E\.2(?:\s|$)", l)))
     if re2:
         out.append({"kind": "规则", "path": source_label, "start": re2[0], "end": re2[1],
-                    "purpose": "每步六阶段与过步条件"})
+                    "purpose": "每步五阶段与过步条件"})
     re4 = _section_range(lines, lambda l: bool(re.match(r"^####\s+E\.4(?:\s|$)", l)))
     if re4:
         out.append({"kind": "规则", "path": source_label, "start": re4[0], "end": re4[1],

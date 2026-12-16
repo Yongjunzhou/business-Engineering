@@ -704,17 +704,49 @@ def cap_rework_items(state: dict, manifest: dict | None = None) -> list[dict]:
 
 
 REWORK_FILENAME = "修改处置表.md"
+GENERATION_NOTE_FILENAME = "生成说明.md"
 _REWORK_PLACEHOLDER = re.compile(r"(待填|待补|TBD|TODO|占位|待定)")
 _EMPTY_FIX_WORDS = ("已改", "已修改", "已处理", "已整改", "已修复", "已按回执修改")
 
 
-def rework_table_path(step_dir) -> Path | None:
+def _find_rework_table(text: str):
+    for t in parse_tables(text):
+        hdr = [str(h).strip() for h in t["header"]]
+        if (any("编号" in h for h in hdr)
+                and any(("处置" in h or "修改" in h) for h in hdr)
+                and any(("证据" in h or "位置" in h) for h in hdr)):
+            return t
+    return None
+
+
+def _rework_source(step_dir):
+    """修改处置表来源：先取生成说明内分节，再兼容旧独立文件。"""
     d = Path(str(step_dir or ""))
-    p = d / REWORK_FILENAME
-    if p.is_file():
-        return p
-    cands = sorted(d.glob("修改处置表*.md")) if d.is_dir() else []
-    return cands[0] if cands else None
+    cands: list[Path] = []
+    gen = d / GENERATION_NOTE_FILENAME
+    if gen.is_file():
+        cands.append(gen)
+    legacy = d / REWORK_FILENAME
+    if legacy.is_file():
+        cands.append(legacy)
+    if d.is_dir():
+        cands += [p for p in sorted(d.glob("修改处置表*.md"))
+                  if p.is_file() and p not in cands]
+    seen: set[Path] = set()
+    for p in cands:
+        if p in seen:
+            continue
+        seen.add(p)
+        text = read_text(p)
+        tbl = _find_rework_table(text)
+        if tbl is not None or p.name != GENERATION_NOTE_FILENAME:
+            return p, text, tbl
+    return None, "", None
+
+
+def rework_table_path(step_dir) -> Path | None:
+    p, _, _ = _rework_source(step_dir)
+    return p
 
 
 def _cell_of(cells: list, hdr: list, *keys: str) -> str:
@@ -728,22 +760,13 @@ def _cell_of(cells: list, hdr: list, *keys: str) -> str:
 def parse_rework_table(step_dir) -> dict:
     """解析修改处置表：编号、来源路次、问题、处置、证据位置。"""
     res: dict = {"path": None, "rows": [], "errors": [], "text": ""}
-    p = rework_table_path(step_dir)
-    if p is None or not p.is_file():
+    p, text, tbl = _rework_source(step_dir)
+    if p is None:
         res["errors"].append(
-            "缺修改处置表.md（达本等级轮次上限后，按回执修改审核问题并逐条写处置与证据位置）")
+            "缺修改处置表（在生成说明.md 内写固定表头分节：编号、来源路次、问题、处置、证据位置）")
         return res
     res["path"] = p
-    text = read_text(p)
     res["text"] = text
-    tbl = None
-    for t in parse_tables(text):
-        hdr = [str(h).strip() for h in t["header"]]
-        if (any("编号" in h for h in hdr)
-                and any(("处置" in h or "修改" in h) for h in hdr)
-                and any(("证据" in h or "位置" in h) for h in hdr)):
-            tbl = t
-            break
     if tbl is None:
         res["errors"].append("修改处置表缺表（表头须含 编号、处置、证据位置）")
         return res
@@ -1007,9 +1030,18 @@ def next_review_instruction(state: dict, prefix: str = "") -> str:
         f"    拆分方案: {info.get('path') or ''}",
         "",
         "按拆分方案本路输入行段、判据与检查项起子代理审查；回执只由该子代理写，不改被审件；"
-        "回执照 D-5-3/D-5-4 写全，agent_id 栏留空由收工钩子回填。",
+        "回执照 D-5-3 同一模板写全（类别栏区分两类），agent_id 栏留空由收工钩子回填。",
     ]
     return "\n".join(lines)
+
+
+def advance_read_phase(state: dict) -> bool:
+    """待读依据读迹齐后转可产出；转成返回真，已不在待读依据返回假。"""
+    if str(state.get("phase") or "") != "待读依据":
+        return False
+    state["phase"] = "可产出"
+    state["read_requirements"] = read_requirements_summary(state)
+    return True
 
 
 def compute_snapshot_fp(state: dict) -> str:

@@ -518,10 +518,11 @@ def grade_stop_set(manifest: dict, grade: str) -> list[str]:
     return []
 
 
+GRADE_CHOICES = ("一般", "合格", "良好", "优秀", "优加", "草稿", "AI 审过稿")
+
+
 def stop_set_from_state(st: dict, manifest: dict | None = None) -> list[str]:
-    raw = st.get("stop_set")
-    if isinstance(raw, list) and raw:
-        return [str(x) for x in raw if str(x).strip()]
+    """停点集合以等级与模型版本为源算得；状态里的 stop_set 只作缓存，不作权威。"""
     grade = str(st.get("grade") or "").strip()
     if not grade:
         try:
@@ -537,7 +538,42 @@ def stop_set_from_state(st: dict, manifest: dict | None = None) -> list[str]:
                 manifest = {}
         else:
             manifest = {}
+    if manifest and grade:
+        return grade_stop_set(manifest, grade)
+    raw = st.get("stop_set")
+    if isinstance(raw, list) and raw:
+        return [str(x) for x in raw if str(x).strip()]
     return grade_stop_set(manifest or {}, grade)
+
+
+def grade_consistency_problem(st: dict) -> str:
+    """核等级与停点集合一致性：状态等级对入口文件等级，停点集合对按等级算得的结果。"""
+    grade = str(st.get("grade") or "").strip()
+    if not grade:
+        return "批次状态缺保证级别"
+    if grade not in GRADE_CHOICES:
+        return f"保证级别写法不合：{grade}"
+    try:
+        entry_grade = read_grade(st.get("task_root") or "")
+    except Exception:
+        entry_grade = ""
+    if entry_grade and entry_grade != grade:
+        return f"批次状态等级 {grade} 与入口文件等级 {entry_grade} 不一致"
+    mp = Path(str(st.get("manifest") or ""))
+    manifest: dict = {}
+    if mp.is_file():
+        try:
+            manifest = json.loads(mp.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            manifest = {}
+    derived = grade_stop_set(manifest, grade)
+    raw = st.get("stop_set")
+    if isinstance(raw, list):
+        raw_list = [str(x) for x in raw if str(x).strip()]
+        if raw_list != derived:
+            return (f"停点集合 {('、'.join(raw_list) or '空')} 与按{grade}级算得的"
+                    f"结果 {('、'.join(derived) or '空')} 不符")
+    return ""
 
 
 def stop_confirm_recorded(task_root, step_id: str, stop_id: str = "") -> dict | None:

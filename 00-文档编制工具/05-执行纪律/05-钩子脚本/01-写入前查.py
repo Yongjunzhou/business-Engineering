@@ -366,9 +366,7 @@ def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
                     + 模型30.format_read_missing(res)
                     + "\n先按路由卡必读依据清单用 15-取证工具 取引句留读迹与 read_id，"
                       "写研读记录后再写正式产出。")
-    if phase == "待读依据" and state_path is not None:
-        st["phase"] = "可产出"
-        st["read_requirements"] = 模型30.read_requirements_summary(st)
+    if phase == "待读依据" and state_path is not None and 模型30.advance_read_phase(st):
         try:
             atomic_write_text(state_path,
                               json.dumps(st, ensure_ascii=False, indent=2))

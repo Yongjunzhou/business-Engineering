@@ -242,8 +242,18 @@ def main() -> int:
                       lambda r: prompt_assist(r, extra="路次: 1\n"))
     bad += stop_case("助力无回执放行", 0, "助力", None)
     bad += assist_warn_case()
+    bad += agent_case("助力扫描缺独立", 2,
+                      lambda r: (r / "scan.md").write_text("scan\n", encoding="utf-8"),
+                      lambda r: prompt_assist(r, output="扫描", extra="产出件: scan.md\n"))
+    bad += agent_case("助力扫描缺产出件", 2,
+                      lambda r: None,
+                      lambda r: prompt_assist(r, output="扫描", extra="独立: 是\n"))
+    bad += agent_case("助力扫描正样", 0,
+                      lambda r: (r / "scan.md").write_text("scan\n", encoding="utf-8"),
+                      lambda r: prompt_assist(r, output="扫描",
+                                              extra="独立: 是\n产出件: scan.md\n"))
     print("")
-    total = 25
+    total = 28
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
