@@ -1217,7 +1217,7 @@ def check_规则对账(reg: dict, guide_text: str, today: date) -> tuple[list[st
             det = str(e.get("detector") or "").strip()
             if not det:
                 fs.append(f"{rid} 检测器缺脚本名")
-            elif not any(TOOL_DIR.rglob(det)):
+            elif not any(TOOL_DIR.rglob(det.split(":", 1)[0])):
                 fs.append(f"{rid} 检测器脚本不存在：{det}")
             if not (e.get("scope") or []):
                 fs.append(f"{rid} 检测器「{det}」缺射程")
@@ -1474,9 +1474,9 @@ def item_detectors(name: str) -> list[str]:
     if "点检表" in name:
         return ["33-承重件核对.py", "72-路径核对.py"]
     if "读者回执" in name or "终读回执" in name:
-        return ["34-读者回执核对.py"]
+        return ["94-审查抽检引擎.py:读者回执"]
     if "审查回执" in name:
-        return ["04-回执核对.py"]
+        return ["94-审查抽检引擎.py:回执核对"]
     if "标题清单" in name:
         return ["33-承重件核对.py"]
     return ["01-五查总跑.py"]
@@ -1530,7 +1530,7 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
                 det = str((e or {}).get("detector") or "")
                 if det:
                     samples.setdefault(det, set()).add(str(s))
-    for det in ("33-承重件核对.py", "34-读者回执核对.py", "01-五查总跑.py", "04-回执核对.py"):
+    for det in ("33-承重件核对.py", "94-审查抽检引擎.py:读者回执", "01-五查总跑.py", "94-审查抽检引擎.py:回执核对"):
         samples.setdefault(det, set()).add("待补")
     for det, ss in sorted(samples.items()):
         for s in sorted(ss):
@@ -1574,7 +1574,7 @@ def check_追溯核对(edges_doc: dict, guide: Path, manifest: Path, rule_reg: P
             sid, _, name = raw.partition("/")
             return sid in step_ids and name in step_outputs.get(sid, [])
         if kind == "detector":
-            return any(TOOL.rglob(raw))
+            return any(TOOL.rglob(raw.split(":", 1)[0]))
         if kind == "rule":
             return raw in rule_ids
         if kind == "sample":
