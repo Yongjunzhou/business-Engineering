@@ -47,7 +47,7 @@ def main() -> int:
         print(f"开发豁免：{root}")
         return 0
     if root:
-        print(f"未开工：{root} 有入口文件；先跑 11-批次开工.py")
+        print(f"未开工：{root} 有入口文件；先跑 批次管理 开工")
     return 0
 
 

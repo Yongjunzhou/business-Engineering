@@ -105,7 +105,7 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
     shortcut = _find_named_artifact(root, sd, ("捷径日志",))
     usage = _find_named_artifact(root, sd, ("使用测验",))
     if claim is None:
-        errors.append("04号防偷懒：缺主张表；先跑 78-主张表锚核.py 骨架并填满")
+        errors.append("04号防偷懒：缺主张表；先跑 证据核对 主张表锚核 骨架并填满")
     if fact is None:
         errors.append("04号防偷懒：缺事实句表；按 D-3-1-14 逐条写断言与来源")
     else:
@@ -457,7 +457,7 @@ def segment_gate(st: dict, data: dict) -> tuple[bool, int, str]:
     if not seg:
         seg, _ = get_segment(root, str(st.get("work_item") or ""))
     if not seg:
-        return False, 2, "段授权未签发；先跑 11-批次开工.py"
+        return False, 2, "段授权未签发；先跑 批次管理 开工"
     if str(seg.get("status") or "") != "有效":
         return False, 2, f"段授权状态是 {seg.get('status', '空')}；不推下一卡"
     cursor = first_unpassed(steps, read_progress(root))
@@ -578,9 +578,9 @@ def grade_stop_gate(st: dict, data: dict) -> str:
 | nonce | {nonce} |
 | 发卡时间 | {now} |
 
-本卡只展示，不推进。确认人答后，用 37-确认登记.py 登记：
+本卡只展示，不推进。确认人答后，用 02-批次管理.py 确认 登记：
 ```bash
-python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/37-确认登记.py \\
+python 00-文档编制工具/05-执行纪律/01-工作脚本/05-现行命令/02-批次管理.py 确认 \\
   --task-root {st.get("task_root", "")} --step-dir {step_dir} --confirmer <姓名> \\
   --kind {"acceptance" if is_final else "gate"} --stop-id {sid} --nonce {nonce} \\
   --artifact <结果件> --answer <原话>
@@ -623,8 +623,8 @@ def auto_continue_next(st: dict) -> str:
     batch = str(st.get("batch") or "")
     wi = f"{batch}-{nid}"
     return (f"步 {st.get('current_step', '')} 已过步。下一未过步 {nid} {nxt.get('name', '')} 自动续跑："
-            f"直接跑 12-路由发卡.py 取卡并推进，不等用户回复；只在最终验收或例外停点停下。\n"
-            f"命令：python 00-文档编制工具/05-执行纪律/01-工作脚本/02-开工发卡/12-路由发卡.py "
+            f"直接跑 批次管理 发卡 取卡并推进，不等用户回复；只在最终验收或例外停点停下。\n"
+            f"命令：python 00-文档编制工具/05-执行纪律/01-工作脚本/05-现行命令/02-批次管理.py 发卡 "
             f"--task-root \"{root}\" --batch \"{batch}\" --work-item \"{wi}\" --manifest \"{mp}\"")
 
 

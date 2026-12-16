@@ -298,7 +298,7 @@ def main() -> int:
 
     if segment_required:
         if not segment:
-            print("不发卡：段授权未签发；先跑 11-批次开工.py")
+            print("不发卡：段授权未签发；先跑 批次管理 开工")
             return 2
         problem = segment_problem(segment, manifest, str(segment.get("end_step") or ""))
         if problem:
@@ -373,7 +373,7 @@ def main() -> int:
             return 1
         stop_set = stop_set_from_state(old_state, manifest)
         if prev_id in stop_set and not stop_confirm_recorded(task_root, prev_id):
-            print(f"上一步 {prev_id} 是停点，未实名确认；不发下一卡。先由确认人走 37-确认登记.py。")
+            print(f"上一步 {prev_id} 是停点，未实名确认；不发下一卡。先由确认人走 批次管理 确认。")
             return 1
 
     prof = load_profile(args.profile)
@@ -536,10 +536,10 @@ def issue_stop_card(task_root: Path, state_path: Path, old_state: dict,
 | nonce | {nonce} |
 | 发卡时间 | {now} |
 
-本卡只展示，不推进。确认人答后，用 37-确认登记.py 登记，再由 12 签下一段。
+本卡只展示，不推进。确认人答后，用 02-批次管理.py 确认 登记，再由发卡签下一段。
 
 ```bash
-python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/37-确认登记.py \\
+python 00-文档编制工具/05-执行纪律/01-工作脚本/05-现行命令/02-批次管理.py 确认 \\
   --task-root {task_root} --step-dir {step_dir} --confirmer <姓名> \\
   --kind {"acceptance" if stop.get('type') == "最终验收" else "gate"} \\
   --stop-id {stop.get('id', '')} --nonce {nonce} \\

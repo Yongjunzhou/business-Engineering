@@ -403,7 +403,7 @@ def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -
         return 0
     # 豁免文件只认 37 号实名事件；AI 不得直写，也不得借 Bash 旁路写。
     if target == (ROOT / EXEMPT_FILE).resolve():
-        return deny("豁免文件只认 37-确认登记.py --kind exemption 的实名事件；AI 不得直写。")
+        return deny("豁免文件只认 02-批次管理.py 确认 --kind exemption 的实名事件；AI 不得直写。")
     if target.name in STATE_FILES:
         return deny(f"状态与台账由脚本写，不许直写：{target.name}")
     if target.name.startswith("审查台账"):
@@ -421,7 +421,7 @@ def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -
                 f"文档冲突：{target} 落在另一会话的活动任务根内。"
                 f"任务根 {here.get('task_root')}｜批次 {here.get('batch')}｜"
                 f"步 {here.get('current_step')}｜会话 {owner}。"
-                f"先跑 30-工作项管理.py 查看；由占用方收口，或由确认人释放。")
+                f"先跑 批次管理 查看；由占用方收口，或由确认人释放。")
         return lock_check(target, here, sp, is_subagent)
 
     sp, own = active_state(anchor=cwd, session_id=sid, fallback_single=True)
@@ -436,11 +436,11 @@ def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -
         return 0
     marker_path, _ = marker_state(anchor=target, session_id=sid)
     if marker_path:
-        return deny("作业指南已开工但批次未激活；先跑 11-批次开工.py；"
+        return deny("作业指南已开工但批次未激活；先跑 批次管理 开工；"
                     "要按次豁免，请确认人答同意、好、OK 或继续。")
     root = task_root_of(target)
     if root and not management_target(target, root):
-        return deny("未开工：任务根已有入口文件；先跑 11-批次开工.py；"
+        return deny("未开工：任务根已有入口文件；先跑 批次管理 开工；"
                     "要按次豁免，请确认人答同意、好、OK 或继续。")
     return 0
 
@@ -459,11 +459,12 @@ def main() -> int:
                        or str(data.get("agent_type") or "").strip())
     if tool == "Bash":
         cmd = str(inp.get("command", ""))
-        if ("闸门豁免" in cmd or EXEMPT_FILE in cmd) and "37-确认登记.py" not in cmd:
+        confirmation = "02-批次管理.py" in cmd and "确认" in cmd
+        if ("闸门豁免" in cmd or EXEMPT_FILE in cmd) and not confirmation:
             writes = bool(bash_targets(cmd)) or bool(re.search(
                 r"(open\s*\([^)]*['\"]w|write_text|json\.dump|\.write\s*\()", cmd))
             if writes:
-                return deny("豁免文件只认 37-确认登记.py --kind exemption 的实名事件；"
+                return deny("豁免文件只认 02-批次管理.py 确认 --kind exemption 的实名事件；"
                             "禁止用 Bash 直写或改豁免文件。")
         if "提示词事件" in cmd and "06-提示词前置.py" not in cmd:
             writes = bool(bash_targets(cmd)) or bool(re.search(

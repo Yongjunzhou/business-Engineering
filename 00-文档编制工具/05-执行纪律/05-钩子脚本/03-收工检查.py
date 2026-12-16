@@ -274,13 +274,13 @@ def main() -> int:
     if not st:
         mp, _ = marker_state(anchor=cwd, session_id=sid)
         if mp:
-            print("作业指南已开工但批次未激活；先跑 11-批次开工.py", file=sys.stderr)
+            print("作业指南已开工但批次未激活；先跑 批次管理 开工", file=sys.stderr)
             return 2
         if exempted(cwd):
             return 0
         task_root = task_root_from(cwd)
         if task_root and not (task_root / "批次状态.json").is_file():
-            print("有入口文件但无活动批次；先跑 11-批次开工.py；"
+            print("有入口文件但无活动批次；先跑 批次管理 开工；"
                   "要按次豁免，请确认人答同意、好、OK 或继续。", file=sys.stderr)
             return 2
         return 0
