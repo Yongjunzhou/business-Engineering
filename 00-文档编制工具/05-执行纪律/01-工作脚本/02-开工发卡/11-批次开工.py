@@ -26,7 +26,7 @@ from 脚本底座 import (  # noqa: E402
     clause_anchor, concrete_outputs, document_conflict, ensure_utf8,
     first_unpassed, is_under, load_profile, manifest_path_for, owner_session,
     parse_tables, process_doc_path, read_json_file, read_progress, read_text,
-    release_documents, session_id, set_progress, sha8, step_table_anchor,
+    release_documents, session_id, set_progress, sha8, step_table_anchor, archived_step_table_anchor,
     stop_event, execution_discipline_hash,
 )
 from 工作项状态 import issue_segment, new_work_item  # noqa: E402
@@ -258,7 +258,7 @@ def main() -> int:
     mguide = manifest.get("guide") or {}
     section_anchor = str(mguide.get("section_anchor") or "").strip()
     if section_anchor:
-        if step_table_anchor(read_text(guide)) != section_anchor:
+        if (step_table_anchor(read_text(guide)) or archived_step_table_anchor()) != section_anchor:
             print("步骤表锚与步骤执行清单不符；"
                   "重跑 13 两次与 28，确认人重签；11 只核不编")
             return 1

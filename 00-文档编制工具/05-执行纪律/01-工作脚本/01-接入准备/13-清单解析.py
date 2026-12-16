@@ -191,28 +191,28 @@ def parse_steps(guide_text: str, source_label: str = "") -> tuple[list[dict], st
 
 
 SUBSTEP_OUTPUTS = {
-    "1A": ["研读记录（含题目与作者问答）", "内涵一页", "道理五条", "目的与目标", "主线与气脉", "内容概要", "读者问题"],
-    "1B": ["架构清单", "术语清单"],
-    "1C": ["覆盖矩阵"],
-    "1D": ["自检表", "展示件"],
-    "2A": ["点检表"],
-    "2B": ["料单", "承重句表"],
-    "2C": ["料单核对"],
-    "3A": ["框架条目", "标题理解", "形式关结果", "标题清单"],
+    "1A": ["研读记录（含题目与作者问答）", "题旨与依据"],
+    "1B": ["题旨与依据"],
+    "1C": ["题旨与依据"],
+    "1D": ["题旨与依据", "展示件"],
+    "2A": ["原料与承重句"],
+    "2B": ["原料与承重句"],
+    "2C": ["原料与承重句"],
+    "3A": ["框架与标题", "形式关结果"],
     "3B": ["读者回执"],
-    "4A": ["底本核对表", "现状量测表"],
-    "4B": ["改动记录", "正文初稿"],
-    "4C": ["研读记录（含表理解）", "通读记录"],
-    "4D": ["复算表", "定稿句子", "扫描单"],
-    "5A": ["概念清单", "权威定义汇编", "不一致清单"],
-    "5B": ["术语分级表", "同词同义表"],
+    "4A": ["正文与工作记录"],
+    "4B": ["正文与工作记录"],
+    "4C": ["正文与工作记录", "读者回执（关口通读子型）"],
+    "4D": ["正文与工作记录"],
+    "5A": ["概念一致性清单"],
+    "5B": ["概念一致性清单"],
     "5C": ["代理报告", "概念一致性清单"],
-    "6A": ["名实检查表", "数字与喻体清单", "全库引用清单", "表达边界表"],
-    "6B": ["功能句表", "逐段处理表", "未动段清单", "单字与量词指代清单"],
-    "6C": ["断点清单", "冷读记录", "对抗复核记录"],
-    "6D": ["读数表", "判留表"],
-    "7A": ["断点清单", "读者回执（终读）"],
-    "7B": ["提交记录", "交付说明", "写回记录", "下一件入口"],
+    "6A": ["定稿与逐段处理表"],
+    "6B": ["定稿与逐段处理表"],
+    "6C": ["定稿与逐段处理表"],
+    "6D": ["定稿与逐段处理表"],
+    "7A": ["读者回执（终读）"],
+    "7B": ["交付说明"],
 }
 SUBSTEP_RE = re.compile(r"([0-9]+[A-Z])\s*([^（(]+?)\s*[（(]([^）)]+)[）)]")
 
@@ -242,11 +242,11 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
     if r7:
         out.append({"kind": "规则", "path": source_label, "start": r7[0], "end": r7[1],
                     "purpose": f"第 {sid} 步判据（§7.{sid}）"})
-    re2 = _section_range(lines, lambda l: bool(re.match(r"^####\s+E\.2(?:\s|$)", l)))
+    re2 = _section_range(lines, lambda l: bool(re.match(r"^###\s+5\.8(?:\s|$)", l)))
     if re2:
         out.append({"kind": "规则", "path": source_label, "start": re2[0], "end": re2[1],
                     "purpose": "每步五阶段与过步条件"})
-    re4 = _section_range(lines, lambda l: bool(re.match(r"^####\s+E\.4(?:\s|$)", l)))
+    re4 = _section_range(lines, lambda l: bool(re.match(r"^###\s+8\.7(?:\s|$)", l)))
     if re4:
         out.append({"kind": "规则", "path": source_label, "start": re4[0], "end": re4[1],
                     "purpose": "两类独立审查与拆分合并规则"})
@@ -266,7 +266,7 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
 
 
 def parse_steps_v3(guide_text: str, source_label: str = "") -> tuple[list[dict], str]:
-    """模型 3.0：解析附录 E.1 七步与工序表，产出七步制来源清单。"""
+    """模型 3.0：解析表C-1 七步与工序表，产出七步制来源清单。"""
     candidates = []
     for t in parse_tables(guide_text):
         header = t["header"]
@@ -275,7 +275,7 @@ def parse_steps_v3(guide_text: str, source_label: str = "") -> tuple[list[dict],
                 and any("工序" in h for h in header)):
             candidates.append(t)
     if not candidates:
-        return [], "未找到模型 3.0 步骤表（表头须含 步、步名、工序；见 00 号附录 E.1）"
+        return [], "未找到模型 3.0 步骤表（表头须含 步、步名、工序；见 00 号表C-1）"
     steps = []
     for t in candidates:
         header = t["header"]
@@ -319,7 +319,7 @@ def parse_steps_v3(guide_text: str, source_label: str = "") -> tuple[list[dict],
                 "max_rounds": 3,
                 "stop": "按等级停点",
                 "load_bearing": [],
-                "criteria": {"line": ln, "clause": "附录E.1", "quote": name},
+                "criteria": {"line": ln, "clause": "表C-1", "quote": name},
                 "evidence": "读据；研读记录；生成说明；两类审查回执",
                 "role": "主笔",
                 "forbidden": "全库、别步产出、别路回执",
@@ -378,7 +378,7 @@ def main() -> int:
     ap.add_argument("--confirm", action="store_true")
     ap.add_argument("--confirmer", default="")
     ap.add_argument("--model-version", default="2.0",
-                    help="模型版本；2.0 按原步骤表，3.0 按 00 号附录 E.1 七步与工序表")
+                    help="模型版本；3.0 按 00 号表C-1 七步与工序表；2.0 已归档")
     ap.add_argument("--backfill-stop", default="",
                     help="给旧清单补六个停点字段；只增字段，不改步与确认人")
     args = ap.parse_args()

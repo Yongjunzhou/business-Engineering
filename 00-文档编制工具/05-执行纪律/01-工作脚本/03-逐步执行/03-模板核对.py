@@ -6,7 +6,7 @@
 
 用法：
     python 03-模板核对.py <步目录> [--profile doc-authoring]
-        [--step 1.1] [--only D-3-1-2,D-3-1-3]
+        [--step 1] [--only D-5-6]
         [--allow-missing] [--report] [--json]
 
 退出码：0 全过；1 有 FAIL；2 用法或读取错误。
@@ -112,6 +112,44 @@ def check_one(step: Path, item: dict, allow_missing: bool,
             return res(f.name, "FAIL", "缺 D-0-1 转换单元声明节")
     notes = []
     used: set[int] = set()
+    sections = item.get("sections") or []
+    if sections:
+        headings = [ln.strip() for ln in raw.splitlines() if ln.lstrip().startswith("#")]
+        for sec in sections:
+            sname = str(sec.get("name") or "").strip()
+            if sname and not any(sname in h for h in headings):
+                return res(f.name, "FAIL", f"缺节：{sname}")
+            sub = dict(item)
+            sub["tables"] = sec.get("tables", [])
+            for expected in sub.get("tables", []):
+                exp_headers = expected.get("headers", []) if isinstance(expected, dict) else expected
+                exp_rows = expected.get("rows", []) if isinstance(expected, dict) else []
+                optional = bool(expected.get("optional")) if isinstance(expected, dict) else False
+                cands = []
+                why = ""
+                for i, tt in enumerate(tables):
+                    ok, w = header_seq(tt["header"], exp_headers)
+                    if ok:
+                        cands.append((i, tt))
+                    elif not why:
+                        why = w
+                if not cands:
+                    if optional:
+                        continue
+                    return res(f.name, "FAIL", f"节 {sname}：" + (why or "未找到登记表头"))
+                if exp_rows:
+                    pick = None
+                    for i, tt in cands:
+                        actual_rows = [str(c[0]).strip() for _, c in tt["rows"] if c]
+                        if all(r in actual_rows for r in exp_rows):
+                            pick = (i, tt)
+                            break
+                    if pick is None:
+                        i, tt = cands[0]
+                        actual_rows = [str(c[0]).strip() for _, c in tt["rows"] if c]
+                        missing = [r for r in exp_rows if r not in actual_rows]
+                        return res(f.name, "FAIL", f"节 {sname} 缺行：" + "／".join(missing))
+        return res(f.name, "PASS", "分节齐")
     for expected in item.get("tables", []):
         exp_headers = expected.get("headers", []) if isinstance(expected, dict) else expected
         exp_rows = expected.get("rows", []) if isinstance(expected, dict) else []

@@ -455,7 +455,7 @@ def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
         out.append(finding(step, 落查_NAME, "missing_card", "缺路由卡", severity=FAIL))
     elif "本步产出将接受独立审查" not in read_text(card):
         out.append(finding(step, 齐查_NAME, "missing_review_notice",
-                           "路由卡缺「本步产出将接受独立审查」栏（E.6）",
+                           "路由卡缺「本步产出将接受独立审查」栏（6.8）",
                            file=card.name, severity=FAIL))
     out.extend(_model30_anti_laziness(step_dir))
     return out

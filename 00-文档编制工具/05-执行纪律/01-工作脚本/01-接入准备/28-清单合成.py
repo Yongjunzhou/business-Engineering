@@ -27,7 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, ensure_utf8, parse_tables, read_text, sha8, step_list_dir,
-    step_list_name, step_table_anchor,
+    step_list_name, step_table_anchor, archived_step_table_anchor,
 )
 
 STEP_LIST_DIR = ROOT / "00-文档编制工具" / "05-执行纪律" / "04-步骤清单"
@@ -58,7 +58,7 @@ def guide_file(entry: dict, label: str) -> Path:
 def _v2_anchor_ok(guide_path: Path, recorded_anchor: str = "") -> bool:
     """2.0 旧清单指纹与新指南不符时，按步骤表锚兼容。"""
     try:
-        cur = step_table_anchor(read_text(guide_path))
+        cur = step_table_anchor(read_text(guide_path)) or archived_step_table_anchor()
     except Exception:
         return False
     if not cur:

@@ -723,7 +723,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     if not card.is_file():
         return block(f"步 {step} 缺路由卡；先按 11/12 发卡")
     if "本步产出将接受独立审查" not in read_text(card):
-        return block(f"步 {step} 路由卡缺「本步产出将接受独立审查」栏；按 00 号附录 E.6 重发步骤卡")
+        return block(f"步 {step} 路由卡缺「本步产出将接受独立审查」栏；按 00 号 6.8 重发步骤卡")
 
     if phase == "已通过":
         cont = auto_continue_next(st)
