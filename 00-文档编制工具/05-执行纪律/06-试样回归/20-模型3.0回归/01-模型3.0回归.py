@@ -685,7 +685,7 @@ def case_model20_unchanged() -> tuple[bool, str]:
         shutil.rmtree(root, ignore_errors=True)
     # 2.0 旧清单指纹与新指南不符时按步骤表锚兼容（28 的 check_source）
     spec28 = importlib.util.spec_from_file_location(
-        "m28", TOOL / "01-工作脚本" / "90-脚本实现" / "28-清单合成.py")
+        "m28", TOOL / "01-工作脚本" / "90-脚本实现" / "90-清单接入引擎.py")
     m28 = importlib.util.module_from_spec(spec28)
     spec28.loader.exec_module(m28)
     old = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"

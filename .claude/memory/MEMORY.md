@@ -7,6 +7,7 @@
 - [反馈：依据手册指南编制文档即出确认卡](feedback-guide-reference-triggers-confirm-card.md) — 依据类词＋手册/指南等＋编制类动词一律出卡；剥 IDE 上下文，按编号解析指南与文档
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
+  - [命令归并](progress-command-merge.md) — 2026-12-16 清单接入 3→1 试点完成，模块 71→69；其余八个命令待并，哈希重算 1f66507a873c575e/4406d0951eb39d7b
   - [执行纪律重构](progress-execution-discipline-refactor.md) — 2026-12-16 S1 至 S6 与规则集对齐 R1 至 R4 已推进；03 v4.0/04 v4.1 落正本，清单重签 guide.fp 11326d9b、清单 3f8b694d，哈希 811f5c4e9ba3ca34/64078b9667b0127d，回归 39/39、3.0 21/21、2.0 14/14；退壳清理完成，哈希重算为 f203f1bc67d6a36b/cb5a3f72de4241c9，74 件旧壳已删除
   - [通用指南 00 号简洁性审查](progress-general-guide-conciseness-review.md) — 2026-12-16 审查并落地 00 号 v3.37（60,175→53,204 汉字）；2.0/3.0 清单待确认人重签；已提交，未推送
   - [通用指南分阶段步骤与过程件审查](progress-guide-stage-simplify-review.md) — 2026-12-16 七阶 49 步 51 件；过程件可按等效精简已获用户点头；待先出方案再改，正本未动
