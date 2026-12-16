@@ -411,6 +411,9 @@ def load_profile(name_or_path: str | None = None) -> dict:
             raise ValueError(
                 "档型 schema 2 缺字段：" + "、".join(missing) + f"（{path}）")
     data = dict(PROFILE_DEFAULTS)
+    legacy = raw.get("legacy_2_0")
+    if isinstance(legacy, dict):
+        data.update(legacy)
     data.update(raw)
     data["schema"] = schema
     return data
