@@ -1,71 +1,50 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""九项回查核对：2.6 的九项必须逐字照指南第 468 行，不许自拟。"""
-
+"""兼容壳：旧入口 68-九项核对.py 转发到命令「结构核对」子命令「九项核对」。"""
 from __future__ import annotations
 
-import argparse
+import importlib.util
+import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-
-NINE = [
-    "内涵层次",
-    "内涵的一句话",
-    "目标",
-    "气脉",
-    "内容概要",
-    "读者问题",
-    "题面冻结项",
-    "待裁事项的理由",
-    "落选稿登记",
-]
+_IMPL_REL = "01-工作脚本/90-脚本实现/68-九项核对.py"
+_COMMAND_REL = "01-工作脚本/05-现行命令/06-结构核对.py"
+_MODE = "prepend"
+_SUB = "九项核对"
+_NATIVES = []
+_DEFAULT = ""
 
 
-def get(cells, header, name):
-    if name not in header:
-        return ""
-    i = header.index(name)
-    return cells[i].strip() if i < len(cells) else ""
+def _tool_dir() -> Path:
+    return Path(__file__).resolve().parents[2]
 
 
-def main() -> int:
-    ensure_utf8()
-    ap = argparse.ArgumentParser()
-    ap.add_argument("d3")
-    ap.add_argument("--task-root", default="")
-    ap.add_argument("--report", action="store_true")
-    args = ap.parse_args()
+def _load_impl():
+    p = _tool_dir() / _IMPL_REL
+    spec = importlib.util.spec_from_file_location("_impl_" + p.stem, p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
-    p = Path(args.d3)
-    if not p.is_file():
-        print(f"文件不存在：{p}")
-        return 2
-    tables = parse_tables(read_text(p))
-    table = next((t for t in tables if "项" in t["header"] and "是否触发" in t["header"]), None)
-    if table is None:
-        print("缺九项回查表")
-        return 1
 
-    got = [get(cells, table["header"], "项") for _, cells in table["rows"]]
-    fails = []
-    if len(got) != 9:
-        fails.append(f"九项应九行，实为 {len(got)} 行")
-    for want in NINE:
-        if not any(want in g or g in want for g in got):
-            fails.append(f"缺项：{want}")
-    for g in got:
-        if g and not any(g in w or w in g for w in NINE):
-            fails.append(f"自拟项：{g}")
-
-    if args.report:
-        print(f"九项行 {len(got)}，失败 {len(fails)}")
-    for f in fails:
-        print(f"[FAIL] {f}")
-    return 1 if fails else 0
+def _forward() -> int:
+    tool = _tool_dir()
+    cmd = tool / _COMMAND_REL
+    args = sys.argv[1:]
+    if _MODE == "prepend":
+        tail = [_SUB] + args
+    elif _MODE == "native_default":
+        tail = args if args and args[0] in _NATIVES else [_DEFAULT] + args
+    else:
+        tail = args
+    return subprocess.call([sys.executable, str(cmd)] + tail)
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(_forward())
+else:
+    _mod = _load_impl()
+    for _k in dir(_mod):
+        if not _k.startswith("__"):
+            globals().setdefault(_k, getattr(_mod, _k))
