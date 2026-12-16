@@ -22,11 +22,11 @@ BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
 REPO = TOOL.parents[1]
 HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
-ROUTER = TOOL / "01-工作脚本" / "02-开工发卡" / "12-路由发卡.py"
-CONFIRM = TOOL / "01-工作脚本" / "03-逐步执行" / "37-确认登记.py"
-CHK05 = TOOL / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"
-CHK79 = TOOL / "01-工作脚本" / "03-逐步执行" / "79-外部证据与模板核对.py"
-CHK80 = TOOL / "01-工作脚本" / "03-逐步执行" / "80-主张表套话核对.py"
+ROUTER = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
+CONFIRM = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
+CHK05 = TOOL / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"
+CHK79 = TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
+CHK80 = TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
 HOOK01 = TOOL / "05-钩子脚本" / "01-写入前查.py"
 
 
@@ -68,7 +68,7 @@ def case_no_stop_confirm() -> tuple[bool, str]:
         (root / "步骤进度.json").write_text(json.dumps({
             "steps": {"1.9": {"status": "passed", "step_dir": str(root / "1.9")}}
         }, ensure_ascii=False), encoding="utf-8")
-        r = run([ROUTER, "--task-root", root, "--batch", "b",
+        r = run([ROUTER, "发卡", "--task-root", root, "--batch", "b",
                  "--work-item", "b-3.5", "--profile", "doc-authoring"], cwd=str(root))
         ok = r.returncode == 1 and "未实名确认" in (r.stdout or "")
         return ok, f"rc={r.returncode} out={(r.stdout or '').strip()[:120]}"
@@ -111,7 +111,7 @@ def case_self_confirm() -> tuple[bool, str]:
         (root / "入口文件.md").write_text("# 入口\n", encoding="utf-8")
         art = step / "产出.md"
         art.write_text("# 产出\n", encoding="utf-8")
-        r = run([CONFIRM, "--task-root", root, "--step-dir", step,
+        r = run([CONFIRM, "确认", "--task-root", root, "--step-dir", step,
                  "--confirmer", "主笔", "--kind", "gate", "--stop-id", "S-1.9",
                  "--artifact", art, "--answer", "同意"])
         ok = r.returncode == 2 and "自填确认不成立" in (r.stdout or "")
@@ -129,7 +129,7 @@ def case_template_copy() -> tuple[bool, str]:
             (d / "产出.md").write_text(
                 "# 产出\n\n本段文字在多个步骤里逐字重复，用来检验跨步模板复制是否被拦下。\n",
                 encoding="utf-8")
-        r = run([CHK79, "--task-root", root])
+        r = run([CHK79, "外部证据核对", "--task-root", root])
         ok = r.returncode == 1 and "跨步模板复制" in (r.stdout or "")
         return ok, f"rc={r.returncode} out={(r.stdout or '').strip()[:140]}"
     finally:
@@ -148,7 +148,7 @@ def case_claim_boilerplate() -> tuple[bool, str]:
             "# 主张表\n\n| 编号 | 锚 | 主张 | 类型 | 归类理由 | 来源 | 推理 | 检索范围 | 检索词 | 结果 | 强度 |\n"
             "|---|---|---|---|---|---|---|---|---|---|---|\n" + rows + "\n",
             encoding="utf-8")
-        r = run([CHK80, p])
+        r = run([CHK80, "主张表套话", p])
         ok = r.returncode == 1 and "全表套话" in (r.stdout or "")
         return ok, f"rc={r.returncode} out={(r.stdout or '').strip()[:140]}"
     finally:
@@ -284,7 +284,7 @@ def make_model20_root(kind: str = "good") -> Path:
 def run_model20_case(kind: str, want_fail: bool, expect: str) -> tuple[bool, str]:
     root = make_model20_root(kind)
     try:
-        r = run([CHK05, root / "1.1", "--no-ledger"])
+        r = run([CHK05, "总跑", root / "1.1", "--no-ledger"])
         out = (r.stdout or "") + (r.stderr or "")
         ok = (r.returncode == 1) if want_fail else (r.returncode == 0)
         if want_fail:

@@ -22,7 +22,7 @@ BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
 HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
 HOOK01 = TOOL / "05-钩子脚本" / "01-写入前查.py"
-S12 = TOOL / "01-工作脚本" / "02-开工发卡" / "12-路由发卡.py"
+S12 = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
 
 
 def load_gate():
@@ -168,7 +168,7 @@ def main() -> int:
     # 负样二：停点未签就越段请求下一卡，12 拒发并开牌。
     root, st = make_root("3.1", "S-3.1", ["1.1", "2.1", "3.1", "4.1"], "5.1")
     try:
-        r = run(S12, ["--task-root", str(root), "--batch", "测试",
+        r = run(S12, ["发卡", "--task-root", str(root), "--batch", "测试",
                       "--work-item", "测试-1.1"], root)
         red = (root / "红牌台账.jsonl").read_text(encoding="utf-8") \
             if (root / "红牌台账.jsonl").is_file() else ""

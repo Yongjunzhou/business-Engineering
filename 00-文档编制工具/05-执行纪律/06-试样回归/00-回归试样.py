@@ -37,7 +37,7 @@ def check_item_sheet() -> bool:
     tmp = Path(tempfile.mkdtemp(prefix="item-"))
     shutil.copy2(d / "01-样例文档.md", tmp / "01-样例文档.md")
     out = tmp / "02-抽检名单.md"
-    r = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "09-抽检抽取.py"), "条目",
+    r = run([str(TOOL / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"), "抽检", "条目",
              "--file", str(tmp / "01-样例文档.md"), "--out", str(out), "--seed", "reg"])
     if r.returncode != 0:
         return False
@@ -62,12 +62,12 @@ def check_item_sheet() -> bool:
 
 def check_coverage() -> bool:
     d = BASE / "04-覆盖核对"
-    tool = str(TOOL / "01-工作脚本" / "03-逐步执行" / "16-覆盖核对.py")
-    pos = run([tool, "逐段", "--expect", "2", "--table", str(d / "02-逐段齐全.md")])
-    neg = run([tool, "判留", "--scan", str(d / "04-扫描-三处.out"),
+    tool = str(TOOL / "01-工作脚本" / "05-现行命令" / "06-结构核对.py")
+    pos = run([tool, "覆盖核对", "逐段", "--expect", "2", "--table", str(d / "02-逐段齐全.md")])
+    neg = run([tool, "覆盖核对", "判留", "--scan", str(d / "04-扫描-三处.out"),
                "--table", str(d / "01-判留齐全.md")])
-    num_pos = run([tool, "数字名", "--expect", "2", "--table", str(d / "03-数字名-齐.md")])
-    num_neg = run([tool, "数字名", "--expect", "3", "--table", str(d / "03-数字名-齐.md")])
+    num_pos = run([tool, "覆盖核对", "数字名", "--expect", "2", "--table", str(d / "03-数字名-齐.md")])
+    num_neg = run([tool, "覆盖核对", "数字名", "--expect", "3", "--table", str(d / "03-数字名-齐.md")])
     return (pos.returncode == 0 and neg.returncode == 1
             and num_pos.returncode == 0 and num_neg.returncode == 1)
 
@@ -158,14 +158,14 @@ def check_gate_hardening() -> bool:
         "|---|---|---|---|---|\n"
         "| A | 00-文档编制工具/README.md | 底本 | 正本 |  |\n",
         encoding="utf-8")
-    r33 = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"),
+    r33 = run([str(TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"), "承重件核对",
                "--task-root", str(tmp), "--step-dir", str(step33)])
     (tmp / "临时" / "9.9").mkdir(parents=True)
     (tmp / "临时" / "9.9" / "D-1-1-研读记录-9.9.md").write_text("# x\n", encoding="utf-8")
     (tmp / "9.9").mkdir()
     (tmp / "9.9" / "D-1-1-研读记录-9.9.md").write_text("# x\n", encoding="utf-8")
     spec = importlib.util.spec_from_file_location(
-        "wc", TOOL / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py")
+        "wc", TOOL / "01-工作脚本" / "90-脚本实现" / "01-五查总跑.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     steps = [p.name for p in m.discover(tmp, {"steps": {"discover": "D-1-1-*.md"}})]
@@ -202,14 +202,14 @@ def check_rework_timeline() -> bool:
         + json.dumps({"event": "publish", "step": "3.5", "ts": "2026-12-13 15:22:00",
                       "out": str(d3)}, ensure_ascii=False) + "\n",
         encoding="utf-8")
-    r_ok = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
+    r_ok = run([str(TOOL / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"), "时间核对",
                 "--task-root", str(tmp), "--step-dir", str(step)])
     d3.write_text(
         "| 序号 | 事项 | 起止时间 |\n|---|---|---|\n"
         "| 1 | 读 8.4 | 15:21:31–15:22:00 |\n\n"
         "开始 2026-12-13 15:59:40，结束 2026-12-13 16:00:00。\n",
         encoding="utf-8")
-    r_bad = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"),
+    r_bad = run([str(TOOL / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"), "时间核对",
                  "--task-root", str(tmp), "--step-dir", str(step)])
     rec = step / "读者回执.md"
     rec.write_text(
@@ -223,7 +223,7 @@ def check_rework_timeline() -> bool:
     (step / "D-1-4-审核记录-3.5.md").write_text(
         "| 序号 | 文档名称 | 被审件指纹 |\n|---|---|---|\n"
         f"| 1 | 读者回执.md | {fp} |\n", encoding="utf-8")
-    r_rec = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "65-过程件核对.py"),
+    r_rec = run([str(TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"), "过程件核对",
                  "--task-root", str(tmp), "--step-dir", str(step)])
     return (r_ok.returncode == 0 and r_bad.returncode == 1
             and "开始晚于首行起" in (r_bad.stdout or "")
@@ -243,7 +243,7 @@ def check_rule_settings() -> bool:
                   "started_at": "2026-01-01 00:00"},
     }
     state.write_text(json.dumps(base, ensure_ascii=False), encoding="utf-8")
-    tool = TOOL / "01-工作脚本" / "02-开工发卡" / "30-工作项管理.py"
+    tool = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
     r_ok = run([str(tool), "设置", "--task-root", str(tmp),
                 "--key", "clause_check", "--value", "warn",
                 "--confirmer", "reg", "--reason", "reg", "--takeover"])
@@ -274,7 +274,7 @@ def check_rule_settings() -> bool:
 def check_publish_stages() -> bool:
     """发布阶段表与回退文案：计划 0 在源 1 前；回退文案按阶段号说先后。"""
     import importlib.util
-    p = TOOL / "08-发布代理" / "01-发布正本.py"
+    p = TOOL / "08-发布代理" / "11-发布正本.py"
     spec = importlib.util.spec_from_file_location("broker", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
@@ -294,7 +294,7 @@ def check_publish_chain() -> bool:
     """整链发布：dry-run 按计划先于源；缺件不发；回退须 revision+chain。"""
     import importlib.util
     spec = importlib.util.spec_from_file_location(
-        "broker", TOOL / "08-发布代理" / "01-发布正本.py")
+        "broker", TOOL / "08-发布代理" / "11-发布正本.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     ok_rule = (not m.stage_regress_ok(0, 1, False, False)
@@ -307,7 +307,7 @@ def check_publish_chain() -> bool:
     for n in ("D-1-2-计划清单-4.4.md", "D-1-1-研读记录-4.4.md", "D-1-3-结果记录-4.4.md",
               "D-1-4-审核记录-4.4.md", "D-1-6-展示记录-4.4.md", "D-1-5-分项展示-4.4.md", "概念清单.md"):
         (stage / n).write_text("# x\n", encoding="utf-8")
-    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "15-取证工具.py"
+    tool = TOOL / "01-工作脚本" / "05-现行命令" / "03-取证发布.py"
     r_ok = run([str(tool), "发布链", "--step", "4.4", "--stage-dir", str(stage),
                 "--task-root", str(tmp), "--dry-run"])
     order_ok = False
@@ -329,11 +329,11 @@ def check_idle_ratio() -> bool:
     head = "| 行号 | 候选 | 上下文 | 处置 |\n|---|---|---|---|\n"
     rows = "".join(f"| {i} | 一 | x | 留：非数字名 |\n" for i in range(1, 11))
     (step / "数字与喻体清单.md").write_text(head + rows, encoding="utf-8")
-    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "66-空转检出.py"
-    r_bad = run([str(tool), str(step)])
+    tool = TOOL / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"
+    r_bad = run([str(tool), "空转检出", str(step)])
     varied = "".join(f"| {i} | 一 | x | 留：类{i % 5} |\n" for i in range(1, 11))
     (step / "数字与喻体清单.md").write_text(head + varied, encoding="utf-8")
-    r_ok = run([str(tool), str(step)])
+    r_ok = run([str(tool), "空转检出", str(step)])
     s67 = tmp / "6.7"
     s67.mkdir()
     s68 = tmp / "6.8"
@@ -343,7 +343,7 @@ def check_idle_ratio() -> bool:
     (s68 / "冷读回执.md").write_text(
         "| 序号 | 位置 | 断点 |\n|---|---|---|\n| 1 | 1 | 卡住 |\n| 2 | 2 | 重读 |\n",
         encoding="utf-8")
-    r_cross = run([str(tool), str(s67)])
+    r_cross = run([str(tool), "空转检出", str(s67)])
     return (r_bad.returncode == 1 and r_ok.returncode == 0
             and r_cross.returncode == 1)
 
@@ -367,7 +367,7 @@ def check_snapshot_fp() -> bool:
         "|---|---|---|---|---|\n"
         f"| src.md | 3 | {old_fp} | r1 | 第一句。 |\n",
         encoding="utf-8")
-    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"
+    tool = TOOL / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"
     r_ok = run([str(tool), "真查", str(step), "--profile", "doc-authoring"])
     snap.unlink()
     r_bad = run([str(tool), "真查", str(step), "--profile", "doc-authoring"])
@@ -379,8 +379,8 @@ def check_snapshot_fp() -> bool:
 def check_routing_workitem() -> bool:
     """发卡只认工作项号：strict 档给 --step 即拒，legacy 档放行并告警。"""
     tmp = Path(tempfile.mkdtemp(prefix="route-"))
-    tool = TOOL / "01-工作脚本" / "02-开工发卡" / "12-路由发卡.py"
-    base = [str(tool), "--task-root", str(tmp), "--batch", "b1",
+    tool = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
+    base = [str(tool), "发卡", "--task-root", str(tmp), "--batch", "b1",
             "--step", "1.3", "--name", "n", "--action", "a",
             "--output", "o", "--criteria", "c"]
     strict = run(base + ["--mode", "strict"])
@@ -407,12 +407,12 @@ def check_watchman() -> bool:
         json.dumps({"event": "publish", "step": "1.1",
                     "out": str(doc), "fp": fp}, ensure_ascii=False) + "\n",
         encoding="utf-8")
-    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "69-守望核对.py"
-    ok = run([str(tool), "--task-root", str(tmp)])
+    tool = TOOL / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
+    ok = run([str(tool), "守望核对", "--task-root", str(tmp)])
     doc.write_bytes(body + "  改过。\n".encode("utf-8"))
-    changed = run([str(tool), "--task-root", str(tmp)])
+    changed = run([str(tool), "守望核对", "--task-root", str(tmp)])
     doc.unlink()
-    missing = run([str(tool), "--task-root", str(tmp)])
+    missing = run([str(tool), "守望核对", "--task-root", str(tmp)])
     return (ok.returncode == 0
             and changed.returncode == 1
             and missing.returncode == 1)
@@ -440,10 +440,10 @@ def check_claim_table() -> bool:
         encoding="utf-8")
     empty = tmp / "无节.md"
     empty.write_text("# 正文\n\n没有这一节。\n", encoding="utf-8")
-    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "70-断言核对.py"
-    r_ok = run([str(tool), str(good), "--ledger", str(ledger)])
-    r_bad = run([str(tool), str(bad), "--ledger", str(ledger)])
-    r_none = run([str(tool), str(empty), "--ledger", str(ledger)])
+    tool = TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
+    r_ok = run([str(tool), "断言核对", str(good), "--ledger", str(ledger)])
+    r_bad = run([str(tool), "断言核对", str(bad), "--ledger", str(ledger)])
+    r_none = run([str(tool), "断言核对", str(empty), "--ledger", str(ledger)])
     return (r_ok.returncode == 0 and r_bad.returncode == 1
             and r_none.returncode == 1)
 
@@ -466,7 +466,7 @@ def check_render() -> bool:
                     "exit": 1,
                     "steps": {"1.2": {"pass": False, "fail": 2, "warn": 0}}},
                    ensure_ascii=False) + "\n", encoding="utf-8")
-    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "15-取证工具.py"
+    tool = TOOL / "01-工作脚本" / "05-现行命令" / "03-取证发布.py"
     rows = run([str(tool), "读据行", "--task-root", str(tmp), "--read-id", "r1"])
     miss = run([str(tool), "读据行", "--task-root", str(tmp), "--read-id", "r9"])
     dev = run([str(tool), "偏差", "--task-root", str(tmp), "--step", "1.2"])
@@ -496,12 +496,12 @@ def check_admission() -> bool:
     good.write_text(json.dumps({"items": rows}, ensure_ascii=False), encoding="utf-8")
     bad = tmp / "坏.json"
     bad.write_text(json.dumps({"items": rows[:-1]}, ensure_ascii=False), encoding="utf-8")
-    tool = TOOL / "01-工作脚本" / "01-接入准备" / "71-准入核对.py"
-    r_ok = run([str(tool), "--guide", str(guide), "--manifest", str(manifest),
+    tool = TOOL / "01-工作脚本" / "05-现行命令" / "01-清单接入.py"
+    r_ok = run([str(tool), "准入", "--guide", str(guide), "--manifest", str(manifest),
                 "--checklist", str(good)])
-    r_bad = run([str(tool), "--guide", str(guide), "--manifest", str(manifest),
+    r_bad = run([str(tool), "准入", "--guide", str(guide), "--manifest", str(manifest),
                  "--checklist", str(bad)])
-    r_none = run([str(tool), "--guide", str(guide), "--manifest", str(manifest),
+    r_none = run([str(tool), "准入", "--guide", str(guide), "--manifest", str(manifest),
                   "--checklist", str(tmp / "没有.json")])
     return (r_ok.returncode == 0 and r_bad.returncode == 1
             and r_none.returncode == 1)
@@ -517,8 +517,8 @@ def check_semantic_key() -> bool:
         "| 编号 | 项 | 引句 |\n|---|---|---|\n"
         "| 1 | 甲 | 这是一条足够长的引句用于埋点测试。 |\n", encoding="utf-8")
     key = tmp / "key.json"
-    tool = TOOL / "01-工作脚本" / "03-逐步执行" / "08-毒样核对.py"
-    r = run([str(tool), "语义", "--clean", str(clean),
+    tool = TOOL / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"
+    r = run([str(tool), "毒样", "语义", "--clean", str(clean),
              "--out-dir", str(tmp / "out"), "--key", str(key)])
     if r.returncode != 0 or not key.is_file():
         return False
@@ -551,17 +551,17 @@ def check_restore() -> bool:
         "event": "snapshot", "document": str(doc), "fp": fp_old,
         "snapshot": str(snap), "ts": "2026-12-14 10:00:00"}, ensure_ascii=False) + "\n",
         encoding="utf-8")
-    broker = TOOL / "08-发布代理" / "01-发布正本.py"
+    broker = TOOL / "08-发布代理" / "04-发布代理.py"
 
     def call(fp):
         payload = {"mode": "restore", "out": str(doc), "task_root": str(tmp), "fp": fp}
-        return subprocess.run([sys.executable, str(broker)],
+        return subprocess.run([sys.executable, str(broker), "正本"],
                               input=json.dumps(payload, ensure_ascii=False),
                               capture_output=True, text=True, encoding="utf-8")
 
     r_ok = call(fp_old)
     now_fp = hashlib.sha256(doc.read_bytes()).hexdigest()[:8]
-    watch = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "69-守望核对.py"),
+    watch = run([str(TOOL / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"), "守望核对",
                  "--task-root", str(tmp)])
     r_bad = call("deadbeef")
     return (r_ok.returncode == 0 and now_fp == fp_old
@@ -615,14 +615,14 @@ def check_rule_coverage() -> bool:
         "|---|---|---|---|---|\n"
         f"| I-01 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
         "本步判据 | r1 |\n", encoding="utf-8")
-    r_bad = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"),
+    r_bad = run([str(TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"), "承重件核对",
                  "--task-root", str(tmp), "--step-dir", str(step)])
     style = ("| 00-文档编制工具/02-规则集合/01-文风优化.md | 132 | 272daeee | "
              "r2 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
              "| 00-文档编制工具/02-规则集合/01-文风优化.md | 259 | 272daeee | "
              "r3 | 本节管词层，要在全篇一次扫净。 |\n")
     d1.write_text(audit + head + guide + style, encoding="utf-8")
-    r_ok = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "33-承重件核对.py"),
+    r_ok = run([str(TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"), "承重件核对",
                 "--task-root", str(tmp), "--step-dir", str(step)])
     return (r_bad.returncode == 1 and "规则件未读" in (r_bad.stdout or "")
             and r_ok.returncode == 0)
@@ -635,7 +635,7 @@ def check_read_before_write() -> bool:
     spec = importlib.util.spec_from_file_location("gate_fixture", gate_path)
     gate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gate)
-    broker_path = TOOL / "08-发布代理" / "01-发布正本.py"
+    broker_path = TOOL / "08-发布代理" / "11-发布正本.py"
     bspec = importlib.util.spec_from_file_location("broker", broker_path)
     m = importlib.util.module_from_spec(bspec)
     bspec.loader.exec_module(m)
@@ -662,30 +662,30 @@ def check_read_before_write() -> bool:
 
 def main() -> int:
     cases = [
-        ("模板核对 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
+        ("模板核对 正样", [str(TOOL / "01-工作脚本" / "05-现行命令" / "06-结构核对.py"), "模板核对",
                           str(BASE / "03-模板核对" / "01-正样文件"),
                           "--only", "D-5-6", "--allow-missing"], 0),
-        ("模板核对 负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "03-模板核对.py"),
+        ("模板核对 负样", [str(TOOL / "01-工作脚本" / "05-现行命令" / "06-结构核对.py"), "模板核对",
                           str(BASE / "03-模板核对" / "02-负样文件"),
                           "--only", "D-5-6", "--allow-missing"], 1),
-        ("审查回执 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
+        ("审查回执 正样", [str(TOOL / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"), "回执核对",
                           str(BASE / "02-审查回执" / "01-正样文件"),
                           "--task-root", str(BASE / "02-审查回执" / "01-正样文件")], 0),
-        ("审查回执 负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
+        ("审查回执 负样", [str(TOOL / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"), "回执核对",
                           str(BASE / "02-审查回执" / "02-负样文件"),
                           "--task-root", str(BASE / "02-审查回执" / "02-负样文件")], 1),
-        ("审查回执 拆分负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
+        ("审查回执 拆分负样", [str(TOOL / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"), "回执核对",
                           str(BASE / "02-审查回执" / "03-拆分负样"),
                           "--task-root", str(BASE / "02-审查回执" / "03-拆分负样")], 1),
-        ("审查回执 无拆分单", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "04-回执核对.py"),
+        ("审查回执 无拆分单", [str(TOOL / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"), "回执核对",
                           str(BASE / "02-审查回执" / "04-无拆分单"),
                           "--task-root", str(BASE / "02-审查回执" / "04-无拆分单"),
                           "--require-split"], 1),
-        ("范例类型 正样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "67-范例类型核对.py"),
+        ("范例类型 正样", [str(TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"), "范例类型核对",
                           "--task-root", str(BASE / "12-范例类型" / "01-正样"),
                           "--step-dir", str(BASE / "12-范例类型" / "01-正样"),
                           "--strict"], 0),
-        ("范例类型 负样", [str(TOOL / "01-工作脚本" / "03-逐步执行" / "67-范例类型核对.py"),
+        ("范例类型 负样", [str(TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"), "范例类型核对",
                           "--task-root", str(BASE / "12-范例类型" / "02-负样"),
                           "--step-dir", str(BASE / "12-范例类型" / "02-负样"),
                           "--strict"], 1),

@@ -19,8 +19,8 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
-S30 = TOOL / "01-工作脚本" / "02-开工发卡" / "30-工作项管理.py"
-S74 = TOOL / "01-工作脚本" / "04-收口交付" / "74-收尾核对.py"
+S30 = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
+S74 = TOOL / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
 
 sys.path.insert(0, str(TOOL / "02-脚本底座"))
 from 来源锁 import source_problems  # noqa: E402
@@ -70,7 +70,7 @@ def finish_case(dirty: bool) -> int:
         args = ["--task-root", str(repo), "--repo", str(repo)]
         if not dirty:
             args.append("--record")
-        return run(S74, args, repo).returncode
+        return run(S74, ["收尾核对"] + args, repo).returncode
     finally:
         shutil.rmtree(repo, ignore_errors=True)
 

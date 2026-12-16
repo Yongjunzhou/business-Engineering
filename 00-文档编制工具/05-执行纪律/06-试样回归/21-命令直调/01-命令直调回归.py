@@ -41,26 +41,27 @@ def main() -> int:
         print(("PASS  " if ok else "FAIL  ") + f"直调帮助 {f.name}")
         if not ok:
             bad += 1
-    # main(argv) 型：形式扫描 文风量尺 直调与旧壳输出一致
+    impl_dir = TOOL / "01-工作脚本" / "90-脚本实现"
+    # main(argv) 型：形式扫描 文风量尺 直调与实现模块输出一致
     r_new = run([str(CMD_DIR / "07-形式扫描.py"), "文风量尺", str(DOC)])
-    r_old = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "22-文风量尺.py"), str(DOC)])
-    ok = (r_new.returncode == r_old.returncode == 0 and r_new.stdout == r_old.stdout)
+    r_impl = run([str(impl_dir / "22-文风量尺.py"), str(DOC)])
+    ok = (r_new.returncode == r_impl.returncode == 0 and r_new.stdout == r_impl.stdout)
     print(("PASS  " if ok else "FAIL  ") + "直调 main(argv) 形式扫描 文风量尺")
     if not ok:
         bad += 1
-    # main() 型：证据核对 读据核对 直调与旧壳退出码一致
+    # main() 型：证据核对 读据核对 直调与实现模块退出码一致
     r_new2 = run([str(CMD_DIR / "05-证据核对.py"), "读据核对", str(DOC)])
-    r_old2 = run([str(TOOL / "01-工作脚本" / "03-逐步执行" / "18-读据核对.py"), str(DOC)])
-    ok2 = (r_new2.returncode == r_old2.returncode
+    r_impl2 = run([str(impl_dir / "18-读据核对.py"), str(DOC)])
+    ok2 = (r_new2.returncode == r_impl2.returncode
            and "Traceback" not in ((r_new2.stdout or "") + (r_new2.stderr or "")))
     print(("PASS  " if ok2 else "FAIL  ") + "直调 main() 证据核对 读据核对")
     if not ok2:
         bad += 1
-    # stdin 型：发布代理 正本 空载荷不抛栈，与旧壳同退出码
+    # stdin 型：发布代理 正本 空载荷不抛栈，与实现模块退出码一致
     payload = "{}\n"
     rb = run([str(BROKER), "正本"], input=payload)
-    ro = run([str(TOOL / "08-发布代理" / "01-发布正本.py")], input=payload)
-    ok3 = (rb.returncode == ro.returncode
+    ri = run([str(TOOL / "08-发布代理" / "11-发布正本.py")], input=payload)
+    ok3 = (rb.returncode == ri.returncode
            and "Traceback" not in ((rb.stdout or "") + (rb.stderr or "")))
     print(("PASS  " if ok3 else "FAIL  ") + "直调 stdin 发布代理 正本")
     if not ok3:

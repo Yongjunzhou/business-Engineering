@@ -15,7 +15,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
-CHECK = TOOL / "01-工作脚本" / "03-逐步执行" / "60-规则对账.py"
+CHECK = TOOL / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
 
 CASES = (
     ("正样", "01-正样", 0),
@@ -41,7 +41,7 @@ def run_case(name: str, args: list[str], want: int) -> int:
 
 
 def ledger_field(task_root: Path) -> list[str]:
-    p = TOOL / "01-工作脚本" / "03-逐步执行" / "29-时间核对.py"
+    p = TOOL / "01-工作脚本" / "90-脚本实现" / "29-时间核对.py"
     spec = importlib.util.spec_from_file_location("t29", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
@@ -50,18 +50,18 @@ def ledger_field(task_root: Path) -> list[str]:
 
 def main_rule() -> int:
     bad = 0
-    step = TOOL / "01-工作脚本" / "03-逐步执行"
+    cmd = TOOL / "01-工作脚本" / "05-现行命令"
     cases = [
-        ("红线1 读据 正样", [str(step / "18-读据核对.py"), str(BASE / "09-红线1/01-正样/读据.md")], 0),
-        ("红线1 读据 负样", [str(step / "18-读据核对.py"), str(BASE / "09-红线1/02-负样/读据.md")], 1),
-        ("红线1 事实句 正样", [str(step / "06-事实句表核对.py"), str(BASE / "09-红线1/01-正样/读据.md")], 0),
-        ("红线1 事实句 负样", [str(step / "06-事实句表核对.py"), str(BASE / "09-红线1/02-负样/读据.md")], 1),
-        ("红线1 路径 正样", [str(step / "31-路径核对.py"), str(BASE / "09-红线1/01-正样/D-1-3-结果记录.md"),
+        ("红线1 读据 正样", [str(cmd / "05-证据核对.py"), "读据核对", str(BASE / "09-红线1/01-正样/读据.md")], 0),
+        ("红线1 读据 负样", [str(cmd / "05-证据核对.py"), "读据核对", str(BASE / "09-红线1/02-负样/读据.md")], 1),
+        ("红线1 事实句 正样", [str(cmd / "05-证据核对.py"), "事实句核对", str(BASE / "09-红线1/01-正样/读据.md")], 0),
+        ("红线1 事实句 负样", [str(cmd / "05-证据核对.py"), "事实句核对", str(BASE / "09-红线1/02-负样/读据.md")], 1),
+        ("红线1 路径 正样", [str(cmd / "05-证据核对.py"), "路径核对", str(BASE / "09-红线1/01-正样/D-1-3-结果记录.md"),
                           "--task-root", str(BASE / "09-红线1/01-正样")], 0),
-        ("红线1 路径 负样", [str(step / "31-路径核对.py"), str(BASE / "09-红线1/02-负样/D-1-3-结果记录.md"),
+        ("红线1 路径 负样", [str(cmd / "05-证据核对.py"), "路径核对", str(BASE / "09-红线1/02-负样/D-1-3-结果记录.md"),
                           "--task-root", str(BASE / "09-红线1/02-负样")], 1),
-        ("红线2 异查 正样", [str(step / "01-五查总跑.py"), "异查", str(BASE / "10-红线2/01-正样")], 0),
-        ("红线2 异查 负样", [str(step / "01-五查总跑.py"), "异查", str(BASE / "10-红线2/02-负样")], 1),
+        ("红线2 异查 正样", [str(cmd / "04-五查总跑.py"), "异查", str(BASE / "10-红线2/01-正样")], 0),
+        ("红线2 异查 负样", [str(cmd / "04-五查总跑.py"), "异查", str(BASE / "10-红线2/02-负样")], 1),
     ]
     for name, args, want in cases:
         bad += run_case(name, args, want)
@@ -78,7 +78,7 @@ def main_registry() -> int:
     for name, sub, want in CASES:
         d = BASE / sub
         r = subprocess.run(
-            [sys.executable, str(CHECK),
+            [sys.executable, str(CHECK), "规则对账",
              "--registry", str(d / "01-规则登记.json"),
              "--guide", str(d / "01-表6-1.md"),
              "--today", "2026-12-13"],

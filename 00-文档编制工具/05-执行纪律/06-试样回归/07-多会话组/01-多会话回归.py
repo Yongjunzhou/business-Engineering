@@ -26,9 +26,9 @@ from 脚本底座 import load_profile, sha8  # noqa: E402
 HOOK00 = TOOL / "05-钩子脚本" / "00-会话启动.py"
 HOOK01 = TOOL / "05-钩子脚本" / "01-写入前查.py"
 HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
-S11 = TOOL / "01-工作脚本" / "02-开工发卡" / "11-批次开工.py"
-S15 = TOOL / "01-工作脚本" / "03-逐步执行" / "15-取证工具.py"
-S30 = TOOL / "01-工作脚本" / "02-开工发卡" / "30-工作项管理.py"
+S11 = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
+S15 = TOOL / "01-工作脚本" / "05-现行命令" / "03-取证发布.py"
+S30 = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
 FAIL_GATE = "python -c \"import sys; sys.exit(1)\""
 
 
@@ -130,7 +130,7 @@ def start(task, sid, output, extra=()):
     manifest = task.parents[2] / "执行清单.json"
     prof = load_profile("doc-authoring")
     return run_script(S11, [
-        "--guide", guide, "--profile", prof["name"], "--batch", task.name,
+        "开工", "--guide", guide, "--profile", prof["name"], "--batch", task.name,
         "--task-root", task, "--output", output, "--manifest", manifest,
         "--legacy20",
     ] + list(extra), task.parents[2], sid=sid)

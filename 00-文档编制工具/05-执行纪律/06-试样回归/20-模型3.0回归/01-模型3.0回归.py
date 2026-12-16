@@ -25,8 +25,8 @@ HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
 HOOK04 = TOOL / "05-钩子脚本" / "04-子代理闸.py"
 HOOK05 = TOOL / "05-钩子脚本" / "05-子代理收工.py"
 HOOK07 = TOOL / "05-钩子脚本" / "07-首动作锁.py"
-CHK05 = TOOL / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"
-PARSE13 = TOOL / "01-工作脚本" / "01-接入准备" / "13-清单解析.py"
+CHK05 = TOOL / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"
+PARSE13 = TOOL / "01-工作脚本" / "05-现行命令" / "01-清单接入.py"
 GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
 
 sys.path.insert(0, str(TOOL / "02-脚本底座"))
@@ -679,13 +679,13 @@ def case_model20_unchanged() -> tuple[bool, str]:
     spec.loader.exec_module(m10)
     root = m10.make_model20_root("good")
     try:
-        r = run([CHK05, root / "1.1", "--no-ledger"])
+        r = run([CHK05, "总跑", root / "1.1", "--no-ledger"])
         ok1 = r.returncode == 0
     finally:
         shutil.rmtree(root, ignore_errors=True)
     # 2.0 旧清单指纹与新指南不符时按步骤表锚兼容（28 的 check_source）
     spec28 = importlib.util.spec_from_file_location(
-        "m28", TOOL / "01-工作脚本" / "01-接入准备" / "28-清单合成.py")
+        "m28", TOOL / "01-工作脚本" / "90-脚本实现" / "28-清单合成.py")
     m28 = importlib.util.module_from_spec(spec28)
     spec28.loader.exec_module(m28)
     old = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"
@@ -698,7 +698,7 @@ def case_model20_unchanged() -> tuple[bool, str]:
 
 
 def case_three_oh_manifest() -> tuple[bool, str]:
-    cmd = [sys.executable, str(PARSE13), "--guide", str(GUIDE),
+    cmd = [sys.executable, str(PARSE13), "解析", "--guide", str(GUIDE),
            "--profile", "doc-authoring", "--model-version", "3.0"]
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=60)
@@ -770,7 +770,7 @@ def case_s3_legacy_gate() -> tuple[bool, str]:
             s["source"] = str(arch)
         mp = tmp / "manifest.json"
         mp.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
-        cmd = [str(TOOL / "01-工作脚本" / "02-开工发卡" / "11-批次开工.py"),
+        cmd = [str(TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"), "开工",
                "--guide", str(arch), "--profile", "doc-authoring", "--batch", "p",
                "--task-root", str(root), "--output", "x.md", "--manifest", str(mp)]
         r1 = run(cmd)
@@ -787,7 +787,7 @@ def case_s3_parse13_default() -> tuple[bool, str]:
     tmp = Path(tempfile.mkdtemp(prefix="s3-p13-")).resolve()
     try:
         out = tmp / "manifest.json"
-        r1 = run([str(PARSE13), "--guide", str(GUIDE),
+        r1 = run([str(PARSE13), "解析", "--guide", str(GUIDE),
                   "--profile", "doc-authoring", "--out", str(out),
                   "--confirm", "--confirmer", "测试"])
         ok1 = r1.returncode == 0 and out.is_file()
@@ -795,9 +795,9 @@ def case_s3_parse13_default() -> tuple[bool, str]:
         ok1 = ok1 and m.get("model_version") == "3.0" and m.get("count") == 7
         old_guide = REPO / "00-文档编制工具" / "00-指南手册" / "10-报告编制手册编制指南.md"
         out2 = tmp / "m2.json"
-        r2 = run([str(PARSE13), "--guide", str(old_guide),
+        r2 = run([str(PARSE13), "解析", "--guide", str(old_guide),
                   "--profile", "doc-authoring", "--out", str(out2)])
-        r3 = run([str(PARSE13), "--guide", str(old_guide),
+        r3 = run([str(PARSE13), "解析", "--guide", str(old_guide),
                   "--profile", "doc-authoring", "--model-version", "2.0", "--out", str(out2)])
         ok2 = r2.returncode != 0 and r3.returncode == 0
         return ok1 and ok2, f"v3={r1.returncode} old={r2.returncode} old2={r3.returncode}"

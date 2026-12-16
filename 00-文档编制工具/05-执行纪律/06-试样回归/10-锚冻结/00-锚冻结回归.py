@@ -19,7 +19,7 @@ TOOL = BASE.parents[1]
 REPO = TOOL.parents[1]
 GUIDE = TOOL / "90-设计文档" / "41-模型1.0旧版归档" / "00-文档编制通用指南-v3.37.md"
 MANIFEST = BASE / "夹具清单-模型2.0.json"
-S11 = TOOL / "01-工作脚本" / "02-开工发卡" / "11-批次开工.py"
+S11 = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
 
 
 def run_pilot(name: str, mutate, want: int, must: str = "") -> int:
@@ -42,7 +42,7 @@ def run_pilot(name: str, mutate, want: int, must: str = "") -> int:
         "| 预算与范围 | 可用时间：1 天；可验证步数：49；质量上限：优秀 |\n",
         encoding="utf-8")
     r = subprocess.run(
-        [sys.executable, str(S11), "--guide", str(g), "--profile", "doc-authoring",
+        [sys.executable, str(S11), "开工", "--guide", str(g), "--profile", "doc-authoring",
          "--batch", "p", "--task-root", str(root), "--output", "x.md",
          "--manifest", str(mp), "--legacy20"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",

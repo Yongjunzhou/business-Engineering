@@ -16,11 +16,11 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
-CHECK = TOOL / "01-工作脚本" / "03-逐步执行" / "64-追溯核对.py"
+CHECK = TOOL / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(CHECK)] + args,
+    return subprocess.run([sys.executable, str(CHECK), "追溯核对"] + args,
                           capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=120)
 

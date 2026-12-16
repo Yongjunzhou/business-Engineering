@@ -17,7 +17,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
-CHECK = TOOL / "01-工作脚本" / "03-逐步执行" / "65-过程件核对.py"
+CHECK = TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
 
 
 def sha8(p: Path) -> str:
@@ -86,7 +86,7 @@ def build(root: Path, *, swap_plan=False, bad_fp=False, same_quote=False) -> Pat
 def case(name: str, want: int, **kw) -> int:
     root = Path(tempfile.mkdtemp(prefix="proc-"))
     step = build(root, **kw)
-    r = subprocess.run([sys.executable, str(CHECK), "--task-root", str(root),
+    r = subprocess.run([sys.executable, str(CHECK), "过程件核对", "--task-root", str(root),
                         "--step-dir", str(step)],
                        capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=60)
