@@ -162,7 +162,59 @@ def main() -> int:
     text = read_text(receipt)
     tables = parse_tables(text)
 
-    fails: list[str] = []
+    # 模型 3.0：D-5-3 回执，十栏目加核对项、发现清单两张表。
+    if "毒样报出情况" in text or "审查会话号与父会话号" in text:
+        from 模型30 import parse_receipt_text, receipt_problems  # noqa: E402
+        pr = parse_receipt_text(text)
+        fails: list[str] = list(receipt_problems(pr))
+        fields = pr.get("fields") or {}
+        for k in ("类别", "轮次", "路次", "被审范围与输入行段", "被审件指纹",
+                  "agent_id", "审查会话号与父会话号", "结论", "毒样报出情况", "读迹覆盖"):
+            if not str(fields.get(k) or "").strip():
+                msg = f"缺栏目：{k}"
+                if msg not in fails:
+                    fails.append(msg)
+        # 发现清单：档位只许必改或建议，五字段须齐。
+        for t in tables:
+            hdr = [str(h).strip() for h in t["header"]]
+            tier_col = next((h for h in hdr if "档位" in h), "")
+            if not tier_col:
+                continue
+            for r in rows_of(t):
+                if not any(str(c).strip() for c in r):
+                    continue
+                tier = get(r, hdr, tier_col)
+                if "必改" not in tier and "建议" not in tier:
+                    fails.append(f"发现档位不在必改、建议内：{tier or '空'}")
+                for col in ("编号", "位置", "问题", "处置建议"):
+                    if col not in hdr or not get(r, hdr, col):
+                        fails.append(f"发现缺字段：{col}")
+        # 执行单/拆分：沿用拆分单核。
+        if args.require_split and find_split_sheet(step, task_root) is None:
+            fails.append("要求拆分但缺审查拆分单")
+        if args.json:
+            print(json.dumps({"receipt": str(receipt), "fails": fails},
+                             ensure_ascii=False, indent=1))
+        else:
+            print("表1：审查回执核对（模型 3.0）")
+            print("")
+            print("| 项目 | 内容 |")
+            print("|---|---|")
+            print(f"| 回执 | {receipt} |")
+            print(f"| 结论 | {pr.get('conclusion') or '空'} |")
+            print(f"| 发现 | {pr.get('findings_total', 0)} 条 |")
+            print("")
+            if fails:
+                print("失败项：")
+                for f in fails:
+                    print(f"- {f}")
+            else:
+                print("全部通过。")
+        if args.report:
+            return 0
+        return 1 if fails else 0
+
+    fails = []
     for sec in REQUIRED_SECTIONS:
         if sec not in text:
             fails.append(f"缺段落：{sec}")
