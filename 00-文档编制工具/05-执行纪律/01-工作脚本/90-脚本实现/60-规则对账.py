@@ -35,6 +35,8 @@ TOOL_DIR = REPO / "00-文档编制工具" / "05-执行纪律"
 DEFAULT_REG = (TOOL_DIR / "03-判据参数" / "08-规则登记" / "01-规则登记.json")
 DEFAULT_GUIDE = (REPO / "00-文档编制工具" / "02-规则集合"
                  / "04-规则集-防偷懒.md")
+DEFAULT_TEMPLATE_REG = (TOOL_DIR / "03-判据参数" / "03-文档编制" / "02-文档模板.json")
+DEFAULT_MAIN_GUIDE = (REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md")
 STATUS = ("已覆盖", "未覆盖", "停用")
 
 
@@ -191,11 +193,42 @@ def check(reg: dict, guide_text: str, today: date) -> tuple[list[str], dict]:
                 "covered": covered, "deferred": deferred}
 
 
+def template_registry_check(reg_path: Path, guide_path: Path) -> list[str]:
+    """模板登记与 00 号附录 D 同源校验：登记代码须在正本，登记表头须在正本出现。"""
+    fs: list[str] = []
+    if not reg_path.is_file() or not guide_path.is_file():
+        return ["模板登记或 00 号指南不存在"]
+    try:
+        reg = json.loads(read_text(reg_path))
+    except Exception as exc:
+        return [f"模板登记读不了：{exc}"]
+    guide = read_text(guide_path)
+    codes = list(re.finditer(r"模板编号\s+(D-[\d-]+)", guide))
+    for item in reg:
+        code = str((item or {}).get("template") or "").strip()
+        if not code:
+            continue
+        hit = next((m for m in codes if m.group(1) == code), None)
+        if hit is None:
+            fs.append(f"{code} 不在 00 号附录 D")
+            continue
+        nxt = next((m for m in codes if m.start() > hit.start()), None)
+        seg = guide[hit.start(): nxt.start() if nxt else len(guide)]
+        head_sets = [tuple(x["header"]) for x in parse_tables(seg)]
+        for tbl in item.get("tables") or []:
+            headers = tuple(tbl.get("headers") or [])
+            if headers and not any(all(h in sh for h in headers) for sh in head_sets):
+                fs.append(f"{code} 表头与正本不符：{'|'.join(headers)}")
+    return fs
+
+
 def main() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
     ap.add_argument("--registry", default=str(DEFAULT_REG))
     ap.add_argument("--guide", default=str(DEFAULT_GUIDE))
+    ap.add_argument("--template-reg", default=str(DEFAULT_TEMPLATE_REG))
+    ap.add_argument("--main-guide", default=str(DEFAULT_MAIN_GUIDE))
     ap.add_argument("--today", default="")
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
@@ -218,6 +251,7 @@ def main() -> int:
         return 2
 
     fs, stats = check(reg, read_text(gp), today)
+    fs += template_registry_check(Path(args.template_reg), Path(args.main_guide))
     print(f"规则对账：规则 {stats['rules']}，表行 {stats['rows']}，"
           f"已覆盖 {stats['covered']}，未覆盖 {stats['deferred']}")
     for x in fs:
