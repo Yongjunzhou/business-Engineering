@@ -18,8 +18,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, Table, dispatch_main, ensure_utf8, find_process_doc, find_task_root, parse_ranges,
-    parse_tables, read_text, split_cells, tables,
+    ROOT, Table, d3_check_main, dispatch_main, ensure_utf8, find_process_doc, find_task_root,
+    parse_ranges, parse_tables, read_text, split_cells, tables,
 )
 from 核查共用 import (  # noqa: E402
     cell_exact as _cell_exact, cells_escaped as cells,
@@ -635,55 +635,43 @@ def has_heading(path: Path, heading: str) -> bool:
 
 
 def _main_落点核对() -> int:
-    ensure_utf8()
-    ap = argparse.ArgumentParser()
-    ap.add_argument("d3")
-    ap.add_argument("--task-root", default="")
-    ap.add_argument("--report", action="store_true")
-    args = ap.parse_args()
+    def check(args, p, text):
+        step_dir = p.parent
+        task_root = Path(args.task_root) if args.task_root else step_dir
+        tables = parse_tables(text)
+        table = next((t for t in tables if "落点节次" in t["header"]), None)
+        if table is None:
+            print("缺落点节次表")
+            return 1
 
-    p = Path(args.d3)
-    if not p.is_file():
-        print(f"文件不存在：{p}")
-        return 2
-    step_dir = p.parent
-    task_root = Path(args.task_root) if args.task_root else step_dir
-    tables = parse_tables(read_text(p))
-    table = next((t for t in tables if "落点节次" in t["header"]), None)
-    if table is None:
-        print("缺落点节次表")
-        return 1
+        fails = []
+        rows = 0
+        for _, cells in table["rows"]:
+            cell = get_落点(cells, table["header"], "落点节次")
+            sentence = get_落点(cells, table["header"], "拟写句子")
+            rows += 1
+            if "未定" in cell:
+                if "白话" not in sentence and "删" not in sentence:
+                    fails.append(f"落点未定但句子未降为白话或删：{sentence[:40]}")
+                continue
+            if "/" not in cell:
+                fails.append(f"落点格式不对：{cell or '空'}")
+                continue
+            step, heading = cell.split("/", 1)
+            candidates = [task_root / step, step_dir / step]
+            files = []
+            for c in candidates:
+                if c.is_file():
+                    files.append(c)
+                elif c.is_dir():
+                    files.extend(sorted(c.glob("D-1-3-*.md")))
+                    files.extend(sorted(c.glob("D-1-*.md")))
+            if not any(has_heading(f, heading) for f in files):
+                fails.append(f"落点标题不存在：{cell}")
 
-    fails = []
-    rows = 0
-    for _, cells in table["rows"]:
-        cell = get_落点(cells, table["header"], "落点节次")
-        sentence = get_落点(cells, table["header"], "拟写句子")
-        rows += 1
-        if "未定" in cell:
-            if "白话" not in sentence and "删" not in sentence:
-                fails.append(f"落点未定但句子未降为白话或删：{sentence[:40]}")
-            continue
-        if "/" not in cell:
-            fails.append(f"落点格式不对：{cell or '空'}")
-            continue
-        step, heading = cell.split("/", 1)
-        candidates = [task_root / step, step_dir / step]
-        files = []
-        for c in candidates:
-            if c.is_file():
-                files.append(c)
-            elif c.is_dir():
-                files.extend(sorted(c.glob("D-1-3-*.md")))
-                files.extend(sorted(c.glob("D-1-*.md")))
-        if not any(has_heading(f, heading) for f in files):
-            fails.append(f"落点标题不存在：{cell}")
+        return fails, f"落点行 {rows}，失败 {len(fails)}"
 
-    if args.report:
-        print(f"落点行 {rows}，失败 {len(fails)}")
-    for f in fails:
-        print(f"[FAIL] {f}")
-    return 1 if fails else 0
+    return d3_check_main(check)
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -1303,49 +1291,37 @@ def get_路径(cells, header, name):
 
 
 def _main_路径核对() -> int:
-    ensure_utf8()
-    ap = argparse.ArgumentParser()
-    ap.add_argument("d3")
-    ap.add_argument("--task-root", default="")
-    ap.add_argument("--report", action="store_true")
-    args = ap.parse_args()
+    def check(args, p, text):
+        step_dir = p.parent
+        task_root = Path(args.task_root) if args.task_root else step_dir
+        tables = parse_tables(text)
+        table = next((t for t in tables if "路径" in t["header"] and "判定" in t["header"]), None)
+        if table is None:
+            print("缺路径与判定表")
+            return 1
 
-    p = Path(args.d3)
-    if not p.is_file():
-        print(f"文件不存在：{p}")
-        return 2
-    step_dir = p.parent
-    task_root = Path(args.task_root) if args.task_root else step_dir
-    tables = parse_tables(read_text(p))
-    table = next((t for t in tables if "路径" in t["header"] and "判定" in t["header"]), None)
-    if table is None:
-        print("缺路径与判定表")
-        return 1
+        fails = []
+        rows = 0
+        for _, cells in table["rows"]:
+            judge = get_路径(cells, table["header"], "判定")
+            raw = get_路径(cells, table["header"], "路径")
+            if not raw:
+                fails.append("路径为空")
+                continue
+            if judge in ("库外", "不用") or "库外" in raw or raw.startswith("无"):
+                continue
+            rows += 1
+            q = Path(raw)
+            if q.is_absolute():
+                candidates = [q]
+            else:
+                candidates = [task_root / q, step_dir / q, p.parent / q]
+            if not any(c.exists() for c in candidates):
+                fails.append(f"打不开：{raw}")
 
-    fails = []
-    rows = 0
-    for _, cells in table["rows"]:
-        judge = get_路径(cells, table["header"], "判定")
-        raw = get_路径(cells, table["header"], "路径")
-        if not raw:
-            fails.append("路径为空")
-            continue
-        if judge in ("库外", "不用") or "库外" in raw or raw.startswith("无"):
-            continue
-        rows += 1
-        q = Path(raw)
-        if q.is_absolute():
-            candidates = [q]
-        else:
-            candidates = [task_root / q, step_dir / q, p.parent / q]
-        if not any(c.exists() for c in candidates):
-            fails.append(f"打不开：{raw}")
+        return fails, f"路径行 {rows}，失败 {len(fails)}"
 
-    if args.report:
-        print(f"路径行 {rows}，失败 {len(fails)}")
-    for f in fails:
-        print(f"[FAIL] {f}")
-    return 1 if fails else 0
+    return d3_check_main(check)
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))

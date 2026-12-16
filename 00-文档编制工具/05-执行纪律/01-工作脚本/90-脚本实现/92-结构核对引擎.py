@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    TOOL_DIR, Table, dispatch_main, ensure_utf8, find_heading, find_process_doc,
+    TOOL_DIR, Table, d3_check_main, dispatch_main, ensure_utf8, find_heading, find_process_doc,
     find_task_root, heading_level, load_profile, parse_tables, read_text,
     section_range, sha8, tables, tables_in,
 )
@@ -1536,39 +1536,27 @@ def get_九项(cells, header, name):
 
 
 def _main_九项核对() -> int:
-    ensure_utf8()
-    ap = argparse.ArgumentParser()
-    ap.add_argument("d3")
-    ap.add_argument("--task-root", default="")
-    ap.add_argument("--report", action="store_true")
-    args = ap.parse_args()
+    def check(args, p, text):
+        tables = parse_tables(text)
+        table = next((t for t in tables if "项" in t["header"] and "是否触发" in t["header"]), None)
+        if table is None:
+            print("缺九项回查表")
+            return 1
 
-    p = Path(args.d3)
-    if not p.is_file():
-        print(f"文件不存在：{p}")
-        return 2
-    tables = parse_tables(read_text(p))
-    table = next((t for t in tables if "项" in t["header"] and "是否触发" in t["header"]), None)
-    if table is None:
-        print("缺九项回查表")
-        return 1
+        got = [get_九项(cells, table["header"], "项") for _, cells in table["rows"]]
+        fails = []
+        if len(got) != 9:
+            fails.append(f"九项应九行，实为 {len(got)} 行")
+        for want in NINE:
+            if not any(want in g or g in want for g in got):
+                fails.append(f"缺项：{want}")
+        for g in got:
+            if g and not any(g in w or w in g for w in NINE):
+                fails.append(f"自拟项：{g}")
 
-    got = [get_九项(cells, table["header"], "项") for _, cells in table["rows"]]
-    fails = []
-    if len(got) != 9:
-        fails.append(f"九项应九行，实为 {len(got)} 行")
-    for want in NINE:
-        if not any(want in g or g in want for g in got):
-            fails.append(f"缺项：{want}")
-    for g in got:
-        if g and not any(g in w or w in g for w in NINE):
-            fails.append(f"自拟项：{g}")
+        return fails, f"九项行 {len(got)}，失败 {len(fails)}"
 
-    if args.report:
-        print(f"九项行 {len(got)}，失败 {len(fails)}")
-    for f in fails:
-        print(f"[FAIL] {f}")
-    return 1 if fails else 0
+    return d3_check_main(check)
 
 
 

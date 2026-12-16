@@ -20,7 +20,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import dispatch_main, ensure_utf8, parse_tables, read_text  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    d3_check_main, dispatch_main, ensure_utf8, file_scan_cli, parse_tables, read_text,
+)
 from 核查共用 import (  # noqa: E402
     cell_exact, cells_plain, han_count, prose_plain_lines, prose_paragraphs,
 )
@@ -535,42 +537,42 @@ def measure(path):
     }
 
 
-def _main_文风量尺(argv) -> int:
-    if not argv:
-        print(__doc__)
-        return 2
+def _render_文风量尺(path, r):
+    name = path.replace("\\", "/").split("/")[-1]
+    print("=" * 78)
+    print("%s　散文 %d 段・汉字 %d・句 %d" % (name, r["paras"], r["total"], r["sents"]))
+    rows = [
+        ("句中位", r["s_med"], L_SENT_MED, r["s_med"] <= L_SENT_MED),
+        ("最长句", r["s_max"], "-", True),
+        ("破折号‰", r["dash_permille"], L_DASH, r["dash_permille"] <= L_DASH),
+        ("加粗块/千字", r["bold_per_k"], L_BOLD, r["bold_per_k"] <= L_BOLD),
+        ("段 >200", r["p_over200"], 0, r["p_over200"] == 0),
+        ("括号对", r["pair"], "-", True),
+        ("嵌套括号", r["nest"], 0, r["nest"] == 0),
+        ("括号装内容", r["inner_punct"], 0, r["inner_punct"] == 0),
+        ("元话语命中", r["meta"], 0, r["meta"] == 0),
+    ]
     bad = 0
-    for path in argv:
-        r = measure(path)
-        if r is None:
-            print("空文件或无散文段：%s" % path)
-            continue
-        name = path.replace("\\", "/").split("/")[-1]
-        print("=" * 78)
-        print("%s　散文 %d 段・汉字 %d・句 %d" % (name, r["paras"], r["total"], r["sents"]))
-        rows = [
-            ("句中位", r["s_med"], L_SENT_MED, r["s_med"] <= L_SENT_MED),
-            ("最长句", r["s_max"], "-", True),
-            ("破折号‰", r["dash_permille"], L_DASH, r["dash_permille"] <= L_DASH),
-            ("加粗块/千字", r["bold_per_k"], L_BOLD, r["bold_per_k"] <= L_BOLD),
-            ("段 >200", r["p_over200"], 0, r["p_over200"] == 0),
-            ("括号对", r["pair"], "-", True),
-            ("嵌套括号", r["nest"], 0, r["nest"] == 0),
-            ("括号装内容", r["inner_punct"], 0, r["inner_punct"] == 0),
-            ("元话语命中", r["meta"], 0, r["meta"] == 0),
-        ]
-        for k, v, line, ok in rows:
-            mark = "" if ok else "  <== 破线"
-            print("  %-14s %-8s 线 %-6s%s" % (k, v, line, mark))
-            if not ok:
-                bad += 1
-        print("  最长的几段：")
-        for ln, h, s in r["top"]:
-            head = s if len(s) <= 42 else s[:42] + "…"
-            print("    L%-5d %4d 字  %s" % (ln, h, head))
+    for k, v, line, ok in rows:
+        mark = "" if ok else "  <== 破线"
+        print("  %-14s %-8s 线 %-6s%s" % (k, v, line, mark))
+        if not ok:
+            bad += 1
+    print("  最长的几段：")
+    for ln, h, s in r["top"]:
+        head = s if len(s) <= 42 else s[:42] + "…"
+        print("    L%-5d %4d 字  %s" % (ln, h, head))
+    return bad
+
+
+def _footer_文风量尺(total):
     print("=" * 78)
     print("红线：段长 200 硬线・句中位 24・加粗 6・破折号 10‰。段落长度只此一条，其余段长读数不报不判（《文风优化规则集》第 5 章）。")
-    return 0 if bad == 0 else 1
+
+
+def _main_文风量尺(argv) -> int:
+    return file_scan_cli(argv, __doc__, scan=measure, render=_render_文风量尺,
+                         none_msg="空文件或无散文段：%s", footer=_footer_文风量尺)
 
 
 
@@ -612,24 +614,22 @@ def scan_单字形式(path):
     return hits
 
 
+def _render_单字形式(p, hits):
+    print('=' * 70)
+    nn = [h for h in hits if h[1] in NOUN]
+    vv = [h for h in hits if h[1] in VERB]
+    print('%s　名词 %d 处、动词 %d 处' % (p.replace('\\', '/').split('/')[-1], len(nn), len(vv)))
+    for title, group in (('单字的名词', nn), ('单字的动词', vv)):
+        if not group:
+            continue
+        print('  —— %s' % title)
+        for i, ch, fix, ctx in group:
+            print('  L%-5d %s → %s   %s' % (i, ch, fix, ctx))
+    return len(hits)
+
+
 def _main_单字形式(argv) -> int:
-    if not argv:
-        print(__doc__); return 2
-    bad = 0
-    for p in argv:
-        hits = scan_单字形式(p)
-        print('=' * 70)
-        nn = [h for h in hits if h[1] in NOUN]
-        vv = [h for h in hits if h[1] in VERB]
-        print('%s　名词 %d 处、动词 %d 处' % (p.replace('\\', '/').split('/')[-1], len(nn), len(vv)))
-        for title, group in (('单字的名词', nn), ('单字的动词', vv)):
-            if not group:
-                continue
-            print('  —— %s' % title)
-            for i, ch, fix, ctx in group:
-                print('  L%-5d %s → %s   %s' % (i, ch, fix, ctx))
-        bad += len(hits)
-    return 0 if bad == 0 else 1
+    return file_scan_cli(argv, __doc__, scan=scan_单字形式, render=_render_单字形式)
 
 
 
@@ -737,15 +737,9 @@ def scan_对偶(path):
 
 
 def _main_对偶形式(argv) -> int:
-    files = [a for a in argv if not a.startswith("--")]
-    if not files:
-        print(__doc__)
-        return 2
-    total = 0
     out = {}
-    for path in files:
-        hits = scan_对偶(path)
-        total += len(hits)
+
+    def render(path, hits):
         name = path.replace("\\", "/").split("/")[-1]
         print("=" * 78)
         print("%s　命中 %d 处" % (name, len(hits)))
@@ -753,11 +747,16 @@ def _main_对偶形式(argv) -> int:
             head = sent if han(sent) <= 34 else sent[:34] + "…"
             print("  L%-5d %-14s %-22s %s" % (ln, rule, frag, head))
         out[name] = [{"line": ln, "rule": r, "sentence": s, "frag": f} for ln, r, s, f in hits]
-    print("=" * 78)
-    print("合计命中 %d 处。判法：命中只说明这一句是那种形，改不改由人按《文风优化规则集》第 2 章总判与第 3 章成串阈值定。" % total)
-    if "--json" in argv:
-        print(json.dumps(out, ensure_ascii=False, indent=1))
-    return 0 if total == 0 else 1
+        return len(hits)
+
+    def footer(total):
+        print("=" * 78)
+        print("合计命中 %d 处。判法：命中只说明这一句是那种形，改不改由人按《文风优化规则集》第 2 章总判与第 3 章成串阈值定。" % total)
+        if "--json" in argv:
+            print(json.dumps(out, ensure_ascii=False, indent=1))
+
+    return file_scan_cli(argv, __doc__, scan=scan_对偶, render=render,
+                         footer=footer, filter_flags=True)
 
 
 
@@ -967,52 +966,40 @@ def section(text: str, head: str) -> str:
 
 
 def _main_目的核对() -> int:
-    ensure_utf8()
-    ap = argparse.ArgumentParser()
-    ap.add_argument("d3")
-    ap.add_argument("--task-root", default="")
-    ap.add_argument("--report", action="store_true")
-    args = ap.parse_args()
-    p = Path(args.d3)
-    if not p.is_file():
-        print(f"文件不存在：{p}")
-        return 2
-    text = read_text(p)
-    purpose = section(text, "目的")
-    goal = section(text, "目标")
-    fails: list[str] = []
+    def check(args, p, text):
+        purpose = section(text, "目的")
+        goal = section(text, "目标")
+        fails: list[str] = []
 
-    if not purpose:
-        fails.append("缺目的节")
-    else:
-        lines = [l.strip() for l in purpose.splitlines() if l.strip()]
-        first = next((l for l in lines if not l.startswith("-")), "")
-        if any(w in first for w in PLAN):
-            fails.append(f"目的句含编排词：{first[:40]}")
-        if purpose.count("缺口") != 1:
-            fails.append(f"缺口应一处，实为 {purpose.count('缺口')} 处")
-        for key in ("缺口", "不可替代", "解锁", "边界"):
-            if f"{key}：" not in purpose and f"{key}:" not in purpose:
-                fails.append(f"目的缺 {key}")
-        gap = next((l for l in lines if l.startswith("- 缺口")), "")
-        if any(w in gap for w in PROGRESS):
-            fails.append(f"缺口写成项目进度：{gap[:40]}")
-        if "证据" not in purpose and "现场" not in purpose and "书目" not in purpose:
-            fails.append("缺口缺证据档（书目/现场）")
-        boundary = next((l for l in lines if l.startswith("- 边界")), "")
-        if any(w in boundary for w in ("本步", "下一步", "后续关")):
-            fails.append(f"边界写成步骤边界：{boundary[:40]}")
+        if not purpose:
+            fails.append("缺目的节")
+        else:
+            lines = [l.strip() for l in purpose.splitlines() if l.strip()]
+            first = next((l for l in lines if not l.startswith("-")), "")
+            if any(w in first for w in PLAN):
+                fails.append(f"目的句含编排词：{first[:40]}")
+            if purpose.count("缺口") != 1:
+                fails.append(f"缺口应一处，实为 {purpose.count('缺口')} 处")
+            for key in ("缺口", "不可替代", "解锁", "边界"):
+                if f"{key}：" not in purpose and f"{key}:" not in purpose:
+                    fails.append(f"目的缺 {key}")
+            gap = next((l for l in lines if l.startswith("- 缺口")), "")
+            if any(w in gap for w in PROGRESS):
+                fails.append(f"缺口写成项目进度：{gap[:40]}")
+            if "证据" not in purpose and "现场" not in purpose and "书目" not in purpose:
+                fails.append("缺口缺证据档（书目/现场）")
+            boundary = next((l for l in lines if l.startswith("- 边界")), "")
+            if any(w in boundary for w in ("本步", "下一步", "后续关")):
+                fails.append(f"边界写成步骤边界：{boundary[:40]}")
 
-    if not goal:
-        fails.append("缺目标节")
-    elif any(w in goal for w in STEP):
-        fails.append("目标写成步骤输入/产出/下一关")
+        if not goal:
+            fails.append("缺目标节")
+        elif any(w in goal for w in STEP):
+            fails.append("目标写成步骤输入/产出/下一关")
 
-    if args.report:
-        print(f"目的核对：失败 {len(fails)}")
-    for f in fails:
-        print(f"[FAIL] {f}")
-    return 1 if fails else 0
+        return fails, f"目的核对：失败 {len(fails)}"
+
+    return d3_check_main(check)
 
 
 
@@ -1028,51 +1015,39 @@ def section_主线(text: str, head: str) -> str:
 
 
 def _main_主线核对() -> int:
-    ensure_utf8()
-    ap = argparse.ArgumentParser()
-    ap.add_argument("d3")
-    ap.add_argument("--task-root", default="")
-    ap.add_argument("--report", action="store_true")
-    args = ap.parse_args()
-    p = Path(args.d3)
-    if not p.is_file():
-        print(f"文件不存在：{p}")
-        return 2
-    text = read_text(p)
-    mainline = section_主线(text, "主线")
-    qi = section_主线(text, "气脉")
-    fulfill = section_主线(text, "兑现")
-    fails: list[str] = []
+    def check(args, p, text):
+        mainline = section_主线(text, "主线")
+        qi = section_主线(text, "气脉")
+        fulfill = section_主线(text, "兑现")
+        fails: list[str] = []
 
-    if not mainline:
-        fails.append("缺主线节")
-    else:
-        one = mainline.splitlines()[0].strip()
-        if any(w in one for w in PLAN_主线):
-            fails.append(f"主线含计划/步骤词：{one[:50]}")
-        if re.search(r"\d", one):
-            fails.append("主线含数字")
-        if one.count("。") > 0 and len([x for x in one.split("。") if x.strip()]) > 1:
-            fails.append("主线不止一句")
+        if not mainline:
+            fails.append("缺主线节")
+        else:
+            one = mainline.splitlines()[0].strip()
+            if any(w in one for w in PLAN_主线):
+                fails.append(f"主线含计划/步骤词：{one[:50]}")
+            if re.search(r"\d", one):
+                fails.append("主线含数字")
+            if one.count("。") > 0 and len([x for x in one.split("。") if x.strip()]) > 1:
+                fails.append("主线不止一句")
 
-    if not qi:
-        fails.append("缺气脉节")
-    else:
-        one = qi.splitlines()[0].strip()
-        if not one.endswith(("？", "?")):
-            fails.append("气脉不以问号结尾")
-        if any(w in one for w in STEP_主线):
-            fails.append(f"气脉含步骤/项目词：{one[:50]}")
+        if not qi:
+            fails.append("缺气脉节")
+        else:
+            one = qi.splitlines()[0].strip()
+            if not one.endswith(("？", "?")):
+                fails.append("气脉不以问号结尾")
+            if any(w in one for w in STEP_主线):
+                fails.append(f"气脉含步骤/项目词：{one[:50]}")
 
-    for key in ("兑现形态", "各次兑现", "篇型"):
-        if f"{key}：" not in fulfill and f"{key}:" not in fulfill:
-            fails.append(f"兑现状缺 {key}")
+        for key in ("兑现形态", "各次兑现", "篇型"):
+            if f"{key}：" not in fulfill and f"{key}:" not in fulfill:
+                fails.append(f"兑现状缺 {key}")
 
-    if args.report:
-        print(f"主线核对：失败 {len(fails)}")
-    for f in fails:
-        print(f"[FAIL] {f}")
-    return 1 if fails else 0
+        return fails, f"主线核对：失败 {len(fails)}"
+
+    return d3_check_main(check)
 
 
 

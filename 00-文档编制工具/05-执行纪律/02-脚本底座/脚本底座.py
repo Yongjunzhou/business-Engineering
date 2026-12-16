@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -104,6 +105,60 @@ def dispatch_main(usage: str, table: dict, argv: list[str] | None = None,
     if mode == "prefix":
         return run_argv(fn, [sub] + rest, default_argv0)
     return run_argv(fn, rest, default_argv0)
+
+
+def d3_check_main(check, *, missing: str = "文件不存在：{}") -> int:
+    """d3 三参核对子命令共用骨架：参数 d3、--task-root、--report。
+
+    结果件不存在打印 missing 并回 2；check(args, path, text) 返回 (fails, report_line)
+    或直接返回整数退出码。report_line 只在 --report 时打印；有不符回 1，否则 0。
+    """
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("d3")
+    ap.add_argument("--task-root", default="")
+    ap.add_argument("--report", action="store_true")
+    args = ap.parse_args()
+    p = Path(args.d3)
+    if not p.is_file():
+        print(missing.format(p))
+        return 2
+    text = read_text(p)
+    res = check(args, p, text)
+    if isinstance(res, int):
+        return res
+    fails, report_line = res
+    if args.report and report_line:
+        print(report_line)
+    for f in fails:
+        print(f"[FAIL] {f}")
+    return 1 if fails else 0
+
+
+def file_scan_cli(argv, doc, *, scan, render, none_msg: str = "",
+                  footer=None, filter_flags: bool = False, after=None) -> int:
+    """文件扫描子命令共用骨架：取文件表、逐件扫描渲染、汇总退出码。
+
+    filter_flags 时滤掉 -- 开关；无文件打印 doc 回 2。scan(path) 回 None 时按 none_msg 打印后跳过；
+    render(path, result) 打印该件并回计数；footer(total) 与 after(total) 按需打印；零计数回 0，否则 1。
+    """
+    files = [a for a in argv if not a.startswith("--")] if filter_flags else list(argv)
+    if not files:
+        print(doc)
+        return 2
+    total = 0
+    for path in files:
+        result = scan(path)
+        if result is None:
+            if none_msg:
+                print(none_msg % path)
+            continue
+        total += render(path, result)
+    if footer is not None:
+        footer(total)
+    if after is not None:
+        after(total)
+    return 0 if total == 0 else 1
 
 
 
