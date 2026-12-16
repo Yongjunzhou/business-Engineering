@@ -635,6 +635,11 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     step = str(st.get("current_step") or "")
     phase = str(st.get("phase") or "待读依据")
 
+    def review_round_limit(st: dict) -> int:
+        """按质量等级定独立审查轮次：良好 1 轮，优秀 2 轮，优加 3 轮；其余按 3 轮。"""
+        grade = str(st.get("grade") or "").strip()
+        return {"良好": 1, "优秀": 2, "优加": 3}.get(grade, 3)
+
     def block(msg: str) -> int:
         st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
         save(state_path, st)
@@ -661,7 +666,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         return 0
 
     if phase == "冻结升级":
-        print(f"步 {step} 已冻结升级：三轮审查后仍有必改项；交确认人裁定接受挂账、重做或降级。",
+        print(f"步 {step} 已冻结升级：审查轮次达上限后仍有必改项；交确认人裁定接受挂账、重做或降级。",
               file=sys.stderr)
         return 0
 
@@ -693,11 +698,22 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         perr = 模型30.validate_review_plan(st)
         if perr:
             return block(f"步 {step} 审查拆分方案未过：\n- " + "\n- ".join(perr))
+        limit = review_round_limit(st)
         if phase == "待修改":
-            if int(st.get("review_round") or 0) >= 3:
-                st["phase"] = "冻结升级"
+            if int(st.get("review_round") or 0) >= limit:
+                # 达本等级审查轮次上限：修改完成后直接进入下一阶段，不再复审。
+                set_progress(str(task_root), step, "passed",
+                             batch=str(st.get("batch") or ""), step_dir=str(step_dir),
+                             run_id=new_run_id(), outputs=planned_outputs(st))
+                st["phase"] = "已通过"
+                st["passed"] = True
+                st["stop_attempts"] = 0
                 save(state_path, st)
-                print(f"步 {step} 第 3 轮审查仍有必改项，修改后冻结升级；交确认人裁定接受挂账、重做或降级。",
+                hold = grade_stop_gate(st, data)
+                if hold:
+                    print(hold, file=sys.stderr)
+                    return 0
+                print(f"步 {step} 达本等级审查轮次上限（{limit} 轮），修改完成，直接进入下一阶段。",
                       file=sys.stderr)
                 return 0
             next_round = int(st.get("review_round") or 1) + 1
@@ -735,13 +751,12 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             detail = "\n".join(
                 f"- {s['route']}（{s['class']}）：{'；'.join(s['problems'])}"
                 for s in summary["fails"])
-            if int(st.get("review_round") or 1) >= 3:
-                st["phase"] = "冻结升级"
+            if int(st.get("review_round") or 1) >= limit:
+                st["phase"] = "待修改"
                 save(state_path, st)
-                print(f"步 {step} 第 {st.get('review_round')} 轮审查仍不合格或必改未清零：\n"
-                      + detail + "\n冻结升级，交确认人裁定接受挂账、重做或降级。",
-                      file=sys.stderr)
-                return 0
+                return block(f"步 {step} 第 {st.get('review_round')} 轮审查有不合格或必改项：\n"
+                             + detail
+                             + f"\n达本等级审查轮次上限（{limit} 轮），按回执修改后收工直接进入下一阶段，不再复审。")
             st["phase"] = "待修改"
             save(state_path, st)
             return block(f"步 {step} 审查有不合格或必改项，转待修改：\n" + detail

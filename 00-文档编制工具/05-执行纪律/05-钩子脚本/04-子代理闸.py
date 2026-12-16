@@ -342,6 +342,39 @@ def assist_mode(header: dict, prompt: str, data: dict) -> int:
     return 0
 
 
+def scan_mode(header: dict, prompt: str, data: dict) -> int:
+    """独立扫描代理：模型 3.0 可产出/待修改阶段可用，只记台账不核回执。
+
+    头行：模式: 扫描 ／ 任务: 工作项/批次/用户指令 ／ 独立: 是 ／ 产出件: <正文或扫描单>
+    """
+    sid = str(data.get("session_id") or "").strip()
+    cwd = Path(data.get("cwd") or ROOT).resolve()
+    errors: list[str] = []
+    _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
+    if st and str(st.get("model_version") or "") == "3.0":
+        phase = str(st.get("phase") or "")
+        if phase not in ("可产出", "待修改", "待读依据"):
+            return deny(f"模型 3.0 扫描代理只许在可产出或待修改阶段用；当前阶段 {phase or '空'}")
+    task = str(header.get("任务") or header.get("授权") or "").strip()
+    if not task:
+        errors.append("扫描缺任务来源：任务: <工作项/批次/用户指令>")
+    elif not task_ok(task):
+        errors.append("扫描任务来源写法不合：以工作项、批次、用户指令或确认人开头")
+    if not independent_ok(str(header.get("独立") or "")):
+        errors.append("扫描缺独立声明：独立: 是")
+    out_raw = str(header.get("产出件") or header.get("目标") or "").strip()
+    if not out_raw:
+        errors.append("扫描缺产出件：产出件: <正文或扫描单>")
+    task_root = resolve(str(header.get("任务根") or ""), [cwd, ROOT]) if header.get("任务根") else cwd
+    target = resolve(out_raw, [task_root, cwd, ROOT]) if out_raw else None
+    if target is not None and not target.exists():
+        errors.append(f"产出件打不开：{out_raw}")
+    if errors:
+        return deny("独立扫描代理未过：\n" + "\n".join(f"- {e}" for e in errors))
+    record(task_root, "扫描", header, None, target, "扫描", prompt, sid)
+    return 0
+
+
 def main() -> int:
     ensure_stdio()
     try:
@@ -358,9 +391,11 @@ def main() -> int:
         return single_mode(header, prompt, data)
     if mode == "助力":
         return assist_mode(header, prompt, data)
+    if mode == "扫描":
+        return scan_mode(header, prompt, data)
     if mode in ("拆分", ""):
         return split_mode(header, prompt, data)
-    return deny("模式只写「拆分」「单件」或「助力」；现在的写法是：" + mode)
+    return deny("模式只写「拆分」「单件」「助力」或「扫描」；现在的写法是：" + mode)
 
 
 if __name__ == "__main__":

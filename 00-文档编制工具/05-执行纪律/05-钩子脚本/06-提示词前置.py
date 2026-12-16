@@ -539,7 +539,9 @@ def main() -> int:
         write_pending(rec)
         emit_to_user_and_context(confirmation_card(rec),
                                  "【给模型】以上确认卡须原样复述给用户，"
-                                 "并等用户答复后再继续；不得静默开工。")
+                                 "并等用户答复后再继续；不得静默开工。"
+                                 "对话用平实人话：先说做什么与下一步，"
+                                 "不用术语堆，不用选项卡片。")
         return 0
     try:
         st = json.loads((root / "批次状态.json").read_text(encoding="utf-8", errors="replace"))
@@ -591,6 +593,8 @@ def main() -> int:
     else:
         print(f"步 {step_id}：{step.get('name', '')}；"
               f"停点 {step.get('stop') or '无'}；禁读项 {step.get('forbidden') or '无'}")
+    print("对话要求：一律用平实人话回复，先说结论与下一步，再说必要理由；"
+          "不堆术语，不用选项卡片。")
     return 0
 
 

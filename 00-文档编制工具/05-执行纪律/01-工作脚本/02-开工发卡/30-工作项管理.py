@@ -433,6 +433,14 @@ def 收口(args) -> int:
     if pending:
         print("收口前仍有未过步：" + "、".join(sorted(pending)))
         return 1
+    audit = (Path(__file__).resolve().parents[1] / "03-逐步执行" / "52-状态审计.py")
+    if audit.is_file():
+        cp = subprocess.run([sys.executable, str(audit), str(root)],
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", timeout=30)
+        if cp.returncode != 0:
+            print("收口前状态审计未过：\n" + (cp.stdout or cp.stderr or "").strip())
+            return 1
     hist = root / "提交历史.jsonl"
     if hist.is_file():
         done = any(

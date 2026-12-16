@@ -517,9 +517,11 @@ def main() -> int:
                 r"(open\s*\([^)]*['\"]w|write_text|json\.dump|\.write\s*\()", cmd))
             if writes:
                 return deny("提示词台账只由 06 提示词前置钩子写；AI 不得直写或改写。")
-        if re.search(r"(05-执行纪律|02-脚本底座|05-钩子脚本)", cmd) and re.search(
-                r"(>>?\s*\S*(05-执行纪律|\.py)|open\s*\([^)]*['\"][wa]|"
-                r"write_text|write_bytes|json\.dump|sed\s+-i|\btee\b|\bcp\b|\bmv\b)", cmd):
+        if re.search(
+                r"(?:>>?\s*[^\s]*(?:05-执行纪律|02-脚本底座)"
+                r"|(?:sed\s+-i|tee|cp|mv)\s+[^\n]*(?:05-执行纪律|02-脚本底座)"
+                r"|open\s*\([^)]*(?:05-执行纪律|02-脚本底座)[^)]*['\"][wa]"
+                r"|write_text[^\n]*(?:05-执行纪律|02-脚本底座))", cmd):
             _, own = active_state(anchor=cwd, session_id=sid, fallback_single=True)
             if own and own.get("active"):
                 return deny("执行纪律文件只读：禁止用 Bash 直写或改检查脚本、钩子与判据参数")

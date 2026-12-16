@@ -317,6 +317,86 @@ def run_model20(steps: list[Path], task_root: Path, state: dict) -> int:
     return 1 if total_fail else 0
 
 
+# 反偷懒：看产出有没有实际做，不只看文件在不在。
+_THIN_MIN_ROWS = {
+    "名实检查表": 2, "数字与喻体清单": 2, "全库引用清单": 2, "表达边界表": 2,
+    "功能句表": 2, "逐段处理表": 3, "未动段清单": 1, "单字与量词指代清单": 1,
+    "断点清单": 1, "冷读记录": 1, "对抗复核记录": 1, "读数表": 3, "判留表": 2,
+    "概念清单": 6, "权威定义汇编": 4, "不一致清单": 2, "术语分级表": 4,
+    "同词同义表": 3, "概念一致性清单": 2, "交付说明": 1, "提交记录": 1,
+}
+
+
+def _md_data_rows(path: Path) -> list[list[str]]:
+    """取 Markdown 表的数据行；跳过表头、分隔行与空行。"""
+    rows: list[list[str]] = []
+    lines = read_text(path).splitlines()
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith("|") and i + 1 < len(lines) and re.match(
+                r"^\|?\s*:?-{2,}", lines[i + 1].strip()):
+            header = [x.strip() for x in s.strip("|").split("|")]
+            i += 2
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                cells = [x.strip() for x in lines[i].strip().strip("|").split("|")]
+                if any(cells) and not all(x in ("", "-", "—", "无") for x in cells):
+                    rows.append(cells)
+                i += 1
+            continue
+        i += 1
+    return rows
+
+
+def _model30_anti_laziness(step_dir: Path) -> list[dict]:
+    """模型 3.0 反偷懒硬检查：扫描空转、模板理由、未派发代理、骨架产出。"""
+    out: list[dict] = []
+    step = step_dir.name
+    scan = step_dir / "扫描单.md"
+    if scan.is_file():
+        rows = []
+        for line in read_text(scan).splitlines():
+            cells = [x.strip() for x in line.strip().strip("|").split("|")]
+            if len(cells) >= 6 and cells[0].isdigit():
+                rows.append(cells)
+        if len(rows) >= 10:
+            changed = [r for r in rows if r[3] not in ("保留", "")]
+            if not changed:
+                out.append(finding(step, 咬查_NAME, "scan_no_change",
+                                   f"扫描单 {len(rows)} 行全部保留、零改动；按空转退回",
+                                   file=scan.name, severity=FAIL))
+            reasons = [re.sub(r"「[^」]*」", "", r[5]) for r in rows]
+            base = Counter(r.strip() for r in reasons)
+            if base and base.most_common(1)[0][1] * 2 > len(rows):
+                out.append(finding(step, 咬查_NAME, "scan_template_reason",
+                                   f"扫描单处置理由重复过五成（最高 {base.most_common(1)[0][1]}/{len(rows)}）；按空转退回",
+                                   file=scan.name, severity=FAIL))
+            if len(rows) >= 20 and len(base) <= 8:
+                out.append(finding(step, 咬查_NAME, "scan_template_reason",
+                                   f"扫描单 {len(rows)} 行只有 {len(base)} 种理由，属模板批量生成；按空转退回",
+                                   file=scan.name, severity=FAIL))
+            cats = {r[4] for r in rows}
+            if len(cats) == 1 and next(iter(cats)) in ("六类均无", "无", ""):
+                out.append(finding(step, 咬查_NAME, "scan_no_category",
+                                   "扫描单类别全为空或全『六类均无』，未见逐句六类判读",
+                                   file=scan.name, severity=FAIL))
+    for p in sorted(step_dir.glob("*.md")):
+        txt = read_text(p)
+        m = re.search(r"未派发|未报|待派代理|挂账", txt)
+        if m and ("代理报告" in p.name or "未派发" in txt):
+            out.append(finding(step, 咬查_NAME, "agent_not_dispatched",
+                               f"{p.name} 记有未派发/未报/挂账：{m.group(0)}；漏做不得当作完成",
+                               file=p.name, severity=FAIL))
+        stem = p.stem
+        if stem in _THIN_MIN_ROWS:
+            rows = _md_data_rows(p)
+            if len(rows) < _THIN_MIN_ROWS[stem]:
+                out.append(finding(step, 齐查_NAME, "thin_output",
+                                   f"{p.name} 数据行 {len(rows)} 行，少于实做下限 {_THIN_MIN_ROWS[stem]} 行；骨架产出不作数",
+                                   file=p.name, severity=FAIL))
+    return out
+
+
 def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
     """模型 3.0 的五查：正式产出实质、研读记录与读迹闸、生成说明、审查预告栏与卡。"""
     out: list[dict] = []
@@ -377,6 +457,7 @@ def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
         out.append(finding(step, 齐查_NAME, "missing_review_notice",
                            "路由卡缺「本步产出将接受独立审查」栏（E.6）",
                            file=card.name, severity=FAIL))
+    out.extend(_model30_anti_laziness(step_dir))
     return out
 
 
@@ -395,6 +476,26 @@ def run_model30(steps: list[Path], task_root: Path, state: dict) -> int:
         for f in v["findings"]:
             print(f"  [{f['severity']}] {f['check']} {f['rule']}：{f['detail']}")
     print(f"批次合计：{len(by_step)} 步，FAIL {total_fail}")
+    try:
+        Ledger(task_root / "五查运行台账.jsonl").append({
+            "event": "run",
+            "run_id": new_run_id(),
+            "command": " ".join(sys.argv),
+            "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "role": "writer",
+            "mode": "strict",
+            "profile": str(state.get("profile") or "doc-authoring"),
+            "batch": str(state.get("batch") or ""),
+            "root": str(task_root),
+            "exit": 0 if total_fail == 0 else 1,
+            "summary": {"steps": len(by_step), "fail": total_fail, "warn": 0},
+            "steps": {
+                k: {"pass": v["pass"], "fail": v["fail"], "warn": v["warn"]}
+                for k, v in by_step.items()
+            },
+        })
+    except Exception:
+        pass
     return 1 if total_fail else 0
 
 
