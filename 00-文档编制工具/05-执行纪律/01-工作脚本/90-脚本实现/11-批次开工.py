@@ -179,6 +179,8 @@ def main() -> int:
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--takeover", action="store_true",
                     help="接管另一会话占用的任务根或文档；须 --confirmer 与 --reason")
+    ap.add_argument("--legacy20", action="store_true",
+                    help="显式 legacy 开关：只为旧批收口、维护或回归新开 2.0 批次")
     args = ap.parse_args()
 
     if args.mode in ("编辑型", "审阅型"):
@@ -254,6 +256,10 @@ def main() -> int:
     if not str(manifest.get("confirmed_by") or "").strip():
         print("步骤执行清单未签：先由确认人跑 13/28 的 --confirm；11 不认未签清单")
         return 1
+    import legacy20  # noqa: E402
+    if not legacy20.allows_new_batch(str(manifest.get("model_version") or "2.0"), args.legacy20):
+        print("模型 2.0 已冻结：不再新开批次；旧批只收口，维护或回归须显式加 --legacy20")
+        return 2
 
     mguide = manifest.get("guide") or {}
     section_anchor = str(mguide.get("section_anchor") or "").strip()

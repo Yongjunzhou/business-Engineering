@@ -29,6 +29,7 @@ from 脚本底座 import (  # noqa: E402
     ROOT, ensure_utf8, parse_tables, read_text, sha8, step_list_dir,
     step_list_name, step_table_anchor, archived_step_table_anchor,
 )
+import legacy20  # noqa: E402
 
 STEP_LIST_DIR = ROOT / "00-文档编制工具" / "05-执行纪律" / "04-步骤清单"
 GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
@@ -56,25 +57,7 @@ def guide_file(entry: dict, label: str) -> Path:
 
 
 def _v2_anchor_ok(guide_path: Path, recorded_anchor: str = "") -> bool:
-    """2.0 旧清单指纹与新指南不符时，按步骤表锚兼容。"""
-    try:
-        cur = step_table_anchor(read_text(guide_path)) or archived_step_table_anchor()
-    except Exception:
-        return False
-    if not cur:
-        return False
-    if recorded_anchor:
-        return recorded_anchor == cur
-    # 旧执行清单没记基指南锚：看该指南自己的 2.0 来源清单锚是否仍与现行一致
-    sm = step_list_dir(guide_path) / "01-来源清单.json"
-    if not sm.is_file():
-        return False
-    try:
-        d = json.loads(sm.read_text(encoding="utf-8"))
-    except Exception:
-        return False
-    old = str((d.get("guide") or {}).get("section_anchor") or "")
-    return bool(old and old == cur)
+    return legacy20.legacy_anchor_ok(guide_path, recorded_anchor)
 
 
 def check_source(entry: dict, label: str) -> tuple[Path, str, list[dict]]:

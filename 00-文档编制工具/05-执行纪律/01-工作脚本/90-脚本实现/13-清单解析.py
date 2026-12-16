@@ -377,8 +377,8 @@ def main() -> int:
     ap.add_argument("--out", default="")
     ap.add_argument("--confirm", action="store_true")
     ap.add_argument("--confirmer", default="")
-    ap.add_argument("--model-version", default="2.0",
-                    help="模型版本；3.0 按 00 号表C-1 七步与工序表；2.0 已归档")
+    ap.add_argument("--model-version", default="3.0",
+                    help="模型版本；3.0 为缺省，按 00 号表C-1 七步与工序表；2.0 已归档，须显式传")
     ap.add_argument("--backfill-stop", default="",
                     help="给旧清单补六个停点字段；只增字段，不改步与确认人")
     args = ap.parse_args()

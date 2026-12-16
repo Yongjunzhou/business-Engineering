@@ -132,6 +132,7 @@ def start(task, sid, output, extra=()):
     return run_script(S11, [
         "--guide", guide, "--profile", prof["name"], "--batch", task.name,
         "--task-root", task, "--output", output, "--manifest", manifest,
+        "--legacy20",
     ] + list(extra), task.parents[2], sid=sid)
 
 

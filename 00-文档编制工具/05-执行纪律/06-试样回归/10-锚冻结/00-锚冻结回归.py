@@ -44,7 +44,7 @@ def run_pilot(name: str, mutate, want: int, must: str = "") -> int:
     r = subprocess.run(
         [sys.executable, str(S11), "--guide", str(g), "--profile", "doc-authoring",
          "--batch", "p", "--task-root", str(root), "--output", "x.md",
-         "--manifest", str(mp)],
+         "--manifest", str(mp), "--legacy20"],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         timeout=120,
     )

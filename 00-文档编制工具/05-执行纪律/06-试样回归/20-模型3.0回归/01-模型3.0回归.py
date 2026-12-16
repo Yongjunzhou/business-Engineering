@@ -750,6 +750,73 @@ def case_subagent_gate_v3() -> tuple[bool, str]:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def case_s3_legacy_gate() -> tuple[bool, str]:
+    """模型 2.0 清单新开批次无 --legacy20 被拒；显式 legacy 开关放行。"""
+    arch = TOOL / "90-设计文档" / "41-模型1.0旧版归档" / "00-文档编制通用指南-v3.37.md"
+    fix = TOOL / "06-试样回归" / "10-锚冻结" / "夹具清单-模型2.0.json"
+    if not (arch.is_file() and fix.is_file()):
+        return False, "缺归档指南或夹具清单"
+    tmp = Path(tempfile.mkdtemp(prefix="s3-gate-")).resolve()
+    try:
+        root = tmp / "root"
+        root.mkdir()
+        (root / "入口文件.md").write_text(
+            "# 入口文件\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+            "| 质量等级 | 合格 |\n| 预算与范围 | 可用时间：1 天；可验证步数：49；质量上限：优秀 |\n",
+            encoding="utf-8")
+        m = json.loads(fix.read_text(encoding="utf-8"))
+        m["guide"]["path"] = str(arch)
+        for s in m.get("steps", []):
+            s["source"] = str(arch)
+        mp = tmp / "manifest.json"
+        mp.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+        cmd = [str(TOOL / "01-工作脚本" / "02-开工发卡" / "11-批次开工.py"),
+               "--guide", str(arch), "--profile", "doc-authoring", "--batch", "p",
+               "--task-root", str(root), "--output", "x.md", "--manifest", str(mp)]
+        r1 = run(cmd)
+        ok1 = r1.returncode == 2 and "已冻结" in ((r1.stdout or "") + (r1.stderr or ""))
+        r2 = run(cmd + ["--legacy20"])
+        ok2 = r2.returncode == 0
+        return ok1 and ok2, f"noflag={r1.returncode} flag={r2.returncode}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def case_s3_parse13_default() -> tuple[bool, str]:
+    """13 缺省按 3.0 解七步；旧表缺省报错，显式 2.0 通过；产出 model_version 3.0。"""
+    tmp = Path(tempfile.mkdtemp(prefix="s3-p13-")).resolve()
+    try:
+        out = tmp / "manifest.json"
+        r1 = run([str(PARSE13), "--guide", str(GUIDE),
+                  "--profile", "doc-authoring", "--out", str(out),
+                  "--confirm", "--confirmer", "测试"])
+        ok1 = r1.returncode == 0 and out.is_file()
+        m = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
+        ok1 = ok1 and m.get("model_version") == "3.0" and m.get("count") == 7
+        old_guide = REPO / "00-文档编制工具" / "00-指南手册" / "10-报告编制手册编制指南.md"
+        out2 = tmp / "m2.json"
+        r2 = run([str(PARSE13), "--guide", str(old_guide),
+                  "--profile", "doc-authoring", "--out", str(out2)])
+        r3 = run([str(PARSE13), "--guide", str(old_guide),
+                  "--profile", "doc-authoring", "--model-version", "2.0", "--out", str(out2)])
+        ok2 = r2.returncode != 0 and r3.returncode == 0
+        return ok1 and ok2, f"v3={r1.returncode} old={r2.returncode} old2={r3.returncode}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def case_s3_hash_sets() -> tuple[bool, str]:
+    """哈希按版本分集：3.0 独占文件不入 2.0 集，legacy20 不入 3.0 集。"""
+    import 脚本底座  # noqa: E402
+    f3 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("3.0")}
+    f2 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("2.0")}
+    ok = ("02-脚本底座/模型30.py" in f3 and "02-脚本底座/模型30.py" not in f2
+          and "02-脚本底座/legacy20.py" in f2 and "02-脚本底座/legacy20.py" not in f3
+          and "01-工作脚本/05-现行命令/01-清单接入.py" in f3
+          and "01-工作脚本/05-现行命令/01-清单接入.py" in f2)
+    return ok, f"3.0={len(f3)} 2.0={len(f2)}"
+
+
 def main() -> int:
     cases = [
         ("1 未读全必读依据不能写产出", case_unread_blocks_output),
@@ -769,6 +836,9 @@ def main() -> int:
         ("10 模型 2.0 旧批次行为不变且旧指纹按锚兼容", case_model20_unchanged),
         ("11 七步制来源清单必读行段齐", case_three_oh_manifest),
         ("12 子代理闸核类别轮次路次与回执路径", case_subagent_gate_v3),
+        ("13 模型 2.0 新开批次由 legacy 开关控制", case_s3_legacy_gate),
+        ("14 清单解析缺省 3.0 且旧表须显式 2.0", case_s3_parse13_default),
+        ("15 执行纪律哈希按版本分集", case_s3_hash_sets),
     ]
     bad = 0
     for name, fn in cases:
