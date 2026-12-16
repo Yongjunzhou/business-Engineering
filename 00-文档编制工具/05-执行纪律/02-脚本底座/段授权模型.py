@@ -29,6 +29,10 @@ def _stop_text(step: dict) -> str:
 def stop_info(step: dict) -> dict:
     """一步的停点信息。显式字段优先；旧清单按 stop 文本推。"""
     text = _stop_text(step)
+    if text == "按等级停点":
+        # 模型 3.0 的等级停点由 grade_stop_set 按质量等级算出，单步文本推不出停点。
+        return {"point": False, "type": "", "id": "", "condition": "",
+                "confirm_role": "", "auth": "", "text": text}
     explicit = str(step.get("stop_point") or "").strip()
     if explicit in ("停", "不停"):
         point = explicit == "停"
@@ -77,6 +81,21 @@ def step_index(manifest: dict, step_id) -> int:
 
 
 def stop_points(manifest: dict, grade: str = "", include_inactive: bool = False) -> list[dict]:
+    if str(manifest.get("model_version") or "") == "3.0":
+        out: list[dict] = []
+        active = grade_stop_set(manifest, grade) if grade else []
+        final = final_accept_step(manifest)
+        for i, s in enumerate(manifest.get("steps") or []):
+            sid = str(s.get("id"))
+            if not include_inactive and sid not in active:
+                continue
+            typ = "最终验收" if sid == final else "中间停点"
+            out.append({"point": True, "type": typ, "id": f"S-{sid}",
+                        "condition": grade, "confirm_role": "确认人",
+                        "auth": "验收" if typ == "最终验收" else "关口",
+                        "text": "按等级停点", "step_id": sid, "index": i,
+                        "name": str(s.get("name") or "")})
+        return out
     out: list[dict] = []
     for i, s in enumerate(manifest.get("steps") or []):
         info = stop_info(s)
@@ -92,6 +111,11 @@ def stop_points(manifest: dict, grade: str = "", include_inactive: bool = False)
 def next_stop(manifest: dict, after_step, grade: str = "") -> dict | None:
     i = step_index(manifest, after_step)
     if i < 0:
+        return None
+    if str(manifest.get("model_version") or "") == "3.0":
+        for s in stop_points(manifest, grade):
+            if s["index"] > i:
+                return s
         return None
     for s in (manifest.get("steps") or [])[i + 1:]:
         info = stop_info(s)

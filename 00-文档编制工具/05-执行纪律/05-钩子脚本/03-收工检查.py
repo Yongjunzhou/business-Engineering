@@ -640,6 +640,8 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         grade = str(st.get("grade") or "").strip()
         return {"良好": 1, "优秀": 2, "优加": 3}.get(grade, 3)
 
+    limit = review_round_limit(st)
+
     def block(msg: str) -> int:
         st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
         save(state_path, st)
@@ -650,6 +652,42 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         save(state_path, st)
         if msg:
             print(msg, file=sys.stderr)
+        return 0
+
+    def send_next_card() -> int:
+        """过步后发下一步卡；到末步或清单读不了时退回续跑提示或放行。"""
+        mp = Path(str(st.get("manifest") or ""))
+        if not mp.is_absolute():
+            mp = task_root / mp
+        try:
+            manifest = json.loads(mp.read_text(encoding="utf-8")) if mp.is_file() else {}
+        except Exception:
+            manifest = {}
+        steps = [s for s in manifest.get("steps", []) if s.get("id") not in ("Start", "End")]
+        nxt = first_unpassed(steps, read_progress(task_root)) if steps else None
+        if nxt:
+            wi = f"{st.get('batch', '')}-{nxt.get('id', '')}"
+            cmd = [sys.executable,
+                   str(TOOL_DIR / "01-工作脚本" / "02-开工发卡" / "12-路由发卡.py"),
+                   "--task-root", str(task_root), "--batch", str(st.get("batch", "")),
+                   "--work-item", wi, "--manifest", str(mp)]
+            env = dict(os.environ)
+            env["CLAUDE_CODE_SESSION_ID"] = str(data.get("session_id") or "")
+            try:
+                cp = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                                    errors="replace", env=env, timeout=120)
+                if cp.returncode == 0:
+                    print("已自动发下一步卡：\n" + (cp.stdout or "").strip(), file=sys.stderr)
+                    return 2
+                print("自动发卡失败：\n" + ((cp.stdout or "") + (cp.stderr or "")).strip()[-400:],
+                      file=sys.stderr)
+            except Exception as exc:
+                print(f"自动发卡未跑：{exc}", file=sys.stderr)
+            return 2
+        cont = auto_continue_next(st)
+        if cont:
+            print(cont, file=sys.stderr)
+            return 2
         return 0
 
     card = step_dir / "路由卡.md"
@@ -700,22 +738,50 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             return block(f"步 {step} 审查拆分方案未过：\n- " + "\n- ".join(perr))
         limit = review_round_limit(st)
         if phase == "待修改":
-            if int(st.get("review_round") or 0) >= limit:
-                # 达本等级审查轮次上限：修改完成后直接进入下一阶段，不再复审。
+            reason = str(st.get("rework_reason") or "")
+            at_cap = int(st.get("review_round") or 0) >= limit
+            if at_cap and reason != "快照失效":
+                # 达本等级审查轮次上限：须按回执修改审核问题、冻结快照已变、
+                # 修改处置表逐条覆盖本轮必改项，修改完成后进入下一阶段，不再复审。
+                items = st.get("rework_items") or 模型30.cap_rework_items(st)
+                if not items:
+                    return block(f"步 {step} 达本等级审查轮次上限（{limit} 轮），"
+                                 "但未找到本轮必改项记录；不能按上限放行。")
+                prev_fp = str(st.get("rework_from_fp") or st.get("snapshot_fp") or "")
+                cur_fp = 模型30.compute_snapshot_fp(st)
+                if prev_fp and cur_fp == prev_fp:
+                    return block(f"步 {step} 达本等级审查轮次上限（{limit} 轮），"
+                                 "冻结快照未变化：未见按回执修改审核问题；"
+                                 "修改产出或生成说明并写修改处置表后再收工。")
+                rerr = 模型30.validate_cap_rework(st, items)
+                if rerr:
+                    return block(f"步 {step} 达本等级审查轮次上限（{limit} 轮），"
+                                 "修改处置表未过：\n- " + "\n- ".join(rerr))
                 set_progress(str(task_root), step, "passed",
                              batch=str(st.get("batch") or ""), step_dir=str(step_dir),
                              run_id=new_run_id(), outputs=planned_outputs(st))
+                rp = 模型30.rework_table_path(step_dir)
                 st["phase"] = "已通过"
                 st["passed"] = True
                 st["stop_attempts"] = 0
+                st["cap_closure"] = {
+                    "round": int(st.get("review_round") or 0),
+                    "items": len(items),
+                    "rework_table": str(rp) if rp else "",
+                    "from_fp": prev_fp,
+                    "to_fp": cur_fp,
+                }
+                for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items"):
+                    st.pop(k, None)
                 save(state_path, st)
                 hold = grade_stop_gate(st, data)
                 if hold:
                     print(hold, file=sys.stderr)
                     return 0
-                print(f"步 {step} 达本等级审查轮次上限（{limit} 轮），修改完成，直接进入下一阶段。",
+                print(f"步 {step} 达本等级审查轮次上限（{limit} 轮），"
+                      f"已按回执修改审核问题（{len(items)} 项）并附修改处置表，进入下一阶段。",
                       file=sys.stderr)
-                return 0
+                return send_next_card()
             next_round = int(st.get("review_round") or 1) + 1
         else:
             next_round = max(1, int(st.get("review_round") or 0))
@@ -726,6 +792,8 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         st["snapshot_fp"] = 模型30.compute_snapshot_fp(st)
         st["review_plan"] = str(plan)
         st["phase"] = "待审查"
+        for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items"):
+            st.pop(k, None)
         save(state_path, st)
         return block(模型30.next_review_instruction(
             st,
@@ -735,6 +803,8 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     if phase == "待审查":
         if st.get("snapshot_fp") and st["snapshot_fp"] != 模型30.compute_snapshot_fp(st):
             st["phase"] = "待修改"
+            st["rework_reason"] = "快照失效"
+            st["rework_from_fp"] = st.get("snapshot_fp", "")
             return block(f"步 {step} 冻结快照与现行产出或生成说明不符：审查期间改动过产出；"
                          "旧回执作废，回待修改重冻再审。")
         summary = 模型30.review_closure(st)
@@ -751,13 +821,18 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             detail = "\n".join(
                 f"- {s['route']}（{s['class']}）：{'；'.join(s['problems'])}"
                 for s in summary["fails"])
+            st["phase"] = "待修改"
+            st["rework_reason"] = "审查必改"
+            st["rework_from_fp"] = st.get("snapshot_fp", "")
+            st["rework_round"] = int(st.get("review_round") or 1)
+            st["rework_items"] = 模型30.cap_rework_items(st)
             if int(st.get("review_round") or 1) >= limit:
-                st["phase"] = "待修改"
                 save(state_path, st)
+                nitems = len(st["rework_items"])
                 return block(f"步 {step} 第 {st.get('review_round')} 轮审查有不合格或必改项：\n"
                              + detail
-                             + f"\n达本等级审查轮次上限（{limit} 轮），按回执修改后收工直接进入下一阶段，不再复审。")
-            st["phase"] = "待修改"
+                             + f"\n达本等级审查轮次上限（{limit} 轮），转待修改；按回执逐条修改审核问题"
+                               f"（必改项 {nitems} 项），写修改处置表，收工核过即进入下一阶段，不再复审。")
             save(state_path, st)
             return block(f"步 {step} 审查有不合格或必改项，转待修改：\n" + detail
                          + "\n按回执修改并同步生成说明，重跑机械关后收工进入下一轮复审。")
@@ -771,44 +846,14 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         st["passed"] = True
         st["final_receipts"] = summary["receipts"]
         st["stop_attempts"] = 0
+        for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items"):
+            st.pop(k, None)
         save(state_path, st)
         hold = grade_stop_gate(st, data)
         if hold:
             print(hold, file=sys.stderr)
             return 0
-        mp = Path(str(st.get("manifest") or ""))
-        if not mp.is_absolute():
-            mp = task_root / mp
-        try:
-            manifest = json.loads(mp.read_text(encoding="utf-8")) if mp.is_file() else {}
-        except Exception:
-            manifest = {}
-        steps = [s for s in manifest.get("steps", []) if s.get("id") not in ("Start", "End")]
-        nxt = first_unpassed(steps, read_progress(task_root)) if steps else None
-        if nxt:
-            wi = f"{st.get('batch', '')}-{nxt.get('id', '')}"
-            cmd = [sys.executable,
-                   str(TOOL_DIR / "01-工作脚本" / "02-开工发卡" / "12-路由发卡.py"),
-                   "--task-root", str(task_root), "--batch", str(st.get("batch", "")),
-                   "--work-item", wi, "--manifest", str(mp)]
-            env = dict(os.environ)
-            env["CLAUDE_CODE_SESSION_ID"] = str(data.get("session_id") or "")
-            try:
-                cp = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                                    errors="replace", env=env, timeout=120)
-                if cp.returncode == 0:
-                    print("已自动发下一步卡：\n" + (cp.stdout or "").strip(), file=sys.stderr)
-                    return 2
-                print("自动发卡失败：\n" + ((cp.stdout or "") + (cp.stderr or "")).strip()[-400:],
-                      file=sys.stderr)
-            except Exception as exc:
-                print(f"自动发卡未跑：{exc}", file=sys.stderr)
-            return 2
-        cont = auto_continue_next(st)
-        if cont:
-            print(cont, file=sys.stderr)
-            return 2
-        return 0
+        return send_next_card()
     return 0
 
 

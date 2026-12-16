@@ -489,8 +489,10 @@ def case_done_without_agent_id_not_counted() -> tuple[bool, str]:
 
 
 def case_round3_freezes() -> tuple[bool, str]:
+    """优加 3 轮上限仍有必改：转待修改，按回执修改后收工直接过关，不再复审。"""
     root = make_root("待审查", round_no=3)
     try:
+        write_state(root, "待审查", round_no=3, grade="优加")
         sd = root / "1"
         ready_step(root, with_plan=False)
         write_plan(root, sd, 3)
@@ -499,9 +501,70 @@ def case_round3_freezes() -> tuple[bool, str]:
         payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
         r = hook(HOOK03, payload, root)
         st = read_state(root)
-        ok = (r.returncode == 0 and st.get("phase") == "冻结升级"
-              and "冻结升级" in (r.stderr or ""))
+        ok = (r.returncode == 2 and st.get("phase") == "待修改"
+              and "达本等级审查轮次上限（3 轮）" in (r.stderr or "")
+              and not st.get("passed"))
         return ok, f"rc={r.returncode} phase={st.get('phase')} err={(r.stderr or '').strip()[:120]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_cap_rework_gate() -> tuple[bool, str]:
+    """达等级轮次上限：须按回执修改审核问题并写修改处置表，核过才进入下一阶段。"""
+    root = make_root("待审查", round_no=1)
+    try:
+        write_state(root, "待审查", round_no=1, grade="良好")
+        sd = root / "1"
+        ready_step(root, with_plan=False)
+        write_plan(root, sd, 1)
+        set_snapshot(root, 1)
+        finish_all(root, round_no=1, overrides={"Q1": {"must_fix": 1}})
+        payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+        r1 = hook(HOOK03, payload, root)
+        st1 = read_state(root)
+        ok1 = (r1.returncode == 2 and st1.get("phase") == "待修改"
+               and st1.get("rework_reason") == "审查必改"
+               and any(str(i.get("key")) == "Q1-F1"
+                       for i in (st1.get("rework_items") or [])))
+        # 未改产出直接收工：冻结快照未变，拒
+        r2 = hook(HOOK03, payload, root)
+        ok2 = (r2.returncode == 2 and "冻结快照未变化" in (r2.stderr or "")
+               and not read_state(root).get("passed"))
+        # 改了产出但缺修改处置表：拒
+        out = sd / "内涵一页.md"
+        out.write_text(out.read_text(encoding="utf-8")
+                       + "\n补：按 Q1-F1 修改第三条线索。\n", encoding="utf-8")
+        r3 = hook(HOOK03, payload, root)
+        ok3 = (r3.returncode == 2 and "修改处置表" in (r3.stderr or "")
+               and not read_state(root).get("passed"))
+        # 修改处置表缺必改项：拒
+        (sd / "修改处置表.md").write_text(
+            "# 修改处置表（步 1）\n\n"
+            "| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n|---|---|---|---|---|\n"
+            "| P1-F9 | P1 | 别的项 | 补一处线索 | 内涵一页.md 行 3 |\n", encoding="utf-8")
+        r4 = hook(HOOK03, payload, root)
+        ok4 = (r4.returncode == 2 and "缺必改项" in (r4.stderr or "")
+               and not read_state(root).get("passed"))
+        # 完整处置表且产出已改：过步并自动续发下一卡
+        (sd / "修改处置表.md").write_text(
+            "# 修改处置表（步 1）\n\n"
+            "| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n|---|---|---|---|---|\n"
+            "| Q1-F1 | Q1 | 缺一处线索 | 在内涵一页第三条补线索 | 内涵一页.md 行 3 |\n",
+            encoding="utf-8")
+        r5 = hook(HOOK03, payload, root)
+        st5 = read_state(root)
+        prog = json.loads((root / "步骤进度.json").read_text(encoding="utf-8")) \
+            if (root / "步骤进度.json").is_file() else {}
+        ok5 = (r5.returncode == 2
+               and "进入下一阶段" in (r5.stderr or "")
+               and "已自动发下一步卡" in (r5.stderr or "")
+               and st5.get("current_step") == "2"
+               and ((prog.get("steps") or {}).get("1") or {}).get("status") == "passed"
+               and bool(st5.get("cap_closure")))
+        ok = ok1 and ok2 and ok3 and ok4 and ok5
+        return ok, (f"1={ok1} 2={ok2} 3={ok3} 4={ok4} 5={ok5} "
+                    f"r1={(r1.stderr or '').strip()[:80]} r2={(r2.stderr or '').strip()[:80]} "
+                    f"r4={(r4.stderr or '').strip()[:120]} r5={(r5.stderr or '').strip()[:140]}")
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
@@ -629,7 +692,8 @@ def main() -> int:
         ("6 主会话代写回执或台账被拒、无 agent_id 的 done 不算",
          case_receipt_protected_and_done),
         ("6b 台账 done 无 agent_id 不闭合", case_done_without_agent_id_not_counted),
-        ("7 三轮后仍有必改冻结交确认人", case_round3_freezes),
+        ("7 优加三轮上限仍有必改转待修改不再复审", case_round3_freezes),
+        ("7b 达上限须按回执修改审核问题并写修改处置表才进入下一阶段", case_cap_rework_gate),
         ("8 两类合格后自动发下一步卡", case_all_pass_auto_next),
         ("9 三档 stop_set 七步映射", case_stop_sets),
         ("10 模型 2.0 旧批次行为不变且旧指纹按锚兼容", case_model20_unchanged),

@@ -21,7 +21,8 @@ from 脚本底座 import parse_tables, read_text, row_get, sha8  # noqa: E402
 ROOT = Path(__file__).resolve().parents[3]
 
 REVIEW_CLASSES = ("过程符合性审查", "文档质量审查")
-PROCESS_NAMES = ("路由卡.md", "停点动作清单.md", "停点卡.md", "生成说明.md", "修订说明.md")
+PROCESS_NAMES = ("路由卡.md", "停点动作清单.md", "停点卡.md", "生成说明.md",
+                 "修订说明.md", "修改处置表.md")
 PROCESS_DIR_PARTS = ("读据快照", "临时", "审查回执", "旧稿")
 
 
@@ -35,7 +36,7 @@ def is_process_name(name: str) -> bool:
     n = str(name or "").strip()
     if n in PROCESS_NAMES:
         return True
-    if n.startswith(("研读记录", "审查拆分方案", "审查台账")):
+    if n.startswith(("研读记录", "审查拆分方案", "审查台账", "修改处置表")):
         return True
     if "审查回执" in n:
         return True
@@ -603,18 +604,27 @@ def parse_receipt_text(text: str) -> dict:
     must_fix = 0
     findings_total = 0
     has_find_table = False
+    must_fix_items: list[dict] = []
     for t in parse_tables(text):
         hdr = [str(h).strip() for h in t["header"]]
         if not any("档位" in h for h in hdr):
             continue
         has_find_table = True
         col = next(h for h in hdr if "档位" in h)
-        for _, cells in t["rows"]:
+        for ln, cells in t["rows"]:
             if not any(str(c).strip() for c in cells):
                 continue
             findings_total += 1
             if "必改" in row_get(cells, hdr, col):
                 must_fix += 1
+                fid = row_get(cells, hdr, "编号").strip() or f"F{must_fix}"
+                must_fix_items.append({
+                    "id": fid,
+                    "line": ln,
+                    "location": row_get(cells, hdr, "位置").strip(),
+                    "problem": row_get(cells, hdr, "问题").strip(),
+                    "suggestion": row_get(cells, hdr, "处置建议").strip(),
+                })
     has_check_table = any(
         any("结果" in str(h) for h in t["header"])
         and any("判据" in str(h) for h in t["header"])
@@ -624,7 +634,8 @@ def parse_receipt_text(text: str) -> dict:
             "route": parse_route_id(fields.get("路次", "")),
             "conclusion": conclusion,
             "agent_id": str(fields.get("agent_id", "")).strip().strip("`").strip(),
-            "must_fix": must_fix, "findings_total": findings_total,
+            "must_fix": must_fix, "must_fix_items": must_fix_items,
+            "findings_total": findings_total,
             "has_find_table": has_find_table, "has_check_table": has_check_table}
 
 
@@ -645,6 +656,154 @@ def receipt_problems(pr: dict) -> list[str]:
     if not pr.get("has_find_table"):
         p.append("缺发现清单表")
     return p
+
+
+def cap_rework_items(state: dict, manifest: dict | None = None) -> list[dict]:
+    """达本等级轮次上限时，从本轮各审查回执收集必改项。
+
+    回执结论不合格但未列必改行的路，补一条「结论」项；返回项带 路次-编号 组合键，
+    供修改处置表逐条核对。"""
+    info = parse_review_plan(state)
+    cur_round = int(state.get("review_round") or 1)
+    items: list[dict] = []
+    for r in info.get("routes") or []:
+        if r.get("class") not in REVIEW_CLASSES:
+            continue
+        if r.get("round") not in (None, cur_round):
+            continue
+        rec_path = resolve_receipt_path(state, r.get("receipt") or "")
+        if rec_path is None or not rec_path.is_file():
+            continue
+        pr = parse_receipt_text(read_text(rec_path))
+        route = str(r.get("route") or "")
+        subs = pr.get("must_fix_items") or []
+        for mi in subs:
+            fid = str(mi.get("id") or "").strip() or "F"
+            items.append({
+                "key": f"{route}-{fid}",
+                "route": route,
+                "class": r.get("class"),
+                "finding_id": fid,
+                "location": mi.get("location", ""),
+                "problem": mi.get("problem", ""),
+                "suggestion": mi.get("suggestion", ""),
+                "receipt": str(rec_path),
+            })
+        if pr.get("conclusion") == "不合格" and not subs:
+            items.append({
+                "key": f"{route}-结论",
+                "route": route,
+                "class": r.get("class"),
+                "finding_id": "结论",
+                "location": "",
+                "problem": "结论不合格",
+                "suggestion": "按审查意见修改后闭环",
+                "receipt": str(rec_path),
+            })
+    return items
+
+
+REWORK_FILENAME = "修改处置表.md"
+_REWORK_PLACEHOLDER = re.compile(r"(待填|待补|TBD|TODO|占位|待定)")
+_EMPTY_FIX_WORDS = ("已改", "已修改", "已处理", "已整改", "已修复", "已按回执修改")
+
+
+def rework_table_path(step_dir) -> Path | None:
+    d = Path(str(step_dir or ""))
+    p = d / REWORK_FILENAME
+    if p.is_file():
+        return p
+    cands = sorted(d.glob("修改处置表*.md")) if d.is_dir() else []
+    return cands[0] if cands else None
+
+
+def _cell_of(cells: list, hdr: list, *keys: str) -> str:
+    for k in keys:
+        for i, h in enumerate(hdr):
+            if k in h:
+                return str(cells[i]).strip() if i < len(cells) else ""
+    return ""
+
+
+def parse_rework_table(step_dir) -> dict:
+    """解析修改处置表：编号、来源路次、问题、处置、证据位置。"""
+    res: dict = {"path": None, "rows": [], "errors": [], "text": ""}
+    p = rework_table_path(step_dir)
+    if p is None or not p.is_file():
+        res["errors"].append(
+            "缺修改处置表.md（达本等级轮次上限后，按回执修改审核问题并逐条写处置与证据位置）")
+        return res
+    res["path"] = p
+    text = read_text(p)
+    res["text"] = text
+    tbl = None
+    for t in parse_tables(text):
+        hdr = [str(h).strip() for h in t["header"]]
+        if (any("编号" in h for h in hdr)
+                and any(("处置" in h or "修改" in h) for h in hdr)
+                and any(("证据" in h or "位置" in h) for h in hdr)):
+            tbl = t
+            break
+    if tbl is None:
+        res["errors"].append("修改处置表缺表（表头须含 编号、处置、证据位置）")
+        return res
+    hdr = [str(h).strip() for h in tbl["header"]]
+    for ln, cells in tbl["rows"]:
+        if not any(str(c).strip() for c in cells):
+            continue
+        res["rows"].append({
+            "line": ln,
+            "no": _cell_of(cells, hdr, "编号", "必改编号"),
+            "route": _cell_of(cells, hdr, "来源路次", "路次", "来源"),
+            "problem": _cell_of(cells, hdr, "问题"),
+            "fix": _cell_of(cells, hdr, "处置", "修改"),
+            "evidence": _cell_of(cells, hdr, "证据位置", "证据", "位置"),
+        })
+    return res
+
+
+def validate_cap_rework(state: dict, items: list[dict] | None = None) -> list[str]:
+    """核修改处置表：逐条覆盖本轮必改项，处置与证据位置可核。"""
+    errs: list[str] = []
+    if items is None:
+        items = state.get("rework_items") or cap_rework_items(state)
+    if not items:
+        return ["本轮无必改项记录，不能按上限放行"]
+    info = parse_rework_table(state.get("step_dir"))
+    errs.extend(info.get("errors") or [])
+    rows = info.get("rows") or []
+    if not rows and not info.get("errors"):
+        errs.append("修改处置表没有数据行")
+    fids = [str(it.get("finding_id") or "").upper() for it in items]
+    for it in items:
+        route = str(it.get("route") or "").upper()
+        fid = str(it.get("finding_id") or "").upper()
+        key = f"{route}-{fid}"
+        unique = fids.count(fid) == 1
+        match = None
+        for row in rows:
+            no = str(row.get("no") or "").upper()
+            blob = " ".join([no, str(row.get("route") or "").upper(),
+                             str(row.get("problem") or "").upper()])
+            if key in no or (fid and fid in no and (route in blob or unique)):
+                match = row
+                break
+        if match is None:
+            prob = it.get("problem") or ""
+            errs.append(f"修改处置表缺必改项 {key}" + (f"（{prob}）" if prob else "") + " 的处置行")
+            continue
+        fix = str(match.get("fix") or "").strip()
+        ev = str(match.get("evidence") or "").strip()
+        ln = match.get("line")
+        if not fix or _REWORK_PLACEHOLDER.search(fix):
+            errs.append(f"修改处置表第 {ln} 行 {key} 缺处置或含占位文字")
+        elif len(fix) < 3 or fix in _EMPTY_FIX_WORDS:
+            errs.append(f"修改处置表第 {ln} 行 {key} 处置过简，须写清改了什么")
+        if not ev or _REWORK_PLACEHOLDER.search(ev):
+            errs.append(f"修改处置表第 {ln} 行 {key} 缺证据位置")
+        elif not re.search(r"(\d|\.md|\.py|行|段|节|步|产出|模板|范例|条|处)", ev):
+            errs.append(f"修改处置表第 {ln} 行 {key} 证据位置无可核指向")
+    return errs
 
 
 def subagent_ledger_rows(task_root) -> list[dict]:

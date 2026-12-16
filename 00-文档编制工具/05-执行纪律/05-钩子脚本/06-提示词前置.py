@@ -100,6 +100,12 @@ DOC_SPAN = re.compile(
     r"([^，。；\n]{1,80})")
 CONTEXT_BLOCK = re.compile(
     r"<(ide_opened_file|ide_selection|system-reminder)>[\s\S]*?</\1>")
+# 后台任务完成通知、子代理消息与钩子回注不是用户开口，不得当编制任务判。
+NON_USER_NOTICE = re.compile(
+    r"<task-notification>|SYSTEM NOTIFICATION - NOT USER INPUT"
+    r"|Another Claude session sent a message:"
+    r"|UserPromptSubmit hook additional context:"
+    r"|This is an automated background-task event")
 
 PENDING = ROOT / ".ai-agent" / "work" / ".运行态" / "开工确认.json"
 PENDING_TTL = 600
@@ -509,6 +515,9 @@ def main() -> int:
     try:
         data = json.load(sys.stdin)
     except Exception:
+        return 0
+    raw_prompt = str(data.get("prompt") or "")
+    if NON_USER_NOTICE.search(raw_prompt):
         return 0
     record_prompt(data)
     cwd = Path(data.get("cwd") or ".").resolve()
