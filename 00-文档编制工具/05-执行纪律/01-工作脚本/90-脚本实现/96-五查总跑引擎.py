@@ -1,14 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""五查总跑：齐、真、咬、异、落一次跑完，出报告、落台账、给风险分。
+"""五查总跑引擎：总跑、齐查、真查、咬查、异查、落查与生成说明核对。
 
-用法：
-    python 01-五查总跑.py <步目录> [--mode strict|legacy]
-    python 01-五查总跑.py --root <批次根目录> [--mode strict|legacy]
-    python 01-五查总跑.py 齐查|真查|咬查|异查|落查 <步目录> [该查原有参数]
-
-不带子查名时五查全跑；带子查名时只跑那一查，供写入时与发卡前的单点检查用。
-退出码：有 FAIL 为 1；全部通过为 0；用法错误为 2。"""
+命令入口为 01-工作脚本/05-现行命令/04-五查总跑.py；
+本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
+"""
 
 from __future__ import annotations
 
@@ -20,6 +16,17 @@ import sys
 from collections import Counter
 from datetime import datetime, timedelta
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 脚本底座 import (  # noqa: E402
+    FAIL, ROOT, SEC_RE, SKIP_WORDS, TOOL_DIR, WARN, Ledger, bigrams, col,
+    ensure_utf8, finding, find_table, find_task_root, load_profile, mtime_dt,
+    new_run_id, normalize, parse_ranges, parse_start_end, parse_tables,
+    read_text, resolve_file, resolve_location, role_path, role_tables,
+    row_get, row_has, sha8, to_datetime,
+)
+import 模型30  # noqa: E402
+
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
@@ -499,7 +506,7 @@ def run_model30(steps: list[Path], task_root: Path, state: dict) -> int:
     return 1 if total_fail else 0
 
 
-def main() -> int:
+def _main_五查总跑() -> int:
     try:
         sys.stdout.reconfigure(encoding="utf-8")
     except Exception:
@@ -673,6 +680,8 @@ def main() -> int:
         print(f"台账 {ledger_path}")
 
     return 0 if total_fail == 0 else 1
+
+
 
 
 # -------------------------------------------------------- -------- 齐查
@@ -1511,6 +1520,96 @@ CHECKS = {
     "齐查": 齐查_main, "真查": 真查_main, "咬查": 咬查_main,
     "异查": 异查_main, "落查": 落查_main,
 }
+
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 脚本底座 import FAIL, finding, parse_tables, read_text  # noqa: E402
+
+PLACEHOLDER = re.compile(r"(待填|待补|TBD|TODO|占位)")
+
+
+def _main_生成说明核对() -> int:
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    if len(sys.argv) < 2:
+        print("用法：python 81-生成说明核对.py <步目录或生成说明.md>")
+        return 2
+    target = Path(sys.argv[1])
+    if target.is_dir():
+        cands = [target / "生成说明.md"] + list(target.rglob("生成说明.md"))
+        path = next((p for p in cands if p.is_file()), None)
+    else:
+        path = target if target.is_file() else None
+    if path is None:
+        print("FAIL 缺生成说明.md")
+        return 1
+    text = read_text(path)
+    tables = parse_tables(text)
+    good = None
+    for t in tables:
+        hdr = t["header"]
+        if all(any(k in h for h in hdr) for k in ("产出位置", "依据来源", "落实方式")):
+            good = t
+            break
+    fails = []
+    if good is None:
+        fails.append("缺生成说明表（表头须含 产出位置、依据来源、落实方式）")
+    else:
+        hdr = good["header"]
+        rows = [c for _, c in good["rows"] if any(x.strip() for x in c)]
+        if not rows:
+            fails.append("生成说明表没有行")
+        for ln, cells in good["rows"]:
+            if not any(x.strip() for x in cells):
+                continue
+            joined = " ".join(cells)
+            if PLACEHOLDER.search(joined):
+                fails.append(f"第 {ln} 行含占位文字")
+            pos = cells[0].strip() if cells else ""
+            source = " ".join(cells[1:4])
+            if not pos:
+                fails.append(f"第 {ln} 行缺产出位置")
+            if not source.strip():
+                fails.append(f"第 {ln} 行缺依据来源或落实方式")
+            elif not re.search(r"(\d|§|模板|范例|条款)", source):
+                fails.append(f"第 {ln} 行依据来源无可核指向")
+    for f in fails:
+        print("FAIL " + f)
+    if fails:
+        return 1
+    print("PASS 生成说明核对通过")
+    return 0
+
+
+
+
+
+def _run_argv(fn, argv: list[str]) -> int:
+    old = list(sys.argv)
+    sys.argv = [old[0] if old else __file__] + list(argv)
+    try:
+        return fn()
+    finally:
+        sys.argv = old
+
+
+def main(argv: list[str] | None = None) -> int:
+    ensure_utf8()
+    args = list(sys.argv[1:] if argv is None else argv)
+    if not args:
+        print("用法：04-五查总跑.py <子命令> [参数...]")
+        return 2
+    sub, rest = args[0], args[1:]
+    if sub == "总跑":
+        return _run_argv(_main_五查总跑, rest)
+    if sub in {"齐查", "真查", "咬查", "异查", "落查"}:
+        return _run_argv(_main_五查总跑, [sub] + rest)
+    if sub == "生成说明核对":
+        return _run_argv(_main_生成说明核对, rest)
+    print(f"未知子命令：{sub}")
+    return 2
 
 
 if __name__ == "__main__":

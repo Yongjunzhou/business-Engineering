@@ -39,7 +39,7 @@
     {
       "type": "核",
       "from": "item:1/研读记录（含题目与作者问答）",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -51,7 +51,7 @@
     {
       "type": "核",
       "from": "item:1/题旨与依据",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -63,7 +63,7 @@
     {
       "type": "核",
       "from": "item:1/展示件",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -82,7 +82,7 @@
     {
       "type": "核",
       "from": "item:2/原料与承重句",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -101,7 +101,7 @@
     {
       "type": "核",
       "from": "item:3/框架与标题",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -113,7 +113,7 @@
     {
       "type": "核",
       "from": "item:3/形式关结果",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -144,7 +144,7 @@
     {
       "type": "核",
       "from": "item:4/正文与工作记录",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -175,7 +175,7 @@
     {
       "type": "核",
       "from": "item:5/概念一致性清单",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -187,7 +187,7 @@
     {
       "type": "核",
       "from": "item:5/代理报告",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -206,7 +206,7 @@
     {
       "type": "核",
       "from": "item:6/定稿与逐段处理表",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -237,7 +237,7 @@
     {
       "type": "核",
       "from": "item:7/交付说明",
-      "to": "detector:01-五查总跑.py",
+      "to": "detector:96-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -263,12 +263,6 @@
       "from": "rule:RL-1",
       "to": "detector:77-承重句签收.py",
       "source": "规则登记表"
-    },
-    {
-      "type": "证",
-      "from": "detector:01-五查总跑.py",
-      "to": "sample:待补",
-      "source": "规则登记表或待补"
     },
     {
       "type": "证",
@@ -429,6 +423,12 @@
     {
       "type": "证",
       "from": "detector:94-审查抽检引擎.py:读者回执",
+      "to": "sample:待补",
+      "source": "规则登记表或待补"
+    },
+    {
+      "type": "证",
+      "from": "detector:96-五查总跑引擎.py:总跑",
       "to": "sample:待补",
       "source": "规则登记表或待补"
     }

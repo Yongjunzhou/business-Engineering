@@ -165,7 +165,7 @@ def check_gate_hardening() -> bool:
     (tmp / "9.9").mkdir()
     (tmp / "9.9" / "D-1-1-研读记录-9.9.md").write_text("# x\n", encoding="utf-8")
     spec = importlib.util.spec_from_file_location(
-        "wc", TOOL / "01-工作脚本" / "90-脚本实现" / "01-五查总跑.py")
+        "wc", TOOL / "01-工作脚本" / "90-脚本实现" / "96-五查总跑引擎.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     steps = [p.name for p in m.discover(tmp, {"steps": {"discover": "D-1-1-*.md"}})]

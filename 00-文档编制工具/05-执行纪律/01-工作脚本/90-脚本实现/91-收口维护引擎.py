@@ -1479,7 +1479,7 @@ def item_detectors(name: str) -> list[str]:
         return ["94-审查抽检引擎.py:回执核对"]
     if "标题清单" in name:
         return ["33-承重件核对.py"]
-    return ["01-五查总跑.py"]
+    return ["96-五查总跑引擎.py:总跑"]
 
 
 def load_json(p: Path) -> dict:
@@ -1530,7 +1530,7 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
                 det = str((e or {}).get("detector") or "")
                 if det:
                     samples.setdefault(det, set()).add(str(s))
-    for det in ("33-承重件核对.py", "94-审查抽检引擎.py:读者回执", "01-五查总跑.py", "94-审查抽检引擎.py:回执核对"):
+    for det in ("33-承重件核对.py", "94-审查抽检引擎.py:读者回执", "96-五查总跑引擎.py:总跑", "94-审查抽检引擎.py:回执核对"):
         samples.setdefault(det, set()).add("待补")
     for det, ss in sorted(samples.items()):
         for s in sorted(ss):
