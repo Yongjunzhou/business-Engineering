@@ -20,7 +20,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
+from 脚本底座 import dispatch_main, ensure_utf8, parse_tables, read_text  # noqa: E402
 from 核查共用 import cell_exact, cells_plain, han_count  # noqa: E402
 
 
@@ -1787,29 +1787,15 @@ def _main_命名核对() -> int:
 
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：07-形式扫描.py <子命令> [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
     table = {
-        "标题形式": _main_标题形式,
-        "扫描覆盖": _main_扫描覆盖,
+        "标题形式": (_main_标题形式, "direct"),
+        "扫描覆盖": (_main_扫描覆盖, "direct"),
         "停点形式": _main_停点形式,
-        "文风量尺": _main_文风量尺,
-        "单字形式": _main_单字形式,
-        "对偶形式": _main_对偶形式,
+        "文风量尺": (_main_文风量尺, "direct"),
+        "单字形式": (_main_单字形式, "direct"),
+        "对偶形式": (_main_对偶形式, "direct"),
         "列名形式": _main_列名形式,
         "元信息形式": _main_元信息形式,
         "目的核对": _main_目的核对,
@@ -1819,13 +1805,7 @@ def main(argv: list[str] | None = None) -> int:
         "数字名候选": _main_数字名候选,
         "命名核对": _main_命名核对,
     }
-    fn = table.get(sub)
-    if fn is None:
-        print(f"未知子命令：{sub}")
-        return 2
-    if sub in {"标题形式", "扫描覆盖", "文风量尺", "单字形式", "对偶形式"}:
-        return fn(list(rest))
-    return _run_argv(fn, rest)
+    return dispatch_main("用法：07-形式扫描.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

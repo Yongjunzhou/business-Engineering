@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    Ledger, atomic_write_text, claim_document, document_conflict, ensure_utf8,
+    Ledger, atomic_write_text, claim_document, dispatch_main, document_conflict, ensure_utf8,
     find_process_doc, load_profile, parse_tables, publish_stages, read_text,
     session_id, sha8,
 )
@@ -691,32 +691,14 @@ def _main_台账核对() -> int:
 
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：04-发布代理.py <子命令> [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
     table = {
         "正本": _main_发布正本,
         "包格式": _main_包格式表,
         "台账": _main_台账核对,
     }
-    fn = table.get(sub)
-    if fn is None:
-        print(f"未知子命令：{sub}")
-        return 2
-    return _run_argv(fn, rest)
+    return dispatch_main("用法：04-发布代理.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

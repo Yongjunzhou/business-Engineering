@@ -16,7 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ensure_utf8, find_process_doc, load_profile, parse_tables, read_text,
+    dispatch_main, ensure_utf8, find_process_doc, load_profile, parse_tables, read_text,
 )
 from 核查共用 import (  # noqa: E402
     cell_exact as _cell_exact, cells_emphasis as cells, col_index as _col_index,
@@ -1167,31 +1167,13 @@ def _main_承重句签收() -> int:
 
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：05-证据核对.py <子命令> [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
     table = {
         "承重件核对": _main_承重件核对,
         "承重句签收": _main_承重句签收,
     }
-    fn = table.get(sub)
-    if fn is None:
-        print(f"未知子命令：{sub}")
-        return 2
-    return _run_argv(fn, rest)
+    return dispatch_main("用法：05-证据核对.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

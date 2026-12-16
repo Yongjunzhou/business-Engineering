@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, TOOL_DIR, Ledger, ensure_utf8, find_process_doc, find_task_root,
+    ROOT, TOOL_DIR, Ledger, dispatch_main, ensure_utf8, find_process_doc, find_task_root,
     load_profile, new_run_id, parse_tables, read_text, sha8,
 )
 from 核查共用 import cells_plain as _cells_plain, col_index as _col_index  # noqa: E402
@@ -1837,41 +1837,22 @@ def _main_收尾核对() -> int:
 
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：09-收口维护.py <子命令> [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
     table = {
-        "时间核对": (_main_时间核对, False),
-        "收口五问": (_main_收口五问, False),
-        "提交确认": (_main_提交确认, False),
-        "规则对账": (_main_规则对账, False),
-        "追溯核对": (_main_追溯核对, False),
-        "守望核对": (_main_守望核对, False),
-        "批次": (_main_门禁红牌, True),
-        "红牌": (_main_门禁红牌, True),
-        "清理": (_main_收口清理, False),
-        "收尾核对": (_main_收尾核对, False),
-        "门禁": (_main_门禁红牌, True),
+        "时间核对": _main_时间核对,
+        "收口五问": _main_收口五问,
+        "提交确认": _main_提交确认,
+        "规则对账": _main_规则对账,
+        "追溯核对": _main_追溯核对,
+        "守望核对": _main_守望核对,
+        "批次": (_main_门禁红牌, "prefix"),
+        "红牌": (_main_门禁红牌, "prefix"),
+        "清理": _main_收口清理,
+        "收尾核对": _main_收尾核对,
+        "门禁": (_main_门禁红牌, "prefix"),
     }
-    item = table.get(sub)
-    if item is None:
-        print(f"未知子命令：{sub}")
-        return 2
-    fn, need_prefix = item
-    return _run_argv(fn, ([sub] + rest) if need_prefix else rest)
+    return dispatch_main("用法：09-收口维护.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

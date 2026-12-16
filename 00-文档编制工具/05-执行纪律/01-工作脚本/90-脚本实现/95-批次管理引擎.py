@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     EXEMPT_FILE, ROOT, TOOL_DIR, Ledger, active_states, approved, archived_step_table_anchor,
     artifact, atomic_write_text, claim_document, clause_anchor, concrete_outputs,
-    document_conflict, ensure_utf8, execution_discipline_hash, find_process_doc,
+    dispatch_main, document_conflict, ensure_utf8, execution_discipline_hash, find_process_doc,
     find_table, find_task_root, first_unpassed, is_under, load_profile,
     manifest_path_for, open_red_card, owner_session, parse_tables, process_doc_path,
     publish_stages, purge_claims, read_claims, read_json_file, read_progress,
@@ -2462,37 +2462,20 @@ def _main_状态审计(argv: list[str]) -> int:
 
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：02-批次管理.py <子命令> [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
-    if sub == "审计":
-        return _main_状态审计(list(rest))
-    if sub == "开工":
-        return _run_argv(_main_开工, rest)
-    if sub == "发卡":
-        return _run_argv(_main_发卡, rest)
-    if sub == "确认":
-        return _run_argv(_main_确认, rest)
-    if sub in {"查看", "释放", "聚焦", "交接", "关闭", "收口", "暂停",
-               "设置", "例外", "重开", "偏差", "覆盖", "快照", "依据"}:
-        return _run_argv(_main_工作项管理, [sub] + rest)
-    if sub in {"提交", "并稿"}:
-        return _run_argv(_main_提交文档, [sub] + rest)
-    print(f"未知子命令：{sub}")
-    return 2
+    table = {
+        "审计": (_main_状态审计, "direct"),
+        "开工": _main_开工,
+        "发卡": _main_发卡,
+        "确认": _main_确认,
+        "提交": (_main_提交文档, "prefix"),
+        "并稿": (_main_提交文档, "prefix"),
+    }
+    for name in ("查看", "释放", "聚焦", "交接", "关闭", "收口", "暂停",
+                 "设置", "例外", "重开", "偏差", "覆盖", "快照", "依据"):
+        table[name] = (_main_工作项管理, "prefix")
+    return dispatch_main("用法：02-批次管理.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

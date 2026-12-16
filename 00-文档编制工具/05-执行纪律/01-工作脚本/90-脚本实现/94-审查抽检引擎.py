@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    FAIL, ROOT, TOOL_DIR, ensure_utf8, find_process_doc, find_task_root,
+    FAIL, ROOT, TOOL_DIR, dispatch_main, ensure_utf8, find_process_doc, find_task_root,
     normalize, parse_tables, process_doc_filename, read_text, session_id,
     sha8, sha8_text,
 )
@@ -2217,22 +2217,8 @@ def _main_空转检出() -> int:
 
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：08-审查抽检.py <子命令> [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
     table = {
         "回执核对": _main_回执核对,
         "毒样": _main_毒样,
@@ -2244,11 +2230,7 @@ def main(argv: list[str] | None = None) -> int:
         "二遍提示词": _main_二遍提示词,
         "空转检出": _main_空转检出,
     }
-    fn = table.get(sub)
-    if fn is None:
-        print(f"未知子命令：{sub}")
-        return 2
-    return _run_argv(fn, rest)
+    return dispatch_main("用法：08-审查抽检.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

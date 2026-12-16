@@ -20,7 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     FAIL, ROOT, SEC_RE, SKIP_WORDS, TOOL_DIR, WARN, Ledger, bigrams, col,
-    ensure_utf8, finding, find_table, find_task_root, load_profile, mtime_dt,
+    dispatch_main, ensure_utf8, finding, find_table, find_task_root, load_profile, mtime_dt,
     new_run_id, normalize, parse_ranges, parse_start_end, parse_tables,
     read_text, resolve_file, resolve_location, role_path, role_tables,
     row_get, row_has, sha8, to_datetime,
@@ -1586,30 +1586,18 @@ def _main_生成说明核对() -> int:
 
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：04-五查总跑.py <子命令> [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
-    if sub == "总跑":
-        return _run_argv(_main_五查总跑, rest)
-    if sub in {"齐查", "真查", "咬查", "异查", "落查"}:
-        return _run_argv(_main_五查总跑, [sub] + rest)
-    if sub == "生成说明核对":
-        return _run_argv(_main_生成说明核对, rest)
-    print(f"未知子命令：{sub}")
-    return 2
+    table = {
+        "总跑": _main_五查总跑,
+        "齐查": (_main_五查总跑, "prefix"),
+        "真查": (_main_五查总跑, "prefix"),
+        "咬查": (_main_五查总跑, "prefix"),
+        "异查": (_main_五查总跑, "prefix"),
+        "落查": (_main_五查总跑, "prefix"),
+        "生成说明核对": _main_生成说明核对,
+    }
+    return dispatch_main("用法：04-五查总跑.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

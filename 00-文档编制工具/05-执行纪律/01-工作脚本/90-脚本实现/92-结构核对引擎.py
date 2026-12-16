@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    TOOL_DIR, Table, ensure_utf8, find_heading, find_process_doc,
+    TOOL_DIR, Table, dispatch_main, ensure_utf8, find_heading, find_process_doc,
     find_task_root, heading_level, load_profile, parse_tables, read_text,
     section_range, sha8, tables, tables_in,
 )
@@ -1585,22 +1585,8 @@ def _main_九项核对() -> int:
 
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：06-结构核对.py <子命令> [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
     table = {
         "形式核对": _main_形式核对,
         "模板核对": _main_模板核对,
@@ -1614,11 +1600,7 @@ def main(argv: list[str] | None = None) -> int:
         "通读清单": _main_通读清单,
         "九项核对": _main_九项核对,
     }
-    fn = table.get(sub)
-    if fn is None:
-        print(f"未知子命令：{sub}")
-        return 2
-    return _run_argv(fn, rest)
+    return dispatch_main("用法：06-结构核对.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

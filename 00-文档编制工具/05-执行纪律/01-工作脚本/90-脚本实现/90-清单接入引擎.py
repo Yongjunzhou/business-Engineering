@@ -25,8 +25,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, TOOL_DIR, archived_step_table_anchor, clause_anchor, ensure_utf8,
-    load_profile, parse_tables, read_text, row_get, sha8, step_list_dir,
+    ROOT, TOOL_DIR, archived_step_table_anchor, clause_anchor, dispatch_main,
+    ensure_utf8, load_profile, parse_tables, read_text, row_get, sha8, step_list_dir,
     step_list_name, step_table_anchor,
 )
 from 段授权模型 import stop_info  # noqa: E402
@@ -913,30 +913,15 @@ def _main_准入() -> int:
     return 1 if findings else 0
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：01-清单接入.py 解析|合成|审计|准入 [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
-    if sub == "解析":
-        return _run_argv(_main_解析, rest)
-    if sub in ("合成", "审计"):
-        return _run_argv(_main_合成, [sub] + rest)
-    if sub == "准入":
-        return _run_argv(_main_准入, rest)
-    print(f"未知子命令：{sub}")
-    return 2
+    table = {
+        "解析": _main_解析,
+        "合成": (_main_合成, "prefix"),
+        "审计": (_main_合成, "prefix"),
+        "准入": _main_准入,
+    }
+    return dispatch_main("用法：01-清单接入.py 解析|合成|审计|准入 [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

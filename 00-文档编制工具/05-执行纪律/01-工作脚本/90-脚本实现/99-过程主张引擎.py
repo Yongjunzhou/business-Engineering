@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, ensure_utf8, find_process_doc, parse_ranges, parse_tables,
+    ROOT, dispatch_main, ensure_utf8, find_process_doc, parse_ranges, parse_tables,
     process_doc_name, publish_stages, read_text, row_get, sha8,
 )
 from 核查共用 import cells_escaped as _cells  # noqa: E402
@@ -1251,34 +1251,14 @@ def _main_主张表锚核(argv: list[str] | None = None) -> int:
 
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：05-证据核对.py <子命令> [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
     table = {
         "读迹覆盖": _main_读迹覆盖,
         "过程件核对": _main_过程件核对,
-        "主张表锚核": _main_主张表锚核,
+        "主张表锚核": (_main_主张表锚核, "direct"),
     }
-    fn = table.get(sub)
-    if fn is None:
-        print(f"未知子命令：{sub}")
-        return 2
-    if sub in {'主张表锚核'}:
-        return fn(list(rest))
-    return _run_argv(fn, rest)
+    return dispatch_main("用法：05-证据核对.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

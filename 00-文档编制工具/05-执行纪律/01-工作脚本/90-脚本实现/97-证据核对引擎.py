@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, Table, ensure_utf8, find_process_doc, find_task_root, parse_ranges,
+    ROOT, Table, dispatch_main, ensure_utf8, find_process_doc, find_task_root, parse_ranges,
     parse_tables, read_text, split_cells, tables,
 )
 from 核查共用 import (  # noqa: E402
@@ -1554,22 +1554,8 @@ def _main_主张表套话() -> int:
 
 
 
-def _run_argv(fn, argv: list[str]) -> int:
-    old = list(sys.argv)
-    sys.argv = [old[0] if old else __file__] + list(argv)
-    try:
-        return fn()
-    finally:
-        sys.argv = old
-
-
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
-    args = list(sys.argv[1:] if argv is None else argv)
-    if not args:
-        print("用法：05-证据核对.py <子命令> [参数...]")
-        return 2
-    sub, rest = args[0], args[1:]
     table = {
         "事实句核对": _main_事实句核对,
         "全库检索核对": _main_全库检索核对,
@@ -1583,11 +1569,7 @@ def main(argv: list[str] | None = None) -> int:
         "外部证据核对": _main_外部证据核对,
         "主张表套话": _main_主张表套话,
     }
-    fn = table.get(sub)
-    if fn is None:
-        print(f"未知子命令：{sub}")
-        return 2
-    return _run_argv(fn, rest)
+    return dispatch_main("用法：05-证据核对.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

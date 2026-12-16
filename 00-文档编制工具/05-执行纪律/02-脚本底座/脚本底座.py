@@ -69,6 +69,43 @@ def ensure_utf8() -> None:
             pass
 
 
+def run_argv(fn, argv: list[str], default_argv0: str = "") -> int:
+    """临时把 sys.argv 换成给定参数，调零参函数后复原。"""
+    old = list(sys.argv)
+    sys.argv = [old[0] if old else default_argv0] + list(argv)
+    try:
+        return fn()
+    finally:
+        sys.argv = old
+
+
+def dispatch_main(usage: str, table: dict, argv: list[str] | None = None,
+                  default_argv0: str = "") -> int:
+    """按子命令表分派。表值可为函数（余参换 sys.argv 传入），或 (函数, 模式)。
+
+    模式：rest 余参换 sys.argv 传入；prefix 余参前加子命令名再换 sys.argv 传入；
+    direct 余参作列表直传函数，不改 sys.argv。
+    """
+    args = list(sys.argv[1:] if argv is None else argv)
+    if not args:
+        print(usage)
+        return 2
+    sub, rest = args[0], args[1:]
+    item = table.get(sub)
+    if item is None:
+        print(f"未知子命令：{sub}")
+        return 2
+    if isinstance(item, tuple):
+        fn, mode = item
+    else:
+        fn, mode = item, "rest"
+    if mode == "direct":
+        return fn(list(rest))
+    if mode == "prefix":
+        return run_argv(fn, [sub] + rest, default_argv0)
+    return run_argv(fn, rest, default_argv0)
+
+
 
 # ---------------------------------------------------------------- 条款锚与区段锚
 
