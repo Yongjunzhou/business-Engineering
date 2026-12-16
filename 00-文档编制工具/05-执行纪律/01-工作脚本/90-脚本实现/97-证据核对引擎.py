@@ -21,7 +21,10 @@ from 脚本底座 import (  # noqa: E402
     ROOT, Table, ensure_utf8, find_process_doc, find_task_root, parse_ranges,
     parse_tables, read_text, split_cells, tables,
 )
-from 核查共用 import cells_escaped as cells  # noqa: E402
+from 核查共用 import (  # noqa: E402
+    cell_exact as _cell_exact, cells_escaped as cells,
+    table_blocks as _table_blocks, table_with as _table_with,
+)
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -387,15 +390,7 @@ HEX8_RE = re.compile(r"^[0-9a-fA-F]{8}$")
 
 
 def table_blocks(lines):
-    block = []
-    for line in lines:
-        if line.lstrip().startswith("|"):
-            block.append(line)
-        elif block:
-            yield block
-            block = []
-    if block:
-        yield block
+    yield from _table_blocks(lines)
 
 
 def find_read_tables(lines):
@@ -627,10 +622,7 @@ from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
 
 def get_落点(cells, header, name):
-    if name not in header:
-        return ""
-    i = header.index(name)
-    return cells[i].strip() if i < len(cells) else ""
+    return _cell_exact(cells, header, name)
 
 
 def has_heading(path: Path, heading: str) -> bool:
@@ -706,17 +698,11 @@ def cells_of(row):
 
 
 def get_落证(cells, header, name):
-    if name not in header:
-        return ""
-    i = header.index(name)
-    return cells[i].strip() if i < len(cells) else ""
+    return _cell_exact(cells, header, name)
 
 
 def table_with(tables, *cols):
-    for t in tables:
-        if all(c in t["header"] for c in cols):
-            return t
-    return None
+    return _table_with(tables, *cols)
 
 
 def resolve_落证(text, step, task_root):
@@ -1316,10 +1302,7 @@ from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
 
 def get_路径(cells, header, name):
-    if name not in header:
-        return ""
-    i = header.index(name)
-    return cells[i].strip() if i < len(cells) else ""
+    return _cell_exact(cells, header, name)
 
 
 def _main_路径核对() -> int:

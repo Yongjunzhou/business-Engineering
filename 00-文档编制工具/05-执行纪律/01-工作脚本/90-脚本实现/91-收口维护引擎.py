@@ -25,6 +25,7 @@ from 脚本底座 import (  # noqa: E402
     ROOT, TOOL_DIR, Ledger, ensure_utf8, find_process_doc, find_task_root,
     load_profile, new_run_id, parse_tables, read_text, sha8,
 )
+from 核查共用 import cells_plain as _cells_plain, col_index as _col_index  # noqa: E402
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -371,7 +372,7 @@ def sha8(p: Path) -> str:
 
 
 def cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    return _cells_plain(line)
 
 
 def read_confirm(path: Path) -> dict:
@@ -911,10 +912,7 @@ BAD = ("待确认", "待答", "未答", "待定")
 
 
 def col(header, name):
-    for i, h in enumerate(header):
-        if name in h:
-            return i
-    return -1
+    return _col_index(header, name)
 
 
 def locate(cell, step, root):

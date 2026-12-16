@@ -18,7 +18,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ensure_utf8, find_process_doc, load_profile, parse_tables, read_text,
 )
-from 核查共用 import cells_emphasis as cells  # noqa: E402
+from 核查共用 import (  # noqa: E402
+    cell_exact as _cell_exact, cells_emphasis as cells, col_index as _col_index,
+)
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -571,10 +573,7 @@ def find_table(text: str, cols: list[str]):
 
 
 def cell(header: list[str], cells: list[str], name: str) -> str:
-    if name in header:
-        i = header.index(name)
-        return cells[i].strip() if i < len(cells) else ""
-    return ""
+    return _cell_exact(cells, header, name)
 
 
 def key(s: str) -> tuple:
@@ -952,10 +951,7 @@ def norm(text: str) -> str:
 
 
 def find_col(header: list[str], name: str) -> int:
-    for i, h in enumerate(header):
-        if name in h:
-            return i
-    return -1
+    return _col_index(header, name)
 
 
 def cell_承重句(row: list[str], idx: int) -> str:

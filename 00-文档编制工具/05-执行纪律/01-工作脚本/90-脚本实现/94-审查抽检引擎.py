@@ -26,7 +26,9 @@ from 脚本底座 import (  # noqa: E402
     normalize, parse_tables, process_doc_filename, read_text, session_id,
     sha8, sha8_text,
 )
-from 核查共用 import cells_plain as cells  # noqa: E402
+from 核查共用 import (  # noqa: E402
+    cell_exact as _cell_exact, cells_plain as cells, table_with as _table_with,
+)
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -79,10 +81,7 @@ def find_split_sheet(step: Path, task_root: Path) -> Path | None:
 
 
 def table_by_header(tables, *cols):
-    for t in tables:
-        if all(c in t["header"] for c in cols):
-            return t
-    return None
+    return _table_with(tables, *cols)
 
 
 def rows_of(t):
@@ -90,10 +89,7 @@ def rows_of(t):
 
 
 def get_回执(cells, header, name):
-    if name not in header:
-        return ""
-    i = header.index(name)
-    return cells[i].strip() if i < len(cells) else ""
+    return _cell_exact(cells, header, name)
 
 
 def parse_location(text: str):
@@ -1428,10 +1424,7 @@ from 脚本底座 import (  # noqa: E402
 
 
 def get_读者(cells, header, name):
-    if name not in header:
-        return ""
-    i = header.index(name)
-    return cells[i].strip() if i < len(cells) else ""
+    return _cell_exact(cells, header, name)
 
 
 def _main_读者回执() -> int:
@@ -1652,10 +1645,7 @@ from 脚本底座 import (  # noqa: E402
 
 
 def get_改题(cells, header, name):
-    if name not in header:
-        return ""
-    i = header.index(name)
-    return cells[i].strip() if i < len(cells) else ""
+    return _cell_exact(cells, header, name)
 
 
 def _main_改题回填() -> int:
@@ -1863,17 +1853,11 @@ CRITERION_WORDS = ("工具", "代码", "脚本", "术语", "定义", "判据", "
 
 
 def get_扫描(cells, header, name):
-    if name not in header:
-        return ""
-    i = header.index(name)
-    return cells[i].strip() if i < len(cells) else ""
+    return _cell_exact(cells, header, name)
 
 
 def table_with(tables, *cols):
-    for t in tables:
-        if all(c in t["header"] for c in cols):
-            return t
-    return None
+    return _table_with(tables, *cols)
 
 
 def prose_lines(path: Path) -> list[int]:

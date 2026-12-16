@@ -23,7 +23,10 @@ from 脚本底座 import (  # noqa: E402
     find_task_root, heading_level, load_profile, parse_tables, read_text,
     section_range, sha8, tables, tables_in,
 )
-from 核查共用 import cells_plain as cells  # noqa: E402
+from 核查共用 import (  # noqa: E402
+    cell_exact as _cell_exact, cells_plain as cells, col_index as _col_index,
+    table_blocks as _table_blocks, table_with as _table_with,
+)
 
 
 HEX8 = re.compile(r"^[0-9a-f]{8}$")
@@ -31,15 +34,7 @@ RANGE = re.compile(r"(\d+)\s*[—\-~－]\s*(\d+)")
 
 
 def table_blocks(lines: list[str]):
-    block = []
-    for line in lines:
-        if line.lstrip().startswith("|"):
-            block.append(line)
-        elif block:
-            yield block
-            block = []
-    if block:
-        yield block
+    yield from _table_blocks(lines)
 
 
 def find_table(lines: list[str], header_contains: list[str]):
@@ -532,10 +527,7 @@ NUM_PREFIX = re.compile(r"^\s*(?:\d+[.、．)]|[-*+])\s*")
 
 
 def cell(row: list[str], header: list[str], name: str) -> str:
-    for i, h in enumerate(header):
-        if h == name:
-            return row[i].strip() if i < len(row) else ""
-    return ""
+    return _cell_exact(row, header, name)
 
 
 def match_header(got: list[str], want: list[str], exact: bool) -> bool:
@@ -1034,14 +1026,11 @@ from 脚本底座 import (  # noqa: E402
 
 
 def table_with(tables, *cols):
-    for t in tables:
-        if all(c in t["header"] for c in cols):
-            return t
-    return None
+    return _table_with(tables, *cols)
 
 
 def get_跨步(cells, header, name):
-    return cells[header.index(name)].strip() if name in header and header.index(name) < len(cells) else ""
+    return _cell_exact(cells, header, name)
 
 
 def cjk(text: str) -> int:
@@ -1460,10 +1449,7 @@ from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
 
 def col(header, name):
-    for i, h in enumerate(header):
-        if name in h:
-            return i
-    return -1
+    return _col_index(header, name)
 
 
 def _main_通读清单() -> int:
@@ -1554,10 +1540,7 @@ NINE = [
 
 
 def get_九项(cells, header, name):
-    if name not in header:
-        return ""
-    i = header.index(name)
-    return cells[i].strip() if i < len(cells) else ""
+    return _cell_exact(cells, header, name)
 
 
 def _main_九项核对() -> int:

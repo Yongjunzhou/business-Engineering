@@ -21,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-from 核查共用 import cells_plain, han_count  # noqa: E402
+from 核查共用 import cell_exact, cells_plain, han_count  # noqa: E402
 
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
@@ -1571,7 +1571,7 @@ def table_rows_数字名(path: Path):
             for _, cells in t["rows"]:
                 row = cells[0] if isinstance(cells, tuple) else cells
                 def cell(name):
-                    return row[h.index(name)].strip() if name in h and h.index(name) < len(row) else ""
+                    return cell_exact(row, h, name)
                 rows.append((cell("行号"), cell("候选"), cell("处置")))
             return rows
     return None
