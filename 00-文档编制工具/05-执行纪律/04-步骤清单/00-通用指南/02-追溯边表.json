@@ -2,1131 +2,241 @@
   "version": 1,
   "guide": {
     "path": "00-文档编制工具\\00-指南手册\\00-文档编制通用指南.md",
-    "fp": "8f10b28d"
+    "fp": "bd9d4898"
   },
   "manifest": {
-    "path": "00-文档编制工具\\05-执行纪律\\04-步骤清单\\00-通用指南\\01-来源清单.json"
+    "path": "00-文档编制工具\\05-执行纪律\\04-步骤清单\\00-通用指南\\01-来源清单-模型3.0.json"
   },
   "counts": {
-    "引用": 50,
-    "产出": 58,
-    "核": 65,
+    "引用": 7,
+    "产出": 14,
+    "核": 18,
     "证": 28
   },
   "clauses": {
-    "7.1.1": "2dc76afd",
-    "7.1.2": "26247581",
-    "7.1.3": "dab980f6",
-    "7.1.4": "81bd35ef",
-    "7.1.5": "c5ed8ee4",
-    "7.1.6": "943acbd1",
-    "7.1.7": "8628c244",
-    "7.1.8": "300ce4e9",
-    "7.1.9": "1dcca695",
-    "7.2.1": "56ce9d56",
-    "7.2.2": "9fcf2b94",
-    "7.2.3": "7c167962",
-    "7.2.4": "8561f1a5",
-    "7.2.5": "947ef31f",
-    "7.2.6": "5d5bfad6",
-    "7.3.1": "2321178f",
-    "7.3.2": "431e309e",
-    "7.3.3": "2937d8dc",
-    "7.3.4": "0f84cb62",
-    "7.3.5": "d93e96c1",
-    "8.4": "b84bf0f0",
-    "7.4.1": "977782a6",
-    "7.4.2": "66465124",
-    "7.4.3": "34775766",
-    "7.4.4": "8224add6",
-    "7.4.5": "7d58876a",
-    "7.4.6": "124d1187",
-    "7.4.7": "def327db",
-    "7.4.8": "2196e645",
-    "7.5.1": "fc28cff5",
-    "7.5.2": "704ff4fe",
-    "7.5.3": "9b4c9872",
-    "7.5.4": "baaf3715",
-    "7.5.5": "7e7c79f5",
-    "7.5.6": "66279bb9",
-    "7.5.7": "e1794483",
-    "7.5.8": "ff9c3587",
-    "7.6.1": "a0e6e8e5",
-    "7.6.2": "8e821efa",
-    "7.6.3": "1c9ce76e",
-    "7.6.4": "8fce1f22",
-    "7.6.5": "d4784d8a",
-    "7.6.6": "abc9127a",
-    "7.6.7": "c3d148cc",
-    "7.6.8": "a391ec92",
-    "7.6.9": "8aacfcca",
-    "7.7.1": "35a51aad",
-    "7.7.2": "311dd391",
-    "7.7.3": "9112f397",
-    "8.5": "438cd72f"
+    "7.1": "75dafd01",
+    "7.2": "ec1eafed",
+    "7.3": "48b05c34",
+    "7.4": "42fff1ea",
+    "7.5": "51fda96d",
+    "7.6": "cf7129d1",
+    "7.7": "f586fc87"
   },
   "edges": [
     {
       "type": "引用",
-      "from": "clause:7.1.1",
-      "to": "step:1.1",
-      "anchor": "2dc76afd",
+      "from": "clause:7.1",
+      "to": "step:1",
+      "anchor": "75dafd01",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
-      "from": "step:1.1",
-      "to": "item:1.1/研读记录（含题目与作者问答）",
+      "from": "step:1",
+      "to": "item:1/研读记录（含题目与作者问答）",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:1.1/研读记录（含题目与作者问答）",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.1.2",
-      "to": "step:1.2",
-      "anchor": "26247581",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:1.2",
-      "to": "item:1.2/内涵一页",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:1.2/内涵一页",
+      "from": "item:1/研读记录（含题目与作者问答）",
       "to": "detector:01-五查总跑.py",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
-      "from": "step:1.2",
-      "to": "item:1.2/道理五条",
+      "from": "step:1",
+      "to": "item:1/题旨与依据",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:1.2/道理五条",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.1.3",
-      "to": "step:1.3",
-      "anchor": "dab980f6",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:1.3",
-      "to": "item:1.3/目的与目标",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:1.3/目的与目标",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.1.4",
-      "to": "step:1.4",
-      "anchor": "81bd35ef",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:1.4",
-      "to": "item:1.4/主线与气脉",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:1.4/主线与气脉",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.1.5",
-      "to": "step:1.5",
-      "anchor": "c5ed8ee4",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:1.5",
-      "to": "item:1.5/内容概要",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:1.5/内容概要",
+      "from": "item:1/题旨与依据",
       "to": "detector:01-五查总跑.py",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
-      "from": "step:1.5",
-      "to": "item:1.5/读者问题",
+      "from": "step:1",
+      "to": "item:1/展示件",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:1.5/读者问题",
+      "from": "item:1/展示件",
       "to": "detector:01-五查总跑.py",
       "source": "件名类型映射"
     },
     {
       "type": "引用",
-      "from": "clause:7.1.6",
-      "to": "step:1.6",
-      "anchor": "943acbd1",
+      "from": "clause:7.2",
+      "to": "step:2",
+      "anchor": "ec1eafed",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
-      "from": "step:1.6",
-      "to": "item:1.6/架构清单",
+      "from": "step:2",
+      "to": "item:2/原料与承重句",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:1.6/架构清单",
+      "from": "item:2/原料与承重句",
       "to": "detector:01-五查总跑.py",
       "source": "件名类型映射"
     },
     {
       "type": "引用",
-      "from": "clause:7.1.7",
-      "to": "step:1.7",
-      "anchor": "8628c244",
+      "from": "clause:7.3",
+      "to": "step:3",
+      "anchor": "48b05c34",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
-      "from": "step:1.7",
-      "to": "item:1.7/术语清单",
+      "from": "step:3",
+      "to": "item:3/框架与标题",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:1.7/术语清单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.1.8",
-      "to": "step:1.8",
-      "anchor": "300ce4e9",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:1.8",
-      "to": "item:1.8/覆盖矩阵",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:1.8/覆盖矩阵",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.1.9",
-      "to": "step:1.9",
-      "anchor": "1dcca695",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:1.9",
-      "to": "item:1.9/自检表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:1.9/自检表",
+      "from": "item:3/框架与标题",
       "to": "detector:01-五查总跑.py",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
-      "from": "step:1.9",
-      "to": "item:1.9/展示件",
+      "from": "step:3",
+      "to": "item:3/形式关结果",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:1.9/展示件",
+      "from": "item:3/形式关结果",
       "to": "detector:01-五查总跑.py",
       "source": "件名类型映射"
     },
     {
-      "type": "引用",
-      "from": "clause:7.2.1",
-      "to": "step:2.1",
-      "anchor": "56ce9d56",
-      "source": "清单 criteria"
-    },
-    {
       "type": "产出",
-      "from": "step:2.1",
-      "to": "item:2.1/点检表（全库初编）",
+      "from": "step:3",
+      "to": "item:3/读者回执",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:2.1/点检表（全库初编）",
-      "to": "detector:33-承重件核对.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "核",
-      "from": "item:2.1/点检表（全库初编）",
-      "to": "detector:31-路径核对.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.2.2",
-      "to": "step:2.2",
-      "anchor": "9fcf2b94",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:2.2",
-      "to": "item:2.2/点检表（判定列）",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:2.2/点检表（判定列）",
-      "to": "detector:33-承重件核对.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "核",
-      "from": "item:2.2/点检表（判定列）",
-      "to": "detector:31-路径核对.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.2.3",
-      "to": "step:2.3",
-      "anchor": "7c167962",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:2.3",
-      "to": "item:2.3/点检表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:2.3/点检表",
-      "to": "detector:33-承重件核对.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "核",
-      "from": "item:2.3/点检表",
-      "to": "detector:31-路径核对.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.2.4",
-      "to": "step:2.4",
-      "anchor": "8561f1a5",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:2.4",
-      "to": "item:2.4/料单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:2.4/料单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.2.5",
-      "to": "step:2.5",
-      "anchor": "947ef31f",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:2.5",
-      "to": "item:2.5/承重句表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:2.5/承重句表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.2.6",
-      "to": "step:2.6",
-      "anchor": "5d5bfad6",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:2.6",
-      "to": "item:2.6/料单核对",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:2.6/料单核对",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.3.1",
-      "to": "step:3.1",
-      "anchor": "2321178f",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:3.1",
-      "to": "item:3.1/框架条目",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:3.1/框架条目",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.3.2",
-      "to": "step:3.2",
-      "anchor": "431e309e",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:3.2",
-      "to": "item:3.2/标题理解",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:3.2/标题理解",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.3.3",
-      "to": "step:3.3",
-      "anchor": "2937d8dc",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:3.3",
-      "to": "item:3.3/形式关结果",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:3.3/形式关结果",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.3.4",
-      "to": "step:3.4",
-      "anchor": "0f84cb62",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:3.4",
-      "to": "item:3.4/标题清单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:3.4/标题清单",
-      "to": "detector:33-承重件核对.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.3.5",
-      "to": "step:3.5",
-      "anchor": "d93e96c1",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "引用",
-      "from": "clause:8.4",
-      "to": "step:3.5",
-      "anchor": "b84bf0f0",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:3.5",
-      "to": "item:3.5/读者回执",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:3.5/读者回执",
+      "from": "item:3/读者回执",
       "to": "detector:34-读者回执核对.py",
       "source": "件名类型映射"
     },
     {
       "type": "引用",
-      "from": "clause:7.4.1",
-      "to": "step:4.1",
-      "anchor": "977782a6",
+      "from": "clause:7.4",
+      "to": "step:4",
+      "anchor": "42fff1ea",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
-      "from": "step:4.1",
-      "to": "item:4.1/底本核对表",
+      "from": "step:4",
+      "to": "item:4/正文与工作记录",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:4.1/底本核对表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.4.2",
-      "to": "step:4.2",
-      "anchor": "66465124",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:4.2",
-      "to": "item:4.2/现状量测表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:4.2/现状量测表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.4.3",
-      "to": "step:4.3",
-      "anchor": "34775766",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:4.3",
-      "to": "item:4.3/改动记录",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:4.3/改动记录",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.4.4",
-      "to": "step:4.4",
-      "anchor": "8224add6",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:4.4",
-      "to": "item:4.4/正文初稿",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:4.4/正文初稿",
+      "from": "item:4/正文与工作记录",
       "to": "detector:01-五查总跑.py",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
-      "from": "step:4.4",
-      "to": "item:4.4/改动记录",
+      "from": "step:4",
+      "to": "item:4/读者回执（关口通读子型）",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:4.4/改动记录",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.4.5",
-      "to": "step:4.5",
-      "anchor": "7d58876a",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:4.5",
-      "to": "item:4.5/研读记录（含表理解）",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:4.5/研读记录（含表理解）",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.4.6",
-      "to": "step:4.6",
-      "anchor": "124d1187",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:4.6",
-      "to": "item:4.6/通读记录",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:4.6/通读记录",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.4.7",
-      "to": "step:4.7",
-      "anchor": "def327db",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:4.7",
-      "to": "item:4.7/复算表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:4.7/复算表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "产出",
-      "from": "step:4.7",
-      "to": "item:4.7/定稿句子",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:4.7/定稿句子",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.4.8",
-      "to": "step:4.8",
-      "anchor": "2196e645",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:4.8",
-      "to": "item:4.8/扫描单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:4.8/扫描单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.5.1",
-      "to": "step:5.1",
-      "anchor": "fc28cff5",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:5.1",
-      "to": "item:5.1/概念清单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:5.1/概念清单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.5.2",
-      "to": "step:5.2",
-      "anchor": "704ff4fe",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:5.2",
-      "to": "item:5.2/权威定义汇编",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:5.2/权威定义汇编",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.5.3",
-      "to": "step:5.3",
-      "anchor": "9b4c9872",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:5.3",
-      "to": "item:5.3/不一致清单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:5.3/不一致清单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.5.4",
-      "to": "step:5.4",
-      "anchor": "baaf3715",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:5.4",
-      "to": "item:5.4/术语分级表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:5.4/术语分级表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.5.5",
-      "to": "step:5.5",
-      "anchor": "7e7c79f5",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:5.5",
-      "to": "item:5.5/同词同义表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:5.5/同词同义表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.5.6",
-      "to": "step:5.6",
-      "anchor": "66279bb9",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:5.6",
-      "to": "item:5.6/代理报告",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:5.6/代理报告",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.5.7",
-      "to": "step:5.7",
-      "anchor": "e1794483",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:5.7",
-      "to": "item:5.7/概念一致性清单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:5.7/概念一致性清单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.5.8",
-      "to": "step:5.8",
-      "anchor": "ff9c3587",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:5.8",
-      "to": "item:5.8/概念一致性清单（执行记录）",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:5.8/概念一致性清单（执行记录）",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.6.1",
-      "to": "step:6.1",
-      "anchor": "a0e6e8e5",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.1",
-      "to": "item:6.1/名实检查表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.1/名实检查表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.6.2",
-      "to": "step:6.2",
-      "anchor": "8e821efa",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.2",
-      "to": "item:6.2/数字与喻体清单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.2/数字与喻体清单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.6.3",
-      "to": "step:6.3",
-      "anchor": "1c9ce76e",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.3",
-      "to": "item:6.3/全库引用清单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.3/全库引用清单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.6.4",
-      "to": "step:6.4",
-      "anchor": "8fce1f22",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.4",
-      "to": "item:6.4/表达边界表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.4/表达边界表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.6.5",
-      "to": "step:6.5",
-      "anchor": "d4784d8a",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.5",
-      "to": "item:6.5/功能句表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.5/功能句表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.6.6",
-      "to": "step:6.6",
-      "anchor": "abc9127a",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.6",
-      "to": "item:6.6/逐段处理表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.6/逐段处理表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.6",
-      "to": "item:6.6/未动段清单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.6/未动段清单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.6.7",
-      "to": "step:6.7",
-      "anchor": "c3d148cc",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.7",
-      "to": "item:6.7/断点清单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.7/断点清单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.6.8",
-      "to": "step:6.8",
-      "anchor": "a391ec92",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.8",
-      "to": "item:6.8/冷读记录",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.8/冷读记录",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.8",
-      "to": "item:6.8/对抗记录",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.8/对抗记录",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.6.9",
-      "to": "step:6.9",
-      "anchor": "8aacfcca",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.9",
-      "to": "item:6.9/读数表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.9/读数表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "产出",
-      "from": "step:6.9",
-      "to": "item:6.9/判留表",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:6.9/判留表",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.7.1",
-      "to": "step:7.1",
-      "anchor": "35a51aad",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:7.1",
-      "to": "item:7.1/断点清单",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:7.1/断点清单",
-      "to": "detector:01-五查总跑.py",
-      "source": "件名类型映射"
-    },
-    {
-      "type": "引用",
-      "from": "clause:7.7.2",
-      "to": "step:7.2",
-      "anchor": "311dd391",
-      "source": "清单 criteria"
-    },
-    {
-      "type": "产出",
-      "from": "step:7.2",
-      "to": "item:7.2/读者回执",
-      "source": "清单 outputs"
-    },
-    {
-      "type": "核",
-      "from": "item:7.2/读者回执",
+      "from": "item:4/读者回执（关口通读子型）",
       "to": "detector:34-读者回执核对.py",
       "source": "件名类型映射"
     },
     {
       "type": "引用",
-      "from": "clause:7.7.3",
-      "to": "step:7.3",
-      "anchor": "9112f397",
+      "from": "clause:7.5",
+      "to": "step:5",
+      "anchor": "51fda96d",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
-      "from": "step:7.3",
-      "to": "item:7.3/提交记录",
+      "from": "step:5",
+      "to": "item:5/概念一致性清单",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:7.3/提交记录",
+      "from": "item:5/概念一致性清单",
+      "to": "detector:01-五查总跑.py",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:5",
+      "to": "item:5/代理报告",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:5/代理报告",
       "to": "detector:01-五查总跑.py",
       "source": "件名类型映射"
     },
     {
       "type": "引用",
-      "from": "clause:8.5",
-      "to": "step:7.4",
-      "anchor": "438cd72f",
+      "from": "clause:7.6",
+      "to": "step:6",
+      "anchor": "cf7129d1",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
-      "from": "step:7.4",
-      "to": "item:7.4/交付说明",
+      "from": "step:6",
+      "to": "item:6/定稿与逐段处理表",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:7.4/交付说明",
+      "from": "item:6/定稿与逐段处理表",
       "to": "detector:01-五查总跑.py",
       "source": "件名类型映射"
     },
     {
+      "type": "引用",
+      "from": "clause:7.7",
+      "to": "step:7",
+      "anchor": "f586fc87",
+      "source": "清单 criteria"
+    },
+    {
       "type": "产出",
-      "from": "step:7.4",
-      "to": "item:7.4/写回记录",
+      "from": "step:7",
+      "to": "item:7/读者回执（终读）",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:7.4/写回记录",
+      "from": "item:7/读者回执（终读）",
+      "to": "detector:34-读者回执核对.py",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:7",
+      "to": "item:7/交付说明",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:7/交付说明",
       "to": "detector:01-五查总跑.py",
       "source": "件名类型映射"
     },

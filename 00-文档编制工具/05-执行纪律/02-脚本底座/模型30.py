@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from 脚本底座 import parse_tables, read_text, row_get, sha8  # noqa: E402
+from 脚本底座 import load_profile, parse_tables, read_text, row_get, sha8  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -1070,6 +1070,14 @@ def compute_snapshot_fp(state: dict) -> str:
 
 
 def review_round_limit(state: dict) -> int:
-    """按质量等级定独立审查轮次：良好 1 轮，优秀 2 轮，优加 3 轮；其余按 3 轮。"""
+    """按质量等级定独立审查轮次，映射取档型 review_rounds；缺档型按 3 轮。"""
     grade = str((state or {}).get("grade") or "").strip()
-    return {"良好": 1, "优秀": 2, "优加": 3}.get(grade, 3)
+    try:
+        prof = load_profile(str((state or {}).get("profile") or "doc-authoring"))
+    except Exception:
+        prof = {}
+    mapping = prof.get("review_rounds") or {}
+    try:
+        return int(mapping.get(grade, 3))
+    except Exception:
+        return 3

@@ -810,11 +810,76 @@ def case_s3_hash_sets() -> tuple[bool, str]:
     import 脚本底座  # noqa: E402
     f3 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("3.0")}
     f2 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("2.0")}
-    ok = ("02-脚本底座/模型30.py" in f3 and "02-脚本底座/模型30.py" not in f2
+    ok = ("02-脚本底座/模型30.py" in f3 and "02-脚本底座/模型30.py" in f2
           and "02-脚本底座/legacy20.py" in f2 and "02-脚本底座/legacy20.py" not in f3
-          and "01-工作脚本/05-现行命令/01-清单接入.py" in f3
-          and "01-工作脚本/05-现行命令/01-清单接入.py" in f2)
+          and "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json" in f3
+          and "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json" not in f2
+          and "04-步骤清单/10-报告手册/03-执行清单.json" in f2
+          and "04-步骤清单/10-报告手册/03-执行清单.json" not in f3
+          and "04-步骤清单/00-通用指南/02-追溯边表.json" in f3
+          and "04-步骤清单/00-通用指南/02-追溯边表.json" not in f2)
     return ok, f"3.0={len(f3)} 2.0={len(f2)}"
+
+
+def case_s3_hash_isolation() -> tuple[bool, str]:
+    """改 3.0 独占件只改 3.0 集哈希，改 2.0 独占件只改 2.0 集哈希。"""
+    import hashlib
+    import 脚本底座  # noqa: E402
+    f3 = 脚本底座.execution_hash_files("3.0")
+    f2 = 脚本底座.execution_hash_files("2.0")
+    r3 = {p.relative_to(TOOL).as_posix() for p in f3}
+    r2 = {p.relative_to(TOOL).as_posix() for p in f2}
+    only3 = sorted(r3 - r2)
+    only2 = sorted(r2 - r3)
+    if not only3 or not only2:
+        return False, f"独占件缺：3.0={only3[:2]} 2.0={only2[:2]}"
+
+    def calc(files, mutate):
+        h = hashlib.sha256()
+        for p in files:
+            rel = p.relative_to(TOOL).as_posix()
+            data = p.read_bytes().replace(b"\r\n", b"\n")
+            if rel == mutate:
+                data += b"\n#mutate\n"
+            h.update(rel.encode("utf-8"))
+            h.update(b"\0")
+            h.update(data)
+            h.update(b"\0")
+        return h.hexdigest()[:16]
+
+    m3, m2 = only3[0], only2[0]
+    h30, h20 = calc(f3, ""), calc(f2, "")
+    ok_a = calc(f3, m3) != h30 and calc(f2, m3) == h20
+    ok_b = calc(f2, m2) != h20 and calc(f3, m2) == h30
+    return ok_a and ok_b, f"only3={m3} only2={m2} a={ok_a} b={ok_b}"
+
+
+def case_s3_default_start() -> tuple[bool, str]:
+    """manifest_path_for 对 00 号默认解析到 3.0 清单；11 不带 --manifest 可开工。"""
+    import 脚本底座  # noqa: E402
+    mp = 脚本底座.manifest_path_for(GUIDE)
+    if mp.name != "01-来源清单-模型3.0.json":
+        return False, f"默认清单={mp.name}"
+    root_tmp = Path(tempfile.mkdtemp(prefix="s3-start-")).resolve()
+    try:
+        root = root_tmp / "root"
+        root.mkdir()
+        (root / "入口文件.md").write_text(
+            "# 入口文件\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+            "| 质量等级 | 良好 |\n| 预算与范围 | 可用时间：1 小时；可验证步数：7；质量上限：良好 |\n\n"
+            "| 位置 | 类型 | 停点判定 | 触发条件 | 确认角色 | 展示内容 | 记录落点 | 授权事件 | 实名记录 | 结果件指纹 |\n"
+            "|---|---|---|---|---|---|---|---|---|---|\n"
+            "| 第 7 步 | 最终验收 | 停 | | 确认人 | | | 验收 | | |\n",
+            encoding="utf-8")
+        cmd = [str(TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"), "开工",
+               "--guide", str(GUIDE), "--profile", "doc-authoring", "--batch", "s3b",
+               "--task-root", str(root), "--output", str(root_tmp / "out.md"),
+               "--input", "00-文档编制工具/00-指南手册/00-文档编制通用指南.md:1-10"]
+        r = run(cmd)
+        ok = r.returncode == 0 and (root / "批次状态.json").is_file()
+        return ok, f"rc={r.returncode} out={(r.stdout or r.stderr or '').strip()[:160]}"
+    finally:
+        shutil.rmtree(root_tmp, ignore_errors=True)
 
 
 def main() -> int:
@@ -839,6 +904,8 @@ def main() -> int:
         ("13 模型 2.0 新开批次由 legacy 开关控制", case_s3_legacy_gate),
         ("14 清单解析缺省 3.0 且旧表须显式 2.0", case_s3_parse13_default),
         ("15 执行纪律哈希按版本分集", case_s3_hash_sets),
+        ("16 哈希独占件互不影响", case_s3_hash_isolation),
+        ("17 默认清单与 11 不带 manifest 开工", case_s3_default_start),
     ]
     bad = 0
     for name, fn in cases:

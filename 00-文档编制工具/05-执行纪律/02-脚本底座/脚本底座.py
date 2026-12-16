@@ -902,6 +902,9 @@ def manifest_path_for(guide: Path, tool_dir: Path | None = None, mode: str = "ba
     composed = d / "03-执行清单.json"
     if composed.is_file():
         return composed
+    source3 = d / "01-来源清单-模型3.0.json"
+    if source3.is_file():
+        return source3
     source = d / "01-来源清单.json"
     if source.is_file():
         return source

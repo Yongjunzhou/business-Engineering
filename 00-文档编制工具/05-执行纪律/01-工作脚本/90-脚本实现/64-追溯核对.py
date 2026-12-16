@@ -35,7 +35,8 @@ from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 REPO = Path(__file__).resolve().parents[4]
 TOOL = REPO / "00-文档编制工具" / "05-执行纪律"
 GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
-MANIFEST = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"
+_M3 = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
+MANIFEST = _M3 if _M3.is_file() else TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"
 OUT = TOOL / "04-步骤清单" / "00-通用指南" / "02-追溯边表.json"
 TYPE_REG = TOOL / "03-判据参数" / "06-承重件类型" / "01-承重件类型.json"
 RULE_REG = TOOL / "03-判据参数" / "08-规则登记" / "01-规则登记.json"
@@ -152,7 +153,10 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
     for step in man.get("steps") or []:
         sid = str(step.get("id"))
         crit = str((step.get("criteria") or {}).get("clause") or "")
-        for cid in re.findall(r"\d+(?:\.\d+)+", crit):
+        cids = re.findall(r"\d+(?:\.\d+)+", crit)
+        if not cids and sid.isdigit() and 1 <= int(sid) <= 7 and str(man.get("model_version") or "") == "3.0":
+            cids = [f"7.{sid}"]
+        for cid in cids:
             a = clause_anchor(text, cid)
             clauses[cid] = a
             edges.append({"type": "引用", "from": f"clause:{cid}",
@@ -310,7 +314,7 @@ def main() -> int:
         doc = generate(guide, manifest, rule_reg)
         out = Path(args.out)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+        out.write_bytes((json.dumps(doc, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         c = doc["counts"]
         print(f"边表已生成：引用 {c['引用']}，产出 {c['产出']}，核 {c['核']}，证 {c['证']}")
         print(f"落点 {out}")

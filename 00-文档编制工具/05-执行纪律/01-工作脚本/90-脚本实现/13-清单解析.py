@@ -32,8 +32,8 @@ from 脚本底座 import (  # noqa: E402
 from 段授权模型 import stop_info  # noqa: E402
 
 GATE_DEFAULT = (
-    "python 00-文档编制工具/05-执行纪律/01-工作脚本/03-逐步执行/01-五查总跑.py "
-    "{step_dir} --mode strict --profile {profile} --batch {batch}"
+    "python 00-文档编制工具/05-执行纪律/01-工作脚本/05-现行命令/04-五查总跑.py "
+    "总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
 )
 MUST_SPLIT = ("代理核对", "代理规程", "派三路", "冷读与对抗")
 
@@ -363,8 +363,7 @@ def backfill_stop(path: Path) -> int:
         s["stop_auth"] = info["auth"]
     data["stop_schema"] = 1
     data["stop_backfilled_at"] = datetime.now().isoformat(timespec="seconds")
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8")
+    path.write_bytes((json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     print(f"已回填 {len(steps)} 步：{path}")
     return 0
 
@@ -465,8 +464,7 @@ def main() -> int:
         else step_list_dir(guide) / "01-来源清单.json"
     )
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(manifest, ensure_ascii=False, indent=2),
-                   encoding="utf-8")
+    out.write_bytes((json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     print(f"\n步骤执行清单已冻结：{out}")
     return 0
 

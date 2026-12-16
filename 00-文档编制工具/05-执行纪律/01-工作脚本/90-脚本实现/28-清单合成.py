@@ -222,7 +222,7 @@ def cmd_compose(args) -> int:
         payload["confirmed_by"] = args.confirmer.strip()
     out = out_path
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    out.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     print(f"通用 {stats['base_steps']} 步；本类 {stats['owner_steps']} 步；"
           f"插入 {stats['inserted']}；叠加 {stats['overlays']}；合成 {stats['composed']} 步")
     print(f"通用指纹 {stats['base']['fp']}；本类指纹 {stats['owner']['fp']}")

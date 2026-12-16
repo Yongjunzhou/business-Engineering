@@ -82,6 +82,11 @@ def check_model_1() -> bool:
     return r.returncode == 0
 
 
+def check_direct_commands() -> bool:
+    r = run([str(BASE / "21-命令直调" / "01-命令直调回归.py")])
+    return r.returncode == 0
+
+
 def check_model_3() -> bool:
     r = run([str(BASE / "20-模型3.0回归" / "01-模型3.0回归.py")])
     return r.returncode == 0
@@ -852,8 +857,13 @@ def main() -> int:
     else:
         print("FAIL  模型 3.0 回归  期望全过，实际不符")
         bad += 1
+    if check_direct_commands():
+        print("PASS  十命令直调  期望全过，实际全过")
+    else:
+        print("FAIL  十命令直调  期望全过，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 30
+    total = len(cases) + 31
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

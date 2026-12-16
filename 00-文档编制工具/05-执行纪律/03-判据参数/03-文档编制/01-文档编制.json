@@ -22,7 +22,7 @@
   "write_precheck": true,
   "read_before_write": true,
   "source_lock": true,
-  "_field_note": "共用与 3.0 字段；thresholds 等语义阈值来自 01 号与 04 号规则集，不另立值；2.0 专属在 legacy_2_0。",
+  "_field_note": "共用与 3.0 字段；review_rounds 与阈值来源按 01 号与 04 号规则集，不另立值；2.0 专属在 legacy_2_0。",
   "legacy_2_0": {
     "_timing_note": "AI 作业几秒完成一步，min_step_seconds 取 0；人工作业可另立档型取 60。mtime_tolerance_minutes 保留 10。",
     "timing": {
@@ -126,5 +126,10 @@
       "spot_check_percent": 0.1,
       "min_random": 3
     }
+  },
+  "review_rounds": {
+    "良好": 1,
+    "优秀": 2,
+    "优加": 3
   }
 }

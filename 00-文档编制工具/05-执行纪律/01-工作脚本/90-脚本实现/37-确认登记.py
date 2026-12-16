@@ -110,7 +110,7 @@ def main() -> int:
     if not args.answer.strip():
         print("答复为空；确认人未答，不登记")
         return 2
-    fp = hashlib.sha256(d3.read_bytes()).hexdigest()[:8]
+    fp = hashlib.sha256(d3.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
     rec = {
         "event": "confirm",
         "kind": args.kind,
@@ -143,7 +143,7 @@ def main() -> int:
         if not prompt_event_ok(args.prompt_nonce):
             print("豁免登记缺有效的提示词事件：--prompt-nonce 指不回 06 钩子记下的肯定豁免请求")
             return 2
-    with (task_root / "确认事件.jsonl").open("a", encoding="utf-8") as f:
+    with (task_root / "确认事件.jsonl").open("a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     if args.kind == "exemption":
         ep = Path(ROOT) / EXEMPT_FILE
@@ -174,7 +174,7 @@ def main() -> int:
         else:
             grant["paths"] = [args.exemption_target]
         data["grants"].append(grant)
-        ep.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        ep.write_bytes((json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         print(f"已登记豁免：{args.exemption_target} 到期 {args.exemption_expires} nonce {rec['nonce']}")
     print(f"已登记确认：{step} {fp} 确认人 {rec['confirmer']}")
     return 0
