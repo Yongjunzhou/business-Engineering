@@ -27,7 +27,8 @@ from 脚本底座 import (  # noqa: E402
     sha8, sha8_text,
 )
 from 核查共用 import (  # noqa: E402
-    cell_exact as _cell_exact, cells_plain as cells, table_with as _table_with,
+    cell_exact as _cell_exact, cells_plain as cells, prose_plain_lines,
+    table_with as _table_with,
 )
 
 
@@ -1861,20 +1862,7 @@ def table_with(tables, *cols):
 
 
 def prose_lines(path: Path) -> list[int]:
-    out: list[int] = []
-    in_code = False
-    for no, raw in enumerate(read_text(path).splitlines(), 1):
-        line = raw.strip()
-        if line.startswith("```"):
-            in_code = not in_code
-            continue
-        if in_code:
-            continue
-        if not line or line.startswith(("#", "|", ">", "---")):
-            continue
-        if re.search(r"[一-鿿]", line):
-            out.append(no)
-    return out
+    return [no for no, _ in prose_plain_lines(read_text(path).splitlines(), require_cjk=True)]
 
 
 def _main_扫描裁定() -> int:

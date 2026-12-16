@@ -21,11 +21,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import dispatch_main, ensure_utf8, parse_tables, read_text  # noqa: E402
-from 核查共用 import cell_exact, cells_plain, han_count  # noqa: E402
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 核查共用 import han_count as han  # noqa: E402
+from 核查共用 import (  # noqa: E402
+    cell_exact, cells_plain, han_count, prose_plain_lines, prose_paragraphs,
+)
+from 核查共用 import cells_plain as cells, han_count as han  # noqa: E402
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -521,12 +520,6 @@ def _main_停点形式() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 核查共用 import han_count as han  # noqa: E402
-
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
-
 HAN = re.compile(r"[\u4e00-\u9fff]")
 SENT = re.compile(r"[。！？]")
 META = ["一句：", "本轮", "★", "必须点破", "这就", "只说一点", "先立一句", "一句话说透"]
@@ -539,42 +532,7 @@ L_PARA_HARD, L_DASH = 200, 10.0
 
 
 def prose_lines(text):
-    """返回 [(行号, 段落文本)]，只含散文段。"""
-    out, fence, in_record, record_level = [], False, False, 0
-    for i, raw in enumerate(text.split("\n"), 1):
-        s = raw.strip()
-        if s.startswith("```"):
-            fence = not fence
-            continue
-        if fence or not s:
-            continue
-        if s.startswith("#"):
-            # 节级豁免：「修订记录」一节整节不量（含它下面各小节），到下一个同级或更高级标题为止。
-            m = re.match(r"^(#{1,6})\s+(.*)$", s)
-            if m:
-                level, title = len(m.group(1)), m.group(2)
-                if "修订记录" in title:
-                    record_level = level
-                    in_record = True
-                elif in_record and level <= record_level:
-                    in_record, record_level = False, 0
-            continue
-        if in_record:
-            continue
-        if s.startswith("|") or s.startswith(">"):
-            continue
-        if re.match(r"^([-*+]|\d+[.)])\s", s):
-            continue
-        if re.match(r"^\*\*[^*]{1,12}\*\*：", s):      # 章前件：**…**：标签行
-            continue
-        if re.match(r"^\*\*表\d+-\d+：", s):          # 表题：**表7-1：…**，不是散文段
-            continue
-        if (s.startswith("**版本**：") or s.startswith("版本：")
-                or re.match(r"^v\d+\.\d+（", s) or s.startswith("更早的版本段移出")
-                or re.match(r"^\*\*v\d+\.\d+", s)):
-            continue
-        out.append((i, s))
-    return out
+    return prose_paragraphs(text)
 
 
 def brackets(s):
@@ -751,12 +709,6 @@ def _main_单字形式(argv) -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 核查共用 import han_count as han  # noqa: E402
-
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
-
 HAN_对偶 = re.compile(r"[\u4e00-\u9fff]")
 SENT_SPLIT = re.compile(r"[。！？；]")
 
@@ -809,38 +761,7 @@ def cjk_only(s):
 
 
 def prose_lines_对偶(text):
-    """与 22-文风量尺.py 同口径：只取散文行。"""
-    out, fence, in_record, record_level = [], False, False, 0
-    for i, raw in enumerate(text.split("\n"), 1):
-        s = raw.strip()
-        if s.startswith("```"):
-            fence = not fence
-            continue
-        if fence or not s:
-            continue
-        if s.startswith("#"):
-            m = re.match(r"^(#{1,6})\s+(.*)$", s)
-            if m:
-                level, title = len(m.group(1)), m.group(2)
-                if "修订记录" in title or "版本记录" in title:
-                    record_level, in_record = level, True
-                elif in_record and level <= record_level:
-                    in_record, record_level = False, 0
-            continue
-        if in_record or s.startswith("|") or s.startswith(">"):
-            continue
-        if re.match(r"^([-*+]|\d+[.)])\s", s):
-            continue
-        if re.match(r"^\*\*[^*]{1,12}\*\*：", s):
-            continue
-        if re.match(r"^\*\*表\d+-\d+：", s):
-            continue
-        if (s.startswith("**版本**：") or s.startswith("版本：")
-                or re.match(r"^v\d+\.\d+（", s) or s.startswith("更早的版本段移出")
-                or re.match(r"^\*\*v\d+\.\d+", s)):
-            continue
-        out.append((i, s))
-    return out
+    return prose_paragraphs(text, record_titles=("修订记录", "版本记录"))
 
 
 def clauses(s):
@@ -920,12 +841,6 @@ def _main_对偶形式(argv) -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 核查共用 import cells_plain as cells  # noqa: E402
-
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
-
 # 48 号卡与各册 3.2 已定的中文字段名，不足四个字照卡不改（4.4 例外一）
 # 例外二（2026-11-23 用户裁）：两栏名各含一个「・」（U+30FB），是列名的一部分，非表名与字段名的分隔，照裁不改。
 CARD_NAMES = {"编号", "角色", "说明", "现状", "强制性", "关切名", "名称", "类型", "词", "序", "#", "字段名", "写法", "不成立", "处置", "规则号", "判法", "反例", "出处", "来源",
@@ -1001,10 +916,6 @@ def _main_列名形式() -> int:
 
 
 
-
-
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
 
 
 def is_list_item(content):
@@ -1121,9 +1032,6 @@ def _main_元信息形式() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, read_text  # noqa: E402
-
 PLAN = ("先", "再", "然后", "随后", "接着", "逐关", "第一关", "本步", "下一步", "后续关")
 STEP = ("输入", "产出", "下一关", "判据是", "步骤", "本步", "下一步")
 PROGRESS = ("只到", "还没", "尚未", "目前", "进度")
@@ -1186,9 +1094,6 @@ def _main_目的核对() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, read_text  # noqa: E402
-
 PLAN_主线 = ("先", "再", "然后", "随后", "接着", "00 号", "10/11", "逐关", "第一关", "后续关", "步骤")
 STEP_主线 = ("00 号", "10/11", "步骤", "本步", "逐关", "第一关")
 
@@ -1249,9 +1154,6 @@ def _main_主线核对() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import parse_tables, read_text  # noqa: E402
-
 TARGETS = "管判带分持归缺写过记核交发"
 ALLOW = {
     "管": ("管理", "管道", "管家", "管控", "管制"),
@@ -1273,18 +1175,7 @@ ALLOW3 = {"过不了"}
 
 
 def prose_lines_单字扫描(path: str):
-    in_code = False
-    for no, raw in enumerate(io.open(path, encoding="utf-8"), 1):
-        line = raw.rstrip("\n")
-        if line.strip().startswith("```"):
-            in_code = not in_code
-            continue
-        if in_code:
-            continue
-        s = line.strip()
-        if not s or s.startswith("#") or s.startswith("|") or s.startswith(">") or s.startswith("---"):
-            continue
-        yield no, s
+    yield from prose_plain_lines(io.open(path, encoding="utf-8"))
 
 
 def table_rows_单字扫描(path: Path):
@@ -1376,9 +1267,6 @@ def _main_单字扫描() -> int:
 
 
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
 HAN_RUN = re.compile(r"[一-鿿]{2,}")
 STOP = {
@@ -1524,9 +1412,6 @@ def _main_概念覆盖() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-
 NUM = "一二三四五六七八九十百千两0-9"
 UNIT = ("样项步章处条类件个种份张套级栏节册篇行轮层段块句词页本名位家次遍道路组批回字人天周月年"
         "版处")
@@ -1535,17 +1420,7 @@ YEAR = re.compile(r"^(19|20)\d{2}$")
 
 
 def prose_lines_数字名(path: Path):
-    in_code = False
-    for no, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        s = raw.strip()
-        if s.startswith("```"):
-            in_code = not in_code
-            continue
-        if in_code or not s:
-            continue
-        if s.startswith("#") or s.startswith("|") or s.startswith(">") or s.startswith("---"):
-            continue
-        yield no, s
+    yield from prose_plain_lines(path.read_text(encoding="utf-8").splitlines())
 
 
 def candidates_数字名(body: Path):
@@ -1685,9 +1560,6 @@ def _main_数字名候选() -> int:
 
 
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 核查共用 import han_count  # noqa: E402
 
 SKIP_DIRS = {"__pycache__", ".git"}
 FIXED_FILES: set[str] = set()
