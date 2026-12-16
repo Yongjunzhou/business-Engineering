@@ -7,6 +7,7 @@
 """
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 import tempfile
@@ -18,11 +19,22 @@ REPO = TOOL.parents[1]
 CMD_DIR = TOOL / "01-工作脚本" / "05-现行命令"
 BROKER = TOOL / "08-发布代理" / "04-发布代理.py"
 DOC = TOOL / "00-说明文档.md"
+MAPPING = TOOL / "03-判据参数" / "11-命令映射" / "01-命令映射.json"
 
 COMMANDS = [
     "01-清单接入.py", "02-批次管理.py", "03-取证发布.py", "04-五查总跑.py",
     "05-证据核对.py", "06-结构核对.py", "07-形式扫描.py", "08-审查抽检.py",
     "09-收口维护.py",
+]
+OLD_DIRS = [
+    TOOL / "01-工作脚本" / "01-接入准备",
+    TOOL / "01-工作脚本" / "02-开工发卡",
+    TOOL / "01-工作脚本" / "03-逐步执行",
+    TOOL / "01-工作脚本" / "04-收口交付",
+]
+OLD_BROKER = [
+    TOOL / "08-发布代理" / n
+    for n in ("01-发布正本.py", "02-包格式表.py", "03-台账核对.py")
 ]
 
 
@@ -41,6 +53,19 @@ def main() -> int:
         print(("PASS  " if ok else "FAIL  ") + f"直调帮助 {f.name}")
         if not ok:
             bad += 1
+    old_left = [str(p.relative_to(TOOL)) for d in OLD_DIRS if d.exists()
+                for p in d.rglob("*.py")]
+    old_left += [str(p.relative_to(TOOL)) for p in OLD_BROKER if p.exists()]
+    ok_old = not old_left
+    print(("PASS  " if ok_old else "FAIL  ") + "旧入口路径已退场")
+    if not ok_old:
+        bad += 1
+        print("    残留：" + "、".join(old_left[:5]))
+    mapping = json.loads(MAPPING.read_text(encoding="utf-8"))
+    ok_map = "old_entries" not in mapping and len(mapping.get("commands") or {}) == 10
+    print(("PASS  " if ok_map else "FAIL  ") + "命令映射只含十命令")
+    if not ok_map:
+        bad += 1
     impl_dir = TOOL / "01-工作脚本" / "90-脚本实现"
     # main(argv) 型：形式扫描 文风量尺 直调与实现模块输出一致
     r_new = run([str(CMD_DIR / "07-形式扫描.py"), "文风量尺", str(DOC)])
