@@ -45,6 +45,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ROOT, ensure_utf8, parse_tables, read_text, row_get  # noqa: E402
+from 核查共用 import cells_escaped as _cells  # noqa: E402
 
 NORM_VERSION = "n1"
 
@@ -95,16 +96,6 @@ def split_sentences(text: str) -> list[str]:
 def split_clauses(sentence: str) -> list[str]:
     parts = re.split(r"(?<=[；;，,：:])", sentence)
     return [p.strip() for p in parts if p.strip()]
-
-
-def _cells(row: str) -> list[str]:
-    s = row.strip()
-    if s.startswith("|"):
-        s = s[1:]
-    if s.endswith("|"):
-        s = s[:-1]
-    parts = s.replace("\\|", "\x00").split("|")
-    return [c.replace("\x00", "|").strip() for c in parts]
 
 
 def segment(text: str) -> list[dict]:

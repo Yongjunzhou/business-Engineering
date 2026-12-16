@@ -18,7 +18,7 @@ BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
 REPO = TOOL.parents[1]
 GUIDE = TOOL / "90-设计文档" / "41-模型1.0旧版归档" / "00-文档编制通用指南-v3.37.md"
-MANIFEST = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"
+MANIFEST = BASE / "夹具清单-模型2.0.json"
 S11 = TOOL / "01-工作脚本" / "02-开工发卡" / "11-批次开工.py"
 
 

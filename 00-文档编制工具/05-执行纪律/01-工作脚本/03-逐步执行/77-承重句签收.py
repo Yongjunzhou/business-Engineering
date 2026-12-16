@@ -30,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
+from 核查共用 import cells_emphasis as cells  # noqa: E402
 
 HAN = re.compile(r"[一-鿿]")
 SENT_END = "。！？；"
@@ -44,11 +45,6 @@ APP_CLAUSE = "条款或页码"
 
 def norm(text: str) -> str:
     return re.sub(r"\s+", "", text or "")
-
-
-def cells(row: str) -> list[str]:
-    body = row.strip().strip("|")
-    return [c.strip().strip("*").strip() for c in body.split("|")]
 
 
 def find_col(header: list[str], name: str) -> int:

@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import ensure_stdio  # noqa: E402
+from _钩子共用 import ensure_stdio, read_payload  # noqa: E402
 from 脚本底座 import ROOT, Ledger, parse_prompt_header, sha8  # noqa: E402
 import 模型30  # noqa: E402
 
@@ -85,10 +85,8 @@ def assistant_text(transcript: Path) -> str:
 
 
 def main() -> int:
-    ensure_stdio()
-    try:
-        data = json.load(sys.stdin)
-    except Exception:
+    data = read_payload()
+    if not data:
         return 0
 
     tp = Path(str(data.get("agent_transcript_path") or ""))

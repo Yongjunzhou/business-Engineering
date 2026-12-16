@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import active_state, ensure_stdio, marker_state  # noqa: E402
+from _钩子共用 import active_state, ensure_stdio, marker_state, read_payload  # noqa: E402
 from 脚本底座 import exempted  # noqa: E402
 
 
@@ -26,11 +26,7 @@ def task_root_of(cwd: Path) -> Path | None:
 
 
 def main() -> int:
-    ensure_stdio()
-    try:
-        data = json.load(sys.stdin)
-    except Exception:
-        data = {}
+    data = read_payload()
     cwd = Path(data.get("cwd") or ".").resolve()
     sid = str(data.get("session_id") or "").strip()
 

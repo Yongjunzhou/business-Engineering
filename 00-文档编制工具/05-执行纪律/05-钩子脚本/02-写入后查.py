@@ -13,15 +13,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _钩子共用 import (  # noqa: E402
-    TOOL_DIR, ensure_stdio, is_under, owner_session, state_at,
+    TOOL_DIR, ensure_stdio, is_under, owner_session, read_payload, state_at,
 )
 
 
 def main() -> int:
-    ensure_stdio()
-    try:
-        data = json.load(sys.stdin)
-    except Exception:
+    data = read_payload()
+    if not data:
         return 0
 
     tool = data.get("tool_name", "")

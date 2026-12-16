@@ -204,7 +204,7 @@ def main() -> int:
             "stop_attempts": 0,
             "passed": False,
             "model_version": "2.0",
-            "exec_hash": execution_discipline_hash(),
+            "exec_hash": execution_discipline_hash("2.0"),
         }
         atomic_write_text(task_root / "批次状态.json",
                           json.dumps(state, ensure_ascii=False, indent=2))
@@ -688,7 +688,7 @@ def main() -> int:
         "snapshot_fp": "",
         "final_receipts": [] if mv == "3.0" else [],
         "read_requirements": [],
-        "exec_hash": execution_discipline_hash(),
+        "exec_hash": execution_discipline_hash(mv),
         "semantic_review_required": bool(args.semantic_review or step.get("semantic_items")),
         "reader_receipt_required": bool(step.get("reader_receipt_required")),
         "reader_test": bool(profile.get("reader_test") or step.get("reader_test")),

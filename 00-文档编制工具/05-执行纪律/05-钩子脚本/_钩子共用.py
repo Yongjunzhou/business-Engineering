@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""钩子共用件：找当前批次、路径判定、运行五查。
+"""钩子共用件：载荷读取、找当前批次、路径判定、运行五查、统一输出。
 
 批次按三重锚定取：目标路径最近的任务根、当前会话归属、全仓唯一无主批次。
 不按修改时间取最新，多会话并行时各认各的。
@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -21,6 +22,7 @@ from 脚本底座 import (  # noqa: E402
     marker_at,
     marker_for_session,
     owner_session,
+    run_checks,
     session_id as current_session,
     state_at,
 )
@@ -32,6 +34,60 @@ def ensure_stdio() -> None:
             stream.reconfigure(encoding="utf-8")
         except Exception:
             pass
+
+
+def read_payload() -> dict:
+    """读全部标准输入并解析为 JSON 字典；空或坏载荷返回空字典。"""
+    ensure_stdio()
+    try:
+        raw = sys.stdin.read()
+    except Exception:
+        return {}
+    if not str(raw or "").strip():
+        return {}
+    try:
+        data = json.loads(raw)
+    except Exception:
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def deny_pre_tool(msg: str) -> int:
+    """PreToolUse 拒绝：JSON 给 harness，同时交退出码 2。"""
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": msg,
+        }
+    }, ensure_ascii=False))
+    return 2
+
+
+def deny_stderr(msg: str) -> int:
+    """写入门拒绝：提示写标准错误，退出码 2。"""
+    print(msg, file=sys.stderr)
+    return 2
+
+
+def run_hook_script(script: Path, payload: str) -> int:
+    """以子进程转发载荷到下一只钩子脚本，原样透传输出与退出码。"""
+    if not script.is_file():
+        print(f"工具前置：分派脚本不存在：{script}", file=sys.stderr)
+        return 2
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    r = subprocess.run(
+        [sys.executable, str(script)],
+        input=payload, capture_output=True, text=True,
+        encoding="utf-8", errors="replace", env=env,
+    )
+    if r.stdout:
+        sys.stdout.write(r.stdout)
+        sys.stdout.flush()
+    if r.stderr:
+        sys.stderr.write(r.stderr)
+        sys.stderr.flush()
+    return r.returncode
 
 
 def active_state(anchor=None, session_id: str = "", fallback_single: bool = True):
@@ -47,23 +103,3 @@ def marker_state(anchor=None, session_id: str = ""):
     if session_id:
         return marker_for_session(session_id)
     return None, None
-
-
-def run_checks(step_dir: str, mode: str = "strict",
-               ledger: bool = False, role: str = "writer",
-               batch: str = "", profile: str = "doc-authoring",
-               timeout: float = 60) -> subprocess.CompletedProcess:
-    cmd = [
-        sys.executable,
-        str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"),
-        step_dir, "--mode", mode, "--role", role, "--profile", profile,
-    ]
-    if not ledger:
-        cmd.append("--no-ledger")
-    if batch:
-        cmd += ["--batch", batch]
-    try:
-        return subprocess.run(cmd, capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", timeout=timeout)
-    except Exception as exc:  # 钩子不许因自身故障卡住会话
-        return subprocess.CompletedProcess(cmd, 0, "", str(exc))

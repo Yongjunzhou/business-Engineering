@@ -16,15 +16,14 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 核查共用 import cells_plain as cells  # noqa: E402
+
 HEADER = ("字段名称", "是否必填", "填写角色", "判据条款", "缺项后果")
 ROLES = {"主笔", "工具", "审查代理", "确认人"}
 REQ_OK = ("必填", "条件必填", "选填")
 TABLES = ("表4-4：", "表4-5：", "表5-1：", "表8-2：", "表A-1：",
           "表A-2：", "表A-3：", "表A-4：", "表C-1：", "表C-2：")
-
-
-def cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
 def block(lines: list[str], idx: int) -> list[str]:

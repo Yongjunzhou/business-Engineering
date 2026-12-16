@@ -26,6 +26,10 @@
 """
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 核查共用 import han_count as han  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -39,10 +43,6 @@ META = ["一句：", "本轮", "★", "必须点破", "这就", "只说一点", 
 # 段 >150 只记数；段的一意判据见《文风优化规则集》第 5 章。
 L_SENT_MED, L_BOLD = 24, 6.0
 L_PARA_HARD, L_DASH = 200, 10.0
-
-
-def han(s):
-    return len(HAN.findall(s))
 
 
 def prose_lines(text):

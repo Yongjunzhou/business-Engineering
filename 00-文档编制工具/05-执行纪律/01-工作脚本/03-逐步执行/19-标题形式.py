@@ -40,6 +40,10 @@ import json
 import os
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 核查共用 import han_count as han  # noqa: E402
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -66,10 +70,6 @@ ORDER = ('四问名', '问名扩展', '阿拉伯数字', '顿号并列', '问号
 # 报出来供清账，不作门槛，所以单列另报、不计入退出码。
 REPORT_ONLY = ('带「的」', '表题带「的」')
 HARD = tuple(k for k in ORDER if k not in REPORT_ONLY)
-
-
-def han(s):
-    return len(HAN.findall(s))
 
 
 def clean(s):

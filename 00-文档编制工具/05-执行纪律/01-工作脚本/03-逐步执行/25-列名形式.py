@@ -20,6 +20,10 @@
 退出码：0＝无硬违规；1＝有（超八个／不足四个／括注／数字／代词／问句）。
 """
 import sys, re, json
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 核查共用 import cells_plain as cells  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -35,10 +39,6 @@ PRONOUNS.sort(key=len, reverse=True)
 
 def cjk(s):
     return len(re.findall(r"[\u4e00-\u9fff]", s))
-
-
-def cells(line):
-    return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
 def scan(path):

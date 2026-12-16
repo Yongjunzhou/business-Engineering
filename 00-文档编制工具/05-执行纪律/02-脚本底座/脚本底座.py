@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import unicodedata
@@ -158,30 +159,80 @@ EXECUTION_HASH_DIRS = (
     "01-工作脚本", "02-脚本底座", "03-判据参数",
     "04-步骤清单", "05-钩子脚本", "08-发布代理",
 )
+EXECUTION_HASH_MANIFEST = "02-脚本底座/执行冻结集.json"
 
 
-def execution_discipline_hash() -> str:
-    """执行纪律文件冻结哈希：脚本、底座、判据参数与钩子逐文件同源。"""
-    h = hashlib.sha256()
-    for sub in EXECUTION_HASH_DIRS:
+def execution_hash_files(model_version: str | None = None) -> list[Path]:
+    """按模型版本取执行纪律冻结集的文件列表；无冻结集清单时退回旧口径六目录全量。"""
+    mv = str(model_version or "2.0").strip() or "2.0"
+    manifest = EXECUTION_DISCIPLINE_DIR / EXECUTION_HASH_MANIFEST
+    dirs = list(EXECUTION_HASH_DIRS)
+    excludes: list[str] = []
+    if manifest.is_file():
+        try:
+            raw = json.loads(manifest.read_text(encoding="utf-8"))
+        except Exception:
+            raw = {}
+        sets = raw.get("sets") if isinstance(raw, dict) else None
+        chosen = (sets or {}).get(mv)
+        if not isinstance(chosen, dict):
+            chosen = (sets or {}).get("2.0") if isinstance(sets, dict) else None
+        if isinstance(chosen, dict):
+            dirs = list(chosen.get("dirs") or dirs)
+            excludes = list(raw.get("exclude") or []) + list(chosen.get("exclude") or [])
+    out: list[Path] = []
+    for sub in dirs:
         base = EXECUTION_DISCIPLINE_DIR / sub
         if not base.is_dir():
             continue
-        for fp in sorted(base.rglob("*")):
+        for fp in base.rglob("*"):
             if not fp.is_file() or "__pycache__" in fp.parts:
                 continue
             if fp.suffix not in (".py", ".json"):
                 continue
             rel = fp.relative_to(EXECUTION_DISCIPLINE_DIR).as_posix()
-            h.update(rel.encode("utf-8"))
-            h.update(b"\0")
-            h.update(fp.read_bytes())
-            h.update(b"\0")
+            if any(rel == ex or rel.startswith(ex) for ex in excludes):
+                continue
+            out.append(fp)
+    out.sort(key=lambda p: p.relative_to(EXECUTION_DISCIPLINE_DIR).as_posix())
+    return out
+
+
+def execution_discipline_hash(model_version: str | None = None) -> str:
+    """执行纪律文件冻结哈希，按模型版本分集；脚本、底座、参数、清单与钩子同源。"""
+    h = hashlib.sha256()
+    for fp in execution_hash_files(model_version):
+        rel = fp.relative_to(EXECUTION_DISCIPLINE_DIR).as_posix()
+        h.update(rel.encode("utf-8"))
+        h.update(b"\0")
+        h.update(fp.read_bytes().replace(b"\r\n", b"\n"))
+        h.update(b"\0")
     return h.hexdigest()[:16]
 
 
 def read_text(path) -> str:
     return Path(path).read_text(encoding="utf-8", errors="replace")
+
+
+def run_checks(step_dir: str, mode: str = "strict",
+               ledger: bool = False, role: str = "writer",
+               batch: str = "", profile: str = "doc-authoring",
+               timeout: float = 60) -> subprocess.CompletedProcess:
+    """运行五查总跑子进程；钩子与提示词模型共用。"""
+    cmd = [
+        sys.executable,
+        str(TOOL_DIR / "01-工作脚本" / "03-逐步执行" / "01-五查总跑.py"),
+        step_dir, "--mode", mode, "--role", role, "--profile", profile,
+    ]
+    if not ledger:
+        cmd.append("--no-ledger")
+    if batch:
+        cmd += ["--batch", batch]
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", timeout=timeout)
+    except Exception as exc:  # 钩子不许因自身故障卡住会话
+        return subprocess.CompletedProcess(cmd, 0, "", str(exc))
 
 
 def split_cells(line: str) -> list[str]:

@@ -26,6 +26,10 @@
 import json
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 核查共用 import han_count as han  # noqa: E402
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -75,10 +79,6 @@ R5_WORDS = [
 R7 = re.compile(r"[一二三四五六七八九十两]+(处|件|样|项|条)$")
 
 VERBS = set("写记列编填取判落给算读改删并挂定立核数存归走做用带指抄搬换拆合连分标检退补加减留保压含收叫称成有在到从进出上下动排变整除")
-
-
-def han(s):
-    return len(HAN.findall(s))
 
 
 def cjk_only(s):

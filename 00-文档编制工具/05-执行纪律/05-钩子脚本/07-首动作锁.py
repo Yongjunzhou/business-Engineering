@@ -14,26 +14,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import active_state, ensure_stdio  # noqa: E402
+from _钩子共用 import active_state, deny_pre_tool as deny, ensure_stdio, read_payload  # noqa: E402
 import 模型30  # noqa: E402
 
 
-def deny(msg: str) -> int:
-    print(json.dumps({
-        "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "permissionDecision": "deny",
-            "permissionDecisionReason": msg,
-        }
-    }, ensure_ascii=False))
-    return 2
-
-
 def main() -> int:
-    ensure_stdio()
-    try:
-        data = json.load(sys.stdin)
-    except Exception:
+    data = read_payload()
+    if not data:
         return 0
     tool = str(data.get("tool_name") or "")
     if tool in ("Agent", "Task"):

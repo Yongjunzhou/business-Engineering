@@ -1067,3 +1067,9 @@ def compute_snapshot_fp(state: dict) -> str:
 
 
 # F6 模型 3.0 步内闭环：2026-12-16
+
+
+def review_round_limit(state: dict) -> int:
+    """按质量等级定独立审查轮次：良好 1 轮，优秀 2 轮，优加 3 轮；其余按 3 轮。"""
+    grade = str((state or {}).get("grade") or "").strip()
+    return {"良好": 1, "优秀": 2, "优加": 3}.get(grade, 3)

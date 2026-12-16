@@ -21,7 +21,7 @@ from pathlib import Path
 TOOL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
-from _钩子共用 import active_state, ensure_stdio, marker_state, run_checks  # noqa: E402
+from _钩子共用 import active_state, ensure_stdio, marker_state, read_payload, run_checks  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     ROOT, atomic_write_text, exempted, find_process_doc, find_table,
     first_unpassed, load_profile, new_run_id, open_red_card, parse_split_sheet,
@@ -635,12 +635,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     step = str(st.get("current_step") or "")
     phase = str(st.get("phase") or "待读依据")
 
-    def review_round_limit(st: dict) -> int:
-        """按质量等级定独立审查轮次：良好 1 轮，优秀 2 轮，优加 3 轮；其余按 3 轮。"""
-        grade = str(st.get("grade") or "").strip()
-        return {"良好": 1, "优秀": 2, "优加": 3}.get(grade, 3)
-
-    limit = review_round_limit(st)
+    limit = 模型30.review_round_limit(st)
 
     def block(msg: str) -> int:
         st["stop_attempts"] = int(st.get("stop_attempts", 0)) + 1
@@ -758,7 +753,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         perr = 模型30.validate_review_plan(st)
         if perr:
             return block(f"步 {step} 审查拆分方案未过：\n- " + "\n- ".join(perr))
-        limit = review_round_limit(st)
+        limit = 模型30.review_round_limit(st)
         if phase == "待修改":
             reason = str(st.get("rework_reason") or "")
             at_cap = int(st.get("review_round") or 0) >= limit
@@ -853,11 +848,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
 
 
 def main() -> int:
-    ensure_stdio()
-    try:
-        data = json.load(sys.stdin)
-    except Exception:
-        data = {}
+    data = read_payload()
     if not data:
         print("收工检查未接钩子输入（cwd、session_id）；本次结果不作收工凭证。",
               file=sys.stderr)
@@ -879,7 +870,7 @@ def main() -> int:
             return 2
         return 0
 
-    if st.get("exec_hash") and execution_discipline_hash() != str(st.get("exec_hash")):
+    if st.get("exec_hash") and execution_discipline_hash(st.get("model_version")) != str(st.get("exec_hash")):
         print("执行纪律文件哈希已变：冻结值不符，收工拒；停批等确认人", file=sys.stderr)
         return 2
     if str(st.get("model_version") or "") == "3.0":

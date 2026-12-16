@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     TOOL_DIR, ensure_utf8, process_doc_filename, session_id, sha8_text,
 )
+from 核查共用 import cells_plain as cells  # noqa: E402
 
 
 def main() -> int:
@@ -98,10 +99,6 @@ CATALOG = {
 }
 
 LAZY = {"T4_占位未填": "表演做", "T5_口径相抵": "假做"}
-
-
-def cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
 def join(cs: list[str]) -> str:

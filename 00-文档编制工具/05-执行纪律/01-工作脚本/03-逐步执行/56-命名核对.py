@@ -18,12 +18,11 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 核查共用 import han_count  # noqa: E402
+
 SKIP_DIRS = {"__pycache__", ".git"}
 FIXED_FILES: set[str] = set()
-
-
-def han_count(text: str) -> int:
-    return len(re.findall(r"[一-鿿]", text))
 
 
 def stem_of(p: Path) -> str:

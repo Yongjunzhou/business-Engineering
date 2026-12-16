@@ -13,7 +13,9 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from 脚本底座 import parse_tables, read_text, sha8, step_by_id
+from 脚本底座 import (
+    open_red_card, parse_tables, read_json_file, read_text, sha8, step_by_id,
+)
 
 STOP_TYPES = ("开工确认", "中间停点", "最终验收", "例外")
 STOP_LIST_COLUMNS = (
@@ -604,3 +606,49 @@ def stop_confirm_recorded(task_root, step_id: str, stop_id: str = "") -> dict | 
             continue
         return rec
     return None
+
+
+def segment_integrity(root) -> str:
+    """工作项上的段授权与停点台账的签发事件逐字段对上；对不上开牌并返回错误消息。"""
+    root = Path(root)
+    ws = read_json_file(root / "工作项状态.json")
+    focus = str(ws.get("focus") or "")
+    rec = (ws.get("work_items") or {}).get(focus) or {}
+    seg = rec.get("segment_auth") or {}
+    if not seg:
+        return ""
+    p = root / "停点台账.jsonl"
+    last = None
+    if p.is_file():
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except Exception:
+                continue
+            if (row.get("event") == "segment_issue"
+                    and str(row.get("segment") or "") == str(seg.get("id") or "")):
+                last = row
+    if not last:
+        open_red_card(root, f"seg-{seg.get('id', '')}", "段授权被改写",
+                      "工作项有段授权，停点台账无签发记录",
+                      evidence=str(seg.get("nonce") or ""))
+        return "段授权与停点台账不符：缺签发事件；写入拒"
+    for key in ("start_step", "end_step"):
+        if str(last.get(key)) != str(seg.get(key)):
+            open_red_card(root, f"seg-{seg.get('id', '')}", "段授权被改写",
+                          f"段授权与停点台账不符：{key}",
+                          evidence=str(seg.get("nonce") or ""))
+            return f"段授权与停点台账不符：{key}；写入拒"
+    if str(last.get("nonce") or "") and str(last.get("nonce")) != str(seg.get("nonce")):
+        open_red_card(root, f"seg-{seg.get('id', '')}", "段授权被改写",
+                      "段授权与停点台账不符：nonce",
+                      evidence=str(seg.get("nonce") or ""))
+        return "段授权与停点台账不符：nonce；写入拒"
+    if str(seg.get("status") or "") not in ("有效", "用完", "挂起"):
+        open_red_card(root, f"seg-{seg.get('id', '')}", "段授权被改写",
+                      f"段授权状态不在三值内：{seg.get('status', '空')}",
+                      evidence=str(seg.get("nonce") or ""))
+        return "段授权状态不在三值内；写入拒"
+    return ""

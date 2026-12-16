@@ -24,15 +24,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import find_task_root  # noqa: E402
+from 核查共用 import cells_escaped as cells  # noqa: E402
 HANDBOOK = ROOT / "00-文档编制工具" / "00-指南手册"
 RANGE_RE = re.compile(r"(\d+)\s*[—\-~－]\s*(\d+)")
 HEX8_RE = re.compile(r"^[0-9a-fA-F]{8}$")
-
-
-def cells(line):
-    s = line.strip().strip("|")
-    parts = s.replace("\\|", "\x00").split("|")
-    return [c.replace("\x00", "|").strip() for c in parts]
 
 
 def table_blocks(lines):

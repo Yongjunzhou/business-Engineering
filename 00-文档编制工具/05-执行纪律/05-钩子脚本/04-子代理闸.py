@@ -22,7 +22,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import active_state, ensure_stdio, is_under  # noqa: E402
+from _钩子共用 import (
+    active_state, deny_pre_tool as deny, ensure_stdio, is_under, read_payload,
+)  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, parse_prompt_header, parse_split_sheet,
     range_targets, read_text, split_sheet_ok, validate_ranges,
@@ -30,18 +32,6 @@ from 脚本底座 import (  # noqa: E402
 import 模型30  # noqa: E402
 
 ASSIST_OUTPUTS = ("材料", "探索", "命令输出", "读数", "扫描")
-
-
-def deny(msg: str) -> int:
-    """JSON 拒绝：harness 认 permissionDecision，不只认退出码。"""
-    print(json.dumps({
-        "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "permissionDecision": "deny",
-            "permissionDecisionReason": msg,
-        }
-    }, ensure_ascii=False))
-    return 2
 
 
 def resolve(raw: str, bases: list[Path], must_exist: bool = False) -> Path:
@@ -377,10 +367,8 @@ def scan_mode(header: dict, prompt: str, data: dict) -> int:
 
 
 def main() -> int:
-    ensure_stdio()
-    try:
-        data = json.load(sys.stdin)
-    except Exception:
+    data = read_payload()
+    if not data:
         return 0
     if data.get("tool_name") not in ("Agent", "Task"):
         return 0
