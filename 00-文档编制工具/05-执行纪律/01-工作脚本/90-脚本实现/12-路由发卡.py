@@ -37,6 +37,7 @@ from 段授权模型 import (  # noqa: E402
 )
 from 工作项状态 import issue_segment, set_segment_status  # noqa: E402
 from 来源锁 import source_problems  # noqa: E402
+import legacy20  # noqa: E402
 
 
 def load_registry() -> dict:
@@ -194,94 +195,10 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
 
 读前留读迹与 read_id 并写研读记录；未读全不许写正式产出。产出须附生成说明，按产出位置逐项写依据类别、依据来源、落实方式、取舍与未落项。进入待审查后只可调用 Agent 起审查子代理；两类全部合格且必改清零才发下一步卡。
 """
-    inputs = "\n".join(f"- `{x}`" for x in args.input) or "- （未填，开工前补）"
-    rules = required_rules(args.step)
-    review = required_review_rules(grade)
-    example = example_for(task_root)
-    rules_cell = "；".join(
-        f"`{Path(r['file']).name}`（{r['clauses']}）" for r in rules) or "（未登记）"
-    if example:
-        rules_cell += f"；范例 `{Path(example).name}`"
-    rules_list = "\n".join(
-        f"- `{r['file']}`（{r['clauses']}）" for r in rules) or "- （未登记）"
-    review_cell = "；".join(
-        f"`{Path(r['file']).name}`（{r['clauses']}）" for r in review) or "（未登记）"
-    review_list = "\n".join(
-        f"- `{r['file']}`（{r['clauses']}）" for r in review) or "- （未登记）"
-    example_cell = f"`{example}`" if example else "（未登记）"
-    example_list = f"- `{example}`（按类型取）" if example else "- （未登记）"
-    pub_order = publish_stages()["order_text"]
-    seg_text = (f"{segment.get('id', '')}｜{segment.get('start_step', '')} 至 "
-                f"{segment.get('end_step', '')}｜{segment.get('status', '')}"
-                if segment else "无段授权")
-    stop_text = (f"{stop.get('id', '')}｜{stop.get('type', '')}"
-                 if stop.get("point") else "无")
-    if str(model_version or "") == "2.0":
-        lb_text = "正文、引文定位与缺口登记"
-    else:
-        lb_text = "、".join(step.get('load_bearing') or []) or "按表C-5"
-    if str(model_version or "") == "2.0":
-        tail = ("读件与读据须在内容发布之前留下读事件；读据由取引句工具记入自动取证日志，手打没有 read_id 的按未读。\n\n"
-                "输入只从文档行段取，不从对话上下文直接取；人类对话也是输入，先落进入口文件、输入登记或提示词拷贝。\n\n"
-                "作者只写正文、引文定位与缺口登记；不得写审查、确认、读者或使用测验记录。缺口登记写缺口位置、缺什么、影响哪句主张、已检索范围与待谁补。")
-    else:
-        tail = ("读件与读据须在内容发布之前留下读事件；D-1-1 只列件名、没有 read_id 的，按未读。\n\n"
-                "输入只从文档行段取，不从对话上下文直接取；人类对话也是输入，先落进入口文件、输入登记或提示词拷贝，再列入 D-1-2 的输入表。\n\n"
-                "读完规则与范例，先写 D-1-1 的「本步写作提示词」一节，再动笔；提示词逐条写依据条款、read_id 与落实位置。范例与规则一样要有一条提示词条目。内容发布时，发布事件记 D-1-1 指纹与 read_id。")
-    return f"""# 路由卡 {args.step}
-
-| 栏目 | 内容 |
-|---|---|
-| 步号 | {args.step} |
-| 名称 | {args.name} |
-| 动作 | {args.action} |
-| 卡型 | 步骤卡 |
-| 段授权 | {seg_text} |
-| 本步停点 | {stop_text} |
-| 输入 | {args.input[0] if args.input else '（未填）'} |
-| 必读规则与范例 | {rules_cell} |
-| 本步审查规则 | {review_cell} |
-| 必读范例 | {example_cell} |
-| 产出 | {args.output} |
-| 发布次序 | {pub_order} |
-| 反偷懒点 | 同一判读理由超过五成按空转退回；6.7 断点不得少于 6.8 冷读 |
-| 承重件 | {lb_text} |
-| 判断类别 | {args.judgment_class or step.get('judgment_class') or '判断件'} |
-| 判据 | {step.get('criteria', {}).get('clause') or args.criteria} |
-| 判据行 | {args.criteria} |
-| 停点与授权 | {step.get('stop') or '无'} |
-| 禁止读项 | {step.get('forbidden') or '全库、别步产出、别路回执'} |
-| 工作项 | {focus} |
-| 焦点 | {focus} |
-| 批次 | {args.batch} |
-| 拆分 | {step.get('split', '按特征')} |
-| 工作目录 | {args.work_dir or step.get('work_dir') or args.step} |
-| 闸门 | {len(step.get('gate') or [])} 条 |
-| 代理 | {args.agent or '主笔'} |
-| nonce | {nonce} |
-| 发卡时间 | {now} |
-
-开工只读上面输入行段；写产出只走 发布.py；本步五查不过，不发下一步卡。
-
-输入清单：
-
-{inputs}
-
-必读规则与范例（逐件列，留 read_id）：
-
-{rules_list}
-
-本步审查规则（按保证级别 {grade or '未登记'}）：
-
-{review_list}
-
-必读范例（按读据或材料逐件列，留 read_id）：
-
-{example_list}
-
-{tail}
-"""
-
+    return legacy20.legacy_card_header(
+        args, step, focus, nonce, now, segment, stop, grade, task_root,
+        model_version, required_rules, required_review_rules, example_for,
+        publish_stages)
 
 def main() -> int:
     ensure_utf8()

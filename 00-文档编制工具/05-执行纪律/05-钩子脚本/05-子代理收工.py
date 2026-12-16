@@ -218,32 +218,8 @@ def main() -> int:
             "ts": now,
         })
         return 0
-    want = str(header.get("路次") or "单件").strip()
-    if mode != "单件":
-        m = re.search(r"路次\s*[:：]\s*(\S+)", text)
-        if not m:
-            print("子代理收工被拦：回执缺路次行", file=sys.stderr)
-            return 2
-        got = m.group(1).strip()
-        if got != want:
-            print(f"子代理收工被拦：回执路次 {got} 与提示词 {want} 不符",
-                  file=sys.stderr)
-            return 2
-
-    ledger = task_root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
-    ledger.parent.mkdir(parents=True, exist_ok=True)
-    Ledger(ledger).append({
-        "event": "done",
-        "mode": mode or "拆分",
-        "route": want,
-        "review_class": str(header.get("类别") or header.get("审查类别") or ""),
-        "task_root": str(task_root),
-        "receipt": str(receipt),
-        "agent_id": agent_id,
-        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-    })
-    return 0
-
+    import legacy20  # noqa: E402
+    return legacy20.legacy_subagent_closeout(mode, header, task_root, receipt, text, agent_id)
 
 if __name__ == "__main__":
     sys.exit(main())
