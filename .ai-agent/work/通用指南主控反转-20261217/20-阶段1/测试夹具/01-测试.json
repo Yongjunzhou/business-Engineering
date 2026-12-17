@@ -1,0 +1,72 @@
+{
+  "schema_version": "1",
+  "binding_id": "测试",
+  "route": {
+    "source": "表6-2",
+    "row": "研究报告",
+    "type_name": "测试类型",
+    "variant": null,
+    "applicable_book": null
+  },
+  "manual": {
+    "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+    "version": "1",
+    "fp": "b9e5fea7",
+    "lines": 3
+  },
+  "step_list_dir": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具",
+  "profile": {
+    "base": "doc-authoring",
+    "overrides": {
+      "review_rounds": {
+        "良好": 2,
+        "优秀": 3,
+        "优加": 4
+      }
+    }
+  },
+  "slots": {
+    "params": [],
+    "stage_outputs": [],
+    "stage_table": [],
+    "criteria_refs": [],
+    "template_refs": [],
+    "example_refs": []
+  },
+  "source_list": {
+    "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/来源清单.json",
+    "fp": "7050f75e",
+    "model_version": "3.0"
+  },
+  "placements": [
+    {
+      "source_step": "1.3",
+      "t_id": "T-01",
+      "base_step": 1,
+      "order": 1
+    }
+  ],
+  "overrides": {
+    "level_default": "良好",
+    "crops": null,
+    "gates": null,
+    "reader_points": null,
+    "extra_processes": null,
+    "commit_and_records": null,
+    "prohibitions_exemptions": null,
+    "preflight_checks": null,
+    "type_selection": null,
+    "reader_profile_trials": null,
+    "final_readthrough": null
+  },
+  "required_reading": [
+    {
+      "kind": "类型判据",
+      "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+      "start": 1,
+      "end": 3,
+      "purpose": "测试",
+      "section_anchor": "类型绑定"
+    }
+  ]
+}

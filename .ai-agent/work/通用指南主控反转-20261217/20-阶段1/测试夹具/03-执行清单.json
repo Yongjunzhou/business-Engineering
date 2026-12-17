@@ -1,0 +1,367 @@
+{
+  "kind": "执行清单",
+  "mode": "extend",
+  "model_version": "3.0",
+  "guide": {
+    "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+    "fp": "bbfb1e9d",
+    "lines": 2107,
+    "section_anchor": ""
+  },
+  "profile": "doc-authoring",
+  "type_binding": {
+    "binding_path": ".ai-agent\\work\\通用指南主控反转-20261217\\20-阶段1\\测试夹具\\01-测试.json",
+    "binding_fp": "5c7c020f",
+    "manual_path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+    "manual_fp": "b9e5fea7",
+    "step_list_dir": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具"
+  },
+  "binding": {
+    "base": {
+      "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "fp": "bbfb1e9d",
+      "steps": 7,
+      "section_anchor": ""
+    },
+    "owner": {
+      "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+      "fp": "b9e5fea7",
+      "steps": 1,
+      "section_anchor": ""
+    },
+    "placements": [
+      {
+        "source_step": "1.3",
+        "t_id": "T-01",
+        "base_step": 1,
+        "order": 1
+      }
+    ]
+  },
+  "effective_profile": {
+    "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/04-有效档型.json",
+    "fp": "6eb8979f"
+  },
+  "stage_blocks": {
+    "1": [
+      "1",
+      "T-01"
+    ],
+    "2": [
+      "2"
+    ],
+    "3": [
+      "3"
+    ],
+    "4": [
+      "4"
+    ],
+    "5": [
+      "5"
+    ],
+    "6": [
+      "6"
+    ],
+    "7": [
+      "7"
+    ]
+  },
+  "stop_trigger_steps": {
+    "1": "T-01",
+    "2": "2",
+    "3": "3",
+    "4": "4",
+    "5": "5",
+    "6": "6",
+    "7": "7"
+  },
+  "count": 8,
+  "confirmed_at": "2026-12-17T11:46:46",
+  "confirmed_by": "测试",
+  "steps": [
+    {
+      "id": "1",
+      "name": "步1",
+      "stage": "阶段1",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步1"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": [
+        {
+          "kind": "类型判据",
+          "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+          "start": 1,
+          "end": 3,
+          "purpose": "测试",
+          "section_anchor": "类型绑定"
+        }
+      ],
+      "base_step": 1
+    },
+    {
+      "id": "T-01",
+      "name": "目的",
+      "action": "写目的",
+      "inputs": [
+        "x"
+      ],
+      "outputs": [
+        "y"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "目的"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "无",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-01",
+      "gate": [],
+      "source": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+      "t_id": "T-01",
+      "source_step": "1.3",
+      "base_step": 1,
+      "order": 1,
+      "stage": "阶段1",
+      "required_reading": [
+        {
+          "kind": "类型判据",
+          "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+          "start": 1,
+          "end": 3,
+          "purpose": "测试",
+          "section_anchor": "类型绑定"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "步2",
+      "stage": "阶段2",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步2"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "2",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": [
+        {
+          "kind": "类型判据",
+          "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+          "start": 1,
+          "end": 3,
+          "purpose": "测试",
+          "section_anchor": "类型绑定"
+        }
+      ],
+      "base_step": 2
+    },
+    {
+      "id": "3",
+      "name": "步3",
+      "stage": "阶段3",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步3"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "3",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": [
+        {
+          "kind": "类型判据",
+          "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+          "start": 1,
+          "end": 3,
+          "purpose": "测试",
+          "section_anchor": "类型绑定"
+        }
+      ],
+      "base_step": 3
+    },
+    {
+      "id": "4",
+      "name": "步4",
+      "stage": "阶段4",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步4"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": [
+        {
+          "kind": "类型判据",
+          "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+          "start": 1,
+          "end": 3,
+          "purpose": "测试",
+          "section_anchor": "类型绑定"
+        }
+      ],
+      "base_step": 4
+    },
+    {
+      "id": "5",
+      "name": "步5",
+      "stage": "阶段5",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步5"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": [
+        {
+          "kind": "类型判据",
+          "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+          "start": 1,
+          "end": 3,
+          "purpose": "测试",
+          "section_anchor": "类型绑定"
+        }
+      ],
+      "base_step": 5
+    },
+    {
+      "id": "6",
+      "name": "步6",
+      "stage": "阶段6",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步6"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": [
+        {
+          "kind": "类型判据",
+          "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+          "start": 1,
+          "end": 3,
+          "purpose": "测试",
+          "section_anchor": "类型绑定"
+        }
+      ],
+      "base_step": 6
+    },
+    {
+      "id": "7",
+      "name": "步7",
+      "stage": "阶段7",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步7"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "7",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": [
+        {
+          "kind": "类型判据",
+          "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/测试类型手册.md",
+          "start": 1,
+          "end": 3,
+          "purpose": "测试",
+          "section_anchor": "类型绑定"
+        }
+      ],
+      "base_step": 7
+    }
+  ]
+}

@@ -1,0 +1,1784 @@
+{
+  "kind": "执行清单",
+  "mode": "extend",
+  "model_version": "3.0",
+  "guide": {
+    "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+    "fp": "bbfb1e9d",
+    "lines": 2107,
+    "section_anchor": ""
+  },
+  "profile": "doc-authoring",
+  "type_binding": {
+    "binding_path": "00-文档编制工具\\05-执行纪律\\03-判据参数\\13-类型绑定\\09-报告手册.json",
+    "binding_fp": "a051c69d",
+    "manual_path": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+    "manual_fp": "a3b4f85d",
+    "step_list_dir": "04-步骤清单/10-报告手册"
+  },
+  "binding": {
+    "base": {
+      "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "fp": "bbfb1e9d",
+      "steps": 7,
+      "section_anchor": ""
+    },
+    "owner": {
+      "path": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "fp": "a3b4f85d",
+      "steps": 17,
+      "section_anchor": "69ce04d4"
+    },
+    "placements": [
+      {
+        "source_step": "5.4-01",
+        "t_id": "T-01",
+        "base_step": 4,
+        "order": 1
+      },
+      {
+        "source_step": "5.4-02",
+        "t_id": "T-02",
+        "base_step": 4,
+        "order": 2
+      },
+      {
+        "source_step": "5.4-03",
+        "t_id": "T-03",
+        "base_step": 4,
+        "order": 3
+      },
+      {
+        "source_step": "5.4-04",
+        "t_id": "T-04",
+        "base_step": 4,
+        "order": 4
+      },
+      {
+        "source_step": "5.4-05",
+        "t_id": "T-05",
+        "base_step": 4,
+        "order": 5
+      },
+      {
+        "source_step": "5.4-06",
+        "t_id": "T-06",
+        "base_step": 4,
+        "order": 6
+      },
+      {
+        "source_step": "5.4-07",
+        "t_id": "T-07",
+        "base_step": 4,
+        "order": 7
+      },
+      {
+        "source_step": "5.4-08",
+        "t_id": "T-08",
+        "base_step": 4,
+        "order": 8
+      },
+      {
+        "source_step": "5.4-09",
+        "t_id": "T-09",
+        "base_step": 4,
+        "order": 9
+      },
+      {
+        "source_step": "5.4-11",
+        "t_id": "T-10",
+        "base_step": 4,
+        "order": 10
+      },
+      {
+        "source_step": "5.4-12",
+        "t_id": "T-11",
+        "base_step": 4,
+        "order": 11
+      },
+      {
+        "source_step": "5.4-13",
+        "t_id": "T-12",
+        "base_step": 4,
+        "order": 12
+      },
+      {
+        "source_step": "5.7-01",
+        "t_id": "T-13",
+        "base_step": 7,
+        "order": 1
+      },
+      {
+        "source_step": "5.7-02",
+        "t_id": "T-14",
+        "base_step": 7,
+        "order": 2
+      },
+      {
+        "source_step": "5.7-03",
+        "t_id": "T-15",
+        "base_step": 7,
+        "order": 3
+      },
+      {
+        "source_step": "5.7-04",
+        "t_id": "T-16",
+        "base_step": 7,
+        "order": 4
+      },
+      {
+        "source_step": "5.7-05",
+        "t_id": "T-17",
+        "base_step": 7,
+        "order": 5
+      }
+    ]
+  },
+  "effective_profile": {
+    "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/04-有效档型.json",
+    "fp": "672b581a"
+  },
+  "stage_blocks": {
+    "1": [
+      "1"
+    ],
+    "2": [
+      "2"
+    ],
+    "3": [
+      "3"
+    ],
+    "4": [
+      "4",
+      "T-01",
+      "T-02",
+      "T-03",
+      "T-04",
+      "T-05",
+      "T-06",
+      "T-07",
+      "T-08",
+      "T-09",
+      "T-10",
+      "T-11",
+      "T-12"
+    ],
+    "5": [
+      "5"
+    ],
+    "6": [
+      "6"
+    ],
+    "7": [
+      "7",
+      "T-13",
+      "T-14",
+      "T-15",
+      "T-16",
+      "T-17"
+    ]
+  },
+  "stop_trigger_steps": {
+    "1": "1",
+    "2": "2",
+    "3": "3",
+    "4": "T-12",
+    "5": "5",
+    "6": "6",
+    "7": "T-17"
+  },
+  "count": 24,
+  "confirmed_at": "2026-12-17T12:01:31",
+  "confirmed_by": "用户",
+  "steps": [
+    {
+      "id": "1",
+      "name": "目的确立",
+      "stage": "目的确立",
+      "action": "1A 题旨与框架；1B 架构与术语；1C 覆盖推演；1D 自检与展示",
+      "inputs": [],
+      "outputs": [
+        "研读记录（含题目与作者问答）",
+        "题旨与依据",
+        "展示件"
+      ],
+      "substeps": [
+        {
+          "id": "1A",
+          "name": "题旨与框架",
+          "orig_steps": "1.1–1.5",
+          "outputs": [
+            "研读记录（含题目与作者问答）",
+            "题旨与依据"
+          ]
+        },
+        {
+          "id": "1B",
+          "name": "架构与术语",
+          "orig_steps": "1.6–1.7",
+          "outputs": [
+            "题旨与依据"
+          ]
+        },
+        {
+          "id": "1C",
+          "name": "覆盖推演",
+          "orig_steps": "1.8",
+          "outputs": [
+            "题旨与依据"
+          ]
+        },
+        {
+          "id": "1D",
+          "name": "自检与展示",
+          "orig_steps": "1.9",
+          "outputs": [
+            "题旨与依据",
+            "展示件"
+          ]
+        }
+      ],
+      "required_reading": [
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 610,
+          "end": 702,
+          "purpose": "第 1 步判据（§7.1）"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 475,
+          "end": 480,
+          "purpose": "每步五阶段与过步条件"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1181,
+          "end": 1186,
+          "purpose": "两类独立审查与拆分合并规则"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1512,
+          "end": 1526,
+          "purpose": "研读记录模板 D-5-1 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1527,
+          "end": 1543,
+          "purpose": "生成说明模板 D-5-2 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1579,
+          "end": 1607,
+          "purpose": "审查拆分方案模板 D-5-5"
+        }
+      ],
+      "generation_note": true,
+      "review_process": {
+        "surfaces": [
+          "读前与引据",
+          "件齐与模板",
+          "证据与台账",
+          "生成说明与产出一致性"
+        ],
+        "max_items": 12
+      },
+      "review_quality": {
+        "role": "资深专家",
+        "dimensions": [
+          "规则忠实性",
+          "内容准确完整",
+          "结构逻辑",
+          "表达可读性"
+        ],
+        "max_items": 10,
+        "max_chars": 3000
+      },
+      "max_rounds": 3,
+      "stop": "按等级停点",
+      "load_bearing": [],
+      "criteria": {
+        "line": 1385,
+        "clause": "表C-1",
+        "quote": "目的确立"
+      },
+      "evidence": "读据；研读记录；生成说明；两类审查回执",
+      "role": "主笔",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "base_step": 1
+    },
+    {
+      "id": "2",
+      "name": "原料选取",
+      "stage": "原料选取",
+      "action": "2A 全库点检；2B 料单与承重句；2C 料单核对",
+      "inputs": [],
+      "outputs": [
+        "原料与承重句"
+      ],
+      "substeps": [
+        {
+          "id": "2A",
+          "name": "全库点检",
+          "orig_steps": "2.1–2.3",
+          "outputs": [
+            "原料与承重句"
+          ]
+        },
+        {
+          "id": "2B",
+          "name": "料单与承重句",
+          "orig_steps": "2.4–2.5",
+          "outputs": [
+            "原料与承重句"
+          ]
+        },
+        {
+          "id": "2C",
+          "name": "料单核对",
+          "orig_steps": "2.6",
+          "outputs": [
+            "原料与承重句"
+          ]
+        }
+      ],
+      "required_reading": [
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 703,
+          "end": 752,
+          "purpose": "第 2 步判据（§7.2）"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 475,
+          "end": 480,
+          "purpose": "每步五阶段与过步条件"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1181,
+          "end": 1186,
+          "purpose": "两类独立审查与拆分合并规则"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1512,
+          "end": 1526,
+          "purpose": "研读记录模板 D-5-1 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1527,
+          "end": 1543,
+          "purpose": "生成说明模板 D-5-2 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1579,
+          "end": 1607,
+          "purpose": "审查拆分方案模板 D-5-5"
+        }
+      ],
+      "generation_note": true,
+      "review_process": {
+        "surfaces": [
+          "读前与引据",
+          "件齐与模板",
+          "证据与台账",
+          "生成说明与产出一致性"
+        ],
+        "max_items": 12
+      },
+      "review_quality": {
+        "role": "资深专家",
+        "dimensions": [
+          "规则忠实性",
+          "内容准确完整",
+          "结构逻辑",
+          "表达可读性"
+        ],
+        "max_items": 10,
+        "max_chars": 3000
+      },
+      "max_rounds": 3,
+      "stop": "按等级停点",
+      "load_bearing": [],
+      "criteria": {
+        "line": 1386,
+        "clause": "表C-1",
+        "quote": "原料选取"
+      },
+      "evidence": "读据；研读记录；生成说明；两类审查回执",
+      "role": "主笔",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "2",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "base_step": 2
+    },
+    {
+      "id": "3",
+      "name": "框架设计",
+      "stage": "框架设计",
+      "action": "3A 框架与标题；3B 读者试读",
+      "inputs": [],
+      "outputs": [
+        "框架与标题",
+        "形式关结果",
+        "读者回执"
+      ],
+      "substeps": [
+        {
+          "id": "3A",
+          "name": "框架与标题",
+          "orig_steps": "3.1–3.4",
+          "outputs": [
+            "框架与标题",
+            "形式关结果"
+          ]
+        },
+        {
+          "id": "3B",
+          "name": "读者试读",
+          "orig_steps": "3.5",
+          "outputs": [
+            "读者回执"
+          ]
+        }
+      ],
+      "required_reading": [
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 753,
+          "end": 794,
+          "purpose": "第 3 步判据（§7.3）"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 475,
+          "end": 480,
+          "purpose": "每步五阶段与过步条件"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1181,
+          "end": 1186,
+          "purpose": "两类独立审查与拆分合并规则"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1512,
+          "end": 1526,
+          "purpose": "研读记录模板 D-5-1 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1527,
+          "end": 1543,
+          "purpose": "生成说明模板 D-5-2 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1579,
+          "end": 1607,
+          "purpose": "审查拆分方案模板 D-5-5"
+        }
+      ],
+      "generation_note": true,
+      "review_process": {
+        "surfaces": [
+          "读前与引据",
+          "件齐与模板",
+          "证据与台账",
+          "生成说明与产出一致性"
+        ],
+        "max_items": 12
+      },
+      "review_quality": {
+        "role": "资深专家",
+        "dimensions": [
+          "规则忠实性",
+          "内容准确完整",
+          "结构逻辑",
+          "表达可读性"
+        ],
+        "max_items": 10,
+        "max_chars": 3000
+      },
+      "max_rounds": 3,
+      "stop": "按等级停点",
+      "load_bearing": [],
+      "criteria": {
+        "line": 1387,
+        "clause": "表C-1",
+        "quote": "框架设计"
+      },
+      "evidence": "读据；研读记录；生成说明；两类审查回执",
+      "role": "主笔",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "3",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "base_step": 3
+    },
+    {
+      "id": "4",
+      "name": "正文编写",
+      "stage": "正文编写",
+      "action": "4A 底本与量测；4B 次序与重做；4C 研读与通读；4D 复算与扫描",
+      "inputs": [],
+      "outputs": [
+        "正文与工作记录",
+        "读者回执（关口通读子型）"
+      ],
+      "substeps": [
+        {
+          "id": "4A",
+          "name": "底本与量测",
+          "orig_steps": "4.1–4.2",
+          "outputs": [
+            "正文与工作记录"
+          ]
+        },
+        {
+          "id": "4B",
+          "name": "次序与重做",
+          "orig_steps": "4.3–4.4",
+          "outputs": [
+            "正文与工作记录"
+          ]
+        },
+        {
+          "id": "4C",
+          "name": "研读与通读",
+          "orig_steps": "4.5–4.6",
+          "outputs": [
+            "正文与工作记录",
+            "读者回执（关口通读子型）"
+          ]
+        },
+        {
+          "id": "4D",
+          "name": "复算与扫描",
+          "orig_steps": "4.7–4.8",
+          "outputs": [
+            "正文与工作记录"
+          ]
+        }
+      ],
+      "required_reading": [
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 795,
+          "end": 872,
+          "purpose": "第 4 步判据（§7.4）"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 475,
+          "end": 480,
+          "purpose": "每步五阶段与过步条件"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1181,
+          "end": 1186,
+          "purpose": "两类独立审查与拆分合并规则"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1512,
+          "end": 1526,
+          "purpose": "研读记录模板 D-5-1 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1527,
+          "end": 1543,
+          "purpose": "生成说明模板 D-5-2 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1579,
+          "end": 1607,
+          "purpose": "审查拆分方案模板 D-5-5"
+        }
+      ],
+      "generation_note": true,
+      "review_process": {
+        "surfaces": [
+          "读前与引据",
+          "件齐与模板",
+          "证据与台账",
+          "生成说明与产出一致性"
+        ],
+        "max_items": 12
+      },
+      "review_quality": {
+        "role": "资深专家",
+        "dimensions": [
+          "规则忠实性",
+          "内容准确完整",
+          "结构逻辑",
+          "表达可读性"
+        ],
+        "max_items": 10,
+        "max_chars": 3000
+      },
+      "max_rounds": 3,
+      "stop": "按等级停点",
+      "load_bearing": [],
+      "criteria": {
+        "line": 1388,
+        "clause": "表C-1",
+        "quote": "正文编写"
+      },
+      "evidence": "读据；研读记录；生成说明；两类审查回执",
+      "role": "主笔",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "base_step": 4
+    },
+    {
+      "id": "T-01",
+      "name": "手册骨架",
+      "action": "按路由表6-4 搭六章两附录",
+      "inputs": [
+        "路由表6-4",
+        "附录 A 模板"
+      ],
+      "outputs": [
+        "手册骨架"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 524,
+        "quote": "手册骨架",
+        "clause": "2.1；表2-1",
+        "anchor": "43da8a0a",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-01",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-01",
+      "source_step": "5.4-01",
+      "base_step": 4,
+      "order": 1,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-02",
+      "name": "第一章总则",
+      "action": "写总则八节",
+      "inputs": [
+        "5.4-01",
+        "第一至三关各件"
+      ],
+      "outputs": [
+        "第一章"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 525,
+        "quote": "第一章总则",
+        "clause": "2.2 八节齐",
+        "anchor": "29a9637d",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-02",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-02",
+      "source_step": "5.4-02",
+      "base_step": 4,
+      "order": 2,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-03",
+      "name": "第二章过程与确认",
+      "action": "写接口六组，含转换与声明、契约与守卫、两类审查、四闸与授权",
+      "inputs": [
+        "5.4-01",
+        "七样参数表",
+        "阶段产出表",
+        "逐阶表"
+      ],
+      "outputs": [
+        "第二章"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 526,
+        "quote": "第二章过程与确认",
+        "clause": "2.3 六组齐",
+        "anchor": "5dc41e44",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-03",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-03",
+      "source_step": "5.4-03",
+      "base_step": 4,
+      "order": 3,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-04",
+      "name": "第三章阶段与交付",
+      "action": "写七节，每节四项增补并标判断类别",
+      "inputs": [
+        "5.4-01",
+        "5.4-03"
+      ],
+      "outputs": [
+        "第三章"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 527,
+        "quote": "第三章阶段与交付",
+        "clause": "2.4 四项齐；判断类别齐",
+        "anchor": "d5bcdc9d",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-04",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-04",
+      "source_step": "5.4-04",
+      "base_step": 4,
+      "order": 4,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-05",
+      "name": "第四章版式与章法",
+      "action": "写四项共同内容与报告类四项增补",
+      "inputs": [
+        "5.4-01",
+        "01 号规则集第 3 章"
+      ],
+      "outputs": [
+        "第四章"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 528,
+        "quote": "第四章版式与章法",
+        "clause": "2.5 四项齐；判据只指出处",
+        "anchor": "b39ad22b",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-05",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-05",
+      "source_step": "5.4-05",
+      "base_step": 4,
+      "order": 5,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-06",
+      "name": "第五章证据与度量",
+      "action": "写四项、报告类三项、防套话与成品层核验",
+      "inputs": [
+        "5.4-01",
+        "01 号规则集第 8 章",
+        "05 号模型第 10 章",
+        "04 号规则集"
+      ],
+      "outputs": [
+        "第五章"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 529,
+        "quote": "第五章证据与度量",
+        "clause": "2.6 四项与三项齐",
+        "anchor": "46562b77",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-06",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-06",
+      "source_step": "5.4-06",
+      "base_step": 4,
+      "order": 6,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-07",
+      "name": "第六章特例与范例",
+      "action": "写三项与验收一节，含分工三原则与 C-1 至 C-11",
+      "inputs": [
+        "5.4-01",
+        "同号范例"
+      ],
+      "outputs": [
+        "第六章"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 530,
+        "quote": "第六章特例与范例",
+        "clause": "2.7 三项齐；验收两项齐",
+        "anchor": "7d8a89ac",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-07",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-07",
+      "source_step": "5.4-07",
+      "base_step": 4,
+      "order": 7,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-08",
+      "name": "附录 A 两张表",
+      "action": "按 00 号 10.1 按阶段分册编两张表",
+      "inputs": [
+        "5.4-03",
+        "5.4-04"
+      ],
+      "outputs": [
+        "附录 A"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 531,
+        "quote": "附录 A 两张表",
+        "clause": "2.8；表一十列、表二八列",
+        "anchor": "1cf72f60",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-08",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-08",
+      "source_step": "5.4-08",
+      "base_step": 4,
+      "order": 8,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-09",
+      "name": "附录 B 模板与范例",
+      "action": "给特有件逐件模板，优加配范例",
+      "inputs": [
+        "5.4-02 至 5.4-07"
+      ],
+      "outputs": [
+        "附录 B"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 532,
+        "quote": "附录 B 模板与范例",
+        "clause": "2.8 模板带 D-0-1 节；优加有范例",
+        "anchor": "1cf72f60",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-09",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-09",
+      "source_step": "5.4-09",
+      "base_step": 4,
+      "order": 9,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-10",
+      "name": "判断类别与转换声明",
+      "action": "标判断类别；混合步按 05 号模型 4.1 拆单元并写声明",
+      "inputs": [
+        "5.4-01",
+        "00 号 6.2 表6-1",
+        "05 号模型第 3、4、7 章"
+      ],
+      "outputs": [
+        "判断类别表与转换单元表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 533,
+        "quote": "判断类别与转换声明",
+        "clause": "4.5；4.11 第 6 问",
+        "anchor": "55351b9c",
+        "refs": [
+          "4.11"
+        ]
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-10",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-10",
+      "source_step": "5.4-11",
+      "base_step": 4,
+      "order": 10,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-11",
+      "name": "执行契约与四闸",
+      "action": "写五组条件、五阶段守卫、两类审查、四闸与九类授权事件落点",
+      "inputs": [
+        "05 号模型第 5 章",
+        "00 号 3.7、5.4",
+        "07 号 4.2、4.6"
+      ],
+      "outputs": [
+        "执行契约与关口表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 534,
+        "quote": "执行契约与四闸",
+        "clause": "4.6、4.7；4.11 第 7 问",
+        "anchor": "d872b12f",
+        "refs": [
+          "4.7",
+          "4.11"
+        ]
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-11",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-11",
+      "source_step": "5.4-12",
+      "base_step": 4,
+      "order": 11,
+      "stage": "正文编写"
+    },
+    {
+      "id": "T-12",
+      "name": "防套话与减法核对",
+      "action": "按 05 号模型第 10 章核套话缺陷、六道防线与字段消费者",
+      "inputs": [
+        "5.4-02 至 5.4-12"
+      ],
+      "outputs": [
+        "防套话核对表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 535,
+        "quote": "防套话与减法核对",
+        "clause": "4.8；无消费者字段为零",
+        "anchor": "f9860788",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-12",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-12",
+      "source_step": "5.4-13",
+      "base_step": 4,
+      "order": 12,
+      "stage": "正文编写"
+    },
+    {
+      "id": "5",
+      "name": "概念审查",
+      "stage": "概念审查",
+      "action": "5A 概念与定义；5B 术语分级与同义；5C 代理核对与清单",
+      "inputs": [],
+      "outputs": [
+        "概念一致性清单",
+        "代理报告"
+      ],
+      "substeps": [
+        {
+          "id": "5A",
+          "name": "概念与定义",
+          "orig_steps": "5.1–5.3",
+          "outputs": [
+            "概念一致性清单"
+          ]
+        },
+        {
+          "id": "5B",
+          "name": "术语分级与同义",
+          "orig_steps": "5.4–5.5",
+          "outputs": [
+            "概念一致性清单"
+          ]
+        },
+        {
+          "id": "5C",
+          "name": "代理核对与清单",
+          "orig_steps": "5.6–5.8",
+          "outputs": [
+            "代理报告",
+            "概念一致性清单"
+          ]
+        }
+      ],
+      "required_reading": [
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 873,
+          "end": 928,
+          "purpose": "第 5 步判据（§7.5）"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 475,
+          "end": 480,
+          "purpose": "每步五阶段与过步条件"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1181,
+          "end": 1186,
+          "purpose": "两类独立审查与拆分合并规则"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1512,
+          "end": 1526,
+          "purpose": "研读记录模板 D-5-1 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1527,
+          "end": 1543,
+          "purpose": "生成说明模板 D-5-2 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1579,
+          "end": 1607,
+          "purpose": "审查拆分方案模板 D-5-5"
+        }
+      ],
+      "generation_note": true,
+      "review_process": {
+        "surfaces": [
+          "读前与引据",
+          "件齐与模板",
+          "证据与台账",
+          "生成说明与产出一致性"
+        ],
+        "max_items": 12
+      },
+      "review_quality": {
+        "role": "资深专家",
+        "dimensions": [
+          "规则忠实性",
+          "内容准确完整",
+          "结构逻辑",
+          "表达可读性"
+        ],
+        "max_items": 10,
+        "max_chars": 3000
+      },
+      "max_rounds": 3,
+      "stop": "按等级停点",
+      "load_bearing": [],
+      "criteria": {
+        "line": 1389,
+        "clause": "表C-1",
+        "quote": "概念审查"
+      },
+      "evidence": "读据；研读记录；生成说明；两类审查回执",
+      "role": "主笔",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "base_step": 5
+    },
+    {
+      "id": "6",
+      "name": "文字定稿",
+      "stage": "文字定稿",
+      "action": "6A 名实与边界；6B 功能句与逐段；6C 通读与代理规程；6D 对表读数",
+      "inputs": [],
+      "outputs": [
+        "定稿与逐段处理表"
+      ],
+      "substeps": [
+        {
+          "id": "6A",
+          "name": "名实与边界",
+          "orig_steps": "6.1–6.4",
+          "outputs": [
+            "定稿与逐段处理表"
+          ]
+        },
+        {
+          "id": "6B",
+          "name": "功能句与逐段",
+          "orig_steps": "6.5–6.6",
+          "outputs": [
+            "定稿与逐段处理表"
+          ]
+        },
+        {
+          "id": "6C",
+          "name": "通读与代理规程",
+          "orig_steps": "6.7–6.8",
+          "outputs": [
+            "定稿与逐段处理表"
+          ]
+        },
+        {
+          "id": "6D",
+          "name": "对表读数",
+          "orig_steps": "6.9",
+          "outputs": [
+            "定稿与逐段处理表"
+          ]
+        }
+      ],
+      "required_reading": [
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 929,
+          "end": 1010,
+          "purpose": "第 6 步判据（§7.6）"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 475,
+          "end": 480,
+          "purpose": "每步五阶段与过步条件"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1181,
+          "end": 1186,
+          "purpose": "两类独立审查与拆分合并规则"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1512,
+          "end": 1526,
+          "purpose": "研读记录模板 D-5-1 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1527,
+          "end": 1543,
+          "purpose": "生成说明模板 D-5-2 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1579,
+          "end": 1607,
+          "purpose": "审查拆分方案模板 D-5-5"
+        }
+      ],
+      "generation_note": true,
+      "review_process": {
+        "surfaces": [
+          "读前与引据",
+          "件齐与模板",
+          "证据与台账",
+          "生成说明与产出一致性"
+        ],
+        "max_items": 12
+      },
+      "review_quality": {
+        "role": "资深专家",
+        "dimensions": [
+          "规则忠实性",
+          "内容准确完整",
+          "结构逻辑",
+          "表达可读性"
+        ],
+        "max_items": 10,
+        "max_chars": 3000
+      },
+      "max_rounds": 3,
+      "stop": "按等级停点",
+      "load_bearing": [],
+      "criteria": {
+        "line": 1390,
+        "clause": "表C-1",
+        "quote": "文字定稿"
+      },
+      "evidence": "读据；研读记录；生成说明；两类审查回执",
+      "role": "主笔",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "base_step": 6
+    },
+    {
+      "id": "7",
+      "name": "成稿交付",
+      "stage": "成稿交付",
+      "action": "7A 读者通读与终读；7B 提交与收工",
+      "inputs": [],
+      "outputs": [
+        "读者回执（终读）",
+        "交付说明"
+      ],
+      "substeps": [
+        {
+          "id": "7A",
+          "name": "读者通读与终读",
+          "orig_steps": "7.1–7.2",
+          "outputs": [
+            "读者回执（终读）"
+          ]
+        },
+        {
+          "id": "7B",
+          "name": "提交与收工",
+          "orig_steps": "7.3–7.4",
+          "outputs": [
+            "交付说明"
+          ]
+        }
+      ],
+      "required_reading": [
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1011,
+          "end": 1064,
+          "purpose": "第 7 步判据（§7.7）"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 475,
+          "end": 480,
+          "purpose": "每步五阶段与过步条件"
+        },
+        {
+          "kind": "规则",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1181,
+          "end": 1186,
+          "purpose": "两类独立审查与拆分合并规则"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1512,
+          "end": 1526,
+          "purpose": "研读记录模板 D-5-1 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1527,
+          "end": 1543,
+          "purpose": "生成说明模板 D-5-2 表头与栏目"
+        },
+        {
+          "kind": "模板",
+          "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+          "start": 1579,
+          "end": 1607,
+          "purpose": "审查拆分方案模板 D-5-5"
+        }
+      ],
+      "generation_note": true,
+      "review_process": {
+        "surfaces": [
+          "读前与引据",
+          "件齐与模板",
+          "证据与台账",
+          "生成说明与产出一致性"
+        ],
+        "max_items": 12
+      },
+      "review_quality": {
+        "role": "资深专家",
+        "dimensions": [
+          "规则忠实性",
+          "内容准确完整",
+          "结构逻辑",
+          "表达可读性"
+        ],
+        "max_items": 10,
+        "max_chars": 3000
+      },
+      "max_rounds": 3,
+      "stop": "按等级停点",
+      "load_bearing": [],
+      "criteria": {
+        "line": 1391,
+        "clause": "表C-1",
+        "quote": "成稿交付"
+      },
+      "evidence": "读据；研读记录；生成说明；两类审查回执",
+      "role": "主笔",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "7",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "base_step": 7
+    },
+    {
+      "id": "T-13",
+      "name": "齐备判据核对",
+      "action": "按表3-4 逐行核",
+      "inputs": [
+        "5.4 各件"
+      ],
+      "outputs": [
+        "齐备判据核对表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 536,
+        "quote": "齐备判据核对",
+        "clause": "3.7；表3-4 逐行有结果",
+        "anchor": "d274c711",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表成稿行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-13",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-13",
+      "source_step": "5.7-01",
+      "base_step": 7,
+      "order": 1,
+      "stage": "成稿交付"
+    },
+    {
+      "id": "T-14",
+      "name": "六处落点核对",
+      "action": "按表4-2 逐处核",
+      "inputs": [
+        "5.4 各件",
+        "停点清单"
+      ],
+      "outputs": [
+        "六处落点核对表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 537,
+        "quote": "六处落点核对",
+        "clause": "4.4 六处有落点",
+        "anchor": "f9e70932",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表成稿行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-14",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-14",
+      "source_step": "5.7-02",
+      "base_step": 7,
+      "order": 2,
+      "stage": "成稿交付"
+    },
+    {
+      "id": "T-15",
+      "name": "范例绑定八问",
+      "action": "逐问核判据与范例绑定",
+      "inputs": [
+        "同号范例",
+        "5.4 各件"
+      ],
+      "outputs": [
+        "范例绑定回执"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 538,
+        "quote": "范例绑定八问",
+        "clause": "4.11 八问答得出",
+        "anchor": "4635115e",
+        "refs": []
+      },
+      "evidence": "工作现场；审查台账",
+      "role": "审查代理",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-15",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-15",
+      "source_step": "5.7-03",
+      "base_step": 7,
+      "order": 3,
+      "stage": "成稿交付"
+    },
+    {
+      "id": "T-16",
+      "name": "验收表两组",
+      "action": "按 6.1 两组逐项打勾",
+      "inputs": [
+        "5.7-01 至 5.7-03"
+      ],
+      "outputs": [
+        "验收表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 539,
+        "quote": "验收表两组",
+        "clause": "6.1 两组；附录 B",
+        "anchor": "3a8fb060",
+        "refs": []
+      },
+      "evidence": "工作现场；阶段产出表成稿行",
+      "role": "确认人",
+      "stop": "最终验收",
+      "stop_point": "停",
+      "stop_type": "最终验收",
+      "stop_id": "S-5.7-04",
+      "stop_condition": "",
+      "confirm_role": "确认人",
+      "stop_auth": "验收",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-16",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-16",
+      "source_step": "5.7-04",
+      "base_step": 7,
+      "order": 4,
+      "stage": "成稿交付"
+    },
+    {
+      "id": "T-17",
+      "name": "C-1 至 C-11 核对",
+      "action": "按 05 号模型 8.1 逐项标适用项与结果",
+      "inputs": [
+        "5.4 至 5.7",
+        "05 号模型 8.1"
+      ],
+      "outputs": [
+        "模型合规核对表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 540,
+        "quote": "C-1 至 C-11 核对",
+        "clause": "8.1 适用项有结果；不适用写理由",
+        "anchor": "",
+        "refs": [],
+        "anchor_missing": true
+      },
+      "evidence": "工作现场；审查台账",
+      "role": "审查代理",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "T-17",
+      "gate": [
+        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "t_id": "T-17",
+      "source_step": "5.7-05",
+      "base_step": 7,
+      "order": 5,
+      "stage": "成稿交付"
+    }
+  ]
+}

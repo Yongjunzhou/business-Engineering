@@ -1,0 +1,241 @@
+{
+  "schema_version": "1",
+  "binding_id": "生成测试",
+  "route": {
+    "source": "表6-2",
+    "row": "研究报告",
+    "type_name": "研究报告",
+    "variant": "无",
+    "applicable_book": "无"
+  },
+  "manual": {
+    "path": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具/生成测试手册.md",
+    "version": "",
+    "fp": "dbbe9ec8",
+    "lines": 52
+  },
+  "step_list_dir": ".ai-agent/work/通用指南主控反转-20261217/20-阶段1/测试夹具",
+  "profile": {
+    "base": "doc-authoring",
+    "overrides": {}
+  },
+  "slots": {
+    "params": [
+      {
+        "name": "所写文档",
+        "value": "测试报告",
+        "source": "路由"
+      },
+      {
+        "name": "上位依据",
+        "value": "无",
+        "source": "无"
+      },
+      {
+        "name": "原料",
+        "value": "无",
+        "source": "无"
+      },
+      {
+        "name": "结构模板",
+        "value": "无",
+        "source": "无"
+      },
+      {
+        "name": "角色",
+        "value": "主笔",
+        "source": "00"
+      },
+      {
+        "name": "特有判据",
+        "value": "无",
+        "source": "无"
+      },
+      {
+        "name": "裁剪",
+        "value": "无",
+        "source": "无"
+      }
+    ],
+    "stage_outputs": [
+      {
+        "stage": "目的确立",
+        "deliverable": "a",
+        "location": "b",
+        "criterion": "c",
+        "evidence": "d"
+      },
+      {
+        "stage": "原料选取",
+        "deliverable": "a",
+        "location": "b",
+        "criterion": "c",
+        "evidence": "d"
+      },
+      {
+        "stage": "框架设计",
+        "deliverable": "a",
+        "location": "b",
+        "criterion": "c",
+        "evidence": "d"
+      },
+      {
+        "stage": "正文编写",
+        "deliverable": "a",
+        "location": "b",
+        "criterion": "c",
+        "evidence": "d"
+      },
+      {
+        "stage": "概念审查",
+        "deliverable": "a",
+        "location": "b",
+        "criterion": "c",
+        "evidence": "d"
+      },
+      {
+        "stage": "文字定稿",
+        "deliverable": "a",
+        "location": "b",
+        "criterion": "c",
+        "evidence": "d"
+      },
+      {
+        "stage": "成稿交付",
+        "deliverable": "a",
+        "location": "b",
+        "criterion": "c",
+        "evidence": "d"
+      }
+    ],
+    "stage_table": [
+      {
+        "stage": "目的确立",
+        "guide_ref": "7.1",
+        "criteria_ref": "无",
+        "example_ref": "无",
+        "deliverable": "a"
+      },
+      {
+        "stage": "原料选取",
+        "guide_ref": "7.2",
+        "criteria_ref": "无",
+        "example_ref": "无",
+        "deliverable": "a"
+      },
+      {
+        "stage": "框架设计",
+        "guide_ref": "7.3",
+        "criteria_ref": "无",
+        "example_ref": "无",
+        "deliverable": "a"
+      },
+      {
+        "stage": "正文编写",
+        "guide_ref": "7.4",
+        "criteria_ref": "无",
+        "example_ref": "无",
+        "deliverable": "a"
+      },
+      {
+        "stage": "概念审查",
+        "guide_ref": "7.5",
+        "criteria_ref": "无",
+        "example_ref": "无",
+        "deliverable": "a"
+      },
+      {
+        "stage": "文字定稿",
+        "guide_ref": "7.6",
+        "criteria_ref": "无",
+        "example_ref": "无",
+        "deliverable": "a"
+      },
+      {
+        "stage": "成稿交付",
+        "guide_ref": "7.7",
+        "criteria_ref": "无",
+        "example_ref": "无",
+        "deliverable": "a"
+      }
+    ],
+    "criteria_refs": [
+      {
+        "name": "目的确立",
+        "ref": "无"
+      },
+      {
+        "name": "原料选取",
+        "ref": "无"
+      },
+      {
+        "name": "框架设计",
+        "ref": "无"
+      },
+      {
+        "name": "正文编写",
+        "ref": "无"
+      },
+      {
+        "name": "概念审查",
+        "ref": "无"
+      },
+      {
+        "name": "文字定稿",
+        "ref": "无"
+      },
+      {
+        "name": "成稿交付",
+        "ref": "无"
+      }
+    ],
+    "template_refs": [],
+    "example_refs": [
+      {
+        "name": "目的确立",
+        "ref": "无"
+      },
+      {
+        "name": "原料选取",
+        "ref": "无"
+      },
+      {
+        "name": "框架设计",
+        "ref": "无"
+      },
+      {
+        "name": "正文编写",
+        "ref": "无"
+      },
+      {
+        "name": "概念审查",
+        "ref": "无"
+      },
+      {
+        "name": "文字定稿",
+        "ref": "无"
+      },
+      {
+        "name": "成稿交付",
+        "ref": "无"
+      }
+    ]
+  },
+  "source_list": null,
+  "placements": [],
+  "overrides": {
+    "level_default": null,
+    "crops": null,
+    "gates": null,
+    "reader_points": null,
+    "extra_processes": null,
+    "commit_and_records": null,
+    "prohibitions_exemptions": null,
+    "preflight_checks": null,
+    "type_selection": null,
+    "reader_profile_trials": null,
+    "final_readthrough": null
+  },
+  "required_reading": [],
+  "generated_at": "2026-12-17T11:59:12"
+}

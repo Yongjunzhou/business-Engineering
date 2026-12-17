@@ -1,0 +1,190 @@
+{
+  "guide": {
+    "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+    "fp": "bbfb1e9d",
+    "lines": 2107,
+    "section_anchor": ""
+  },
+  "profile": "doc-authoring",
+  "mode": "base",
+  "model_version": "3.0",
+  "kind": "来源清单",
+  "count": 7,
+  "steps": [
+    {
+      "id": "1",
+      "name": "步1",
+      "stage": "阶段1",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步1"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "1",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": []
+    },
+    {
+      "id": "2",
+      "name": "步2",
+      "stage": "阶段2",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步2"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "2",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": []
+    },
+    {
+      "id": "3",
+      "name": "步3",
+      "stage": "阶段3",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步3"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "3",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": []
+    },
+    {
+      "id": "4",
+      "name": "步4",
+      "stage": "阶段4",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步4"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "4",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": []
+    },
+    {
+      "id": "5",
+      "name": "步5",
+      "stage": "阶段5",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步5"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": []
+    },
+    {
+      "id": "6",
+      "name": "步6",
+      "stage": "阶段6",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步6"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "6",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": []
+    },
+    {
+      "id": "7",
+      "name": "步7",
+      "stage": "阶段7",
+      "action": "做",
+      "inputs": [],
+      "outputs": [
+        "产出"
+      ],
+      "criteria": {
+        "line": 1,
+        "quote": "步7"
+      },
+      "evidence": "",
+      "role": "主笔",
+      "stop": "按等级停点",
+      "forbidden": "无",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "7",
+      "gate": [],
+      "source": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "model_version": "3.0",
+      "required_reading": []
+    }
+  ]
+}
