@@ -70,6 +70,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     def finish_turn(msg: str = "") -> int:
         hold = grade_stop_gate(st, data)
         if hold:
+            save(state_path, st)
             print(hold, file=sys.stderr)
             return 0
         if msg:
@@ -124,6 +125,15 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         return block(f"步 {step} 路由卡缺「本步产出将接受独立审查」栏；按 00 号 6.8 重发步骤卡")
 
     if phase == "已通过":
+        if st.get("stop_waiting"):
+            hold = grade_stop_gate(st, data)
+            if hold:
+                save(state_path, st)
+                print(hold, file=sys.stderr)
+                return 0
+            st.pop("stop_waiting", None)
+            st.pop("card_kind", None)
+            save(state_path, st)
         cont = auto_continue_next(st)
         if cont:
             print(cont, file=sys.stderr)
