@@ -238,7 +238,7 @@ def check_file(path):
         miss = [w for w in want if w not in got]
         add("10", "册的六章名与序", "过" if not miss and len(got) == 6 else "不过",
             "六章%s" % ("齐" if not miss and len(got) == 6 else "缺 %s" % miss),
-            "照《产品数据规范编制手册》7.1 的章名与序改" if miss or len(got) != 6 else None)
+            "照《产品数据规范类》7.1 的章名与序改" if miss or len(got) != 6 else None)
         app = sections(text, 2)
         add("11", "两个附录", "过" if "附录 A 现成示范" in app and "附录 B 版本记录" in app else "不过",
             "附录 A／B %s" % ("齐" if "附录 A 现成示范" in app and "附录 B 版本记录" in app else "缺"))

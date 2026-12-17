@@ -2,7 +2,7 @@
   "kind": "执行清单",
   "mode": "extend",
   "guide": {
-    "path": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
+    "path": "00-文档编制工具/00-指南手册/11-通用研究报告类.md",
     "fp": "4f2656d1",
     "lines": 1371,
     "section_anchor": "b99b5b87"
@@ -15,7 +15,7 @@
       "steps": 49
     },
     "owner": {
-      "path": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
+      "path": "00-文档编制工具/00-指南手册/11-通用研究报告类.md",
       "fp": "4f2656d1",
       "steps": 9
     },
@@ -230,7 +230,7 @@
           "gate": [
             "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
           ],
-          "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+          "source": "00-文档编制工具/00-指南手册/11-通用研究报告类.md"
         }
       ]
     },
@@ -369,7 +369,7 @@
           "gate": [
             "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
           ],
-          "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+          "source": "00-文档编制工具/00-指南手册/11-通用研究报告类.md"
         }
       ]
     },
@@ -678,7 +678,7 @@
           "gate": [
             "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
           ],
-          "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+          "source": "00-文档编制工具/00-指南手册/11-通用研究报告类.md"
         }
       ]
     },
@@ -1300,7 +1300,7 @@
           "gate": [
             "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
           ],
-          "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+          "source": "00-文档编制工具/00-指南手册/11-通用研究报告类.md"
         }
       ]
     },
@@ -1518,7 +1518,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告类.md",
       "insert_after": "4.8"
     },
     {
@@ -1560,7 +1560,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告类.md",
       "insert_after": "4.8"
     },
     {
@@ -1950,7 +1950,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告类.md",
       "insert_after": "5.8"
     },
     {
@@ -2387,7 +2387,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
+      "source": "00-文档编制工具/00-指南手册/11-通用研究报告类.md",
       "insert_after": "6.9"
     },
     {
@@ -2614,7 +2614,7 @@
           "gate": [
             "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
           ],
-          "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+          "source": "00-文档编制工具/00-指南手册/11-通用研究报告类.md"
         }
       ]
     }

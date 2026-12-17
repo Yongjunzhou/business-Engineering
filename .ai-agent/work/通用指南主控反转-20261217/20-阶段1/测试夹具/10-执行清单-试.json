@@ -12,7 +12,7 @@
   "type_binding": {
     "binding_path": "00-文档编制工具\\05-执行纪律\\03-判据参数\\13-类型绑定\\09-报告手册.json",
     "binding_fp": "a051c69d",
-    "manual_path": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+    "manual_path": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
     "manual_fp": "a3b4f85d",
     "step_list_dir": "04-步骤清单/10-报告手册"
   },
@@ -24,7 +24,7 @@
       "section_anchor": ""
     },
     "owner": {
-      "path": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "path": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "fp": "a3b4f85d",
       "steps": 17,
       "section_anchor": "69ce04d4"
@@ -727,7 +727,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-01",
       "source_step": "5.4-01",
       "base_step": 4,
@@ -769,7 +769,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-02",
       "source_step": "5.4-02",
       "base_step": 4,
@@ -813,7 +813,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-03",
       "source_step": "5.4-03",
       "base_step": 4,
@@ -855,7 +855,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-04",
       "source_step": "5.4-04",
       "base_step": 4,
@@ -897,7 +897,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-05",
       "source_step": "5.4-05",
       "base_step": 4,
@@ -941,7 +941,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-06",
       "source_step": "5.4-06",
       "base_step": 4,
@@ -983,7 +983,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-07",
       "source_step": "5.4-07",
       "base_step": 4,
@@ -1025,7 +1025,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-08",
       "source_step": "5.4-08",
       "base_step": 4,
@@ -1066,7 +1066,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-09",
       "source_step": "5.4-09",
       "base_step": 4,
@@ -1111,7 +1111,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-10",
       "source_step": "5.4-11",
       "base_step": 4,
@@ -1157,7 +1157,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-11",
       "source_step": "5.4-12",
       "base_step": 4,
@@ -1198,7 +1198,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-12",
       "source_step": "5.4-13",
       "base_step": 4,
@@ -1605,7 +1605,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-13",
       "source_step": "5.7-01",
       "base_step": 7,
@@ -1647,7 +1647,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-14",
       "source_step": "5.7-02",
       "base_step": 7,
@@ -1689,7 +1689,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-15",
       "source_step": "5.7-03",
       "base_step": 7,
@@ -1730,7 +1730,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-16",
       "source_step": "5.7-04",
       "base_step": 7,
@@ -1773,7 +1773,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "t_id": "T-17",
       "source_step": "5.7-05",
       "base_step": 7,

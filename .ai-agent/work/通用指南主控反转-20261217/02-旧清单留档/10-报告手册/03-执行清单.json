@@ -2,7 +2,7 @@
   "kind": "执行清单",
   "mode": "extend",
   "guide": {
-    "path": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+    "path": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
     "fp": "07773a3f",
     "lines": 834,
     "section_anchor": "bc41a89a"
@@ -15,7 +15,7 @@
       "steps": 49
     },
     "owner": {
-      "path": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "path": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "fp": "07773a3f",
       "steps": 18
     },
@@ -1083,7 +1083,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1123,7 +1123,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1165,7 +1165,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1205,7 +1205,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1245,7 +1245,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1287,7 +1287,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1327,7 +1327,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1369,7 +1369,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1408,7 +1408,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1447,7 +1447,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1490,7 +1490,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1534,7 +1534,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -1573,7 +1573,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "4.3"
     },
     {
@@ -2659,7 +2659,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "7.2"
     },
     {
@@ -2699,7 +2699,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "7.2"
     },
     {
@@ -2739,7 +2739,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "7.2"
     },
     {
@@ -2778,7 +2778,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "7.2"
     },
     {
@@ -2819,7 +2819,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+      "source": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
       "insert_after": "7.2"
     },
     {

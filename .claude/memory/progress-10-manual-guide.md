@@ -1,6 +1,6 @@
 ---
 name: progress-10-manual-guide
-description: 10 号《报告编制手册编制指南》第 4 版重写（2026-12-07），据此接入 00 号 v2.1 与 3.6
+description: 10 号《报告编制手册类》第 4 版重写（2026-12-07），据此接入 00 号 v2.1 与 3.6
 metadata:
   node_type: memory
   type: project
