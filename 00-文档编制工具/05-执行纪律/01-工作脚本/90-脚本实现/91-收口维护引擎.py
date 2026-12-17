@@ -1402,8 +1402,8 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
 
     return {
         "version": 1,
-        "guide": {"path": str(guide.relative_to(REPO)), "fp": sha8_text(text)},
-        "manifest": {"path": str(manifest.relative_to(REPO))},
+        "guide": {"path": guide.relative_to(REPO).as_posix(), "fp": sha8_text(text)},
+        "manifest": {"path": manifest.relative_to(REPO).as_posix()},
         "counts": {
             "引用": sum(1 for e in edges if e["type"] == "引用"),
             "产出": sum(1 for e in edges if e["type"] == "产出"),

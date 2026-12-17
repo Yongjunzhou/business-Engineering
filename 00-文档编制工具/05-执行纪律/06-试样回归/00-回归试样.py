@@ -617,9 +617,9 @@ def check_rule_coverage() -> bool:
         "本步判据 | r1 |\n", encoding="utf-8")
     r_bad = run([str(TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"), "承重件核对",
                  "--task-root", str(tmp), "--step-dir", str(step)])
-    style = ("| 00-文档编制工具/02-规则集合/01-文风优化.md | 132 | 272daeee | "
+    style = ("| 00-文档编制工具/02-规则集合/01-文风优化.md | 132 | df0bc23e | "
              "r2 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
-             "| 00-文档编制工具/02-规则集合/01-文风优化.md | 259 | 272daeee | "
+             "| 00-文档编制工具/02-规则集合/01-文风优化.md | 259 | df0bc23e | "
              "r3 | 本节管词层，要在全篇一次扫净。 |\n")
     d1.write_text(audit + head + guide + style, encoding="utf-8")
     r_ok = run([str(TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"), "承重件核对",
