@@ -1,14 +1,14 @@
 {
   "guide": {
     "path": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
-    "fp": "a3b4f85d",
-    "lines": 707,
+    "fp": "356680d9",
+    "lines": 771,
     "section_anchor": "69ce04d4"
   },
   "profile": "doc-authoring",
   "mode": "base",
   "model_version": "3.0",
-  "confirmed_at": "2026-12-17T12:01:30",
+  "confirmed_at": "2026-12-17T13:23:33",
   "confirmed_by": "用户",
   "kind": "类型来源清单",
   "count": 17,
@@ -26,7 +26,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 524,
+        "line": 588,
         "quote": "手册骨架",
         "clause": "2.1；表2-1",
         "anchor": "43da8a0a",
@@ -63,7 +63,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 525,
+        "line": 589,
         "quote": "第一章总则",
         "clause": "2.2 八节齐",
         "anchor": "29a9637d",
@@ -102,7 +102,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 526,
+        "line": 590,
         "quote": "第二章过程与确认",
         "clause": "2.3 六组齐",
         "anchor": "5dc41e44",
@@ -139,7 +139,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 527,
+        "line": 591,
         "quote": "第三章阶段与交付",
         "clause": "2.4 四项齐；判断类别齐",
         "anchor": "d5bcdc9d",
@@ -176,7 +176,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 528,
+        "line": 592,
         "quote": "第四章版式与章法",
         "clause": "2.5 四项齐；判据只指出处",
         "anchor": "b39ad22b",
@@ -215,7 +215,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 529,
+        "line": 593,
         "quote": "第五章证据与度量",
         "clause": "2.6 四项与三项齐",
         "anchor": "46562b77",
@@ -252,7 +252,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 530,
+        "line": 594,
         "quote": "第六章特例与范例",
         "clause": "2.7 三项齐；验收两项齐",
         "anchor": "7d8a89ac",
@@ -289,7 +289,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 531,
+        "line": 595,
         "quote": "附录 A 两张表",
         "clause": "2.8；表一十列、表二八列",
         "anchor": "1cf72f60",
@@ -325,7 +325,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 532,
+        "line": 596,
         "quote": "附录 B 模板与范例",
         "clause": "2.8 模板带 D-0-1 节；优加有范例",
         "anchor": "1cf72f60",
@@ -363,7 +363,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 533,
+        "line": 597,
         "quote": "判断类别与转换声明",
         "clause": "4.5；4.11 第 6 问",
         "anchor": "55351b9c",
@@ -403,7 +403,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 534,
+        "line": 598,
         "quote": "执行契约与四闸",
         "clause": "4.6、4.7；4.11 第 7 问",
         "anchor": "d872b12f",
@@ -442,7 +442,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 535,
+        "line": 599,
         "quote": "防套话与减法核对",
         "clause": "4.8；无消费者字段为零",
         "anchor": "f9860788",
@@ -478,7 +478,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 536,
+        "line": 600,
         "quote": "齐备判据核对",
         "clause": "3.7；表3-4 逐行有结果",
         "anchor": "d274c711",
@@ -515,7 +515,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 537,
+        "line": 601,
         "quote": "六处落点核对",
         "clause": "4.4 六处有落点",
         "anchor": "f9e70932",
@@ -552,7 +552,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 538,
+        "line": 602,
         "quote": "范例绑定八问",
         "clause": "4.11 八问答得出",
         "anchor": "4635115e",
@@ -588,7 +588,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 539,
+        "line": 603,
         "quote": "验收表两组",
         "clause": "6.1 两组；附录 B",
         "anchor": "3a8fb060",
@@ -625,7 +625,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 540,
+        "line": 604,
         "quote": "C-1 至 C-11 核对",
         "clause": "8.1 适用项有结果；不适用写理由",
         "anchor": "",

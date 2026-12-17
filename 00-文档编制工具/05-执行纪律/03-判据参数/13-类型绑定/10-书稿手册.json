@@ -10,9 +10,9 @@
   },
   "manual": {
     "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
-    "version": "",
-    "fp": "a71260b7",
-    "lines": 532
+    "version": "现行版",
+    "fp": "b74e1477",
+    "lines": 618
   },
   "step_list_dir": "04-步骤清单/50-书稿手册",
   "profile": {
@@ -22,161 +22,286 @@
   "slots": {
     "params": [
       {
-        "name": "所写文档（对象）",
-        "value": "{{书稿名}}的某一章的逐章编制",
-        "source": "对应 00 表1-2 的所写文档；一次一章"
+        "name": "所写文档",
+        "value": "一份书稿类的书级逐章编制手册（六章加附录）",
+        "source": "路由表6-2「书稿章」行与表6-3「编写或修订一份书级手册」动作行"
       },
       {
         "name": "上位依据",
-        "value": "全书框架（体例）、文风优化规则集（文字与标题）、风格基线（基线快照、提示词、样本与读数）",
-        "source": "三者冲突时，体例从框架，判据从规则集"
+        "value": "那本书的全书框架（体例）、文风优化规则集（文字与标题）、风格基线（基线快照、提示词、样本与读数）",
+        "source": "本指南 1.7、1.8"
       },
       {
         "name": "原料",
-        "value": "那本书的研究报告库、前序各章、案例设定",
-        "source": "取料位置与版本见全书框架 §三"
+        "value": "那本书的研究报告库、前序各章、案例设定、全书框架与主线支撑",
+        "source": "本指南 1.7；5.1"
       },
       {
         "name": "结构模板",
-        "value": "全书框架 §五 的章体模板；层级配额",
-        "source": "体例见全书框架 §五"
+        "value": "本指南附录 A 的书级手册模板（六章骨架与附录）",
+        "source": "本指南附录 A"
       },
       {
         "name": "角色",
-        "value": "主笔、确认人、评审、读者",
-        "source": "确认人见 1.9"
+        "value": "主笔、确认人、评审、读者、两类独立审查代理",
+        "source": "00 号 2.2；本指南 1.9"
       },
       {
         "name": "特有判据",
-        "value": "书目证据、章型、能力级刻度、对话四线、禁词、层级配额、风格基线",
-        "source": "逐条见第三章"
+        "value": "本指南第二、三、四章与 6.1 验收十四项",
+        "source": "本指南"
       },
       {
         "name": "裁剪",
-        "value": "一章一对话、试读不另立关口、提交双远端、记录载体",
-        "source": "逐条见 2.3"
+        "value": "一本一章一对话；试读不另立关口；无专门要求的书以 51 号手册加参数卡办理",
+        "source": "本指南 1.6、3.1"
       }
     ],
     "stage_outputs": [
       {
         "stage": "目的确立",
-        "deliverable": "{{本书这一关的产出}}",
-        "location": "{{入口文件哪一节}}",
-        "criterion": "{{判据}}",
-        "evidence": "{{证据}}"
+        "deliverable": "《题旨与依据》D-5-6 含研究对象与边界表",
+        "location": "入口文件·目的确立",
+        "criterion": "本指南 5.1、3.1；00 号 7.1",
+        "evidence": "研读记录、生成说明、两类审查回执"
       },
       {
         "stage": "原料选取",
-        "deliverable": "",
-        "location": "",
-        "criterion": "",
-        "evidence": ""
+        "deliverable": "《原料与承重句》D-5-7",
+        "location": "入口文件·原料选取",
+        "criterion": "本指南 5.2；00 号 7.2",
+        "evidence": "研读记录、生成说明、两类审查回执"
       },
       {
         "stage": "框架设计",
-        "deliverable": "",
-        "location": "",
-        "criterion": "",
-        "evidence": ""
+        "deliverable": "《框架与标题》D-5-8；读者回执 D-3-1-13",
+        "location": "入口文件·框架设计",
+        "criterion": "本指南 5.3；00 号 7.3；01 号规则集第 4 章",
+        "evidence": "形式关结果、读者回执"
       },
       {
         "stage": "正文编写",
-        "deliverable": "",
-        "location": "",
-        "criterion": "",
-        "evidence": ""
+        "deliverable": "《正文与工作记录》D-5-9 含书级手册正文六章与附录",
+        "location": "入口文件·正文编写",
+        "criterion": "本指南 5.4、2.1 至 2.8；00 号 7.4",
+        "evidence": "研读记录、生成说明、两类审查回执"
       },
       {
         "stage": "概念审查",
-        "deliverable": "",
-        "location": "",
-        "criterion": "",
-        "evidence": ""
+        "deliverable": "《概念一致性清单》D-5-10",
+        "location": "入口文件·概念审查",
+        "criterion": "本指南 5.5；00 号 7.5",
+        "evidence": "代理报告 D-3-5-5"
       },
       {
         "stage": "文字定稿",
-        "deliverable": "",
-        "location": "",
-        "criterion": "",
-        "evidence": ""
+        "deliverable": "《定稿与逐段处理表》D-5-11",
+        "location": "入口文件·文字定稿",
+        "criterion": "本指南 5.6；00 号 7.6",
+        "evidence": "形式关读数"
       },
       {
         "stage": "成稿交付",
-        "deliverable": "",
-        "location": "",
-        "criterion": "",
-        "evidence": ""
+        "deliverable": "《交付说明》D-5-12 含交付单与验收表",
+        "location": "入口文件·成稿交付",
+        "criterion": "本指南 5.7、6.1；00 号 7.7",
+        "evidence": "放行五样重算、验收表"
       }
     ],
     "stage_table": [
       {
         "stage": "目的确立",
         "guide_ref": "7.1",
-        "criteria_ref": "{{判据}}",
-        "example_ref": "{{范例节}}",
-        "deliverable": "{{本关产出}}"
+        "criteria_ref": "本指南 3.1、5.1",
+        "example_ref": "元手册不配范例（10 号 4.3）",
+        "deliverable": "《题旨与依据》D-5-6 含研究对象与边界表"
       },
       {
         "stage": "原料选取",
         "guide_ref": "7.2",
-        "criteria_ref": "",
-        "example_ref": "",
-        "deliverable": ""
+        "criteria_ref": "本指南 3.1、5.2",
+        "example_ref": "元手册不配范例（10 号 4.3）",
+        "deliverable": "《原料与承重句》D-5-7"
       },
       {
         "stage": "框架设计",
         "guide_ref": "7.3",
-        "criteria_ref": "",
-        "example_ref": "",
-        "deliverable": ""
+        "criteria_ref": "本指南 5.3、2.1",
+        "example_ref": "元手册不配范例（10 号 4.3）",
+        "deliverable": "《框架与标题》D-5-8；读者回执 D-3-1-13"
       },
       {
         "stage": "正文编写",
         "guide_ref": "7.4",
-        "criteria_ref": "",
-        "example_ref": "",
-        "deliverable": ""
+        "criteria_ref": "本指南 5.4、2.1 至 2.7",
+        "example_ref": "元手册不配范例（10 号 4.3）",
+        "deliverable": "《正文与工作记录》D-5-9 含书级手册正文六章与附录"
       },
       {
         "stage": "概念审查",
         "guide_ref": "7.5",
-        "criteria_ref": "",
-        "example_ref": "",
-        "deliverable": ""
+        "criteria_ref": "本指南 5.5、2.2",
+        "example_ref": "元手册不配范例（10 号 4.3）",
+        "deliverable": "《概念一致性清单》D-5-10"
       },
       {
         "stage": "文字定稿",
         "guide_ref": "7.6",
-        "criteria_ref": "",
-        "example_ref": "",
-        "deliverable": ""
+        "criteria_ref": "本指南 5.6、2.5、4.2",
+        "example_ref": "元手册不配范例（10 号 4.3）",
+        "deliverable": "《定稿与逐段处理表》D-5-11"
       },
       {
         "stage": "成稿交付",
         "guide_ref": "7.7",
-        "criteria_ref": "",
-        "example_ref": "",
-        "deliverable": ""
+        "criteria_ref": "本指南 5.7、6.1；附录 B",
+        "example_ref": "元手册不配范例（10 号 4.3）",
+        "deliverable": "《交付说明》D-5-12 含交付单与验收表"
       }
     ],
     "criteria_refs": [
       {
-        "name": "目的确立",
-        "ref": "{{判据}}"
+        "name": "目的确立 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "3.1 七样参数",
+        "start": 252,
+        "end": 266
+      },
+      {
+        "name": "目的确立 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "5.1 开工",
+        "start": 470,
+        "end": 472
+      },
+      {
+        "name": "原料选取 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "5.2 填参数与产出表",
+        "start": 474,
+        "end": 476
+      },
+      {
+        "name": "框架设计 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "5.3 写七关增补",
+        "start": 478,
+        "end": 480
+      },
+      {
+        "name": "框架设计 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "2.1 六章与附录",
+        "start": 151,
+        "end": 163
+      },
+      {
+        "name": "正文编写 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "5.4 绑基线",
+        "start": 482,
+        "end": 484
+      },
+      {
+        "name": "正文编写 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "2.7 第六章 特例与范例",
+        "start": 228,
+        "end": 235
+      },
+      {
+        "name": "概念审查 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "5.5 立特例",
+        "start": 486,
+        "end": 488
+      },
+      {
+        "name": "概念审查 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "2.2 第一章 总则",
+        "start": 165,
+        "end": 178
+      },
+      {
+        "name": "文字定稿 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "5.6 写附录",
+        "start": 490,
+        "end": 492
+      },
+      {
+        "name": "文字定稿 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "2.5 第四章 版式与章法",
+        "start": 205,
+        "end": 213
+      },
+      {
+        "name": "文字定稿 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "4.2 书级手册必须绑什么",
+        "start": 434,
+        "end": 445
+      },
+      {
+        "name": "成稿交付 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "5.7 自检与确认",
+        "start": 494,
+        "end": 498
+      },
+      {
+        "name": "成稿交付 判据",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "6.1 验收清单",
+        "start": 502,
+        "end": 519
       }
     ],
-    "template_refs": [],
-    "example_refs": [
+    "template_refs": [
       {
-        "name": "目的确立",
-        "ref": "{{范例节}}"
+        "name": "书级手册模板",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "附录 A 书级手册模板",
+        "start": 548,
+        "end": 599
+      },
+      {
+        "name": "验收表",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "附录 B 验收表",
+        "start": 601,
+        "end": 618
+      },
+      {
+        "name": "七样参数模板",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "3.1 七样参数",
+        "start": 252,
+        "end": 266
+      },
+      {
+        "name": "阶段产出表模板",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "3.2 阶段产出表",
+        "start": 268,
+        "end": 296
+      },
+      {
+        "name": "风格基线绑定",
+        "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+        "section_anchor": "4.2 书级手册必须绑什么",
+        "start": 434,
+        "end": 445
       }
-    ]
+    ],
+    "example_refs": []
   },
   "source_list": null,
   "placements": [],
   "overrides": {
-    "level_default": null,
+    "level_default": "良好",
     "crops": null,
     "gates": null,
     "reader_points": null,
@@ -188,6 +313,159 @@
     "reader_profile_trials": null,
     "final_readthrough": null
   },
-  "required_reading": [],
-  "generated_at": "2026-12-17T12:00:55"
+  "required_reading": [
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 252,
+      "end": 266,
+      "purpose": "书稿类书级手册判据·3.1 七样参数",
+      "section_anchor": "3.1 七样参数"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 470,
+      "end": 472,
+      "purpose": "书稿类书级手册判据·5.1 开工",
+      "section_anchor": "5.1 开工"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 474,
+      "end": 476,
+      "purpose": "书稿类书级手册判据·5.2 填参数与产出表",
+      "section_anchor": "5.2 填参数与产出表"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 478,
+      "end": 480,
+      "purpose": "书稿类书级手册判据·5.3 写七关增补",
+      "section_anchor": "5.3 写七关增补"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 151,
+      "end": 163,
+      "purpose": "书稿类书级手册判据·2.1 六章与附录",
+      "section_anchor": "2.1 六章与附录"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 482,
+      "end": 484,
+      "purpose": "书稿类书级手册判据·5.4 绑基线",
+      "section_anchor": "5.4 绑基线"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 228,
+      "end": 235,
+      "purpose": "书稿类书级手册判据·2.7 第六章 特例与范例",
+      "section_anchor": "2.7 第六章 特例与范例"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 486,
+      "end": 488,
+      "purpose": "书稿类书级手册判据·5.5 立特例",
+      "section_anchor": "5.5 立特例"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 165,
+      "end": 178,
+      "purpose": "书稿类书级手册判据·2.2 第一章 总则",
+      "section_anchor": "2.2 第一章 总则"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 490,
+      "end": 492,
+      "purpose": "书稿类书级手册判据·5.6 写附录",
+      "section_anchor": "5.6 写附录"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 205,
+      "end": 213,
+      "purpose": "书稿类书级手册判据·2.5 第四章 版式与章法",
+      "section_anchor": "2.5 第四章 版式与章法"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 434,
+      "end": 445,
+      "purpose": "书稿类书级手册判据·4.2 书级手册必须绑什么",
+      "section_anchor": "4.2 书级手册必须绑什么"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 494,
+      "end": 498,
+      "purpose": "书稿类书级手册判据·5.7 自检与确认",
+      "section_anchor": "5.7 自检与确认"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 502,
+      "end": 519,
+      "purpose": "书稿类书级手册判据·6.1 验收清单",
+      "section_anchor": "6.1 验收清单"
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 548,
+      "end": 599,
+      "purpose": "书稿类书级手册模板·书级手册模板",
+      "section_anchor": "附录 A 书级手册模板"
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 601,
+      "end": 618,
+      "purpose": "书稿类书级手册模板·验收表",
+      "section_anchor": "附录 B 验收表"
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 252,
+      "end": 266,
+      "purpose": "书稿类书级手册模板·七样参数模板",
+      "section_anchor": "3.1 七样参数"
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 268,
+      "end": 296,
+      "purpose": "书稿类书级手册模板·阶段产出表模板",
+      "section_anchor": "3.2 阶段产出表"
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+      "start": 434,
+      "end": 445,
+      "purpose": "书稿类书级手册模板·风格基线绑定",
+      "section_anchor": "4.2 书级手册必须绑什么"
+    }
+  ],
+  "generated_at": "2026-12-17T13:37:13"
 }

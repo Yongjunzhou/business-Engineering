@@ -230,25 +230,44 @@ def _is_empty_fill(v: str) -> bool:
     return (not s) or s in ("无", "—", "-") or s.startswith("无（") or s.startswith("无，")
 
 
+def _heading_lines(lines: list[str]) -> list[tuple[int, int, str]]:
+    """标题行（行号, 级别, 题文），跳过代码围栏内的行。"""
+    out: list[tuple[int, int, str]] = []
+    in_fence = False
+    for i, l in enumerate(lines, 1):
+        s = l.lstrip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = re.match(r"^(#{1,6})\s+(.+?)\s*$", l)
+        if m:
+            out.append((i, len(m.group(1)), m.group(2)))
+    return out
+
+
+def _span_end(lines: list[str], heads: list[tuple[int, int, str]], i: int, level: int) -> int:
+    end = len(lines)
+    for ln, lv, _ in heads:
+        if ln > i and lv <= level:
+            end = ln - 1
+            break
+    while end > i and not lines[end - 1].strip():
+        end -= 1
+    return end
+
+
 def _section_span(lines: list[str], anchor: str):
     """按节题定位行段；先找标题行，再退回首次出现的正文行。"""
     anchor = str(anchor or "").strip()
     if not anchor:
         return None
-    for i, l in enumerate(lines, 1):
-        m = re.match(r"^(#{1,6})\s+", l)
-        if not m or anchor not in l:
+    heads = _heading_lines(lines)
+    for i, level, title in heads:
+        if anchor not in title:
             continue
-        level = len(m.group(1))
-        end = len(lines)
-        for j in range(i + 1, len(lines) + 1):
-            m2 = re.match(r"^(#{1,6})\s+", lines[j - 1])
-            if m2 and len(m2.group(1)) <= level:
-                end = j - 1
-                break
-        while end > i and not lines[end - 1].strip():
-            end -= 1
-        return i, end
+        return i, _span_end(lines, heads, i, level)
     for i, l in enumerate(lines, 1):
         if anchor in l:
             end = i
@@ -261,20 +280,15 @@ def _section_span(lines: list[str], anchor: str):
 
 
 def _numbered_section(lines: list[str], num: str):
-    for i, l in enumerate(lines, 1):
-        m = re.match(r"^(#{2,4})\s+(\d+(?:\.\d+)+)\s+(.+?)\s*$", l)
-        if not m or m.group(2) != num:
+    heads = _heading_lines(lines)
+    for i, level, title in heads:
+        if level < 2 or level > 4:
             continue
-        level = len(m.group(1))
-        end = len(lines)
-        for j in range(i + 1, len(lines) + 1):
-            m2 = re.match(r"^(#{1,6})\s+", lines[j - 1])
-            if m2 and len(m2.group(1)) <= level:
-                end = j - 1
-                break
-        while end > i and not lines[end - 1].strip():
-            end -= 1
-        return {"anchor": f"{num} {m.group(3).strip()}", "start": i, "end": end}
+        m = re.match(r"^(\d+(?:\.\d+)+)\s+(.+?)$", title)
+        if not m or m.group(1) != num:
+            continue
+        return {"anchor": f"{num} {m.group(2).strip()}", "start": i,
+                "end": _span_end(lines, heads, i, level)}
     return None
 
 
@@ -341,7 +355,8 @@ def _parse_reader_points_table(tables: list[dict]) -> list[dict]:
     return []
 
 
-def _parse_refs_table(tables: list[dict], manual_path: Path, manual_rel: str) -> dict:
+def _parse_refs_table(tables: list[dict], manual_path: Path, manual_rel: str,
+                      type_name: str = "") -> dict:
     out = {"example_refs": [], "template_refs": [], "reading": []}
     for t in tables:
         h = t["header"]
@@ -379,7 +394,7 @@ def _parse_refs_table(tables: list[dict], manual_path: Path, manual_rel: str) ->
                     "start": start, "end": end})
                 out["reading"].append({
                     "kind": "类型模板", "path": rel, "start": start, "end": end,
-                    "purpose": f"研究报告模板·{name}", "section_anchor": anchor})
+                    "purpose": f"{type_name or '类型'}模板·{name}", "section_anchor": anchor})
         return out
     return out
 
@@ -480,7 +495,7 @@ def cmd_generate(args) -> int:
     overrides = {k: None for k in OVERRIDE_FIELDS}
     req: list[dict] = []
     try:
-        ref_pack = _parse_refs_table(tables, manual, manual_rel)
+        ref_pack = _parse_refs_table(tables, manual, manual_rel, type_name)
     except ValueError as exc:
         print(str(exc))
         return 1
@@ -489,7 +504,7 @@ def cmd_generate(args) -> int:
         if "section_anchor" in e:
             req.append({"kind": "类型判据", "path": e["path"], "start": e["start"],
                         "end": e["end"],
-                        "purpose": f"研究报告判据·{e['section_anchor']}",
+                        "purpose": f"{type_name or '类型'}判据·{e['section_anchor']}",
                         "section_anchor": e["section_anchor"]})
     ov_rows = _parse_override_rows(tables)
     if ov_rows is not None:
