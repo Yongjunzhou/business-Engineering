@@ -16,19 +16,18 @@ def han_count(text: str) -> int:
     return len(HAN_RE.findall(str(text or "")))
 
 
-def cells_plain(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
-
-
-def cells_emphasis(row: str) -> list[str]:
-    body = row.strip().strip("|")
-    return [c.strip().strip("*").strip() for c in body.split("|")]
-
-
 def cells_escaped(line: str) -> list[str]:
     s = line.strip().strip("|")
     parts = s.replace("\\|", "\x00").split("|")
     return [c.replace("\x00", "|").strip() for c in parts]
+
+
+def cells_plain(line: str) -> list[str]:
+    return cells_escaped(line)
+
+
+def cells_emphasis(row: str) -> list[str]:
+    return [c.strip("*").strip() for c in cells_escaped(row)]
 
 
 def table_blocks(lines):

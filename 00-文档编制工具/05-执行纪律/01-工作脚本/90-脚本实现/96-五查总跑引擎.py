@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
 import sys
 from collections import Counter
 from datetime import datetime, timedelta
@@ -22,25 +21,15 @@ from 脚本底座 import (  # noqa: E402
     FAIL, ROOT, SEC_RE, SKIP_WORDS, TOOL_DIR, WARN, Ledger, bigrams, col,
     dispatch_main, ensure_utf8, finding, find_table, find_task_root, load_profile, mtime_dt,
     new_run_id, normalize, parse_ranges, parse_start_end, parse_tables,
-    read_text, resolve_file, resolve_location, role_path, role_tables,
-    row_get, row_has, sha8, to_datetime,
+    read_jsonl, read_text, resolve_file, resolve_location, role_path,
+    role_tables, row_get, row_has, run_process, sha8, to_datetime,
 )
 import 模型30  # noqa: E402
 
 _RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "04-五查总跑.json"
-_RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
+_RULES = json.loads(read_text(_RULES_FILE))
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    FAIL, ROOT, SEC_RE, SKIP_WORDS, TOOL_DIR, WARN, Ledger,
-    bigrams, col, ensure_utf8, finding, find_table, find_task_root,
-    load_profile, mtime_dt, new_run_id, normalize, parse_ranges,
-    parse_start_end, parse_tables, read_text, resolve_file,
-    resolve_location, role_path, role_tables, row_get, row_has, sha8,
-    to_datetime,
-)
-import 模型30  # noqa: E402
 
 
 
@@ -211,15 +200,7 @@ def _model20_gap_check(gap: Path) -> str:
 def _model20_ledger_reads(task_root: Path) -> dict[str, dict]:
     p = task_root / "取证事件.jsonl"
     reads: dict[str, dict] = {}
-    if not p.is_file():
-        return reads
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
+    for rec in read_jsonl(p):
         if rec.get("event") == "read" and rec.get("read_id"):
             reads[str(rec["read_id"])] = rec
     return reads
@@ -234,7 +215,7 @@ def _model20_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
     outs: list[Path] = []
     if not raw_outs:
         out.append(finding(step, 齐查_NAME, "missing_output",
-                           "批次未登记本步正文产出；先由 11 开工发卡", severity=FAIL))
+                           "批次未登记本步正文产出；先由 批次管理 开工 发卡", severity=FAIL))
     for raw in raw_outs:
         p = Path(raw)
         if not p.is_absolute():
@@ -263,14 +244,14 @@ def _model20_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
         if why:
             out.append(finding(step, 真查_NAME, "cite_rows", why,
                                file=cite.name, severity=FAIL))
-        r = subprocess.run(
+        r = run_process(
             [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
              "读据核对", str(cite), "--task-root", str(task_root), "--require-read-id"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+            timeout=60)
         if r.returncode != 0:
             tail = "；".join(x for x in (r.stdout or r.stderr or "").splitlines() if x.strip())[-160:]
             out.append(finding(step, 真查_NAME, "cite_check",
-                               "引文定位未过 18 号核对" + (f"：{tail}" if tail else ""),
+                               "引文定位未过 证据核对 读据核对" + (f"：{tail}" if tail else ""),
                                file=cite.name, severity=FAIL))
     # 真查续：缺口登记必齐
     gap = _model20_find(task_root, step_dir, ("缺口登记.md",))
@@ -290,12 +271,12 @@ def _model20_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
     chk79 = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
     if not chk79.is_file():
         out.append(finding(step, 异查_NAME, "missing_check79",
-                           "缺 79-外部证据与模板核对.py；模板复制与自证空洞未真跑", severity=FAIL))
+                           "缺 05-证据核对.py；模板复制与自证空洞未真跑", severity=FAIL))
     else:
-        r = subprocess.run(
+        r = run_process(
             [sys.executable, str(chk79), "外部证据核对", "--task-root", str(task_root),
              "--step-dir", str(step_dir), "--require-external", "--hollow-root"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+            timeout=60)
         if r.returncode != 0:
             tail = "；".join(x for x in (r.stdout or r.stderr or "").splitlines() if x.strip())[-200:]
             out.append(finding(step, 异查_NAME, "external_or_template",
@@ -446,14 +427,14 @@ def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
         out.append(finding(step, 真查_NAME, "missing_generation_note",
                            "缺生成说明.md（模板 D-5-2）", severity=FAIL))
     else:
-        r = subprocess.run(
+        r = run_process(
             [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"),
              "生成说明核对", str(gen)],
-            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+            timeout=60)
         if r.returncode != 0:
             tail = "；".join(x for x in (r.stdout or r.stderr or "").splitlines() if x.strip())[-200:]
             out.append(finding(step, 真查_NAME, "generation_note",
-                               "生成说明未过 81 核对" + (f"：{tail}" if tail else ""),
+                               "生成说明未过 五查总跑 生成说明核对" + (f"：{tail}" if tail else ""),
                                file="生成说明.md", severity=FAIL))
     if not any(str(e.get("step")) == str(step) and str(e.get("read_id") or "").strip()
                for e in 模型30.read_events(task_root)):
@@ -470,7 +451,8 @@ def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
     return out
 
 
-def run_model30(steps: list[Path], task_root: Path, state: dict) -> int:
+def run_model30(steps: list[Path], task_root: Path, state: dict,
+                ledger: bool = True) -> int:
     by_step = {}
     for sd in steps:
         fs = _model30_check(sd, task_root, state)
@@ -478,33 +460,35 @@ def run_model30(steps: list[Path], task_root: Path, state: dict) -> int:
         warns = sum(1 for f in fs if f["severity"] == WARN)
         by_step[sd.name] = {"pass": fails == 0, "fail": fails, "warn": warns, "findings": fs}
     total_fail = sum(v["fail"] for v in by_step.values())
+    total_warn = sum(v["warn"] for v in by_step.values())
     print("== 五查总跑（模型 3.0）==")
     for step in sorted(by_step):
         v = by_step[step]
         print(f"步 {step}  {'通过' if v['pass'] else '未过'}  FAIL {v['fail']} / WARN {v['warn']}")
         for f in v["findings"]:
             print(f"  [{f['severity']}] {f['check']} {f['rule']}：{f['detail']}")
-    print(f"批次合计：{len(by_step)} 步，FAIL {total_fail}")
-    try:
-        Ledger(task_root / "五查运行台账.jsonl").append({
-            "event": "run",
-            "run_id": new_run_id(),
-            "command": " ".join(sys.argv),
-            "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "role": "writer",
-            "mode": "strict",
-            "profile": str(state.get("profile") or "doc-authoring"),
-            "batch": str(state.get("batch") or ""),
-            "root": str(task_root),
-            "exit": 0 if total_fail == 0 else 1,
-            "summary": {"steps": len(by_step), "fail": total_fail, "warn": 0},
-            "steps": {
-                k: {"pass": v["pass"], "fail": v["fail"], "warn": v["warn"]}
-                for k, v in by_step.items()
-            },
-        })
-    except Exception:
-        pass
+    print(f"批次合计：{len(by_step)} 步，FAIL {total_fail}，WARN {total_warn}")
+    if ledger:
+        try:
+            Ledger(task_root / "五查运行台账.jsonl").append({
+                "event": "run",
+                "run_id": new_run_id(),
+                "command": " ".join(sys.argv),
+                "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "role": "writer",
+                "mode": "strict",
+                "profile": str(state.get("profile") or "doc-authoring"),
+                "batch": str(state.get("batch") or ""),
+                "root": str(task_root),
+                "exit": 0 if total_fail == 0 else 1,
+                "summary": {"steps": len(by_step), "fail": total_fail, "warn": total_warn},
+                "steps": {
+                    k: {"pass": v["pass"], "fail": v["fail"], "warn": v["warn"]}
+                    for k, v in by_step.items()
+                },
+            })
+        except Exception:
+            pass
     return 1 if total_fail else 0
 
 
@@ -557,7 +541,7 @@ def _main_五查总跑() -> int:
         if not steps:
             print("未找到模型 3.0 步目录（需含路由卡.md 或 引文定位.md 的 1 至 7 步目录）")
             return 2
-        return run_model30(steps, task_root, state)
+        return run_model30(steps, task_root, state, ledger=not args.no_ledger)
     if str(state.get("model_version") or "") == "2.0":
         if args.root and not steps:
             steps = discover_model20(root)
@@ -824,10 +808,9 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
     for key, command_file, subcommand in _RULES["五查总跑"]["PROFILE_CHECKS"]:
         if not profile.get(key) or not p_result:
             continue
-        r = subprocess.run(
+        r = run_process(
             [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / command_file),
              subcommand, str(p_result), "--task-root", str(task_root)],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=60,
         )
         if r.returncode != 0:
@@ -841,7 +824,7 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
 def 齐查_main() -> int:
     ensure_utf8()
     if len(sys.argv) < 2:
-        print("用法：python 01-五查总跑.py 齐查 <步目录> [--profile 档型]")
+        print("用法：python 04-五查总跑.py 齐查 <步目录> [--profile 档型]")
         return 2
     profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
                            if "--profile" in sys.argv else None)
@@ -989,12 +972,11 @@ def 真查_run(step_dir, ctx: dict) -> list[dict]:
             cmd += ["--snapshot-dir", str(snap)]
         if (ctx.get("profile") or {}).get("read_id_required"):
             cmd += ["--task-root", str(ctx.get("task_root") or ""), "--require-read-id"]
-        r = subprocess.run(cmd, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace")
+        r = run_process(cmd, timeout=120)
         if r.returncode != 0:
             tail = [x for x in (r.stdout or "").strip().splitlines() if x][-3:]
             out.append(finding(step, 真查_NAME, "check09",
-                               f"09 号退出 {r.returncode}：{' / '.join(tail)}",
+                               f"证据核对 读据核对 退出 {r.returncode}：{' / '.join(tail)}",
                                file=src.name, severity=FAIL))
 
     return out
@@ -1028,7 +1010,7 @@ def uniqueness(steps: list[Path], profile: dict | None = None) -> list[dict]:
 def 真查_main() -> int:
     ensure_utf8()
     if len(sys.argv) < 2:
-        print("用法：python 01-五查总跑.py 真查 <步目录> [--snapshot-dir DIR] [--profile 档型]")
+        print("用法：python 04-五查总跑.py 真查 <步目录> [--snapshot-dir DIR] [--profile 档型]")
         return 2
     profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
                            if "--profile" in sys.argv else None)
@@ -1209,7 +1191,7 @@ def 咬查_run(step_dir, ctx: dict) -> list[dict]:
 def 咬查_main() -> int:
     ensure_utf8()
     if len(sys.argv) < 2:
-        print("用法：python 01-五查总跑.py 咬查 <步目录> [--strict] [--profile 档型]")
+        print("用法：python 04-五查总跑.py 咬查 <步目录> [--strict] [--profile 档型]")
         return 2
     profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
                            if "--profile" in sys.argv else None)
@@ -1331,7 +1313,7 @@ def 落查_run(step_dir, ctx: dict) -> list[dict]:
 def 落查_main() -> int:
     ensure_utf8()
     if len(sys.argv) < 2:
-        print("用法：python 01-五查总跑.py 落查 <步目录> [--strict] [--profile 档型]")
+        print("用法：python 04-五查总跑.py 落查 <步目录> [--strict] [--profile 档型]")
         return 2
     profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
                            if "--profile" in sys.argv else None)
@@ -1483,7 +1465,7 @@ def 异查_run(step_dir, ctx: dict) -> list[dict]:
 def 异查_main() -> int:
     ensure_utf8()
     if len(sys.argv) < 2:
-        print("用法：python 01-五查总跑.py 异查 <批次根目录> [--profile 档型]")
+        print("用法：python 04-五查总跑.py 异查 <批次根目录> [--profile 档型]")
         return 2
     profile = load_profile(sys.argv[sys.argv.index("--profile") + 1]
                            if "--profile" in sys.argv else None)
@@ -1503,9 +1485,6 @@ CHECKS = {
 }
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import FAIL, finding, parse_tables, read_text  # noqa: E402
-
 PLACEHOLDER = re.compile(r"(待填|待补|TBD|TODO|占位)")
 
 
@@ -1515,7 +1494,7 @@ def _main_生成说明核对() -> int:
     except Exception:
         pass
     if len(sys.argv) < 2:
-        print("用法：python 81-生成说明核对.py <步目录或生成说明.md>")
+        print("用法：python 04-五查总跑.py 生成说明核对 <步目录或生成说明.md>")
         return 2
     target = Path(sys.argv[1])
     if target.is_dir():

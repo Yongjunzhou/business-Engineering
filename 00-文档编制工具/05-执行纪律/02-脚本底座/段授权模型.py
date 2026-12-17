@@ -3,7 +3,7 @@
 """段授权模型：停点推定、停点清单、段范围与签署核对。
 
 本模块只做纯计算与只读台账，不写工作项状态，不写台账。
-写入点只有 11-批次开工.py 与 12-路由发卡.py；03-收工检查.py 只读。
+写入点为 批次管理 开工 与 批次管理 发卡；03-收工检查.py 只读。
 """
 
 from __future__ import annotations
@@ -14,7 +14,8 @@ from datetime import datetime
 from pathlib import Path
 
 from 脚本底座 import (
-    open_red_card, parse_tables, read_json_file, read_text, sha8, step_by_id,
+    atomic_write_text, find_entry_file as _find_entry_file, open_red_card,
+    parse_tables, read_json_file, read_text, sha8, step_by_id,
 )
 
 STOP_TYPES = ("开工确认", "中间停点", "最终验收", "例外")
@@ -144,11 +145,7 @@ def segment_end(manifest: dict, start_step, grade: str = "") -> dict | None:
 
 
 def find_entry_file(task_root) -> Path | None:
-    root = Path(task_root)
-    for cand in (root / "10-入口" / "00-入口文件.md", root / "入口文件.md"):
-        if cand.is_file():
-            return cand
-    return None
+    return _find_entry_file(task_root)
 
 
 def read_grade(task_root) -> str:
@@ -295,8 +292,7 @@ def write_stop_list(task_root, mapped: list[dict], source: str, source_fp: str,
         "grade": grade,
         "rows": mapped,
     }
-    out.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-                   encoding="utf-8")
+    atomic_write_text(out, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
     return out
 
 

@@ -8,17 +8,12 @@ import json
 import re
 from pathlib import Path
 
-from 脚本底座 import ROOT, parse_tables, read_text, sha8
+from 脚本底座 import ROOT, find_entry_file, parse_tables, read_text, sha8
 
 FP_RE = re.compile(r"^[0-9a-fA-F]{8}$")
 
 
-def entry_file(task_root) -> Path | None:
-    root = Path(task_root)
-    for cand in (root / "10-入口" / "00-入口文件.md", root / "入口文件.md"):
-        if cand.is_file():
-            return cand
-    return None
+entry_file = find_entry_file
 
 
 def read_sources(task_root) -> list[dict]:
@@ -83,5 +78,5 @@ def source_problems(task_root) -> list[str]:
         if (str(p), actual) in done:
             continue
         out.append(f"依据版本变了：{r['path']} 登记 {r['fp']}，现行 {actual}；"
-                   "先 30 依据 登记换版")
+                   "先 批次管理 依据 登记换版")
     return out

@@ -17,9 +17,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import ensure_stdio, read_payload  # noqa: E402
+from _钩子共用 import read_payload  # noqa: E402
 from 脚本底座 import ROOT, Ledger, parse_prompt_header, sha8  # noqa: E402
 import 模型30  # noqa: E402
+import legacy20  # noqa: E402
 
 REVIEW_MARKERS = ("审查结论", "发现清单", "退回", "补正", "判留", "转裁定", "不通过", "风险档")
 
@@ -105,7 +106,11 @@ def main() -> int:
 
     cwd = Path(data.get("cwd") or ROOT).resolve()
     task_raw = str(header.get("任务根") or header.get("审阅根") or "").strip()
-    task_root = (cwd / task_raw).resolve() if task_raw and not Path(task_raw).is_absolute() else (Path(task_raw).resolve() if task_raw else cwd)
+    if task_raw:
+        p = Path(task_raw)
+        task_root = p.resolve() if p.is_absolute() else (cwd / p).resolve()
+    else:
+        task_root = cwd
 
     if mode == "助力":
         ledger = task_root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
@@ -218,7 +223,6 @@ def main() -> int:
             "ts": now,
         })
         return 0
-    import legacy20  # noqa: E402
     return legacy20.legacy_subagent_closeout(mode, header, task_root, receipt, text, agent_id)
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """工作项状态：四对象里的工作项、焦点与状态迁移。
 
-状态文件放任务根 `工作项状态.json`；只由 11、30、31 写，AI 不直写。
+状态文件放任务根 `工作项状态.json`；只由 批次管理 等脚本写，AI 不直写。
 """
 
 from __future__ import annotations
@@ -11,6 +11,8 @@ import json
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
+
+from 脚本底座 import atomic_write_text
 
 
 def state_path(task_root) -> Path:
@@ -31,9 +33,8 @@ def read_state(task_root) -> dict:
 
 
 def write_state(task_root, data: dict) -> None:
-    p = state_path(task_root)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    atomic_write_text(state_path(task_root),
+                      json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
 def new_work_item(task_root, work_item: str, document: str, mode: str,
@@ -156,7 +157,7 @@ def issue_segment(task_root, work_item: str, confirmer: str, start_step: str,
                   prev_stop_id: str = "", prev_sign_nonce: str = "",
                   basis: str = "", ttl_hours: int = 8,
                   nonce: str = "") -> dict | None:
-    """签发一条段授权。只由 11、12 调用；AI 不直写。"""
+    """签发一条段授权。只由 批次管理 开工 与 批次管理 发卡 调用；AI 不直写。"""
     data = read_state(task_root)
     rec = data["work_items"].get(work_item)
     if not rec:

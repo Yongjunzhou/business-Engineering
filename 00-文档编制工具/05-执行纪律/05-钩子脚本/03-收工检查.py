@@ -9,31 +9,19 @@ from __future__ import annotations
 
 import json
 import os
-import re
-import shlex
 import subprocess
-import uuid
 import sys
-from datetime import datetime
-from datetime import date
 from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
-from _钩子共用 import active_state, ensure_stdio, marker_state, read_payload, run_checks  # noqa: E402
+from _钩子共用 import active_state, marker_state, read_payload, run_checks  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    ROOT, atomic_write_text, exempted, find_process_doc, find_table,
-    first_unpassed, load_profile, new_run_id, open_red_card, parse_split_sheet,
-    parse_tables, read_progress, read_text, resolve_location, row_get,
-    set_progress, sha8, split_sheet_ok, step_by_id, stop_event,
-    execution_discipline_hash,
+    exempted, execution_discipline_hash, first_unpassed, new_run_id, read_progress,
+    read_text, set_progress,
 )
-from 段授权模型 import (  # noqa: E402
-    final_accept_step, get_segment, grade_consistency_problem, grade_stop_set,
-    registered_pause, stop_confirm_recorded, stop_set_from_state, step_index,
-)
-from 来源锁 import source_problems  # noqa: E402
+from 段授权模型 import grade_consistency_problem  # noqa: E402
 import 模型30  # noqa: E402
 import legacy20  # noqa: E402
 from legacy20 import (  # noqa: E402
@@ -131,7 +119,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
 
     card = step_dir / "路由卡.md"
     if not card.is_file():
-        return block(f"步 {step} 缺路由卡；先按 11/12 发卡")
+        return block(f"步 {step} 缺路由卡；先按 批次管理 开工 或 批次管理 发卡")
     if "本步产出将接受独立审查" not in read_text(card):
         return block(f"步 {step} 路由卡缺「本步产出将接受独立审查」栏；按 00 号 6.8 重发步骤卡")
 
@@ -150,7 +138,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         if not res.get("ok"):
             return block(f"步 {step} 必读依据读迹未齐：\n"
                          + 模型30.format_read_missing(res)
-                         + "\n先按路由卡必读依据清单用 15-取证工具 取引句留读迹与 read_id，"
+                         + "\n先按路由卡必读依据清单用 取证发布 取引句 留读迹与 read_id，"
                            "写研读记录后再收工。")
         if phase == "待读依据" and 模型30.advance_read_phase(st):
             return allow(f"步 {step} 必读依据读迹与研读记录齐；阶段转 可产出。")

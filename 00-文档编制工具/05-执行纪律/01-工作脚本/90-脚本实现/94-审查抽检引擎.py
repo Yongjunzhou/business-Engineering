@@ -22,41 +22,23 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    FAIL, ROOT, TOOL_DIR, dispatch_main, ensure_utf8, find_process_doc, find_task_root,
-    normalize, parse_tables, process_doc_filename, read_text, session_id,
+    FAIL, ROOT, TOOL_DIR, count_checks, dispatch_main, ensure_utf8,
+    find_process_doc, find_task_root, normalize, parse_tables,
+    process_doc_filename, read_jsonl, read_text, run_process, session_id,
     sha8, sha8_text,
 )
 from 核查共用 import (  # noqa: E402
     cell_exact as _cell_exact, cells_plain as cells, prose_plain_lines,
     table_with as _table_with,
 )
+from 模型30 import parse_receipt_text, receipt_problems  # noqa: E402
 
 _RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "03-审查抽检.json"
-_RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, find_task_root, parse_tables, read_text  # noqa: E402
+_RULES = json.loads(read_text(_RULES_FILE))
 
 REQUIRED_SECTIONS = tuple(_RULES["审查抽检"]["REQUIRED_SECTIONS"])
 DISPOSITIONS = set(_RULES["审查抽检"]["DISPOSITIONS"])
 EMPTY_WORDS = set(_RULES["审查抽检"]["EMPTY_WORDS"])
-CHECK_MARKS = re.compile(r"[①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳]")
-
-
-def count_checks(cell: str) -> int:
-    """数一路的检查项。先认圈号；没有圈号按分号、顿号切；仍只有一段按一条算。
-
-    不按逗号切：一条检查项里常带逗号，按逗号切会把一条数成两条。
-    """
-    s = cell.strip()
-    if not s:
-        return 0
-    marks = CHECK_MARKS.findall(s)
-    if marks:
-        return len(marks)
-    parts = [p for p in re.split(r"[；;、]", s) if p.strip()]
-    return len(parts) if len(parts) > 1 else 1
 
 
 def find_file(base: Path, name: str) -> Path:
@@ -88,12 +70,15 @@ def table_by_header(tables, *cols):
     return _table_with(tables, *cols)
 
 
+def table_with(tables, *cols):
+    return _table_with(tables, *cols)
+
+
 def rows_of(t):
     return [c for _, c in t["rows"]] if t else []
 
 
-def get_回执(cells, header, name):
-    return _cell_exact(cells, header, name)
+get_回执 = _cell_exact
 
 
 def parse_location(text: str):
@@ -104,31 +89,15 @@ def parse_location(text: str):
 
 
 def read_ids_from_ledger(task_root: Path) -> set[str]:
-    ids = set()
     p = find_file(task_root, "取证事件.jsonl")
-    if not p.is_file():
-        return ids
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        try:
-            d = json.loads(line)
-        except Exception:
-            continue
-        if d.get("read_id"):
-            ids.add(str(d["read_id"]))
-    return ids
+    return {str(d["read_id"]) for d in read_jsonl(p) if d.get("read_id")}
 
 
 def run_ids_from_ledger(task_root: Path) -> set[str]:
     ids = set()
     for name in ("五查运行台账.jsonl", "取证事件.jsonl"):
         p = find_file(task_root, name)
-        if not p.is_file():
-            continue
-        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-            try:
-                d = json.loads(line)
-            except Exception:
-                continue
+        for d in read_jsonl(p):
             if d.get("run_id"):
                 ids.add(str(d["run_id"]))
     return ids
@@ -167,7 +136,6 @@ def _main_回执核对() -> int:
 
     # 模型 3.0：D-5-3 回执，十栏目加核对项、发现清单两张表。
     if "毒样报出情况" in text or "审查会话号与父会话号" in text:
-        from 模型30 import parse_receipt_text, receipt_problems  # noqa: E402
         pr = parse_receipt_text(text)
         fails: list[str] = list(receipt_problems(pr))
         fields = pr.get("fields") or {}
@@ -476,9 +444,6 @@ def _main_回执核对() -> int:
     return 1 if fails else 0
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-
-
 def _main_毒样() -> int:
     if len(sys.argv) < 2 or sys.argv[1] not in 子命令_毒样:
         print(__doc__)
@@ -495,8 +460,7 @@ def run(root: str, extra: list[str], profile: str = "doc-authoring") -> subproce
     cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"),
            "总跑", "--root", root,
            "--mode", "legacy", "--no-ledger", "--no-09", "--profile", profile] + extra
-    return subprocess.run(cmd, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+    return run_process(cmd, timeout=120)
 
 
 def 回归_main() -> int:
@@ -519,12 +483,7 @@ def 回归_main() -> int:
                 p_bad += 1
     covered = (p_bad / p_steps) if p_steps else 0.0
 
-    c = subprocess.run(
-        [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"),
-         "总跑", args.clean,
-         "--mode", "legacy", "--no-ledger", "--profile", args.profile],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-    )
+    c = run(args.clean, [], args.profile)
     c_ok = c.returncode == 0
 
     print(f"正样：{p_steps} 步，未过 {p_bad} 步，覆盖率 {covered:.0%}")
@@ -884,9 +843,6 @@ def 语义_main() -> int:
     "出题": 出题_main,
     "语义": 语义_main,
 }
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 
 
 def _main_抽检() -> int:
@@ -1415,14 +1371,7 @@ def 毒样核对_main() -> int:
 }
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    ensure_utf8, find_process_doc, parse_tables, read_text,
-)
-
-
-def get_读者(cells, header, name):
-    return _cell_exact(cells, header, name)
+get_读者 = _cell_exact
 
 
 def _main_读者回执() -> int:
@@ -1636,14 +1585,7 @@ def _main_读者回执() -> int:
     return 1 if fails else 0
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    ensure_utf8, find_process_doc, parse_tables, read_text,
-)
-
-
-def get_改题(cells, header, name):
-    return _cell_exact(cells, header, name)
+get_改题 = _cell_exact
 
 
 def _main_改题回填() -> int:
@@ -1732,9 +1674,6 @@ def _main_改题回填() -> int:
     return 1 if fails else 0
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-
-
 def _main_读者提示词() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -1782,7 +1721,6 @@ def _main_读者提示词() -> int:
                 titles.append(cells[i].strip())
 
     if args.kind == "body":
-        import hashlib
         fp = hashlib.sha256(src.read_bytes()).hexdigest()[:8]
         lines = [
             f"读者提示词 {args.route}",
@@ -1810,10 +1748,10 @@ def _main_读者提示词() -> int:
             "你未参与这份文档的编写。只读下列标题，不读正文，不猜作者结论。",
             "请逐块用一句话说“这一部分讲什么”；逐节标出补字、猜词、回看、说不出口；",
             "卡住的题只给题面改法，不改判据。",
-        "",
-        "| 序号 | 标题 |",
-        "|---|---|",
-    ]
+            "",
+            "| 序号 | 标题 |",
+            "|---|---|",
+        ]
     for i, title in enumerate(titles, 1):
         lines.append(f"| {i} | {title} |")
     if args.kind != "body":
@@ -1834,9 +1772,6 @@ def _main_读者提示词() -> int:
     return 0
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ROOT, ensure_utf8, normalize, parse_tables, read_text, sha8  # noqa: E402
-
 CLASSES = set(_RULES["审查抽检"]["CLASSES"])
 TOOL_WORDS = tuple(_RULES["审查抽检"]["TOOL_WORDS"])
 CARD_PATH = ROOT / "00-文档编制工具" / "03-形式扫描" / "02-扫描判据卡.md"
@@ -1848,12 +1783,7 @@ CLEAN_REASON = _RULES["审查抽检"]["CLEAN_REASON"]
 CRITERION_WORDS = tuple(_RULES["审查抽检"]["CRITERION_WORDS"])
 
 
-def get_扫描(cells, header, name):
-    return _cell_exact(cells, header, name)
-
-
-def table_with(tables, *cols):
-    return _table_with(tables, *cols)
+get_扫描 = _cell_exact
 
 
 def prose_lines(path: Path) -> list[int]:
@@ -2066,9 +1996,6 @@ def _main_扫描裁定() -> int:
     return 1 if fails else 0
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-
-
 def _main_二遍提示词() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -2120,9 +2047,6 @@ def _main_二遍提示词() -> int:
     print(f"判据卡指纹 {fp}")
     return 0
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
 WHITELIST = dict(_RULES["审查抽检"]["WHITELIST"])
 MIN_ROWS = _RULES["审查抽检"]["MIN_ROWS"]

@@ -1,27 +1,32 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""取证：取引句与发布产出。\n\n用法：\n    python 15-取证工具.py 取引句 --step 1.2 --file <源文件> --lines 573-577 --for "内涵与道理" --task-root <任务根> [--match 关键词]\n    python 15-取证工具.py 发布 --step 1.2 --from <暂存稿> --out <产出路径> --task-root <任务根>\n    python 15-取证工具.py 发布链 --step 1.2 --stage-dir <暂存目录> --task-root <任务根> [--dry-run]
-    python 15-取证工具.py 读据行 --task-root <任务根> --read-id r1 [--read-id r2] [--out <文件>]
-    python 15-取证工具.py 偏差 --task-root <任务根> --step 1.2 [--json]"""
+"""取证：取引句与发布产出。
+
+用法：
+    python 03-取证发布.py 取引句 --step 1.2 --file <源文件> --lines 573-577 --for "内涵与道理" --task-root <任务根> [--match 关键词]
+    python 03-取证发布.py 发布 --step 1.2 --from <暂存稿> --out <产出路径> --task-root <任务根>
+    python 03-取证发布.py 发布链 --step 1.2 --stage-dir <暂存目录> --task-root <任务根> [--dry-run]
+    python 03-取证发布.py 读据行 --task-root <任务根> --read-id r1 [--read-id r2] [--out <文件>]
+    python 03-取证发布.py 偏差 --task-root <任务根> --step 1.2 [--json]
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
 import re
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    Ledger, active_state, atomic_write_text, claim_document, document_conflict,
-    ensure_utf8, find_task_root, new_run_id, owner_session, parse_ranges,
-    find_process_doc, publish_stages, read_text, session_id, sha8, state_at,
+    Ledger, ensure_utf8, find_process_doc, find_task_root, new_run_id,
+    parse_ranges, publish_stages, read_json_file, read_text, run_process, sha8,
 )
 
 REPO = Path(__file__).resolve().parents[4]
+BROKER = Path(__file__).resolve().parents[2] / "08-发布代理" / "04-发布代理.py"
 
 
 def resolve_input(text: str, task_root: Path) -> Path:
@@ -150,9 +155,8 @@ def 发布_main() -> int:
 
     task_root = Path(args.task_root).resolve()
 
-    broker = Path(__file__).resolve().parents[2] / "08-发布代理" / "04-发布代理.py"
-    if not broker.is_file():
-        print(f"发布 broker 不存在：{broker}；正本只由 broker 写，拒发布。")
+    if not BROKER.is_file():
+        print(f"发布 broker 不存在：{BROKER}；正本只由 broker 写，拒发布。")
         return 2
 
     payload = {
@@ -163,38 +167,23 @@ def 发布_main() -> int:
         "revision": args.revision,
         "reason": args.reason.strip(),
     }
-    state_file = task_root / "批次状态.json"
-    if state_file.is_file():
-        try:
-            st = json.loads(state_file.read_text(encoding="utf-8"))
-        except Exception:
-            st = {}
-        for key in ("nonce", "token_expires"):
-            if st.get(key):
-                payload[key] = st[key]
-    r = subprocess.run(
-        [sys.executable, str(broker), "正本"],
-        input=json.dumps(payload, ensure_ascii=False),
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-    )
-    if r.stdout:
-        sys.stdout.write(r.stdout)
-    if r.stderr:
-        sys.stderr.write(r.stderr)
-    return r.returncode
+    st = read_json_file(task_root / "批次状态.json")
+    for key in ("nonce", "token_expires"):
+        if st.get(key):
+            payload[key] = st[key]
+    return _broker(payload)
 
 INFRA = ("路由卡", "停点动作清单", "审查拆分单", "修订说明")
 INFRA_RECEIPT = ("审查回执", "冷读回执", "对抗回执", "代理回执", "回执-R", "回执R")
 
 
 def _broker(payload: dict) -> int:
-    broker = Path(__file__).resolve().parents[2] / "08-发布代理" / "04-发布代理.py"
-    if not broker.is_file():
-        print(f"发布 broker 不存在：{broker}；正本只由 broker 写，拒发布。")
+    if not BROKER.is_file():
+        print(f"发布 broker 不存在：{BROKER}；正本只由 broker 写，拒发布。")
         return 2
-    r = subprocess.run(
-        [sys.executable, str(broker), "正本"], input=json.dumps(payload, ensure_ascii=False),
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
+    r = run_process(
+        [sys.executable, str(BROKER), "正本"],
+        input_text=json.dumps(payload, ensure_ascii=False), timeout=120,
     )
     if r.stdout:
         sys.stdout.write(r.stdout)
@@ -285,10 +274,7 @@ def 发布链_main() -> int:
         }
         st = task_root / "批次状态.json"
         if st.is_file():
-            try:
-                sd = json.loads(st.read_text(encoding="utf-8"))
-            except Exception:
-                sd = {}
+            sd = read_json_file(st)
             for k in ("nonce", "token_expires"):
                 if sd.get(k):
                     payload[k] = sd[k]

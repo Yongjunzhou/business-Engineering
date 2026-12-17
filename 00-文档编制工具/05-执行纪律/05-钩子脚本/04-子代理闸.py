@@ -13,79 +13,20 @@
 
 from __future__ import annotations
 
-import hashlib
-import json
-import re
 import sys
-from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import (
-    active_state, deny_pre_tool as deny, ensure_stdio, is_under, read_payload,
-)  # noqa: E402
-from 脚本底座 import (  # noqa: E402
-    ROOT, Ledger, parse_prompt_header, parse_split_sheet,
-    range_targets, read_text, split_sheet_ok, validate_ranges,
+from _钩子共用 import (  # noqa: E402
+    active_state, deny_pre_tool as deny, is_under, read_payload,
 )
+from 脚本底座 import ROOT, parse_prompt_header  # noqa: E402
 import 模型30  # noqa: E402
 import legacy20  # noqa: E402
+from legacy20 import independent_ok, record, resolve, task_ok  # noqa: E402
 
 ASSIST_OUTPUTS = ("材料", "探索", "命令输出", "读数", "扫描")
-
-
-def resolve(raw: str, bases: list[Path], must_exist: bool = False) -> Path:
-    p = Path(raw)
-    if p.is_absolute():
-        return p.resolve()
-    for base in bases:
-        cand = (Path(base) / raw).resolve()
-        if cand.exists():
-            return cand
-    cand = (Path(bases[0]) / raw).resolve()
-    return cand
-
-
-def task_ok(text: str) -> bool:
-    s = (text or "").strip()
-    if not s:
-        return False
-    prefixes = ("工作项", "批次", "用户指令", "确认人", "任务单")
-    return any(s.startswith(p) and len(s) > len(p) for p in prefixes)
-
-
-def independent_ok(text: str) -> bool:
-    s = (text or "").strip().lower()
-    if not s:
-        return False
-    return not any(n in s for n in ("不独立", "否", "无", "no"))
-
-
-def ledger_path(root: Path) -> Path:
-    p = root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
-    p.parent.mkdir(parents=True, exist_ok=True)
-    return p
-
-
-def record(root: Path, mode: str, header: dict, receipt: Path | None,
-           target: Path | None, route: str, prompt: str, sid: str) -> None:
-    Ledger(ledger_path(root)).append({
-        "event": "start",
-        "mode": mode,
-        "route": route,
-        "task_root": str(root),
-        "target": str(target) if target else "",
-        "receipt": str(receipt) if receipt else "",
-        "task": header.get("任务", "") or header.get("授权", ""),
-        "output": header.get("产出", ""),
-        "independent": header.get("独立", ""),
-        "review_class": header.get("类别", "") or header.get("审查类别", ""),
-        "round": 模型30.parse_round(header.get("轮次")) or "",
-        "prompt_hash": hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:16],
-        "session": sid,
-        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-    })
 
 
 def v3_gate(header: dict, prompt: str, data: dict, st: dict,
@@ -223,39 +164,6 @@ def assist_mode(header: dict, prompt: str, data: dict) -> int:
     return 0
 
 
-def scan_mode(header: dict, prompt: str, data: dict) -> int:
-    """独立扫描代理：模型 3.0 可产出/待修改阶段可用，只记台账不核回执。
-
-    头行：模式: 扫描 ／ 任务: 工作项/批次/用户指令 ／ 独立: 是 ／ 产出件: <正文或扫描单>
-    """
-    sid = str(data.get("session_id") or "").strip()
-    cwd = Path(data.get("cwd") or ROOT).resolve()
-    errors: list[str] = []
-    _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
-    if st and str(st.get("model_version") or "") == "3.0":
-        phase = str(st.get("phase") or "")
-        if phase not in ("可产出", "待修改", "待读依据"):
-            return deny(f"模型 3.0 扫描代理只许在待读依据、可产出或待修改阶段用；当前阶段 {phase or '空'}")
-    task = str(header.get("任务") or header.get("授权") or "").strip()
-    if not task:
-        errors.append("扫描缺任务来源：任务: <工作项/批次/用户指令>")
-    elif not task_ok(task):
-        errors.append("扫描任务来源写法不合：以工作项、批次、用户指令或确认人开头")
-    if not independent_ok(str(header.get("独立") or "")):
-        errors.append("扫描缺独立声明：独立: 是")
-    out_raw = str(header.get("产出件") or header.get("目标") or "").strip()
-    if not out_raw:
-        errors.append("扫描缺产出件：产出件: <正文或扫描单>")
-    task_root = resolve(str(header.get("任务根") or ""), [cwd, ROOT]) if header.get("任务根") else cwd
-    target = resolve(out_raw, [task_root, cwd, ROOT]) if out_raw else None
-    if target is not None and not target.exists():
-        errors.append(f"产出件打不开：{out_raw}")
-    if errors:
-        return deny("独立扫描代理未过：\n" + "\n".join(f"- {e}" for e in errors))
-    record(task_root, "扫描", header, None, target, "扫描", prompt, sid)
-    return 0
-
-
 def main() -> int:
     data = read_payload()
     if not data:
@@ -276,8 +184,6 @@ def main() -> int:
         return legacy20.single_mode(header, prompt, data)
     if mode == "助力":
         return assist_mode(header, prompt, data)
-    if mode == "扫描":
-        return scan_mode(header, prompt, data)
     if mode in ("拆分", ""):
         return legacy20.split_mode(header, prompt, data)
     return deny("模式只写「拆分」「单件」「助力」；旧「扫描」并入助力，产出类型写扫描；现在的写法是：" + mode)

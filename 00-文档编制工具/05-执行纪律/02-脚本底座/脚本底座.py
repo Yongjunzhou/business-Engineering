@@ -306,6 +306,128 @@ def read_text(path) -> str:
     return Path(path).read_text(encoding="utf-8", errors="replace")
 
 
+def read_jsonl(path) -> list[dict]:
+    """逐行读 JSONL，跳过空行与坏行；文件不在给空表。"""
+    p = Path(path)
+    if not p.is_file():
+        return []
+    out: list[dict] = []
+    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+        if not line.strip():
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if isinstance(rec, dict):
+            out.append(rec)
+    return out
+
+
+def read_json_file(path) -> dict:
+    p = Path(path)
+    if not p.is_file():
+        return {}
+    try:
+        d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def run_process(args, *, input_text: str | None = None, timeout: float = 60,
+                cwd=None, env=None) -> subprocess.CompletedProcess:
+    """跑子命令并收输出；超时或起不来按失败（退出码 2）回，不抛栈。"""
+    cmd = [str(x) for x in args]
+    try:
+        return subprocess.run(
+            cmd, input=input_text, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=timeout,
+            cwd=cwd, env=env,
+        )
+    except Exception as exc:
+        return subprocess.CompletedProcess(cmd, 2, "", f"命令运行失败：{exc}")
+
+
+def find_entry_file(task_root) -> Path | None:
+    root = Path(str(task_root or ""))
+    for cand in (root / "10-入口" / "00-入口文件.md", root / "入口文件.md"):
+        if cand.is_file():
+            return cand
+    return None
+
+
+RULE_REGISTRY_PATH = TOOL_DIR / "03-判据参数" / "09-规则归属" / "01-规则归属.json"
+
+
+def load_rule_registry() -> dict:
+    if not RULE_REGISTRY_PATH.is_file():
+        return {}
+    try:
+        d = json.loads(read_text(RULE_REGISTRY_PATH))
+    except Exception:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def required_rules(step: str) -> list[dict]:
+    """本步产出要守的规则集：步骤条目 + 步号首段的前缀规则，按文件合并条款。"""
+    d = load_rule_registry()
+    if not d:
+        return []
+    rules = d.get("output_rules") or {}
+    if rules:
+        items = list((rules.get("steps") or {}).get(step) or [])
+        items += list((rules.get("prefix") or {}).get(str(step).split(".")[0]) or [])
+    else:
+        items = list((d.get("steps") or {}).get(step) or [])
+        items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
+    merged: dict[str, str] = {}
+    for r in items:
+        f = str(r.get("file") or "").strip()
+        c = str(r.get("clauses") or "").strip()
+        if not f:
+            continue
+        if f in merged:
+            if c and c not in merged[f]:
+                merged[f] = (merged[f] + "、" + c) if merged[f] else c
+        else:
+            merged[f] = c
+    return [{"file": f, "clauses": c} for f, c in merged.items()]
+
+
+def required_review_rules(level: str) -> list[dict]:
+    d = load_rule_registry()
+    item = (d.get("review_rules") or {}).get(level) or {}
+    return [{"file": str(r.get("file") or ""), "clauses": str(r.get("clauses") or "")}
+            for r in (item.get("clauses") or [])
+            if str(r.get("file") or "").strip()]
+
+
+def entry_type(task_root) -> str:
+    p = find_entry_file(task_root)
+    if not p:
+        return ""
+    m = re.search(r"类型[：:]\s*([^；;。\n]+)", read_text(p))
+    return m.group(1).strip() if m else ""
+
+
+def example_for(task_root) -> str:
+    typ = entry_type(task_root)
+    if not typ:
+        return ""
+    d = load_rule_registry()
+    examples = d.get("examples") or {}
+    by_type = examples.get("by_type") or {}
+    if typ in by_type:
+        return str(by_type[typ])
+    hits = [k for k in by_type if k and k in typ]
+    if hits:
+        return str(by_type[max(hits, key=len)])
+    style = examples.get("style") or []
+    return str(style[0].get("file") or "") if style else ""
+
+
 def run_checks(step_dir: str, mode: str = "strict",
                ledger: bool = False, role: str = "writer",
                batch: str = "", profile: str = "doc-authoring",
@@ -802,17 +924,21 @@ def stop_ledger(task_root) -> Ledger:
     return Ledger(Path(task_root) / "停点台账.jsonl")
 
 
-def red_cards_open(root) -> bool:
+def open_red_cards_list(root) -> list[dict]:
+    """红牌台账里未闭合的牌，按开牌先后。"""
     p = Path(root) / "红牌台账.jsonl"
-    if not p.is_file():
-        return False
-    issued, closed = set(), set()
+    issued: dict[str, dict] = {}
+    closed: set[str] = set()
     for rec in Ledger(p).load():
         if rec.get("event") == "issue":
-            issued.add(rec.get("card_id"))
+            issued[rec.get("card_id")] = rec
         elif rec.get("event") == "close":
             closed.add(rec.get("card_id"))
-    return bool(issued - closed)
+    return [v for k, v in issued.items() if k not in closed]
+
+
+def red_cards_open(root) -> bool:
+    return bool(open_red_cards_list(root))
 
 
 def open_red_card(root, card_id: str, rule: str, reason: str,
@@ -1224,7 +1350,7 @@ def approved(answer) -> bool:
 
 
 def _confirm_nonce(root, nonce, confirmer="", answer="") -> bool:
-    """豁免 grant 必须指得回一条 37 号实名事件；指不回的一律不认。"""
+    """豁免 grant 必须指得回一条 批次管理 确认 实名事件；指不回的一律不认。"""
     nonce = str(nonce or "").strip()
     if not nonce:
         return False
@@ -1257,7 +1383,7 @@ def _confirm_nonce(root, nonce, confirmer="", answer="") -> bool:
     return False
 
 
-def _prompt_ok(nonce) -> bool:
+def prompt_event_ok(nonce) -> bool:
     """提示词事件必须由 06 钩子写入，且标为肯定豁免请求。"""
     nonce = str(nonce or "").strip()
     if not nonce:
@@ -1265,20 +1391,18 @@ def _prompt_ok(nonce) -> bool:
     p = Path(ROOT) / ".ai-agent" / "work" / ".运行态" / "提示词事件.jsonl"
     if not p.is_file():
         return False
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
+    for rec in read_jsonl(p):
+        if rec.get("event") != "prompt" or str(rec.get("nonce") or "").strip() != nonce:
             continue
-        try:
-            rec = json.loads(line)
-        except Exception:
+        cur = session_id()
+        sid = str(rec.get("session_id") or "").strip()
+        if cur and sid and sid != cur:
             continue
-        if rec.get("event") == "prompt" and str(rec.get("nonce") or "").strip() == nonce:
-            cur = session_id()
-            sid = str(rec.get("session_id") or "").strip()
-            if cur and sid and sid != cur:
-                continue
-            return bool(rec.get("exemption_requested"))
+        return bool(rec.get("exemption_requested"))
     return False
+
+
+_prompt_ok = prompt_event_ok
 
 
 def exempted(target, root=None) -> bool:
@@ -1316,17 +1440,6 @@ def session_id() -> str:
 
 def now_text() -> str:
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-
-def read_json_file(path) -> dict:
-    p = Path(path)
-    if not p.is_file():
-        return {}
-    try:
-        d = json.loads(p.read_text(encoding="utf-8", errors="replace"))
-    except Exception:
-        return {}
-    return d if isinstance(d, dict) else {}
 
 
 def atomic_write_text(path, text: str) -> None:

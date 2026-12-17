@@ -297,7 +297,6 @@ def ready_step(root: Path, phase: str = "可产出", round_no: int = 0,
 
 def set_snapshot(root: Path, round_no: int = 1, **kw) -> dict:
     st = read_state(root)
-    st.update(round_no=round_no) if False else None
     st["review_round"] = round_no
     st["snapshot_fp"] = 模型30.compute_snapshot_fp(st)
     st.update(kw)
@@ -941,7 +940,7 @@ def main() -> int:
         ("14 清单解析缺省 3.0 且旧表须显式 2.0", case_s3_parse13_default),
         ("15 执行纪律哈希按版本分集", case_s3_hash_sets),
         ("16 哈希独占件互不影响", case_s3_hash_isolation),
-        ("17 默认清单与 11 不带 manifest 开工", case_s3_default_start),
+        ("17 默认清单与 批次管理 开工 不带 manifest", case_s3_default_start),
         ("18 待审查阶段子代理只写本路回执", case_subagent_review_write_limited),
     ]
     bad = 0

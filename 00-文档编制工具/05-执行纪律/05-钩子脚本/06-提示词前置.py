@@ -2,10 +2,10 @@
 # -*- coding: utf-8 -*-
 """提示词前置：每次提交判任务类型，按类型注入内容。
 
-活动批次：注入步骤卡，并跑入口预检（五查；有承重句表与成品时再跑 77 号）。
+活动批次：注入步骤卡，并跑入口预检（五查；有承重句表与成品时再跑 证据核对 承重句签收）。
 无批次而像依据指南编制：出开工确认卡（含「是否严格按照指南运行？」一问，经
 systemMessage 给用户看、additionalContext 进模型上下文），写入待确认状态；
-下一句「是」查七件，齐则跑 11 号批次开工，不齐只列缺项；「不是」清状态。
+下一句「是」查七件，齐则跑 批次管理 开工，不齐只列缺项；「不是」清状态。
 其余：不预检，提示词原样交给模型。
 
 不判语义；活动批次缺 指南执行.json、清单或当前步时退 2。
@@ -37,7 +37,7 @@ def main() -> int:
         return 0
     record_prompt(data)
     cwd = Path(data.get("cwd") or ".").resolve()
-    prompt = str(data.get("prompt") or "")
+    prompt = raw_prompt
     sid = str(data.get("session_id") or "")
     pend = read_pending()
     if pend and pend.get("session_id") == sid:

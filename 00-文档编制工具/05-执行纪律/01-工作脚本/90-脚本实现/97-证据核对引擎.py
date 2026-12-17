@@ -18,8 +18,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, Table, d3_check_main, dispatch_main, ensure_utf8, find_process_doc, find_task_root,
-    parse_ranges, parse_tables, read_text, split_cells, tables,
+    ROOT, Table, d3_check_main, dispatch_main, ensure_utf8, find_entry_file,
+    find_process_doc, find_task_root, parse_ranges, parse_tables, read_jsonl,
+    read_text, tables,
 )
 from 核查共用 import (  # noqa: E402
     cell_exact as _cell_exact, cells_escaped as cells,
@@ -27,14 +28,8 @@ from 核查共用 import (  # noqa: E402
 )
 
 _RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "05-证据核对.json"
-_RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
+_RULES = json.loads(read_text(_RULES_FILE))
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import parse_ranges, read_text  # noqa: E402
-from 脚本底座 import Table, tables  # noqa: E402
-
-ROOT = Path(__file__).resolve().parents[4]
 SKIP = set(_RULES["证据核对"]["SKIP"])
 
 
@@ -208,16 +203,7 @@ def _main_事实句核对() -> int:
             print(f"[FAIL] 台账不存在：{lp}")
             fail += 1
         else:
-            ids = set()
-            for line in lp.read_text(encoding="utf-8", errors="replace").splitlines():
-                if not line.strip():
-                    continue
-                try:
-                    d = json.loads(line)
-                except Exception:
-                    continue
-                if d.get("read_id"):
-                    ids.add(d["read_id"])
+            ids = {str(d["read_id"]) for d in read_jsonl(lp) if d.get("read_id")}
             seen = set()
             for t in tables(lines):
                 if not is_read_table(t):
@@ -239,12 +225,6 @@ def _main_事实句核对() -> int:
     if args.report:
         return 0
     return 1 if fail else 0
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import split_cells, tables  # noqa: E402
-
-ROOT = Path(__file__).resolve().parents[4]
 SUFFIXES = set(_RULES["证据核对"]["SUFFIXES"])
 EXCLUDE = set(_RULES["证据核对"]["EXCLUDE"])
 DEFAULT_WORK = _RULES["证据核对"]["DEFAULT_WORK"]
@@ -378,24 +358,14 @@ def _main_全库检索核对() -> int:
         print(json.dumps({"hits": hits, "unregistered": unregistered},
                          ensure_ascii=False))
     return 1 if unregistered else 0
-
-
-ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import find_task_root  # noqa: E402
-from 核查共用 import cells_escaped as cells  # noqa: E402
 HANDBOOK = ROOT / "00-文档编制工具" / "00-指南手册"
 RANGE_RE = re.compile(r"(\d+)\s*[—\-~－]\s*(\d+)")
 HEX8_RE = re.compile(r"^[0-9a-fA-F]{8}$")
 
 
-def table_blocks(lines):
-    yield from _table_blocks(lines)
-
-
 def find_read_tables(lines):
     found = []
-    for block in table_blocks(lines):
+    for block in _table_blocks(lines):
         if len(block) < 2:
             continue
         header = cells(block[0])
@@ -426,17 +396,13 @@ def resolve_读据(path_text, md_dir, snapshot_dir, fp):
     return None, False
 
 
-def normalize(text):
-    return re.sub(r"\s+", "", text)
-
-
 def whole_sentence(quote, source_line=""):
     q = quote.strip()
     if not q:
         return True
     if q.startswith("|") and q.endswith("|"):
         return True
-    if source_line and normalize(q) == normalize(source_line.strip()):
+    if source_line and norm(q) == norm(source_line.strip()):
         return True
     return bool(re.search(r"[。！？；：]$", q))
 
@@ -515,7 +481,7 @@ def check_row_读据(row, header, md_dir, snapshot_dir, step_name="", events=Non
         if str(ev.get("fp", "")).lower() != fp.lower():
             return "FAIL", "read_id 指纹不符：台账 %s，读据 %s" % (ev.get("fp", ""), fp)
         ev_quote = str(ev.get("quote", ""))
-        if quote and quote not in ev_quote and normalize(quote) not in normalize(ev_quote):
+        if quote and quote not in ev_quote and norm(quote) not in norm(ev_quote):
             return "FAIL", "read_id 引句不符：%s" % retrieval
         elines = ev.get("lines") or []
         if len(elines) == 2 and not any(a <= elines[1] and b >= elines[0] for a, b in ranges):
@@ -540,12 +506,12 @@ def check_row_读据(row, header, md_dir, snapshot_dir, step_name="", events=Non
     for start, end in ranges:
         seg = lines[start - 1:end]
         for ln in seg:
-            if normalize(quote) in normalize(ln):
+            if norm(quote) in norm(ln):
                 if not whole_sentence(quote, ln):
                     return "FAIL", "引句非整句：%s" % quote[:40]
                 return "PASS", "命中 %d—%d（%s，空白已归一）" % (start, end, src)
-        segment = normalize("\n".join(seg))
-        if normalize(quote) in segment:
+        segment = norm("\n".join(seg))
+        if norm(quote) in segment:
             if not whole_sentence(quote, ""):
                 return "FAIL", "引句非整句：%s" % quote[:40]
             return "PASS", "命中 %d—%d（%s，空白已归一）" % (start, end, src)
@@ -580,13 +546,7 @@ def _main_读据核对():
         if not ledger.is_file():
             print("缺取证事件台账：%s" % ledger)
             return 2
-        for line in ledger.read_text(encoding="utf-8", errors="replace").splitlines():
-            if not line.strip():
-                continue
-            try:
-                rec = json.loads(line)
-            except Exception:
-                continue
+        for rec in read_jsonl(ledger):
             if rec.get("event") == "read" and rec.get("read_id"):
                 events[str(rec["read_id"])] = rec
 
@@ -617,12 +577,7 @@ def _main_读据核对():
     return 1 if failed else 0
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-
-
-def get_落点(cells, header, name):
-    return _cell_exact(cells, header, name)
+get_落点 = _cell_exact
 
 
 def has_heading(path: Path, heading: str) -> bool:
@@ -673,10 +628,6 @@ def _main_落点核对() -> int:
 
     return d3_check_main(check)
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ROOT, ensure_utf8, parse_tables, read_text  # noqa: E402
-
 DEL_WORDS = tuple(_RULES["证据核对"]["DEL_WORDS"])
 RID = re.compile(r"R-\d+")
 
@@ -685,12 +636,8 @@ def cells_of(row):
     return row[1] if isinstance(row, tuple) else row
 
 
-def get_落证(cells, header, name):
-    return _cell_exact(cells, header, name)
-
-
-def table_with(tables, *cols):
-    return _table_with(tables, *cols)
+get_落证 = _cell_exact
+table_with = _table_with
 
 
 def resolve_落证(text, step, task_root):
@@ -864,7 +811,6 @@ def _main_落证核对() -> int:
                 fails.append(f"读数 {value} 出处打不开：{fp}")
                 continue
             line = line_at(ffile, fl) or ""
-            norm = lambda s: re.sub(r"\s+", "", s)
             if norm(value) not in norm(line):
                 fails.append(f"读数 {value} 不在出处行 {fp}:{fl}")
 
@@ -930,11 +876,6 @@ def _main_落证核对() -> int:
         return 0
     return 1 if fails else 0
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    ROOT, ensure_utf8, find_process_doc, parse_tables, read_text,
-)
 
 REF = re.compile(r"([^\s：:，；、|「」]+)\s*[:：]\s*(\d+)")
 LINE = re.compile(r"第\s*(\d+)\s*行")
@@ -1051,10 +992,6 @@ def _main_行号核对() -> int:
         print(f"[FAIL] {f}")
     return 0 if args.report or not fails else 1
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ROOT, ensure_utf8, find_process_doc, read_text  # noqa: E402
-
 RULES = ROOT / "00-文档编制工具" / "05-执行纪律" / "03-判据参数" / "09-规则归属" / "01-规则归属.json"
 
 
@@ -1073,11 +1010,7 @@ def find_entry(task_root: Path, explicit: str) -> Path | None:
         if not p.is_absolute():
             p = task_root / p
         return p if p.is_file() else None
-    for cand in (task_root / "10-入口" / "00-入口文件.md",
-                 task_root / "入口文件.md"):
-        if cand.is_file():
-            return cand
-    return None
+    return find_entry_file(task_root)
 
 
 def doc_type(text: str) -> str:
@@ -1154,10 +1087,6 @@ def _main_范例类型核对() -> int:
         else:
             print(f"PASS {step.name} 已在 {where} 列范例")
     return 0
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, read_text  # noqa: E402
 
 CLAIM_RE = re.compile(r"^\d+(?:\.\d+)*-C\d{2}$")
 
@@ -1237,14 +1166,7 @@ def _main_断言核对() -> int:
     if args.ledger:
         ledger = Path(args.ledger)
         if ledger.is_file():
-            for line in read_text(ledger).splitlines():
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    rec = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
+            for rec in read_jsonl(ledger):
                 if rec.get("event") == "read" and rec.get("read_id"):
                     read_ids.add(str(rec["read_id"]))
 
@@ -1280,10 +1202,6 @@ def _main_断言核对() -> int:
         for f in findings:
             print(f"[{f['kind']}] {f['detail']}")
     return 1 if findings else 0
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
 
 def get_路径(cells, header, name):
@@ -1322,10 +1240,6 @@ def _main_路径核对() -> int:
         return fails, f"路径行 {rows}，失败 {len(fails)}"
 
     return d3_check_main(check)
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text, ROOT  # noqa: E402
 
 SKIP_DIRS = set(_RULES["证据核对"]["SKIP_DIRS"])
 SELF_WORDS = tuple(_RULES["证据核对"]["SELF_WORDS"])
@@ -1466,12 +1380,8 @@ def _main_外部证据核对() -> int:
         fails += check_external(root, step_dir)
     for x in fails:
         print("FAIL " + x)
-    print(f"79-外部证据与模板核对：发现 {len(fails)} 项")
+    print(f"外部证据核对：发现 {len(fails)} 项")
     return 1 if fails else 0
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
 COLS = tuple(_RULES["证据核对"]["COLS"])
 PLACEHOLDERS = set(_RULES["证据核对"]["PLACEHOLDERS"])
@@ -1519,7 +1429,7 @@ def _main_主张表套话() -> int:
             fails.append(f"全表套话占位语：{col} 栏反复用「{top}」")
     for x in fails:
         print("FAIL " + x)
-    print(f"80-主张表套话核对：发现 {len(fails)} 项")
+    print(f"主张表套话核对：发现 {len(fails)} 项")
     return 1 if fails else 0
 
 

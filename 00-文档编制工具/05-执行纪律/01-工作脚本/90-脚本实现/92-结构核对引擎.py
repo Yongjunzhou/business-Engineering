@@ -15,13 +15,14 @@ import json
 import re
 import sys
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    TOOL_DIR, Table, d3_check_main, dispatch_main, ensure_utf8, find_heading, find_process_doc,
-    find_task_root, heading_level, load_profile, parse_tables, read_text,
-    section_range, sha8, tables, tables_in,
+    TOOL_DIR, Table, d3_check_main, dispatch_main, ensure_utf8, find_heading,
+    find_process_doc, find_task_root, load_profile, parse_tables, read_jsonl,
+    read_text, section_range, sha8, tables, tables_in,
 )
 from 核查共用 import (  # noqa: E402
     cell_exact as _cell_exact, cells_plain as cells, col_index as _col_index,
@@ -30,6 +31,16 @@ from 核查共用 import (  # noqa: E402
 
 _RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "02-结构核对.json"
 _RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def ruler():
+    """按需载入形式扫描引擎，取它的散文段函数与量尺口径。"""
+    spec = importlib.util.spec_from_file_location(
+        "ruler22", Path(__file__).with_name("93-形式扫描引擎.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 HEX8 = re.compile(r"^[0-9a-f]{8}$")
@@ -58,7 +69,11 @@ def _main_形式核对() -> int:
     args = ap.parse_args()
     root = Path(args.root).resolve()
     site = (root / args.site).resolve()
-    prof = json.loads((root / args.profile).read_text(encoding="utf-8"))
+    try:
+        prof = json.loads(read_text(root / args.profile))
+    except Exception as exc:
+        print(f"档型读不了：{exc}")
+        return 2
     fails = 0
     oks = 0
 
@@ -93,7 +108,7 @@ def _main_形式核对() -> int:
     # 2 读据
     rp = site / prof["read_file"] if prof.get("read_file") else None
     if rp and rp.is_file():
-        lines = rp.read_text(encoding="utf-8").splitlines()
+        lines = read_text(rp).splitlines()
         header, rows = find_table(lines, prof.get("read_header", ["文件路径", "原文引句"]))
         if header is None:
             bad("读据表头缺列")
@@ -102,9 +117,8 @@ def _main_形式核对() -> int:
             ledger = {}
             lp = site / prof.get("ledger_events", "取证事件.jsonl")
             if lp.is_file():
-                for line in lp.read_text(encoding="utf-8").splitlines():
-                    d = json.loads(line)
-                    if d.get("event") == "read":
+                for d in read_jsonl(lp):
+                    if d.get("event") == "read" and d.get("read_id"):
                         ledger[d["read_id"]] = d
             seen = set()
             for n, row in enumerate(rows, 1):
@@ -142,7 +156,7 @@ def _main_形式核对() -> int:
     # 3 产出计数
     op = site / prof["output_file"] if prof.get("output_file") else None
     if op and op.is_file():
-        s = op.read_text(encoding="utf-8")
+        s = read_text(op)
         for prefix, want in prof.get("count_prefixes", {}).items():
             got = len(re.findall(rf"^\| {prefix}-\d+", s, re.M))
             if got == want:
@@ -162,16 +176,19 @@ def _main_形式核对() -> int:
     # 4 清单冻结
     mp = site / prof["manifest"] if prof.get("manifest") else None
     if mp and mp.is_file():
-        m = json.loads(mp.read_text(encoding="utf-8"))
-        if m.get("guide", {}).get("fp") == prof.get("manifest_fp") and len(m.get("steps", [])) == prof.get("manifest_steps"):
+        try:
+            m = json.loads(read_text(mp))
+        except Exception as exc:
+            m = {}
+            bad(f"清单不是 JSON：{exc}")
+        if m and (m.get("guide", {}).get("fp") == prof.get("manifest_fp") and len(m.get("steps", [])) == prof.get("manifest_steps")):
             ok(f"清单 {len(m.get('steps', []))} 步、指纹 {m.get('guide', {}).get('fp')}")
-        else:
+        elif m:
             bad("清单步数或指纹不符")
         first_read = None
         lp = site / prof.get("ledger_events", "取证事件.jsonl")
         if lp.is_file():
-            for line in lp.read_text(encoding="utf-8").splitlines():
-                d = json.loads(line)
+            for d in read_jsonl(lp):
                 if d.get("event") == "read":
                     rid = d.get("read_id", "")
                     first_read = (f"{rid[0:4]}-{rid[4:6]}-{rid[6:8]} {rid[9:11]}:{rid[11:13]}:{rid[13:15]}"
@@ -186,7 +203,7 @@ def _main_形式核对() -> int:
     # 5 运行记录
     rp2 = site / prof["run_file"] if prof.get("run_file") else None
     if rp2 and rp2.is_file():
-        s = rp2.read_text(encoding="utf-8")
+        s = read_text(rp2)
         for key in prof.get("run_sections", []):
             if key in s:
                 ok(f"运行记录有 {key[3:]}")
@@ -201,7 +218,7 @@ def _main_形式核对() -> int:
     # 6 展示记录与三处
     dp = site / prof["display_record"] if prof.get("display_record") else None
     if dp and dp.is_file():
-        s = dp.read_text(encoding="utf-8")
+        s = read_text(dp)
         places = sum(1 for k in prof.get("display_places", []) if k in s)
         if places == len(prof.get("display_places", [])):
             ok("展示记录落点齐")
@@ -218,7 +235,7 @@ def _main_形式核对() -> int:
     # 7 审查台账
     tp = site / prof["ledger_file"] if prof.get("ledger_file") else None
     if tp and tp.is_file():
-        s = tp.read_text(encoding="utf-8")
+        s = read_text(tp)
         routes = sum(1 for k in prof.get("ledger_routes", []) if k in s)
         if routes == len(prof.get("ledger_routes", [])):
             ok("审查台账路数齐")
@@ -228,7 +245,7 @@ def _main_形式核对() -> int:
     # 8 展示顶层标题唯一
     disp = site / prof["display_file"] if prof.get("display_file") else None
     if disp and disp.is_file():
-        heads = re.findall(r"^## (.+)$", disp.read_text(encoding="utf-8"), re.M)
+        heads = re.findall(r"^## (.+)$", read_text(disp), re.M)
         if len(heads) == len(set(heads)):
             ok(f"展示顶层标题唯一：{len(heads)} 条")
         else:
@@ -240,7 +257,7 @@ def _main_形式核对() -> int:
         if not fp.is_file():
             bad(f"表行计数缺件：{spec['file']}")
             continue
-        lines = fp.read_text(encoding="utf-8").splitlines()
+        lines = read_text(fp).splitlines()
         header, rows = find_table(lines, spec["header"])
         if header is None:
             bad(f"表头缺列：{spec['file']}")
@@ -255,12 +272,6 @@ def _main_形式核对() -> int:
 
 
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    TOOL_DIR, ensure_utf8, find_process_doc, find_task_root, load_profile,
-    parse_tables, read_text,
-)
 
 PROFILE_DIR = TOOL_DIR / "03-判据参数"
 SKIP_PREFIX = tuple(_RULES["结构核对"]["SKIP_PREFIX"])
@@ -321,6 +332,37 @@ def has_declaration(tables: list[dict], headers: list[list[str]]) -> bool:
     return False
 
 
+def match_table(tables_: list[dict], expected, used: set[int] | None = None) -> dict:
+    """按登记表头与登记行找表；返回匹配到的表、下标或错误。"""
+    exp_headers = expected.get("headers", []) if isinstance(expected, dict) else expected
+    exp_rows = expected.get("rows", []) if isinstance(expected, dict) else []
+    optional = bool(expected.get("optional")) if isinstance(expected, dict) else False
+    cands = []
+    why = ""
+    for i, tt in enumerate(tables_):
+        if used is not None and i in used:
+            continue
+        ok, w = header_seq(tt["header"], exp_headers)
+        if ok:
+            cands.append((i, tt))
+        elif not why:
+            why = w
+    if not cands:
+        return {"skip": optional, "kind": "skip" if optional else "no_table",
+                "error": "" if optional else (why or "未找到登记表头")}
+    if exp_rows:
+        for i, tt in cands:
+            actual_rows = [str(c[0]).strip() for _, c in tt["rows"] if c]
+            if all(r in actual_rows for r in exp_rows):
+                return {"skip": False, "kind": "ok", "idx": i, "tt": tt, "error": ""}
+        i, tt = cands[0]
+        actual_rows = [str(c[0]).strip() for _, c in tt["rows"] if c]
+        missing = [r for r in exp_rows if r not in actual_rows]
+        return {"skip": False, "kind": "missing_rows", "error": "缺行：" + "／".join(missing)}
+    i, tt = cands[0]
+    return {"skip": False, "kind": "ok", "idx": i, "tt": tt, "error": ""}
+
+
 def check_one(step: Path, item: dict, allow_missing: bool,
               mode: str = "strict",
               decl_headers: list[list[str]] | None = None) -> dict:
@@ -347,7 +389,7 @@ def check_one(step: Path, item: dict, allow_missing: bool,
     elif decl == "D-0-1":
         if not has_declaration(tables, decl_headers or []):
             return res(f.name, "FAIL", "缺 D-0-1 转换单元声明节")
-    notes = []
+    notes: list[str] = []
     used: set[int] = set()
     sections = item.get("sections") or []
     if sections:
@@ -356,69 +398,25 @@ def check_one(step: Path, item: dict, allow_missing: bool,
             sname = str(sec.get("name") or "").strip()
             if sname and not any(sname in h for h in headings):
                 return res(f.name, "FAIL", f"缺节：{sname}")
-            sub = dict(item)
-            sub["tables"] = sec.get("tables", [])
-            for expected in sub.get("tables", []):
-                exp_headers = expected.get("headers", []) if isinstance(expected, dict) else expected
-                exp_rows = expected.get("rows", []) if isinstance(expected, dict) else []
-                optional = bool(expected.get("optional")) if isinstance(expected, dict) else False
-                cands = []
-                why = ""
-                for i, tt in enumerate(tables):
-                    ok, w = header_seq(tt["header"], exp_headers)
-                    if ok:
-                        cands.append((i, tt))
-                    elif not why:
-                        why = w
-                if not cands:
-                    if optional:
-                        continue
-                    return res(f.name, "FAIL", f"节 {sname}：" + (why or "未找到登记表头"))
-                if exp_rows:
-                    pick = None
-                    for i, tt in cands:
-                        actual_rows = [str(c[0]).strip() for _, c in tt["rows"] if c]
-                        if all(r in actual_rows for r in exp_rows):
-                            pick = (i, tt)
-                            break
-                    if pick is None:
-                        i, tt = cands[0]
-                        actual_rows = [str(c[0]).strip() for _, c in tt["rows"] if c]
-                        missing = [r for r in exp_rows if r not in actual_rows]
-                        return res(f.name, "FAIL", f"节 {sname} 缺行：" + "／".join(missing))
+            for expected in sec.get("tables", []):
+                m = match_table(tables, expected)
+                if m["skip"]:
+                    continue
+                if m["kind"] == "no_table":
+                    return res(f.name, "FAIL", f"节 {sname}：" + m["error"])
+                if m["kind"] == "missing_rows":
+                    return res(f.name, "FAIL", f"节 {sname} " + m["error"])
         return res(f.name, "PASS", "分节齐")
     for expected in item.get("tables", []):
+        m = match_table(tables, expected, used)
+        if m["skip"]:
+            continue
+        if m["kind"] == "no_table":
+            return res(f.name, "FAIL", m["error"])
+        if m["kind"] == "missing_rows":
+            return res(f.name, "FAIL", m["error"])
+        pick = (m["idx"], m["tt"])
         exp_headers = expected.get("headers", []) if isinstance(expected, dict) else expected
-        exp_rows = expected.get("rows", []) if isinstance(expected, dict) else []
-        optional = bool(expected.get("optional")) if isinstance(expected, dict) else False
-        cands = []
-        why = ""
-        for i, t in enumerate(tables):
-            if i in used:
-                continue
-            ok, w = header_seq(t["header"], exp_headers)
-            if ok:
-                cands.append((i, t))
-            elif not why:
-                why = w
-        if not cands:
-            if optional:
-                continue
-            return res(f.name, "FAIL", why or "未找到登记表头")
-        if exp_rows:
-            pick = None
-            for i, t in cands:
-                actual_rows = [str(c[0]).strip() for _, c in t["rows"] if c]
-                if all(r in actual_rows for r in exp_rows):
-                    pick = (i, t)
-                    break
-            if pick is None:
-                i, t = cands[0]
-                actual_rows = [str(c[0]).strip() for _, c in t["rows"] if c]
-                missing = [r for r in exp_rows if r not in actual_rows]
-                return res(f.name, "FAIL", "缺行：" + "／".join(missing))
-        else:
-            pick = cands[0]
         used.add(pick[0])
         if len(pick[1]["header"]) > len(exp_headers):
             notes.append(f"多 {len(pick[1]['header']) - len(exp_headers)} 列")
@@ -520,11 +518,6 @@ def _main_模板核对() -> int:
 
 
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    Table, find_heading, heading_level, section_range, tables, tables_in,
-)
 
 NUM_PREFIX = re.compile(r"^\s*(?:\d+[.、．)]|[-*+])\s*")
 
@@ -680,7 +673,11 @@ def _main_表结构核对() -> int:
     if not spec_path.is_file():
         print(f"规格不存在：{spec_path}")
         return 2
-    spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    try:
+        spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(f"规格不是合法 JSON：{exc}")
+        return 2
     base = Path(args.base)
 
     total_ok = total_fail = 0
@@ -921,9 +918,6 @@ def _main_覆盖核对() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 核查共用 import cells_plain as cells  # noqa: E402
-
 HEADER = tuple(_RULES["结构核对"]["FIELD_CONTRACT_HEADER"])
 ROLES = set(_RULES["结构核对"]["FIELD_CONTRACT_ROLES"])
 REQ_OK = tuple(_RULES["结构核对"]["REQ_OK"])
@@ -1021,11 +1015,6 @@ def _main_字段契约() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    ensure_utf8, find_process_doc, parse_tables, read_text, sha8,
-)
-
 
 def table_with(tables, *cols):
     return _table_with(tables, *cols)
@@ -1045,11 +1034,7 @@ def first_int(text: str) -> int | None:
 
 
 def prose_count(body: Path) -> int:
-    spec = importlib.util.spec_from_file_location(
-        "ruler22", Path(__file__).with_name("93-形式扫描引擎.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return len(mod.prose_lines(read_text(body)))
+    return len(ruler().prose_lines(read_text(body)))
 
 
 def check6(root: Path, d8: Path) -> int:
@@ -1218,9 +1203,6 @@ def _main_跨步对账() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-
 H3 = re.compile(r"^###\s+(.+?)\s*$")
 
 
@@ -1291,19 +1273,6 @@ def _main_节数核对() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-
-TOOL = Path(__file__).resolve().parent / "93-形式扫描引擎.py"
-
-
-def ruler():
-    spec = importlib.util.spec_from_file_location("ruler22", TOOL)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
 def para_rows(path: Path):
     for t in parse_tables(read_text(path)):
         h = t["header"]
@@ -1359,11 +1328,6 @@ def _main_段数核对() -> int:
 
 
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    ensure_utf8, find_process_doc, parse_tables, read_text,
-)
 
 H2 = re.compile(r"^##\s+(.+?)\s*$")
 H3_框架 = re.compile(r"^###\s+(.+?)\s*$")
@@ -1446,9 +1410,6 @@ def _main_框架题核对() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-
 
 def col(header, name):
     return _col_index(header, name)
@@ -1524,9 +1485,6 @@ def _main_通读清单() -> int:
 
 
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
 
 NINE = list(_RULES["结构核对"]["NINE"])
 

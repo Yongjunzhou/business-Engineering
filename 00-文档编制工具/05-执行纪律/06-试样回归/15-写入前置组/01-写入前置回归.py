@@ -70,8 +70,7 @@ def make_root(plan: bool = True, read: bool = True,
     return root
 
 
-def run_hook(root: Path) -> subprocess.CompletedProcess:
-    target = root / "target.py"
+def run_write(root: Path, target: Path) -> subprocess.CompletedProcess:
     payload = {"session_id": "S1", "cwd": str(root),
                "hook_event_name": "PreToolUse", "tool_name": "Write",
                "tool_input": {"file_path": str(target)}}
@@ -79,6 +78,10 @@ def run_hook(root: Path) -> subprocess.CompletedProcess:
                           input=json.dumps(payload, ensure_ascii=False),
                           capture_output=True, text=True, encoding="utf-8",
                           errors="replace", cwd=str(root), timeout=120)
+
+
+def run_hook(root: Path) -> subprocess.CompletedProcess:
+    return run_write(root, root / "target.py")
 
 
 def make_unstarted_root() -> Path:
@@ -97,16 +100,6 @@ def run_bash(root: Path, cmd: str) -> subprocess.CompletedProcess:
     payload = {"session_id": "S1", "cwd": str(root),
                "hook_event_name": "PreToolUse", "tool_name": "Bash",
                "tool_input": {"command": cmd}}
-    return subprocess.run([sys.executable, str(HOOK01)],
-                          input=json.dumps(payload, ensure_ascii=False),
-                          capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", cwd=str(root), timeout=120)
-
-
-def run_write(root: Path, target: Path) -> subprocess.CompletedProcess:
-    payload = {"session_id": "S1", "cwd": str(root),
-               "hook_event_name": "PreToolUse", "tool_name": "Write",
-               "tool_input": {"file_path": str(target)}}
     return subprocess.run([sys.executable, str(HOOK01)],
                           input=json.dumps(payload, ensure_ascii=False),
                           capture_output=True, text=True, encoding="utf-8",

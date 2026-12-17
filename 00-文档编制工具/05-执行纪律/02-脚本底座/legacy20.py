@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 import shlex
 import subprocess
@@ -22,19 +21,19 @@ from pathlib import Path
 TOOL_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from 脚本底座 import (  # noqa: E402
-    ROOT, is_under, range_targets, validate_ranges, active_state as _active_state, Ledger, archived_step_table_anchor, atomic_write_text, exempted,
-    find_process_doc, find_table, first_unpassed, load_profile, new_run_id,
-    open_red_card, parse_split_sheet, parse_tables, read_progress, read_text,
-    resolve_location, row_get, run_checks, set_progress, sha8, split_sheet_ok,
-    step_by_id, step_list_dir, step_table_anchor, stop_event,
+    ROOT, Ledger, active_state, archived_step_table_anchor, atomic_write_text,
+    find_process_doc, find_table, first_unpassed, is_under, load_profile,
+    new_run_id, open_red_card, parse_split_sheet, parse_tables, range_targets,
+    read_progress, read_text, resolve_location, row_get, run_checks,
+    set_progress, sha8, split_sheet_ok, step_by_id, step_list_dir,
+    step_table_anchor, stop_event, validate_ranges,
 )
 from 段授权模型 import (  # noqa: E402
-    final_accept_step, get_segment, grade_consistency_problem, grade_stop_set,
-    registered_pause, stop_confirm_recorded, stop_set_from_state, step_index,
+    final_accept_step, get_segment, registered_pause, stop_confirm_recorded,
+    stop_set_from_state, step_index,
 )
 from 来源锁 import source_problems  # noqa: E402
 import 模型30  # noqa: E402
-from 脚本底座 import active_state  # noqa: E402
 
 
 def result_started_before_batch(st: dict) -> bool:
@@ -94,7 +93,7 @@ def _tail(cp: subprocess.CompletedProcess, n: int = 8) -> str:
 
 
 def final_anti_laziness_gate(st: dict) -> list[str]:
-    """7.4 最终验收前：04 号防偷懒四件 + 06/78/54 强制闸。"""
+    """7.4 最终验收前：04 号防偷懒四件，另加 事实句核对、主张表锚核与收口五问 强制闸。"""
     if str(st.get("current_step") or "") != "7.4":
         return []
     root = Path(str(st.get("task_root") or ""))
@@ -116,7 +115,7 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
             timeout=120,
         )
         if r06.returncode != 0:
-            errors.append("06-事实句表核对未过：\n" + _tail(r06))
+            errors.append("事实句核对未过：\n" + _tail(r06))
     if shortcut is None:
         errors.append("04号防偷懒：缺捷径日志；按机械件、判断件、决策件分列")
     else:
@@ -143,7 +142,7 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
                 timeout=120,
             )
             if r78.returncode != 0:
-                errors.append("78-主张表锚核未过：\n" + _tail(r78))
+                errors.append("主张表锚核未过：\n" + _tail(r78))
     if str(st.get("model_version") or "") == "2.0":
         if claim is not None:
             chk80 = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
@@ -154,7 +153,7 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
                     errors="replace", timeout=60,
                 )
                 if r80.returncode != 0:
-                    errors.append("80-主张表套话核对未过：\n" + _tail(r80))
+                    errors.append("主张表套话核对未过：\n" + _tail(r80))
     else:
         d3 = find_process_doc(str(sd), "D-1-3", "7.4")
         if d3.is_file():
@@ -165,7 +164,7 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
                 timeout=60,
             )
             if r54.returncode != 0:
-                errors.append("54-收口五问核对未过：\n" + _tail(r54))
+                errors.append("收口五问核对未过：\n" + _tail(r54))
         else:
             errors.append("7.4 缺 D-1-3 结果记录，无法核收口五问")
     return errors
@@ -525,7 +524,7 @@ def segment_gate(st: dict, data: dict) -> tuple[bool, int, str]:
         st["frozen"] = True
         return False, 2, (f"段内早停连续三次，已冻结；下一张步骤卡：{cursor_id or '无'}。")
     return False, 2, (f"段内不停：下一张步骤卡 {cursor_id or '无'}；"
-                      "跑 12 取卡，不问继续。")
+                      "跑 批次管理 发卡 取卡，不问继续。")
 
 
 
@@ -992,7 +991,7 @@ def legacy_anchor_ok(guide_path: Path, recorded_anchor: str = "") -> bool:
 
 
 def legacy_read_before_write(task_root: Path, step_dir: Path, step_id: str) -> tuple[str, str] | None:
-    """模型 2.0 发布前核：引文定位.md 在且过 18 号核对；不过返 (code, msg)。"""
+    """模型 2.0 发布前核：引文定位.md 在且过 证据核对 读据核对；不过返 (code, msg)。"""
     cite = step_dir / "引文定位.md"
     if not cite.is_file():
         return ("read_before_write", "读前于写未过：模型 2.0 缺引文定位.md；先取引句再写")
@@ -1004,7 +1003,7 @@ def legacy_read_before_write(task_root: Path, step_dir: Path, step_id: str) -> t
     if r18.returncode != 0:
         tail = [x for x in (r18.stdout or "").splitlines() if x.strip()][-6:]
         return ("read_before_write",
-                "读前于写未过：引文定位未过 18 号核对；" + "；".join(tail))
+                "读前于写未过：引文定位未过 证据核对 读据核对；" + "；".join(tail))
     return None
 
 
@@ -1284,7 +1283,7 @@ def legacy_card_header(args, step, focus, nonce, now, segment, stop, grade,
 | nonce | {nonce} |
 | 发卡时间 | {now} |
 
-开工只读上面输入行段；写产出只走 发布.py；本步五查不过，不发下一步卡。
+开工只读上面输入行段；写产出只走 发布代理 正本；本步五查不过，不发下一步卡。
 
 输入清单：
 

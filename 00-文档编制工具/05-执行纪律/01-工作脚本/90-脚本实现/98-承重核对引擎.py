@@ -16,113 +16,34 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    dispatch_main, ensure_utf8, find_process_doc, load_profile, parse_tables, read_text,
+    RULE_REGISTRY_PATH, dispatch_main, ensure_utf8, example_for,
+    find_process_doc, load_profile, load_rule_registry, parse_tables,
+    read_jsonl, read_text, required_review_rules, required_rules,
 )
 from 核查共用 import (  # noqa: E402
     cell_exact as _cell_exact, cells_emphasis as cells, col_index as _col_index,
 )
 
 _RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "06-承重核对.json"
-_RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    find_process_doc, load_profile, parse_tables, read_text,
-)
+_RULES = json.loads(read_text(_RULES_FILE))
 
 REPO = Path(__file__).resolve().parents[4]
 REG = REPO / "00-文档编制工具/05-执行纪律/03-判据参数/06-承重件类型/01-承重件类型.json"
-RULES = REPO / "00-文档编制工具/05-执行纪律/03-判据参数/09-规则归属/01-规则归属.json"
+RULES = RULE_REGISTRY_PATH
 
 
 def load_registry() -> dict:
-    if not RULES.is_file():
-        return {}
-    try:
-        return json.loads(RULES.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+    return load_rule_registry()
 
 
 def ledger_reads(root: Path, step: str) -> dict[str, dict]:
-    p = root / "取证事件.jsonl"
-    if not p.is_file():
-        return {}
     out: dict[str, dict] = {}
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
+    for rec in read_jsonl(root / "取证事件.jsonl"):
         if (rec.get("event") == "read"
                 and str(rec.get("step")) == str(step)
                 and rec.get("read_id")):
             out[str(rec["read_id"])] = rec
     return out
-
-
-def required_rules(step: str) -> list[dict]:
-    d = load_registry()
-    if not d:
-        return []
-    rules = d.get("output_rules") or {}
-    if rules:
-        items = list((rules.get("steps") or {}).get(step) or [])
-        items += list((rules.get("prefix") or {}).get(str(step).split(".")[0]) or [])
-    else:
-        # 旧版登记：steps 与 prefix_rules 顶层并列。
-        items = list((d.get("steps") or {}).get(step) or [])
-        items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
-    merged = {}
-    for r in items:
-        f = str(r.get("file") or "").strip()
-        c = str(r.get("clauses") or "").strip()
-        if not f:
-            continue
-        if f in merged:
-            if c and c not in merged[f]:
-                merged[f] = (merged[f] + "、" + c) if merged[f] else c
-        else:
-            merged[f] = c
-    return [{"file": f, "clauses": c} for f, c in merged.items()]
-
-
-def required_review_rules(level: str) -> list[dict]:
-    d = load_registry()
-    item = ((d.get("review_rules") or {}).get(level) or {})
-    return [{"file": str(r.get("file") or ""), "clauses": str(r.get("clauses") or "")}
-            for r in (item.get("clauses") or [])
-            if str(r.get("file") or "").strip()]
-
-
-def entry_type(root: Path) -> str:
-    for p in (root / "10-入口" / "00-入口文件.md", root / "入口文件.md"):
-        if p.is_file():
-            m = re.search(r"类型[：:]\s*([^；;。\n]+)",
-                          read_text(p))
-            if m:
-                return m.group(1).strip()
-    return ""
-
-
-def example_for(root: Path) -> str:
-    typ = entry_type(root)
-    if not typ:
-        return ""
-    d = load_registry()
-    examples = d.get("examples") or {}
-    by_type = examples.get("by_type") or {}
-    if typ:
-        if typ in by_type:
-            return str(by_type[typ])
-        hits = [k for k in by_type if k and k in typ]
-        if hits:
-            return str(by_type[max(hits, key=len)])
-    style = examples.get("style") or []
-    return str(style[0].get("file") or "") if style else ""
 
 
 HEAD_RE = re.compile(r"^(#{1,6})\s*(\d+(?:\.\d+)*)(?:\s|$)")
@@ -285,12 +206,7 @@ def check_review_coverage(step: Path, root: Path,
         msg = "D-1-1 未声明质量等级，审查规则无法核"
         return ([msg], []) if mode == "strict" else ([], [msg])
     level = m.group(1)
-    d = {}
-    if RULES.is_file():
-        try:
-            d = json.loads(RULES.read_text(encoding="utf-8"))
-        except Exception:
-            d = {}
+    d = load_rule_registry()
     clauses = ((d.get("review_rules") or {}).get(level) or {}).get("clauses") or []
     if not clauses:
         return [], []
@@ -356,8 +272,7 @@ def check_writing_prompt(step: Path, root: Path,
     h = t["header"]
 
     def cell(row: list[str], name: str) -> str:
-        i = h.index(name) if name in h else -1
-        return row[i].strip() if 0 <= i < len(row) else ""
+        return _cell_exact(row, h, name)
 
     rid_col = "read_id" if "read_id" in h else ("读据" if "读据" in h else "")
     if not rid_col:
@@ -430,8 +345,7 @@ def check_input_sources(step: Path, root: Path,
     h = t["header"]
 
     def cell(row: list[str], name: str) -> str:
-        i = h.index(name) if name in h else -1
-        return row[i].strip() if 0 <= i < len(row) else ""
+        return _cell_exact(row, h, name)
 
     line_col = "起止行" if "起止行" in h else ("行号" if "行号" in h else "")
     if not line_col:
@@ -493,10 +407,7 @@ def check_audit_basis(step: Path, root: Path, mode: str = "strict",
     h = t["header"]
 
     def cell(row: list[str], name: str) -> str:
-        if name not in h:
-            return ""
-        i = h.index(name)
-        return row[i].strip() if i < len(row) else ""
+        return _cell_exact(row, h, name)
 
     if not t["rows"]:
         sev.append("过程文档审核依据表无行")
@@ -923,10 +834,6 @@ def _main_承重件核对() -> int:
     print(f"合计 {len(steps)} 步，FAIL {total}，WARN {warns}")
     return 1 if total else 0
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-from 核查共用 import cells_emphasis as cells  # noqa: E402
 
 HAN = re.compile(r"[一-鿿]")
 SENT_END = _RULES["承重核对"]["SENT_END"]

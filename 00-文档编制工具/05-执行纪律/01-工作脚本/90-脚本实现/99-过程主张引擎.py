@@ -20,13 +20,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, dispatch_main, ensure_utf8, find_process_doc, parse_ranges, parse_tables,
-    process_doc_name, publish_stages, read_text, row_get, sha8,
+    process_doc_name, publish_stages, read_jsonl, read_text, row_get, sha8,
 )
 from 核查共用 import cells_escaped as _cells  # noqa: E402
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_ranges, parse_tables, read_text, sha8  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[4]
 STEP_RE = re.compile(r"^\d+\.\d+$")
@@ -58,19 +54,10 @@ def step_dirs(task_root: Path, steps: list[str]) -> list[Path]:
     return out
 
 
-def event_reads(task_root: Path, roots: list[Path], doc: Path,
-                steps: list[str]) -> list[dict]:
+def _read_events(task_root: Path, steps: list[str]):
+    """逐条产出取证事件里的读事件：记录、read_id 与起止行。"""
     p = task_root / "取证事件.jsonl"
-    if not p.is_file():
-        return []
-    out = []
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
+    for rec in read_jsonl(p):
         if rec.get("event") != "read":
             continue
         if steps and str(rec.get("step")) not in steps:
@@ -78,22 +65,31 @@ def event_reads(task_root: Path, roots: list[Path], doc: Path,
         rid = str(rec.get("read_id") or "").strip()
         if not rid:
             continue
-        f = norm_file(str(rec.get("file", "")), roots)
-        if f != doc:
-            continue
         lines = rec.get("lines") or []
-        if len(lines) >= 2:
-            a, b = int(lines[0]), int(lines[1])
-        elif len(lines) == 1:
-            a = b = int(lines[0])
-        else:
-            q = int(rec.get("quote_line") or 0)
-            if not q:
-                continue
-            a = b = q
-        out.append({"read_id": str(rec.get("read_id") or ""),
+        try:
+            if len(lines) >= 2:
+                a, b = int(lines[0]), int(lines[1])
+            elif len(lines) == 1:
+                a = b = int(lines[0])
+            else:
+                q = int(rec.get("quote_line") or 0)
+                if not q:
+                    continue
+                a = b = q
+        except (TypeError, ValueError):
+            continue
+        yield rec, rid, min(a, b), max(a, b)
+
+
+def event_reads(task_root: Path, roots: list[Path], doc: Path,
+                steps: list[str]) -> list[dict]:
+    out = []
+    for rec, rid, a, b in _read_events(task_root, steps):
+        if norm_file(str(rec.get("file", "")), roots) != doc:
+            continue
+        out.append({"read_id": rid,
                     "step": str(rec.get("step") or ""),
-                    "a": min(a, b), "b": max(a, b),
+                    "a": a, "b": b,
                     "fp": str(rec.get("fp") or ""),
                     "ts": str(rec.get("ts") or ""),
                     "source": "取证事件"})
@@ -102,35 +98,9 @@ def event_reads(task_root: Path, roots: list[Path], doc: Path,
 
 def event_backing(task_root: Path, steps: list[str]) -> dict[str, list[tuple[int, int, str]]]:
     """read_id → [(起, 止, 指纹)]；读据补录按这三样背书，防借别件的 read_id。"""
-    p = task_root / "取证事件.jsonl"
-    if not p.is_file():
-        return {}
     out: dict[str, list[tuple[int, int, str]]] = {}
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
-        if rec.get("event") != "read":
-            continue
-        if steps and str(rec.get("step")) not in steps:
-            continue
-        rid = str(rec.get("read_id") or "").strip()
-        if not rid:
-            continue
-        lines = rec.get("lines") or []
-        if len(lines) >= 2:
-            a, b = int(lines[0]), int(lines[1])
-        elif len(lines) == 1:
-            a = b = int(lines[0])
-        else:
-            q = int(rec.get("quote_line") or 0)
-            if not q:
-                continue
-            a = b = q
-        out.setdefault(rid, []).append((min(a, b), max(a, b), str(rec.get("fp") or "")))
+    for rec, rid, a, b in _read_events(task_root, steps):
+        out.setdefault(rid, []).append((a, b, str(rec.get("fp") or "")))
     return out
 
 
@@ -300,12 +270,6 @@ def _main_读迹覆盖() -> int:
     return 0
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    ensure_utf8, find_process_doc, parse_tables, process_doc_name,
-    publish_stages, read_text, sha8,
-)
-
 _PUBLISH = publish_stages()
 STAGES = {k: (v["stage"], v["name"]) for k, v in _PUBLISH["stages"].items()}
 TOL = 120
@@ -359,20 +323,13 @@ def events(task_root: Path, step: str) -> list[dict]:
         except Exception:
             since = ""
     out = []
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
+    for rec in read_jsonl(p):
         if rec.get("event") != "publish" or str(rec.get("step")) != str(step):
             continue
         if since and str(rec.get("ts") or "")[:16] < since[:16]:
             continue
         out.append(rec)
     return out
-
-
-_NAME_RE = re.compile(r"^D-1-([1-6])-(.+)-(.+)\.md$")
 
 
 def check_names(step_dir: Path, step: str) -> list[str]:
@@ -738,10 +695,6 @@ def _main_过程件核对() -> int:
     return 0 if (args.report or not fs) else 1
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ROOT, ensure_utf8, parse_tables, read_text, row_get  # noqa: E402
-from 核查共用 import cells_escaped as _cells  # noqa: E402
-
 NORM_VERSION = "n1"
 
 _FW = {chr(0xFF01 + i): chr(0x21 + i) for i in range(94)}
@@ -880,21 +833,7 @@ def cmd_skeleton(args) -> int:
         return 2
     text = read_text(body)
     sents = segment(text)
-    spans = all_spans(sents)
-    by_pos = {(sp["sid"], sp["i"], sp["j"]): sp for sp in spans}
-    cand: list[dict] = []
-    for sent in sents:
-        k = len(sent["clauses"])
-        if sent.get("kind") == "table":
-            pos = [(i, i) for i in range(k)]
-        else:
-            pos = [(0, k - 1)] + [(i, i) for i in range(k)]
-        used = set()
-        for ij in pos:
-            if ij in used:
-                continue
-            used.add(ij)
-            cand.append(by_pos[(sent["sid"], ij[0], ij[1])])
+    cand = _candidate_spans(sents)
     lines = [
         "# 主张表",
         "",
@@ -902,7 +841,7 @@ def cmd_skeleton(args) -> int:
         f"- 正文指纹：{body_fingerprint(text)}",
         f"- 归一版本：{NORM_VERSION}",
         "- 锚：脚本生成，只读；语义栏由作者填。",
-        "- 生成：78-主张表锚核.py 骨架",
+        "- 生成：05-证据核对.py 主张表锚核 骨架",
         "",
         "| 编号 | 锚 | 主张 | 类型 | 归类理由 | 来源 | 推理 | 检索范围 | 检索词 | 结果 | 强度 |",
         "|---|---|---|---|---|---|---|---|---|---|---|",

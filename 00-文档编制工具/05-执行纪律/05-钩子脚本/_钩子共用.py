@@ -23,7 +23,6 @@ from 脚本底座 import (  # noqa: E402
     marker_for_session,
     owner_session,
     run_checks,
-    session_id as current_session,
     state_at,
 )
 
@@ -76,11 +75,15 @@ def run_hook_script(script: Path, payload: str) -> int:
         print(f"工具前置：分派脚本不存在：{script}", file=sys.stderr)
         return 2
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
-    r = subprocess.run(
-        [sys.executable, str(script)],
-        input=payload, capture_output=True, text=True,
-        encoding="utf-8", errors="replace", env=env,
-    )
+    try:
+        r = subprocess.run(
+            [sys.executable, str(script)],
+            input=payload, capture_output=True, text=True,
+            encoding="utf-8", errors="replace", env=env, timeout=300,
+        )
+    except Exception as exc:
+        print(f"工具前置：分派脚本运行失败：{script}：{exc}", file=sys.stderr)
+        return 2
     if r.stdout:
         sys.stdout.write(r.stdout)
         sys.stdout.flush()

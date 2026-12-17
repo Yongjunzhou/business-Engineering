@@ -14,7 +14,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
 import uuid
 from datetime import date, datetime, timedelta
@@ -22,14 +21,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    EXEMPT_FILE, ROOT, TOOL_DIR, Ledger, active_states, approved, archived_step_table_anchor,
-    artifact, atomic_write_text, claim_document, clause_anchor, concrete_outputs,
-    dispatch_main, document_conflict, ensure_utf8, execution_discipline_hash, find_process_doc,
-    find_table, find_task_root, first_unpassed, is_under, load_profile,
-    manifest_path_for, open_red_card, owner_session, parse_tables, process_doc_path,
-    publish_stages, purge_claims, read_claims, read_json_file, read_progress,
-    read_text, red_cards_open, release_documents, resolve_location, session_id,
-    set_progress, sha8, step_by_id, step_table_anchor, stop_event, 文件锁,
+    EXEMPT_FILE, ROOT, TOOL_DIR, Ledger, active_states, approved,
+    archived_step_table_anchor, artifact, atomic_write_text, claim_document,
+    clause_anchor, concrete_outputs, dispatch_main, document_conflict,
+    ensure_utf8, example_for, execution_discipline_hash,
+    find_entry_file, find_process_doc, find_table, find_task_root, first_unpassed,
+    is_under, load_profile, manifest_path_for, open_red_card, open_red_cards_list,
+    owner_session, parse_tables, process_doc_path, prompt_event_ok, publish_stages,
+    purge_claims, read_claims, read_json_file, read_jsonl, read_progress,
+    read_text, red_cards_open, release_documents, required_review_rules,
+    required_rules, resolve_location, run_process, session_id, set_progress, sha8,
+    step_by_id, step_table_anchor, stop_event, 文件锁,
 )
 from 工作项状态 import (  # noqa: E402
     close as close_item, complete as complete_item, handoff, issue_segment,
@@ -45,52 +47,8 @@ from 段授权模型 import (  # noqa: E402
 from 来源锁 import source_problems  # noqa: E402
 import legacy20  # noqa: E402
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    ROOT, TOOL_DIR, Ledger, active_states, atomic_write_text, claim_document,
-    clause_anchor, concrete_outputs, document_conflict, ensure_utf8,
-    first_unpassed, is_under, load_profile, manifest_path_for, owner_session,
-    parse_tables, process_doc_path, read_json_file, read_progress, read_text,
-    release_documents, session_id, set_progress, sha8, step_table_anchor, archived_step_table_anchor,
-    stop_event, execution_discipline_hash,
-)
-from 工作项状态 import issue_segment, new_work_item  # noqa: E402
-from 段授权模型 import (  # noqa: E402
-    GRADE_STOP_LEVELS, grade_stop_set, map_stop_rows, read_grade,
-    read_stop_list, segment_end, stop_list_gaps, write_stop_list,
-)
-from 来源锁 import source_problems  # noqa: E402
-
-
-def open_red_cards(task_root: Path) -> bool:
-    p = task_root / "红牌台账.jsonl"
-    if not p.is_file():
-        return False
-    issued, closed = set(), set()
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
-        if rec.get("event") == "issue":
-            issued.add(rec.get("card_id"))
-        elif rec.get("event") == "close":
-            closed.add(rec.get("card_id"))
-    return bool(issued - closed)
-
-
+entry_file = find_entry_file
 BUDGET_ITEMS = ("可用时间", "可验证步数", "质量上限")
-
-
-def entry_file(task_root: Path) -> Path | None:
-    for cand in (task_root / "10-入口" / "00-入口文件.md",
-                 task_root / "入口文件.md"):
-        if cand.is_file():
-            return cand
-    return None
 
 
 def read_budget(task_root: Path) -> tuple[str, str]:
@@ -132,16 +90,8 @@ def read_budget(task_root: Path) -> tuple[str, str]:
 
 def last_registered(task_root: Path, doc: Path) -> str:
     p = task_root / "文档登记.jsonl"
-    if not p.is_file():
-        return ""
     last = ""
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
+    for rec in read_jsonl(p):
         try:
             same = Path(str(rec.get("document"))).resolve() == Path(str(doc)).resolve()
         except Exception:
@@ -171,6 +121,73 @@ def stale_steps(manifest: dict, guide: Path) -> dict[str, str]:
         if clause_anchor(read_text(p), cids[0]) != anchor:
             out[str(s.get("id"))] = cids[0]
     return out
+
+
+def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
+                 batch: str, work_dir: str, agent: str, output: str,
+                 criteria: str = "", step_id: str = "") -> str:
+    """模型 3.0 步骤卡卡面；开工与发卡共用一份。"""
+    sid = str(step_id or step.get("id") or "")
+    substeps = step.get("substeps") or []
+    sub_text = "\n".join(
+        f"- {s.get('id', '')} {s.get('name', '')}（原步 {s.get('orig_steps', '')}）："
+        f"{'；'.join(s.get('outputs') or []) or '（未列产出）'}"
+        for s in substeps) or "- （清单未列工序）"
+    readings = step.get("required_reading") or []
+    reading_lines = []
+    for r in readings:
+        if isinstance(r, dict):
+            reading_lines.append(
+                f"- {r.get('kind', '依据')} `{r.get('path', '')}` 行 "
+                f"{r.get('start', '')}-{r.get('end', '')}：{r.get('purpose', '')}")
+        else:
+            reading_lines.append(f"- {r}")
+    reading_text = "\n".join(reading_lines) or "- （按本步必读规则、模板与范例；发卡前补必读范围）"
+    outputs = "；".join(step.get("outputs") or []) or output or "（未填）"
+    crit = ((step.get("criteria") or {}).get("clause") or criteria
+            or (step.get("criteria") or {}).get("quote") or "")
+    stop_text = step.get("stop") or "按等级停点"
+    forbidden = step.get("forbidden") or "全库、别步产出、别路回执"
+    round_limit = {"良好": 1, "优秀": 2, "优加": 3}.get(
+        str(grade or "").strip(), int(step.get("max_rounds") or 3))
+    return f"""# 路由卡 {sid}
+
+| 栏目 | 内容 |
+|---|---|
+| 步号 | {sid} |
+| 名称 | {step.get('name', '')} |
+| 阶段 | 模型 3.0 七步制 |
+| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：良好 1 轮、优秀 2 轮、优加 3 轮；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。 |
+| 必读依据 | 见下方必读依据清单 |
+| 产出 | {outputs} |
+| 判据 | {crit} |
+| 轮次上限 | {round_limit} 轮（按等级：良好 1、优秀 2、优加 3） |
+| 停点与授权 | {stop_text} |
+| 禁止读项 | {forbidden} |
+| 工作项 | {focus} |
+| 焦点 | {focus} |
+| 批次 | {batch} |
+| 工作目录 | {work_dir} |
+| 代理 | {agent} |
+| nonce | {nonce} |
+| 发卡时间 | {now} |
+
+## 审查预告
+
+本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：良好 1 轮、优秀 2 轮、优加 3 轮；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。
+
+## 必读依据清单
+
+{reading_text}
+
+## 工序清单
+
+{sub_text}
+
+## 要求
+
+读前留读迹与 read_id 并写研读记录；未读全不许写正式产出。产出须附生成说明，按产出位置逐项写依据类别、依据来源、落实方式、取舍与未落项。进入待审查后只可调用 Agent 起审查子代理；两类全部合格且必改清零才发下一步卡。
+"""
 
 
 def _main_开工() -> int:
@@ -212,7 +229,7 @@ def _main_开工() -> int:
 
     if args.mode in ("编辑型", "审阅型"):
         task_root = Path(args.task_root).resolve()
-        if open_red_cards(task_root):
+        if red_cards_open(task_root):
             print("有未闭合红牌；不开工")
             return 2
         sid = session_id()
@@ -277,13 +294,16 @@ def _main_开工() -> int:
                          else manifest_path_for(guide, TOOL_DIR, profile.get("mode", "base")))
     if not manifest_path.is_file():
         print(f"步骤执行清单不存在：{manifest_path}；"
-              f"主笔跑 13 两次与 28，确认人签 02 与 03；11 只核不编")
+              "主笔重跑 清单接入 解析 与 清单接入 合成，确认人重签；批次管理 开工 只核不编")
         return 1
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception:
+        print("步骤执行清单不是合法 JSON")
+        return 1
     if not str(manifest.get("confirmed_by") or "").strip():
-        print("步骤执行清单未签：先由确认人跑 13/28 的 --confirm；11 不认未签清单")
+        print("步骤执行清单未签：先由确认人跑 清单接入 解析/合成 的 --confirm；批次管理 开工 不认未签清单")
         return 1
-    import legacy20  # noqa: E402
     if not legacy20.allows_new_batch(str(manifest.get("model_version") or "2.0"), args.legacy20):
         print("模型 2.0 已冻结：不再新开批次；旧批只收口，维护或回归须显式加 --legacy20")
         return 2
@@ -293,11 +313,11 @@ def _main_开工() -> int:
     if section_anchor:
         if (step_table_anchor(read_text(guide)) or archived_step_table_anchor()) != section_anchor:
             print("步骤表锚与步骤执行清单不符；"
-                  "重跑 13 两次与 28，确认人重签；11 只核不编")
+                  "重跑 清单接入 解析 与 清单接入 合成，确认人重签；批次管理 开工 只核不编")
             return 1
     elif mguide.get("fp") != sha8(guide):
         print("指南指纹与步骤执行清单不符；"
-              "主笔重跑 13 两次与 28，确认人重签；11 只核不编")
+              "主笔重跑 清单接入 解析 与 清单接入 合成，确认人重签；批次管理 开工 只核不编")
         return 1
     if manifest.get("profile") != profile.get("name", args.profile):
         print(f"步骤执行清单档型 {manifest.get('profile')} 与 {args.profile} 不符")
@@ -305,7 +325,7 @@ def _main_开工() -> int:
     if (manifest.get("mode") and manifest.get("mode") != "extend"
             and manifest.get("mode") != profile.get("mode", "base")):
         print("档型 mode 与清单 mode 不符；"
-              "主笔重跑 13 两次与 28，确认人重签；11 只核不编")
+              "主笔重跑 清单接入 解析 与 清单接入 合成，确认人重签；批次管理 开工 只核不编")
         return 1
 
     binding = manifest.get("binding") or {}
@@ -316,7 +336,7 @@ def _main_开工() -> int:
         p = Path(str(src.get("path", "")))
         p = p if p.is_absolute() else ROOT / p
         if not p.is_file() or sha8(p) != str(src.get("fp", "")):
-            print(f"合成清单的 {key} 指纹不符；重跑 13 与 28")
+            print(f"合成清单的 {key} 指纹不符；重跑 清单接入 解析 与 清单接入 合成")
             return 1
 
     steps = [s for s in manifest.get("steps", []) if s.get("id") not in ("Start", "End")]
@@ -331,10 +351,9 @@ def _main_开工() -> int:
         if not checklist.is_file():
             print(f"档型要求准入清单，{checklist.name} 不在；第二至六条与第八条按未查，拒开工")
             return 1
-        r71 = subprocess.run(
+        r71 = run_process(
             [sys.executable, str(tool71), "准入", "--guide", str(guide),
              "--manifest", str(manifest_path), "--checklist", str(checklist)],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=60,
         )
         if r71.returncode != 0:
@@ -372,7 +391,7 @@ def _main_开工() -> int:
         print(f"不开工：{why}")
         return 1
     sid = session_id()
-    if open_red_cards(task_root):
+    if red_cards_open(task_root):
         print("有未闭合红牌；不开工")
         return 2
     if profile.get("source_lock"):
@@ -455,7 +474,7 @@ def _main_开工() -> int:
               + "、".join(f"{k}（{v}）" for k, v in sorted(stale.items())))
         if str(step["id"]) in stale:
             print(f"当前步 {step['id']} 的条款锚已变；"
-                  "重跑 13 两次与 28，确认人重签本步后再开工")
+                  "重跑 清单接入 解析 与 清单接入 合成，确认人重签本步后再开工")
             return 1
     if rework_range:
         Ledger(task_root / "开关台账.jsonl").append({
@@ -485,8 +504,14 @@ def _main_开工() -> int:
     inputs_text = "\n".join(f"- `{x}`" for x in inputs) or "- （未填）"
     card = step_dir / "路由卡.md"
     model_version = str((manifest or {}).get("model_version") or "2.0") if isinstance(manifest, dict) else "2.0"
-    lb_text = "正文、引文定位与缺口登记"
-    card.write_text(f"""# 路由卡 {step['id']}
+    if model_version == "3.0":
+        card_text = card_text_v3(
+            step, f"{args.batch}-{step['id']}", nonce, now, read_grade(task_root),
+            args.batch, args.work_dir or step.get("work_dir") or step["id"],
+            args.agent or "主笔", args.output, "", step["id"])
+    else:
+        lb_text = "正文、引文定位与缺口登记"
+        card_text = f"""# 路由卡 {step['id']}
 
 | 栏目 | 内容 |
 |---|---|
@@ -511,69 +536,13 @@ def _main_开工() -> int:
 | nonce | {nonce} |
 | 发卡时间 | {now} |
 
-开工只读上面输入行段；写产出只走 发布.py；本步五查不过，不发下一步卡。
+开工只读上面输入行段；写产出只走 发布代理 正本；本步五查不过，不发下一步卡。
 
 输入清单：
 
 {inputs_text}
-""", encoding="utf-8")
-
-    if model_version == "3.0":
-        substeps = step.get("substeps") or []
-        sub_text = "\n".join(
-            f"- {s.get('id', '')} {s.get('name', '')}（原步 {s.get('orig_steps', '')}）："
-            f"{'；'.join(s.get('outputs') or []) or '（未列产出）'}"
-            for s in substeps) or "- （清单未列工序）"
-        readings = step.get("required_reading") or []
-        reading_lines = []
-        for r in readings:
-            if isinstance(r, dict):
-                reading_lines.append(
-                    f"- {r.get('kind', '依据')} `{r.get('path', '')}` 行 "
-                    f"{r.get('start', '')}-{r.get('end', '')}：{r.get('purpose', '')}")
-            else:
-                reading_lines.append(f"- {r}")
-        reading_text = "\n".join(reading_lines) or "- （按本步必读规则、模板与范例；发卡前补必读范围）"
-        outputs = "；".join(step.get("outputs") or []) or args.output or "（未填）"
-        crit = step.get("criteria", {}).get("clause") or step.get("criteria", {}).get("quote", "")
-        grade0 = read_grade(task_root)
-        round_limit = {"良好": 1, "优秀": 2, "优加": 3}.get(str(grade0 or ""), int(step.get("max_rounds") or 3))
-        card.write_text(f"""# 路由卡 {step['id']}
-
-| 栏目 | 内容 |
-|---|---|
-| 步号 | {step['id']} |
-| 名称 | {step.get('name', '')} |
-| 阶段 | 模型 3.0 七步制 |
-| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：良好 1 轮、优秀 2 轮、优加 3 轮；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。 |
-| 必读依据 | 见下方必读依据清单 |
-| 产出 | {outputs} |
-| 判据 | {crit} |
-| 轮次上限 | {round_limit} 轮（按等级：良好 1、优秀 2、优加 3） |
-| 停点与授权 | {step.get('stop') or '按等级停点'} |
-| 禁止读项 | {step.get('forbidden') or '全库、别步产出、别路回执'} |
-| 批次 | {args.batch} |
-| 工作目录 | {args.work_dir or step.get('work_dir') or step['id']} |
-| 代理 | {args.agent} |
-| nonce | {nonce} |
-| 发卡时间 | {now} |
-
-## 审查预告
-
-本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：良好 1 轮、优秀 2 轮、优加 3 轮；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。
-
-## 必读依据清单
-
-{reading_text}
-
-## 工序清单
-
-{sub_text}
-
-## 要求
-
-读前留读迹与 read_id 并写研读记录；未读全不许写正式产出。产出须附生成说明，按产出位置逐项写依据类别、依据来源、落实方式、取舍与未落项。进入待审查后只可调用 Agent 起审查子代理；两类全部合格且必改清零才发下一步卡。
-""", encoding="utf-8")
+"""
+    card.write_text(card_text, encoding="utf-8")
 
     monitor_file = step_dir / "停点动作清单.md"
     if not monitor_file.is_file():
@@ -586,7 +555,7 @@ def _main_开工() -> int:
 | 机械 | 本步产出 | 待办 | {step_dir.name}/ |
 | 留痕 | 执行记录与展示 | 待办 | {step_dir.name}/ |
 
-本清单由 11 号建步时生成骨架；主笔按本步实际补动作、状态与证据位置。
+本清单由 批次管理 开工 建步时生成骨架；主笔按本步实际补动作、状态与证据位置。
 """,
             encoding="utf-8",
         )
@@ -605,6 +574,8 @@ def _main_开工() -> int:
         return 1
     stop_list_path = ""
     stop_set: list[str] = []
+    stop_data = None
+    mapped = None
     if grade in GRADE_STOP_LEVELS:
         stop_data = read_stop_list(task_root)
         if stop_data["errors"]:
@@ -627,14 +598,12 @@ def _main_开工() -> int:
         if not args.confirmer.strip() or args.confirmer.strip() == "确认人":
             print("段授权须实名确认人；--confirmer 写姓名再开工")
             return 1
-        if not grade:
-            print("入口页缺质量等级；段授权算不出停点")
-            return 1
-        stop_data = read_stop_list(task_root)
-        if stop_data["errors"]:
-            print("停点清单不可用：" + "；".join(stop_data["errors"]))
-            return 1
-        mapped = map_stop_rows(manifest, stop_data["rows"])
+        if stop_data is None:
+            stop_data = read_stop_list(task_root)
+            if stop_data["errors"]:
+                print("停点清单不可用：" + "；".join(stop_data["errors"]))
+                return 1
+            mapped = map_stop_rows(manifest, stop_data["rows"])
         gaps = stop_list_gaps(manifest, mapped, grade)
         if gaps:
             print("停点清单与清单对不上：" + "；".join(gaps))
@@ -716,10 +685,10 @@ def _main_开工() -> int:
         "stop_attempts": 0,
         "model_version": mv,
         "phase": "待读依据" if mv == "3.0" else "",
-        "review_round": 0 if mv == "3.0" else 0,
+        "review_round": 0,
         "review_plan": "",
         "snapshot_fp": "",
-        "final_receipts": [] if mv == "3.0" else [],
+        "final_receipts": [],
         "read_requirements": [],
         "exec_hash": execution_discipline_hash(mv),
         "semantic_review_required": bool(args.semantic_review or step.get("semantic_items")),
@@ -782,96 +751,6 @@ def _main_开工() -> int:
     return 0
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    TOOL_DIR, Ledger, artifact, atomic_write_text, claim_document,
-    concrete_outputs, document_conflict, ensure_utf8, find_task_root,
-    first_unpassed, load_profile, open_red_card, owner_session, publish_stages,
-    read_json_file, read_progress, red_cards_open, session_id, set_progress,
-    step_by_id, stop_event,
-)
-from 段授权模型 import (  # noqa: E402
-    get_segment, grade_stop_set, segment_end, segment_problem,
-    segment_signature, step_index, stop_confirm_recorded, stop_info,
-    stop_set_from_state,
-)
-from 工作项状态 import issue_segment, set_segment_status  # noqa: E402
-from 来源锁 import source_problems  # noqa: E402
-import legacy20  # noqa: E402
-
-
-def load_registry() -> dict:
-    p = (Path(__file__).resolve().parents[2] / "03-判据参数"
-         / "09-规则归属" / "01-规则归属.json")
-    if not p.is_file():
-        return {}
-    try:
-        return json.loads(p.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
-
-
-def required_rules(step: str) -> list[dict]:
-    """本步产出要守的规则集：步骤条目 + 步号首段的前缀规则，按文件合并条款。"""
-    d = load_registry()
-    if not d:
-        return []
-    rules = d.get("output_rules") or {}
-    if rules:
-        items = list((rules.get("steps") or {}).get(step) or [])
-        items += list((rules.get("prefix") or {}).get(str(step).split(".")[0]) or [])
-    else:
-        items = list((d.get("steps") or {}).get(step) or [])
-        items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
-    merged = {}
-    for r in items:
-        f = str(r.get("file") or "").strip()
-        c = str(r.get("clauses") or "").strip()
-        if not f:
-            continue
-        if f in merged:
-            if c and c not in merged[f]:
-                merged[f] = (merged[f] + "、" + c) if merged[f] else c
-        else:
-            merged[f] = c
-    return [{"file": f, "clauses": c} for f, c in merged.items()]
-
-
-def required_review_rules(level: str) -> list[dict]:
-    d = load_registry()
-    item = ((d.get("review_rules") or {}).get(level) or {})
-    return [{"file": str(r.get("file") or ""), "clauses": str(r.get("clauses") or "")}
-            for r in (item.get("clauses") or [])
-            if str(r.get("file") or "").strip()]
-
-
-def entry_type(task_root: Path) -> str:
-    for p in (task_root / "10-入口" / "00-入口文件.md", task_root / "入口文件.md"):
-        if p.is_file():
-            m = re.search(r"类型[：:]\s*([^；;。\n]+)",
-                          p.read_text(encoding="utf-8", errors="replace"))
-            if m:
-                return m.group(1).strip()
-    return ""
-
-
-def example_for(task_root: Path) -> str:
-    typ = entry_type(task_root)
-    if not typ:
-        return ""
-    d = load_registry()
-    examples = d.get("examples") or {}
-    by_type = examples.get("by_type") or {}
-    if typ:
-        if typ in by_type:
-            return str(by_type[typ])
-        hits = [k for k in by_type if k and k in typ]
-        if hits:
-            return str(by_type[max(hits, key=len)])
-    style = examples.get("style") or []
-    return str(style[0].get("file") or "") if style else ""
-
-
 def find_step_dir(root: Path, step: str, profile: dict | None = None):
     glob = ((profile or {}).get("steps") or {}).get("discover", "*-产出.md")
     for p in root.rglob("*"):
@@ -896,65 +775,11 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
                 segment: dict, stop: dict, grade: str,
                 task_root: Path, model_version: str = "") -> str:
     if str(model_version or "") == "3.0":
-        substeps = step.get("substeps") or []
-        sub_text = "\n".join(
-            f"- {s.get('id', '')} {s.get('name', '')}（原步 {s.get('orig_steps', '')}）："
-            f"{'；'.join(s.get('outputs') or []) or '（未列产出）'}"
-            for s in substeps) or "- （清单未列工序）"
-        readings = step.get("required_reading") or []
-        reading_lines = []
-        for r in readings:
-            if isinstance(r, dict):
-                reading_lines.append(
-                    f"- {r.get('kind', '依据')} `{r.get('path', '')}` 行 "
-                    f"{r.get('start', '')}-{r.get('end', '')}：{r.get('purpose', '')}")
-            else:
-                reading_lines.append(f"- {r}")
-        reading_text = "\n".join(reading_lines) or "- （按本步必读规则、模板与范例；发卡前补必读范围）"
-        outputs = "；".join(step.get("outputs") or []) or args.output or "（未填）"
-        crit = step.get("criteria", {}).get("clause") or args.criteria
-        stop_text = step.get("stop") or "按等级停点"
-        forbidden = step.get("forbidden") or "全库、别步产出、别路回执"
-        round_limit = {"良好": 1, "优秀": 2, "优加": 3}.get(
-            str(grade or "").strip(), int(step.get("max_rounds") or 3))
-        return f"""# 路由卡 {args.step}
-
-| 栏目 | 内容 |
-|---|---|
-| 步号 | {args.step} |
-| 名称 | {step.get('name', args.name)} |
-| 阶段 | 模型 3.0 七步制 |
-| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：良好 1 轮、优秀 2 轮、优加 3 轮；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。 |
-| 必读依据 | 见下方必读依据清单 |
-| 产出 | {outputs} |
-| 判据 | {crit} |
-| 轮次上限 | {round_limit} 轮（按等级：良好 1、优秀 2、优加 3） |
-| 停点与授权 | {stop_text} |
-| 禁止读项 | {forbidden} |
-| 工作项 | {focus} |
-| 焦点 | {focus} |
-| 批次 | {args.batch} |
-| 工作目录 | {args.work_dir or step.get('work_dir') or args.step} |
-| 代理 | {args.agent or '主笔'} |
-| nonce | {nonce} |
-| 发卡时间 | {now} |
-
-## 审查预告
-
-本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：良好 1 轮、优秀 2 轮、优加 3 轮；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。
-
-## 必读依据清单
-
-{reading_text}
-
-## 工序清单
-
-{sub_text}
-
-## 要求
-
-读前留读迹与 read_id 并写研读记录；未读全不许写正式产出。产出须附生成说明，按产出位置逐项写依据类别、依据来源、落实方式、取舍与未落项。进入待审查后只可调用 Agent 起审查子代理；两类全部合格且必改清零才发下一步卡。
-"""
+        return card_text_v3(
+            step, focus, nonce, now, grade, args.batch,
+            args.work_dir or step.get("work_dir") or args.step,
+            args.agent or "主笔", args.output,
+            getattr(args, "criteria", ""), args.step)
     return legacy20.legacy_card_header(
         args, step, focus, nonce, now, segment, stop, grade, task_root,
         model_version, required_rules, required_review_rules, example_for,
@@ -1151,8 +976,7 @@ def _main_发卡() -> int:
             "--batch", args.batch, "--agent", args.agent or "主笔",
             "--profile", args.profile,
         ]
-        r = subprocess.run(cmd, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace")
+        r = run_process(cmd, timeout=120)
         if r.returncode != 0:
             print(f"上一步 {prev_id} 五查未过，不发卡。")
             tail = [x for x in (r.stdout or "").splitlines() if "FAIL" in x]
@@ -1164,7 +988,6 @@ def _main_发卡() -> int:
         print(f"动作不是单一动作：{args.action}")
         return 1
 
-    from 工作项状态 import read_state
     focus = read_state(task_root).get("focus") or "—"
 
     nonce = uuid.uuid4().hex[:8]
@@ -1341,20 +1164,6 @@ python 00-文档编制工具/05-执行纪律/01-工作脚本/05-现行命令/02-
     print(f"已发停点卡 {card}")
     print(f"停点 {stop.get('id', '')}｜nonce {nonce}｜等确认人签")
     return 0
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    ROOT, Ledger, active_states, atomic_write_text, ensure_utf8, find_table,
-    find_process_doc, owner_session, parse_tables, process_doc_path, purge_claims,
-    read_claims,
-    read_json_file, read_progress, read_text, resolve_location, set_progress,
-    sha8, release_documents, session_id,
-)
-from 工作项状态 import (  # noqa: E402
-    close as close_item, complete as complete_item, handoff, new_work_item,
-    pause as pause_item, read_state, set_focus, write_state,
-)
 
 
 def open_subagents(task_root: Path) -> list[str]:
@@ -1751,9 +1560,7 @@ def 收口(args) -> int:
         return 1
     audit = (Path(__file__).resolve().parents[1] / "05-现行命令" / "02-批次管理.py")
     if audit.is_file():
-        cp = subprocess.run([sys.executable, str(audit), "审计", str(root)],
-                            capture_output=True, text=True, encoding="utf-8",
-                            errors="replace", timeout=30)
+        cp = run_process([sys.executable, str(audit), "审计", str(root)], timeout=30)
         if cp.returncode != 0:
             print("收口前状态审计未过：\n" + (cp.stdout or cp.stderr or "").strip())
             return 1
@@ -1796,11 +1603,11 @@ def 暂停(args) -> int:
     })
     if args.out and args.version > 0 and args.machine.strip():
         packer = Path(__file__).resolve().parents[2] / "08-发布代理" / "04-发布代理.py"
-        r = subprocess.run(
+        r = run_process(
             [sys.executable, str(packer), "包格式", "打包", "--task-root", str(root),
              "--out", args.out, "--version", str(args.version),
              "--machine", args.machine.strip(), "--work-item", args.work_item],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=120,
         )
         if r.returncode != 0:
             print((r.stdout or r.stderr or "打包失败").strip())
@@ -1950,38 +1757,12 @@ def _main_工作项管理() -> int:
     p14.add_argument("--confirmer", required=True)
     p14.add_argument("--reason", required=True)
     args = ap.parse_args()
-    if args.cmd == "查看":
-        return 查看(args)
-    if args.cmd == "释放":
-        return 释放(args)
-    if args.cmd == "聚焦":
-        return 聚焦(args)
-    if args.cmd == "交接":
-        return 交接(args)
-    if args.cmd == "收口":
-        return 收口(args)
-    if args.cmd == "暂停":
-        return 暂停(args)
-    if args.cmd == "设置":
-        return 设置(args)
-    if args.cmd == "例外":
-        return 例外(args)
-    if args.cmd == "重开":
-        return 重开(args)
-    if args.cmd == "偏差":
-        return 偏差(args)
-    if args.cmd == "覆盖":
-        return 覆盖(args)
-    if args.cmd == "快照":
-        return 快照(args)
-    if args.cmd == "依据":
-        return 依据(args)
-    return 关闭(args)
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ROOT, Ledger, ensure_utf8, sha8, session_id, 文件锁  # noqa: E402
-from 工作项状态 import read_state, write_state  # noqa: E402
+    handlers = {
+        "查看": 查看, "释放": 释放, "聚焦": 聚焦, "交接": 交接, "关闭": 关闭,
+        "收口": 收口, "暂停": 暂停, "设置": 设置, "例外": 例外, "重开": 重开,
+        "偏差": 偏差, "覆盖": 覆盖, "快照": 快照, "依据": 依据,
+    }
+    return handlers[args.cmd](args)
 
 
 def resolve_doc(text: str, task_root: Path) -> Path:
@@ -1992,25 +1773,6 @@ def resolve_doc(text: str, task_root: Path) -> Path:
     if cand.is_file():
         return cand
     return (ROOT / p).resolve()
-
-
-def open_red_cards_提交(task_root: Path) -> list[dict]:
-    p = task_root / "红牌台账.jsonl"
-    if not p.is_file():
-        return []
-    issued, closed = {}, set()
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
-        if rec.get("event") == "issue":
-            issued[rec.get("card_id")] = rec
-        elif rec.get("event") == "close":
-            closed.add(rec.get("card_id"))
-    return [v for k, v in issued.items() if k not in closed]
 
 
 def same_doc(a, b) -> bool:
@@ -2025,14 +1787,6 @@ def last_publish(task_root: Path, document: Path) -> dict:
     for rec in Ledger(task_root / "发布回执.jsonl").load():
         if same_doc(rec.get("document"), document):
             last = rec
-    return last
-
-
-def last_registered_提交(task_root: Path, document: Path) -> str:
-    last = ""
-    for rec in Ledger(task_root / "文档登记.jsonl").load():
-        if same_doc(rec.get("document"), document):
-            last = str(rec.get("version") or "")
     return last
 
 
@@ -2080,11 +1834,11 @@ def _提交_impl(args) -> int:
                     and str(other.get("work_item") or "") != args.work_item):
                 print("并稿租约内；补丁提交拒")
                 return 2
-    if open_red_cards_提交(task_root):
+    if open_red_cards_list(task_root):
         print("有未闭合红牌；提交拒")
         return 2
     new = sha8(doc)
-    registered = last_registered_提交(task_root, doc)
+    registered = last_registered(task_root, doc)
     base = (args.base.strip() or registered or new)
     if args.whole:
         if registered and base != registered:
@@ -2242,42 +1996,7 @@ def _main_提交文档() -> int:
     p2.add_argument("--work-item", required=True)
     p2.add_argument("--ttl", type=int, default=300)
     args = ap.parse_args()
-    if args.cmd == "提交":
-        return 提交(args)
-    return 并稿(args)
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    EXEMPT_FILE, ROOT, approved, ensure_utf8, find_process_doc, session_id,
-)
-
-
-def prompt_event_ok(nonce: str) -> bool:
-    """提示词事件必须由 06 钩子写入，且标为肯定豁免请求。"""
-    nonce = str(nonce or "").strip()
-    if not nonce:
-        return False
-    p = Path(ROOT) / ".ai-agent" / "work" / ".运行态" / "提示词事件.jsonl"
-    if not p.is_file():
-        return False
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
-        if rec.get("event") != "prompt":
-            continue
-        if str(rec.get("nonce") or "").strip() != nonce:
-            continue
-        cur = session_id()
-        sid = str(rec.get("session_id") or "").strip()
-        if cur and sid and sid != cur:
-            continue
-        return bool(rec.get("exemption_requested"))
-    return False
+    return (提交 if args.cmd == "提交" else 并稿)(args)
 
 
 def _main_确认() -> int:
@@ -2288,7 +2007,7 @@ def _main_确认() -> int:
     ap.add_argument("--confirmer", required=True)
     ap.add_argument("--kind", default="gate",
                     choices=["gate", "reader", "sampling", "red_card", "after_fact",
-                             "exemption", "acceptance", "grade_basis"])
+                             "exemption", "acceptance", "grade_basis", "delete_merge"])
     ap.add_argument("--template", default="")
     ap.add_argument("--answer", default="")
     ap.add_argument("--source", default="用户消息")
@@ -2425,7 +2144,7 @@ def load_json(p: Path) -> dict:
 
 def _main_状态审计(argv: list[str]) -> int:
     if len(argv) < 1:
-        print("用法：python 52-状态审计.py <任务根或步目录>")
+        print("用法：python 02-批次管理.py 审计 <任务根或步目录>")
         return 2
     root = find_root(Path(argv[0]).resolve())
     progress = load_json(root / "步骤进度.json").get("steps") or {}
@@ -2447,10 +2166,6 @@ def _main_状态审计(argv: list[str]) -> int:
             bad.append(f"步 {step} 标 passed 但没有钩子运行号 run_id（疑似手改状态）")
         if not reviews.get(str(step)):
             bad.append(f"步 {step} 标 passed 但审查台账无该步审查记录")
-        if not any(str(r.get("conclusion") or "") == "合格" for r in reviews.get(str(step), [])):
-            # 良好级新规则允许一轮审查后修改进入下一步，但至少须有审查记录；
-            # 无合格记录时只提示，不判失败。
-            pass
     if bad:
         for b in bad:
             print("[FAIL] " + b)

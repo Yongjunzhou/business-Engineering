@@ -17,12 +17,13 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from 脚本底座 import run_checks  # noqa: E402
+from 脚本底座 import atomic_write_text, find_entry_file, run_checks  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def _prompt_ledger() -> Path:
-    return (Path(__file__).resolve().parents[3]
-            / ".ai-agent" / "work" / ".运行态" / "提示词事件.jsonl")
+    return ROOT / ".ai-agent" / "work" / ".运行态" / "提示词事件.jsonl"
 
 
 def record_prompt(data: dict) -> None:
@@ -34,7 +35,7 @@ def record_prompt(data: dict) -> None:
     if "豁免" not in prompt:
         return
     neg = bool(re.search(
-        r"(不要|禁止|杜绝|不许|不得|别再|不能|勿|杜绝)[^。；\n]{0,12}豁免",
+        r"(不要|禁止|杜绝|不许|不得|别再|不能|勿)[^。；\n]{0,12}豁免",
         prompt))
     pos = (not neg) and bool(re.search(
         r"(要求|批准|同意|允许|这次|本轮|可以|走|给|准)[^。；\n]{0,12}豁免",
@@ -60,7 +61,6 @@ def record_prompt(data: dict) -> None:
         return
 
 
-ROOT = Path(__file__).resolve().parents[3]
 TOOL = Path(__file__).resolve().parents[1] / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
 
 AUTHORING_SKILLS = re.compile(r"/(?:doc-authoring|next-chapter)\b")
@@ -167,9 +167,7 @@ def read_pending() -> dict | None:
 
 def write_pending(rec: dict) -> None:
     try:
-        PENDING.parent.mkdir(parents=True, exist_ok=True)
-        PENDING.write_text(json.dumps(rec, ensure_ascii=False, indent=2),
-                           encoding="utf-8")
+        atomic_write_text(PENDING, json.dumps(rec, ensure_ascii=False, indent=2))
     except Exception:
         return
 
@@ -313,11 +311,7 @@ def infer_doc(prompt: str, cwd: Path) -> tuple[str, str]:
 
 
 def entry_file(task_root: Path) -> Path | None:
-    for cand in (task_root / "10-入口" / "00-入口文件.md",
-                 task_root / "入口文件.md"):
-        if cand.is_file():
-            return cand
-    return None
+    return find_entry_file(task_root)
 
 
 def check_seven(task_root: Path) -> list[str]:
@@ -456,7 +450,7 @@ def classify(prompt: str, root: Path | None) -> str:
 
 
 def precheck_active(root: Path, st: dict, step_id: str) -> list[str]:
-    """活动批次：跑五查；有承重句表与成品时，再跑 77 号。"""
+    """活动批次：跑五查；有承重句表与成品时，再跑 证据核对 承重句签收。"""
     lines: list[str] = []
     step_dir = Path(str(st.get("step_dir") or root))
     cp = run_checks(str(step_dir), mode="strict", ledger=False,

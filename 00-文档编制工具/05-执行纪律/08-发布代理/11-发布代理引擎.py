@@ -12,26 +12,15 @@ import argparse
 import json
 import re
 import shutil
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    Ledger, atomic_write_text, claim_document, dispatch_main, document_conflict, ensure_utf8,
-    find_process_doc, load_profile, parse_tables, publish_stages, read_text,
-    session_id, sha8,
-)
-import legacy20  # noqa: E402
-from 工作项状态 import read_state  # noqa: E402
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from 脚本底座 import (  # noqa: E402
-    Ledger, atomic_write_text, claim_document, document_conflict,
-    ensure_utf8, find_process_doc, load_profile, parse_tables,
-    publish_stages, read_text, session_id, sha8,
+    Ledger, atomic_write_text, claim_document, dispatch_main, document_conflict,
+    ensure_utf8, find_process_doc, load_profile, parse_tables, publish_stages,
+    read_json_file, read_text, red_cards_open, run_process, session_id, sha8,
 )
 import legacy20  # noqa: E402
 from 工作项状态 import read_state  # noqa: E402
@@ -40,25 +29,6 @@ from 工作项状态 import read_state  # noqa: E402
 def fail(code: str, message: str) -> int:
     print(json.dumps({"ok": False, "code": code, "error": message}, ensure_ascii=False))
     return 2
-
-
-def open_red_cards(task_root: Path) -> list[dict]:
-    p = task_root / "红牌台账.jsonl"
-    if not p.is_file():
-        return []
-    issued, closed = {}, set()
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
-        if rec.get("event") == "issue":
-            issued[rec.get("card_id")] = rec
-        elif rec.get("event") == "close":
-            closed.add(rec.get("card_id"))
-    return [v for k, v in issued.items() if k not in closed]
 
 
 def step_dir_of(task_root: Path, step: str) -> Path:
@@ -76,13 +46,7 @@ def step_dir_of(task_root: Path, step: str) -> Path:
 
 
 def batch_state(task_root: Path) -> dict:
-    p = task_root / "批次状态.json"
-    if not p.is_file():
-        return {}
-    try:
-        return json.loads(p.read_text(encoding="utf-8"))
-    except Exception:
-        return {}
+    return read_json_file(task_root / "批次状态.json")
 
 
 def last_read_id(task_root: Path, step: str) -> str:
@@ -210,8 +174,7 @@ def coverage_fail(step: str, root: Path, step_dir: Path) -> tuple[bool, str]:
          "--only-coverage"],
     ]
     for cmd in runs:
-        r = subprocess.run(cmd, capture_output=True, text=True,
-                           encoding="utf-8", errors="replace", timeout=120)
+        r = run_process(cmd, timeout=120)
         if r.returncode != 0:
             tail = [x for x in (r.stdout or "").splitlines() if x.strip()][-8:]
             return True, "；".join(tail) or f"{Path(cmd[1]).name} 退出 {r.returncode}"
@@ -375,7 +338,7 @@ def _main_发布正本() -> int:
     if rec.get("mode") == "编辑型":
         return fail("edit_mode", "编辑型只走补丁提交，不发布整文件")
 
-    if open_red_cards(task_root):
+    if red_cards_open(task_root):
         return fail("red_card", "有未闭合红牌")
 
     if current and step != current and step not in rework:
@@ -510,9 +473,6 @@ def _main_发布正本() -> int:
     return 0
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, sha8  # noqa: E402
-
 
 PACK_FILES = [
     "当前正文.md",
@@ -575,37 +535,28 @@ def 校验(args) -> int:
     pkg = Path(args.package).resolve()
     mf = pkg / "包清单.json"
     if not mf.is_file():
-        print(json.dumps({"ok": False, "code": "no_manifest", "error": "缺包清单"}, ensure_ascii=False))
-        return 2
+        return fail("no_manifest", "缺包清单")
     try:
-        m = json.loads(mf.read_text(encoding="utf-8"))
+        m = json.loads(read_text(mf))
     except Exception:
-        print(json.dumps({"ok": False, "code": "bad_manifest", "error": "包清单不是 JSON"}, ensure_ascii=False))
-        return 2
+        return fail("bad_manifest", "包清单不是 JSON")
     if int(m.get("version") or 0) < int(args.min_version):
-        print(json.dumps({"ok": False, "code": "old_package",
-                          "error": f"旧包：{m.get('version')} < {args.min_version}"}, ensure_ascii=False))
-        return 2
+        return fail("old_package",
+                    f"旧包：{m.get('version')} < {args.min_version}")
     body = pkg / str(m.get("body") or "当前正文.md")
     if not body.is_file():
-        print(json.dumps({"ok": False, "code": "no_body", "error": "缺当前正文"}, ensure_ascii=False))
-        return 2
+        return fail("no_body", "缺当前正文")
     actual = sha8(body)
     if actual != str(m.get("hash") or ""):
-        print(json.dumps({"ok": False, "code": "hash_mismatch",
-                          "error": f"哈希不符：清单 {m.get('hash')}，实际 {actual}"}, ensure_ascii=False))
-        return 2
+        return fail("hash_mismatch",
+                    f"哈希不符：清单 {m.get('hash')}，实际 {actual}")
     for rec in m.get("files") or []:
         rel = str(rec.get("path") or "")
         p = pkg / rel
         if not p.is_file():
-            print(json.dumps({"ok": False, "code": "missing_file",
-                              "error": f"包内缺件：{rel}"}, ensure_ascii=False))
-            return 2
+            return fail("missing_file", f"包内缺件：{rel}")
         if sha8(p) != str(rec.get("hash") or ""):
-            print(json.dumps({"ok": False, "code": "file_hash_mismatch",
-                              "error": f"包内件哈希不符：{rel}"}, ensure_ascii=False))
-            return 2
+            return fail("file_hash_mismatch", f"包内件哈希不符：{rel}")
     print(json.dumps({"ok": True, "package": str(pkg), "version": m.get("version"),
                       "hash": actual, "files": len(m.get("files") or [])},
                      ensure_ascii=False))
@@ -630,9 +581,6 @@ def _main_包格式表() -> int:
         return 打包(args)
     return 校验(args)
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from 脚本底座 import Ledger, ensure_utf8  # noqa: E402
 
 LEDGERS = [
     ("运行台账", "五查运行台账.jsonl"),

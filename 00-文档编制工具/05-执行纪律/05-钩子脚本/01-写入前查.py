@@ -5,7 +5,7 @@
 批次取法：目标路径最近的任务根优先，其次当前会话名下的活动批次。
 目标落在另一会话的活动任务根内，按文档冲突拒绝。
 无活动批次时：
-    目标所在任务根有入口文件或运行台账，且目标不是管理文件，退 2，提示先跑 11；
+    目标所在任务根有入口文件或运行台账，且目标不是管理文件，退 2，提示先跑 批次管理 开工；
     目标不在任何任务根内，放行。
 有活动批次时：
     只许写当前步目录、临时、管理目录；产出只许走发布；状态台账拒直写。
@@ -23,13 +23,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import (  # noqa: E402
-    active_state, deny_stderr as deny, ensure_stdio, is_under, marker_state,
+    active_state, deny_stderr as deny, is_under, marker_state,
     owner_session, read_payload, state_at,
 )
 from 脚本底座 import (  # noqa: E402
     EXEMPT_FILE, ROOT, atomic_write_text, exempted, execution_discipline_hash,
-    find_process_doc, find_table, open_red_card, parse_tables, read_json_file,
-    read_progress, read_text, resolve_location, row_get,
+    find_process_doc, find_table, parse_tables, read_json_file,
+    read_progress, read_text, red_cards_open as open_red_cards,
+    resolve_location, row_get,
 )
 import 模型30  # noqa: E402
 import 段授权模型  # noqa: E402
@@ -47,7 +48,8 @@ STATE_FILES = {
     "子代理台账.jsonl", "开关台账.jsonl", "五查运行台账.jsonl",
     "偷懒监视.jsonl", "停点快照.json", "红牌台账.jsonl", "取证事件.jsonl",
     "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl", "停点清单.json",
-    "提示词事件.jsonl", "审查台账.jsonl",
+    "提示词事件.jsonl", "审查台账.jsonl", "偏差登记.jsonl", "发布回执.jsonl",
+    "文档登记.jsonl", "提交历史.jsonl", "快照索引.jsonl",
 }
 MANAGE_DIRS = ("临时", "清单", "10-入口", "90-停点清单", "50-监视机制改进", "00-开工")
 MANAGE_NAMES = ("入口文件.md", "00-入口文件.md")
@@ -59,15 +61,9 @@ RUNTIME_MARKERS = (
 DESTRUCTIVE_RE = re.compile(
     r"(?:^|[\s;&|])(?:mv|rm|rename)(?:\s|$)|\bos\.rename\b|\bshutil\.move\b"
     r"|\.rename\s*\(|\.unlink\s*\(|\.replace\s*\(")
-TAMPER_NAME_RE = re.compile(
-    r"(?:入口文件\.md|00-入口文件\.md|" +
-    "|".join(re.escape(x) for x in sorted({
-        "五查运行台账.jsonl", "批次状态.json", "红牌台账.jsonl", "通行证.md",
-        "人工抽检台账.md", "取证事件.jsonl", "指南执行.json", "偷懒监视.jsonl",
-        "settings.json", "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl",
-        "停点清单.json", "提示词事件.jsonl", "审查台账.jsonl",
-        "子代理台账.jsonl",
-    })) + r")")
+_TAMPER_NAMES = sorted(PROTECTED | STATE_FILES | set(MANAGE_NAMES),
+                       key=len, reverse=True)
+TAMPER_NAME_RE = re.compile("|".join(re.escape(x) for x in _TAMPER_NAMES))
 
 
 def step_key(s: str) -> tuple:
@@ -80,25 +76,6 @@ def step_key(s: str) -> tuple:
 def looks_draft(target: Path) -> bool:
     name = target.name.lower()
     return "草案" in target.name or "draft" in name
-
-
-def open_red_cards(root: Path) -> bool:
-    p = root / "红牌台账.jsonl"
-    if not p.is_file():
-        return False
-    issued, closed = set(), set()
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
-        try:
-            rec = json.loads(line)
-        except Exception:
-            continue
-        if rec.get("event") == "issue":
-            issued.add(rec.get("card_id"))
-        elif rec.get("event") == "close":
-            closed.add(rec.get("card_id"))
-    return bool(issued - closed)
 
 
 def segment_integrity(root: Path) -> int:
@@ -286,19 +263,19 @@ def prior_conflict(root: Path, step: str, target: Path) -> tuple[str, Path] | No
 def precheck_target(target: Path, st: dict, root: Path) -> int:
     plans, plan_file = plan_paths(st, root)
     if plans is None:
-        return deny(f"写入前置：缺计划 {plan_file.name}；先写计划，或 30 重开")
+        return deny(f"写入前置：缺计划 {plan_file.name}；先写计划，或 批次管理 重开")
     if not plans:
         return deny("写入前置：计划没有产出文档表；先补计划")
     if not any(str(target) == str(p) or is_under(target, p) for p in plans):
-        return deny(f"写入前置：{target} 不在本步计划；先补计划，或 30 重开")
+        return deny(f"写入前置：{target} 不在本步计划；先补计划，或 批次管理 重开")
     step = str(st.get("current_step") or "")
     if not (root / "计划快照" / step / "清单.json").is_file():
-        return deny("写入前置：缺计划快照；先 30 快照")
+        return deny("写入前置：缺计划快照；先 批次管理 快照")
     if not step_read_exists(root, step, str(st.get("issued_at") or "")):
         return deny("写入前置：本步没有取引事件；先取引句再写")
     hit = prior_conflict(root, str(st.get("current_step") or ""), target)
     if hit:
-        return deny(f"写入前置：{target} 属于前步 {hit[0]} 的产出；先 30 覆盖")
+        return deny(f"写入前置：{target} 属于前步 {hit[0]} 的产出；先 批次管理 覆盖")
     return 0
 
 
@@ -345,7 +322,7 @@ def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
     if not res.get("ok"):
         return deny("模型 3.0 读迹闸：必读依据未读全，拒写正式产出：\n"
                     + 模型30.format_read_missing(res)
-                    + "\n先按路由卡必读依据清单用 15-取证工具 取引句留读迹与 read_id，"
+                    + "\n先按路由卡必读依据清单用 取证发布 取引句 留读迹与 read_id，"
                       "写研读记录后再写正式产出。")
     if phase == "待读依据" and state_path is not None and 模型30.advance_read_phase(st):
         try:
@@ -386,7 +363,7 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
     if target.name in PROTECTED:
         return deny(f"受保护文件，不许直写：{target.name}")
     if str(target) in allowed_outputs(st, root):
-        return deny("产出只许用 发布.py 写：先写暂存稿，再发布。")
+        return deny("产出只许用 发布代理 正本 写：先写暂存稿，再发布。")
     if exempted(target):
         if 模型30.is_v3(st):
             rc = v3_write_gate(target, st, root, state_path, step_dir, is_subagent)
@@ -395,7 +372,8 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
         return 0
     cur = str(st.get("current_step") or "")
     draft_step = str(st.get("draft_step") or DRAFT_STEP)
-    if cur and step_key(cur) < step_key(draft_step) and looks_draft(target):
+    if (not 模型30.is_v3(st) and cur
+            and step_key(cur) < step_key(draft_step) and looks_draft(target)):
         return deny(f"阶段锁：草案只能在 {draft_step} 及以后写；当前步 {cur}。"
                     "要按次豁免，请确认人答同意、好、OK 或继续。")
     if management_target(target, root):

@@ -10,29 +10,25 @@ from __future__ import annotations
 
 import argparse
 import glob
-import io
 import json
 import os
 import re
-import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    d3_check_main, dispatch_main, ensure_utf8, file_scan_cli, parse_tables, read_text,
+    TOOL_DIR, d3_check_main, dispatch_main, ensure_utf8, file_scan_cli,
+    parse_tables, read_text, run_process,
 )
 from 核查共用 import (  # noqa: E402
-    cell_exact, cells_plain, han_count, prose_plain_lines, prose_paragraphs,
+    cell_exact, cells_plain as cells, han_count, han_count as han,
+    prose_plain_lines, prose_paragraphs,
 )
-from 核查共用 import cells_plain as cells, han_count as han  # noqa: E402
-
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8')
 
 _RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "01-形式扫描.json"
-_RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
+_RULES = json.loads(read_text(_RULES_FILE))
 
 HAN_标题 = re.compile(r'[\u4e00-\u9fff]')
 RE_H = re.compile(r'^(#{1,6})\s+(.*?)\s*$')
@@ -146,7 +142,7 @@ def longest_common(a, b):
 
 
 def scan_file(path, forced=None):
-    lines = open(path, encoding='utf-8').read().split('\n')
+    lines = read_text(path).split('\n')
     heads = []
     for i, line in enumerate(lines):
         m = RE_H.match(line)
@@ -323,8 +319,7 @@ SENT_END = re.compile(r'(?<=[。！？!?])')
 def prose_sentences(path):
     out = []
     in_code = False
-    for raw in io.open(path, encoding='utf-8'):
-        line = raw.rstrip('\n')
+    for line in read_text(path).splitlines():
         if line.strip().startswith('```'):
             in_code = not in_code
             continue
@@ -345,7 +340,7 @@ def prose_sentences(path):
 
 def ledger_rows(path):
     rows = []
-    for raw in io.open(path, encoding='utf-8'):
+    for raw in read_text(path).splitlines():
         s = raw.strip()
         m = re.match(r'^\|\s*(\d+)\s*\|', s)
         if m:
@@ -404,7 +399,7 @@ def check_file_停点(path: Path, allow: list[str]) -> list[tuple[int, str]]:
     hits: list[tuple[int, str]] = []
     if not path.exists():
         return [(0, f"文件不存在：{path}")]
-    text = path.read_text(encoding="utf-8")
+    text = read_text(path)
     for lineno, line in enumerate(text.splitlines(), start=1):
         # 记忆索引只查当前索引行；其下的历史记录是档案，不是现行规则。
         if path.name == "MEMORY.md" and not line.startswith("- ["):
@@ -492,7 +487,7 @@ def dash_count(s):
 
 
 def measure(path):
-    text = open(path, encoding="utf-8").read()
+    text = read_text(path)
     lines = prose_lines(text)
     paras = [(ln, han(s)) for ln, s in lines]
     total = sum(h for _, h in paras)
@@ -594,7 +589,7 @@ def cjk_单字形式(c):
 
 def scan_单字形式(path):
     hits = []
-    for i, l in enumerate(io.open(path, encoding='utf-8'), 1):
+    for i, l in enumerate(read_text(path).splitlines(), 1):
         for m in re.finditer('[%s]' % ''.join(list(NOUN) + list(VERB)), l):
             a, b = m.start(), m.end()
             ch = l[a]
@@ -729,7 +724,7 @@ def scan_line(ln, s):
 
 
 def scan_对偶(path):
-    text = open(path, encoding="utf-8").read()
+    text = read_text(path)
     hits = []
     for ln, s in prose_lines_对偶(text):
         hits.extend(scan_line(ln, s))
@@ -778,7 +773,7 @@ def cjk_列名(s):
 
 
 def scan_列名(path):
-    lines = open(path, encoding="utf-8").read().split("\n")
+    lines = read_text(path).split("\n")
     rows = []
     for i in range(len(lines) - 1):
         nxt = lines[i + 1].strip()
@@ -912,7 +907,7 @@ def before_abstract(lines):
 
 
 def check_file_元信息(path):
-    lines = open(path, encoding='utf-8', errors='ignore').read().splitlines()
+    lines = read_text(path).splitlines()
     bad = []
     seen = set()
     for block in [top_block(lines)] + before_abstract(lines):
@@ -936,8 +931,11 @@ def _main_元信息形式() -> int:
                 for f in sorted(os.listdir(arg))
                 if f.endswith('.md')
             ]
-        else:
+        elif os.path.exists(arg):
             files.append(arg)
+        else:
+            print(f'找不到：{arg}', file=sys.stderr)
+            return 2
     total = 0
     for path in files:
         bad = check_file_元信息(path)
@@ -1009,16 +1007,11 @@ PLAN_主线 = tuple(_RULES["主线核对"]["PLAN_主线"])
 STEP_主线 = tuple(_RULES["主线核对"]["STEP_主线"])
 
 
-def section_主线(text: str, head: str) -> str:
-    m = re.search(rf"^## {re.escape(head)}\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
-    return m.group(1).strip() if m else ""
-
-
 def _main_主线核对() -> int:
     def check(args, p, text):
-        mainline = section_主线(text, "主线")
-        qi = section_主线(text, "气脉")
-        fulfill = section_主线(text, "兑现")
+        mainline = section(text, "主线")
+        qi = section(text, "气脉")
+        fulfill = section(text, "兑现")
         fails: list[str] = []
 
         if not mainline:
@@ -1060,7 +1053,7 @@ ALLOW3 = set(_RULES["单字扫描"]["ALLOW3"])
 
 
 def prose_lines_单字扫描(path: str):
-    yield from prose_plain_lines(io.open(path, encoding="utf-8"))
+    yield from prose_plain_lines(read_text(path).splitlines())
 
 
 def table_rows_单字扫描(path: Path):
@@ -1078,7 +1071,6 @@ def table_rows_单字扫描(path: Path):
 
 
 def _main_单字扫描() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("file")
     ap.add_argument("--task-root", default="")
@@ -1286,7 +1278,7 @@ YEAR = re.compile(_RULES["数字名候选"]["YEAR"])
 
 
 def prose_lines_数字名(path: Path):
-    yield from prose_plain_lines(path.read_text(encoding="utf-8").splitlines())
+    yield from prose_plain_lines(read_text(path).splitlines())
 
 
 def candidates_数字名(body: Path):
@@ -1335,7 +1327,7 @@ def term_table(body: Path) -> set[str]:
 def disp_fails(rows, body: Path) -> list[str]:
     """处置口径的机械核：术语表有定义、成员已点名、次序三类须有正文依据。"""
     fails = []
-    text_lines = body.read_text(encoding="utf-8").splitlines()
+    text_lines = read_text(body).splitlines()
     terms = term_table(body)
     for ln, cand, disp in rows:
         try:
@@ -1412,12 +1404,12 @@ def _main_数字名候选() -> int:
         print(f"- 处置不实：{f}")
         ok = False
 
-    # 接 16 号覆盖核对：数字名表行数对候选数，并核稿指纹。
-    r = subprocess.run(
-        [sys.executable, str(Path(__file__).with_name("16-覆盖核对.py")),
-         "数字名", "--expect", str(len(want)), "--table", str(table),
+    # 接 06-结构核对 覆盖核对：数字名表行数对候选数，并核稿指纹。
+    r = run_process(
+        [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "06-结构核对.py"),
+         "覆盖核对", "数字名", "--expect", str(len(want)), "--table", str(table),
          "--file", str(body)],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        timeout=60,
     )
     print(r.stdout.strip())
     ok = ok and r.returncode == 0

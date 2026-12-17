@@ -7,13 +7,13 @@
 
 from __future__ import annotations
 
-import json
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _钩子共用 import (  # noqa: E402
-    TOOL_DIR, ensure_stdio, is_under, owner_session, read_payload, state_at,
+    TOOL_DIR, is_under, owner_session, read_payload, state_at,
 )
 
 
@@ -52,7 +52,6 @@ def main() -> int:
     else:
         return 0
 
-    import subprocess
     fails = []
     for check in checks:
         cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"), check, st["step_dir"]]
@@ -62,7 +61,8 @@ def main() -> int:
         try:
             r = subprocess.run(cmd, capture_output=True, text=True,
                                encoding="utf-8", errors="replace", timeout=60)
-        except Exception:
+        except Exception as exc:  # 钩子失效按失败即拦，不默认放行
+            fails.append(f"{check} 检查未跑：{exc}")
             continue
         for line in (r.stdout or "").splitlines():
             if "[FAIL]" in line:

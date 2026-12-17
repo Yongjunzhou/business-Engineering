@@ -15,20 +15,20 @@ import re
 import shutil
 import subprocess
 import sys
-import unicodedata
 import uuid
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, TOOL_DIR, Ledger, dispatch_main, ensure_utf8, find_process_doc, find_task_root,
-    load_profile, new_run_id, parse_tables, read_text, sha8,
+    ROOT, TOOL_DIR, Ledger, atomic_write_text, clause_anchor, dispatch_main,
+    ensure_utf8, find_process_doc, find_task_root, load_profile, new_run_id,
+    norm_anchor, open_red_cards_list, parse_tables, read_jsonl, read_text,
+    run_process, sha8, sha8_text,
 )
 from 核查共用 import cells_plain as _cells_plain, col_index as _col_index  # noqa: E402
 
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+REPO = Path(__file__).resolve().parents[4]
 
 
 def _main_门禁红牌() -> int:
@@ -149,7 +149,7 @@ def 批次_main() -> int:
     rows = []
 
     for s in steps:
-        sid = s.get("id") if isinstance(s, dict) else s
+        sid = str(s)
         w = step_pass(records, sid, {"writer", "auto"})
         r = step_pass(records, sid, {"reviewer"})
         rows.append((sid, w or "—", r or "—"))
@@ -167,10 +167,7 @@ def 批次_main() -> int:
         if serr:
             problems.append(("停点台账", f"停点台账哈希链断开 {len(serr)} 处"))
 
-    red = Ledger(root / "红牌台账.jsonl")
-    issued = {x["card_id"]: x for x in red.load() if x.get("event") == "issue"}
-    closed = {x["card_id"] for x in red.load() if x.get("event") == "close"}
-    open_cards = [x for cid, x in issued.items() if cid not in closed]
+    open_cards = open_red_cards_list(root)
     if open_cards:
         problems.append(("红牌", f"有未闭合红牌 {len(open_cards)} 张"))
 
@@ -199,9 +196,8 @@ def 批次_main() -> int:
         problems.append(("语义审查", "要求语义审查，但没有回执"))
     checker = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"
     for rp in receipts:
-        rr = subprocess.run(
+        rr = run_process(
             [sys.executable, str(checker), "回执核对", str(rp), "--task-root", str(root)],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=60,
         )
         if rr.returncode != 0:
@@ -209,25 +205,17 @@ def 批次_main() -> int:
 
     rule = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
     if rule.is_file():
-        rr = subprocess.run(
-            [sys.executable, str(rule), "规则对账"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=60,
-        )
+        rr = run_process([sys.executable, str(rule), "规则对账"], timeout=60)
         if rr.returncode != 0:
             fails = [x for x in (rr.stdout or "").splitlines() if "[FAIL]" in x]
-            problems.append(("规则模型", "规则模型未闭合：" + ("；".join(fails[:5]) or "见 60 号输出")))
+            problems.append(("规则模型", "规则模型未闭合：" + ("；".join(fails[:5]) or "见 规则对账 输出")))
 
-    trace = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
-    if trace.is_file():
-        rr = subprocess.run(
-            [sys.executable, str(trace), "追溯核对", "核对"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=120,
-        )
+    if rule.is_file():
+        rr = run_process(
+            [sys.executable, str(rule), "追溯核对", "核对"], timeout=120)
         if rr.returncode != 0:
             fails = [x for x in (rr.stdout or "").splitlines() if "[FAIL]" in x]
-            problems.append(("追溯锚", "追溯边表未闭合：" + ("；".join(fails[:5]) or "见 64 号输出")))
+            problems.append(("追溯锚", "追溯边表未闭合：" + ("；".join(fails[:5]) or "见 追溯核对 输出")))
 
     devs = open_deviations(root)
     kept = []
@@ -267,10 +255,7 @@ def ledger(task_root: Path) -> Ledger:
 
 
 def open_cards(task_root: Path) -> list[dict]:
-    rows = ledger(task_root).load()
-    issued = {r["card_id"]: r for r in rows if r.get("event") == "issue"}
-    closed = {r["card_id"] for r in rows if r.get("event") == "close"}
-    return [r for cid, r in issued.items() if cid not in closed]
+    return open_red_cards_list(task_root)
 
 
 def 红牌_main() -> int:
@@ -353,22 +338,10 @@ def 红牌_main() -> int:
     "红牌": 红牌_main,
 }
 
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ROOT  # noqa: E402
 WORK = ROOT / ".ai-agent" / "work"
 REQUIRED = ("任务根", "删除范围", "件数", "留下指针", "确认人", "确认日期", "答复")
 RECORD_NAMES = {"入口.md", "交付说明.md", "关末审查回执.md", "概念审查记录.md",
                 "文字定稿记录.md", "节号同步清单-草稿.md"}
-
-
-def sha8(p: Path) -> str:
-    h = hashlib.sha256()
-    with p.open("rb") as f:
-        for chunk in iter(lambda: f.read(65536), b""):
-            h.update(chunk)
-    return h.hexdigest()[:8]
 
 
 def cells(line: str) -> list[str]:
@@ -404,7 +377,6 @@ def expand(task_root: Path, spec: str) -> list[Path]:
 
 
 def is_tracked(path: Path) -> bool:
-    import subprocess
     r = subprocess.run(["git", "-C", str(ROOT), "ls-files", "--error-unmatch",
                         str(path.relative_to(ROOT))],
                        capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -412,7 +384,6 @@ def is_tracked(path: Path) -> bool:
 
 
 def link_hits(target: Path, task_root: Path) -> list[str]:
-    import subprocess
     rel = str(target.relative_to(ROOT)).replace("\\", "/")
     r = subprocess.run(["grep", "-rIl", "--exclude-dir=.git", "--exclude-dir=.ai-agent",
                         rel, str(ROOT)],
@@ -552,12 +523,6 @@ def _main_收口清理() -> int:
         print(f"删除清单：{manifest}")
     return 0
 
-
-
-
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import find_process_doc  # noqa: E402
 
 TIME_RE = re.compile(
     r"开始\s*(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}(?::\d{2})?)"
@@ -903,10 +868,6 @@ def _main_时间核对() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-
-REQUIRED = ("任务根", "删除范围", "件数", "留下指针", "确认人", "确认日期", "答复")
 ORDER = "答复时刻"
 BAD = ("待确认", "待答", "未答", "待定")
 
@@ -1039,9 +1000,6 @@ def _main_收口五问() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ROOT, ensure_utf8, read_text  # noqa: E402
-
 REQUIRED_提交确认 = ("问句", "确认人", "确认日期", "确认时刻", "答复", "提交号")
 AFFIRM = ("继续", "可以", "同意", "好", "ok", "okay", "批准")
 
@@ -1133,11 +1091,6 @@ def _main_提交确认() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-
-REPO = Path(__file__).resolve().parents[4]
-TOOL_DIR = REPO / "00-文档编制工具" / "05-执行纪律"
 DEFAULT_REG = (TOOL_DIR / "03-判据参数" / "08-规则登记" / "01-规则登记.json")
 DEFAULT_GUIDE = (REPO / "00-文档编制工具" / "02-规则集合"
                  / "04-规则集-防偷懒.md")
@@ -1146,14 +1099,8 @@ DEFAULT_MAIN_GUIDE = (REPO / "00-文档编制工具" / "00-指南手册" / "00-�
 STATUS = ("已覆盖", "未覆盖", "停用")
 
 
-def norm(s: str) -> str:
-    s = unicodedata.normalize("NFKC", s or "")
-    s = re.sub(r"[\u200b\u200c\u200d\ufeff]", "", s)   # 去零宽字符
-    return re.sub(r"\s+", "", s)
-
-
 def anchor_of(cells: list[str]) -> str:
-    return hashlib.sha256("|".join(norm(c) for c in cells).encode("utf-8")).hexdigest()[:8]
+    return sha8_text("|".join(norm_anchor(c) for c in cells))
 
 
 def red_table(text: str):
@@ -1286,7 +1233,7 @@ def check_规则对账(reg: dict, guide_text: str, today: date) -> tuple[list[st
             fs.append(f"表6-1 第 {no} 行无登记项")
             continue
         name = str(r.get("name") or "").strip()
-        if norm(name) != norm(str(cells[1])):
+        if norm_anchor(name) != norm_anchor(str(cells[1])):
             fs.append(f"{r.get('id')} 名称与表行不符：登记「{name}」，表「{cells[1]}」")
         want = anchor_of(cells)
         got = str((r.get("source") or {}).get("anchor") or "").strip()
@@ -1370,96 +1317,13 @@ def _main_规则对账() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, parse_tables, read_text  # noqa: E402
-
-REPO_追溯 = Path(__file__).resolve().parents[4]
-TOOL = REPO_追溯 / "00-文档编制工具" / "05-执行纪律"
-GUIDE = REPO_追溯 / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
-_M3 = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
-MANIFEST = _M3 if _M3.is_file() else TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"
-OUT = TOOL / "04-步骤清单" / "00-通用指南" / "02-追溯边表.json"
-TYPE_REG = TOOL / "03-判据参数" / "06-承重件类型" / "01-承重件类型.json"
-RULE_REG = TOOL / "03-判据参数" / "08-规则登记" / "01-规则登记.json"
-SAMPLE_DIR = TOOL / "06-试样回归" / "08-规则模型"
-
-
-def norm_追溯(s: str) -> str:
-    s = unicodedata.normalize("NFKC", s or "")
-    s = re.sub(r"[​‌‍﻿]", "", s)
-    return re.sub(r"\s+", "", s)
-
-
-def sha8_text(s: str) -> str:
-    return hashlib.sha256(s.encode("utf-8")).hexdigest()[:8]
-
-
-def row_anchor(cells: list[str]) -> str:
-    return sha8_text("|".join(norm_追溯(c) for c in cells))
-
-
-def headings(text: str) -> list[tuple[int, str, int]]:
-    out = []
-    for i, line in enumerate(text.splitlines(), 1):
-        m = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
-        if m:
-            out.append((len(m.group(1)), m.group(2), i))
-    return out
-
-
-def clause_sections(text: str) -> dict[str, str]:
-    """条款号 → 该条款正文；取标题到下一个同级或更高级标题之间。"""
-    hs = headings(text)
-    lines = text.splitlines()
-    out: dict[str, str] = {}
-    for idx, (level, title, start) in enumerate(hs):
-        m = re.match(r"^(\d+(?:\.\d+)+)\s", title)
-        if not m:
-            continue
-        cid = m.group(1)
-        end = len(lines)
-        for level2, _, start2 in hs[idx + 1:]:
-            if level2 <= level:
-                end = start2 - 1
-                break
-        out[cid] = "\n".join(lines[start - 1:end])
-    return out
-
-
-def table_row_anchors(text: str) -> dict[str, str]:
-    """表行锚：key 形如 表3-3/6，值取该行单元格连线指纹。"""
-    out: dict[str, str] = {}
-    for t in parse_tables(text):
-        h = t["header"]
-        if not h or not any("序号" in x for x in h):
-            continue
-        for _, cells in t["rows"]:
-            if cells:
-                out[f"?/{cells[0]}"] = row_anchor(cells)
-    return out
-
-
-def table_anchor(text: str, table_no: str, row: str) -> str:
-    # 找「表X-Y」所在表，取序号为 row 的那一行
-    for t in parse_tables(text):
-        h = t["header"]
-        if not any("序号" in x for x in h):
-            continue
-        for _, cells in t["rows"]:
-            if cells and str(cells[0]).strip() == str(row):
-                # 仅在表号与行号同时对上时返回；表号由调用方保证
-                return row_anchor(cells)
-    return ""
-
-
-def clause_anchor(text: str, cid: str) -> str:
-    m = re.match(r"^(\d+(?:\.\d+)+)/表([\d-]+)/(\d+)$", cid)
-    if m:
-        return table_anchor(text, m.group(2), m.group(3))
-    sec = clause_sections(text)
-    if cid in sec:
-        return sha8_text(norm_追溯(sec[cid]))
-    return ""
+GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
+_M3 = TOOL_DIR / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
+MANIFEST = _M3 if _M3.is_file() else TOOL_DIR / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"
+OUT = TOOL_DIR / "04-步骤清单" / "00-通用指南" / "02-追溯边表.json"
+TYPE_REG = TOOL_DIR / "03-判据参数" / "06-承重件类型" / "01-承重件类型.json"
+RULE_REG = TOOL_DIR / "03-判据参数" / "08-规则登记" / "01-规则登记.json"
+SAMPLE_DIR = TOOL_DIR / "06-试样回归" / "08-规则模型"
 
 
 def split_outputs(s: str) -> list[str]:
@@ -1513,7 +1377,7 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
 
     for rule in rules:
         rid = str(rule.get("id"))
-        for e in (rule.get("enforcement") or []):
+        for e in enforcements(rule):
             det = str((e or {}).get("detector") or "")
             if det:
                 edges.append({"type": "核", "from": f"rule:{rid}",
@@ -1524,7 +1388,7 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
     for rule in rules:
         sm = rule.get("samples") or {}
         for s in list(sm.get("positive") or []) + list(sm.get("negative") or []):
-            for e in (rule.get("enforcement") or []):
+            for e in enforcements(rule):
                 det = str((e or {}).get("detector") or "")
                 if det:
                     samples.setdefault(det, set()).add(str(s))
@@ -1537,8 +1401,8 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
 
     return {
         "version": 1,
-        "guide": {"path": str(guide.relative_to(REPO_追溯)), "fp": sha8_text(text)},
-        "manifest": {"path": str(manifest.relative_to(REPO_追溯))},
+        "guide": {"path": str(guide.relative_to(REPO)), "fp": sha8_text(text)},
+        "manifest": {"path": str(manifest.relative_to(REPO))},
         "counts": {
             "引用": sum(1 for e in edges if e["type"] == "引用"),
             "产出": sum(1 for e in edges if e["type"] == "产出"),
@@ -1553,12 +1417,13 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
 def check_追溯核对(edges_doc: dict, guide: Path, manifest: Path, rule_reg: Path) -> tuple[list[str], list[str]]:
     text = read_text(guide)
     man = load_json(manifest)
-    rules = load_json(rule_reg).get("rules") or []
+    reg_doc = load_json(rule_reg)
+    rules = reg_doc.get("rules") or []
     step_ids = {str(s.get("id")) for s in man.get("steps") or []}
     step_outputs = {str(s.get("id")): split_outputs("；".join(s.get("outputs") or []))
                     for s in man.get("steps") or []}
     rule_ids = {str(r.get("id")) for r in rules}
-    sample_names = set((load_json(rule_reg).get("samples_manifest") or {}).keys())
+    sample_names = set((reg_doc.get("samples_manifest") or {}).keys())
     fs: list[str] = []
     warns: list[str] = []
     edges = edges_doc.get("edges") or []
@@ -1572,7 +1437,7 @@ def check_追溯核对(edges_doc: dict, guide: Path, manifest: Path, rule_reg: P
             sid, _, name = raw.partition("/")
             return sid in step_ids and name in step_outputs.get(sid, [])
         if kind == "detector":
-            return any(TOOL.rglob(raw.split(":", 1)[0]))
+            return any(TOOL_DIR.rglob(raw.split(":", 1)[0]))
         if kind == "rule":
             return raw in rule_ids
         if kind == "sample":
@@ -1603,8 +1468,10 @@ def check_追溯核对(edges_doc: dict, guide: Path, manifest: Path, rule_reg: P
 
     has_ref = {str(e.get("to")).split(":", 1)[-1] for e in edges if e.get("type") == "引用"}
     has_out = {str(e.get("from")).split(":", 1)[-1] for e in edges if e.get("type") == "产出"}
-    has_item_check = {str(e.get("from")).split(":", 1)[-1] for e in edges if e.get("type") == "核"}
-    has_rule_check = {str(e.get("from")).split(":", 1)[-1] for e in edges if e.get("type") == "核"}
+    has_item_check = {str(e.get("from")).split(":", 1)[-1] for e in edges
+                      if e.get("type") == "核" and str(e.get("from")).startswith("item:")}
+    has_rule_check = {str(e.get("from")).split(":", 1)[-1] for e in edges
+                      if e.get("type") == "核" and str(e.get("from")).startswith("rule:")}
     has_sample = {str(e.get("from")).split(":", 1)[-1] for e in edges if e.get("type") == "证"}
 
     for sid in sorted(step_ids):
@@ -1663,7 +1530,7 @@ def _main_追溯核对() -> int:
 
     ep = Path(args.edges) if args.edges else Path(args.out)
     if not ep.is_file():
-        print(f"边表不存在：{ep}；先跑 64-追溯核对.py 生成")
+        print(f"边表不存在：{ep}；先跑 收口维护 追溯核对 生成")
         return 2
     doc = load_json(ep)
     fs, warns = check_追溯核对(doc, guide, manifest, rule_reg)
@@ -1681,26 +1548,9 @@ def _main_追溯核对() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8, find_task_root, sha8  # noqa: E402
-
-
 def load_events(root: Path) -> list[dict]:
-    path = root / "取证事件.jsonl"
-    if not path.is_file():
-        return []
-    out = []
-    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            rec = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if isinstance(rec, dict) and rec.get("event") in ("publish", "restore"):
-            out.append(rec)
-    return out
+    return [rec for rec in read_jsonl(root / "取证事件.jsonl")
+            if rec.get("event") in ("publish", "restore")]
 
 
 def resolve(target: str, root: Path) -> Path:
@@ -1765,10 +1615,6 @@ def _main_守望核对() -> int:
 
 
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
-from 脚本底座 import ensure_utf8  # noqa: E402
-
-
 def git(repo: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", "-C", str(repo)] + list(args),
                           capture_output=True, text=True, encoding="utf-8",
@@ -1822,10 +1668,10 @@ def _main_收尾核对() -> int:
             print("  - " + p)
         return 1
     if args.record:
-        reg.write_text(json.dumps({
+        atomic_write_text(reg, json.dumps({
             "commit": head, "task_root": str(root),
             "recorded_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        }, ensure_ascii=False, indent=2) + "\n")
         print(f"已记录收尾：{head[:8]}")
     print(f"收尾核对通过：{head[:8]}")
     return 0

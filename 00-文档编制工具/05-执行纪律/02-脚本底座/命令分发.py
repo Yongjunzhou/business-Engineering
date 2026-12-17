@@ -23,12 +23,13 @@ def load_registry(tool_dir: Path | None = None) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
 
 
-def _usage(command: str, spec: dict) -> str:
-    subs = "、".join(spec.get("subcommands", {}).keys())
-    return f"命令「{command}」子命令：{subs}\n用法：{Path(COMMAND_FILES.get(command, command)).name} <子命令> [参数...]"
-
-
-COMMAND_FILES: dict[str, str] = {}
+def _usage(reg: dict, command: str) -> str:
+    spec = (reg.get("commands") or {}).get(command) or {}
+    subs = "、".join((spec.get("subcommands") or {}).keys())
+    files = {k: Path(str(v.get("file") or k)).name
+             for k, v in (reg.get("commands") or {}).items() if v.get("file")}
+    return (f"命令「{command}」子命令：{subs}\n"
+            f"用法：{files.get(command, command)} <子命令> [参数...]")
 
 
 def _run_impl(tool: Path, impl_rel: str, args: list[str]) -> int:
@@ -73,18 +74,12 @@ def run_command(command: str, tool_dir: Path | None = None) -> int:
         return 2
     argv = sys.argv[1:]
     if not argv or argv[0] in ("-h", "--help"):
-        for k, v in (reg.get("commands") or {}).items():
-            if v.get("file"):
-                COMMAND_FILES[k] = Path(str(v["file"])).name
-        print(_usage(command, spec))
+        print(_usage(reg, command))
         return 0 if argv and argv[0] in ("-h", "--help") else 2
     sub = argv[0]
     entry = (spec.get("subcommands") or {}).get(sub)
     if not isinstance(entry, dict):
-        for k, v in (reg.get("commands") or {}).items():
-            if v.get("file"):
-                COMMAND_FILES[k] = Path(str(v["file"])).name
-        print(_usage(command, spec), file=sys.stderr)
+        print(_usage(reg, command), file=sys.stderr)
         return 2
     args = list(entry.get("prefix") or []) + argv[1:]
     return _run_impl(tool, str(entry.get("impl") or ""), args)

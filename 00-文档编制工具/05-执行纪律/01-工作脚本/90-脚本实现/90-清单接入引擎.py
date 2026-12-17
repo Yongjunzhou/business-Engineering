@@ -18,16 +18,15 @@ import argparse
 import fnmatch
 import json
 import re
-import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, TOOL_DIR, archived_step_table_anchor, clause_anchor, dispatch_main,
-    ensure_utf8, load_profile, parse_tables, read_text, row_get, sha8, step_list_dir,
-    step_list_name, step_table_anchor,
+    ROOT, clause_anchor, dispatch_main, ensure_utf8, load_profile, parse_tables,
+    read_text, row_get, run_process, sha8, step_list_dir, step_list_name,
+    step_table_anchor,
 )
 from 段授权模型 import stop_info  # noqa: E402
 import legacy20  # noqa: E402
@@ -61,6 +60,13 @@ def is_step_table(t: dict) -> bool:
     has_action = any(("动作" in h) or ("职责" in h) for h in header)
     has_output = any("产出" in h for h in header)
     return has_id and has_name and has_action and has_output
+
+
+def is_v3_step_table(t: dict) -> bool:
+    header = t["header"]
+    return (any("步" == h.strip() or "步号" in h for h in header)
+            and any("步名" in h for h in header)
+            and any("工序" in h for h in header))
 
 
 def is_manual_step_table(t: dict) -> bool:
@@ -269,13 +275,7 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
 
 def parse_steps_v3(guide_text: str, source_label: str = "") -> tuple[list[dict], str]:
     """模型 3.0：解析表C-1 七步与工序表，产出七步制来源清单。"""
-    candidates = []
-    for t in parse_tables(guide_text):
-        header = t["header"]
-        if (any("步" == h.strip() or "步号" in h for h in header)
-                and any("步名" in h for h in header)
-                and any("工序" in h for h in header)):
-            candidates.append(t)
+    candidates = [t for t in parse_tables(guide_text) if is_v3_step_table(t)]
     if not candidates:
         return [], "未找到模型 3.0 步骤表（表头须含 步、步名、工序；见 00 号表C-1）"
     steps = []
@@ -386,6 +386,9 @@ def _main_解析() -> int:
 
     if args.backfill_stop:
         return backfill_stop(Path(args.backfill_stop))
+    if args.confirm and not args.confirmer.strip():
+        print("加 --confirm 必须给 --confirmer")
+        return 2
     if not (args.guide and args.profile):
         print("解析清单须 --guide 与 --profile；补字段用 --backfill-stop <清单>")
         return 2
@@ -514,7 +517,7 @@ def check_source(entry: dict, label: str) -> tuple[Path, str, list[dict]]:
         if mv in ("2.0", "") and _v2_anchor_ok(p, anchor):
             pass  # 指南改版未动 2.0 步骤表：按步骤表锚兼容旧指纹
         else:
-            raise ValueError(f"{label} 指纹不符：清单 {fp}，现行 {now}；重跑 13")
+            raise ValueError(f"{label} 指纹不符：清单 {fp}，现行 {now}；重跑 清单接入 解析")
     steps = entry.get("steps") or []
     if not steps:
         raise ValueError(f"{label} 没有步骤")
@@ -627,7 +630,7 @@ def cmd_compose(args) -> int:
     binding = load_json(binding_path)
     mode = str(binding.get("mode", "extend")).strip()
     if mode != "extend":
-        print(f"绑定表模式 {mode}；28 只办 extend，base 与 replace 不合成")
+        print(f"绑定表模式 {mode}；合成只办 extend，base 与 replace 不合成")
         return 2
     try:
         steps, stats = compose(base, owner, binding)
@@ -668,20 +671,12 @@ def cmd_compose(args) -> int:
     print(f"通用指纹 {stats['base']['fp']}；本类指纹 {stats['owner']['fp']}")
     print(f"已写 {out}")
     if not args.confirm:
-        print("未加 --confirm，清单未冻结；11 不认。")
+        print("未加 --confirm，清单未冻结；批次管理 开工 不认。")
     return 0
 
 
 def step_table(path: Path):
-    for t in parse_tables(read_text(path)):
-        header = t["header"]
-        has_id = any(("步号" in h) or ("步骤编号" in h) or ("Step" in h) for h in header)
-        has_name = any("名称" in h for h in header)
-        has_action = any(("动作" in h) or ("职责" in h) for h in header)
-        has_output = any("产出" in h for h in header)
-        if has_id and has_name and has_action and has_output:
-            return t
-    return None
+    return next((t for t in parse_tables(read_text(path)) if is_step_table(t)), None)
 
 
 def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
@@ -689,9 +684,21 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
     d = check_dir / stem
     composed = d / "03-执行清单.json"
     source = d / "01-来源清单.json"
+    source3 = d / "01-来源清单-模型3.0.json"
     if not d.is_dir():
         composed = check_dir / f"{stem}-执行清单.json"
         source = check_dir / f"{stem}.json"
+        source3 = check_dir / f"{stem}-模型3.0.json"
+    if not composed.is_file() and source3.is_file():
+        try:
+            d3 = load_json(source3)
+        except Exception as exc:
+            return "读不了", str(exc)
+        if str((d3.get("guide") or {}).get("fp", "")) != sha8(guide):
+            return "来源过期", str(source3)
+        if not d3.get("confirmed_by"):
+            return "来源未签", str(source3)
+        return "来源现行", str(source3)
     if composed.is_file():
         try:
             d = load_json(composed)
@@ -745,7 +752,8 @@ def cmd_audit(args) -> int:
     for p in sorted(root.glob("*.md")):
         if p.name in skip:
             continue
-        if step_table(p) is None:
+        if not any(is_step_table(t) or is_v3_step_table(t)
+                   for t in parse_tables(read_text(p))):
             continue
         status, evidence = audit_status(p, check_dir)
         rows.append((p.stem, status, evidence))
@@ -757,39 +765,22 @@ def cmd_audit(args) -> int:
     print("")
     print(f"共 {len(rows)} 本；现行 {len(rows) - len(bad)}；待办 {len(bad)}")
 
-    rule = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
-            / "05-现行命令" / "09-收口维护.py")
-    if rule.is_file():
-        rr = subprocess.run(
-            [sys.executable, str(rule), "规则对账"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=60,
-        )
-        print("")
-        if rr.returncode != 0:
-            tail = [x for x in (rr.stdout or "").splitlines() if x.strip()]
-            print("规则模型未闭合：")
-            for line in tail[-12:]:
-                print("  " + line)
-            return 1
-        print("规则模型闭合")
-
-    trace = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
-             / "05-现行命令" / "09-收口维护.py")
-    if trace.is_file():
-        rr = subprocess.run(
-            [sys.executable, str(trace), "追溯核对", "核对"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=120,
-        )
-        print("")
-        if rr.returncode != 0:
-            tail = [x for x in (rr.stdout or "").splitlines() if x.strip()]
-            print("追溯边表未闭合：")
-            for line in tail[-12:]:
-                print("  " + line)
-            return 1
-        print("追溯边表闭合")
+    closeout = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
+                / "05-现行命令" / "09-收口维护.py")
+    if closeout.is_file():
+        for args, ok_msg, bad_msg, timeout in (
+                (["规则对账"], "规则模型闭合", "规则模型未闭合：", 60),
+                (["追溯核对", "核对"], "追溯边表闭合", "追溯边表未闭合：", 120)):
+            rr = run_process([sys.executable, str(closeout), *args], timeout=timeout)
+            print("")
+            if rr.returncode != 0:
+                tail = [x for x in (rr.stdout or rr.stderr or "").splitlines()
+                        if x.strip()]
+                print(bad_msg)
+                for line in tail[-12:]:
+                    print("  " + line)
+                return 1
+            print(ok_msg)
     return 0 if not bad else 1
 
 
@@ -846,7 +837,7 @@ def _main_准入() -> int:
         return 2
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8", errors="replace"))
-    except json.JSONDecodeError:
+    except Exception:
         print("冻结清单不是合法 JSON")
         return 2
 
@@ -878,7 +869,7 @@ def _main_准入() -> int:
     else:
         try:
             data = json.loads(checklist_path.read_text(encoding="utf-8", errors="replace"))
-        except json.JSONDecodeError:
+        except Exception:
             print("准入清单不是合法 JSON")
             return 2
         for row in data.get("items") or []:

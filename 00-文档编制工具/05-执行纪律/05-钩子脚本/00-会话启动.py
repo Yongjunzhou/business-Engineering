@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""会话启动：打印本会话的作业指南、档型与步目录；未开工则提示先跑 11。
+"""会话启动：打印本会话的作业指南、档型与步目录；未开工则提示先跑 批次管理 开工。
 
 只认本会话名下或当前目录任务根内的批次，不报别的会话的批次。
 """
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import active_state, ensure_stdio, marker_state, read_payload  # noqa: E402
+from _钩子共用 import active_state, marker_state, read_payload  # noqa: E402
 from 脚本底座 import exempted  # noqa: E402
 
 

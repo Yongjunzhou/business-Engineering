@@ -8,13 +8,12 @@
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
-from _钩子共用 import active_state, deny_pre_tool as deny, ensure_stdio, read_payload  # noqa: E402
+from _钩子共用 import active_state, deny_pre_tool as deny, read_payload  # noqa: E402
 import 模型30  # noqa: E402
 
 
