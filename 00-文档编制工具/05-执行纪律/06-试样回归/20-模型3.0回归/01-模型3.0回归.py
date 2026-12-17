@@ -810,7 +810,13 @@ def case_s3_parse13_default() -> tuple[bool, str]:
         ok1 = r1.returncode == 0 and out.is_file()
         m = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
         ok1 = ok1 and m.get("model_version") == "3.0" and m.get("count") == 7
-        old_guide = REPO / "00-文档编制工具" / "00-指南手册" / "10-报告编制手册编制指南.md"
+        old_guide = tmp / "old-guide.md"
+        old_guide.write_text(
+            "# 旧式指南\n\n"
+            "| 步号 | 步骤名称 | 动作 | 输入 | 产出 | 判据 | 证据落点 | 角色 | 停点与授权 | 禁读项 |\n"
+            "|---|---|---|---|---|---|---|---|---|---|\n"
+            "| 1 | 目的确立 | 写目的 | 路由表 | 题旨与依据 | 本手册 1.1 | 工作现场 | 主笔 | 无 | 别步产出 |\n",
+            encoding="utf-8")
         out2 = tmp / "m2.json"
         r2 = run([str(PARSE13), "解析", "--guide", str(old_guide),
                   "--profile", "doc-authoring", "--out", str(out2)])

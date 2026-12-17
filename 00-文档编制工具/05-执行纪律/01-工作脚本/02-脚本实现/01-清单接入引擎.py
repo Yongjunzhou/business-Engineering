@@ -382,6 +382,8 @@ def _main_解析() -> int:
                     help="模型版本；3.0 为缺省，按 00 号表C-1 七步与工序表；2.0 已归档，须显式传")
     ap.add_argument("--source-manual", action="store_true",
                     help="类型手册十列表模式：解析手册型步骤表，产出 model_version=3.0 的类型来源清单")
+    ap.add_argument("--step-list-dir", default="",
+                    help="类型来源清单的步骤清单目录；--source-manual 时显式指定，不再从 --guide 路径猜")
     ap.add_argument("--backfill-stop", default="",
                     help="给旧清单补六个停点字段；只增字段，不改步与确认人")
     args = ap.parse_args()
@@ -480,6 +482,11 @@ def _main_解析() -> int:
         out = Path(args.out)
         if not out.is_absolute():
             out = ROOT / out
+    elif args.source_manual and args.step_list_dir:
+        out_dir = Path(args.step_list_dir)
+        if not out_dir.is_absolute():
+            out_dir = ROOT / out_dir
+        out = out_dir / "01-来源清单.json"
     elif args.source_manual:
         out = step_list_dir(guide) / "01-来源清单.json"
     else:
@@ -684,6 +691,13 @@ def compose_binding(base: dict, binding: dict, owner: dict | None,
         raise ValueError(f"binding.manual 文件不存在：{manual_rec.get('path')}")
     if str(manual_rec.get("fp") or "") != sha8(manual_path):
         raise ValueError("binding.manual.fp 与现行手册指纹不符")
+    bsrc_rec = binding.get("binding_source")
+    if isinstance(bsrc_rec, dict) and bsrc_rec:
+        bsp = resolve_tool_rel(str(bsrc_rec.get("path") or ""))
+        if not bsp.is_file():
+            raise ValueError(f"binding.binding_source 文件不存在：{bsrc_rec.get('path')}")
+        if str(bsrc_rec.get("fp") or "") != sha8(bsp):
+            raise ValueError("binding.binding_source.fp 与现行绑定源件指纹不符")
     source_info = binding.get("source_list")
     placements = binding.get("placements")
     if not isinstance(placements, list):
@@ -848,6 +862,7 @@ def cmd_compose(args) -> int:
         profile_path.write_bytes((json.dumps(prof["effective"], ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
         profile_fp = sha8(profile_path)
         manual = binding.get("manual") or {}
+        bsrec = binding.get("binding_source") if isinstance(binding.get("binding_source"), dict) else {}
         payload = {
             "kind": "执行清单",
             "mode": str(binding.get("mode") or "extend"),
@@ -859,6 +874,8 @@ def cmd_compose(args) -> int:
                 "binding_fp": sha8(binding_path),
                 "manual_path": str(manual.get("path") or ""),
                 "manual_fp": str(manual.get("fp") or ""),
+                "binding_source_path": str((bsrec or {}).get("path") or ""),
+                "binding_source_fp": str((bsrec or {}).get("fp") or ""),
                 "step_list_dir": str(binding.get("step_list_dir") or ""),
             },
             "binding": {
@@ -1040,6 +1057,13 @@ def audit_binding(binding_path: Path) -> tuple[str, str]:
         return "手册不在", str(mp)
     if sha8(mp) != str(manual.get("fp") or ""):
         return "手册指纹过期", str(mp)
+    bsrc = b.get("binding_source")
+    if isinstance(bsrc, dict) and bsrc:
+        bp = resolve_tool_rel(str(bsrc.get("path") or ""))
+        if not bp.is_file():
+            return "绑定源件不在", str(bp)
+        if sha8(bp) != str(bsrc.get("fp") or ""):
+            return "绑定源件指纹过期", str(bp)
     sld = str(b.get("step_list_dir") or "")
     if not sld:
         return "缺 step_list_dir", str(binding_path)

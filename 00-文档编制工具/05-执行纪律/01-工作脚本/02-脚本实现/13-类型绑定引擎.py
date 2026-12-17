@@ -399,15 +399,19 @@ def _parse_refs_table(tables: list[dict], manual_path: Path, manual_rel: str,
     return out
 
 
-def _criteria_refs(stage_table: list[dict], manual_lines: list[str], manual_rel: str) -> list[dict]:
+def _criteria_refs(stage_table: list[dict], manual_lines: list[str],
+                   manual_rel: str, strict: bool = False) -> list[dict]:
     out: list[dict] = []
     seen = set()
     for row in stage_table:
+        stage = str(row.get("stage") or "")
         text = str(row.get("criteria_ref") or "")
         for part in re.split(r"[；;]", text):
             part = part.strip()
             if not part:
                 continue
+            if strict and re.search(r"\d\s*(?:至|到)\s*\d", part):
+                raise ValueError(f"判据名称含范围写法，须逐节号列出：{stage} → {part}")
             m = re.search(r"(\d{2})\s*号规则集", part)
             if m:
                 key = ("rule", part)
@@ -417,12 +421,16 @@ def _criteria_refs(stage_table: list[dict], manual_lines: list[str], manual_rel:
             for num in re.findall(r"(?<![\d.])(\d+\.\d+)(?![\d.])", part):
                 sec = _numbered_section(manual_lines, num)
                 if not sec:
+                    if strict:
+                        before = part[:part.find(num)]
+                        if not re.search(r"\d{2}\s*号[^；;]*$", before):
+                            raise ValueError(f"判据节找不到：{stage} → {num}（{part}）")
                     continue
                 key = ("sec", sec["anchor"])
                 if key in seen:
                     continue
                 seen.add(key)
-                out.append({"name": f"{row.get('stage', '')} 判据", "path": manual_rel,
+                out.append({"name": f"{stage} 判据", "path": manual_rel,
                             "section_anchor": sec["anchor"],
                             "start": sec["start"], "end": sec["end"]})
     return out
@@ -435,14 +443,26 @@ def cmd_generate(args) -> int:
         return 2
     text = read_text(manual)
     lines = text.splitlines()
-    sec = _find_binding_section(lines)
+    src_arg = str(getattr(args, "binding_source", "") or "").strip()
+    external = bool(src_arg)
+    if external:
+        binding_src = _resolve(src_arg)
+        if not binding_src.is_file():
+            print(f"绑定源件不存在：{binding_src}")
+            return 2
+        src_text = read_text(binding_src)
+    else:
+        binding_src = manual
+        src_text = text
+    src_lines = src_text.splitlines()
+    sec = _find_binding_section(src_lines)
     if not sec:
-        print("未找到绑定章：须有含「类型绑定」且含绑定身份表的节")
+        print("未找到绑定章：须有含「类型绑定」且含绑定身份表的节" + ("（绑定源件）" if external else ""))
         return 1
     start, end = sec
-    section_lines = lines[start - 1:end]
+    section_lines = src_lines[start - 1:end]
     tables = _tables_in(section_lines)
-    all_tables = parse_tables(text)
+    all_tables = parse_tables(src_text)
     kv = _kv_table(tables)
     kv = {str(k): str(v).strip().strip("`") for k, v in kv.items()}
     bid = str(kv.get("binding_id") or args.binding_id or "").strip()
@@ -492,6 +512,7 @@ def cmd_generate(args) -> int:
             return 1
         source_list = {"path": _rel(sp), "fp": sha8(sp), "model_version": "3.0"}
     manual_rel = _rel(manual)
+    source_rel = _rel(binding_src)
     overrides = {k: None for k in OVERRIDE_FIELDS}
     req: list[dict] = []
     try:
@@ -499,7 +520,11 @@ def cmd_generate(args) -> int:
     except ValueError as exc:
         print(str(exc))
         return 1
-    criteria_refs = _criteria_refs(stage_table, lines, manual_rel)
+    try:
+        criteria_refs = _criteria_refs(stage_table, lines, manual_rel, strict=external)
+    except ValueError as exc:
+        print(str(exc))
+        return 1
     for e in criteria_refs:
         if "section_anchor" in e:
             req.append({"kind": "类型判据", "path": e["path"], "start": e["start"],
@@ -554,11 +579,11 @@ def cmd_generate(args) -> int:
                                      "source_anchor": anchor}]
             kind = OVERRIDE_KINDS.get(field)
             if kind and anchor:
-                span = _section_span(lines, anchor)
+                span = _section_span(src_lines, anchor)
                 if not span:
                     print(f"覆盖项节锚找不到：{label} → {anchor}")
                     return 1
-                req.append({"kind": kind, "path": manual_rel, "start": span[0],
+                req.append({"kind": kind, "path": source_rel, "start": span[0],
                             "end": span[1], "purpose": summary or label,
                             "section_anchor": anchor})
     req.extend(ref_pack["reading"])
@@ -572,7 +597,7 @@ def cmd_generate(args) -> int:
         seen_r.add(key)
         uniq_req.append(e)
     data = {
-        "schema_version": "1",
+        "schema_version": "2" if external else "1",
         "binding_id": bid,
         "route": {
             "source": route_src,
@@ -603,6 +628,13 @@ def cmd_generate(args) -> int:
         "required_reading": uniq_req,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
     }
+    if external:
+        data["binding_source"] = {
+            "path": source_rel,
+            "version": str(kv.get("版本") or ""),
+            "fp": sha8(binding_src),
+            "lines": len(src_lines),
+        }
     if args.patch:
         patch_path = _resolve(args.patch)
         if not patch_path.is_file():
@@ -643,8 +675,9 @@ def validate_binding(path: Path) -> list[str]:
             errs.append(f"缺顶层字段：{k}")
     if errs:
         return errs
-    if str(data.get("schema_version")) != "1":
-        errs.append("schema_version 必须为 1")
+    schema = str(data.get("schema_version"))
+    if schema not in ("1", "2"):
+        errs.append("schema_version 必须为 1 或 2")
     if data.get("binding_id") != path.stem and not str(path.stem).endswith(str(data.get("binding_id"))):
         # allow numbered prefix e.g. 01-研究报告
         if not str(path.stem).endswith(str(data.get("binding_id"))):
@@ -659,6 +692,19 @@ def validate_binding(path: Path) -> list[str]:
         errs.append(f"manual 文件不存在：{manual.get('path')}")
     elif str(manual.get("fp") or "") != sha8(mp):
         errs.append(f"manual.fp 不符：记 {manual.get('fp')}，现行 {sha8(mp)}")
+    if schema == "2":
+        bs = data.get("binding_source") or {}
+        bp = _resolve(str(bs.get("path") or ""))
+        if not bs or not str(bs.get("path") or "").strip():
+            errs.append("schema 2 缺 binding_source")
+        elif not bp.is_file():
+            errs.append(f"binding_source 文件不存在：{bs.get('path')}")
+        elif str(bs.get("fp") or "") != sha8(bp):
+            errs.append(f"binding_source.fp 不符：记 {bs.get('fp')}，现行 {sha8(bp)}")
+        for row in (data.get("slots") or {}).get("stage_table") or []:
+            txt = str(row.get("criteria_ref") or "")
+            if re.search(r"\d\s*(?:至|到)\s*\d", txt):
+                errs.append(f"判据名称含范围写法：{row.get('stage')} → {txt}")
     sld = str(data.get("step_list_dir") or "")
     if not sld:
         errs.append("缺 step_list_dir")
@@ -773,6 +819,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("生成")
     g.add_argument("--manual", required=True)
+    g.add_argument("--binding-source", default="", help="绑定源件路径；缺省则从手册绑定章读取")
     g.add_argument("--out", default="")
     g.add_argument("--binding-id", default="")
     g.add_argument("--patch", default="")

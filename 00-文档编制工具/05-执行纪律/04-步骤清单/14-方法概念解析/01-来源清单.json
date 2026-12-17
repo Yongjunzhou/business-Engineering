@@ -1,14 +1,14 @@
 {
   "guide": {
-    "path": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md",
-    "fp": "77a1b2ec",
-    "lines": 756,
+    "path": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md",
+    "fp": "8155c3bf",
+    "lines": 188,
     "section_anchor": "1bbac9a7"
   },
   "profile": "doc-authoring",
   "mode": "base",
   "model_version": "3.0",
-  "confirmed_at": "2026-12-17T14:18:43",
+  "confirmed_at": "2026-12-17T17:50:30",
   "confirmed_by": "用户",
   "kind": "类型来源清单",
   "count": 13,
@@ -25,7 +25,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 580,
+        "line": 14,
         "quote": "定题、问作者与原料阅读",
         "clause": "00 号 7.1.1；10 号 5.1",
         "anchor": "",
@@ -50,7 +50,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步1-3",
@@ -64,7 +64,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 581,
+        "line": 15,
         "quote": "目的与目标",
         "clause": "00 号 7.1.3；10 号 5.1",
         "anchor": "",
@@ -89,7 +89,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步1-5",
@@ -103,7 +103,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 582,
+        "line": 16,
         "quote": "内容概要与读者问题",
         "clause": "00 号 7.1.5；10 号 5.1",
         "anchor": "",
@@ -128,7 +128,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步1-6",
@@ -142,7 +142,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 583,
+        "line": 17,
         "quote": "架构所指与架构清单",
         "clause": "00 号 7.1.6；02 号规则集",
         "anchor": "",
@@ -165,7 +165,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步2-2",
@@ -179,7 +179,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 606,
+        "line": 40,
         "quote": "判定档次",
         "clause": "00 号 7.2.2；10 号 5.2",
         "anchor": "",
@@ -204,7 +204,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步2-5",
@@ -219,7 +219,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 607,
+        "line": 41,
         "quote": "承重句表",
         "clause": "00 号 7.2.5；10 号 5.2",
         "anchor": "",
@@ -244,7 +244,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步3-1",
@@ -258,7 +258,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 627,
+        "line": 61,
         "quote": "框架条目",
         "clause": "00 号 7.3.1；10 号 5.3",
         "anchor": "",
@@ -283,7 +283,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步4-4",
@@ -298,7 +298,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 646,
+        "line": 80,
         "quote": "整篇重做",
         "clause": "00 号 7.4.4；10 号 5.4；4.3 至 4.9",
         "anchor": "",
@@ -325,7 +325,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步5-1",
@@ -340,7 +340,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 665,
+        "line": 99,
         "quote": "概念清单",
         "clause": "00 号 7.5.1；10 号 5.5",
         "anchor": "",
@@ -365,7 +365,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步5-3",
@@ -379,7 +379,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 666,
+        "line": 100,
         "quote": "不一致分组",
         "clause": "00 号 7.5.3；10 号 5.5；4.5 至 4.7",
         "anchor": "",
@@ -406,7 +406,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步6-1",
@@ -421,7 +421,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 688,
+        "line": 122,
         "quote": "名实检查",
         "clause": "00 号 7.6.1；10 号 5.6",
         "anchor": "",
@@ -446,7 +446,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步6-9",
@@ -461,7 +461,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 689,
+        "line": 123,
         "quote": "对表读数",
         "clause": "00 号 7.6.9；10 号 5.6",
         "anchor": "",
@@ -486,7 +486,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步7-3",
@@ -501,7 +501,7 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 709,
+        "line": 143,
         "quote": "提交与推送",
         "clause": "00 号 7.7.3；10 号 5.7",
         "anchor": "",
@@ -526,7 +526,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/02-步骤表源.md"
     }
   ]
 }

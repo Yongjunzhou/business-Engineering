@@ -1,14 +1,14 @@
 {
   "guide": {
-    "path": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-    "fp": "18556ca5",
-    "lines": 1134,
+    "path": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/02-步骤表源.md",
+    "fp": "c6ed1471",
+    "lines": 179,
     "section_anchor": "86d97751"
   },
   "profile": "doc-authoring",
   "mode": "base",
   "model_version": "3.0",
-  "confirmed_at": "2026-12-17T12:26:16",
+  "confirmed_at": "2026-12-17T17:50:30",
   "confirmed_by": "用户",
   "kind": "类型来源清单",
   "count": 8,
@@ -26,14 +26,15 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 775,
+        "line": 32,
         "quote": "目的与目标",
         "clause": "本手册 3.1、4.1；00 号 7.1.3",
-        "anchor": "8ba3d7b4",
+        "anchor": "",
         "refs": [
           "4.1",
           "7.1.3"
-        ]
+        ],
+        "anchor_missing": true
       },
       "evidence": "步骤层：另加 形式扫描 目的核对；语义层：两类独立审查子代理；果证：题旨与依据",
       "role": "主笔",
@@ -51,7 +52,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/02-步骤表源.md"
     },
     {
       "id": "1.5",
@@ -66,14 +67,15 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 776,
+        "line": 33,
         "quote": "内容概要与读者问题",
         "clause": "本手册 3.1、4.4；00 号 7.1.5",
-        "anchor": "8ba3d7b4",
+        "anchor": "",
         "refs": [
           "4.4",
           "7.1.5"
-        ]
+        ],
+        "anchor_missing": true
       },
       "evidence": "步骤层：另加 形式扫描 主线核对；语义层：两类独立审查子代理；果证：题旨与依据",
       "role": "主笔",
@@ -91,7 +93,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/02-步骤表源.md"
     },
     {
       "id": "2.2",
@@ -106,14 +108,15 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 796,
+        "line": 53,
         "quote": "判定档次",
         "clause": "本手册 3.2、5.5；00 号 7.2.2",
-        "anchor": "d0c037a9",
+        "anchor": "",
         "refs": [
           "5.5",
           "7.2.2"
-        ]
+        ],
+        "anchor_missing": true
       },
       "evidence": "步骤层：另加 结构核对 表结构核对；语义层：两类独立审查子代理；果证：原料与承重句、证据登记",
       "role": "主笔",
@@ -131,7 +134,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/02-步骤表源.md"
     },
     {
       "id": "4.4",
@@ -147,16 +150,17 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 833,
+        "line": 90,
         "quote": "整篇重做",
         "clause": "本手册 3.4、4.1 至 4.9、5.8；00 号 7.4.4",
-        "anchor": "d36c159c",
+        "anchor": "",
         "refs": [
           "4.1",
           "4.9",
           "5.8",
           "7.4.4"
-        ]
+        ],
+        "anchor_missing": true
       },
       "evidence": "步骤层：另加 形式扫描 扫描覆盖；语义层：两类独立审查子代理；果证：正文与工作记录",
       "role": "主笔",
@@ -174,7 +178,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/02-步骤表源.md"
     },
     {
       "id": "4.9",
@@ -188,14 +192,15 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 834,
+        "line": 91,
         "quote": "核对版式指标",
         "clause": "本手册 3.4、5.3；00 号 7.4.7",
-        "anchor": "d36c159c",
+        "anchor": "",
         "refs": [
           "5.3",
           "7.4.7"
-        ]
+        ],
+        "anchor_missing": true
       },
       "evidence": "步骤层：另加 结构核对 覆盖核对；语义层：两类独立审查子代理；果证：版式核对单",
       "role": "主笔",
@@ -213,7 +218,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/02-步骤表源.md"
     },
     {
       "id": "4.10",
@@ -227,14 +232,15 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 835,
+        "line": 92,
         "quote": "做水分检测",
         "clause": "本手册 3.4、5.4；00 号 7.4.8",
-        "anchor": "d36c159c",
+        "anchor": "",
         "refs": [
           "5.4",
           "7.4.8"
-        ]
+        ],
+        "anchor_missing": true
       },
       "evidence": "步骤层：无另加脚本；语义层：两类独立审查子代理；果证：水分检测单",
       "role": "主笔",
@@ -252,7 +258,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/02-步骤表源.md"
     },
     {
       "id": "5.9",
@@ -267,14 +273,15 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 855,
+        "line": 112,
         "quote": "写报告术语表",
         "clause": "本手册 3.5、5.7；00 号 7.5.7",
-        "anchor": "7231204d",
+        "anchor": "",
         "refs": [
           "5.7",
           "7.5.7"
-        ]
+        ],
+        "anchor_missing": true
       },
       "evidence": "步骤层：无另加脚本；语义层：两类独立审查子代理；果证：概念一致性清单、报告术语表",
       "role": "主笔",
@@ -292,7 +299,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/02-步骤表源.md"
     },
     {
       "id": "6.10",
@@ -307,14 +314,15 @@
       ],
       "load_bearing": [],
       "criteria": {
-        "line": 874,
+        "line": 131,
         "quote": "复算四项读数",
         "clause": "本手册 3.6、5.2；00 号 7.6.9",
-        "anchor": "d5885f90",
+        "anchor": "",
         "refs": [
           "5.2",
           "7.6.9"
-        ]
+        ],
+        "anchor_missing": true
       },
       "evidence": "步骤层：另加 结构核对 覆盖核对、形式扫描 文风量尺；语义层：两类独立审查子代理；果证：复算表",
       "role": "主笔",
@@ -332,7 +340,7 @@
       "gate": [
         "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md"
+      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/02-步骤表源.md"
     }
   ]
 }
