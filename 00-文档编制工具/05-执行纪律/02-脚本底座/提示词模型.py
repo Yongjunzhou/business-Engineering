@@ -480,6 +480,7 @@ def start_batch(rec: dict) -> list[str]:
     tool = (Path(__file__).resolve().parents[1]
             / "01-工作脚本" / "01-命令入口" / "02-批次管理.py")
     profile = rec.get("profile") or "doc-authoring"
+    mdata: dict = {}
     try:
         mdata = json.loads(Path(manifest).read_text(encoding="utf-8"))
         if mdata.get("profile"):
@@ -498,6 +499,8 @@ def start_batch(rec: dict) -> list[str]:
     if binding.get("binding_path"):
         cmd[cmd.index("--route-row") + 1:cmd.index("--route-row") + 2] = [route_row or "绑定"]
         cmd += ["--binding", str(ROOT / binding["binding_path"]) if not Path(binding["binding_path"]).is_absolute() else str(binding["binding_path"])]
+    if str(mdata.get("model_version") or "") == "3.0":
+        cmd.append("--force")
     try:
         cp = subprocess.run(cmd, capture_output=True, text=True,
                             encoding="utf-8", errors="replace", timeout=60)

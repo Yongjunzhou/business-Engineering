@@ -2,7 +2,7 @@
   "version": 1,
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-    "fp": "187fe226"
+    "fp": "43bba6fe"
   },
   "manifest": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/00-通用指南/01-来源清单-模型3.0.json"
@@ -14,7 +14,7 @@
     "证": 28
   },
   "clauses": {
-    "7.1": "75dafd01",
+    "7.1": "046bb8ab",
     "7.2": "ec1eafed",
     "7.3": "48b05c34",
     "7.4": "42fff1ea",
@@ -27,7 +27,7 @@
       "type": "引用",
       "from": "clause:7.1",
       "to": "step:1",
-      "anchor": "75dafd01",
+      "anchor": "046bb8ab",
       "source": "清单 criteria"
     },
     {
@@ -266,18 +266,6 @@
     },
     {
       "type": "证",
-      "from": "detector:08-审查抽检引擎.py:回执核对",
-      "to": "sample:待补",
-      "source": "规则登记表或待补"
-    },
-    {
-      "type": "证",
-      "from": "detector:08-审查抽检引擎.py:读者回执",
-      "to": "sample:待补",
-      "source": "规则登记表或待补"
-    },
-    {
-      "type": "证",
       "from": "detector:04-五查总跑引擎.py:总跑",
       "to": "sample:待补",
       "source": "规则登记表或待补"
@@ -388,6 +376,18 @@
       "type": "证",
       "from": "detector:05-证据核对引擎.py:路径核对",
       "to": "sample:红线1-路径负样",
+      "source": "规则登记表或待补"
+    },
+    {
+      "type": "证",
+      "from": "detector:08-审查抽检引擎.py:回执核对",
+      "to": "sample:待补",
+      "source": "规则登记表或待补"
+    },
+    {
+      "type": "证",
+      "from": "detector:08-审查抽检引擎.py:读者回执",
+      "to": "sample:待补",
       "source": "规则登记表或待补"
     },
     {

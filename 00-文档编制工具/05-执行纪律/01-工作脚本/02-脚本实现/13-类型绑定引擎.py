@@ -199,6 +199,220 @@ def _parse_placements(tables: list[dict]) -> list[dict] | None:
     return None
 
 
+OVERRIDE_LABELS = {
+    "等级缺省": "level_default",
+    "裁剪清单": "crops",
+    "关口规则增补": "gates",
+    "试读点与读者回执": "reader_points",
+    "额外工序": "extra_processes",
+    "提交与记录约定": "commit_and_records",
+    "本类禁令与免修": "prohibitions_exemptions",
+    "开工自检与前置核对": "preflight_checks",
+    "类型选定与登记": "type_selection",
+    "读者画像与专项试跑": "reader_profile_trials",
+    "成稿通读与关口前全篇读": "final_readthrough",
+}
+OVERRIDE_KINDS = {
+    "crops": "覆盖-裁剪",
+    "gates": "覆盖-关口",
+    "reader_points": "覆盖-试读",
+    "commit_and_records": "覆盖-提交记录",
+    "prohibitions_exemptions": "覆盖-禁令免修",
+    "preflight_checks": "覆盖-开工核对",
+    "type_selection": "覆盖-类型选定",
+    "reader_profile_trials": "覆盖-读者画像试跑",
+    "final_readthrough": "覆盖-通读",
+}
+
+
+def _is_empty_fill(v: str) -> bool:
+    s = str(v or "").strip()
+    return (not s) or s in ("无", "—", "-") or s.startswith("无（") or s.startswith("无，")
+
+
+def _section_span(lines: list[str], anchor: str):
+    """按节题定位行段；先找标题行，再退回首次出现的正文行。"""
+    anchor = str(anchor or "").strip()
+    if not anchor:
+        return None
+    for i, l in enumerate(lines, 1):
+        m = re.match(r"^(#{1,6})\s+", l)
+        if not m or anchor not in l:
+            continue
+        level = len(m.group(1))
+        end = len(lines)
+        for j in range(i + 1, len(lines) + 1):
+            m2 = re.match(r"^(#{1,6})\s+", lines[j - 1])
+            if m2 and len(m2.group(1)) <= level:
+                end = j - 1
+                break
+        while end > i and not lines[end - 1].strip():
+            end -= 1
+        return i, end
+    for i, l in enumerate(lines, 1):
+        if anchor in l:
+            end = i
+            while end < len(lines) and lines[end].strip() and not lines[end].startswith("#"):
+                end += 1
+            while end > i and not lines[end - 1].strip():
+                end -= 1
+            return i, max(i, end)
+    return None
+
+
+def _numbered_section(lines: list[str], num: str):
+    for i, l in enumerate(lines, 1):
+        m = re.match(r"^(#{2,4})\s+(\d+(?:\.\d+)+)\s+(.+?)\s*$", l)
+        if not m or m.group(2) != num:
+            continue
+        level = len(m.group(1))
+        end = len(lines)
+        for j in range(i + 1, len(lines) + 1):
+            m2 = re.match(r"^(#{1,6})\s+", lines[j - 1])
+            if m2 and len(m2.group(1)) <= level:
+                end = j - 1
+                break
+        while end > i and not lines[end - 1].strip():
+            end -= 1
+        return {"anchor": f"{num} {m.group(3).strip()}", "start": i, "end": end}
+    return None
+
+
+def _parse_override_rows(tables: list[dict]) -> list[dict] | None:
+    for t in tables:
+        h = t["header"]
+        if not any("覆盖项" in x for x in h):
+            continue
+        rows = []
+        for _, c in t["rows"]:
+            item = row_get(c, h, "覆盖项").strip()
+            if not item:
+                continue
+            rows.append({
+                "item": item,
+                "fill": row_get(c, h, "填写").strip() or row_get(c, h, "有无").strip(),
+                "anchor": row_get(c, h, "节锚").strip() or row_get(c, h, "source_anchor").strip(),
+                "summary": row_get(c, h, "规则摘要").strip() or row_get(c, h, "规则").strip(),
+            })
+        return rows
+    return None
+
+
+def _parse_crop_table(tables: list[dict]) -> list[dict]:
+    for t in tables:
+        h = t["header"]
+        if any("裁剪名称" in x for x in h) and any("适用情形" in x or "条件" in x for x in h):
+            out = []
+            for _, c in t["rows"]:
+                name = row_get(c, h, "裁剪名称").strip()
+                if not name or name.startswith("—"):
+                    continue
+                out.append({
+                    "name": name,
+                    "condition": row_get(c, h, "适用情形").strip(),
+                    "compensation": (row_get(c, h, "补做证据").strip()
+                                     or row_get(c, h, "补偿").strip()),
+                    "source_anchor": (row_get(c, h, "节锚").strip()
+                                      or row_get(c, h, "source_anchor").strip()),
+                })
+            return out
+    return []
+
+
+def _parse_reader_points_table(tables: list[dict]) -> list[dict]:
+    for t in tables:
+        h = t["header"]
+        if not (any("试读位置" in x for x in h) or any("读者问题" in x for x in h)):
+            continue
+        out = []
+        for _, c in t["rows"]:
+            name = row_get(c, h, "试读位置").strip()
+            if not name or name.startswith("—"):
+                continue
+            out.append({
+                "name": name,
+                "before_stage": row_get(c, h, "所在关口").strip(),
+                "material": row_get(c, h, "送检材料").strip(),
+                "questions": row_get(c, h, "读者问题").strip(),
+                "source_anchor": (row_get(c, h, "节锚").strip()
+                                  or row_get(c, h, "source_anchor").strip()),
+            })
+        return out
+    return []
+
+
+def _parse_refs_table(tables: list[dict], manual_path: Path, manual_rel: str) -> dict:
+    out = {"example_refs": [], "template_refs": [], "reading": []}
+    for t in tables:
+        h = t["header"]
+        if not (any("类别" in x for x in h)
+                and any(("节锚" in x or "source_anchor" in x) for x in h)):
+            continue
+        n_ex = 0
+        for _, c in t["rows"]:
+            kind = row_get(c, h, "类别").strip()
+            name = row_get(c, h, "名称").strip()
+            raw_path = row_get(c, h, "路径").strip().strip("`")
+            anchor = (row_get(c, h, "节锚").strip()
+                      or row_get(c, h, "source_anchor").strip())
+            if not kind or not name or not anchor:
+                continue
+            target = _resolve(raw_path) if raw_path and raw_path != "本手册" else manual_path
+            if not target.is_file():
+                raise ValueError(f"范例与模板绑定路径不存在：{raw_path}")
+            rel = manual_rel if target.resolve() == manual_path.resolve() else _rel(target)
+            span = _section_span(read_text(target).splitlines(), anchor)
+            if not span:
+                raise ValueError(f"范本与模板节锚找不到：{name} → {anchor}（{rel}）")
+            start, end = span
+            if kind.startswith("范例"):
+                n_ex += 1
+                rec = {"example_id": f"E-{n_ex:02d}", "name": name, "path": rel,
+                       "section_anchor": anchor, "start": start, "end": end}
+                out["example_refs"].append(rec)
+                out["reading"].append({
+                    "kind": "类型范例", "path": rel, "start": start, "end": end,
+                    "purpose": f"风格范例·{name}", "section_anchor": anchor})
+            elif kind.startswith("模板"):
+                out["template_refs"].append({
+                    "name": name, "path": rel, "section_anchor": anchor,
+                    "start": start, "end": end})
+                out["reading"].append({
+                    "kind": "类型模板", "path": rel, "start": start, "end": end,
+                    "purpose": f"研究报告模板·{name}", "section_anchor": anchor})
+        return out
+    return out
+
+
+def _criteria_refs(stage_table: list[dict], manual_lines: list[str], manual_rel: str) -> list[dict]:
+    out: list[dict] = []
+    seen = set()
+    for row in stage_table:
+        text = str(row.get("criteria_ref") or "")
+        for part in re.split(r"[；;]", text):
+            part = part.strip()
+            if not part:
+                continue
+            m = re.search(r"(\d{2})\s*号规则集", part)
+            if m:
+                key = ("rule", part)
+                if key not in seen:
+                    seen.add(key)
+                    out.append({"rule_id": m.group(0).strip(), "clause": part})
+            for num in re.findall(r"(?<![\d.])(\d+\.\d+)(?![\d.])", part):
+                sec = _numbered_section(manual_lines, num)
+                if not sec:
+                    continue
+                key = ("sec", sec["anchor"])
+                if key in seen:
+                    continue
+                seen.add(key)
+                out.append({"name": f"{row.get('stage', '')} 判据", "path": manual_rel,
+                            "section_anchor": sec["anchor"],
+                            "start": sec["start"], "end": sec["end"]})
+    return out
+
+
 def cmd_generate(args) -> int:
     manual = _resolve(args.manual)
     if not manual.is_file():
@@ -262,16 +476,86 @@ def cmd_generate(args) -> int:
             print(f"来源清单不存在：{sp}")
             return 1
         source_list = {"path": _rel(sp), "fp": sha8(sp), "model_version": "3.0"}
-    # build required_reading from stage table/other references (basic)
-    req = []
-    criteria_refs = []
-    example_refs = []
-    for row in stage_table:
-        st = row["stage"]
-        if row.get("criteria_ref"):
-            criteria_refs.append({"name": st, "ref": row["criteria_ref"]})
-        if row.get("example_ref"):
-            example_refs.append({"name": st, "ref": row["example_ref"]})
+    manual_rel = _rel(manual)
+    overrides = {k: None for k in OVERRIDE_FIELDS}
+    req: list[dict] = []
+    try:
+        ref_pack = _parse_refs_table(tables, manual, manual_rel)
+    except ValueError as exc:
+        print(str(exc))
+        return 1
+    criteria_refs = _criteria_refs(stage_table, lines, manual_rel)
+    for e in criteria_refs:
+        if "section_anchor" in e:
+            req.append({"kind": "类型判据", "path": e["path"], "start": e["start"],
+                        "end": e["end"],
+                        "purpose": f"研究报告判据·{e['section_anchor']}",
+                        "section_anchor": e["section_anchor"]})
+    ov_rows = _parse_override_rows(tables)
+    if ov_rows is not None:
+        for row in ov_rows:
+            label = row["item"]
+            field = OVERRIDE_LABELS.get(label)
+            if not field:
+                continue
+            fill, anchor, summary = row["fill"], row["anchor"], row["summary"]
+            if field == "level_default":
+                if fill.strip() in LEVELS:
+                    overrides[field] = fill.strip()
+                continue
+            if field == "extra_processes":
+                if placements:
+                    overrides[field] = {
+                        "source_list": (source_list or {}).get("path", ""),
+                        "note": summary or f"附录 A 表一十列 {len(placements)} 步",
+                    }
+                continue
+            if _is_empty_fill(fill):
+                continue
+            if field == "crops":
+                items = _parse_crop_table(tables)
+                if not items:
+                    items = [{"name": label, "condition": "",
+                              "compensation": summary, "source_anchor": anchor}]
+                for it in items:
+                    if not it.get("source_anchor"):
+                        it["source_anchor"] = anchor
+                anchor = anchor or items[0].get("source_anchor", "")
+                overrides[field] = items
+            elif field == "reader_points":
+                items = _parse_reader_points_table(tables)
+                if not items:
+                    items = [{"name": label, "before_stage": "", "material": "",
+                              "questions": summary, "source_anchor": anchor}]
+                for it in items:
+                    if not it.get("source_anchor"):
+                        it["source_anchor"] = anchor
+                anchor = anchor or items[0].get("source_anchor", "")
+                overrides[field] = items
+            elif field == "type_selection":
+                overrides[field] = {"rule": summary or fill, "source_anchor": anchor}
+            else:
+                overrides[field] = [{"name": label, "rule": summary or fill,
+                                     "source_anchor": anchor}]
+            kind = OVERRIDE_KINDS.get(field)
+            if kind and anchor:
+                span = _section_span(lines, anchor)
+                if not span:
+                    print(f"覆盖项节锚找不到：{label} → {anchor}")
+                    return 1
+                req.append({"kind": kind, "path": manual_rel, "start": span[0],
+                            "end": span[1], "purpose": summary or label,
+                            "section_anchor": anchor})
+    req.extend(ref_pack["reading"])
+    seen_r = set()
+    uniq_req: list[dict] = []
+    for e in req:
+        key = (e.get("kind"), e.get("path"), e.get("start"), e.get("end"),
+               e.get("section_anchor"))
+        if key in seen_r:
+            continue
+        seen_r.add(key)
+        uniq_req.append(e)
     data = {
         "schema_version": "1",
         "binding_id": bid,
@@ -283,7 +567,7 @@ def cmd_generate(args) -> int:
             "applicable_book": applicable,
         },
         "manual": {
-            "path": _rel(manual),
+            "path": manual_rel,
             "version": str(kv.get("版本") or ""),
             "fp": sha8(manual),
             "lines": len(lines),
@@ -295,13 +579,13 @@ def cmd_generate(args) -> int:
             "stage_outputs": stage_outputs,
             "stage_table": stage_table,
             "criteria_refs": criteria_refs,
-            "template_refs": [],
-            "example_refs": example_refs,
+            "template_refs": ref_pack["template_refs"],
+            "example_refs": ref_pack["example_refs"],
         },
         "source_list": source_list,
         "placements": placements,
-        "overrides": {k: None for k in OVERRIDE_FIELDS},
-        "required_reading": req,
+        "overrides": overrides,
+        "required_reading": uniq_req,
         "generated_at": datetime.now().isoformat(timespec="seconds"),
     }
     if args.patch:
