@@ -24,9 +24,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, clause_anchor, dispatch_main, ensure_utf8, load_profile, parse_tables,
-    read_text, row_get, run_process, sha8, step_list_dir, step_list_name,
-    step_table_anchor,
+    ROOT, clause_anchor, dispatch_main, ensure_utf8, find_profile, load_profile,
+    parse_tables, read_text, resolve_tool_rel, row_get, run_process, sha8,
+    step_list_dir, step_list_name, step_table_anchor,
 )
 from 段授权模型 import stop_info  # noqa: E402
 import legacy20  # noqa: E402
@@ -380,6 +380,8 @@ def _main_解析() -> int:
     ap.add_argument("--confirmer", default="")
     ap.add_argument("--model-version", default="3.0",
                     help="模型版本；3.0 为缺省，按 00 号表C-1 七步与工序表；2.0 已归档，须显式传")
+    ap.add_argument("--source-manual", action="store_true",
+                    help="类型手册十列表模式：解析手册型步骤表，产出 model_version=3.0 的类型来源清单")
     ap.add_argument("--backfill-stop", default="",
                     help="给旧清单补六个停点字段；只增字段，不改步与确认人")
     args = ap.parse_args()
@@ -389,8 +391,14 @@ def _main_解析() -> int:
     if args.confirm and not args.confirmer.strip():
         print("加 --confirm 必须给 --confirmer")
         return 2
-    if not (args.guide and args.profile):
-        print("解析清单须 --guide 与 --profile；补字段用 --backfill-stop <清单>")
+    if not args.guide:
+        print("解析清单须 --guide")
+        return 2
+    if not args.source_manual and not args.profile:
+        print("解析清单须 --guide 与 --profile；类型来源清单用 --source-manual")
+        return 2
+    if args.source_manual and args.model_version != "3.0":
+        print("--source-manual 只办模型版本 3.0")
         return 2
 
     guide = Path(args.guide)
@@ -400,11 +408,14 @@ def _main_解析() -> int:
         print(f"指南不存在：{guide}")
         return 2
 
-    profile = load_profile(args.profile)
+    profile_name = args.profile or "doc-authoring"
+    profile = load_profile(profile_name)
     source_label = (str(guide.relative_to(ROOT)).replace("\\", "/")
                     if guide.is_relative_to(ROOT) else str(guide))
     guide_text = read_text(guide)
-    if args.model_version == "3.0":
+    if args.source_manual:
+        steps, err = parse_steps(guide_text, source_label)
+    elif args.model_version == "3.0":
         steps, err = parse_steps_v3(guide_text, source_label)
     else:
         steps, err = parse_steps(guide_text, source_label)
@@ -446,6 +457,8 @@ def _main_解析() -> int:
         print("\n未加 --confirm，只打印，不落盘。")
         return 0
 
+    model_version = "3.0"
+    kind = "类型来源清单" if args.source_manual else "来源清单"
     manifest = {
         "guide": {
             "path": str(guide.relative_to(ROOT)).replace("\\", "/")
@@ -454,20 +467,25 @@ def _main_解析() -> int:
             "lines": len(guide_text.splitlines()),
             "section_anchor": step_table_anchor(guide_text),
         },
-        "profile": profile.get("name", args.profile),
+        "profile": profile_name if not args.source_manual else "doc-authoring",
         "mode": profile.get("mode", "base"),
-        "model_version": args.model_version,
+        "model_version": model_version,
         "confirmed_at": datetime.now().isoformat(timespec="seconds"),
         "confirmed_by": args.confirmer.strip(),
-        "kind": "来源清单",
+        "kind": kind,
         "count": len(steps),
         "steps": steps,
     }
-    out = Path(args.out) if args.out else (
-        step_list_dir(guide) / "01-来源清单-模型3.0.json"
-        if args.model_version == "3.0"
-        else step_list_dir(guide) / "01-来源清单.json"
-    )
+    if args.out:
+        out = Path(args.out)
+        if not out.is_absolute():
+            out = ROOT / out
+    elif args.source_manual:
+        out = step_list_dir(guide) / "01-来源清单.json"
+    else:
+        out = (step_list_dir(guide) / "01-来源清单-模型3.0.json"
+               if args.model_version == "3.0"
+               else step_list_dir(guide) / "01-来源清单.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes((json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
     print(f"\n步骤执行清单已冻结：{out}")
@@ -619,15 +637,262 @@ def compose(base: dict, owner: dict, binding: dict) -> tuple[list[dict], dict]:
     return composed, stats
 
 
+
+PROFILE_WHITELIST = ("review_rounds", "monitor_required", "reader_test",
+                     "admission_required", "segment_auth_required", "level_default")
+
+
+def _steps_by_id(steps: list[dict], label: str) -> dict[str, dict]:
+    out = {}
+    for st in steps:
+        sid = str(st.get("id", "")).strip()
+        if not sid:
+            raise ValueError(f"{label} 有步骤缺 id")
+        if sid in out:
+            raise ValueError(f"{label} 步号重复：{sid}")
+        out[sid] = st
+    return out
+
+
+def _dedupe_reading(entries: list[dict]) -> list[dict]:
+    out = []
+    seen = set()
+    for e in entries:
+        if not isinstance(e, dict):
+            continue
+        key = (str(e.get("kind", "")), str(e.get("path", "")),
+               str(e.get("start", "")), str(e.get("end", "")),
+               str(e.get("purpose", "")))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(dict(e))
+    return out
+
+
+def compose_binding(base: dict, binding: dict, owner: dict | None,
+                    binding_path: Path) -> tuple[list[dict], dict, dict, dict, dict]:
+    """按类型绑定合成执行清单：返回 steps, stats, stage_blocks, stop_trigger_steps, effective_profile。"""
+    base_path, base_fp, base_steps = check_source(base, "base")
+    base_mv = str(base.get("model_version") or "2.0")
+    if base_mv != "3.0":
+        raise ValueError(f"base model_version 必须为 3.0，现为 {base_mv}")
+    binding_fp = sha8(binding_path)
+    manual_rec = binding.get("manual") or {}
+    manual_path = resolve_tool_rel(str(manual_rec.get("path") or ""))
+    if not manual_path.is_file():
+        raise ValueError(f"binding.manual 文件不存在：{manual_rec.get('path')}")
+    if str(manual_rec.get("fp") or "") != sha8(manual_path):
+        raise ValueError("binding.manual.fp 与现行手册指纹不符")
+    source_info = binding.get("source_list")
+    placements = binding.get("placements")
+    if not isinstance(placements, list):
+        raise ValueError("binding.placements 必须为数组")
+    owner_steps: list[dict] = []
+    if source_info is None:
+        if placements:
+            raise ValueError("source_list 为 null 时 placements 必须为空")
+        if owner is not None:
+            raise ValueError("空叠加不读 owner")
+        owner_source = None
+        owner_fp = ""
+    else:
+        if owner is None:
+            raise ValueError("绑定有 source_list，合成须 --owner")
+        sp = resolve_tool_rel(str((source_info or {}).get("path") or ""))
+        if not sp.is_file():
+            raise ValueError(f"来源清单不存在：{(source_info or {}).get('path')}")
+        if sha8(sp) != str((source_info or {}).get("fp") or ""):
+            raise ValueError("source_list.fp 与现行来源清单不符")
+        if str((source_info or {}).get("model_version")) != "3.0":
+            raise ValueError("source_list.model_version 必须为 3.0")
+        owner_path, owner_fp, owner_steps = check_source(owner, "owner")
+        owner_source = str((owner.get("guide") or {}).get("path", ""))
+        if len(owner_steps) != len(placements):
+            raise ValueError(f"placements 覆盖 {len(placements)} 步，来源清单 {len(owner_steps)} 步；须一一覆盖")
+        owner_map = _steps_by_id(owner_steps, "owner")
+        seen_src = set()
+        for p in placements:
+            src = str(p.get("source_step") or "")
+            if src not in owner_map:
+                raise ValueError(f"placements 引用的来源步不存在：{src}")
+            if src in seen_src:
+                raise ValueError(f"placements 来源步重复：{src}")
+            seen_src.add(src)
+        if seen_src != set(owner_map):
+            raise ValueError("placements 未覆盖全部来源步：" + "、".join(sorted(set(owner_map) - seen_src)))
+    base_map = _steps_by_id(base_steps, "base")
+    if set(base_map) != {str(i) for i in range(1, 8)}:
+        raise ValueError("base 不是 00 号模型 3.0 七步基表")
+    # validate placements
+    seen_t = set(); seen_order = set(); placement_map = {}
+    for p in placements:
+        if not isinstance(p, dict):
+            raise ValueError("placements 项不是对象")
+        tid = str(p.get("t_id") or "")
+        if not re.fullmatch(r"T-\d{2}", tid):
+            raise ValueError(f"t_id 写法不合：{tid}")
+        if tid in seen_t:
+            raise ValueError(f"t_id 重复：{tid}")
+        seen_t.add(tid)
+        bs = p.get("base_step")
+        if not isinstance(bs, int) or not 1 <= bs <= 7:
+            raise ValueError(f"base_step 越界：{bs}")
+        order = p.get("order")
+        if not isinstance(order, int):
+            raise ValueError(f"order 必须为整数：{order}")
+        if (bs, order) in seen_order:
+            raise ValueError(f"base_step/order 重复：{bs}/{order}")
+        seen_order.add((bs, order))
+        placement_map[str(p.get("source_step"))] = p
+    type_steps = []
+    if source_info is not None:
+        for p in placements:
+            src = owner_map[str(p.get("source_step"))]
+            st = dict(src)
+            tid = str(p["t_id"])
+            bs = int(p["base_step"])
+            st["id"] = tid
+            st["t_id"] = tid
+            st["source_step"] = str(p.get("source_step"))
+            st["base_step"] = bs
+            st["order"] = int(p["order"])
+            st["stage"] = str(base_map[str(bs)].get("stage") or base_map[str(bs)].get("name") or "")
+            st["work_dir"] = tid
+            st["source"] = owner_source or str(src.get("source") or "")
+            type_steps.append(st)
+    req = _dedupe_reading(binding.get("required_reading") or [])
+    if req:
+        for st in base_steps + type_steps:
+            existing = list(st.get("required_reading") or [])
+            st["required_reading"] = _dedupe_reading(existing + req)
+    # order blocks: base step then attached type steps by order
+    attached: dict[str, list[dict]] = {}
+    for st in type_steps:
+        attached.setdefault(str(st["base_step"]), []).append(st)
+    composed = []
+    stage_blocks = {}
+    stop_trigger_steps = {}
+    for i in range(1, 8):
+        bid = str(i)
+        b = dict(base_map[bid])
+        b["source"] = str((base.get("guide") or {}).get("path", ""))
+        b["base_step"] = i
+        b["stage"] = str(b.get("stage") or b.get("name") or "")
+        block = [b]
+        for ts in sorted(attached.get(bid, []), key=lambda x: x.get("order", 0)):
+            block.append(ts)
+        composed.extend(block)
+        stage_blocks[bid] = [str(x["id"]) for x in block]
+        stop_trigger_steps[bid] = str(block[-1]["id"])
+    # effective profile
+    base_profile_path = find_profile("doc-authoring")
+    if base_profile_path is None:
+        raise ValueError("找不到基础档型 doc-authoring")
+    base_profile = load_profile("doc-authoring")
+    ov = dict((binding.get("profile") or {}).get("overrides") or {})
+    unknown = [k for k in ov if k not in PROFILE_WHITELIST]
+    if unknown:
+        raise ValueError("绑定档型覆盖越界：" + "、".join(map(str, unknown)))
+    effective = dict(base_profile)
+    for k, v in ov.items():
+        effective[k] = v
+    effective["admission_required"] = True
+    effective["base_profile"] = "doc-authoring"
+    effective["base_profile_fp"] = sha8(base_profile_path)
+    effective["binding_fp"] = binding_fp
+    stats = {
+        "base_steps": len(base_steps),
+        "owner_steps": len(owner_steps),
+        "inserted": len(type_steps),
+        "overlays": 0,
+        "composed": len(composed),
+        "base": {"path": str((base.get("guide") or {}).get("path", "")), "fp": base_fp,
+                 "steps": len(base_steps), "section_anchor": str((base.get("guide") or {}).get("section_anchor") or "")},
+        "owner": (None if owner is None else {
+            "path": str((owner.get("guide") or {}).get("path", "")),
+            "fp": owner_fp, "steps": len(owner_steps),
+            "section_anchor": str((owner.get("guide") or {}).get("section_anchor") or "")}),
+    }
+    return composed, stats, stage_blocks, stop_trigger_steps, {"effective": effective, "base_path": base_profile_path}
+
+
 def cmd_compose(args) -> int:
     base = load_json(Path(args.base))
+    binding_path = Path(args.binding) if args.binding else None
+    if binding_path is None:
+        if not args.owner:
+            print("旧路径合成须 --binding 或 --owner")
+            return 2
+        owner = load_json(Path(args.owner))
+        owner_stem = step_list_name(Path(str((owner.get("guide") or {}).get("path", ""))))
+        binding_path = STEP_LIST_DIR / owner_stem / "02-合成绑定表.json"
+    if not binding_path.is_file():
+        print(f"绑定表不存在：{binding_path}")
+        return 2
+    binding = load_json(binding_path)
+    is_new = isinstance(binding, dict) and ("schema_version" in binding or "binding_id" in binding)
+    if is_new:
+        owner = load_json(Path(args.owner)) if args.owner else None
+        try:
+            steps, stats, stage_blocks, stop_trigger_steps, prof = compose_binding(
+                base, binding, owner, binding_path)
+        except ValueError as exc:
+            print(str(exc))
+            return 1
+        out_path = Path(args.out) if args.out else resolve_tool_rel(str(binding.get("step_list_dir"))) / "03-执行清单.json"
+        if not out_path.is_absolute():
+            out_path = ROOT / out_path
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        profile_path = out_path.parent / "04-有效档型.json"
+        profile_path.write_bytes((json.dumps(prof["effective"], ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        profile_fp = sha8(profile_path)
+        manual = binding.get("manual") or {}
+        payload = {
+            "kind": "执行清单",
+            "mode": str(binding.get("mode") or "extend"),
+            "model_version": "3.0",
+            "guide": base.get("guide") or {},
+            "profile": "doc-authoring",
+            "type_binding": {
+                "binding_path": str(binding_path.relative_to(ROOT)).replace("\\", "/") if binding_path.is_relative_to(ROOT) else str(binding_path),
+                "binding_fp": sha8(binding_path),
+                "manual_path": str(manual.get("path") or ""),
+                "manual_fp": str(manual.get("fp") or ""),
+                "step_list_dir": str(binding.get("step_list_dir") or ""),
+            },
+            "binding": {
+                "base": stats["base"],
+                "owner": stats["owner"],
+                "placements": binding.get("placements") or [],
+            },
+            "effective_profile": {
+                "path": str(profile_path.relative_to(ROOT)).replace("\\", "/") if profile_path.is_relative_to(ROOT) else str(profile_path),
+                "fp": profile_fp,
+            },
+            "stage_blocks": stage_blocks,
+            "stop_trigger_steps": stop_trigger_steps,
+            "count": len(steps),
+            "confirmed_at": "",
+            "confirmed_by": "",
+            "steps": steps,
+        }
+        if args.confirm:
+            payload["confirmed_at"] = datetime.now().isoformat(timespec="seconds")
+            payload["confirmed_by"] = args.confirmer.strip()
+        out_path.write_bytes((json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+        print(f"通用 {stats['base_steps']} 步；本类 {stats['owner_steps']} 步；插入 {stats['inserted']}；合成 {stats['composed']} 步")
+        print(f"已写 {out_path}；有效档型 {profile_path}")
+        if not args.confirm:
+            print("未加 --confirm，清单未冻结；批次管理 开工 不认。")
+        return 0
+    # legacy path
+    if not args.owner:
+        print("旧路径合成须 --owner")
+        return 2
     owner = load_json(Path(args.owner))
     owner_stem = step_list_name(Path(str((owner.get("guide") or {}).get("path", ""))))
-    binding_path = (Path(args.binding) if args.binding
-                    else STEP_LIST_DIR / owner_stem / "02-合成绑定表.json")
-    out_path = (Path(args.out) if args.out
-                else STEP_LIST_DIR / owner_stem / "03-执行清单.json")
-    binding = load_json(binding_path)
+    out_path = (Path(args.out) if args.out else STEP_LIST_DIR / owner_stem / "03-执行清单.json")
     mode = str(binding.get("mode", "extend")).strip()
     if mode != "extend":
         print(f"绑定表模式 {mode}；合成只办 extend，base 与 replace 不合成")
@@ -637,7 +902,6 @@ def cmd_compose(args) -> int:
     except ValueError as exc:
         print(str(exc))
         return 1
-
     base_mv = str(base.get("model_version") or "2.0")
     owner_mv = str(owner.get("model_version") or base_mv)
     if base_mv != owner_mv:
@@ -708,6 +972,26 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
             return "不是执行清单", ""
         if not d.get("confirmed_by"):
             return "未签", ""
+        if isinstance(d.get("type_binding"), dict):
+            tb = d.get("type_binding") or {}
+            bp = Path(str(tb.get("binding_path") or ""))
+            bp = bp if bp.is_absolute() else ROOT / bp
+            if not bp.is_file() or sha8(bp) != str(tb.get("binding_fp") or ""):
+                return "绑定指纹不符", str(bp)
+            mp = Path(str(tb.get("manual_path") or ""))
+            mp = mp if mp.is_absolute() else ROOT / mp
+            if not mp.is_file() or sha8(mp) != str(tb.get("manual_fp") or ""):
+                return "手册指纹不符", str(mp)
+            gp = Path(str((d.get("guide") or {}).get("path") or ""))
+            gp = gp if gp.is_absolute() else ROOT / gp
+            if not gp.is_file() or sha8(gp) != str((d.get("guide") or {}).get("fp") or ""):
+                return "主指南指纹过期", str(gp)
+            eff = d.get("effective_profile") or {}
+            ep = Path(str(eff.get("path") or ""))
+            ep = ep if ep.is_absolute() else ROOT / ep
+            if not ep.is_file() or (eff.get("fp") and sha8(ep) != str(eff.get("fp"))):
+                return "有效档型不符", str(ep)
+            return "现行", str(composed)
         if str((d.get("guide") or {}).get("fp", "")) != sha8(guide):
             g = d.get("guide") or {}
             if not (str(d.get("model_version") or "2.0") in ("2.0", "")
@@ -741,6 +1025,46 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
     return "未接入", ""
 
 
+
+BIND_DIR = STEP_LIST_DIR.parent / "03-判据参数" / "13-类型绑定"
+
+
+def audit_binding(binding_path: Path) -> tuple[str, str]:
+    try:
+        b = load_json(binding_path)
+    except Exception as exc:
+        return "读不了", str(exc)
+    manual = b.get("manual") or {}
+    mp = resolve_tool_rel(str(manual.get("path") or ""))
+    if not mp.is_file():
+        return "手册不在", str(mp)
+    if sha8(mp) != str(manual.get("fp") or ""):
+        return "手册指纹过期", str(mp)
+    sld = str(b.get("step_list_dir") or "")
+    if not sld:
+        return "缺 step_list_dir", str(binding_path)
+    d = resolve_tool_rel(sld)
+    manifest = d / "03-执行清单.json"
+    if not manifest.is_file():
+        return "未接入", str(manifest)
+    try:
+        m = load_json(manifest)
+    except Exception as exc:
+        return "读不了", str(exc)
+    if not str(m.get("confirmed_by") or "").strip():
+        return "未签", str(manifest)
+    tb = m.get("type_binding") or {}
+    if str(tb.get("binding_fp") or "") != sha8(binding_path):
+        return "绑定指纹不符", str(manifest)
+    if str(tb.get("manual_fp") or "") != str(manual.get("fp") or ""):
+        return "手册指纹不符", str(manifest)
+    eff = (m.get("effective_profile") or {})
+    ep = resolve_tool_rel(str(eff.get("path") or ""))
+    if not ep.is_file() or (eff.get("fp") and sha8(ep) != str(eff.get("fp"))):
+        return "有效档型不符", str(ep)
+    return "现行", str(manifest)
+
+
 def cmd_audit(args) -> int:
     root = Path(args.root)
     root = root if root.is_absolute() else ROOT / root
@@ -757,6 +1081,10 @@ def cmd_audit(args) -> int:
             continue
         status, evidence = audit_status(p, check_dir)
         rows.append((p.stem, status, evidence))
+    if BIND_DIR.is_dir():
+        for bp in sorted(BIND_DIR.glob("*.json")):
+            status, evidence = audit_binding(bp)
+            rows.append((bp.stem, status, evidence))
     print("| 指南 | 状态 | 证据 |")
     print("|---|---|---|")
     for name, status, evidence in rows:
@@ -790,7 +1118,7 @@ def _main_合成() -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p1 = sub.add_parser("合成")
     p1.add_argument("--base", required=True)
-    p1.add_argument("--owner", required=True)
+    p1.add_argument("--owner", default="")
     p1.add_argument("--binding", default="")
     p1.add_argument("--out", default="")
     p1.add_argument("--confirm", action="store_true")
@@ -857,6 +1185,16 @@ def _main_准入() -> int:
     if recorded != actual:
         findings.append({"item": 7,
                          "detail": f"第七条：清单记指南指纹 {recorded or '空'}，现行 {actual}"})
+    if isinstance(manifest.get("type_binding"), dict):
+        tb = manifest.get("type_binding") or {}
+        bp = Path(str(tb.get("binding_path") or ""))
+        bp = bp if bp.is_absolute() else ROOT / bp
+        if not bp.is_file() or sha8(bp) != str(tb.get("binding_fp") or ""):
+            findings.append({"item": 7, "detail": "第七条：类型绑定文件缺失或指纹不符"})
+        mp = Path(str(tb.get("manual_path") or ""))
+        mp = mp if mp.is_absolute() else ROOT / mp
+        if not mp.is_file() or sha8(mp) != str(tb.get("manual_fp") or ""):
+            findings.append({"item": 7, "detail": "第七条：类型手册文件缺失或指纹不符"})
     if not str(manifest.get("confirmed_by") or "").strip():
         findings.append({"item": 7, "detail": "第七条：清单没有确认人"})
 

@@ -487,29 +487,51 @@ def stage_end_steps(manifest: dict) -> dict[str, str]:
     return ends
 
 
+def stop_trigger_steps(manifest: dict) -> dict[str, str]:
+    """模型 3.0 阶段块末步映射：锚 1 至 7 -> 阶段块最后一步；旧清单或无映射时回落到锚自身。"""
+    raw = manifest.get("stop_trigger_steps") if isinstance(manifest, dict) else None
+    out: dict[str, str] = {}
+    if isinstance(raw, dict):
+        for k, v in raw.items():
+            ks = str(k).strip()
+            vs = str(v).strip()
+            if ks and vs:
+                out[ks] = vs
+    return out
+
+
+def _stop_anchor_step(manifest: dict, anchor: str) -> str:
+    trig = stop_trigger_steps(manifest)
+    if anchor in trig:
+        return trig[anchor]
+    return stage_end_steps(manifest).get(anchor, "")
+
+
 def final_accept_step(manifest: dict) -> str:
     steps = [s for s in manifest.get("steps") or []
              if s.get("id") not in ("Start", "End")]
     if not steps:
         return ""
+    trig = stop_trigger_steps(manifest)
+    if "7" in trig:
+        return trig["7"]
     ends = stage_end_steps(manifest)
     return ends.get("7") or str(steps[-1].get("id") or "")
 
 
 def grade_stop_set(manifest: dict, grade: str) -> list[str]:
-    """按 00 号表5-3 生成某等级的停点步集合；良好无中间停点，优秀两处，优加六个阶段末。"""
+    """按 00 号表5-3 生成某等级的停点步集合；模型 3.0 落在阶段块末步。"""
     grade = str(grade or "").strip()
-    ends = stage_end_steps(manifest)
     final = final_accept_step(manifest)
     if grade == "良好":
         return [final] if final else []
     if grade == "优秀":
-        out = [ends.get("1", ""), ends.get("3", "")]
+        out = [_stop_anchor_step(manifest, "1"), _stop_anchor_step(manifest, "3")]
         if final:
             out.append(final)
         return [x for x in out if x]
     if grade == "优加":
-        out = [ends.get(str(i), "") for i in range(1, 7)]
+        out = [_stop_anchor_step(manifest, str(i)) for i in range(1, 7)]
         if final:
             out.append(final)
         return [x for x in out if x]

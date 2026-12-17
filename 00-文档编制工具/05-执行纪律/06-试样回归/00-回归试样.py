@@ -858,9 +858,9 @@ def main() -> int:
         print("FAIL  模型 3.0 回归  期望全过，实际不符")
         bad += 1
     if check_direct_commands():
-        print("PASS  十命令直调  期望全过，实际全过")
+        print("PASS  十一命令直调  期望全过，实际全过")
     else:
-        print("FAIL  十命令直调  期望全过，实际不符")
+        print("FAIL  十一命令直调  期望全过，实际不符")
         bad += 1
     print("")
     total = len(cases) + 31

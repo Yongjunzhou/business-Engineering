@@ -17,7 +17,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from 脚本底座 import atomic_write_text, find_entry_file, run_checks  # noqa: E402
+from 脚本底座 import atomic_write_text, find_entry_file, run_checks, sha8, manifest_path_for_binding  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -326,12 +326,64 @@ def check_seven(task_root: Path) -> list[str]:
     return missing
 
 
+
+BIND_DIR = ROOT / "00-文档编制工具" / "05-执行纪律" / "03-判据参数" / "13-类型绑定"
+
+
+def infer_binding(text: str):
+    """按 13-类型绑定/ 索引找类型绑定；支持「类型为 X」与类型名/路由行包含匹配。"""
+    m = re.search(r"类型\s*(?:为|是|[:：])\s*([^，。；\s]+)", text or "")
+    want = m.group(1).strip() if m else ""
+    if not BIND_DIR.is_dir():
+        return None
+    for p in sorted(BIND_DIR.glob("*.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        route = d.get("route") or {}
+        hay = " ".join(str(route.get(k) or "") for k in ("row", "type_name", "variant")) + " " + str(d.get("binding_id") or "")
+        if want and want in hay:
+            return d, p
+        if not want and any(str(route.get(k) or "") and str(route.get(k)) in (text or "") for k in ("row", "type_name")):
+            return d, p
+    return None
+
+
 def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
-    guide, gname = infer_guide(prompt)
-    doc_abs, doc_show = infer_doc(prompt, cwd)
     text = clean_prompt(prompt)
+    guide, gname = infer_guide(prompt)
+    got = infer_binding(text)
+    binding = {}
+    route_row = "其他"
+    if got:
+        bdata, bp = got
+        guide = "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
+        gname = "00 号《文档编制通用指南》"
+        route = bdata.get("route") or {}
+        route_row = str(route.get("row") or route.get("type_name") or "")
+        binding = {
+            "binding_id": str(bdata.get("binding_id") or ""),
+            "binding_path": str(bp.relative_to(ROOT)).replace("\\", "/") if bp.is_relative_to(ROOT) else str(bp),
+            "binding_fp": sha8(bp),
+            "type_manual": str((bdata.get("manual") or {}).get("path") or ""),
+            "variant": str(route.get("variant") or ""),
+            "step_list_dir": str(bdata.get("step_list_dir") or ""),
+        }
+    doc_abs, doc_show = infer_doc(prompt, cwd)
+    m = re.search(r"(?:名称为|名称是|报告名[为是]?)\s*([^，。；\n]+)", text)
+    if m:
+        nm = m.group(1).strip()
+        if not doc_show or doc_show in ("未定", ""):
+            doc_show = nm + ".md"
+            doc_abs = str(cwd / doc_show)
     level = next((x for x in ("优加", "优秀", "良好", "合格", "一般")
-                  if x in text), "良好")
+                  if x in text), "")
+    if not level:
+        if got and isinstance((got[0].get("overrides") or {}).get("level_default"), str):
+            level = str(got[0]["overrides"]["level_default"])
+        else:
+            level = "良好"
     slug = Path(doc_show).stem if doc_show else "文档"
     day = datetime.now().strftime("%Y%m%d")
     root = ROOT / ".ai-agent" / "work" / f"{slug}-{day}"
@@ -339,10 +391,12 @@ def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
     nonce = hashlib.sha256(
         (prompt + str(data.get("session_id") or "")).encode("utf-8")
     ).hexdigest()[:8]
-    return {
+    rec = {
         "session_id": str(data.get("session_id") or ""),
         "guide": guide,
         "guide_name": gname,
+        "route_row": route_row,
+        "binding": binding,
         "doc": doc_show,
         "doc_abs": doc_abs,
         "level": level,
@@ -354,6 +408,7 @@ def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "expires_at": time.time() + PENDING_TTL,
     }
+    return rec
 
 
 def emit_to_user_and_context(text: str, note: str = "") -> None:
@@ -374,7 +429,9 @@ def emit_to_user_and_context(text: str, note: str = "") -> None:
 def confirmation_card(rec: dict) -> str:
     lines = ["入口预检：检测到依据指南编制文档的任务。",
              "是否严格按照作业指南编制文档？",
-             f"指南：{rec['guide_name']}",
+             f"主指南：{rec['guide_name']}",
+             f"路由行：{rec.get('route_row') or '其他'}",
+             f"类型绑定：{((rec.get('binding') or {}).get('binding_id') or '无')}",
              f"文档：{rec['doc'] or '未定，请指明路径'}",
              f"等级：{rec['level']}",
              f"任务根：{rec['task_root']}",
@@ -395,29 +452,52 @@ def start_batch(rec: dict) -> list[str]:
     if not doc:
         return ["入口预检：文档未定，未开工。"]
     root = Path(rec["task_root"])
-    manifest = root / "清单" / "执行清单.json"
-    if not manifest.is_file():
-        cands = sorted(root.glob("manifests/*.json"))
-        manifest = cands[0] if cands else None
-    if manifest is None:
+    binding = rec.get("binding") or {}
+    route_row = str(rec.get("route_row") or "")
+    manifest = None
+    if binding.get("binding_path"):
+        try:
+            bpath = Path(binding["binding_path"])
+            if not bpath.is_absolute():
+                bpath = ROOT / bpath
+            bdata = json.loads(bpath.read_text(encoding="utf-8"))
+            manifest = manifest_path_for_binding(bdata)
+        except Exception as exc:
+            return [f"入口预检：类型绑定读不了或清单未合成（{exc}）"]
+    else:
+        manifest = root / "清单" / "执行清单.json"
+        if not manifest.is_file():
+            cands = sorted(root.glob("manifests/*.json"))
+            manifest = cands[0] if cands else None
+        if manifest is None and route_row == "其他":
+            from 脚本底座 import step_list_dir
+            g00 = ROOT / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
+            cand = step_list_dir(g00) / "01-来源清单-模型3.0.json"
+            if cand.is_file():
+                manifest = cand
+    if manifest is None or not Path(manifest).is_file():
         return ["入口预检：清单未冻结，未开工。先按 00 号 6.2 解析并冻结清单。"]
     tool = (Path(__file__).resolve().parents[1]
             / "01-工作脚本" / "01-命令入口" / "02-批次管理.py")
     profile = rec.get("profile") or "doc-authoring"
     try:
-        mdata = json.loads(manifest.read_text(encoding="utf-8"))
+        mdata = json.loads(Path(manifest).read_text(encoding="utf-8"))
         if mdata.get("profile"):
             profile = str(mdata["profile"])
     except Exception:
         pass
     cmd = [sys.executable, str(tool), "开工",
            "--guide", str(ROOT / rec["guide"]),
+           "--route-row", route_row or "其他",
            "--profile", profile,
            "--batch", rec["batch"],
            "--task-root", str(root),
            "--output", str(doc),
            "--manifest", str(manifest),
            "--confirmer", "用户"]
+    if binding.get("binding_path"):
+        cmd[cmd.index("--route-row") + 1:cmd.index("--route-row") + 2] = [route_row or "绑定"]
+        cmd += ["--binding", str(ROOT / binding["binding_path"]) if not Path(binding["binding_path"]).is_absolute() else str(binding["binding_path"])]
     try:
         cp = subprocess.run(cmd, capture_output=True, text=True,
                             encoding="utf-8", errors="replace", timeout=60)

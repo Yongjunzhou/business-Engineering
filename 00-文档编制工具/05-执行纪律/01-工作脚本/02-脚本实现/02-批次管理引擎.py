@@ -26,7 +26,8 @@ from 脚本底座 import (  # noqa: E402
     clause_anchor, concrete_outputs, dispatch_main, document_conflict,
     ensure_utf8, example_for, execution_discipline_hash,
     find_entry_file, find_process_doc, find_table, find_task_root, first_unpassed,
-    is_under, load_profile, manifest_path_for, open_red_card, open_red_cards_list,
+    is_under, load_profile, manifest_path_for, manifest_path_for_binding, open_red_card, open_red_cards_list,
+    resolve_tool_rel,
     owner_session, parse_tables, process_doc_path, prompt_event_ok, publish_stages,
     purge_claims, read_claims, read_json_file, read_jsonl, read_progress,
     read_text, red_cards_open, release_documents, required_review_rules,
@@ -125,7 +126,8 @@ def stale_steps(manifest: dict, guide: Path) -> dict[str, str]:
 
 def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
                  batch: str, work_dir: str, agent: str, output: str,
-                 criteria: str = "", step_id: str = "") -> str:
+                 criteria: str = "", step_id: str = "",
+                 profile: dict | None = None) -> str:
     """模型 3.0 步骤卡卡面；开工与发卡共用一份。"""
     sid = str(step_id or step.get("id") or "")
     substeps = step.get("substeps") or []
@@ -148,8 +150,13 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
             or (step.get("criteria") or {}).get("quote") or "")
     stop_text = step.get("stop") or "按等级停点"
     forbidden = step.get("forbidden") or "全库、别步产出、别路回执"
-    round_limit = {"良好": 1, "优秀": 2, "优加": 3}.get(
-        str(grade or "").strip(), int(step.get("max_rounds") or 3))
+    rounds = {}
+    if isinstance(profile, dict) and isinstance(profile.get("review_rounds"), dict):
+        rounds = profile.get("review_rounds") or {}
+    if not rounds:
+        rounds = {"良好": 1, "优秀": 2, "优加": 3}
+    round_limit = rounds.get(str(grade or "").strip(), int(step.get("max_rounds") or 3))
+    round_desc = "、".join(f"{k} {v}" for k, v in rounds.items())
     return f"""# 路由卡 {sid}
 
 | 栏目 | 内容 |
@@ -157,11 +164,11 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
 | 步号 | {sid} |
 | 名称 | {step.get('name', '')} |
 | 阶段 | 模型 3.0 七步制 |
-| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：良好 1 轮、优秀 2 轮、优加 3 轮；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。 |
+| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。 |
 | 必读依据 | 见下方必读依据清单 |
 | 产出 | {outputs} |
 | 判据 | {crit} |
-| 轮次上限 | {round_limit} 轮（按等级：良好 1、优秀 2、优加 3） |
+| 轮次上限 | {round_limit} 轮（按档型：{round_desc}） |
 | 停点与授权 | {stop_text} |
 | 禁止读项 | {forbidden} |
 | 工作项 | {focus} |
@@ -174,7 +181,7 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
 
 ## 审查预告
 
-本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：良好 1 轮、优秀 2 轮、优加 3 轮；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。
+本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。
 
 ## 必读依据清单
 
@@ -194,7 +201,9 @@ def _main_开工() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
     ap.add_argument("--guide", required=True)
-    ap.add_argument("--profile", required=True)
+    ap.add_argument("--profile", default="doc-authoring")
+    ap.add_argument("--binding", default="")
+    ap.add_argument("--route-row", default="")
     ap.add_argument("--batch", required=True)
     ap.add_argument("--task-root", required=True)
     ap.add_argument("--output", required=True)
@@ -264,6 +273,34 @@ def _main_开工() -> int:
         print(f"指南不存在：{guide}")
         return 2
 
+    guide_is_00 = guide.stem == "00-文档编制通用指南"
+    binding_data = None
+    if args.binding:
+        bp = Path(args.binding)
+        if not bp.is_absolute():
+            cand = ROOT / bp
+            if not cand.is_file():
+                cand = TOOL_DIR / bp
+            bp = cand
+        if not bp.is_file():
+            print(f"类型绑定不存在：{bp}")
+            return 2
+        try:
+            binding_data = json.loads(bp.read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"类型绑定不是合法 JSON：{exc}")
+            return 2
+        args.binding = str(bp.resolve())
+    if args.route_row == "其他" and args.binding:
+        print("其他行不得带 --binding")
+        return 2
+    if args.route_row and args.route_row != "其他" and not args.binding:
+        print("非其他行须 --binding")
+        return 2
+    if guide_is_00 and not args.route_row and not args.binding and not args.legacy20:
+        print("用 00 号开工须 --route-row；类型绑定另给 --binding；其他行写 --route-row 其他")
+        return 2
+
     try:
         profile = load_profile(args.profile)
     except ValueError as exc:
@@ -288,6 +325,14 @@ def _main_开工() -> int:
             cand_root = ROOT / raw_manifest
             raw_manifest = cand_cwd if cand_cwd.is_file() else cand_root
         manifest_path = raw_manifest.resolve()
+    elif binding_data is not None:
+        try:
+            manifest_path = manifest_path_for_binding(binding_data, TOOL_DIR)
+        except ValueError as exc:
+            print(str(exc))
+            return 2
+    elif args.route_row == "其他":
+        manifest_path = manifest_path_for(guide, TOOL_DIR, "base")
     else:
         local = Path(args.task_root).resolve() / "清单" / "执行清单.json"
         manifest_path = (local if local.is_file()
@@ -301,6 +346,26 @@ def _main_开工() -> int:
     except Exception:
         print("步骤执行清单不是合法 JSON")
         return 1
+    has_type_binding = isinstance(manifest.get("type_binding"), dict)
+    profile_path_rel = profile.get("name", args.profile)
+    if has_type_binding:
+        eff_path = manifest_path.parent / "04-有效档型.json"
+        if not eff_path.is_file():
+            print(f"有效档型快照不在：{eff_path}")
+            return 1
+        eff_rec = manifest.get("effective_profile") or {}
+        if str(eff_rec.get("fp") or "") and sha8(eff_path) != str(eff_rec.get("fp")):
+            print("有效档型快照指纹不符；重跑 清单接入 合成")
+            return 1
+        try:
+            profile = load_profile(str(eff_path))
+        except Exception as exc:
+            print(f"有效档型读不了：{exc}")
+            return 2
+        try:
+            profile_path_rel = eff_path.resolve().relative_to(ROOT).as_posix()
+        except Exception:
+            profile_path_rel = str(eff_path.resolve())
     if not str(manifest.get("confirmed_by") or "").strip():
         print("步骤执行清单未签：先由确认人跑 清单接入 解析/合成 的 --confirm；批次管理 开工 不认未签清单")
         return 1
@@ -329,14 +394,37 @@ def _main_开工() -> int:
         return 1
 
     binding = manifest.get("binding") or {}
+    new_path = bool(has_type_binding or args.binding or (args.route_row and args.route_row != "其他"))
     for key in ("base", "owner"):
-        src = binding.get(key) or {}
-        if not src:
+        if key not in binding:
+            if new_path:
+                print(f"合成清单缺 binding.{key} 键；重跑 清单接入 合成")
+                return 1
             continue
+        src = binding.get(key)
+        if not src:
+            if key == "owner" and has_type_binding:
+                continue
+            if not new_path and key == "owner":
+                continue
+            print(f"合成清单的 binding.{key} 为空；重跑 清单接入 合成")
+            return 1
         p = Path(str(src.get("path", "")))
         p = p if p.is_absolute() else ROOT / p
         if not p.is_file() or sha8(p) != str(src.get("fp", "")):
             print(f"合成清单的 {key} 指纹不符；重跑 清单接入 解析 与 清单接入 合成")
+            return 1
+    tb = manifest.get("type_binding") if has_type_binding else None
+    if tb:
+        tp = Path(str(tb.get("binding_path") or ""))
+        tp = tp if tp.is_absolute() else ROOT / tp
+        if not tp.is_file() or sha8(tp) != str(tb.get("binding_fp") or ""):
+            print("类型绑定指纹不符；重跑 类型绑定 与 清单接入 合成")
+            return 1
+        mp = Path(str(tb.get("manual_path") or ""))
+        mp = mp if mp.is_absolute() else ROOT / mp
+        if not mp.is_file() or sha8(mp) != str(tb.get("manual_fp") or ""):
+            print("类型手册指纹不符；重跑 类型绑定 与 清单接入 合成")
             return 1
 
     steps = [s for s in manifest.get("steps", []) if s.get("id") not in ("Start", "End")]
@@ -508,7 +596,7 @@ def _main_开工() -> int:
         card_text = card_text_v3(
             step, f"{args.batch}-{step['id']}", nonce, now, read_grade(task_root),
             args.batch, args.work_dir or step.get("work_dir") or step["id"],
-            args.agent or "主笔", args.output, "", step["id"])
+            args.agent or "主笔", args.output, "", step["id"], profile=profile)
     else:
         lb_text = "正文、引文定位与缺口登记"
         card_text = f"""# 路由卡 {step['id']}
@@ -649,8 +737,16 @@ def _main_开工() -> int:
         "work_item": work_item_id,
         "focus": work_item_id,
         "mode": args.mode,
-        "profile": profile.get("name", args.profile),
+        "profile": profile_path_rel,
         "guide": str(guide),
+        "type_binding": manifest.get("type_binding") if has_type_binding else None,
+        "fingerprints": {
+            "guide_fp": str((manifest.get("guide") or {}).get("fp") or ""),
+            "manual_fp": str((manifest.get("type_binding") or {}).get("manual_fp") or ""),
+            "binding_fp": str((manifest.get("type_binding") or {}).get("binding_fp") or ""),
+            "profile_fp": str((manifest.get("effective_profile") or {}).get("fp") or "") if has_type_binding else "",
+            "manifest_fp": sha8(manifest_path),
+        },
         "budget": budget,
         "judgment_class": args.judgment_class.strip() or "判断件",
         "judgment_class_step": str(step["id"]),
@@ -716,6 +812,8 @@ def _main_开工() -> int:
     marker = {
         "guide": str(guide),
         "profile": state["profile"],
+        "type_binding": state.get("type_binding"),
+        "fingerprints": state.get("fingerprints"),
         "task_root": str(task_root),
         "step_dir": str(step_dir),
         "monitor_mode": "strict" if step_monitor == "开" else "",
@@ -781,13 +879,14 @@ def fill_from_step(args, step: dict) -> None:
 
 def card_header(args, step: dict, focus: str, nonce: str, now: str,
                 segment: dict, stop: dict, grade: str,
-                task_root: Path, model_version: str = "") -> str:
+                task_root: Path, model_version: str = "",
+                profile: dict | None = None) -> str:
     if str(model_version or "") == "3.0":
         return card_text_v3(
             step, focus, nonce, now, grade, args.batch,
             args.work_dir or step.get("work_dir") or args.step,
             args.agent or "主笔", args.output,
-            getattr(args, "criteria", ""), args.step)
+            getattr(args, "criteria", ""), args.step, profile=profile)
     return legacy20.legacy_card_header(
         args, step, focus, nonce, now, segment, stop, grade, task_root,
         model_version, required_rules, required_review_rules, example_for,
@@ -970,7 +1069,7 @@ def _main_发卡() -> int:
             print(f"上一步 {prev_id} 是停点，未实名确认；不发下一卡。先由确认人走 批次管理 确认。")
             return 1
 
-    prof = load_profile(args.profile)
+    prof = load_profile(old_state.get("profile") or args.profile)
 
     if prev_id:
         prev_dir = find_step_dir(task_root, prev_id, prof)
@@ -982,7 +1081,7 @@ def _main_发卡() -> int:
             "总跑", str(prev_dir),
             "--mode", args.mode, "--role", "writer",
             "--batch", args.batch, "--agent", args.agent or "主笔",
-            "--profile", args.profile,
+            "--profile", str(old_state.get("profile") or args.profile),
         ]
         r = run_process(cmd, timeout=120)
         if r.returncode != 0:
@@ -1006,7 +1105,8 @@ def _main_发卡() -> int:
     step = step_by_id(manifest, args.step) or cursor or {}
     card.write_text(card_header(args, step, focus, nonce, now, segment,
                                 stop_info(step), str(old_state.get("grade") or ""),
-                                task_root, str(old_state.get("model_version") or "")),
+                                task_root, str(old_state.get("model_version") or ""),
+                                profile=prof),
                     encoding="utf-8")
 
     outs = concrete_outputs(args.output, task_root)
@@ -1029,7 +1129,7 @@ def _main_发卡() -> int:
             "session_id": sid, "pid": os.getpid(), "started_at": now,
         },
         "batch": args.batch,
-        "profile": args.profile,
+        "profile": old_state.get("profile") or args.profile,
         "task_root": str(task_root),
         "manifest": str(manifest_path) if manifest_path.is_file() else old_state.get("manifest", ""),
         "current_step": args.step,

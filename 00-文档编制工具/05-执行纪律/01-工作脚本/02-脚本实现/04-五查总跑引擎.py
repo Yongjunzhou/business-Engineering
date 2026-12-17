@@ -67,13 +67,13 @@ def discover_model20(root: Path) -> list[Path]:
 
 
 def discover_model30(root: Path) -> list[Path]:
-    """模型 3.0 的步目录：含路由卡.md 或 引文定位.md 的一级步目录 1 至 7。"""
+    """模型 3.0 的步目录：含路由卡.md 或 引文定位.md 的一级步目录 1 至 7 与类型步骤 T-xx。"""
     out = set()
     for name in ("路由卡.md", "引文定位.md"):
         for p in root.rglob(name):
             if any(part in SKIP_DISCOVER for part in p.parts):
                 continue
-            if re.fullmatch(r"[1-7]", p.parent.name):
+            if re.fullmatch(r"(?:[1-7]|T-\d{2})", p.parent.name):
                 out.add(p.parent)
     return sorted(out)
 

@@ -31,7 +31,9 @@ def main() -> int:
 
     p, m = marker_state(anchor=cwd, session_id=sid)
     if p:
-        print(f"作业指南：{m.get('guide', '')}｜档型：{m.get('profile', '')}｜"
+        tb = m.get("type_binding") or {}
+        tb_text = f"｜类型绑定：{tb.get('binding_path', '')}" if isinstance(tb, dict) and tb else ""
+        print(f"作业指南：{m.get('guide', '')}｜档型：{m.get('profile', '')}{tb_text}｜"
               f"步目录：{m.get('step_dir', '')}")
         return 0
 

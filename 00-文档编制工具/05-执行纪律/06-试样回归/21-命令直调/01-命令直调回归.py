@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""十命令直调回归：不经旧入口壳，直接调现行命令与子命令。
+"""十一命令直调回归：不经旧入口壳，直接调现行命令与子命令。
 
 用法：python 01-命令直调回归.py
 退出码：0 全过；1 有不符合。
@@ -23,7 +23,7 @@ MAPPING = TOOL / "03-判据参数" / "11-命令映射" / "01-命令映射.json"
 COMMANDS = [
     "01-清单接入.py", "02-批次管理.py", "03-取证发布.py", "04-五查总跑.py",
     "05-证据核对.py", "06-结构核对.py", "07-形式扫描.py", "08-审查抽检.py",
-    "09-收口维护.py",
+    "09-收口维护.py", "11-类型绑定.py",
 ]
 OLD_DIRS = [
     TOOL / "01-工作脚本" / "01-接入准备",
@@ -59,8 +59,8 @@ def main() -> int:
         bad += 1
         print("    残留：" + "、".join(old_left[:5]))
     mapping = json.loads(MAPPING.read_text(encoding="utf-8"))
-    ok_map = "old_entries" not in mapping and len(mapping.get("commands") or {}) == 10
-    print(("PASS  " if ok_map else "FAIL  ") + "命令映射只含十命令")
+    ok_map = "old_entries" not in mapping and len(mapping.get("commands") or {}) == 11
+    print(("PASS  " if ok_map else "FAIL  ") + "命令映射只含十一命令")
     if not ok_map:
         bad += 1
     impl_dir = TOOL / "01-工作脚本" / "02-脚本实现"

@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import read_payload  # noqa: E402
 from 段授权模型 import grade_consistency_problem  # noqa: E402
+from 脚本底座 import ROOT  # noqa: E402
 from 提示词模型 import (  # noqa: E402
     AFFIRM, DENY, NON_USER_NOTICE, build_proposal, check_seven, classify,
     clear_pending, confirmation_card, emit_to_user_and_context, precheck_active,
@@ -112,6 +113,26 @@ def main() -> int:
     if guide and not guide.is_file():
         print(f"提示词前置：指南不存在 {guide}，退 2", file=sys.stderr)
         return 2
+    tb = mk.get("type_binding") or st.get("type_binding")
+    if isinstance(tb, dict):
+        for key, label in (("binding_path", "类型绑定"), ("manual_path", "类型手册")):
+            raw = str(tb.get(key) or "").strip()
+            if not raw:
+                continue
+            q = Path(raw)
+            if not q.is_absolute():
+                q = ROOT / q
+            if not q.is_file():
+                print(f"提示词前置：{label}不存在 {q}，退 2", file=sys.stderr)
+                return 2
+    prof_raw = str(st.get("profile") or "").strip()
+    if prof_raw.endswith(".json"):
+        q = Path(prof_raw)
+        if not q.is_absolute():
+            q = ROOT / q
+        if not q.is_file():
+            print(f"提示词前置：有效档型不存在 {q}，退 2", file=sys.stderr)
+            return 2
     card = Path(str(st.get("step_dir") or "")) / "路由卡.md"
     for line in precheck_active(root, st, step_id):
         print(line)

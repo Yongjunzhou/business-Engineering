@@ -1275,7 +1275,7 @@ def step_of(root: Path, p: Path) -> str:
         rel = p.relative_to(root)
     except Exception:
         return ""
-    if len(rel.parts) >= 2 and re.fullmatch(r"\d+(?:\.\d+)+", rel.parts[0]):
+    if len(rel.parts) >= 2 and re.fullmatch(r"(?:T-\d{2}|[1-7]|\d+(?:\.\d+)+)", rel.parts[0]):
         return rel.parts[0]
     return ""
 

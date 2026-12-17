@@ -824,8 +824,9 @@ def case_s3_hash_sets() -> tuple[bool, str]:
           and "02-脚本底座/legacy20.py" in f2 and "02-脚本底座/legacy20.py" not in f3
           and "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json" in f3
           and "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json" not in f2
-          and "04-步骤清单/10-报告手册/03-执行清单.json" in f2
+          and "04-步骤清单/10-报告手册/03-执行清单.json" not in f2
           and "04-步骤清单/10-报告手册/03-执行清单.json" not in f3
+          and not any(x.startswith("03-判据参数/13-类型绑定") for x in f3 | f2)
           and "04-步骤清单/00-通用指南/02-追溯边表.json" in f3
           and "04-步骤清单/00-通用指南/02-追溯边表.json" not in f2)
     return ok, f"3.0={len(f3)} 2.0={len(f2)}"
@@ -882,7 +883,8 @@ def case_s3_default_start() -> tuple[bool, str]:
             "| 第 7 步 | 最终验收 | 停 | | 确认人 | | | 验收 | | |\n",
             encoding="utf-8")
         cmd = [str(TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"), "开工",
-               "--guide", str(GUIDE), "--profile", "doc-authoring", "--batch", "s3b",
+               "--guide", str(GUIDE), "--route-row", "其他",
+               "--profile", "doc-authoring", "--batch", "s3b",
                "--task-root", str(root), "--output", str(root_tmp / "out.md"),
                "--input", "00-文档编制工具/00-指南手册/00-文档编制通用指南.md:1-10"]
         r = run(cmd)

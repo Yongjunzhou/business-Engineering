@@ -598,10 +598,42 @@ PROFILE_DEFAULTS = {
 PROFILE_FIELDS = tuple(PROFILE_DEFAULTS)
 
 
+def resolve_tool_rel(raw: str) -> Path:
+    """把 05-执行纪律 下的相对路径或仓库相对路径解析成绝对路径。"""
+    p = Path(str(raw or "").strip())
+    if p.is_absolute():
+        return p
+    if (TOOL_DIR / p).exists() or str(p).startswith("04-步骤清单") or str(p).startswith("03-判据参数"):
+        return (TOOL_DIR / p).resolve()
+    return (ROOT / p).resolve()
+
+
+def manifest_path_for_binding(binding: dict | str | Path, tool_dir: Path | None = None) -> Path:
+    """按类型绑定的 step_list_dir 求执行清单路径；禁止按短名拼接。"""
+    if isinstance(binding, (str, Path)):
+        data = json.loads(Path(binding).read_text(encoding="utf-8"))
+    else:
+        data = binding
+    d = str((data or {}).get("step_list_dir") or "").strip()
+    if not d:
+        raise ValueError("绑定缺 step_list_dir")
+    p = Path(d)
+    if p.is_absolute():
+        base = p
+    elif d.startswith("04-步骤清单") and tool_dir is not None:
+        base = Path(tool_dir) / p
+    elif d.startswith("04-步骤清单"):
+        base = TOOL_DIR / p
+    else:
+        base = ROOT / p
+    return base / "03-执行清单.json"
+
+
 def load_profile(name_or_path: str | None = None) -> dict:
     """按名称或路径载入档型；缺省为文档编制。旧称 doc-authoring 按别名办理。
 
     schema 2 的档型必须写六个防偷懒字段；旧档型未写 schema 的，按默认值补齐。
+    相对路径先按仓库根解析，再按 05-执行纪律 目录解析。
     """
     if not name_or_path:
         path = find_profile("文档编制")
@@ -612,6 +644,10 @@ def load_profile(name_or_path: str | None = None) -> dict:
         p = Path(key)
         if p.is_file():
             path = p
+        elif not p.is_absolute() and (ROOT / p).is_file():
+            path = ROOT / p
+        elif not p.is_absolute() and (TOOL_DIR / p).is_file():
+            path = TOOL_DIR / p
         else:
             path = find_profile(key)
             if path is None:
@@ -719,14 +755,14 @@ def find_task_root(step_dir):
     p = Path(step_dir).resolve()
     chain = [p] + list(p.parents)
     for anc in chain:
-        if re.fullmatch(r"\d+(?:\.\d+)?", anc.name):
+        if re.fullmatch(r"(?:\d+(?:\.\d+)?|T-\d{2})", anc.name):
             continue
         if ((anc / "入口文件.md").is_file()
                 or (anc / "10-入口" / "00-入口文件.md").is_file()
                 or (anc / "五查运行台账.jsonl").is_file()):
             return anc
     for anc in chain:
-        if (anc / "临时").is_dir() and not re.fullmatch(r"\d+(?:\.\d+)?", anc.name):
+        if (anc / "临时").is_dir() and not re.fullmatch(r"(?:\d+(?:\.\d+)?|T-\d{2})", anc.name):
             return anc
     return p.parents[1] if len(p.parents) > 1 else p
 
@@ -1099,6 +1135,14 @@ STEP_LIST_ALIASES = {
     "00-文档编制通用指南": "00-通用指南",
     "10-报告编制手册编制指南": "10-报告手册",
     "11-通用研究报告编制手册": "11-研究报告",
+    "12-产品数据规范编制手册": "12-产品数据规范",
+    "13-产品数据范例编制手册": "13-产品数据范例",
+    "14-方法与概念解析编制手册": "14-方法概念解析",
+    "15-问题与方案报告编制手册": "15-问题方案报告",
+    "16-人类与AI共用skill编制手册": "16-技能手册",
+    "50-书稿编制手册编制指南": "50-书稿手册",
+    "51-通用书稿逐章编制手册": "51-通用书稿",
+    "52-架构师书稿逐章编制手册": "52-架构师书稿",
 }
 
 
