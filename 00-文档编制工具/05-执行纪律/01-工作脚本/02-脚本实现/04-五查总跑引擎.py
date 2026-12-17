@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """五查总跑引擎：总跑、齐查、真查、咬查、异查、落查与生成说明核对。
 
-命令入口为 01-工作脚本/05-现行命令/04-五查总跑.py；
+命令入口为 01-工作脚本/01-命令入口/04-五查总跑.py；
 本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
@@ -245,7 +245,7 @@ def _model20_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
             out.append(finding(step, 真查_NAME, "cite_rows", why,
                                file=cite.name, severity=FAIL))
         r = run_process(
-            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"),
              "读据核对", str(cite), "--task-root", str(task_root), "--require-read-id"],
             timeout=60)
         if r.returncode != 0:
@@ -268,7 +268,7 @@ def _model20_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
     if not reads:
         out.append(finding(step, 异查_NAME, "missing_read_events",
                            "取证事件.jsonl 无读事件；外部证据来源不可核", severity=FAIL))
-    chk79 = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
+    chk79 = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
     if not chk79.is_file():
         out.append(finding(step, 异查_NAME, "missing_check79",
                            "缺 05-证据核对.py；模板复制与自证空洞未真跑", severity=FAIL))
@@ -428,7 +428,7 @@ def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
                            "缺生成说明.md（模板 D-5-2）", severity=FAIL))
     else:
         r = run_process(
-            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"),
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "04-五查总跑.py"),
              "生成说明核对", str(gen)],
             timeout=60)
         if r.returncode != 0:
@@ -809,7 +809,7 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
         if not profile.get(key) or not p_result:
             continue
         r = run_process(
-            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / command_file),
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / command_file),
              subcommand, str(p_result), "--task-root", str(task_root)],
             timeout=60,
         )
@@ -965,7 +965,7 @@ def 真查_run(step_dir, ctx: dict) -> list[dict]:
 
     if ctx.get("run09", True):
         cmd = [sys.executable,
-               str(ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+               str(ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"),
                "读据核对", str(src)]
         snap = ctx.get("snapshot_dir")
         if snap:

@@ -16,7 +16,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
-CHECK = TOOL / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
+CHECK = TOOL / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess:

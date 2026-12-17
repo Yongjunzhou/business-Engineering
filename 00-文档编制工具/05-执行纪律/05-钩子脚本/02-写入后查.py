@@ -54,7 +54,7 @@ def main() -> int:
 
     fails = []
     for check in checks:
-        cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"), check, st["step_dir"]]
+        cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "04-五查总跑.py"), check, st["step_dir"]]
         if check != "真查":
             cmd.append("--strict")
         cmd += ["--profile", st.get("profile", "doc-authoring")]

@@ -61,7 +61,7 @@ def record_prompt(data: dict) -> None:
         return
 
 
-TOOL = Path(__file__).resolve().parents[1] / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
+TOOL = Path(__file__).resolve().parents[1] / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
 
 AUTHORING_SKILLS = re.compile(r"/(?:doc-authoring|next-chapter)\b")
 WRITE_VERB = r"(?<![填书描抄默])写"
@@ -402,7 +402,7 @@ def start_batch(rec: dict) -> list[str]:
     if manifest is None:
         return ["入口预检：清单未冻结，未开工。先按 00 号 6.2 解析并冻结清单。"]
     tool = (Path(__file__).resolve().parents[1]
-            / "01-工作脚本" / "05-现行命令" / "02-批次管理.py")
+            / "01-工作脚本" / "01-命令入口" / "02-批次管理.py")
     profile = rec.get("profile") or "doc-authoring"
     try:
         mdata = json.loads(manifest.read_text(encoding="utf-8"))

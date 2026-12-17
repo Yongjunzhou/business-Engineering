@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """批次管理引擎：开工、发卡、工作项管理、提交文档、确认登记、状态审计。
 
-命令入口为 01-工作脚本/05-现行命令/02-批次管理.py；
+命令入口为 01-工作脚本/01-命令入口/02-批次管理.py；
 本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
@@ -346,7 +346,7 @@ def _main_开工() -> int:
 
     if profile.get("admission_required"):
         tool71 = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
-                  / "05-现行命令" / "01-清单接入.py")
+                  / "01-命令入口" / "01-清单接入.py")
         checklist = manifest_path.parent / "准入清单.json"
         if not checklist.is_file():
             print(f"档型要求准入清单，{checklist.name} 不在；第二至六条与第八条按未查，拒开工")
@@ -567,10 +567,18 @@ def _main_开工() -> int:
     segment = None
     grade = read_grade(task_root)
     if not grade:
-        print("入口页缺质量等级/保证级别；不开工")
+        print("入口页缺质量等级；不开工")
         return 1
-    if grade not in ("一般", "合格", "良好", "优秀", "优加", "草稿", "AI 审过稿"):
-        print(f"入口页等级写法不合：{grade}；不开工")
+    if grade in ("一般", "合格"):
+        print(f"入口页等级为{grade}：一般与合格不按通用指南执行，不开批次；"
+              "按 01 号路由说明凭经验编写或照参考范例编写")
+        return 1
+    if grade in ("草稿", "AI 审过稿"):
+        print(f"入口页等级为{grade}：草稿与 AI 审过稿是最终保证级别，不作开工等级；"
+              "开工等级只认良好、优秀、优加")
+        return 1
+    if grade not in GRADE_STOP_LEVELS:
+        print(f"入口页等级写法不合：{grade}；开工等级只认良好、优秀、优加；不开工")
         return 1
     stop_list_path = ""
     stop_set: list[str] = []
@@ -970,7 +978,7 @@ def _main_发卡() -> int:
             print(f"找不到上一步目录：{prev_id}")
             return 2
         cmd = [
-            sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"),
+            sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "04-五查总跑.py"),
             "总跑", str(prev_dir),
             "--mode", args.mode, "--role", "writer",
             "--batch", args.batch, "--agent", args.agent or "主笔",
@@ -1125,7 +1133,7 @@ def issue_stop_card(task_root: Path, state_path: Path, old_state: dict,
 本卡只展示，不推进。确认人答后，用 02-批次管理.py 确认 登记，再由发卡签下一段。
 
 ```bash
-python 00-文档编制工具/05-执行纪律/01-工作脚本/05-现行命令/02-批次管理.py 确认 \\
+python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/02-批次管理.py 确认 \\
   --task-root {task_root} --step-dir {step_dir} --confirmer <姓名> \\
   --kind {"acceptance" if stop.get('type') == "最终验收" else "gate"} \\
   --stop-id {stop.get('id', '')} --nonce {nonce} \\
@@ -1558,7 +1566,7 @@ def 收口(args) -> int:
     if pending:
         print("收口前仍有未过步：" + "、".join(sorted(pending)))
         return 1
-    audit = (Path(__file__).resolve().parents[1] / "05-现行命令" / "02-批次管理.py")
+    audit = (Path(__file__).resolve().parents[1] / "01-命令入口" / "02-批次管理.py")
     if audit.is_file():
         cp = run_process([sys.executable, str(audit), "审计", str(root)], timeout=30)
         if cp.returncode != 0:

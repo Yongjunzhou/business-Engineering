@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """结构核对引擎：形式核对、模板核对、表结构核对、覆盖核对、字段契约、跨步对账、节数核对、段数核对、框架题核对、通读清单、九项核对。
 
-命令入口为 01-工作脚本/05-现行命令/06-结构核对.py；
+命令入口为 01-工作脚本/01-命令入口/06-结构核对.py；
 本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
@@ -37,7 +37,7 @@ _RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
 def ruler():
     """按需载入形式扫描引擎，取它的散文段函数与量尺口径。"""
     spec = importlib.util.spec_from_file_location(
-        "ruler22", Path(__file__).with_name("93-形式扫描引擎.py"))
+        "ruler22", Path(__file__).with_name("07-形式扫描引擎.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod

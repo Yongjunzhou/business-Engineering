@@ -17,7 +17,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
-CHECK = TOOL / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
+CHECK = TOOL / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
 
 
 def sha8(p: Path) -> str:

@@ -20,9 +20,9 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
-S15 = TOOL / "01-工作脚本" / "05-现行命令" / "03-取证发布.py"
-S30 = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
-GATE = TOOL / "01-工作脚本" / "90-脚本实现" / "91-收口维护引擎.py"
+S15 = TOOL / "01-工作脚本" / "01-命令入口" / "03-取证发布.py"
+S30 = TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"
+GATE = TOOL / "01-工作脚本" / "02-脚本实现" / "09-收口维护引擎.py"
 
 sys.path.insert(0, str(TOOL / "02-脚本底座"))
 from 脚本底座 import session_id  # noqa: E402

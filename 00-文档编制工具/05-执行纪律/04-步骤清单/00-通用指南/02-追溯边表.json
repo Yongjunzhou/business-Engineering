@@ -39,7 +39,7 @@
     {
       "type": "核",
       "from": "item:1/研读记录（含题目与作者问答）",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -51,7 +51,7 @@
     {
       "type": "核",
       "from": "item:1/题旨与依据",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -63,7 +63,7 @@
     {
       "type": "核",
       "from": "item:1/展示件",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -82,7 +82,7 @@
     {
       "type": "核",
       "from": "item:2/原料与承重句",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -101,7 +101,7 @@
     {
       "type": "核",
       "from": "item:3/框架与标题",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -113,7 +113,7 @@
     {
       "type": "核",
       "from": "item:3/形式关结果",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -125,7 +125,7 @@
     {
       "type": "核",
       "from": "item:3/读者回执",
-      "to": "detector:94-审查抽检引擎.py:读者回执",
+      "to": "detector:08-审查抽检引擎.py:读者回执",
       "source": "件名类型映射"
     },
     {
@@ -144,7 +144,7 @@
     {
       "type": "核",
       "from": "item:4/正文与工作记录",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -156,7 +156,7 @@
     {
       "type": "核",
       "from": "item:4/读者回执（关口通读子型）",
-      "to": "detector:94-审查抽检引擎.py:读者回执",
+      "to": "detector:08-审查抽检引擎.py:读者回执",
       "source": "件名类型映射"
     },
     {
@@ -175,7 +175,7 @@
     {
       "type": "核",
       "from": "item:5/概念一致性清单",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -187,7 +187,7 @@
     {
       "type": "核",
       "from": "item:5/代理报告",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -206,7 +206,7 @@
     {
       "type": "核",
       "from": "item:6/定稿与逐段处理表",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
@@ -225,7 +225,7 @@
     {
       "type": "核",
       "from": "item:7/读者回执（终读）",
-      "to": "detector:94-审查抽检引擎.py:读者回执",
+      "to": "detector:08-审查抽检引擎.py:读者回执",
       "source": "件名类型映射"
     },
     {
@@ -237,198 +237,198 @@
     {
       "type": "核",
       "from": "item:7/交付说明",
-      "to": "detector:96-五查总跑引擎.py:总跑",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
       "type": "核",
       "from": "rule:RL-1",
-      "to": "detector:97-证据核对引擎.py:读据核对",
+      "to": "detector:05-证据核对引擎.py:读据核对",
       "source": "规则登记表"
     },
     {
       "type": "核",
       "from": "rule:RL-1",
-      "to": "detector:97-证据核对引擎.py:事实句核对",
+      "to": "detector:05-证据核对引擎.py:事实句核对",
       "source": "规则登记表"
     },
     {
       "type": "核",
       "from": "rule:RL-1",
-      "to": "detector:97-证据核对引擎.py:路径核对",
+      "to": "detector:05-证据核对引擎.py:路径核对",
       "source": "规则登记表"
     },
     {
       "type": "核",
       "from": "rule:RL-1",
-      "to": "detector:98-承重核对引擎.py:承重句签收",
+      "to": "detector:10-承重核对引擎.py:承重句签收",
       "source": "规则登记表"
     },
     {
       "type": "证",
-      "from": "detector:94-审查抽检引擎.py:回执核对",
+      "from": "detector:08-审查抽检引擎.py:回执核对",
       "to": "sample:待补",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:94-审查抽检引擎.py:读者回执",
+      "from": "detector:08-审查抽检引擎.py:读者回执",
       "to": "sample:待补",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:96-五查总跑引擎.py:总跑",
+      "from": "detector:04-五查总跑引擎.py:总跑",
       "to": "sample:待补",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:事实句核对",
+      "from": "detector:05-证据核对引擎.py:事实句核对",
       "to": "sample:77-承重句正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:事实句核对",
+      "from": "detector:05-证据核对引擎.py:事实句核对",
       "to": "sample:77-承重句负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:事实句核对",
+      "from": "detector:05-证据核对引擎.py:事实句核对",
       "to": "sample:红线1-读据正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:事实句核对",
+      "from": "detector:05-证据核对引擎.py:事实句核对",
       "to": "sample:红线1-读据负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:事实句核对",
+      "from": "detector:05-证据核对引擎.py:事实句核对",
       "to": "sample:红线1-路径正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:事实句核对",
+      "from": "detector:05-证据核对引擎.py:事实句核对",
       "to": "sample:红线1-路径负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:读据核对",
+      "from": "detector:05-证据核对引擎.py:读据核对",
       "to": "sample:77-承重句正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:读据核对",
+      "from": "detector:05-证据核对引擎.py:读据核对",
       "to": "sample:77-承重句负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:读据核对",
+      "from": "detector:05-证据核对引擎.py:读据核对",
       "to": "sample:红线1-读据正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:读据核对",
+      "from": "detector:05-证据核对引擎.py:读据核对",
       "to": "sample:红线1-读据负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:读据核对",
+      "from": "detector:05-证据核对引擎.py:读据核对",
       "to": "sample:红线1-路径正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:读据核对",
+      "from": "detector:05-证据核对引擎.py:读据核对",
       "to": "sample:红线1-路径负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:路径核对",
+      "from": "detector:05-证据核对引擎.py:路径核对",
       "to": "sample:77-承重句正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:路径核对",
+      "from": "detector:05-证据核对引擎.py:路径核对",
       "to": "sample:77-承重句负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:路径核对",
+      "from": "detector:05-证据核对引擎.py:路径核对",
       "to": "sample:红线1-读据正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:路径核对",
+      "from": "detector:05-证据核对引擎.py:路径核对",
       "to": "sample:红线1-读据负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:路径核对",
+      "from": "detector:05-证据核对引擎.py:路径核对",
       "to": "sample:红线1-路径正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:97-证据核对引擎.py:路径核对",
+      "from": "detector:05-证据核对引擎.py:路径核对",
       "to": "sample:红线1-路径负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:98-承重核对引擎.py:承重件核对",
+      "from": "detector:10-承重核对引擎.py:承重件核对",
       "to": "sample:待补",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:98-承重核对引擎.py:承重句签收",
+      "from": "detector:10-承重核对引擎.py:承重句签收",
       "to": "sample:77-承重句正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:98-承重核对引擎.py:承重句签收",
+      "from": "detector:10-承重核对引擎.py:承重句签收",
       "to": "sample:77-承重句负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:98-承重核对引擎.py:承重句签收",
+      "from": "detector:10-承重核对引擎.py:承重句签收",
       "to": "sample:红线1-读据正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:98-承重核对引擎.py:承重句签收",
+      "from": "detector:10-承重核对引擎.py:承重句签收",
       "to": "sample:红线1-读据负样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:98-承重核对引擎.py:承重句签收",
+      "from": "detector:10-承重核对引擎.py:承重句签收",
       "to": "sample:红线1-路径正样",
       "source": "规则登记表或待补"
     },
     {
       "type": "证",
-      "from": "detector:98-承重核对引擎.py:承重句签收",
+      "from": "detector:10-承重核对引擎.py:承重句签收",
       "to": "sample:红线1-路径负样",
       "source": "规则登记表或待补"
     }

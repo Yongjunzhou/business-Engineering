@@ -109,7 +109,7 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
         errors.append("04号防偷懒：缺事实句表；按 D-3-1-14 逐条写断言与来源")
     else:
         r06 = subprocess.run(
-            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+            [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"),
              "事实句核对", str(fact), "--root", str(ROOT)],
             cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
             timeout=120,
@@ -136,7 +136,7 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
             errors.append("主张表锚核未跑：入口文件「目录位置」找不到定稿正文")
         else:
             r78 = subprocess.run(
-                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"),
                  "主张表锚核", "核对", "--body", str(body), "--table", str(claim)],
                 cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=120,
@@ -145,7 +145,7 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
                 errors.append("主张表锚核未过：\n" + _tail(r78))
     if str(st.get("model_version") or "") == "2.0":
         if claim is not None:
-            chk80 = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
+            chk80 = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
             if chk80.is_file():
                 r80 = subprocess.run(
                     [sys.executable, str(chk80), "主张表套话", str(claim)],
@@ -158,7 +158,7 @@ def final_anti_laziness_gate(st: dict) -> list[str]:
         d3 = find_process_doc(str(sd), "D-1-3", "7.4")
         if d3.is_file():
             r54 = subprocess.run(
-                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"),
+                [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"),
                  "收口五问", str(d3), "--task-root", str(root)],
                 cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace",
                 timeout=60,
@@ -213,7 +213,7 @@ def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
                   require_evidence: bool = False,
                   require_independent: bool = False,
                   allowed_agent_ids: list[str] | None = None) -> subprocess.CompletedProcess:
-    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"),
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"),
            "回执核对", step_dir, "--task-root", task_root]
     if require_poison:
         cmd.append("--require-poison-key")
@@ -236,7 +236,7 @@ def receipt_check(step_dir: str, task_root: str, require_poison: bool = False,
 
 def reader_check(step_dir: str, task_root: str, min_routes: int,
                  title_source: str = "", questions: bool = False) -> subprocess.CompletedProcess:
-    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"),
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"),
            "读者回执", step_dir, "--task-root", task_root, "--min-routes", str(min_routes),
            "--require-confirm-event"]
     if questions:
@@ -255,7 +255,7 @@ def backfill_check(step_dir: str, task_root: str, step: str, title_step: str,
     d3 = find_process_doc(step_dir, "D-1-3", step)
     if not d3.is_file():
         return subprocess.CompletedProcess([], 1, "", f"缺结果件：{d3.name}")
-    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"),
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"),
            "改题回填", str(d3), "--task-root", task_root, "--title-step", title_step]
     if form_artifact:
         cmd += ["--form-artifact", form_artifact]
@@ -579,7 +579,7 @@ def grade_stop_gate(st: dict, data: dict) -> str:
 
 本卡只展示，不推进。确认人答后，用 02-批次管理.py 确认 登记：
 ```bash
-python 00-文档编制工具/05-执行纪律/01-工作脚本/05-现行命令/02-批次管理.py 确认 \\
+python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/02-批次管理.py 确认 \\
   --task-root {st.get("task_root", "")} --step-dir {step_dir} --confirmer <姓名> \\
   --kind {"acceptance" if is_final else "gate"} --stop-id {sid} --nonce {nonce} \\
   --artifact <结果件> --answer <原话>
@@ -623,7 +623,7 @@ def auto_continue_next(st: dict) -> str:
     wi = f"{batch}-{nid}"
     return (f"步 {st.get('current_step', '')} 已过步。下一未过步 {nid} {nxt.get('name', '')} 自动续跑："
             f"直接跑 批次管理 发卡 取卡并推进，不等用户回复；只在最终验收或例外停点停下。\n"
-            f"命令：python 00-文档编制工具/05-执行纪律/01-工作脚本/05-现行命令/02-批次管理.py 发卡 "
+            f"命令：python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/02-批次管理.py 发卡 "
             f"--task-root \"{root}\" --batch \"{batch}\" --work-item \"{wi}\" --manifest \"{mp}\"")
 
 
@@ -664,7 +664,7 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print(f"pilot 已过期或未写 pilot_until：{until or '空'}", file=sys.stderr)
                 return 2
         cmd29 = [sys.executable,
-                 str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"),
+                 str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"),
                  "时间核对",
                  "--task-root", st["task_root"], "--step-dir", st["step_dir"]]
         if st.get("agent_events"):
@@ -703,7 +703,7 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                       file=sys.stderr)
                 return 2
             cmd70 = [sys.executable,
-                     str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+                     str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"),
                      "断言核对", str(arts[0]),
                      "--ledger", str(Path(st["task_root"]) / "取证事件.jsonl")]
             r70 = subprocess.run(cmd70, capture_output=True, text=True,
@@ -777,7 +777,7 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
             print("子代理闸未闭合：\n" + "\n".join(f"- {e}" for e in split_errors),
                   file=sys.stderr)
             return 2
-        tpl = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "06-结构核对.py"
+        tpl = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"
         if tpl.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
                 [sys.executable, str(tpl), "模板核对", st["step_dir"],
@@ -793,7 +793,7 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("模板核对未过，先改再收工：\n" + "\n".join(tail),
                       file=sys.stderr)
                 return 2
-        contract = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
+        contract = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
         if contract.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
                 [sys.executable, str(contract), "承重件核对",
@@ -809,7 +809,7 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("承重件核对未过，先改再收工：\n" + "\n".join(tail),
                       file=sys.stderr)
                 return 2
-        rule = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
+        rule = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"
         if rule.is_file():
             rc = subprocess.run(
                 [sys.executable, str(rule), "规则对账"],
@@ -823,7 +823,7 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("规则模型未闭合，先改再收工：\n" + "\n".join(tail),
                       file=sys.stderr)
                 return 2
-        ex = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
+        ex = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
         if ex.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
                 [sys.executable, str(ex), "范例类型核对", "--task-root", st["task_root"],
@@ -838,7 +838,7 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("范例类型核对未过（缺按类型范例），先改再收工：\n"
                       + "\n".join(tail), file=sys.stderr)
                 return 2
-        proc = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
+        proc = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
         if proc.is_file() and str(st.get("model_version") or "") != "2.0":
             rc = subprocess.run(
                 [sys.executable, str(proc), "过程件核对",
@@ -853,7 +853,7 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("过程件核对未过（次序、审核指纹或例证），先改再收工：\n"
                       + "\n".join(tail), file=sys.stderr)
                 return 2
-        newchk = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"
+        newchk = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
         if newchk.is_file():
             cmd79 = [sys.executable, str(newchk), "外部证据核对", "--task-root", st["task_root"],
                      "--step-dir", st["step_dir"]]
@@ -868,7 +868,7 @@ def legacy_closeout(st: dict, state_path: Path, data: dict) -> int:
                 print("外部证据与模板核对未过，先改再收工：\n" + "\n".join(tail),
                       file=sys.stderr)
                 return 2
-        idle = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"
+        idle = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
         if idle.is_file():
             rc = subprocess.run(
                 [sys.executable, str(idle), "空转检出", st["step_dir"]],
@@ -997,7 +997,7 @@ def legacy_read_before_write(task_root: Path, step_dir: Path, step_id: str) -> t
         return ("read_before_write", "读前于写未过：模型 2.0 缺引文定位.md；先取引句再写")
     r18 = subprocess.run(
         [sys.executable,
-         str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "05-证据核对.py"),
+         str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"),
          "读据核对", str(cite), "--task-root", str(task_root), "--require-read-id"],
         capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
     if r18.returncode != 0:

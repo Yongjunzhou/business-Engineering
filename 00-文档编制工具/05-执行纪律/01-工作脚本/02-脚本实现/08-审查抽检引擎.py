@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """审查抽检引擎：回执核对、毒样、抽检、读者回执、改题回填、读者提示词、扫描裁定、二遍提示词、空转检出。
 
-命令入口为 01-工作脚本/05-现行命令/08-审查抽检.py；
+命令入口为 01-工作脚本/01-命令入口/08-审查抽检.py；
 本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
@@ -457,7 +457,7 @@ def _main_毒样() -> int:
 # -------------------------------------------------------- -------- 回归
 
 def run(root: str, extra: list[str], profile: str = "doc-authoring") -> subprocess.CompletedProcess:
-    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"),
+    cmd = [sys.executable, str(TOOL_DIR / "01-工作脚本" / "01-命令入口" / "04-五查总跑.py"),
            "总跑", "--root", root,
            "--mode", "legacy", "--no-ledger", "--no-09", "--profile", profile] + extra
     return run_process(cmd, timeout=120)
@@ -909,7 +909,7 @@ def 风险_main() -> int:
         fs = steps[s]["findings"]
         fails = [f for f in fs if f["severity"] == FAIL][:12]
         step_dir = report.get("step_dirs", {}).get(s, "")
-        cmd = (f'python "00-文档编制工具/05-执行纪律/01-工作脚本/05-现行命令/04-五查总跑.py" '
+        cmd = (f'python "00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py" '
                f'总跑 "{step_dir}" --mode strict --role reviewer --batch {batch} '
                f'--profile {report.get("profile", "doc-authoring")}')
         body = [

@@ -61,6 +61,8 @@ def main() -> int:
         return 0
     if kind == "new":
         rec = build_proposal(prompt, cwd, data)
+        if rec.get("level") in ("一般", "合格"):
+            return 0
         write_pending(rec)
         emit_to_user_and_context(confirmation_card(rec),
                                  "【给模型】以上确认卡须原样复述给用户，"

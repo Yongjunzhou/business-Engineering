@@ -15,7 +15,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
-CHECK = TOOL / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
+CHECK = TOOL / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"
 
 CASES = (
     ("正样", "01-正样", 0),
@@ -41,7 +41,7 @@ def run_case(name: str, args: list[str], want: int) -> int:
 
 
 def ledger_field(task_root: Path) -> list[str]:
-    p = TOOL / "01-工作脚本" / "90-脚本实现" / "91-收口维护引擎.py"
+    p = TOOL / "01-工作脚本" / "02-脚本实现" / "09-收口维护引擎.py"
     spec = importlib.util.spec_from_file_location("t29", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
@@ -50,7 +50,7 @@ def ledger_field(task_root: Path) -> list[str]:
 
 def main_rule() -> int:
     bad = 0
-    cmd = TOOL / "01-工作脚本" / "05-现行命令"
+    cmd = TOOL / "01-工作脚本" / "01-命令入口"
     cases = [
         ("红线1 读据 正样", [str(cmd / "05-证据核对.py"), "读据核对", str(BASE / "09-红线1/01-正样/读据.md")], 0),
         ("红线1 读据 负样", [str(cmd / "05-证据核对.py"), "读据核对", str(BASE / "09-红线1/02-负样/读据.md")], 1),

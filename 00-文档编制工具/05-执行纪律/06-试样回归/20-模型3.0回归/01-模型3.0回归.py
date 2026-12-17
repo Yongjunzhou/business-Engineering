@@ -25,8 +25,8 @@ HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
 HOOK04 = TOOL / "05-钩子脚本" / "04-子代理闸.py"
 HOOK05 = TOOL / "05-钩子脚本" / "05-子代理收工.py"
 HOOK07 = TOOL / "05-钩子脚本" / "07-首动作锁.py"
-CHK05 = TOOL / "01-工作脚本" / "05-现行命令" / "04-五查总跑.py"
-PARSE13 = TOOL / "01-工作脚本" / "05-现行命令" / "01-清单接入.py"
+CHK05 = TOOL / "01-工作脚本" / "01-命令入口" / "04-五查总跑.py"
+PARSE13 = TOOL / "01-工作脚本" / "01-命令入口" / "01-清单接入.py"
 GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
 
 sys.path.insert(0, str(TOOL / "02-脚本底座"))
@@ -693,7 +693,7 @@ def case_model20_unchanged() -> tuple[bool, str]:
         shutil.rmtree(root, ignore_errors=True)
     # 2.0 旧清单指纹与新指南不符时按步骤表锚兼容（28 的 check_source）
     spec28 = importlib.util.spec_from_file_location(
-        "m28", TOOL / "01-工作脚本" / "90-脚本实现" / "90-清单接入引擎.py")
+        "m28", TOOL / "01-工作脚本" / "02-脚本实现" / "01-清单接入引擎.py")
     m28 = importlib.util.module_from_spec(spec28)
     spec28.loader.exec_module(m28)
     old = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"
@@ -770,7 +770,10 @@ def case_s3_legacy_gate() -> tuple[bool, str]:
         root.mkdir()
         (root / "入口文件.md").write_text(
             "# 入口文件\n\n| 栏目 | 填写内容 |\n|---|---|\n"
-            "| 质量等级 | 合格 |\n| 预算与范围 | 可用时间：1 天；可验证步数：49；质量上限：优秀 |\n",
+            "| 质量等级 | 良好 |\n| 预算与范围 | 可用时间：1 天；可验证步数：49；质量上限：良好 |\n\n"
+            "| 位置 | 类型 | 停点判定 | 触发条件 | 确认角色 | 展示内容 | 记录落点 | 授权事件 | 实名记录 | 结果件指纹 |\n"
+            "|---|---|---|---|---|---|---|---|---|---|\n"
+            "| 7.4 | 最终验收 | 停 | | 确认人 | | | 验收 | | |\n",
             encoding="utf-8")
         m = json.loads(fix.read_text(encoding="utf-8"))
         m["guide"]["path"] = str(arch)
@@ -778,7 +781,7 @@ def case_s3_legacy_gate() -> tuple[bool, str]:
             s["source"] = str(arch)
         mp = tmp / "manifest.json"
         mp.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
-        cmd = [str(TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"), "开工",
+        cmd = [str(TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"), "开工",
                "--guide", str(arch), "--profile", "doc-authoring", "--batch", "p",
                "--task-root", str(root), "--output", "x.md", "--manifest", str(mp)]
         r1 = run(cmd)
@@ -879,7 +882,7 @@ def case_s3_default_start() -> tuple[bool, str]:
             "|---|---|---|---|---|---|---|---|---|---|\n"
             "| 第 7 步 | 最终验收 | 停 | | 确认人 | | | 验收 | | |\n",
             encoding="utf-8")
-        cmd = [str(TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"), "开工",
+        cmd = [str(TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"), "开工",
                "--guide", str(GUIDE), "--profile", "doc-authoring", "--batch", "s3b",
                "--task-root", str(root), "--output", str(root_tmp / "out.md"),
                "--input", "00-文档编制工具/00-指南手册/00-文档编制通用指南.md:1-10"]
@@ -917,6 +920,48 @@ def case_subagent_review_write_limited() -> tuple[bool, str]:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def case_grade_open_gate() -> tuple[bool, str]:
+    """开工等级只认良好、优秀、优加；一般、合格不开批次，草稿与 AI 审过稿不作开工等级。"""
+    arch = TOOL / "90-设计文档" / "41-模型1.0旧版归档" / "00-文档编制通用指南-v3.37.md"
+    fix = TOOL / "06-试样回归" / "10-锚冻结" / "夹具清单-模型2.0.json"
+    if not (arch.is_file() and fix.is_file()):
+        return False, "缺归档指南或夹具清单"
+    tmp = Path(tempfile.mkdtemp(prefix="s3-grade-")).resolve()
+    try:
+        m = json.loads(fix.read_text(encoding="utf-8"))
+        m["guide"]["path"] = str(arch)
+        for s in m.get("steps", []):
+            s["source"] = str(arch)
+        results = {}
+        for grade in ("一般", "合格", "草稿", "AI 审过稿", "良好"):
+            root = tmp / grade.replace(" ", "_")
+            root.mkdir()
+            (root / "入口文件.md").write_text(
+                "# 入口文件\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+                f"| 质量等级 | {grade} |\n"
+                "| 预算与范围 | 可用时间：1 天；可验证步数：49；质量上限：良好 |\n\n"
+                "| 位置 | 类型 | 停点判定 | 触发条件 | 确认角色 | 展示内容 | 记录落点 | 授权事件 | 实名记录 | 结果件指纹 |\n"
+                "|---|---|---|---|---|---|---|---|---|---|\n"
+                "| 7.4 | 最终验收 | 停 | | 确认人 | | | 验收 | | |\n",
+                encoding="utf-8")
+            mp = tmp / f"manifest-{grade.replace(' ', '_')}.json"
+            mp.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
+            cmd = [str(TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"), "开工",
+                   "--guide", str(arch), "--profile", "doc-authoring", "--batch", "g",
+                   "--task-root", str(root), "--output", "x.md", "--manifest", str(mp),
+                   "--legacy20"]
+            r = run(cmd)
+            results[grade] = (r.returncode, (r.stdout or "") + (r.stderr or ""))
+        ok = all(results[g][0] == 1 and "不开批次" in results[g][1]
+                 for g in ("一般", "合格"))
+        ok = ok and all(results[g][0] == 1 and "不作开工等级" in results[g][1]
+                        for g in ("草稿", "AI 审过稿"))
+        ok = ok and results["良好"][0] == 0
+        return ok, str({g: results[g][0] for g in results})
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
     cases = [
         ("1 未读全必读依据不能写产出", case_unread_blocks_output),
@@ -942,6 +987,7 @@ def main() -> int:
         ("16 哈希独占件互不影响", case_s3_hash_isolation),
         ("17 默认清单与 批次管理 开工 不带 manifest", case_s3_default_start),
         ("18 待审查阶段子代理只写本路回执", case_subagent_review_write_limited),
+        ("19 开工等级只认良好优秀优加，一般合格不开批次", case_grade_open_gate),
     ]
     bad = 0
     for name, fn in cases:

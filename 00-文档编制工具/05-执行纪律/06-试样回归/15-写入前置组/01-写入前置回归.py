@@ -20,7 +20,7 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
 HOOK01 = TOOL / "05-钩子脚本" / "01-写入前查.py"
-S30 = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
+S30 = TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"
 
 
 def make_root(plan: bool = True, read: bool = True,

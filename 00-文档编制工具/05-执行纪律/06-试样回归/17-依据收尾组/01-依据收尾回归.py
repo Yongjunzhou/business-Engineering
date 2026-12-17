@@ -18,8 +18,8 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
-S30 = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
-S74 = TOOL / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
+S30 = TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"
+S74 = TOOL / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"
 
 sys.path.insert(0, str(TOOL / "02-脚本底座"))
 from 来源锁 import source_problems  # noqa: E402

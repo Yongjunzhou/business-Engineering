@@ -22,7 +22,7 @@ BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
 HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
 HOOK01 = TOOL / "05-钩子脚本" / "01-写入前查.py"
-S12 = TOOL / "01-工作脚本" / "05-现行命令" / "02-批次管理.py"
+S12 = TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"
 
 
 def load_gate():

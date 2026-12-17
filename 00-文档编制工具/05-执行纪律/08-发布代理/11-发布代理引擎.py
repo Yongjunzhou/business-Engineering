@@ -162,7 +162,7 @@ def read_basis(step: str, step_dir: Path) -> dict:
 
 
 def coverage_fail(step: str, root: Path, step_dir: Path) -> tuple[bool, str]:
-    tool = Path(__file__).resolve().parents[1] / "01-工作脚本" / "05-现行命令"
+    tool = Path(__file__).resolve().parents[1] / "01-工作脚本" / "01-命令入口"
     d1 = find_process_doc(step_dir, "D-1-1", step)
     if not d1.is_file():
         return True, "缺 D-1-1 研读记录；先读规则与范例，再发内容"

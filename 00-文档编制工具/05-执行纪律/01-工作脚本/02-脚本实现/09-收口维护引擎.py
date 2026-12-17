@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """收口维护引擎：时间核对、收口五问、提交确认、规则对账、追溯核对、守望核对、门禁红牌、收口清理、收尾核对。
 
-命令入口为 01-工作脚本/05-现行命令/09-收口维护.py；
+命令入口为 01-工作脚本/01-命令入口/09-收口维护.py；
 本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
@@ -194,7 +194,7 @@ def 批次_main() -> int:
     receipts = sorted(root.rglob("*语义审查回执.md"))
     if required and not receipts:
         problems.append(("语义审查", "要求语义审查，但没有回执"))
-    checker = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "08-审查抽检.py"
+    checker = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
     for rp in receipts:
         rr = run_process(
             [sys.executable, str(checker), "回执核对", str(rp), "--task-root", str(root)],
@@ -203,7 +203,7 @@ def 批次_main() -> int:
         if rr.returncode != 0:
             problems.append(("语义审查", f"语义审查回执未过：{rp.relative_to(root)}"))
 
-    rule = TOOL_DIR / "01-工作脚本" / "05-现行命令" / "09-收口维护.py"
+    rule = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"
     if rule.is_file():
         rr = run_process([sys.executable, str(rule), "规则对账"], timeout=60)
         if rr.returncode != 0:
@@ -1333,16 +1333,16 @@ def split_outputs(s: str) -> list[str]:
 
 def item_detectors(name: str) -> list[str]:
     if "阅读记录" in name or "读据" in name:
-        return ["97-证据核对引擎.py:读据核对", "97-证据核对引擎.py:事实句核对"]
+        return ["05-证据核对引擎.py:读据核对", "05-证据核对引擎.py:事实句核对"]
     if "点检表" in name:
-        return ["98-承重核对引擎.py:承重件核对", "97-证据核对引擎.py:路径核对"]
+        return ["10-承重核对引擎.py:承重件核对", "05-证据核对引擎.py:路径核对"]
     if "读者回执" in name or "终读回执" in name:
-        return ["94-审查抽检引擎.py:读者回执"]
+        return ["08-审查抽检引擎.py:读者回执"]
     if "审查回执" in name:
-        return ["94-审查抽检引擎.py:回执核对"]
+        return ["08-审查抽检引擎.py:回执核对"]
     if "标题清单" in name:
-        return ["98-承重核对引擎.py:承重件核对"]
-    return ["96-五查总跑引擎.py:总跑"]
+        return ["10-承重核对引擎.py:承重件核对"]
+    return ["04-五查总跑引擎.py:总跑"]
 
 
 def load_json(p: Path) -> dict:
@@ -1393,7 +1393,7 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
                 det = str((e or {}).get("detector") or "")
                 if det:
                     samples.setdefault(det, set()).add(str(s))
-    for det in ("98-承重核对引擎.py:承重件核对", "94-审查抽检引擎.py:读者回执", "96-五查总跑引擎.py:总跑", "94-审查抽检引擎.py:回执核对"):
+    for det in ("10-承重核对引擎.py:承重件核对", "08-审查抽检引擎.py:读者回执", "04-五查总跑引擎.py:总跑", "08-审查抽检引擎.py:回执核对"):
         samples.setdefault(det, set()).add("待补")
     for det, ss in sorted(samples.items()):
         for s in sorted(ss):

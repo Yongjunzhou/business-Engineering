@@ -8,7 +8,7 @@
     审计  审计各指南步骤清单指纹与现行状态
     准入  核指南、手册或执行单的八条准入
 
-命令入口为 01-工作脚本/05-现行命令/01-清单接入.py；
+命令入口为 01-工作脚本/01-命令入口/01-清单接入.py；
 本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
@@ -33,7 +33,7 @@ import legacy20  # noqa: E402
 
 
 GATE_DEFAULT = (
-    "python 00-文档编制工具/05-执行纪律/01-工作脚本/05-现行命令/04-五查总跑.py "
+    "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py "
     "总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
 )
 MUST_SPLIT = ("代理核对", "代理规程", "派三路", "冷读与对抗")
@@ -766,7 +766,7 @@ def cmd_audit(args) -> int:
     print(f"共 {len(rows)} 本；现行 {len(rows) - len(bad)}；待办 {len(bad)}")
 
     closeout = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
-                / "05-现行命令" / "09-收口维护.py")
+                / "01-命令入口" / "09-收口维护.py")
     if closeout.is_file():
         for args, ok_msg, bad_msg, timeout in (
                 (["规则对账"], "规则模型闭合", "规则模型未闭合：", 60),

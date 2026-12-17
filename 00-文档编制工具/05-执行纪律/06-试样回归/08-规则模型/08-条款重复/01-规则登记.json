@@ -36,7 +36,7 @@
       },
       "enforcement": [
         {
-          "detector": "91-收口维护引擎.py",
+          "detector": "09-收口维护引擎.py",
           "subcommand": "",
           "exit_code": 1,
           "scope": [
@@ -76,7 +76,7 @@
       },
       "enforcement": [
         {
-          "detector": "91-收口维护引擎.py",
+          "detector": "09-收口维护引擎.py",
           "subcommand": "",
           "exit_code": 1,
           "scope": [
