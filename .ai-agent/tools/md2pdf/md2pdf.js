@@ -187,11 +187,20 @@ function wrapCodeLines(text) {
   const lines = text.split('\n');
   const out = [];
   let inFence = false;
+  let isMermaid = false;
   for (const raw of lines) {
     const line = raw.replace(/\r$/, '');
     const t = line.trim();
-    if (t.startsWith('```') || t.startsWith('~~~')) { inFence = !inFence; out.push(line); continue; }
-    if (!inFence) { out.push(line); continue; }
+    if (t.startsWith('```') || t.startsWith('~~~')) {
+      // 进栅栏时记下语言：mermaid 块不折行（2026-12-17 修）——长行折开会把
+      // `%%{init:…}%%` 指令或节点标签字符串拆成两行，mermaid 解析报语法错，
+      // PDF 里显示成炸弹图。
+      if (!inFence) isMermaid = /^(```|~~~)\s*mermaid\b/i.test(t);
+      inFence = !inFence;
+      out.push(line);
+      continue;
+    }
+    if (!inFence || isMermaid) { out.push(line); continue; }
     if (mdCodeWidth(line) <= avail) { out.push(line); continue; }
     // 续行对齐到"内容首字符"：跳过行首树形符号（└ ├ │ 及横线），用空格补到内容首列
     const branchRe = /^([ \t]*)((?:[└├│][─═]*[ \t]+)+)/;
