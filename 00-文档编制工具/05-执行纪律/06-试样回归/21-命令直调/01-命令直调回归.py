@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -87,6 +88,35 @@ def main() -> int:
            and "Traceback" not in ((rb.stdout or "") + (rb.stderr or "")))
     print(("PASS  " if ok3 else "FAIL  ") + "直调 stdin 发布代理 正本")
     if not ok3:
+        bad += 1
+    # 文风量尺：内部证据标注（取证行号与档位名）必拦，干净散文必过
+    with tempfile.TemporaryDirectory(prefix="internal-ref-") as td:
+        bad_md = Path(td) / "01-带内部引注.md"
+        bad_md.write_text("这是测试段落。原料 01 号第 25、27 行，二手。走路有好处。\n", encoding="utf-8")
+        good_md = Path(td) / "02-干净散文.md"
+        good_md.write_text("这是测试段落。走路有好处，日常可以坚持。\n", encoding="utf-8")
+        r_bad = run([str(CMD_DIR / "07-形式扫描.py"), "文风量尺", str(bad_md)])
+        r_good = run([str(CMD_DIR / "07-形式扫描.py"), "文风量尺", str(good_md)])
+    ok_ref = (r_bad.returncode == 1 and "内部证据标注" in r_bad.stdout
+              and "破线" in r_bad.stdout
+              and r_good.returncode == 0 and "内部证据标注" in r_good.stdout)
+    print(("PASS  " if ok_ref else "FAIL  ") + "文风量尺 内部证据标注 检出与放行")
+    if not ok_ref:
+        bad += 1
+    # 拟案：主模型给槽位与类型说法，命令校验绑定并出确认卡；未知类型必拒
+    r_prop = run([CMD_DIR / "02-批次管理.py", "拟案", "--dry-run",
+                  "--type", "03-问题方案报告", "--level", "良好",
+                  "--doc", "x.md", "--prompt", "测试原话"])
+    r_prop_bad = run([CMD_DIR / "02-批次管理.py", "拟案", "--dry-run",
+                      "--type", "不存在的类型", "--level", "良好",
+                      "--doc", "x.md", "--prompt", "测试原话"])
+    ok_prop = (r_prop.returncode == 0
+               and "入口预检：检测到依据指南编制文档的任务" in r_prop.stdout
+               and "类型绑定：03-问题方案报告" in r_prop.stdout
+               and r_prop_bad.returncode == 2
+               and "找不到类型绑定" in r_prop_bad.stdout)
+    print(("PASS  " if ok_prop else "FAIL  ") + "批次管理 拟案 校验与出卡")
+    if not ok_prop:
         bad += 1
     return 1 if bad else 0
 

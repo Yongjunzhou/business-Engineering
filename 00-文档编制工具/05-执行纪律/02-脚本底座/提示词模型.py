@@ -102,6 +102,7 @@ NON_USER_NOTICE = re.compile(
     r"|This is an automated background-task event")
 
 PENDING = ROOT / ".ai-agent" / "work" / ".运行态" / "开工确认.json"
+ANALYSIS_PENDING = ROOT / ".ai-agent" / "work" / ".运行态" / "待拟案.json"
 PENDING_TTL = 600
 
 GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
@@ -151,6 +152,36 @@ def write_pending(rec: dict) -> None:
 def clear_pending() -> None:
     try:
         PENDING.unlink()
+    except Exception:
+        return
+
+
+def write_analysis_pending(data: dict) -> None:
+    """记下待主模型语义分析的这一句原话，供 批次管理 拟案 读取。"""
+    rec = {
+        "session_id": str(data.get("session_id") or ""),
+        "prompt": str(data.get("prompt") or ""),
+        "cwd": str(data.get("cwd") or ""),
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    try:
+        ANALYSIS_PENDING.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write_text(ANALYSIS_PENDING, json.dumps(rec, ensure_ascii=False, indent=2))
+    except Exception:
+        return
+
+
+def read_analysis_pending() -> dict | None:
+    try:
+        rec = json.loads(ANALYSIS_PENDING.read_text(encoding="utf-8"))
+        return rec if isinstance(rec, dict) else None
+    except Exception:
+        return None
+
+
+def clear_analysis_pending() -> None:
+    try:
+        ANALYSIS_PENDING.unlink()
     except Exception:
         return
 
@@ -304,7 +335,14 @@ BIND_DIR = ROOT / "00-文档编制工具" / "05-执行纪律" / "03-判据参数
 
 
 def infer_binding(text: str):
-    """按 13-类型绑定/ 索引找类型绑定；支持「类型为 X」与类型名/路由行包含匹配。"""
+    """按 13-类型绑定/ 索引找类型绑定；支持「类型为 X」与类型名/路由行包含匹配。
+
+    用户口语里常把类型说成「问题与方案类报告」，把修饰词「类」「报告」「文档」「手册」「指南」去掉后
+    与路由行、类型名比对，免得因为多一个「类」字落到「其他」。
+    """
+    def _norm(s: str) -> str:
+        return re.sub(r"[类报告文档手册指南\s]", "", str(s or ""))
+
     m = re.search(r"类型\s*(?:为|是|[:：])\s*([^，。；\s]+)", text or "")
     want = m.group(1).strip() if m else ""
     if not BIND_DIR.is_dir():
@@ -316,11 +354,67 @@ def infer_binding(text: str):
             continue
         route = d.get("route") or {}
         hay = " ".join(str(route.get(k) or "") for k in ("row", "type_name", "variant")) + " " + str(d.get("binding_id") or "")
-        if want and want in hay:
+        if want and (want in hay or (_norm(want) and _norm(want) in _norm(hay))):
             return d, p
-        if not want and any(str(route.get(k) or "") and str(route.get(k)) in (text or "") for k in ("row", "type_name")):
+        if not want and any(
+            str(route.get(k) or "")
+            and (str(route.get(k)) in (text or "")
+                 or (_norm(route.get(k)) and _norm(route.get(k)) in _norm(text or "")))
+            for k in ("row", "type_name")
+        ):
             return d, p
     return None
+
+
+def list_binding_ids() -> list[str]:
+    """列出现行类型绑定 id，供主模型与提示词钩子说明可选类型。"""
+    out = []
+    if BIND_DIR.is_dir():
+        for p in sorted(BIND_DIR.glob("*.json")):
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            out.append(str(d.get("binding_id") or p.stem))
+    return out
+
+
+def resolve_binding_choice(spec: str):
+    """按主模型给出的类型说法找绑定；不靠原话猜。空或「其他」返回 None。"""
+    s = str(spec or "").strip()
+    if not s or s in ("其他", "无", "无绑定"):
+        return None
+
+    def _norm(x: str) -> str:
+        return re.sub(r"[类报告文档手册指南\s]", "", str(x or ""))
+
+    if not BIND_DIR.is_dir():
+        raise ValueError("类型绑定目录不存在")
+    exact, loose = [], []
+    for p in sorted(BIND_DIR.glob("*.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        route = d.get("route") or {}
+        fields = [str(d.get("binding_id") or ""), p.stem,
+                  str(route.get("row") or ""), str(route.get("type_name") or ""),
+                  str(route.get("variant") or "")]
+        if s in fields:
+            exact.append((d, p))
+        elif _norm(s) and any(_norm(s) == _norm(x) for x in fields if x):
+            exact.append((d, p))
+        elif _norm(s) and any(_norm(s) in _norm(x) for x in fields if x):
+            loose.append((d, p))
+    if len(exact) == 1:
+        return exact[0]
+    if len(exact) > 1:
+        raise ValueError("类型说法匹配多路：" + "、".join(d.get("binding_id", "") for d, _ in exact))
+    if len(loose) == 1:
+        return loose[0]
+    if len(loose) > 1:
+        raise ValueError("类型说法匹配多路：" + "、".join(d.get("binding_id", "") for d, _ in loose))
+    raise ValueError("找不到类型绑定：" + s + "；可用：" + "、".join(list_binding_ids()))
 
 
 def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:

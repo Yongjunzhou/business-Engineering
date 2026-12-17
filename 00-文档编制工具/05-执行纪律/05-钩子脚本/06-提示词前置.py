@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""提示词前置：每次提交判任务类型，按类型注入内容。
+"""提示词前置：每次提交记录原话，按当前状态注入内容。
 
 活动批次：注入步骤卡，并跑入口预检（五查；有承重句表与成品时再跑 证据核对 承重句签收）。
-无批次而像依据指南编制：出开工确认卡（含「是否严格按照指南运行？」一问，经
-systemMessage 给用户看、additionalContext 进模型上下文），写入待确认状态；
-下一句「是」查七件，齐则跑 批次管理 开工，不齐只列缺项；「不是」清状态。
+无活动批次：不猜类型，记下原话并交主模型先做语义分析；若是编制文档任务，由主模型运行
+`批次管理 拟案` 拟确认卡、交用户答复；确认后回「是」查七件开工，回「不是」清状态。
 其余：不预检，提示词原样交给模型。
 
 不判语义；活动批次缺 指南执行.json、清单或当前步时退 2。
@@ -23,9 +22,9 @@ from _钩子共用 import read_payload  # noqa: E402
 from 段授权模型 import grade_consistency_problem  # noqa: E402
 from 脚本底座 import ROOT  # noqa: E402
 from 提示词模型 import (  # noqa: E402
-    AFFIRM, DENY, NON_USER_NOTICE, build_proposal, check_seven, classify,
-    clear_pending, confirmation_card, emit_to_user_and_context, precheck_active,
-    read_pending, record_prompt, start_batch, task_root_from, write_pending,
+    AFFIRM, DENY, NON_USER_NOTICE, check_seven, clear_pending, list_binding_ids,
+    precheck_active, read_pending, record_prompt, start_batch, task_root_from,
+    write_analysis_pending,
 )
 
 
@@ -57,25 +56,23 @@ def main() -> int:
             clear_pending()
             return 0
     root = task_root_from(cwd)
-    kind = classify(prompt, root)
-    if kind == "none":
-        return 0
-    if kind == "new":
-        rec = build_proposal(prompt, cwd, data)
-        if rec.get("level") in ("一般", "合格"):
-            return 0
-        write_pending(rec)
-        emit_to_user_and_context(confirmation_card(rec),
-                                 "【给模型】以上确认卡须原样复述给用户，"
-                                 "并等用户答复后再继续；不得静默开工。"
-                                 "对话用平实人话：先说做什么与下一步，"
-                                 "不用术语堆，不用选项卡片。")
-        return 0
     try:
-        st = json.loads((root / "批次状态.json").read_text(encoding="utf-8", errors="replace"))
+        st = json.loads((root / "批次状态.json").read_text(encoding="utf-8", errors="replace")) if root else {}
     except Exception:
-        return 0
+        st = {}
     if not st.get("active"):
+        write_analysis_pending(data)
+        print("入口预检：当前无活动批次。")
+        print("【给模型】先分析用户这句话是否为编制文档任务。")
+        print("若是：先定类型绑定（可用：" + "、".join(list_binding_ids())
+              + "；或「其他」）、质量等级、所写文档路径与素材，再运行：")
+        print("python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/02-批次管理.py "
+              "拟案 --type <绑定 id 或 其他> --level <等级> --doc <文档路径>")
+        print("然后把该命令输出的确认卡原样复述给用户，等用户答复后再继续；不得先写文件或开工。")
+        if pend and pend.get("session_id") == sid:
+            print("【给模型】已有待确认案（.ai-agent/work/.运行态/开工确认.json）；"
+                  "若这句话是改项，按原案与新说法重新拟案，不得直接开工。")
+        print("若不是编制任务：按普通对话回复，不调用拟案。")
         return 0
     marker = root / "指南执行.json"
     if not marker.is_file():

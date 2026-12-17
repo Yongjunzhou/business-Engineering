@@ -4,24 +4,24 @@
   "model_version": "3.0",
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-    "fp": "3a8cede6",
+    "fp": "b2befba8",
     "lines": 2109,
     "section_anchor": ""
   },
   "profile": "doc-authoring",
   "type_binding": {
-    "binding_path": "00-文档编制工具\\05-执行纪律\\03-判据参数\\13-类型绑定\\07-通用书稿.json",
-    "binding_fp": "94fbdb18",
+    "binding_path": "00-文档编制工具/05-执行纪律/03-判据参数/13-类型绑定/07-通用书稿.json",
+    "binding_fp": "97059d83",
     "manual_path": "00-文档编制工具/00-指南手册/51-通用书稿逐章编制类.md",
-    "manual_fp": "dd787e7c",
+    "manual_fp": "4ca0c063",
     "binding_source_path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/07-通用书稿.md",
-    "binding_source_fp": "f5c3495e",
+    "binding_source_fp": "5f7e6509",
     "step_list_dir": "04-步骤清单/51-通用书稿"
   },
   "binding": {
     "base": {
       "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "fp": "3a8cede6",
+      "fp": "b2befba8",
       "steps": 7,
       "section_anchor": ""
     },
@@ -30,7 +30,7 @@
   },
   "effective_profile": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/51-通用书稿/04-有效档型.json",
-    "fp": "1296e72f"
+    "fp": "ef94fe89"
   },
   "stage_blocks": {
     "1": [
@@ -65,7 +65,7 @@
     "7": "7"
   },
   "count": 7,
-  "confirmed_at": "2026-12-17T17:50:41",
+  "confirmed_at": "2026-12-17T20:49:21",
   "confirmed_by": "用户",
   "steps": [
     {

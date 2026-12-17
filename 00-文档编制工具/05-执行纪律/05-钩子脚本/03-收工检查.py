@@ -231,6 +231,9 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             lines = []
             for s in summary["pending"]:
                 lines.append(f"- {s['route']}（{s['class']}）：{'；'.join(s['problems'])}")
+            if data.get("stop_hook_active"):
+                return allow(f"步 {step} 待审查未闭合：审查子代理仍在后台运行，先放行本轮；"
+                             "回执到达后自动继续复核。")
             return block(f"步 {step} 待审查未闭合：\n" + "\n".join(lines) + "\n"
                          + 模型30.next_review_instruction(st))
         if summary["fails"]:

@@ -2285,12 +2285,109 @@ def _main_状态审计(argv: list[str]) -> int:
 
 
 
+def _main_拟案() -> int:
+    """主模型按语义分析结果拟开工确认卡；本命令只校验枚举、指纹、路径与七件，不做语义推断。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--type", dest="typ", default="", help="类型绑定 id、类型名、路由行，或「其他」")
+    ap.add_argument("--level", default="良好", help="质量等级：优加、优秀、良好、合格、一般")
+    ap.add_argument("--doc", default="", help="所写文档路径，相对仓库根或绝对路径")
+    ap.add_argument("--task-root", default="", help="任务根；缺省按文档名与当日日期取")
+    ap.add_argument("--batch", default="", help="批次名；缺省同任务根名")
+    ap.add_argument("--prompt", default="", help="原话；缺省读提示词前置钩子留下的待拟案原话")
+    ap.add_argument("--session-id", default="", help="会话号；缺省读待拟案记录")
+    ap.add_argument("--dry-run", action="store_true", help="只打印确认卡，不写待确认状态")
+    args = ap.parse_args()
+
+    from 提示词模型 import (
+        confirmation_card, clear_analysis_pending, list_binding_ids,
+        read_analysis_pending, resolve_binding_choice, write_pending,
+    )
+
+    pending_prompt = read_analysis_pending() or {}
+    prompt = args.prompt.strip() or str(pending_prompt.get("prompt") or "")
+    sid = args.session_id.strip() or str(pending_prompt.get("session_id") or "")
+    if not prompt:
+        print("无待拟案原话：先由提示词前置钩子记下原话，或传 --prompt")
+        return 2
+    level = args.level.strip()
+    if level not in ("优加", "优秀", "良好", "合格", "一般"):
+        print("质量等级不合法：" + level + "；可用：优加、优秀、良好、合格、一般")
+        return 2
+    if level in ("合格", "一般"):
+        print(f"等级 {level} 不开批次，无需拟案。")
+        return 0
+    doc = args.doc.strip()
+    if not doc:
+        print("缺 --doc：请按原话或用户答复写明所写文档路径")
+        return 2
+    try:
+        choice = resolve_binding_choice(args.typ)
+    except ValueError as exc:
+        print(str(exc))
+        return 2
+
+    guide = "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
+    gname = "00 号《文档编制通用指南》"
+    binding = {}
+    route_row = "其他"
+    if choice:
+        bdata, bp = choice
+        route = bdata.get("route") or {}
+        route_row = str(route.get("row") or route.get("type_name") or "")
+        binding = {
+            "binding_id": str(bdata.get("binding_id") or ""),
+            "binding_path": str(bp.relative_to(ROOT)).replace("\\", "/")
+            if bp.is_relative_to(ROOT) else str(bp),
+            "binding_fp": sha8(bp),
+            "type_manual": str((bdata.get("manual") or {}).get("path") or ""),
+            "variant": str(route.get("variant") or ""),
+            "step_list_dir": str(bdata.get("step_list_dir") or ""),
+        }
+
+    doc_path = Path(doc)
+    doc_abs = doc_path if doc_path.is_absolute() else ROOT / doc_path
+    slug = Path(doc).stem
+    day = datetime.now().strftime("%Y%m%d")
+    root = Path(args.task_root) if args.task_root else ROOT / ".ai-agent" / "work" / f"{slug}-{day}"
+    if not root.is_absolute():
+        root = ROOT / root
+    batch = args.batch.strip() or (root.name if args.task_root else f"{slug}-{day}")
+    from 提示词模型 import check_seven
+    missing = check_seven(root)
+    nonce = hashlib.sha256((prompt + sid).encode("utf-8")).hexdigest()[:8]
+    rec = {
+        "session_id": sid,
+        "guide": guide,
+        "guide_name": gname,
+        "route_row": route_row,
+        "binding": binding,
+        "doc": doc,
+        "doc_abs": str(doc_abs),
+        "level": level,
+        "task_root": str(root),
+        "batch": batch,
+        "profile": "doc-authoring",
+        "missing": missing,
+        "nonce": nonce,
+        "proposal_via": "model",
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "expires_at": datetime.now().timestamp() + 600,
+    }
+    if not args.dry_run:
+        write_pending(rec)
+        clear_analysis_pending()
+    print(confirmation_card(rec))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
         "审计": (_main_状态审计, "direct"),
         "开工": _main_开工,
         "发卡": _main_发卡,
+        "拟案": _main_拟案,
         "确认": _main_确认,
         "提交": (_main_提交文档, "prefix"),
         "并稿": (_main_提交文档, "prefix"),

@@ -445,6 +445,7 @@ def _main_停点形式() -> int:
 HAN = re.compile(r"[\u4e00-\u9fff]")
 SENT = re.compile(r"[。！？]")
 META = list(_RULES["文风量尺"]["META"])
+INTERNAL_REF = [re.compile(p) for p in _RULES["文风量尺"].get("INTERNAL_REF", [])]
 
 # 判据：段只守 200 硬线，段中位与短段占比不设线（2026-11-25 用户裁：「每段不超过 200 就 ok 了，
 # 不需要设定段中位」「也不需要报」）；句中位 ≤24、加粗 ≤6、破折号 ≤10‰ 取《文风优化规则集》§9 表9-1；
@@ -494,7 +495,7 @@ def measure(path):
     if not paras or total == 0:
         return None
     sents = []
-    dash = bold = pair = nest = inp = meta = 0
+    dash = bold = pair = nest = inp = meta = internal = 0
     long_paras = []
     for ln, s in lines:
         for piece in SENT.split(s):
@@ -509,6 +510,8 @@ def measure(path):
         inp += ip
         for w in META:
             meta += s.count(w)
+        for pat in INTERNAL_REF:
+            internal += len(pat.findall(s))
         long_paras.append((ln, han(s), s))
     sents_sorted = sorted(h for _, h in sents)
     med = lambda a: a[len(a) // 2] if len(a) % 2 else (a[len(a) // 2 - 1] + a[len(a) // 2]) / 2
@@ -528,6 +531,7 @@ def measure(path):
         "nest": nest,
         "inner_punct": inp,
         "meta": meta,
+        "internal": internal,
         "top": sorted(long_paras, key=lambda x: -x[1])[:8],
     }
 
@@ -546,6 +550,7 @@ def _render_文风量尺(path, r):
         ("嵌套括号", r["nest"], 0, r["nest"] == 0),
         ("括号装内容", r["inner_punct"], 0, r["inner_punct"] == 0),
         ("元话语命中", r["meta"], 0, r["meta"] == 0),
+        ("内部证据标注", r["internal"], 0, r["internal"] == 0),
     ]
     bad = 0
     for k, v, line, ok in rows:
