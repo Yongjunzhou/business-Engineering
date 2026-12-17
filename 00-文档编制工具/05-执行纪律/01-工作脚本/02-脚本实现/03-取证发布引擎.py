@@ -26,7 +26,7 @@ from 脚本底座 import (  # noqa: E402
 )
 
 REPO = Path(__file__).resolve().parents[4]
-BROKER = Path(__file__).resolve().parents[2] / "08-发布代理" / "04-发布代理.py"
+BROKER = Path(__file__).resolve().parents[1] / "01-命令入口" / "10-发布代理.py"
 
 
 def resolve_input(text: str, task_root: Path) -> Path:

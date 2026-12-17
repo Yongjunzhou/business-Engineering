@@ -248,7 +248,7 @@ def sha8(path) -> str:
 EXECUTION_DISCIPLINE_DIR = TOOL_DIR
 EXECUTION_HASH_DIRS = (
     "01-工作脚本", "02-脚本底座", "03-判据参数",
-    "04-步骤清单", "05-钩子脚本", "08-发布代理",
+    "04-步骤清单", "05-钩子脚本",
 )
 EXECUTION_HASH_MANIFEST = "02-脚本底座/执行冻结集.json"
 

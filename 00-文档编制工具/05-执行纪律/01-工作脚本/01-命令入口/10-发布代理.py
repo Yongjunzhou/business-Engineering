@@ -2,14 +2,14 @@
 # -*- coding: utf-8 -*-
 """命令「发布代理」：子命令 正本、包格式、台账。
 
-用法：python 04-发布代理.py <子命令> [参数...]
+用法：python 10-发布代理.py <子命令> [参数...]
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-_TOOL = Path(__file__).resolve().parents[1]
+_TOOL = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(_TOOL / "02-脚本底座"))
 from 命令分发 import run_command  # noqa: E402
 

@@ -1335,13 +1335,13 @@ def item_detectors(name: str) -> list[str]:
     if "阅读记录" in name or "读据" in name:
         return ["05-证据核对引擎.py:读据核对", "05-证据核对引擎.py:事实句核对"]
     if "点检表" in name:
-        return ["10-承重核对引擎.py:承重件核对", "05-证据核对引擎.py:路径核对"]
+        return ["11-承重核对引擎.py:承重件核对", "05-证据核对引擎.py:路径核对"]
     if "读者回执" in name or "终读回执" in name:
         return ["08-审查抽检引擎.py:读者回执"]
     if "审查回执" in name:
         return ["08-审查抽检引擎.py:回执核对"]
     if "标题清单" in name:
-        return ["10-承重核对引擎.py:承重件核对"]
+        return ["11-承重核对引擎.py:承重件核对"]
     return ["04-五查总跑引擎.py:总跑"]
 
 
@@ -1393,7 +1393,7 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
                 det = str((e or {}).get("detector") or "")
                 if det:
                     samples.setdefault(det, set()).add(str(s))
-    for det in ("10-承重核对引擎.py:承重件核对", "08-审查抽检引擎.py:读者回执", "04-五查总跑引擎.py:总跑", "08-审查抽检引擎.py:回执核对"):
+    for det in ("11-承重核对引擎.py:承重件核对", "08-审查抽检引擎.py:读者回执", "04-五查总跑引擎.py:总跑", "08-审查抽检引擎.py:回执核对"):
         samples.setdefault(det, set()).add("待补")
     for det, ss in sorted(samples.items()):
         for s in sorted(ss):

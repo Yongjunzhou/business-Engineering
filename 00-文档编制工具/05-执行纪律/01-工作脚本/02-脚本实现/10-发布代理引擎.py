@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """发布代理引擎：发布正本、包格式表、台账核对。
 
-命令入口为 08-发布代理/04-发布代理.py；
+命令入口为 01-工作脚本/01-命令入口/10-发布代理.py；
 本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
@@ -16,7 +16,7 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     Ledger, atomic_write_text, claim_document, dispatch_main, document_conflict,
     ensure_utf8, find_process_doc, load_profile, parse_tables, publish_stages,
@@ -162,7 +162,7 @@ def read_basis(step: str, step_dir: Path) -> dict:
 
 
 def coverage_fail(step: str, root: Path, step_dir: Path) -> tuple[bool, str]:
-    tool = Path(__file__).resolve().parents[1] / "01-工作脚本" / "01-命令入口"
+    tool = Path(__file__).resolve().parents[1] / "01-命令入口"
     d1 = find_process_doc(step_dir, "D-1-1", step)
     if not d1.is_file():
         return True, "缺 D-1-1 研读记录；先读规则与范例，再发内容"
@@ -646,7 +646,7 @@ def main(argv: list[str] | None = None) -> int:
         "包格式": _main_包格式表,
         "台账": _main_台账核对,
     }
-    return dispatch_main("用法：04-发布代理.py <子命令> [参数...]", table, argv, __file__)
+    return dispatch_main("用法：10-发布代理.py <子命令> [参数...]", table, argv, __file__)
 
 
 if __name__ == "__main__":

@@ -1610,7 +1610,7 @@ def 暂停(args) -> int:
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     })
     if args.out and args.version > 0 and args.machine.strip():
-        packer = Path(__file__).resolve().parents[2] / "08-发布代理" / "04-发布代理.py"
+        packer = Path(__file__).resolve().parents[1] / "01-命令入口" / "10-发布代理.py"
         r = run_process(
             [sys.executable, str(packer), "包格式", "打包", "--task-root", str(root),
              "--out", args.out, "--version", str(args.version),

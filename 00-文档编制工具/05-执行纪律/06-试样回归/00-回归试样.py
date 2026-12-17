@@ -274,7 +274,7 @@ def check_rule_settings() -> bool:
 def check_publish_stages() -> bool:
     """发布阶段表与回退文案：计划 0 在源 1 前；回退文案按阶段号说先后。"""
     import importlib.util
-    p = TOOL / "08-发布代理" / "11-发布代理引擎.py"
+    p = TOOL / "01-工作脚本" / "02-脚本实现" / "10-发布代理引擎.py"
     spec = importlib.util.spec_from_file_location("broker", p)
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
@@ -294,7 +294,7 @@ def check_publish_chain() -> bool:
     """整链发布：dry-run 按计划先于源；缺件不发；回退须 revision+chain。"""
     import importlib.util
     spec = importlib.util.spec_from_file_location(
-        "broker", TOOL / "08-发布代理" / "11-发布代理引擎.py")
+        "broker", TOOL / "01-工作脚本" / "02-脚本实现" / "10-发布代理引擎.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     ok_rule = (not m.stage_regress_ok(0, 1, False, False)
@@ -551,7 +551,7 @@ def check_restore() -> bool:
         "event": "snapshot", "document": str(doc), "fp": fp_old,
         "snapshot": str(snap), "ts": "2026-12-14 10:00:00"}, ensure_ascii=False) + "\n",
         encoding="utf-8")
-    broker = TOOL / "08-发布代理" / "04-发布代理.py"
+    broker = TOOL / "01-工作脚本" / "01-命令入口" / "10-发布代理.py"
 
     def call(fp):
         payload = {"mode": "restore", "out": str(doc), "task_root": str(tmp), "fp": fp}
@@ -635,7 +635,7 @@ def check_read_before_write() -> bool:
     spec = importlib.util.spec_from_file_location("gate_fixture", gate_path)
     gate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gate)
-    broker_path = TOOL / "08-发布代理" / "11-发布代理引擎.py"
+    broker_path = TOOL / "01-工作脚本" / "02-脚本实现" / "10-发布代理引擎.py"
     bspec = importlib.util.spec_from_file_location("broker", broker_path)
     m = importlib.util.module_from_spec(bspec)
     bspec.loader.exec_module(m)

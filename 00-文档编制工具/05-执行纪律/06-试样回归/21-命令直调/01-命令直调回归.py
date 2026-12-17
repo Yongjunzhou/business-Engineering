@@ -16,7 +16,7 @@ BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
 REPO = TOOL.parents[1]
 CMD_DIR = TOOL / "01-工作脚本" / "01-命令入口"
-BROKER = TOOL / "08-发布代理" / "04-发布代理.py"
+BROKER = TOOL / "01-工作脚本" / "01-命令入口" / "10-发布代理.py"
 DOC = TOOL / "00-说明文档.md"
 MAPPING = TOOL / "03-判据参数" / "11-命令映射" / "01-命令映射.json"
 
@@ -31,10 +31,7 @@ OLD_DIRS = [
     TOOL / "01-工作脚本" / "03-逐步执行",
     TOOL / "01-工作脚本" / "04-收口交付",
 ]
-OLD_BROKER = [
-    TOOL / "08-发布代理" / n
-    for n in ("01-发布正本.py", "02-包格式表.py", "03-台账核对.py")
-]
+OLD_PUBLISH_DIR = TOOL / "08-发布代理"
 
 
 def run(args, **kw):
@@ -54,7 +51,8 @@ def main() -> int:
             bad += 1
     old_left = [str(p.relative_to(TOOL)) for d in OLD_DIRS if d.exists()
                 for p in d.rglob("*.py")]
-    old_left += [str(p.relative_to(TOOL)) for p in OLD_BROKER if p.exists()]
+    if OLD_PUBLISH_DIR.exists():
+        old_left.append(str(OLD_PUBLISH_DIR.relative_to(TOOL)))
     ok_old = not old_left
     print(("PASS  " if ok_old else "FAIL  ") + "旧入口路径已退场")
     if not ok_old:
@@ -84,7 +82,7 @@ def main() -> int:
     # stdin 型：发布代理 正本 空载荷不抛栈，与实现模块退出码一致
     payload = "{}\n"
     rb = run([str(BROKER), "正本"], input=payload)
-    ri = run([str(TOOL / "08-发布代理" / "11-发布代理引擎.py"), "正本"], input=payload)
+    ri = run([str(TOOL / "01-工作脚本" / "02-脚本实现" / "10-发布代理引擎.py"), "正本"], input=payload)
     ok3 = (rb.returncode == ri.returncode
            and "Traceback" not in ((rb.stdout or "") + (rb.stderr or "")))
     print(("PASS  " if ok3 else "FAIL  ") + "直调 stdin 发布代理 正本")
