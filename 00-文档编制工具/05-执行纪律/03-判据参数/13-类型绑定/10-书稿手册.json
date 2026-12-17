@@ -1,0 +1,193 @@
+{
+  "schema_version": "1",
+  "binding_id": "10-书稿手册",
+  "route": {
+    "source": "表6-3",
+    "row": "编写或修订一份书级手册",
+    "type_name": "书稿类书级手册",
+    "variant": null,
+    "applicable_book": null
+  },
+  "manual": {
+    "path": "00-文档编制工具/00-指南手册/50-书稿编制手册编制指南.md",
+    "version": "",
+    "fp": "a71260b7",
+    "lines": 532
+  },
+  "step_list_dir": "04-步骤清单/50-书稿手册",
+  "profile": {
+    "base": "doc-authoring",
+    "overrides": {}
+  },
+  "slots": {
+    "params": [
+      {
+        "name": "所写文档（对象）",
+        "value": "{{书稿名}}的某一章的逐章编制",
+        "source": "对应 00 表1-2 的所写文档；一次一章"
+      },
+      {
+        "name": "上位依据",
+        "value": "全书框架（体例）、文风优化规则集（文字与标题）、风格基线（基线快照、提示词、样本与读数）",
+        "source": "三者冲突时，体例从框架，判据从规则集"
+      },
+      {
+        "name": "原料",
+        "value": "那本书的研究报告库、前序各章、案例设定",
+        "source": "取料位置与版本见全书框架 §三"
+      },
+      {
+        "name": "结构模板",
+        "value": "全书框架 §五 的章体模板；层级配额",
+        "source": "体例见全书框架 §五"
+      },
+      {
+        "name": "角色",
+        "value": "主笔、确认人、评审、读者",
+        "source": "确认人见 1.9"
+      },
+      {
+        "name": "特有判据",
+        "value": "书目证据、章型、能力级刻度、对话四线、禁词、层级配额、风格基线",
+        "source": "逐条见第三章"
+      },
+      {
+        "name": "裁剪",
+        "value": "一章一对话、试读不另立关口、提交双远端、记录载体",
+        "source": "逐条见 2.3"
+      }
+    ],
+    "stage_outputs": [
+      {
+        "stage": "目的确立",
+        "deliverable": "{{本书这一关的产出}}",
+        "location": "{{入口文件哪一节}}",
+        "criterion": "{{判据}}",
+        "evidence": "{{证据}}"
+      },
+      {
+        "stage": "原料选取",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      },
+      {
+        "stage": "框架设计",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      },
+      {
+        "stage": "正文编写",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      },
+      {
+        "stage": "概念审查",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      },
+      {
+        "stage": "文字定稿",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      },
+      {
+        "stage": "成稿交付",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      }
+    ],
+    "stage_table": [
+      {
+        "stage": "目的确立",
+        "guide_ref": "7.1",
+        "criteria_ref": "{{判据}}",
+        "example_ref": "{{范例节}}",
+        "deliverable": "{{本关产出}}"
+      },
+      {
+        "stage": "原料选取",
+        "guide_ref": "7.2",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      },
+      {
+        "stage": "框架设计",
+        "guide_ref": "7.3",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      },
+      {
+        "stage": "正文编写",
+        "guide_ref": "7.4",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      },
+      {
+        "stage": "概念审查",
+        "guide_ref": "7.5",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      },
+      {
+        "stage": "文字定稿",
+        "guide_ref": "7.6",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      },
+      {
+        "stage": "成稿交付",
+        "guide_ref": "7.7",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      }
+    ],
+    "criteria_refs": [
+      {
+        "name": "目的确立",
+        "ref": "{{判据}}"
+      }
+    ],
+    "template_refs": [],
+    "example_refs": [
+      {
+        "name": "目的确立",
+        "ref": "{{范例节}}"
+      }
+    ]
+  },
+  "source_list": null,
+  "placements": [],
+  "overrides": {
+    "level_default": null,
+    "crops": null,
+    "gates": null,
+    "reader_points": null,
+    "extra_processes": null,
+    "commit_and_records": null,
+    "prohibitions_exemptions": null,
+    "preflight_checks": null,
+    "type_selection": null,
+    "reader_profile_trials": null,
+    "final_readthrough": null
+  },
+  "required_reading": [],
+  "generated_at": "2026-12-17T12:00:55"
+}

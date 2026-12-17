@@ -1,0 +1,300 @@
+{
+  "schema_version": "1",
+  "binding_id": "09-报告手册",
+  "route": {
+    "source": "表6-3",
+    "row": "编写或修订一份单章式文档编制手册",
+    "type_name": "单章式文档编制手册",
+    "variant": null,
+    "applicable_book": null
+  },
+  "manual": {
+    "path": "00-文档编制工具/00-指南手册/10-报告编制手册编制指南.md",
+    "version": "",
+    "fp": "a3b4f85d",
+    "lines": 707
+  },
+  "step_list_dir": "04-步骤清单/10-报告手册",
+  "profile": {
+    "base": "doc-authoring",
+    "overrides": {}
+  },
+  "slots": {
+    "params": [
+      {
+        "name": "所写文档",
+        "value": "一类文档的名称与范围",
+        "source": "路由表6-2"
+      },
+      {
+        "name": "上位依据",
+        "value": "标准、模板、委托要求",
+        "source": "本类文档的上位依据"
+      },
+      {
+        "name": "原料",
+        "value": "数据、文献、访谈记录、旧版底本",
+        "source": "本类文档的原料库"
+      },
+      {
+        "name": "结构模板",
+        "value": "本手册第四章的整体版式",
+        "source": "本手册第四章"
+      },
+      {
+        "name": "角色",
+        "value": "主笔、作者、审查代理、读者、确认人",
+        "source": "00 号 2.2"
+      },
+      {
+        "name": "特有判据",
+        "value": "本手册第四、五章的判据",
+        "source": "本手册"
+      },
+      {
+        "name": "裁剪",
+        "value": "本手册第二章的裁剪情形",
+        "source": "本手册"
+      }
+    ],
+    "stage_outputs": [
+      {
+        "stage": "目的确立",
+        "deliverable": "{{本关产出}}",
+        "location": "{{入口文件哪一节}}",
+        "criterion": "{{判据}}",
+        "evidence": "{{证据}}"
+      },
+      {
+        "stage": "原料选取",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      },
+      {
+        "stage": "框架设计",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      },
+      {
+        "stage": "正文编写",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      },
+      {
+        "stage": "概念审查",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      },
+      {
+        "stage": "文字定稿",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      },
+      {
+        "stage": "成稿交付",
+        "deliverable": "",
+        "location": "",
+        "criterion": "",
+        "evidence": ""
+      }
+    ],
+    "stage_table": [
+      {
+        "stage": "目的确立",
+        "guide_ref": "7.1",
+        "criteria_ref": "{{本手册节号；规则集章号}}",
+        "example_ref": "{{同号范例的节名或样本名}}",
+        "deliverable": "{{本关产出}}"
+      },
+      {
+        "stage": "原料选取",
+        "guide_ref": "7.2",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      },
+      {
+        "stage": "框架设计",
+        "guide_ref": "7.3",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      },
+      {
+        "stage": "正文编写",
+        "guide_ref": "7.4",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      },
+      {
+        "stage": "概念审查",
+        "guide_ref": "7.5",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      },
+      {
+        "stage": "文字定稿",
+        "guide_ref": "7.6",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      },
+      {
+        "stage": "成稿交付",
+        "guide_ref": "7.7",
+        "criteria_ref": "",
+        "example_ref": "",
+        "deliverable": ""
+      }
+    ],
+    "criteria_refs": [
+      {
+        "name": "目的确立",
+        "ref": "{{本手册节号；规则集章号}}"
+      }
+    ],
+    "template_refs": [],
+    "example_refs": [
+      {
+        "name": "目的确立",
+        "ref": "{{同号范例的节名或样本名}}"
+      }
+    ]
+  },
+  "source_list": {
+    "path": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/01-来源清单.json",
+    "fp": "3ca760fd",
+    "model_version": "3.0"
+  },
+  "placements": [
+    {
+      "source_step": "5.4-01",
+      "t_id": "T-01",
+      "base_step": 4,
+      "order": 1
+    },
+    {
+      "source_step": "5.4-02",
+      "t_id": "T-02",
+      "base_step": 4,
+      "order": 2
+    },
+    {
+      "source_step": "5.4-03",
+      "t_id": "T-03",
+      "base_step": 4,
+      "order": 3
+    },
+    {
+      "source_step": "5.4-04",
+      "t_id": "T-04",
+      "base_step": 4,
+      "order": 4
+    },
+    {
+      "source_step": "5.4-05",
+      "t_id": "T-05",
+      "base_step": 4,
+      "order": 5
+    },
+    {
+      "source_step": "5.4-06",
+      "t_id": "T-06",
+      "base_step": 4,
+      "order": 6
+    },
+    {
+      "source_step": "5.4-07",
+      "t_id": "T-07",
+      "base_step": 4,
+      "order": 7
+    },
+    {
+      "source_step": "5.4-08",
+      "t_id": "T-08",
+      "base_step": 4,
+      "order": 8
+    },
+    {
+      "source_step": "5.4-09",
+      "t_id": "T-09",
+      "base_step": 4,
+      "order": 9
+    },
+    {
+      "source_step": "5.4-11",
+      "t_id": "T-10",
+      "base_step": 4,
+      "order": 10
+    },
+    {
+      "source_step": "5.4-12",
+      "t_id": "T-11",
+      "base_step": 4,
+      "order": 11
+    },
+    {
+      "source_step": "5.4-13",
+      "t_id": "T-12",
+      "base_step": 4,
+      "order": 12
+    },
+    {
+      "source_step": "5.7-01",
+      "t_id": "T-13",
+      "base_step": 7,
+      "order": 1
+    },
+    {
+      "source_step": "5.7-02",
+      "t_id": "T-14",
+      "base_step": 7,
+      "order": 2
+    },
+    {
+      "source_step": "5.7-03",
+      "t_id": "T-15",
+      "base_step": 7,
+      "order": 3
+    },
+    {
+      "source_step": "5.7-04",
+      "t_id": "T-16",
+      "base_step": 7,
+      "order": 4
+    },
+    {
+      "source_step": "5.7-05",
+      "t_id": "T-17",
+      "base_step": 7,
+      "order": 5
+    }
+  ],
+  "overrides": {
+    "level_default": null,
+    "crops": null,
+    "gates": null,
+    "reader_points": null,
+    "extra_processes": null,
+    "commit_and_records": null,
+    "prohibitions_exemptions": null,
+    "preflight_checks": null,
+    "type_selection": null,
+    "reader_profile_trials": null,
+    "final_readthrough": null
+  },
+  "required_reading": [],
+  "generated_at": "2026-12-17T12:01:31"
+}

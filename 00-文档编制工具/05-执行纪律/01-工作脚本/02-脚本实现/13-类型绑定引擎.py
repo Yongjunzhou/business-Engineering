@@ -60,14 +60,20 @@ def _find_binding_section(lines: list[str]) -> tuple[int, int] | None:
     candidates = [(i, lv) for i, lv, t in heads if "类型绑定" in t and "类型绑定卡" not in t]
     if not candidates:
         return None
-    for idx, (start, level) in enumerate(candidates):
+    ranged = []
+    for start, level in candidates:
         end = len(lines)
         for ln, lv2, _ in heads:
             if ln > start and len(lv2) <= len(level):
                 end = ln - 1
                 break
         section = "\n".join(lines[start - 1:end])
-        if "binding_id" in section or "绑定身份" in section:
+        ranged.append((start, end, section, str(lines[start - 1])))
+    for start, end, section, title in ranged:
+        if "binding_id" in section:
+            return start, end
+    for start, end, section, title in ranged:
+        if "自身" in title and "类型绑定" in title:
             return start, end
     return None
 
@@ -126,7 +132,8 @@ def _parse_stage_outputs(tables: list[dict]) -> list[dict]:
                 out.append({
                     "stage": stage,
                     "deliverable": (row_get(c, h, "交付内容").strip()
-                                    or row_get(c, h, "交付").strip()),
+                                    or row_get(c, h, "交付").strip()
+                                    or row_get(c, h, "产出").strip()),
                     "location": (row_get(c, h, "存放位置").strip()
                                  or row_get(c, h, "落点").strip()),
                     "criterion": (row_get(c, h, "判定依据").strip()
@@ -157,7 +164,8 @@ def _parse_stage_table(tables: list[dict]) -> list[dict]:
                     "example_ref": (row_get(c, h, "范例取材").strip()
                                      or row_get(c, h, "范例").strip()),
                     "deliverable": (row_get(c, h, "交付内容").strip()
-                                    or row_get(c, h, "交付").strip()),
+                                    or row_get(c, h, "交付").strip()
+                                    or row_get(c, h, "产出").strip()),
                 })
             if out:
                 return out
@@ -207,6 +215,7 @@ def cmd_generate(args) -> int:
     tables = _tables_in(section_lines)
     all_tables = parse_tables(text)
     kv = _kv_table(tables)
+    kv = {str(k): str(v).strip().strip("`") for k, v in kv.items()}
     bid = str(kv.get("binding_id") or args.binding_id or "").strip()
     if not bid:
         print("绑定身份缺 binding_id")
@@ -214,11 +223,17 @@ def cmd_generate(args) -> int:
     route_src = str(kv.get("路由来源与行号") or kv.get("路由来源与动作行") or kv.get("路由来源") or "").strip()
     route_row = str(kv.get("路由行") or kv.get("行号") or "").strip()
     if route_src and not route_row:
-        m = re.search(r"(表6-[23])\s*[：: ]*\s*(.+)", route_src)
+        m = re.search(r"(表6-[23])\s*[：: ]*\s*[「]?([^」]+?)[」]?(?:动作行|行)?$", route_src)
         if m:
             route_src, route_row = m.group(1), m.group(2).strip()
     type_name = str(kv.get("类型名") or "").strip()
     step_dir = str(kv.get("step_list_dir") or "").strip()
+    variant = kv.get("变体键") or None
+    if variant in ("无", "—", "-", ""):
+        variant = None
+    applicable = kv.get("适用书目") or None
+    if applicable in ("无", "—", "-", ""):
+        applicable = None
     if not (route_src and route_row and type_name and step_dir):
         print("绑定身份缺项：需 route/type_name/step_list_dir")
         return 1
@@ -264,8 +279,8 @@ def cmd_generate(args) -> int:
             "source": route_src,
             "row": route_row,
             "type_name": type_name,
-            "variant": kv.get("变体键") or None,
-            "applicable_book": kv.get("适用书目") or None,
+            "variant": variant,
+            "applicable_book": applicable,
         },
         "manual": {
             "path": _rel(manual),
