@@ -942,7 +942,7 @@ def case_subagent_review_write_limited() -> tuple[bool, str]:
 
 
 def case_grade_open_gate() -> tuple[bool, str]:
-    """开工等级只认良好、优秀、优加；一般、合格不开批次，草稿与 AI 审过稿不作开工等级。"""
+    """开工等级取一般、合格、良好、优秀、优加五级，五级都开批次；草稿与 AI 审过稿不作开工等级。"""
     tmp = Path(tempfile.mkdtemp(prefix="s3-grade-")).resolve()
     try:
         guide = legacy_fx.write_guide(tmp / "旧版指南.md")
@@ -967,11 +967,9 @@ def case_grade_open_gate() -> tuple[bool, str]:
                    "--legacy20"]
             r = run(cmd)
             results[grade] = (r.returncode, (r.stdout or "") + (r.stderr or ""))
-        ok = all(results[g][0] == 1 and "不开批次" in results[g][1]
-                 for g in ("一般", "合格"))
+        ok = all(results[g][0] == 0 for g in ("一般", "合格", "良好"))
         ok = ok and all(results[g][0] == 1 and "不作开工等级" in results[g][1]
                         for g in ("草稿", "AI 审过稿"))
-        ok = ok and results["良好"][0] == 0
         return ok, str({g: results[g][0] for g in results})
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -1002,7 +1000,7 @@ def main() -> int:
         ("16 哈希独占件互不影响", case_s3_hash_isolation),
         ("17 默认清单与 批次管理 开工 不带 manifest", case_s3_default_start),
         ("18 待审查阶段子代理只写本路回执", case_subagent_review_write_limited),
-        ("19 开工等级只认良好优秀优加，一般合格不开批次", case_grade_open_gate),
+        ("19 五级都可开工，草稿与 AI 审过稿不作开工等级", case_grade_open_gate),
     ]
     bad = 0
     for name, fn in cases:

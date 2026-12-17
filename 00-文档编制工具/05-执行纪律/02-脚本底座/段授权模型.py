@@ -471,7 +471,7 @@ def segment_summary(segment: dict) -> str:
 
 # ---------------------------------------------------------------- 等级停点集合
 
-GRADE_STOP_LEVELS = ("良好", "优秀", "优加")
+GRADE_STOP_LEVELS = ("一般", "合格", "良好", "优秀", "优加")
 
 
 def stage_end_steps(manifest: dict) -> dict[str, str]:
@@ -523,7 +523,7 @@ def grade_stop_set(manifest: dict, grade: str) -> list[str]:
     """按 00 号表5-3 生成某等级的停点步集合；模型 3.0 落在阶段块末步。"""
     grade = str(grade or "").strip()
     final = final_accept_step(manifest)
-    if grade == "良好":
+    if grade in ("合格", "良好"):
         return [final] if final else []
     if grade == "优秀":
         out = [_stop_anchor_step(manifest, "1"), _stop_anchor_step(manifest, "3")]

@@ -155,8 +155,17 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
         rounds = profile.get("review_rounds") or {}
     if not rounds:
         rounds = {"良好": 1, "优秀": 2, "优加": 3}
-    round_limit = rounds.get(str(grade or "").strip(), int(step.get("max_rounds") or 3))
+    grade_s = str(grade or "").strip()
+    no_review = grade_s in ("一般", "合格")
+    round_limit = 0 if no_review else rounds.get(grade_s, int(step.get("max_rounds") or 3))
     round_desc = "、".join(f"{k} {v}" for k, v in rounds.items())
+    review_header = "本步产出不设独立审查" if no_review else "本步产出将接受独立审查"
+    review_cell = ("本等级不设关末审查；按必读依据与范例先读后写，产出同时交生成说明。"
+                   if no_review else
+                   f"本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。")
+    review_notice = ("本等级不设两类独立子代理审查；机械关与生成说明核对过即进入下一阶段。"
+                     if no_review else
+                     f"本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。")
     return f"""# 路由卡 {sid}
 
 | 栏目 | 内容 |
@@ -164,7 +173,7 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
 | 步号 | {sid} |
 | 名称 | {step.get('name', '')} |
 | 阶段 | 模型 3.0 七步制 |
-| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。 |
+| {review_header} | {review_cell} |
 | 必读依据 | 见下方必读依据清单 |
 | 产出 | {outputs} |
 | 判据 | {crit} |
@@ -181,7 +190,7 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
 
 ## 审查预告
 
-本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。
+{review_notice}
 
 ## 必读依据清单
 
@@ -657,16 +666,12 @@ def _main_开工() -> int:
     if not grade:
         print("入口页缺质量等级；不开工")
         return 1
-    if grade in ("一般", "合格"):
-        print(f"入口页等级为{grade}：一般与合格不按通用指南执行，不开批次；"
-              "按 01 号路由说明凭经验编写或照参考范例编写")
-        return 1
     if grade in ("草稿", "AI 审过稿"):
         print(f"入口页等级为{grade}：草稿与 AI 审过稿是最终保证级别，不作开工等级；"
-              "开工等级只认良好、优秀、优加")
+              "开工等级取一般、合格、良好、优秀、优加")
         return 1
     if grade not in GRADE_STOP_LEVELS:
-        print(f"入口页等级写法不合：{grade}；开工等级只认良好、优秀、优加；不开工")
+        print(f"入口页等级写法不合：{grade}；开工等级取一般、合格、良好、优秀、优加；不开工")
         return 1
     stop_list_path = ""
     stop_set: list[str] = []
@@ -778,6 +783,7 @@ def _main_开工() -> int:
         "read_before_write": bool(profile.get("read_before_write")),
         "source_lock": bool(profile.get("source_lock")),
         "grade": grade,
+        "light_mode": grade == "一般",
         "stop_set": stop_set,
         "stop_list": stop_list_path,
         "turn_seq": 0,
@@ -1657,31 +1663,33 @@ def 依据(args) -> int:
 
 def 收口(args) -> int:
     root = Path(args.task_root).resolve()
-    progress = read_progress(root)
-    steps = progress.get("steps") or {}
-    if not steps:
-        print("没有步骤进度；收口前先跑开工与发卡")
-        return 1
-    pending = [sid for sid, rec in steps.items() if rec.get("status") != "passed"]
-    if pending:
-        print("收口前仍有未过步：" + "、".join(sorted(pending)))
-        return 1
-    audit = (Path(__file__).resolve().parents[1] / "01-命令入口" / "02-批次管理.py")
-    if audit.is_file():
-        cp = run_process([sys.executable, str(audit), "审计", str(root)], timeout=30)
-        if cp.returncode != 0:
-            print("收口前状态审计未过：\n" + (cp.stdout or cp.stderr or "").strip())
+    light = bool(read_json_file(root / "批次状态.json").get("light_mode"))
+    if not light:
+        progress = read_progress(root)
+        steps = progress.get("steps") or {}
+        if not steps:
+            print("没有步骤进度；收口前先跑开工与发卡")
             return 1
-    hist = root / "提交历史.jsonl"
-    if hist.is_file():
-        done = any(
-            rec.get("event") == "commit" and rec.get("status") == "done"
-            and str(rec.get("work_item")) == str(args.work_item)
-            for rec in Ledger(hist).load()
-        )
-        if not done:
-            print("收口前没有本工作项的 done 提交；先提交再收口")
+        pending = [sid for sid, rec in steps.items() if rec.get("status") != "passed"]
+        if pending:
+            print("收口前仍有未过步：" + "、".join(sorted(pending)))
             return 1
+        audit = (Path(__file__).resolve().parents[1] / "01-命令入口" / "02-批次管理.py")
+        if audit.is_file():
+            cp = run_process([sys.executable, str(audit), "审计", str(root)], timeout=30)
+            if cp.returncode != 0:
+                print("收口前状态审计未过：\n" + (cp.stdout or cp.stderr or "").strip())
+                return 1
+        hist = root / "提交历史.jsonl"
+        if hist.is_file():
+            done = any(
+                rec.get("event") == "commit" and rec.get("status") == "done"
+                and str(rec.get("work_item")) == str(args.work_item)
+                for rec in Ledger(hist).load()
+            )
+            if not done:
+                print("收口前没有本工作项的 done 提交；先提交再收口")
+                return 1
     if not complete_item(root, args.work_item, args.confirmer.strip(),
                          args.evidence.strip()):
         print(f"工作项不存在：{args.work_item}")
@@ -2289,9 +2297,11 @@ def _main_拟案() -> int:
     """主模型按语义分析结果拟开工确认卡；本命令只校验枚举、指纹、路径与七件，不做语义推断。"""
     ensure_utf8()
     ap = argparse.ArgumentParser()
+    ap.add_argument("--kind", default="编制", choices=["编制", "修订", "维护"], help="申请性质")
     ap.add_argument("--type", dest="typ", default="", help="类型绑定 id、类型名、路由行，或「其他」")
     ap.add_argument("--level", default="良好", help="质量等级：优加、优秀、良好、合格、一般")
     ap.add_argument("--doc", default="", help="所写文档路径，相对仓库根或绝对路径")
+    ap.add_argument("--files", default="", help="维护申请要改的文件清单，用分号、逗号或顿号分隔")
     ap.add_argument("--task-root", default="", help="任务根；缺省按文档名与当日日期取")
     ap.add_argument("--batch", default="", help="批次名；缺省同任务根名")
     ap.add_argument("--prompt", default="", help="原话；缺省读提示词前置钩子留下的待拟案原话")
@@ -2307,6 +2317,39 @@ def _main_拟案() -> int:
     pending_prompt = read_analysis_pending() or {}
     prompt = args.prompt.strip() or str(pending_prompt.get("prompt") or "")
     sid = args.session_id.strip() or str(pending_prompt.get("session_id") or "")
+    kind = str(args.kind or "编制").strip()
+    if kind == "维护":
+        raw = str(args.files or "").replace("；", ";").replace("，", ";").replace("、", ";").replace(",", ";")
+        items = [x.strip().strip("`") for x in raw.split(";") if x.strip()]
+        if not items:
+            print("维护申请缺 --files：请列出要改的文件")
+            return 2
+        files = []
+        for x in items:
+            q = Path(x)
+            q = q if q.is_absolute() else ROOT / q
+            files.append(str(q.resolve()))
+        nonce = hashlib.sha256((prompt + sid + "|".join(files)).encode("utf-8")).hexdigest()[:8]
+        rec = {
+            "kind": "维护", "session_id": sid, "files": files, "summary": prompt,
+            "nonce": nonce, "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "expires_at": datetime.now().timestamp() + 600,
+        }
+        if not args.dry_run:
+            write_pending(rec)
+            clear_analysis_pending()
+        print("入口预检：检测到工具/规则维护申请。")
+        print("是否批准按下列清单修改文件？")
+        print("性质：维护")
+        print("文件：")
+        for fp in files:
+            try:
+                print("  - " + str(Path(fp).relative_to(ROOT)))
+            except Exception:
+                print("  - " + fp)
+        print("说明：" + (prompt[:120] or "（未记原话）"))
+        print("回复「是」批准；回复「不是」取消；或直接说改哪几件。")
+        return 0
     if not prompt:
         print("无待拟案原话：先由提示词前置钩子记下原话，或传 --prompt")
         return 2
@@ -2314,9 +2357,6 @@ def _main_拟案() -> int:
     if level not in ("优加", "优秀", "良好", "合格", "一般"):
         print("质量等级不合法：" + level + "；可用：优加、优秀、良好、合格、一般")
         return 2
-    if level in ("合格", "一般"):
-        print(f"等级 {level} 不开批次，无需拟案。")
-        return 0
     doc = args.doc.strip()
     if not doc:
         print("缺 --doc：请按原话或用户答复写明所写文档路径")
@@ -2357,6 +2397,7 @@ def _main_拟案() -> int:
     missing = check_seven(root)
     nonce = hashlib.sha256((prompt + sid).encode("utf-8")).hexdigest()[:8]
     rec = {
+        "kind": kind,
         "session_id": sid,
         "guide": guide,
         "guide_name": gname,
@@ -2388,6 +2429,7 @@ def main(argv: list[str] | None = None) -> int:
         "开工": _main_开工,
         "发卡": _main_发卡,
         "拟案": _main_拟案,
+        "申请": _main_拟案,
         "确认": _main_确认,
         "提交": (_main_提交文档, "prefix"),
         "并稿": (_main_提交文档, "prefix"),

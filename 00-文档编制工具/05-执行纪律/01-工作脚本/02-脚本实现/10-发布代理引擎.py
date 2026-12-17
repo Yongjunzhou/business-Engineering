@@ -354,7 +354,8 @@ def _main_发布正本() -> int:
             return fail("not_in_whitelist", why)
 
     stage, sname = stage_of(out)
-    if stage == 2 and not is_infra(out.name) and read_before_write(batch):
+    light_mode = bool(batch.get("light_mode"))
+    if not light_mode and stage == 2 and not is_infra(out.name) and read_before_write(batch):
         step_dir = step_dir_of(task_root, str(payload["step"]))
         if str(batch.get("model_version") or "") == "2.0":
             bad = legacy20.legacy_read_before_write(task_root, step_dir, str(payload["step"]))
@@ -389,7 +390,7 @@ def _main_发布正本() -> int:
                     f"当前文件哈希与登记基线不符：{sha8(out)} ≠ {base}")
 
     read_id = last_read_id(task_root, str(payload["step"]))
-    if not read_id:
+    if not read_id and not light_mode:
         return fail("no_read", "本步没有取引事件；先取引句再发布")
 
     expected_nonce = str(batch.get("nonce") or "").strip()

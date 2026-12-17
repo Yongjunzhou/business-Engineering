@@ -4,7 +4,7 @@
   "model_version": "3.0",
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-    "fp": "b2befba8",
+    "fp": "eb4626e4",
     "lines": 2109,
     "section_anchor": ""
   },
@@ -21,7 +21,7 @@
   "binding": {
     "base": {
       "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-      "fp": "b2befba8",
+      "fp": "eb4626e4",
       "steps": 7,
       "section_anchor": ""
     },
@@ -162,7 +162,7 @@
     "7": "T-13"
   },
   "count": 20,
-  "confirmed_at": "2026-12-17T20:49:39",
+  "confirmed_at": "2026-12-17T21:26:58",
   "confirmed_by": "用户",
   "steps": [
     {

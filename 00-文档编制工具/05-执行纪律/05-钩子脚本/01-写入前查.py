@@ -448,6 +448,12 @@ def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -
     if root and not management_target(target, root):
         return deny("未开工：任务根已有入口文件；先跑 批次管理 开工；"
                     "要按次豁免，请确认人答同意、好、OK 或继续。")
+    if is_under(target, ROOT) and not is_under(target, ROOT / ".ai-agent"):
+        from 提示词模型 import read_approved_list
+        approved = {str(Path(x).resolve()) for x in (read_approved_list().get("files") or [])}
+        if str(target.resolve()) not in approved:
+            return deny("未申请：改仓库文件前先运行 批次管理 拟案/申请（修订或维护），"
+                        "待用户答「是」形成批准清单后再写。")
     return 0
 
 

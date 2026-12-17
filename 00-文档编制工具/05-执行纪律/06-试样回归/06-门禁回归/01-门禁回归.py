@@ -333,7 +333,7 @@ def main() -> int:
     bad += case("00 未开工提醒", 0, root, HOOK00,
                 {"cwd": str(root)}, check_out="未开工")
     root = make_root()
-    bad += case("01 豁免-工具目录", 0, root, HOOK01,
+    bad += case("01 未申请-工具目录", 2, root, HOOK01,
                 file_payload(root, REPO / "00-文档编制工具" / "05-执行纪律" / "00-说明文档.md"))
     root = make_root()
     bad += case("01 豁免-/dev/null", 0, root, HOOK01,

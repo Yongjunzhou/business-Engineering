@@ -103,6 +103,8 @@ NON_USER_NOTICE = re.compile(
 
 PENDING = ROOT / ".ai-agent" / "work" / ".运行态" / "开工确认.json"
 ANALYSIS_PENDING = ROOT / ".ai-agent" / "work" / ".运行态" / "待拟案.json"
+WORKSPACE_BASELINE = ROOT / ".ai-agent" / "work" / ".运行态" / "工作区基线.json"
+APPROVED_LIST = ROOT / ".ai-agent" / "work" / ".运行态" / "批准清单.json"
 PENDING_TTL = 600
 
 GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
@@ -116,7 +118,7 @@ GUIDE_ALIASES = (
     (re.compile(r"分层与调用接口"), "04"),
 )
 
-AFFIRM = re.compile(r"^(是|好|可以|同意|开工|确认|行|ok|OK)[。！!，,\s]*$")
+AFFIRM = re.compile(r"^(是|好|好的|可以|同意|开工|确认|行|开始|开始改|ok|OK)[。！!，,\s]*$")
 DENY = re.compile(r"^(不是|不|取消|不开工|暂不|先不|否)[。！!，,\s]*$")
 DOC_RE = re.compile(r"[\w\-./一-鿿]+\.md")
 
@@ -184,6 +186,79 @@ def clear_analysis_pending() -> None:
         ANALYSIS_PENDING.unlink()
     except Exception:
         return
+
+
+def workspace_snapshot() -> dict:
+    """当前工作区里未提交改动与新件的指纹简表，供收工对账。"""
+    out: dict[str, str] = {}
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(ROOT), "status", "--porcelain", "-uall"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
+    except Exception:
+        return out
+    for line in (r.stdout or "").splitlines():
+        if len(line) < 4:
+            continue
+        path = line[3:].strip()
+        if " -> " in path:
+            path = path.split(" -> ", 1)[1]
+        path = path.strip().strip('"')
+        p = Path(path)
+        p = p if p.is_absolute() else ROOT / p
+        if p.is_file():
+            try:
+                out[str(p.resolve().relative_to(ROOT)).replace("\\", "/")] = hashlib.sha256(p.read_bytes()).hexdigest()[:16]
+            except Exception:
+                out[path] = ""
+        else:
+            out[path] = "missing"
+    return out
+
+
+def write_workspace_baseline(session_id: str = "") -> None:
+    try:
+        WORKSPACE_BASELINE.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write_text(WORKSPACE_BASELINE, json.dumps(
+            {"session_id": str(session_id or ""),
+             "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+             "files": workspace_snapshot()},
+            ensure_ascii=False, indent=2))
+    except Exception:
+        return
+
+
+def read_workspace_baseline() -> dict:
+    try:
+        rec = json.loads(WORKSPACE_BASELINE.read_text(encoding="utf-8"))
+        return rec if isinstance(rec, dict) else {}
+    except Exception:
+        return {}
+
+
+def read_approved_list() -> dict:
+    try:
+        rec = json.loads(APPROVED_LIST.read_text(encoding="utf-8"))
+        if float(rec.get("expires_at") or 0) < time.time():
+            return {}
+        return rec if isinstance(rec, dict) else {}
+    except Exception:
+        return {}
+
+
+def write_approved_list(files: list, nonce: str = "") -> dict:
+    rec = {
+        "files": [str(f) for f in files],
+        "nonce": str(nonce),
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "expires_at": time.time() + 28800,
+    }
+    try:
+        APPROVED_LIST.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write_text(APPROVED_LIST, json.dumps(rec, ensure_ascii=False, indent=2))
+    except Exception:
+        return {}
+    return rec
 
 
 def clean_prompt(prompt: str) -> str:
@@ -501,6 +576,7 @@ def confirmation_card(rec: dict) -> str:
     lines = ["入口预检：检测到依据指南编制文档的任务。",
              "是否严格按照作业指南编制文档？",
              f"主指南：{rec['guide_name']}",
+             f"性质：{rec.get('kind') or '编制'}",
              f"路由行：{rec.get('route_row') or '其他'}",
              f"类型绑定：{((rec.get('binding') or {}).get('binding_id') or '无')}",
              f"文档：{rec['doc'] or '未定，请指明路径'}",

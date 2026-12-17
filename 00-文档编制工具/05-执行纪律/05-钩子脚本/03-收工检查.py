@@ -36,6 +36,8 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     step_dir = Path(str(st.get("step_dir") or ""))
     step = str(st.get("current_step") or "")
     phase = str(st.get("phase") or "待读依据")
+    if st.get("light_mode"):
+        return 0
 
     limit = 模型30.review_round_limit(st)
 
@@ -121,8 +123,9 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     card = step_dir / "路由卡.md"
     if not card.is_file():
         return block(f"步 {step} 缺路由卡；先按 批次管理 开工 或 批次管理 发卡")
-    if "本步产出将接受独立审查" not in read_text(card):
-        return block(f"步 {step} 路由卡缺「本步产出将接受独立审查」栏；按 00 号 6.8 重发步骤卡")
+    card_text = read_text(card)
+    if not any(k in card_text for k in ("本步产出将接受独立审查", "本步产出不设独立审查")):
+        return block(f"步 {step} 路由卡缺审查栏；按 00 号 6.8 重发步骤卡")
 
     if phase == "已通过":
         if st.get("stop_waiting"):
@@ -160,6 +163,9 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         if r.returncode != 0:
             tail = [x for x in (r.stdout or r.stderr or "").splitlines() if x.strip()][-8:]
             return block("步 %s 五查未过，先改再收工：\n%s" % (step, "\n".join(tail)))
+        if str(st.get("grade") or "").strip() in ("一般", "合格"):
+            finish_pass()
+            return finish_turn(f"步 {step} 等级{st.get('grade')}不设关末审查，机械关已过，进入下一阶段。")
         plan = 模型30.review_plan_path(st)
         if plan is None:
             return block(f"步 {step} 缺审查拆分方案（模板 D-5-5）；先写审查拆分方案并随快照冻结再收工。")
@@ -283,6 +289,29 @@ def main() -> int:
         if task_root and not (task_root / "批次状态.json").is_file():
             print("有入口文件但无活动批次；先跑 批次管理 开工；"
                   "要按次豁免，请确认人答同意、好、OK 或继续。", file=sys.stderr)
+            return 2
+        from 提示词模型 import (
+            ROOT as _ROOT, read_approved_list, read_workspace_baseline,
+            workspace_snapshot, write_workspace_baseline,
+        )
+        base = read_workspace_baseline()
+        if not base or str(base.get("session_id") or "") != sid:
+            return 0
+        cur = workspace_snapshot()
+        approved = {str(Path(x).resolve()) for x in (read_approved_list().get("files") or [])}
+        base_files = base.get("files") or {}
+        bad = []
+        for rel, digest in cur.items():
+            ap = Path(rel)
+            ap = ap if ap.is_absolute() else _ROOT / ap
+            if str(ap.resolve()) in approved:
+                continue
+            if base_files.get(rel) == digest:
+                continue
+            bad.append(rel)
+        if bad:
+            print("收工对账未过：以下改动不在已批准清单：\n- " + "\n- ".join(sorted(bad))
+                  + "\n先按新方案拟案/申请并请用户答「是」，或撤回这些改动。", file=sys.stderr)
             return 2
         return 0
 

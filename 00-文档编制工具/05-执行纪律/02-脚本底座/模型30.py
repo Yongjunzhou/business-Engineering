@@ -1101,6 +1101,8 @@ def compute_snapshot_fp(state: dict) -> str:
 def review_round_limit(state: dict) -> int:
     """按质量等级定独立审查轮次，映射取档型 review_rounds；缺档型按 3 轮。"""
     grade = str((state or {}).get("grade") or "").strip()
+    if grade in ("一般", "合格"):
+        return 0
     try:
         prof = load_profile(str((state or {}).get("profile") or "doc-authoring"))
     except Exception:

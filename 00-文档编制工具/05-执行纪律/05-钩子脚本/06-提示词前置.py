@@ -22,9 +22,9 @@ from _钩子共用 import read_payload  # noqa: E402
 from 段授权模型 import grade_consistency_problem  # noqa: E402
 from 脚本底座 import ROOT  # noqa: E402
 from 提示词模型 import (  # noqa: E402
-    AFFIRM, DENY, NON_USER_NOTICE, check_seven, clear_pending, list_binding_ids,
+    AFFIRM, DENY, NON_USER_NOTICE, check_seven, clear_pending,
     precheck_active, read_pending, record_prompt, start_batch, task_root_from,
-    write_analysis_pending,
+    write_analysis_pending, write_approved_list, write_workspace_baseline,
 )
 
 
@@ -47,6 +47,11 @@ def main() -> int:
             print("入口预检：已取消，不开工。")
             return 0
         if AFFIRM.match(s):
+            if str(pend.get("kind") or "") == "维护":
+                rec = write_approved_list(pend.get("files") or [], str(pend.get("nonce") or ""))
+                clear_pending()
+                print("入口预检：维护申请已批准；批准文件：" + "、".join(rec.get("files") or []))
+                return 0
             missing = check_seven(Path(pend["task_root"]))
             if missing:
                 print("入口预检：七件缺 " + "、".join(missing) + "；未开工。")
@@ -62,17 +67,16 @@ def main() -> int:
         st = {}
     if not st.get("active"):
         write_analysis_pending(data)
-        print("入口预检：当前无活动批次。")
-        print("【给模型】先分析用户这句话是否为编制文档任务。")
-        print("若是：先定类型绑定（可用：" + "、".join(list_binding_ids())
-              + "；或「其他」）、质量等级、所写文档路径与素材，再运行：")
-        print("python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/02-批次管理.py "
-              "拟案 --type <绑定 id 或 其他> --level <等级> --doc <文档路径>")
-        print("然后把该命令输出的确认卡原样复述给用户，等用户答复后再继续；不得先写文件或开工。")
-        if pend and pend.get("session_id") == sid:
-            print("【给模型】已有待确认案（.ai-agent/work/.运行态/开工确认.json）；"
-                  "若这句话是改项，按原案与新说法重新拟案，不得直接开工。")
-        print("若不是编制任务：按普通对话回复，不调用拟案。")
+        write_workspace_baseline(sid)
+        return 0
+    if st.get("light_mode"):
+        task_root = str(st.get("task_root") or root)
+        outs = "、".join(str(x) for x in (st.get("allowed_outputs") or []))
+        print(f"入口预检：等级一般｜轻量模式｜批次 {st.get('batch', '')}")
+        print("【给模型】一般级只使用范例：不读条款、不走七步、不出过程件。")
+        print(f"暂存稿写到 {task_root}/临时/，再用 发布代理 正本 发布到：{outs}"
+              f"（--step {st.get('current_step', '1')} --from 暂存稿 --out 产出 --task-root {task_root}）。")
+        print("写完按用户要求交付或收口；需要时用 批次管理 关闭 或 释放。")
         return 0
     marker = root / "指南执行.json"
     if not marker.is_file():
