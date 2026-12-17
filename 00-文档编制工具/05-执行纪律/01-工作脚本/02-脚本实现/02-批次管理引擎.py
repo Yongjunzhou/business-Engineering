@@ -332,11 +332,11 @@ def _main_开工() -> int:
             print(str(exc))
             return 2
     elif args.route_row == "其他":
-        manifest_path = manifest_path_for(guide, TOOL_DIR, "base")
+        manifest_path = manifest_path_for(guide, TOOL_DIR)
     else:
         local = Path(args.task_root).resolve() / "清单" / "执行清单.json"
         manifest_path = (local if local.is_file()
-                         else manifest_path_for(guide, TOOL_DIR, profile.get("mode", "base")))
+                         else manifest_path_for(guide, TOOL_DIR))
     if not manifest_path.is_file():
         print(f"步骤执行清单不存在：{manifest_path}；"
               "主笔重跑 清单接入 解析 与 清单接入 合成，确认人重签；批次管理 开工 只核不编")

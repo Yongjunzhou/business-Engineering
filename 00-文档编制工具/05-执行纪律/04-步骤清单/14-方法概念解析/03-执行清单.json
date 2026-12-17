@@ -11,9 +11,9 @@
   "profile": "doc-authoring",
   "type_binding": {
     "binding_path": "00-文档编制工具\\05-执行纪律\\03-判据参数\\13-类型绑定\\02-方法概念解析.json",
-    "binding_fp": "03f7a77e",
+    "binding_fp": "623cac71",
     "manual_path": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md",
-    "manual_fp": "1b11be22",
+    "manual_fp": "77a1b2ec",
     "step_list_dir": "04-步骤清单/14-方法概念解析"
   },
   "binding": {
@@ -25,7 +25,7 @@
     },
     "owner": {
       "path": "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md",
-      "fp": "1b11be22",
+      "fp": "77a1b2ec",
       "steps": 13,
       "section_anchor": "1bbac9a7"
     },
@@ -112,7 +112,7 @@
   },
   "effective_profile": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/04-有效档型.json",
-    "fp": "dcb7930f"
+    "fp": "530c4324"
   },
   "stage_blocks": {
     "1": [
@@ -160,7 +160,7 @@
     "7": "T-13"
   },
   "count": 20,
-  "confirmed_at": "2026-12-17T13:34:38",
+  "confirmed_at": "2026-12-17T14:18:43",
   "confirmed_by": "用户",
   "steps": [
     {

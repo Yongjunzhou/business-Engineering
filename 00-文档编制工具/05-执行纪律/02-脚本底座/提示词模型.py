@@ -106,30 +106,6 @@ PENDING_TTL = 600
 
 GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
 
-GUIDES = (
-    (re.compile(r"方法与概念解析|概念解析|解析报告"),
-     "00-文档编制工具/00-指南手册/14-方法与概念解析编制手册.md",
-     "14 号《方法与概念解析编制手册》"),
-    (re.compile(r"研究报告"),
-     "00-文档编制工具/00-指南手册/11-通用研究报告编制手册.md",
-     "11 号《通用研究报告编制手册》"),
-    (re.compile(r"问题与方案"),
-     "00-文档编制工具/00-指南手册/15-问题与方案报告编制手册.md",
-     "15 号《问题与方案报告编制手册》"),
-    (re.compile(r"产品数据规范"),
-     "00-文档编制工具/00-指南手册/12-产品数据规范编制手册.md",
-     "12 号《产品数据规范编制手册》"),
-    (re.compile(r"产品数据"),
-     "00-文档编制工具/00-指南手册/13-产品数据范例编制手册.md",
-     "13 号《产品数据范例编制手册》"),
-    (re.compile(r"书稿|第[一二三四五六七八九十\d]+章"),
-     "00-文档编制工具/00-指南手册/51-通用书稿逐章编制手册.md",
-     "51 号《通用书稿逐章编制手册》"),
-    (re.compile(r"skill|技能包"),
-     "00-文档编制工具/00-指南手册/16-人类与AI共用skill编制手册.md",
-     "16 号《人类与AI共用skill编制手册》"),
-)
-
 # 指南名称词到手册文件的映射；编号写法另由目录扫描解析。
 GUIDE_ALIASES = (
     (re.compile(r"通用指南|文档编制通用指南|00\s*号"), "00"),
@@ -228,9 +204,6 @@ def resolve_manual(text: str, catalog: dict[str, tuple[str, str, Path]]) -> tupl
     for pat, num in GUIDE_ALIASES:
         if pat.search(text) and num in catalog:
             return catalog[num][0], catalog[num][1]
-    for pat, path, name in GUIDES:
-        if pat.search(text):
-            return path, name
     return None
 
 
@@ -370,6 +343,10 @@ def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
             "variant": str(route.get("variant") or ""),
             "step_list_dir": str(bdata.get("step_list_dir") or ""),
         }
+    elif not guide:
+        # 类型不明的「其他」行无绑定：以 00 号为主指南，由主笔开工时填七样参数与阶段产出表。
+        guide = "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
+        gname = "00 号《文档编制通用指南》"
     doc_abs, doc_show = infer_doc(prompt, cwd)
     m = re.search(r"(?:名称为|名称是|报告名[为是]?)\s*([^，。；\n]+)", text)
     if m:

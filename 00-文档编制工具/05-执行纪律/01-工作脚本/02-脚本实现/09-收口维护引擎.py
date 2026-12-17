@@ -1320,7 +1320,7 @@ def _main_规则对账() -> int:
 
 GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
 _M3 = TOOL_DIR / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
-MANIFEST = _M3 if _M3.is_file() else TOOL_DIR / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"
+MANIFEST = _M3
 OUT = TOOL_DIR / "04-步骤清单" / "00-通用指南" / "02-追溯边表.json"
 TYPE_REG = TOOL_DIR / "03-判据参数" / "06-承重件类型" / "01-承重件类型.json"
 RULE_REG = TOOL_DIR / "03-判据参数" / "08-规则登记" / "01-规则登记.json"

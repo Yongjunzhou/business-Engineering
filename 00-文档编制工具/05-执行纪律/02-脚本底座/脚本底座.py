@@ -357,6 +357,7 @@ def find_entry_file(task_root) -> Path | None:
 
 
 RULE_REGISTRY_PATH = TOOL_DIR / "03-判据参数" / "09-规则归属" / "01-规则归属.json"
+RULE_REGISTRY_LEGACY_PATH = TOOL_DIR / "03-判据参数" / "09-规则归属" / "02-旧49步规则归属.json"
 
 
 def load_rule_registry() -> dict:
@@ -376,10 +377,18 @@ def required_rules(step: str) -> list[dict]:
         return []
     rules = d.get("output_rules") or {}
     if rules:
-        items = list((rules.get("steps") or {}).get(step) or [])
+        steps_map = rules.get("steps") or {}
+        if not steps_map and RULE_REGISTRY_LEGACY_PATH.is_file():
+            legacy = read_json_file(RULE_REGISTRY_LEGACY_PATH)
+            steps_map = legacy.get("steps") or {}
+        items = list(steps_map.get(step) or [])
         items += list((rules.get("prefix") or {}).get(str(step).split(".")[0]) or [])
     else:
-        items = list((d.get("steps") or {}).get(step) or [])
+        steps_map = d.get("steps") or {}
+        if not steps_map and RULE_REGISTRY_LEGACY_PATH.is_file():
+            legacy = read_json_file(RULE_REGISTRY_LEGACY_PATH)
+            steps_map = legacy.get("steps") or {}
+        items = list(steps_map.get(step) or [])
         items += list((d.get("prefix_rules") or {}).get(str(step).split(".")[0]) or [])
     merged: dict[str, str] = {}
     for r in items:
@@ -1155,24 +1164,16 @@ def step_list_dir(guide: Path, tool_dir: Path | None = None) -> Path:
     return (tool_dir or TOOL_DIR) / "04-步骤清单" / step_list_name(guide)
 
 
-def manifest_path_for(guide: Path, tool_dir: Path | None = None, mode: str = "base") -> Path:
-    base = (tool_dir or TOOL_DIR) / "04-步骤清单"
+def manifest_path_for(guide: Path, tool_dir: Path | None = None) -> Path:
+    """按 00 号指南求默认执行清单：03-执行清单 优先，其次 01-来源清单-模型3.0；旧 guide 分支已删。"""
     d = step_list_dir(guide, tool_dir)
-    if mode == "extend" or (d / "02-合成绑定表.json").is_file():
-        return d / "03-执行清单.json"
     composed = d / "03-执行清单.json"
     if composed.is_file():
         return composed
     source3 = d / "01-来源清单-模型3.0.json"
     if source3.is_file():
         return source3
-    source = d / "01-来源清单.json"
-    if source.is_file():
-        return source
-    composed = base / f"{guide.stem}-执行清单.json"
-    if composed.is_file():
-        return composed
-    return base / f"{guide.stem}.json"
+    return d / "03-执行清单.json"
 
 
 def step_by_id(manifest: dict, step_id: str) -> dict | None:

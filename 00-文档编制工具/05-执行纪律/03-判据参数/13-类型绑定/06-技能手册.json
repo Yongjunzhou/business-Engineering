@@ -10,8 +10,8 @@
   },
   "manual": {
     "path": "00-文档编制工具/00-指南手册/16-人类与AI共用skill编制手册.md",
-    "version": "第 2 版",
-    "fp": "d41ad61b",
+    "version": "第 3 版",
+    "fp": "9eaea6a8",
     "lines": 1282
   },
   "step_list_dir": "04-步骤清单/16-技能手册",
@@ -818,5 +818,5 @@
       "section_anchor": "B.15 交付单"
     }
   ],
-  "generated_at": "2026-12-17T13:26:15"
+  "generated_at": "2026-12-17T14:18:44"
 }

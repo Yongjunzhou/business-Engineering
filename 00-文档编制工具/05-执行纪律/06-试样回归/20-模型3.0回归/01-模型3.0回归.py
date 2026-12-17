@@ -701,12 +701,19 @@ def case_model20_unchanged() -> tuple[bool, str]:
         "m28", TOOL / "01-工作脚本" / "02-脚本实现" / "01-清单接入引擎.py")
     m28 = importlib.util.module_from_spec(spec28)
     spec28.loader.exec_module(m28)
-    old = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单.json"
+    tmp = Path(tempfile.mkdtemp(prefix="m30-m20-"))
     try:
-        m28.check_source(json.loads(old.read_text(encoding="utf-8")), "base")
+        guide = legacy_fx.write_guide(tmp / "旧版指南.md")
+        manifest = legacy_fx.build_manifest(guide)
+        guide.write_text(
+            legacy_fx.GUIDE_TEXT.replace("开工先读用户提示词", "开工先读用户提示词（改）"),
+            encoding="utf-8")
+        m28.check_source(manifest, "base")
         ok2 = True
     except Exception:
         ok2 = False
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     return ok1 and ok2, f"model20_rc={r.returncode} compat={ok2}"
 
 
@@ -816,14 +823,21 @@ def case_s3_parse13_default() -> tuple[bool, str]:
 
 
 def case_s3_hash_sets() -> tuple[bool, str]:
-    """哈希按版本分集：3.0 独占文件不入 2.0 集，legacy20 不入 3.0 集。"""
+    """哈希按版本分集：3.0 独占文件不入 2.0 集，legacy20 不入 3.0 集；旧试点档型已删。"""
     import 脚本底座  # noqa: E402
     f3 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("3.0")}
     f2 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("2.0")}
+    old_profiles = ("03-判据参数/01-通用指南", "03-判据参数/02-报告手册", "03-判据参数/05-规格数据")
     ok = ("02-脚本底座/模型30.py" in f3 and "02-脚本底座/模型30.py" in f2
           and "02-脚本底座/legacy20.py" in f2 and "02-脚本底座/legacy20.py" not in f3
           and "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json" in f3
           and "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json" not in f2
+          and "04-步骤清单/00-通用指南/01-来源清单.json" not in f3 | f2
+          and "03-判据参数/09-规则归属/02-旧49步规则归属.json" not in f3
+          and "03-判据参数/09-规则归属/02-旧49步规则归属.json" in f2
+          and not any(x.startswith(old_profiles) for x in f3 | f2)
+          and not any((TOOL / x).exists() for x in old_profiles + (
+              "04-步骤清单/00-通用指南/01-来源清单.json",))
           and "04-步骤清单/10-报告手册/03-执行清单.json" not in f2
           and "04-步骤清单/10-报告手册/03-执行清单.json" not in f3
           and not any(x.startswith("03-判据参数/13-类型绑定") for x in f3 | f2)
@@ -866,7 +880,7 @@ def case_s3_hash_isolation() -> tuple[bool, str]:
 
 
 def case_s3_default_start() -> tuple[bool, str]:
-    """manifest_path_for 对 00 号默认解析到 3.0 清单；11 不带 --manifest 可开工。"""
+    """manifest_path_for 对 00 号默认解析到 3.0 清单；其他行不带 --manifest 可开工。"""
     import 脚本底座  # noqa: E402
     mp = 脚本底座.manifest_path_for(GUIDE)
     if mp.name != "01-来源清单-模型3.0.json":
