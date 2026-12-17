@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -17,21 +18,20 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
 REPO = TOOL.parents[1]
-GUIDE = TOOL / "90-设计文档" / "41-模型1.0旧版归档" / "00-文档编制通用指南-v3.37.md"
-MANIFEST = BASE / "夹具清单-模型2.0.json"
 S11 = TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"
+
+_spec = importlib.util.spec_from_file_location(
+    "legacy_fixture", BASE / "02-旧版夹具.py")
+fx = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(fx)
 
 
 def run_pilot(name: str, mutate, want: int, must: str = "") -> int:
-    base = GUIDE.read_text(encoding="utf-8")
-    man = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    base = fx.GUIDE_TEXT
     tmp = Path(tempfile.mkdtemp(prefix="anchor-"))
     g = tmp / "guide.md"
     g.write_text(mutate(base), encoding="utf-8")
-    m = json.loads(json.dumps(man))
-    m["guide"]["path"] = str(g)
-    for s in m["steps"]:
-        s["source"] = str(g)
+    m = fx.build_manifest(g, base)
     mp = tmp / "manifest.json"
     mp.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
     root = tmp / "root"
@@ -39,7 +39,7 @@ def run_pilot(name: str, mutate, want: int, must: str = "") -> int:
     (root / "入口文件.md").write_text(
         "# 入口文件\n\n| 栏目 | 填写内容 |\n|---|---|\n"
         "| 质量等级 | 良好 |\n"
-        "| 预算与范围 | 可用时间：1 天；可验证步数：49；质量上限：良好 |\n\n"
+        "| 预算与范围 | 可用时间：1 天；可验证步数：3；质量上限：良好 |\n\n"
         "| 位置 | 类型 | 停点判定 | 触发条件 | 确认角色 | 展示内容 | 记录落点 | 授权事件 | 实名记录 | 结果件指纹 |\n"
         "|---|---|---|---|---|---|---|---|---|---|\n"
         "| 7.4 | 最终验收 | 停 | | 确认人 | | | 验收 | | |\n",

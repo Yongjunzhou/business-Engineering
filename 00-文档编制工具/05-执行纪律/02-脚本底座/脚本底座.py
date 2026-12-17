@@ -233,9 +233,8 @@ def step_table_anchor(text: str) -> str:
     return ""
 
 def archived_step_table_anchor() -> str:
-    """v4.0 已移走 2.0 步骤表；旧 2.0 清单按留档文件步骤表锚兼容。"""
-    p = ROOT / "00-文档编制工具/05-执行纪律/90-设计文档" / "41-模型1.0旧版归档" / "00-文档编制通用指南-v3.37-附录CD留档.md"
-    return step_table_anchor(read_text(p)) if p.is_file() else ""
+    """v4.0 已移走 2.0 步骤表；旧 2.0 清单按旧步骤表锚常量兼容，旧指南只留 git 历史。"""
+    return "d659b275"
 
 
 def sha8(path) -> str:

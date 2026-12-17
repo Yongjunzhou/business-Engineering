@@ -32,6 +32,11 @@ GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通
 sys.path.insert(0, str(TOOL / "02-脚本底座"))
 import 模型30  # noqa: E402
 
+_LF_SPEC = importlib.util.spec_from_file_location(
+    "legacy_fixture", TOOL / "06-试样回归" / "10-锚冻结" / "02-旧版夹具.py")
+legacy_fx = importlib.util.module_from_spec(_LF_SPEC)
+_LF_SPEC.loader.exec_module(legacy_fx)
+
 
 def run(args, **kw):
     return subprocess.run([sys.executable] + [str(x) for x in args],
@@ -760,29 +765,23 @@ def case_subagent_gate_v3() -> tuple[bool, str]:
 
 def case_s3_legacy_gate() -> tuple[bool, str]:
     """模型 2.0 清单新开批次无 --legacy20 被拒；显式 legacy 开关放行。"""
-    arch = TOOL / "90-设计文档" / "41-模型1.0旧版归档" / "00-文档编制通用指南-v3.37.md"
-    fix = TOOL / "06-试样回归" / "10-锚冻结" / "夹具清单-模型2.0.json"
-    if not (arch.is_file() and fix.is_file()):
-        return False, "缺归档指南或夹具清单"
     tmp = Path(tempfile.mkdtemp(prefix="s3-gate-")).resolve()
     try:
         root = tmp / "root"
         root.mkdir()
         (root / "入口文件.md").write_text(
             "# 入口文件\n\n| 栏目 | 填写内容 |\n|---|---|\n"
-            "| 质量等级 | 良好 |\n| 预算与范围 | 可用时间：1 天；可验证步数：49；质量上限：良好 |\n\n"
+            "| 质量等级 | 良好 |\n| 预算与范围 | 可用时间：1 天；可验证步数：3；质量上限：良好 |\n\n"
             "| 位置 | 类型 | 停点判定 | 触发条件 | 确认角色 | 展示内容 | 记录落点 | 授权事件 | 实名记录 | 结果件指纹 |\n"
             "|---|---|---|---|---|---|---|---|---|---|\n"
             "| 7.4 | 最终验收 | 停 | | 确认人 | | | 验收 | | |\n",
             encoding="utf-8")
-        m = json.loads(fix.read_text(encoding="utf-8"))
-        m["guide"]["path"] = str(arch)
-        for s in m.get("steps", []):
-            s["source"] = str(arch)
+        guide = legacy_fx.write_guide(tmp / "旧版指南.md")
+        m = legacy_fx.build_manifest(guide)
         mp = tmp / "manifest.json"
         mp.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
         cmd = [str(TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"), "开工",
-               "--guide", str(arch), "--profile", "doc-authoring", "--batch", "p",
+               "--guide", str(guide), "--profile", "doc-authoring", "--batch", "p",
                "--task-root", str(root), "--output", "x.md", "--manifest", str(mp)]
         r1 = run(cmd)
         ok1 = r1.returncode == 2 and "已冻结" in ((r1.stdout or "") + (r1.stderr or ""))
@@ -922,16 +921,10 @@ def case_subagent_review_write_limited() -> tuple[bool, str]:
 
 def case_grade_open_gate() -> tuple[bool, str]:
     """开工等级只认良好、优秀、优加；一般、合格不开批次，草稿与 AI 审过稿不作开工等级。"""
-    arch = TOOL / "90-设计文档" / "41-模型1.0旧版归档" / "00-文档编制通用指南-v3.37.md"
-    fix = TOOL / "06-试样回归" / "10-锚冻结" / "夹具清单-模型2.0.json"
-    if not (arch.is_file() and fix.is_file()):
-        return False, "缺归档指南或夹具清单"
     tmp = Path(tempfile.mkdtemp(prefix="s3-grade-")).resolve()
     try:
-        m = json.loads(fix.read_text(encoding="utf-8"))
-        m["guide"]["path"] = str(arch)
-        for s in m.get("steps", []):
-            s["source"] = str(arch)
+        guide = legacy_fx.write_guide(tmp / "旧版指南.md")
+        m = legacy_fx.build_manifest(guide)
         results = {}
         for grade in ("一般", "合格", "草稿", "AI 审过稿", "良好"):
             root = tmp / grade.replace(" ", "_")
@@ -939,7 +932,7 @@ def case_grade_open_gate() -> tuple[bool, str]:
             (root / "入口文件.md").write_text(
                 "# 入口文件\n\n| 栏目 | 填写内容 |\n|---|---|\n"
                 f"| 质量等级 | {grade} |\n"
-                "| 预算与范围 | 可用时间：1 天；可验证步数：49；质量上限：良好 |\n\n"
+                "| 预算与范围 | 可用时间：1 天；可验证步数：3；质量上限：良好 |\n\n"
                 "| 位置 | 类型 | 停点判定 | 触发条件 | 确认角色 | 展示内容 | 记录落点 | 授权事件 | 实名记录 | 结果件指纹 |\n"
                 "|---|---|---|---|---|---|---|---|---|---|\n"
                 "| 7.4 | 最终验收 | 停 | | 确认人 | | | 验收 | | |\n",
@@ -947,7 +940,7 @@ def case_grade_open_gate() -> tuple[bool, str]:
             mp = tmp / f"manifest-{grade.replace(' ', '_')}.json"
             mp.write_text(json.dumps(m, ensure_ascii=False), encoding="utf-8")
             cmd = [str(TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"), "开工",
-                   "--guide", str(arch), "--profile", "doc-authoring", "--batch", "g",
+                   "--guide", str(guide), "--profile", "doc-authoring", "--batch", "g",
                    "--task-root", str(root), "--output", "x.md", "--manifest", str(mp),
                    "--legacy20"]
             r = run(cmd)
