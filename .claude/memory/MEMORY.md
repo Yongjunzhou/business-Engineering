@@ -67,12 +67,12 @@
 - [反馈：16 号 skill 手册按作业指南风格写](feedback-skill-manual-workguide-style.md) — 单字关零命中
 - [通用指南质量等级固定优加](feedback-general-guide-quality-level.md)
 - [方法与概念解析报告框架](feedback-method-concept-report-framework.md) — 14 号
-- **系统工程研究项目（`10-系统工程研究`）**：记忆独立，在 `10-系统工程研究/claude-memory/`；**勿写本项目记忆**。
+- **系统工程研究项目（`10-系统工程`）**：记忆独立，在 `10-系统工程/claude-memory/`；**勿写本项目记忆**。
   - 引文纪律（2026-09-23，跨项目通用）：`feedback-quote-original-and-chinese.md` — 原文＋中译并列、标一手／二手；主项目取证照此办。
-- **投资工程研究（`14-投资工程研究`）**：记忆独立，见其 `claude-memory/`。
-- **现代思维工具研究（`13-现代思维工具研究`）**：记忆独立，见其 `claude-memory/`。
-- **AI 部署研究（`11-AI部署研究`）**：记忆独立，见其 `claude-memory/`。
-- **健康主题研究（`12-健康研究`）**：记忆独立，见其 `claude-memory/`。
+- **投资工程（`14-投资工程`）**：记忆独立，见其 `claude-memory/`。
+- **思维工具（`13-思维工具`）**：记忆独立，见其 `claude-memory/`。
+- **AI 工程（`11-AI工程`）**：记忆独立，见其 `claude-memory/`。
+- **健康主题研究（`12-健康工程`）**：记忆独立，见其 `claude-memory/`。
 - **候选业务池（09-候选业务）**：记忆独立，存 `09-候选业务/claude-memory/`；不是项目。
 - [定案：级名简称](level-name-abbreviations.md) — 首现全称，其后简称
 - [定案：反馈通道单轨](channel-single-track-ruling.md) — 线下标注退役

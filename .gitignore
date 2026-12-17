@@ -37,11 +37,11 @@ node_modules/
 /.ai-agent/work/通用指南-语义毒样-优加/临时/
 /.ai-agent/work/通用指南v3-优加/临时/
 /.ai-agent/work/10手册-第二份/临时/
-10-系统工程研究/.ai-agent/work/*
+10-系统工程/.ai-agent/work/*
 
 # 成书构建：本机浏览器探测出的 puppeteer 配置（随机器而异，不进库）
-10-系统工程研究/03-架构师是个怎样的物种/成书/build/.puppeteer.local.json
+10-系统工程/03-架构师是个怎样的物种/成书/build/.puppeteer.local.json
 
 # 成书构建：表格转图版的中间产物（168 张表图，约 15 MB）
 # 由 build/make-table-images.mjs + typst 本地重生成（秒级、无需浏览器），不进库
-10-系统工程研究/03-架构师是个怎样的物种/成书/build-tblimg/
+10-系统工程/03-架构师是个怎样的物种/成书/build-tblimg/

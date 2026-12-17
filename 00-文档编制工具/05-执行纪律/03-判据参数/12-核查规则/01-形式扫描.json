@@ -86,11 +86,11 @@
     ],
     "SEAL_ONLY": [
       "CLAUDE.md",
-      "10-系统工程研究/CLAUDE.md",
+      "10-系统工程/CLAUDE.md",
       ".claude/skills/doc-authoring/SKILL.md",
       ".claude/skills/next-chapter/SKILL.md",
-      "10-系统工程研究/claude-memory/MEMORY.md",
-      "10-系统工程研究/claude-memory/feedback-步内不停不逐步请示.md"
+      "10-系统工程/claude-memory/MEMORY.md",
+      "10-系统工程/claude-memory/feedback-步内不停不逐步请示.md"
     ],
     "PATTERNS": [
       "停点",
