@@ -14,7 +14,7 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 | `12-健康工程/` | 健康工程 | 研究型 | 健康主题书稿讲读摘录 |
 | `13-思维工具/` | 思维工具 | 研究型 | 思维工具研究，现行 `激励相容/` |
 | `14-投资工程/` | 投资工程 | 产出型 | 材料准备期；播客与访谈转写稿、研究稿落 `00-投资工程研究报告/` |
-| `20-eos-engineering/` | EOS 主线工程 | 主线工程 | 元流水线 → EOS 流水线 → EOS 本体；使用仓库根 `.claude/memory/` |
+| `20-eos-eng/` | EOS 主线工程 | 主线工程 | 元流水线 → EOS 流水线 → EOS 本体；使用仓库根 `.claude/memory/` |
 
 每个项目的导航、工作风格与记忆协议见其目录内的 `CLAUDE.md`；独立项目的记忆位于各自的 `claude-memory/`，与仓库根记忆 `.claude/memory/` 相互独立。
 
@@ -30,5 +30,5 @@ node .ai-agent/tools/check-projects.js            # 复验各项目记忆是否�
 ## 执行路径与提交边界
 
 - **处理某个项目**：工作目录 = 该项目目录，读其 `CLAUDE.md` + `claude-memory/`。
-- **处理主线工程**：工作目录 = 仓库根或 `20-eos-engineering/`，读根 `CLAUDE.md` + `.claude/memory/`。
+- **处理主线工程**：工作目录 = 仓库根或 `20-eos-eng/`，读根 `CLAUDE.md` + `.claude/memory/`。
 - **提交**：主线工程改动与各项目改动分别 commit，message 注明归属；不混提。

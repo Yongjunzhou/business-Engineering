@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-为 Claude Code 提供本仓库的项目上下文和关键文件导航。仓库是 **AOS 业务工程化项目集**——主线工程与各独立项目并列为顶层项目。系统设计方法论完整定义见[通用系统设计规范 v2.5](20-eos-engineering/00-generalspec/01-generalspec-sysdev.md)；仓库定位与阅读路径见 [README.md](README.md)；常用命令见[§十一](#十一常用命令)。
+为 Claude Code 提供本仓库的项目上下文和关键文件导航。仓库是 **AOS 业务工程化项目集**——主线工程与各独立项目并列为顶层项目。系统设计方法论完整定义见[通用系统设计规范 v2.5](20-eos-eng/00-generalspec/01-generalspec-sysdev.md)；仓库定位与阅读路径见 [README.md](README.md)；常用命令见[§十一](#十一常用命令)。
 
 ---
 
@@ -16,9 +16,9 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 
 | 产品 | 说明 | 开发空间 |
 |------|------|---------|
-| **企业运营体系（EOS）** | 被构建和运维的目标系统——企业运营体系的**信息化形态**（流水线类产品），覆盖市场、研发、生产、售后和管理等业务。当前实现形态为可配置平台 | `20-eos-engineering/20-pl4eos/`（设计），`20-eos-engineering/30-eos/`（产品本体） |
-| **EOS 流水线** | 服务于 EOS 全生命周期的流水线，由**设计线**（系统设计）、**开发线**（组件开发）、**集成线**（集成交付）、**运维线**（系统运维）四子线组成。当前仅设计线已完成 | `20-eos-engineering/20-pl4eos/`（流水线构件） |
-| **元流水线** | 开发流水线的流水线；当前输出产品为 EOS 流水线。按四阶段开发：系统设计（已完成）、构件开发/集成交付/系统运维（待扩展） | `20-eos-engineering/10-pl4pl/` |
+| **企业运营体系（EOS）** | 被构建和运维的目标系统——企业运营体系的**信息化形态**（流水线类产品），覆盖市场、研发、生产、售后和管理等业务。当前实现形态为可配置平台 | `20-eos-eng/20-pl4eos/`（设计），`20-eos-eng/30-eos/`（产品本体） |
+| **EOS 流水线** | 服务于 EOS 全生命周期的流水线，由**设计线**（系统设计）、**开发线**（组件开发）、**集成线**（集成交付）、**运维线**（系统运维）四子线组成。当前仅设计线已完成 | `20-eos-eng/20-pl4eos/`（流水线构件） |
+| **元流水线** | 开发流水线的流水线；当前输出产品为 EOS 流水线。按四阶段开发：系统设计（已完成）、构件开发/集成交付/系统运维（待扩展） | `20-eos-eng/10-pl4pl/` |
 
 ### 三层构造链
 
@@ -29,9 +29,9 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 
 | 层 | 内容 | 产出位置 |
 |----|------|---------|
-| **第1层** | 元流水线构建：构建元流水线自身 + 用其设计 EOS 流水线 | `20-eos-engineering/10-pl4pl/` |
-| **第2层** | EOS 流水线构建：展开为各子线的操作规程（准则/指南/AI 辅助/任务定义） | `20-eos-engineering/20-pl4eos/10-pl4eos-subpd-sysdev/` |
-| **第3层** | EOS 构建与运维：使用 EOS 流水线做系统设计（当前）、开发、集成、运维 | `20-eos-engineering/20-pl4eos/` |
+| **第1层** | 元流水线构建：构建元流水线自身 + 用其设计 EOS 流水线 | `20-eos-eng/10-pl4pl/` |
+| **第2层** | EOS 流水线构建：展开为各子线的操作规程（准则/指南/AI 辅助/任务定义） | `20-eos-eng/20-pl4eos/10-pl4eos-subpd-sysdev/` |
+| **第3层** | EOS 构建与运维：使用 EOS 流水线做系统设计（当前）、开发、集成、运维 | `20-eos-eng/20-pl4eos/` |
 
 ### 目录结构
 
@@ -53,7 +53,7 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 13-思维工具/                  # 项目：思维工具（激励相容）
 14-投资工程/                      # 项目：投资工程——材料准备期
 
-20-eos-engineering/                   # 项目：EOS 主线工程
+20-eos-eng/                   # 项目：EOS 主线工程
 ├── 00-generalspec/                   #   通用方法论（独立于三个产品）
 │   ├── 00-doc-conventions.md
 │   ├── 01-generalspec-sysdev.md
@@ -106,14 +106,14 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 
 ## 二、关键设计文件
 
-- [通用系统设计规范 v2.5](20-eos-engineering/00-generalspec/01-generalspec-sysdev.md) — 第一部分（§一~§十 + 附录A~B）：术语体系、四条工程化设计原则、文档结对设计（两阶段工作法）、各层架构末级节点识别方法、业务流程设计（两种 BP 开发方法）、产品架构设计（三独立原则）、系统设计过程（六步工作法）、验收标准、设计检查清单、常见错误与FAQ；第二部分（§十一~§十四 + 附录C~D）：四种设计模式（PACE 维度、选择框架、切换规则）、三种核心设计活动的跨模式差异、通用约束与质量指标、通用指南与产品指南的关系
-- [通用术语对照表 v2.5](20-eos-engineering/00-generalspec/06-generalspec-glossary.md) — 核心术语英中对照
-- [架构基础概念与方法 v3.0](20-eos-engineering/00-generalspec/07-generalspec-architecture-fundamentals.pdf) — 八章+两附录：系统/架构/架构决策/架构视图的定义与原理、设计链四层决策全景、业务架构实践
-- [EOS 流水线系统设计规范 v2.5](20-eos-engineering/20-pl4eos/00-pl4eos-spec/01-pl4eos-spec-sysdev.md) — EOS 产品特有设计规则（平台链/业务链、三层工作层面、端到端业务框架）+ 四种设计模式
-- [元流水线系统设计规范 v1.0（精简版）](20-eos-engineering/10-pl4pl/00-pl4pl-spec/01-pl4pl-spec-sysdev.md)
+- [通用系统设计规范 v2.5](20-eos-eng/00-generalspec/01-generalspec-sysdev.md) — 第一部分（§一~§十 + 附录A~B）：术语体系、四条工程化设计原则、文档结对设计（两阶段工作法）、各层架构末级节点识别方法、业务流程设计（两种 BP 开发方法）、产品架构设计（三独立原则）、系统设计过程（六步工作法）、验收标准、设计检查清单、常见错误与FAQ；第二部分（§十一~§十四 + 附录C~D）：四种设计模式（PACE 维度、选择框架、切换规则）、三种核心设计活动的跨模式差异、通用约束与质量指标、通用指南与产品指南的关系
+- [通用术语对照表 v2.5](20-eos-eng/00-generalspec/06-generalspec-glossary.md) — 核心术语英中对照
+- [架构基础概念与方法 v3.0](20-eos-eng/00-generalspec/07-generalspec-architecture-fundamentals.pdf) — 八章+两附录：系统/架构/架构决策/架构视图的定义与原理、设计链四层决策全景、业务架构实践
+- [EOS 流水线系统设计规范 v2.5](20-eos-eng/20-pl4eos/00-pl4eos-spec/01-pl4eos-spec-sysdev.md) — EOS 产品特有设计规则（平台链/业务链、三层工作层面、端到端业务框架）+ 四种设计模式
+- [元流水线系统设计规范 v1.0（精简版）](20-eos-eng/10-pl4pl/00-pl4pl-spec/01-pl4pl-spec-sysdev.md)
 - [防偷懒规则集 v1.0](00-文档编制工具/02-规则集合/04-规则集-防偷懒.md) — 四类偷懒、子类映射、检出矩阵、三层要求与失效处置；供指南手册、执行纪律与确认人共同遵循
 
-元流水线的操作规程（任务定义）位于 `20-eos-engineering/10-pl4pl/10-pl4pl-subpd-sysdev/` 各 Skill 目录下；EOS 流水线的任务定义位于 `20-eos-engineering/20-pl4eos/10-pl4eos-subpd-sysdev/` 各 Skill 目录下。
+元流水线的操作规程（任务定义）位于 `20-eos-eng/10-pl4pl/10-pl4pl-subpd-sysdev/` 各 Skill 目录下；EOS 流水线的任务定义位于 `20-eos-eng/20-pl4eos/10-pl4eos-subpd-sysdev/` 各 Skill 目录下。
 
 ---
 
@@ -135,8 +135,8 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 
 | 输出产品 | 数据目录 | 文件命名 |
 |---------|---------|---------|
-| EOS 流水线（pl4eos） | `20-eos-engineering/10-pl4pl/80-pl4pl-2-pl4eosdata/` | `01-pl4eos-original-requirements.md` … `09-pl4eos-sysdev-verification-report.md` |
-| EOS 本体 | `20-eos-engineering/20-pl4eos/80-pl4eos-2-eosdata/` | `01-eos-specified-requirements.md` … `09-eos-sysdev-verification-report.md`；另有 21、22、24、25、27 五份跨层资产文档（23、26 已取消） |
+| EOS 流水线（pl4eos） | `20-eos-eng/10-pl4pl/80-pl4pl-2-pl4eosdata/` | `01-pl4eos-original-requirements.md` … `09-pl4eos-sysdev-verification-report.md` |
+| EOS 本体 | `20-eos-eng/20-pl4eos/80-pl4eos-2-eosdata/` | `01-eos-specified-requirements.md` … `09-eos-sysdev-verification-report.md`；另有 21、22、24、25、27 五份跨层资产文档（23、26 已取消） |
 
 | 槽位 | EOS 流水线侧 | EOS 本体侧 |
 |------|-------------|-----------|
@@ -156,7 +156,7 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 
 ## 五、四种设计场景
 
-四种设计场景（瀑布式、敏捷式、逆向工程、DevOps）的适用情况、周期、PACE 维度与六步法覆盖差异，见[通用系统设计规范 §十一 四种设计模式](20-eos-engineering/00-generalspec/01-generalspec-sysdev.md#十一四种设计模式)。本节不重复展开。
+四种设计场景（瀑布式、敏捷式、逆向工程、DevOps）的适用情况、周期、PACE 维度与六步法覆盖差异，见[通用系统设计规范 §十一 四种设计模式](20-eos-eng/00-generalspec/01-generalspec-sysdev.md#十一四种设计模式)。本节不重复展开。
 
 ---
 
@@ -175,7 +175,7 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 - 所有文档使用 Markdown + Mermaid 格式
 - 版本号格式：`v[主版本].[次版本]`
 - 中文为主体语言，术语附英文对照
-- **写作规则适用所有文档**：括号只放指针不放内容、交叉引用不作主干谓语、正文只写"现在是什么"（不写历史与待办）——详见 [00-doc-conventions §8.9~§8.10](20-eos-engineering/00-generalspec/00-doc-conventions.md)
+- **写作规则适用所有文档**：括号只放指针不放内容、交叉引用不作主干谓语、正文只写"现在是什么"（不写历史与待办）——详见 [00-doc-conventions §8.9~§8.10](20-eos-eng/00-generalspec/00-doc-conventions.md)
 - **PDF 转换统一使用 [.ai-agent/tools/md2pdf](.ai-agent/tools/md2pdf/md2pdf.js)**：`node .ai-agent/tools/md2pdf/md2pdf.js <md路径> [输出.pdf]`（marked + puppeteer 渲染，支持 Mermaid 图表，默认输出与源文件同名 .pdf；2026-09-03 用户定，后续所有 md→PDF 转换按此方式进行）
 
 ---
@@ -286,11 +286,11 @@ AOS 整体是一个**业务工程化项目集**——为各类业务建立基于
 | 健康工程 | `12-健康工程/` | 研究型 | `claude-memory/` | 健康主题书稿讲读摘录。现行 `00-原始素材/01-走路-被严重低估的生命体征.md` 一篇（报告编号 01）；分 `00-原始素材/`、`01-研究报告/` 两目录。见项目 [`CLAUDE.md`](12-健康工程/CLAUDE.md) |
 | 思维工具 | `13-思维工具/` | 研究型 | `claude-memory/` | 思维工具研究。现行 `激励相容/01-相容理解相关对话记录.md`。见项目 [`CLAUDE.md`](13-思维工具/CLAUDE.md) |
 | 投资工程 | `14-投资工程/` | 产出型 | `claude-memory/` | 路径「材料准备 → 输出」。当前处**材料准备期**，材料落 `00-投资工程研究报告/`（播客/访谈转写稿、研究稿）；产出形态待后续确定。见项目 [`CLAUDE.md`](14-投资工程/CLAUDE.md) |
-| EOS 主线工程 | `20-eos-engineering/` | 主线工程 | 根 `.claude/memory/` | 元流水线 → EOS 流水线 → EOS 本体。内部结构见 [`CLAUDE.md`](20-eos-engineering/CLAUDE.md) |
+| EOS 主线工程 | `20-eos-eng/` | 主线工程 | 根 `.claude/memory/` | 元流水线 → EOS 流水线 → EOS 本体。内部结构见 [`CLAUDE.md`](20-eos-eng/CLAUDE.md) |
 
 ### 执行路径约定
 
-- **处理主线工程（EOS）**：工作目录 = 仓库根或 `20-eos-engineering/`，读本 CLAUDE.md + 根记忆（`.claude/memory/`）。**不触碰其他项目目录内容**，除非用户明确要求。
+- **处理主线工程（EOS）**：工作目录 = 仓库根或 `20-eos-eng/`，读本 CLAUDE.md + 根记忆（`.claude/memory/`）。**不触碰其他项目目录内容**，除非用户明确要求。
 - **处理独立项目（如教材、投资工程研究）**：先 `cd <项目目录>`（工作目录切到项目目录），读该目录的 `CLAUDE.md` + 其 `claude-memory/`。**不把项目内容写入根 `.claude/memory/`**；会话结束把最新状态同步回项目记忆。
 - **判断归属**：任务涉及的内容落在哪个目录 → 按该目录的 CLAUDE.md 与记忆执行。主线工程任务不主动读项目记忆，项目任务不主动读主线工程记忆。
 

@@ -1,4 +1,4 @@
-# CLAUDE.md（20-eos-engineering · EOS 主线工程）
+# CLAUDE.md（20-eos-eng · EOS 主线工程）
 
 本目录是 AOS 项目集里的**主线工程**——把「元流水线 → EOS 流水线 → EOS 本体」这条链完整工程化。它是项目集共同目标（为业务建立基于 AI 的流水线）最系统的一次展开。
 

@@ -832,7 +832,7 @@ metadata:
 
 ### 16.7 提交（已办）
 
-**用户裁「ok，提交并双推」→ 已提交并双推**：**提交号 `e882b772`**（`教材侧（10-系统工程）：第8章走完逐章修订七阶段`）。**范围＝只含本子项目目录 12 个文件**（含 `git mv` 后的删除件与两个新件）：报告库 03 号｜`03-架构师是个怎样的物种/` 的 00-ch8 清单·三条线索·主线与各章支撑·全书框架·案例设定·目录·08 章两个文件·19-附录｜`claude-memory/` 的 MEMORY.md 与 pending-ch8-revision.md。**未含**别会话在办的 `20-eos-engineering/20-pl4eos/`（提交前 `git diff --cached --name-only` 逐条核过；提交后 `git status --porcelain` 为空）。**双推**：`origin`（github）与 `gitee` 各 `af8fb13e..e882b772 master -> master`，**`git rev-parse HEAD origin/master gitee/master` 三处同为 `e882b772fb5fb7c1128b22d0b4400f428fa7f1af`** ✓。**不留尾巴**：无 `--amend`、无 force-push、提交时无合并在途（`.git/MERGE_HEAD` 为 False）。
+**用户裁「ok，提交并双推」→ 已提交并双推**：**提交号 `e882b772`**（`教材侧（10-系统工程）：第8章走完逐章修订七阶段`）。**范围＝只含本子项目目录 12 个文件**（含 `git mv` 后的删除件与两个新件）：报告库 03 号｜`03-架构师是个怎样的物种/` 的 00-ch8 清单·三条线索·主线与各章支撑·全书框架·案例设定·目录·08 章两个文件·19-附录｜`claude-memory/` 的 MEMORY.md 与 pending-ch8-revision.md。**未含**别会话在办的 `20-eos-eng/20-pl4eos/`（提交前 `git diff --cached --name-only` 逐条核过；提交后 `git status --porcelain` 为空）。**双推**：`origin`（github）与 `gitee` 各 `af8fb13e..e882b772 master -> master`，**`git rev-parse HEAD origin/master gitee/master` 三处同为 `e882b772fb5fb7c1128b22d0b4400f428fa7f1af`** ✓。**不留尾巴**：无 `--amend`、无 force-push、提交时无合并在途（`.git/MERGE_HEAD` 为 False）。
 
 ## 十七、改动记录
 

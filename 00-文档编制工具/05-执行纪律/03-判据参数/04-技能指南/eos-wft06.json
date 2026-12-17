@@ -86,7 +86,7 @@
     "specificity": 3
   },
   "manifest": {
-    "file": "20-eos-engineering/20-pl4eos/10-pl4eos-subpd-sysdev/10-wfsysdev-4-eos/eos-wft06-trace.md",
+    "file": "20-eos-eng/20-pl4eos/10-pl4eos-subpd-sysdev/10-wfsysdev-4-eos/eos-wft06-trace.md",
     "step_regex": "^\\|\\s*(Start|[0-9]+|End)\\s*\\|\\s*([^|]+)\\|"
   },
   "batch": {

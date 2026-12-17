@@ -57,7 +57,7 @@ metadata:
 ## 六、本对话已结清的收尾
 
 - **提交 `c1e44182` 并双推**（origin／gitee 均报 `a9583ffb..c1e44182`）：34 号两份＋claude-memory 五文件＋新增标准文本四件；**只含本项目目录**。
-- 主项目区仍有一处**非本轮的改动**未提交：`20-eos-engineering/20-pl4eos/10-pl4eos-subpd-sysdev/10-wfsysdev-4-eos/eos-biz01cr-rbpl2rbpd.md`（本对话未触碰，留待处理主项目时另行提交）。
+- 主项目区仍有一处**非本轮的改动**未提交：`20-eos-eng/20-pl4eos/10-pl4eos-subpd-sysdev/10-wfsysdev-4-eos/eos-biz01cr-rbpl2rbpd.md`（本对话未触碰，留待处理主项目时另行提交）。
 - `.work-arch-process/`（过程总图·受理表·三例设计定义与合规审核）与 `.work-seh/`（SEH 扫描脚本）**被 .gitignore 忽略**，属本地工作稿，不进版本管理。
 
 ## 相关

@@ -351,7 +351,7 @@ B1 章首压 ≤4%｜B2 两处回场对话专业化｜B3 标题按四律（已�
 - **比喻准入与存量病**——[pending-metaphor-audit.md](pending-metaphor-audit.md)。
 - **随库脚本**（`.work-style/`，gitignore 内）：`ch1_layout.py`／`check_ch1.py`／`ch1_titles.py`／`audit_skeleton.py`／`audit_chapter_openings.py`／`audit_ch1_frontmatter.py`／`audit_frontmatter_promise.py`／`dryrun_skeleton_slim.py`／`dryrun_rename_blocks.py`／`dryrun_intro_section.py`／`count_tail_blocks.py`。**注意**：7 个脚本按块名认块（`check_ch1.py`／`audit_ch1_opening_dialogue.py`／`resample_style_unit_b.py`／`audit_skeleton.py`／`audit_chapter_openings.py`／`reorder_chapter_tails.py`／`build_samples_doc.py`），**改名须同批改脚本**，否则静默失效（本轮已改毕）。
 
-**目录外未触碰**（`.claude/memory/pending-biz01cr-rewrite.md` 与 `20-eos-engineering/20-pl4eos/…/eos-biz01cr-rbpl2rbpd.md` 的非本会话改动未提交）。
+**目录外未触碰**（`.claude/memory/pending-biz01cr-rewrite.md` 与 `20-eos-eng/20-pl4eos/…/eos-biz01cr-rbpl2rbpd.md` 的非本会话改动未提交）。
 
 ---
 

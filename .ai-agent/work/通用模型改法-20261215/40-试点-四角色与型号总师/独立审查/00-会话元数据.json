@@ -1,9 +1,0 @@
-{
-  "round": 1,
-  "session_id": "658c5ea9-e7be-41a8-990c-2431e2370eaa",
-  "source": "claude -p independent CLI session",
-  "output": "01-审查回执-独立会话.md",
-  "result_len": 4141,
-  "conclusion": "退回（见回执）",
-  "captured_at": "2026-12-15 21:07"
-}

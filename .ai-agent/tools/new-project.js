@@ -13,7 +13,7 @@
  *   node .ai-agent/tools/new-project.js --dry-run <名>     只显示将建什么
  *
  * 【建的什么】
- *   NN 自动取项目集内现有最大号 +1（`20-eos-engineering` 是主线工程块，
+ *   NN 自动取项目集内现有最大号 +1（`20-eos-eng` 是主线工程块，
  *   不参与编号；`09-候选业务` 是候选业务池、`00-文档编制工具`
  *   是共用工具目录，均占 00 号区，也不参与新项目顺号——新项目从 15 起）
  *   NN-<名>/
@@ -29,7 +29,7 @@ const fs = require('fs');
 const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const MAINLINE = '20-eos-engineering';
+const MAINLINE = '20-eos-eng';
 
 const argv = process.argv.slice(2);
 const DRY_RUN = argv.includes('--dry-run');

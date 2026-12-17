@@ -16,7 +16,7 @@
  * - 仓库根下 `NN-<名>/` 的独立项目；
  * - `09-候选业务/`（候选业务池，不是项目，但同样要求独立记忆）；
  * - 跳过 `00-文档编制工具/`——共用工具目录，不是项目，不要求独立记忆；
- * - 跳过 `20-eos-engineering/`——主线工程块使用仓库根 `.claude/memory/`。
+ * - 跳过 `20-eos-eng/`——主线工程块使用仓库根 `.claude/memory/`。
  *
  * 【退出码】有缺口 → 1；全齐 → 0
  */
@@ -28,7 +28,7 @@ const path = require('path');
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const QUIET = process.argv.includes('--quiet');
-const MAINLINE = '20-eos-engineering';
+const MAINLINE = '20-eos-eng';
 const CANDIDATES = '09-候选业务';
 const TOOLING = '00-文档编制工具';
 

@@ -56,7 +56,7 @@
   - [原始需求处理链 or03 重写](or-chain-or03-rewrite-and-status-model.md) — or03 三支树／对话单轨
 - [定名：步骤执行清单](term-step-execution-checklist.md) — 不用「步骤单」
 - [定案：过程文档改名](term-rename-basis-record-and-display.md) — 旧名「依据理解」「三段展示」
-- [定案：目录重排](project-directory-migration-2026-10-19.md) — 项目提升顶层，主线降 20-eos-engineering
+- [定案：目录重排](project-directory-migration-2026-10-19.md) — 项目提升顶层，主线降 20-eos-eng
 - [文档编制工具：现行目录与裁决](doc-tooling-layout.md) — 十五份正本；类型绑定与十类清单齐；旧试点档型已清出工作树；05 文档编制通用模型 v5.5
 - [定案：第六阶段增设单字与指代专扫](sixth-stage-word-layer-step.md) — 落 6.6.6 第四步
 - [定案：附录整合 A/B/C](appendix-regroup-a-b-c.md) — 清单在 C；D 留模板

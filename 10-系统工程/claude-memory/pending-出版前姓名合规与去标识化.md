@@ -147,7 +147,7 @@ metadata:
 
 **本件不再罗列致谢真名**：八之六的 16 位名单与新增者姓名已删，只留人数、顺序与确认状态。真名的去处只剩两处——[`00-前言.md`](../03-架构师是个怎样的物种/00-前言.md) 致谢段（书稿本身的公开面）与库外私有档案。理由＝库内同时出现真名与化名两个集合，等于把《处置方案》§一 的铁律拆掉，而本件正是最初那处并列现场。
 
-**同批清掉主线两处真名逸出**：`.claude/memory/cu-four-element-caliber.md` L44 与 `20-eos-engineering/20-pl4eos/80-pl4eos-2-eosdata/00-origin-requirement-materials/02-eos-sysdev-review.md`（后者两处，是 40-review 存档路径里的文件名），一律改为不具名表述。
+**同批清掉主线两处真名逸出**：`.claude/memory/cu-four-element-caliber.md` L44 与 `20-eos-eng/20-pl4eos/80-pl4eos-2-eosdata/00-origin-requirement-materials/02-eos-sysdev-review.md`（后者两处，是 40-review 存档路径里的文件名），一律改为不具名表述。
 
 **待裁一件（2026-10-19 查出，同日晚已裁）**：13 个化名里有 10 个与致谢里的真名撞字（含一对同字又同音），后记两名各撞一字；**具体哪一条撞哪一位，本件不记**（2026-10-19 裁「不要保留对应关系」，对应只在库外档案）。字面层面读者本可对上大半，反推阻断实际只剩 12 处合成承重。
 

@@ -227,7 +227,7 @@ git push
 
 工作约定：
 
-- 主线工程任务：工作目录 = 仓库根或 `20-eos-engineering/`，读根 [`CLAUDE.md`](CLAUDE.md) 与 `.claude/memory/`。
+- 主线工程任务：工作目录 = 仓库根或 `20-eos-eng/`，读根 [`CLAUDE.md`](CLAUDE.md) 与 `.claude/memory/`。
 - 独立项目任务：`cd <项目目录>`，读该目录的 `CLAUDE.md` 与 `claude-memory/`。
 - 主线改动与各项目改动**分别 commit**，不混提。
 - 开工前先读对应记忆库的 `MEMORY.md`，按索引展开相关记忆。

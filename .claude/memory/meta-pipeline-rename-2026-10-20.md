@@ -19,7 +19,7 @@ pl4pl ──开发──→ pl4eos ──使用──→ eos
 
 | 旧 | 新 |
 |---|---|
-| `20-eos-engineering/10-pl4pleos/` | `20-eos-engineering/10-pl4pl/` |
+| `20-eos-eng/10-pl4pleos/` | `20-eos-eng/10-pl4pl/` |
 | `00-pl4pleos-spec/`、`01/02/03/04/06-pl4pleos-spec-*`、`06-pl4pleos-glossary.md` | `00-pl4pl-spec/`、`NN-pl4pl-spec-*`、`06-pl4pl-glossary.md` |
 | `10/20/30/40-pl4pleos-subpd-*` | `10/20/30/40-pl4pl-subpd-*` |
 | `80-pl4pleos-2-pl4eosdata/` | `80-pl4pl-2-pl4eosdata/` |
@@ -28,7 +28,7 @@ pl4pl ──开发──→ pl4eos ──使用──→ eos
 
 ## 范围与不改
 
-- **活引用全改**：根 `CLAUDE.md`、`README.md`、`AGENTS.md`、`20-eos-engineering/CLAUDE.md`、`00-generalspec/README.md`、`20-pl4eos`／`30-eos` 规范与 README、`10-pl4pl` 内全部文档、`90-治理登记/01-例外与治理机构登记.md`、相关记忆。目录与文件名用 `git mv`，正文用批量替换。
+- **活引用全改**：根 `CLAUDE.md`、`README.md`、`AGENTS.md`、`20-eos-eng/CLAUDE.md`、`00-generalspec/README.md`、`20-pl4eos`／`30-eos` 规范与 README、`10-pl4pl` 内全部文档、`90-治理登记/01-例外与治理机构登记.md`、相关记忆。目录与文件名用 `git mv`，正文用批量替换。
 - **不改**（历史事实快照）：`chain-layer-name-rename-2026-08-28`、`directory-restructure-direction`、`pending-subpd-subpl-naming`、`project-directory-migration-2026-10-19`、`skill-guide-renaming-2026-09-15`、`90-治理登记/06-根规范术语改名-逐文件计划差异`。
 
 ## 关联

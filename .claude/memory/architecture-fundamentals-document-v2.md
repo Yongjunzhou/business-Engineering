@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-[07-generalspec-architecture-fundamentals.md](20-eos-engineering/00-generalspec/07-generalspec-architecture-fundamentals.md)，v4.0。
+[07-generalspec-architecture-fundamentals.md](20-eos-eng/00-generalspec/07-generalspec-architecture-fundamentals.md)，v4.0。
 
 **十章结构**：
 - 第一章 基本术语（十节）：概念/术语/符号学 §1.1（Frege 三元：符号→涵义→指称）→ 系统 §1.2（四要素 + 系统类型 + 工程系统vs技术系统）→ 工程 §1.3（四要素定义/三对立面/系统工程=元工程/IPD 六阶段）→ 架构 §1.4（Fundamental 三判定 + 设计/演进双原则 = 免疫系统）→ 架构描述 §1.5（Frege 对应：架构描述/架构/系统）→ 架构决策 §1.6 → 相关方与关注点 §1.7（关注点天然冲突→权衡）→ 需求 §1.8（ISO 9000 定义/需要·期望/三形态/规定需求/需求方案相对）→ 术语关系 §1.9 → 设计链缩写 §1.10

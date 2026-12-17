@@ -11,11 +11,11 @@ metadata:
 
 ## 一、这是什么
 
-`20-eos-engineering/00-generalspec/01-generalspec-sysdev.md`（仓库级权威，**在本子项目工作目录之外**）§1.1 基本概念表的「架构」行**仍是 2011 口径**，且把**文档树**写成了架构的定义：
+`20-eos-eng/00-generalspec/01-generalspec-sysdev.md`（仓库级权威，**在本子项目工作目录之外**）§1.1 基本概念表的「架构」行**仍是 2011 口径**，且把**文档树**写成了架构的定义：
 
 > 系统在其环境中的基本概念或属性，**体现于其元素、关系以及设计和演化的原则之中**（ISO/IEC/IEEE 42010:**2011**, 3.2）。本方法论中，架构特指各层设计内容的基本组织形态——以树形结构组织设计内容，其末级节点是所承接上层需求的解决方案实体
 
-同一错句在 `20-eos-engineering/00-generalspec/06-generalspec-glossary.md` L57 还有一份副本。另有自建术语族（架构末级节点 414 处／66 文件 等）与 ISO 的 *architecture* **同名不同物**。
+同一错句在 `20-eos-eng/00-generalspec/06-generalspec-glossary.md` L57 还有一份副本。另有自建术语族（架构末级节点 414 处／66 文件 等）与 ISO 的 *architecture* **同名不同物**。
 
 **依 AOS 根 `CLAUDE.md` §九，本子项目无权改该文件**——故只交方案、逐字取证与自检脚本。
 

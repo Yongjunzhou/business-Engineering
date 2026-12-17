@@ -1,6 +1,6 @@
 ---
 name: two-tier-isomorphic-structure
-description: 20-eos-engineering/10-pl4pl/ 和 20-eos-engineering/20-pl4eos/ 目录结构同构，均含 00-spec/10-subpd-sysdev/20-subpd-comdev/30-subpd-sysint/40-subpd-sysops/80-X-2-Ydata
+description: 20-eos-eng/10-pl4pl/ 和 20-eos-eng/20-pl4eos/ 目录结构同构，均含 00-spec/10-subpd-sysdev/20-subpd-comdev/30-subpd-sysint/40-subpd-sysops/80-X-2-Ydata
 metadata:
   type: project
 ---
@@ -13,7 +13,7 @@ metadata:
 ## 结构
 
 ```
-20-eos-engineering/10-pl4pl/（元流水线, A1）        20-eos-engineering/20-pl4eos/（EOS 流水线, A2）
+20-eos-eng/10-pl4pl/（元流水线, A1）        20-eos-eng/20-pl4eos/（EOS 流水线, A2）
 00-pl4pl-spec/                  00-pl4eos-spec/
 10-pl4pl-subpd-sysdev/          10-pl4eos-subpd-sysdev/
 20-pl4pl-subpd-comdev/          20-pl4eos-subpd-comdev/
@@ -32,8 +32,8 @@ metadata:
 
 ## 清理操作
 
-- 移除了 `20-eos-engineering/10-pl4pl/10-pl4eos-sysdev/`（内容重复，移入 90-hold/）
-- 移除了 `20-eos-engineering/20-pl4eos/10-eos-sysdev/`（内容重复，移入 90-hold/）
+- 移除了 `20-eos-eng/10-pl4pl/10-pl4eos-sysdev/`（内容重复，移入 90-hold/）
+- 移除了 `20-eos-eng/20-pl4eos/10-eos-sysdev/`（内容重复，移入 90-hold/）
 - 统一命名：`pl4eos`/`pl4pleos` 前缀对齐（后者于 2026-10-20 改名 `pl4pl`）
 
 ## 产品链关系
