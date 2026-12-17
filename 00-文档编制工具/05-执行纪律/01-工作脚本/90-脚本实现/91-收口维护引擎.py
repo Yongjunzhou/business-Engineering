@@ -1219,18 +1219,19 @@ def check_规则对账(reg: dict, guide_text: str, today: date) -> tuple[list[st
         # 停用不核覆盖
 
     table = red_table(guide_text)
+    tclause = str((reg.get("table") or {}).get("clause") or "6/表6-1").strip()
     if table is None:
-        fs.append("指南里找不到表6-1")
+        fs.append(f"指南里找不到红线表（{tclause}）")
         return fs, {"rules": len(rules), "rows": 0,
                     "covered": covered, "deferred": deferred}
     rows = {str(cells[0]).strip(): cells for _, cells in table["rows"] if cells}
     reds = {rule_no(r): r for r in rules
             if str(r.get("kind")) == "红线"
-            and str((r.get("source") or {}).get("clause") or "").startswith("6/表6-1")}
+            and str((r.get("source") or {}).get("clause") or "").startswith(tclause)}
     for no, cells in rows.items():
         r = reds.get(no)
         if not r:
-            fs.append(f"表6-1 第 {no} 行无登记项")
+            fs.append(f"红线表第 {no} 行无登记项")
             continue
         name = str(r.get("name") or "").strip()
         if norm_anchor(name) != norm_anchor(str(cells[1])):

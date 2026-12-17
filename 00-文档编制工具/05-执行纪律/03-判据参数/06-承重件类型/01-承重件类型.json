@@ -5,7 +5,7 @@
   "types": {
     "研读记录": {
       "template": "D-5-1",
-      "checker": "03-模板核对；81-生成说明核对",
+      "checker": "结构核对 模板核对；五查总跑 生成说明核对",
       "step_text": "各步",
       "file_glob": "研读记录*.md",
       "predicates": [],
@@ -13,7 +13,7 @@
     },
     "生成说明": {
       "template": "D-5-2",
-      "checker": "81-生成说明核对；03-模板核对",
+      "checker": "五查总跑 生成说明核对；结构核对 模板核对",
       "step_text": "各步",
       "file_glob": "生成说明*.md",
       "predicates": [],
@@ -21,7 +21,7 @@
     },
     "题旨与依据": {
       "template": "D-5-6",
-      "checker": "03-模板核对；40-目的核对；41-主线核对",
+      "checker": "结构核对 模板核对；形式扫描 目的核对；形式扫描 主线核对",
       "step_text": "1",
       "file_glob": "题旨与依据*.md",
       "predicates": [],
@@ -29,7 +29,7 @@
     },
     "原料与承重句": {
       "template": "D-5-7",
-      "checker": "03-模板核对；05-表结构核对",
+      "checker": "结构核对 模板核对；结构核对 表结构核对",
       "step_text": "2",
       "file_glob": "原料与承重句*.md",
       "predicates": [],
@@ -37,7 +37,7 @@
     },
     "框架与标题": {
       "template": "D-5-8",
-      "checker": "03-模板核对；19-标题形式",
+      "checker": "结构核对 模板核对；形式扫描 标题形式",
       "step_text": "3",
       "file_glob": "框架与标题*.md",
       "predicates": [],
@@ -45,7 +45,7 @@
     },
     "正文与工作记录": {
       "template": "D-5-9",
-      "checker": "03-模板核对；07-全库检索核对；22-文风量尺；77-承重句签收；20-扫描覆盖",
+      "checker": "结构核对 模板核对；证据核对 全库检索核对；形式扫描 文风量尺；证据核对 承重句签收；形式扫描 扫描覆盖",
       "step_text": "4",
       "file_glob": "正文与工作记录*.md",
       "predicates": [],
@@ -53,7 +53,7 @@
     },
     "概念一致性清单": {
       "template": "D-5-10",
-      "checker": "03-模板核对；46-概念覆盖",
+      "checker": "结构核对 模板核对；形式扫描 概念覆盖",
       "step_text": "5",
       "file_glob": "概念一致性清单*.md",
       "predicates": [],
@@ -61,7 +61,7 @@
     },
     "定稿与逐段处理表": {
       "template": "D-5-11",
-      "checker": "03-模板核对；16-覆盖核对；23-单字形式；22-文风量尺",
+      "checker": "结构核对 模板核对；结构核对 覆盖核对；形式扫描 单字形式；形式扫描 文风量尺",
       "step_text": "6",
       "file_glob": "定稿与逐段处理表*.md",
       "predicates": [],
@@ -69,7 +69,7 @@
     },
     "交付说明": {
       "template": "D-5-12",
-      "checker": "03-模板核对；65-过程件核对",
+      "checker": "结构核对 模板核对；证据核对 过程件核对",
       "step_text": "7",
       "file_glob": "交付说明*.md",
       "predicates": [],
@@ -77,7 +77,7 @@
     },
     "审查回执": {
       "template": "D-5-3",
-      "checker": "04-回执核对；65-过程件核对",
+      "checker": "审查抽检 回执核对；证据核对 过程件核对",
       "step_text": "各步",
       "file_glob": "审查回执*.md",
       "predicates": [],
@@ -85,7 +85,7 @@
     },
     "审查拆分方案": {
       "template": "D-5-5",
-      "checker": "04-回执核对",
+      "checker": "审查抽检 回执核对",
       "step_text": "各步",
       "file_glob": "审查拆分方案*.md",
       "predicates": [],
@@ -93,7 +93,7 @@
     },
     "读者回执": {
       "template": "D-3-1-13",
-      "checker": "01-承重件类型.json:读者回执；34-读者回执核对",
+      "checker": "01-承重件类型.json:读者回执；审查抽检 读者回执",
       "step_text": "1、3、4、7",
       "file_glob": "读者回执*.md",
       "predicates": [],
@@ -101,7 +101,7 @@
     },
     "事实句表": {
       "template": "D-3-1-14",
-      "checker": "06-事实句表核对",
+      "checker": "证据核对 事实句核对",
       "step_text": "各步",
       "file_glob": "事实句表*.md",
       "predicates": [],

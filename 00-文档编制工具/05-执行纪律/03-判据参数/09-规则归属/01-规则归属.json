@@ -1,7 +1,7 @@
 {
  "version": "2.0",
  "status": "active",
- "note": "本步规则登记。四块：output_rules 是本步产出要守的规则，audit_basis 是过程文档的审核依据，review_rules 是按等级的审查规则，examples 是按类型范例来源。12 发卡带入 output_rules、review_rules 与按类型范例；33 核 output_rules 与 review_rules 的条款覆盖、本步写作提示词与 audit_basis 表。",
+ "note": "本步规则登记。四块：output_rules 是本步产出要守的规则，audit_basis 是过程文档的审核依据，review_rules 是按等级的审查规则，examples 是按类型范例来源。批次管理 发卡 带入 output_rules、review_rules 与按类型范例；证据核对 承重核对 核 output_rules 与 review_rules 的条款覆盖、本步写作提示词与 audit_basis 表。",
  "guide": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
  "output_rules": {
   "note": "本步产出要守的规则。步骤条目与步号前缀合并使用。",
@@ -447,7 +447,7 @@
   }
  },
  "examples": {
-  "note": "6.6 的规则与范例两项。6.9 的范本按篇在入口文件声明，不在本表预置；表内只登记通用来源。",
+  "note": "表内只登记通用范例来源；范本按篇在入口文件声明，不在本表预置。",
   "style": [
    {
     "file": "00-文档编制工具/04-风格范例/README.md",
@@ -457,7 +457,7 @@
   "process_templates": [
    {
     "file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-    "clauses": "附录D D-1-1 至 D-1-6"
+    "clauses": "附录D D-5-1 至 D-5-12"
    }
   ],
   "steps": {},
@@ -476,13 +476,13 @@
   "by_type_note": "按入口文件所写文档的类型取；未列类型取 style 的 README。"
  },
  "derivation": {
-  "step_clauses": "00 号步骤表 1381-1429 的判据列",
-  "prefix": "01-规则归属.json 的 prefix_rules",
+  "step_clauses": "output_rules.steps：00 号 7.1.1 至 7.7.4 各节与 8.4、8.5",
+  "prefix": "output_rules.prefix：按步号首段的规则前缀",
   "review_rules": "00 号 6.3、8.1 至 8.3、8.7；03 号 §11、§12、§3 至 §6",
-  "examples": "00 号 6.6；6.9 按篇声明"
+  "examples": "00 号 6.6；范本按篇声明"
  },
  "record_model": {
-  "note": "十一项是记录字段，六项是 03 号 §4.1 的审查分组，不是两套字段。分组取自 03 号 §4.1 与 4.4 试跑件，待确认。",
+  "note": "十一项是记录字段，六项审查分组是十一项按组归并的视图，不是两套字段。",
   "items": [
    "材料名称与规则",
    "文件路径",
