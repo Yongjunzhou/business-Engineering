@@ -18,6 +18,10 @@ import io
 import re
 import sys
 import difflib
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "05-执行纪律" / "02-脚本底座"))
+import 规则集视图  # noqa: E402
 
 ACTION_COLS = ('执行动作', '这一条查什么')
 RECEIPT_COLS = ('动作原文', '证据位置')
@@ -100,6 +104,18 @@ def check_applicable(path, problems):
         problems.append('适用条款未逐条标：缺第 %s 条。' % '、'.join(missing))
 
 
+def detect_view(text):
+    for line in str(text or '').splitlines():
+        s = line.strip()
+        m = re.match(r'^[-*]?\s*视图\s*[:：]\s*(\d{2}-[A-Za-z]\d+)', s)
+        if m:
+            return m.group(1)
+        m = re.match(r'^#\s*执行单回执\s*·\s*(\d{2}-[A-Za-z]\d+)', s)
+        if m:
+            return m.group(1)
+    return ''
+
+
 def main(argv):
     if not argv or argv[0] in ('-h', '--help'):
         print(__doc__)
@@ -109,13 +125,48 @@ def main(argv):
     if '--structure-only' in args:
         structure_only = True
         args.remove('--structure-only')
-    if len(args) == 1:
-        rule_path = receipt_path = args[0]
-    elif len(args) == 2:
-        rule_path, receipt_path = args
-    else:
+    view_arg = ''
+    if '--view' in args:
+        i = args.index('--view')
+        if i + 1 >= len(args):
+            print('--view 后面要跟视图号。')
+            return 2
+        view_arg = args[i + 1]
+        args = args[:i] + args[i + 2:]
+    if len(args) not in (1, 2):
         print(__doc__)
         return 2
+    view_id = view_arg
+    if len(args) == 2:
+        rule_path, receipt_path = args
+    else:
+        rule_path = receipt_path = args[0]
+        try:
+            txt = io.open(receipt_path, encoding='utf-8', errors='replace').read()
+        except OSError as exc:
+            print('读不到文件：%s' % exc)
+            return 2
+        if not view_id:
+            view_id = detect_view(txt)
+        if view_id:
+            rule_path = str(规则集视图.resolve_path(view_id[:2]))
+    if view_id:
+        if not view_id or 规则集视图.get_view(view_id[:2], view_id) is None:
+            print('未知视图：%s' % view_id)
+            return 1
+        probs = 规则集视图.check_receipt(view_id[:2], view_id, receipt_path,
+                                        structure_only=structure_only)
+        print('=' * 70)
+        print('规则集：%s' % rule_path)
+        print('视图：%s' % view_id)
+        print('回执：%s' % receipt_path)
+        for x in probs:
+            print('  [硬伤] %s' % x)
+        if not probs:
+            print('结论：%s。' % ('结构核对全过' if structure_only else '全过'))
+            return 0
+        print('结论：有 %d 处硬伤，回执退回。' % len(probs))
+        return 1
     try:
         rule_tables = parse_tables(rule_path)
         receipt_tables = parse_tables(receipt_path)

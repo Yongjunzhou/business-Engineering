@@ -25,8 +25,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, clause_anchor, dispatch_main, ensure_utf8, find_profile, load_profile,
-    parse_tables, read_text, resolve_tool_rel, row_get, run_process, sha8,
-    step_list_dir, step_list_name, step_table_anchor,
+    load_rule_registry, parse_tables, read_text, resolve_tool_rel, row_get,
+    run_process, sha8, step_list_dir, step_list_name, step_table_anchor,
 )
 from 段授权模型 import stop_info  # noqa: E402
 import legacy20  # noqa: E402
@@ -242,8 +242,68 @@ def _section_range(lines: list[str], predicate):
     return None
 
 
+def _split_clause_tokens(clauses: str) -> list[str]:
+    s = str(clauses or "").replace("，", "、").replace(",", "、")
+    out: list[str] = []
+    for token in [x.strip() for x in s.split("、") if x.strip()]:
+        m = re.match(r"^§?\s*(\d+(?:\.\d+)*)\s*至\s*§?\s*(\d+(?:\.\d+)*)$", token)
+        if m:
+            a, b = m.group(1), m.group(2)
+            if "." not in a and "." not in b:
+                for n in range(int(a), int(b) + 1):
+                    out.append(str(n))
+            else:
+                out.extend([a, b])
+            continue
+        t = token.strip().lstrip("§").strip()
+        m = re.match(r"^第\s*(\d+(?:\.\d+)*)\s*[章节]$", t)
+        if m:
+            t = m.group(1)
+        out.append(t)
+    return out
+
+
+def _clause_heading_range(lines: list[str], num: str):
+    pat = re.compile(rf"^(#{{1,6}})\s*§?{re.escape(num)}(?:\s|、|$)")
+    for i, line in enumerate(lines, 1):
+        m = pat.match(line)
+        if not m:
+            continue
+        level = len(m.group(1))
+        end = len(lines)
+        for j in range(i + 1, len(lines) + 1):
+            m2 = re.match(r"^(#{1,6})\s", lines[j - 1])
+            if m2 and len(m2.group(1)) <= level:
+                end = j - 1
+                break
+        return i, end
+    return None
+
+
+def _add_clause_readings(out: list[dict], file_rel: str, clauses: str,
+                         purpose: str) -> None:
+    p = ROOT / file_rel
+    if not p.is_file():
+        raise ValueError(f"条款文件不存在：{file_rel}")
+    lines = read_text(p).splitlines()
+    seen = {(str(x.get("path")), x.get("start"), x.get("end")) for x in out}
+    for tok in _split_clause_tokens(clauses):
+        rng = _clause_heading_range(lines, tok)
+        if rng is None:
+            raise ValueError(f"条款锚缺失：{file_rel} §{tok}")
+        start, end = rng
+        if not (1 <= start <= end <= len(lines)):
+            raise ValueError(f"条款行段越界：{file_rel} §{tok} {start}-{end}")
+        key = (file_rel, start, end)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"kind": "规则", "path": file_rel, "start": start, "end": end,
+                    "purpose": f"{purpose}（§{tok}）"})
+
+
 def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[dict]:
-    """模型 3.0 每步必读依据：本步判据、每步闭环与过步条件、研读记录与生成说明模板。"""
+    """模型 3.0 每步必读依据：本步判据、每步闭环、过步条件、审查规则、按步规则条款与模板。"""
     lines = guide_text.splitlines()
     out: list[dict] = []
     r7 = _section_range(lines, lambda l: bool(re.match(rf"^###\s+7\.{re.escape(sid)}(?:\s|$)", l)))
@@ -270,6 +330,25 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
     if d55:
         out.append({"kind": "模板", "path": source_label, "start": d55[0], "end": d55[1],
                     "purpose": "审查拆分方案模板 D-5-5"})
+    reg = load_rule_registry()
+    # 审查规则：五个等级共读同一组，不按等级过滤
+    rr = reg.get("review_rules") or {}
+    uniq: dict[tuple[str, str], dict] = {}
+    for lvl in ("一般", "合格", "良好", "优秀", "优加"):
+        for item in (rr.get(lvl) or {}).get("clauses") or []:
+            f = str(item.get("file") or "").strip()
+            c = str(item.get("clauses") or "").strip()
+            if f and c:
+                uniq.setdefault((f, c), item)
+    for f, c in uniq:
+        _add_clause_readings(out, f, c, "审查规则")
+    # 每步规则条款：00 号 7.x 判据点到的 01、02 号条款
+    sc = ((reg.get("step_clauses") or {}).get("steps") or {}).get(str(sid)) or []
+    for item in sc:
+        f = str(item.get("file") or "").strip()
+        c = str(item.get("clauses") or "").strip()
+        if f and c:
+            _add_clause_readings(out, f, c, f"第 {sid} 步规则条款")
     return out
 
 
@@ -415,12 +494,16 @@ def _main_解析() -> int:
     source_label = (str(guide.relative_to(ROOT)).replace("\\", "/")
                     if guide.is_relative_to(ROOT) else str(guide))
     guide_text = read_text(guide)
-    if args.source_manual:
-        steps, err = parse_steps(guide_text, source_label)
-    elif args.model_version == "3.0":
-        steps, err = parse_steps_v3(guide_text, source_label)
-    else:
-        steps, err = parse_steps(guide_text, source_label)
+    try:
+        if args.source_manual:
+            steps, err = parse_steps(guide_text, source_label)
+        elif args.model_version == "3.0":
+            steps, err = parse_steps_v3(guide_text, source_label)
+        else:
+            steps, err = parse_steps(guide_text, source_label)
+    except ValueError as exc:
+        print(f"条款锚解析失败：{exc}")
+        return 1
     if err:
         print(err)
         return 1

@@ -17,13 +17,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from 脚本底座 import load_profile, parse_tables, read_text, row_get, sha8  # noqa: E402
+import 规则集视图  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 
 REVIEW_CLASSES = ("过程符合性审查", "文档质量审查")
 PROCESS_NAMES = ("路由卡.md", "停点动作清单.md", "停点卡.md", "生成说明.md",
                  "修订说明.md", "修改处置表.md")
-PROCESS_DIR_PARTS = ("读据快照", "临时", "审查回执", "旧稿")
+PROCESS_DIR_PARTS = ("读据快照", "临时", "审查回执", "执行单回执", "旧稿")
+EMPTY_EVIDENCE = {"", "已查", "无问题", "无", "无异常", "已核对", "—", "-", "/", "见上", "同上"}
+VIEW_RULE_ID = "03"
 
 
 def is_v3(state) -> bool:
@@ -36,9 +39,9 @@ def is_process_name(name: str) -> bool:
     n = str(name or "").strip()
     if n in PROCESS_NAMES:
         return True
-    if n.startswith(("研读记录", "审查拆分方案", "审查台账", "修改处置表")):
+    if n.startswith(("研读记录", "审查拆分方案", "审查台账", "修改处置表", "执行单回执")):
         return True
-    if "审查回执" in n:
+    if "审查回执" in n or "执行单回执" in n:
         return True
     return False
 
@@ -80,6 +83,44 @@ def is_review_protected(target: Path) -> bool:
     if n.startswith("审查台账") or n == "子代理台账.jsonl":
         return True
     return False
+
+
+def is_view_mode(state) -> bool:
+    """模型 3.0 视图模式：开工新批置 rule_views；旧批与回归夹具不设时不走视图强制。"""
+    return bool((state or {}).get("rule_views"))
+
+
+def is_main_exec_receipt(target: Path, step_dir: Path | None = None) -> bool:
+    """主笔执行单回执：步骤目录/执行单回执/<视图号>-回执.md。"""
+    p = Path(target).resolve()
+    sd = Path(step_dir).resolve() if step_dir else None
+    if sd is None:
+        return False
+    try:
+        rel = p.relative_to(sd)
+    except ValueError:
+        return False
+    if len(rel.parts) != 2 or rel.parts[0] != "执行单回执":
+        return False
+    m = re.match(r"^(\d{2}-[A-Za-z][A-Za-z0-9]*)-回执\.md$", rel.parts[1])
+    if not m:
+        return False
+    vid = m.group(1)
+    return 规则集视图.get_view(vid[:2], vid) is not None
+
+
+def main_exec_receipt_path(state: dict, view_id: str) -> Path:
+    step_dir = Path(str((state or {}).get("step_dir") or ""))
+    return step_dir / "执行单回执" / f"{str(view_id).strip()}-回执.md"
+
+
+def execution_receipt_path(state: dict, route: str, round_no) -> Path:
+    step_dir = Path(str((state or {}).get("step_dir") or ""))
+    return step_dir / "审查回执" / f"{parse_route_id(route)}-R{int(round_no or 1)}-执行单回执.md"
+
+
+def route_view_ids(row: dict) -> list[str]:
+    return 规则集视图.extract_view_ids(str((row or {}).get("criteria") or ""))
 
 
 # ---------------------------------------------------------------- 读迹闸
@@ -426,13 +467,16 @@ def parse_review_plan(state: dict, path: Path | None = None) -> dict:
         cls = ("过程符合性审查" if "过程" in raw_class
                else ("文档质量审查" if "质量" in raw_class else ""))
         m = re.search(r"\d+", cell(i_checks))
+        crit_cell = cell(i_crit)
         res["routes"].append({
             "route": parse_route_id(cell(i_route)),
             "class": cls,
             "raw_class": raw_class,
             "round": parse_round(cell(i_round)) if i_round >= 0 else None,
             "ranges": cell(i_range),
-            "criteria": cell(i_crit),
+            "criteria": crit_cell,
+            "view_ids": 规则集视图.extract_view_ids(crit_cell),
+            "action_ids": 规则集视图.extract_action_ids(crit_cell),
             "checks": int(m.group(0)) if m else None,
             "receipt": cell(i_receipt),
         })
@@ -453,12 +497,76 @@ def _norm_name(s: str) -> str:
     return re.sub(r"[\s（）()、，,。：:;；]", "", str(s or ""))
 
 
+def _validate_view_plan(info: dict) -> list[str]:
+    """模型 3.0 视图模式：过程审查路须用规则集视图与动作编号，核条数、上限与必查覆盖。"""
+    errs: list[str] = []
+    r = 规则集视图.parse_rule_set(VIEW_RULE_ID)
+    if r.get("errors"):
+        errs.extend(f"规则集 03 视图解析未过：{e}" for e in r["errors"])
+        return errs
+    routes = info.get("routes") or []
+    proc_routes = [x for x in routes if x.get("class") == "过程符合性审查"]
+    if not proc_routes:
+        return errs
+    # 必查动作：跳过条件标「每轮都要查」的过程角色动作
+    required: set[str] = set()
+    for aid in r.get("action_order") or []:
+        a = r["actions"][aid]
+        if a.get("role") == 规则集视图.PROCESS_ROLE and "每轮都要查" in str(a.get("skip") or ""):
+            required.add(aid)
+    covered: set[str] = set()
+    for row in proc_routes:
+        route = row.get("route") or "?"
+        crit = str(row.get("criteria") or "").strip()
+        if not crit:
+            errs.append(f"路 {route} 判据栏为空；须写视图号、动作编号与条款")
+            continue
+        vids = list(row.get("view_ids") or [])
+        if not vids:
+            errs.append(f"路 {route} 判据栏缺视图号；如 03-P1")
+            continue
+        if len(vids) != 1:
+            errs.append(f"路 {route} 判据栏须写一个视图号，实为 {'、'.join(vids)}")
+        row_actions: set[str] = set()
+        for vid in vids:
+            v = (r.get("views") or {}).get(vid)
+            if v is None:
+                errs.append(f"路 {route} 视图号不存在：{vid}")
+                continue
+            if v.get("role") == 规则集视图.RULE_CHECK_ROLE:
+                errs.append(f"路 {route} 不能用规则核对视图 {vid}")
+                continue
+            if v.get("role") != 规则集视图.PROCESS_ROLE:
+                errs.append(f"路 {route} 视图 {vid} 的角色 {v.get('role')} 与过程符合性审查不符")
+            n = len(v.get("action_ids") or [])
+            row_actions.update(v.get("action_ids") or [])
+            covered.update(v.get("action_ids") or [])
+            if row.get("checks") is not None and int(row["checks"]) != n:
+                errs.append(f"路 {route} 检查项数 {row['checks']} 与视图 {vid} 动作数 {n} 不符")
+            if row.get("checks") is not None and int(row["checks"]) > 规则集视图.PROCESS_MAX:
+                errs.append(f"路 {route} 检查项数 {row['checks']} 超过过程审查上限 {规则集视图.PROCESS_MAX}")
+        aids = list(row.get("action_ids") or [])
+        if not aids:
+            errs.append(f"路 {route} 判据栏缺动作编号；如 03-11")
+        for aid in aids:
+            if aid not in (r.get("actions") or {}):
+                errs.append(f"路 {route} 动作编号不存在：{aid}")
+            elif aid not in row_actions:
+                errs.append(f"路 {route} 动作编号 {aid} 不在视图 {'、'.join(vids)} 的动作表里")
+    missing = sorted(required - covered, key=lambda x: r["actions"][x]["no"])
+    if missing:
+        errs.append("过程审查必查动作未覆盖：" + "、".join(missing))
+    return errs
+
+
 def validate_review_plan(state: dict, plan_info: dict | None = None,
                          manifest: dict | None = None,
                          require_coverage: bool = True) -> list[str]:
     info = plan_info if plan_info is not None else parse_review_plan(state)
     errors = list(info.get("errors") or [])
     routes = info.get("routes") or []
+    if is_view_mode(state) or any((r.get("view_ids") or []) for r in routes):
+        errors.extend(_validate_view_plan(info))
     if not routes:
         if not errors:
             errors.append("拆分方案没有路由行")
@@ -627,10 +735,48 @@ def parse_receipt_text(text: str) -> dict:
                     "problem": row_get(cells, hdr, "问题").strip(),
                     "suggestion": row_get(cells, hdr, "处置建议").strip(),
                 })
-    has_check_table = any(
-        any("结果" in str(h) for h in t["header"])
-        and any("判据" in str(h) for h in t["header"])
-        for t in parse_tables(text))
+    has_check_table = False
+    check_items: list[dict] = []
+    was_empty = {"", "无", "无问题", "已查", "已核对", "无异常", "—", "-", "/"}
+
+    def _pick(cells: list, hdr: list, names: tuple[str, ...]) -> str:
+        for name in names:
+            for i, h in enumerate(hdr):
+                if name in h:
+                    return cells[i].strip() if i < len(cells) else ""
+        return ""
+
+    for t in parse_tables(text):
+        hdr = [str(h).strip() for h in t["header"]]
+        if not (any("结果" in h for h in hdr) and any("判据" in h for h in hdr)):
+            continue
+        has_check_table = True
+        for ln, cells in t["rows"]:
+            if not any(str(c).strip() for c in cells):
+                continue
+            check_items.append({
+                "line": ln,
+                "id": _pick(cells, hdr, ("动作编号", "编号")),
+                "item": _pick(cells, hdr, ("检查项", "质量维度", "核对项")),
+                "criteria": _pick(cells, hdr, ("判据",)),
+                "evidence": _pick(cells, hdr, ("证据",)),
+                "result": _pick(cells, hdr, ("结果",)),
+            })
+    check_item_problems: list[str] = []
+    if has_check_table and not check_items:
+        check_item_problems.append("核对项表没有数据行")
+    for idx, it in enumerate(check_items, 1):
+        tag = it.get("id") or f"第 {idx} 项"
+        if not it.get("id"):
+            check_item_problems.append(f"核对项 {tag} 缺动作编号")
+        if not it.get("item"):
+            check_item_problems.append(f"核对项 {tag} 缺检查项或质量维度")
+        if not it.get("criteria"):
+            check_item_problems.append(f"核对项 {tag} 缺判据")
+        if not it.get("evidence") or it.get("evidence") in was_empty:
+            check_item_problems.append(f"核对项 {tag} 缺证据或不适用理由")
+        if not it.get("result"):
+            check_item_problems.append(f"核对项 {tag} 缺结果")
     scope = str(fields.get("被审范围与输入行段") or fields.get("审查范围") or "").strip()
     return {"fields": fields, "class": cls,
             "scope": scope,
@@ -644,7 +790,9 @@ def parse_receipt_text(text: str) -> dict:
             "agent_id": str(fields.get("agent_id", "")).strip().strip("`").strip(),
             "must_fix": must_fix, "must_fix_items": must_fix_items,
             "findings_total": findings_total,
-            "has_find_table": has_find_table, "has_check_table": has_check_table}
+            "has_find_table": has_find_table, "has_check_table": has_check_table,
+            "check_items": check_items,
+            "check_item_problems": check_item_problems}
 
 
 def receipt_problems(pr: dict) -> list[str]:
@@ -671,6 +819,7 @@ def receipt_problems(pr: dict) -> list[str]:
         p.append("缺读迹覆盖")
     if not pr.get("has_check_table"):
         p.append("缺核对项表")
+    p.extend(pr.get("check_item_problems") or [])
     if not pr.get("has_find_table"):
         p.append("缺发现清单表")
     return p
@@ -933,6 +1082,27 @@ def review_closure(state: dict, manifest: dict | None = None) -> dict:
         snap = str(state.get("snapshot_fp") or "").strip()
         if pr.get("fingerprint") and snap and pr["fingerprint"].lower()[:8] != snap.lower()[:8]:
             probs.append(f"回执被审件指纹 {pr['fingerprint']} 与冻结快照 {snap} 不符")
+        vids = route_view_ids(r)
+        if vids:
+            allowed: set[str] = set()
+            for vid in vids:
+                rset = 规则集视图.parse_rule_set(str(vid)[:2])
+                vv = (rset.get("views") or {}).get(vid)
+                if vv:
+                    allowed.update(vv.get("action_ids") or [])
+            bad_ids = [str(x.get("id") or "") for x in (pr.get("check_items") or [])
+                       if str(x.get("id") or "") and not any(str(x.get("id")).startswith(a) for a in allowed)]
+            if bad_ids:
+                probs.append("D-5-3 核对项动作编号不在本路视图动作表：" + "、".join(bad_ids))
+            for vid in vids:
+                epath = execution_receipt_path(state, r["route"], cur_round)
+                st["exec_receipt"] = str(epath)
+                if not epath.is_file():
+                    probs.append(f"缺执行单回执：{vid} 路执行单回执未到 {epath}")
+                    break
+                eprob = 规则集视图.check_receipt(str(vid)[:2], vid, epath)
+                if eprob:
+                    probs.extend(["执行单回执未过：" + x for x in eprob])
         st.update(problems=probs, must_fix=pr["must_fix"],
                   conclusion=pr["conclusion"], agent_id=pr["agent_id"],
                   receipt_fp=sha8(rec_path))
@@ -1041,6 +1211,8 @@ def next_review_instruction(state: dict, prefix: str = "") -> str:
     work_item = str(state.get("work_item") or state.get("batch") or "")
     receipt_raw = row.get("receipt") or ""
     receipt = str(resolve_receipt_path(state, receipt_raw) or receipt_raw)
+    vids = route_view_ids(row)
+    exec_receipt = execution_receipt_path(state, target["route"], round_no)
     lines += [
         f"下一路审查调用：轮次 R{round_no}｜路次 {target['route']}｜类别 {target['class']}",
         "Agent 调用参数：",
@@ -1054,6 +1226,13 @@ def next_review_instruction(state: dict, prefix: str = "") -> str:
         f"    任务根: {task_root}",
         f"    目标: {target_path}",
         f"    回执: {receipt}",
+    ]
+    if vids:
+        lines += [
+            f"    执行单: {'、'.join(vids)}",
+            f"    执行单回执: {exec_receipt}",
+        ]
+    lines += [
         f"    任务: 工作项 {work_item}",
         "    独立: 是",
         f"    拆分方案: {info.get('path') or ''}",
@@ -1061,6 +1240,16 @@ def next_review_instruction(state: dict, prefix: str = "") -> str:
         "按拆分方案本路输入行段、判据与检查项起子代理审查；回执只由该子代理写，不改被审件；"
         "回执照 D-5-3 同一模板写全（类别栏区分两类），agent_id 栏留空由收工钩子回填。",
     ]
+    if vids:
+        for vid in vids:
+            try:
+                block = 规则集视图.render_prompt_block(str(vid)[:2], vid)
+            except KeyError:
+                continue
+            lines.append("")
+            lines.append(f"---- 执行单提示词块 {vid} 开始 ----")
+            lines.extend(("    " + bl if bl else "    ") for bl in block.splitlines())
+            lines.append(f"---- 执行单提示词块 {vid} 结束 ----")
     return "\n".join(lines)
 
 

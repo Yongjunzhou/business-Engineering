@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -23,10 +24,19 @@ from _钩子共用 import (  # noqa: E402
 )
 from 脚本底座 import ROOT, parse_prompt_header  # noqa: E402
 import 模型30  # noqa: E402
+import 规则集视图  # noqa: E402
 import legacy20  # noqa: E402
 from legacy20 import independent_ok, record, resolve, task_ok  # noqa: E402
 
 ASSIST_OUTPUTS = ("材料", "探索", "命令输出", "读数", "扫描")
+
+
+def _prompt_field(prompt: str, key: str) -> str:
+    for line in str(prompt or "").splitlines():
+        m = re.match(rf"^\s*{re.escape(key)}\s*[:：]\s*(.+?)\s*$", line)
+        if m:
+            return m.group(1).strip().strip("`")
+    return ""
 
 
 def v3_gate(header: dict, prompt: str, data: dict, st: dict,
@@ -108,6 +118,32 @@ def v3_gate(header: dict, prompt: str, data: dict, st: dict,
         expected = 模型30.resolve_receipt_path(st, row.get("receipt") or "")
         if receipt and expected and receipt.resolve() != expected.resolve():
             errors.append(f"回执路径与拆分方案不符；路次 {route} 应为 {expected}")
+        vids = 模型30.route_view_ids(row)
+        need_view = bool(vids) or (模型30.is_view_mode(st) and row.get("class") == "过程符合性审查")
+        if need_view:
+            if not vids:
+                errors.append("拆分方案本路判据栏缺视图号；按视图口径先补 D-5-5")
+            hv = _prompt_field(prompt, "执行单")
+            he = _prompt_field(prompt, "执行单回执")
+            if not hv:
+                errors.append("缺执行单：Agent 起手参数须写 执行单: <视图号>")
+            if not he:
+                errors.append("缺执行单回执：Agent 起手参数须写 执行单回执: <路径>")
+            if hv and vids:
+                hvs = 规则集视图.extract_view_ids(hv)
+                if sorted(hvs) != sorted(vids):
+                    errors.append(f"执行单视图号与拆分方案不符：参数 {('、'.join(hvs) or hv)}，方案 {'、'.join(vids)}")
+            if he:
+                exp = 模型30.execution_receipt_path(st, route, cur_round)
+                try:
+                    if Path(he).resolve() != exp.resolve():
+                        errors.append(f"执行单回执路径不符：应为 {exp}")
+                except Exception:
+                    errors.append(f"执行单回执路径解析不了：{he}")
+            for vid in vids:
+                ok_b, msg_b = 规则集视图.verify_block(str(vid)[:2], vid, prompt)
+                if not ok_b:
+                    errors.append(msg_b)
     if errors:
         return deny("模型 3.0 子代理闸未过：\n" + "\n".join(f"- {e}" for e in errors))
     record(task_root, "单件", header, receipt, target, route, prompt, sid)

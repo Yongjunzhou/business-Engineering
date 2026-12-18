@@ -583,7 +583,9 @@ def check_rule_coverage() -> bool:
              "|---|---|---|---|---|\n"
              "| W-01 | 整篇重做对着最新底本。 | 7.4.4 | r1 | 全文 |\n"
              "| W-02 | 每段只装一件事。 | §3.3 | r2 | 全文 |\n"
-             "| W-03 | 词层写全。 | §3.5 | r3 | 全文 |\n\n"
+             "| W-03 | 词层写全。 | §3.5 | r3 | 全文 |\n"
+             "| W-04 | 审查规则 00 号 8.1、8.2、8.3、8.7。 | 8.1、8.2、8.3、8.7 | r1 | 本步审查 |\n"
+             "| W-05 | 审查按 03 号 §3 至 §6、§11、§12。 | §11、§12、§3 至 §6 | r2 | 本步审查 |\n\n"
              "| 项目编号 | 过程文档 | 审核依据 | 要求内容 | 读据位置 | 合例说明 | 反例说明 |\n"
              "|---|---|---|---|---|---|---|\n"
              "| P-01 | D-1-1 | 6.3、6.4 | 六项齐 | r4 | 本文 §二 | 只列书名不列行号 |\n"
@@ -605,7 +607,18 @@ def check_rule_coverage() -> bool:
              f"{gfp} | r1 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n"
              f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {qspan} | "
              f"{gfp} | r4 | 每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。 |\n")
-    d1.write_text(audit + head + guide, encoding="utf-8")
+    h81 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 8.1"))
+    h88 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 8.8"))
+    rpath = TOOL.parent / "02-规则集合" / "03-代理审查.md"
+    rlines = rpath.read_text(encoding="utf-8").splitlines()
+    r3 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 3 "))
+    rpart2 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 第二部分"))
+    rfp = hashlib.sha256(rpath.read_bytes()).hexdigest()[:8]
+    review = (f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {h81}-{h88 - 1} | "
+              f"{gfp} | r4 | 审查规则 8.1 至 8.3、8.7 读据。 |\n"
+              f"| 00-文档编制工具/02-规则集合/03-代理审查.md | {r3}-{rpart2 - 1} | "
+              f"{rfp} | r4 | 审查规则 03 号 §3 至 §6、§11、§12 读据。 |\n")
+    d1.write_text(audit + head + guide + review, encoding="utf-8")
     (step / "D-1-2-计划清单-4.4.md").write_text(
         decl +
         "| 项目编号 | 计划事项 | 依据条款 | 产出文档 | 判据条款 | 审查角色 |\n"
@@ -617,11 +630,13 @@ def check_rule_coverage() -> bool:
         "本步判据 | r1 |\n", encoding="utf-8")
     r_bad = run([str(TOOL / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"), "承重件核对",
                  "--task-root", str(tmp), "--step-dir", str(step)])
-    style = ("| 00-文档编制工具/02-规则集合/01-文风优化.md | 133 | 38a90618 | "
+    spath = TOOL.parent / "02-规则集合" / "01-文风优化.md"
+    sfp = hashlib.sha256(spath.read_bytes()).hexdigest()[:8]
+    style = (f"| 00-文档编制工具/02-规则集合/01-文风优化.md | 134 | {sfp} | "
              "r2 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
-             "| 00-文档编制工具/02-规则集合/01-文风优化.md | 260 | 38a90618 | "
+             f"| 00-文档编制工具/02-规则集合/01-文风优化.md | 261 | {sfp} | "
              "r3 | 本节管词层，要在全篇一次扫净。 |\n")
-    d1.write_text(audit + head + guide + style, encoding="utf-8")
+    d1.write_text(audit + head + guide + review + style, encoding="utf-8")
     r_ok = run([str(TOOL / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"), "承重件核对",
                 "--task-root", str(tmp), "--step-dir", str(step)])
     return (r_bad.returncode == 1 and "规则件未读" in (r_bad.stdout or "")

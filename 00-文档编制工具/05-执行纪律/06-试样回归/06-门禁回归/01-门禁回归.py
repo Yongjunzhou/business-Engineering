@@ -63,6 +63,15 @@ def make_root(active: bool = False) -> Path:
         qspan = f"{h63}-{h65 - 1}"
         gfp = hashlib.sha256(guide_path.read_bytes()).hexdigest()[:8]
         wfp = hashlib.sha256((REPO / "00-文档编制工具" / "02-规则集合" / "01-文风优化.md").read_bytes()).hexdigest()[:8]
+        h81 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 8.1"))
+        h88 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 8.8"))
+        rpath = REPO / "00-文档编制工具" / "02-规则集合" / "03-代理审查.md"
+        rlines = rpath.read_text(encoding="utf-8").splitlines()
+        rfp = hashlib.sha256(rpath.read_bytes()).hexdigest()[:8]
+        r3 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 3 "))
+        rpart2 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 第二部分"))
+        q81 = glines[h81 - 1].strip()
+        q03 = rlines[r3 - 1].strip()
         d1.write_text(
             "# 研读记录\n\n> 质量等级：一般\n\n"
             "| 项目编号 | 十一项名称 | 六项分组 | 落实位置 | 齐备情况 |\n"
@@ -93,7 +102,9 @@ def make_root(active: bool = False) -> Path:
             "| W-01 | 整篇重做对着最新底本。 | 7.4.4 | r1 | 全文 |\n"
             "| W-02 | 每段只装一件事。 | §3.3 | r2 | 全文 |\n"
             "| W-03 | 句子能判对错。 | §3.3 | r2 | 全文 |\n"
-            "| W-04 | 词层写全。 | §3.5 | r3 | 全文 |\n\n"
+            "| W-04 | 词层写全。 | §3.5 | r3 | 全文 |\n"
+            "| W-05 | 审查规则 00 号 8.1、8.2、8.3、8.7。 | 8.1、8.2、8.3、8.7 | r4 | 本步审查 |\n"
+            "| W-06 | 审查按 03 号 §3 至 §6、§11、§12。 | §11、§12、§3 至 §6 | r4 | 本步审查 |\n\n"
             "| 项目编号 | 过程文档 | 审核依据 | 要求内容 | 读据位置 | 合例说明 | 反例说明 |\n"
             "|---|---|---|---|---|---|---|\n"
             "| P-01 | D-1-1 | 6.3、6.4 | 六项齐 | Q-04 | 读据在行段 | 只列书名不列行号 |\n"
@@ -103,12 +114,16 @@ def make_root(active: bool = False) -> Path:
             "|---|---|---|---|---|---|---|---|\n"
             f"| Q-01 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
             f"{gfp} | r1 | 10:00 | 10:00 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n"
-            f"| Q-02 | 00-文档编制工具/02-规则集合/01-文风优化.md | 133 | {wfp} | "
+            f"| Q-02 | 00-文档编制工具/02-规则集合/01-文风优化.md | 134 | {wfp} | "
             "r2 | 10:00 | 10:00 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
-            f"| Q-03 | 00-文档编制工具/02-规则集合/01-文风优化.md | 260 | {wfp} | "
+            f"| Q-03 | 00-文档编制工具/02-规则集合/01-文风优化.md | 261 | {wfp} | "
             "r3 | 10:00 | 10:00 | 本节管词层，要在全篇一次扫净。 |\n"
             f"| Q-04 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {qspan} | "
-            f"{gfp} | r4 | 10:00 | 10:00 | 每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。 |\n",
+            f"{gfp} | r4 | 10:00 | 10:00 | 每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。 |\n"
+            f"| Q-05 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {h81}-{h88 - 1} | "
+            f"{gfp} | r5 | 10:00 | 10:00 | {q81} |\n"
+            f"| Q-06 | 00-文档编制工具/02-规则集合/03-代理审查.md | {r3}-{rpart2 - 1} | "
+            f"{rfp} | r6 | 10:00 | 10:00 | {q03} |\n",
             encoding="utf-8")
         (step / "D-1-2-计划清单-4.4.md").write_text(
             "# 执行计划\n\n"
@@ -168,12 +183,12 @@ def make_root(active: bool = False) -> Path:
              "ts": "2026-01-01 09:58:00"},
             {"event": "read", "step": "4.4", "read_id": "r2",
              "file": "00-文档编制工具/02-规则集合/01-文风优化.md",
-             "lines": "133", "intent": "写作前研读", "fp": wfp,
+             "lines": "134", "intent": "写作前研读", "fp": wfp,
              "quote": "一条一行：左边写原来长什么样，右边写改成什么。",
              "ts": "2026-01-01 09:58:01"},
             {"event": "read", "step": "4.4", "read_id": "r3",
              "file": "00-文档编制工具/02-规则集合/01-文风优化.md",
-             "lines": "260", "intent": "写作前研读", "fp": wfp,
+             "lines": "261", "intent": "写作前研读", "fp": wfp,
              "quote": "本节管词层，要在全篇一次扫净。",
              "ts": "2026-01-01 09:58:02"},
             {"event": "read", "step": "4.4", "read_id": "r4",
@@ -181,6 +196,14 @@ def make_root(active: bool = False) -> Path:
              "lines": qspan, "intent": "写作前研读", "fp": gfp,
              "quote": "每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。",
              "ts": "2026-01-01 09:58:03"},
+            {"event": "read", "step": "4.4", "read_id": "r5",
+             "file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+             "lines": f"{h81}-{h88 - 1}", "intent": "写作前研读", "fp": gfp,
+             "quote": q81, "ts": "2026-01-01 09:58:04"},
+            {"event": "read", "step": "4.4", "read_id": "r6",
+             "file": "00-文档编制工具/02-规则集合/03-代理审查.md",
+             "lines": f"{r3}-{rpart2 - 1}", "intent": "写作前研读", "fp": rfp,
+             "quote": q03, "ts": "2026-01-01 09:58:05"},
         ]
         pubs = [{
             "event": "publish", "step": "4.4", "out": str(step / n),

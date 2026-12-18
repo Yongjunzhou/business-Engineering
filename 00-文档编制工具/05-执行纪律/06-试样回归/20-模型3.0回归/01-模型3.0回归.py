@@ -31,6 +31,7 @@ GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通
 
 sys.path.insert(0, str(TOOL / "02-脚本底座"))
 import 模型30  # noqa: E402
+import 规则集视图 as V  # noqa: E402
 
 _LF_SPEC = importlib.util.spec_from_file_location(
     "legacy_fixture", TOOL / "06-试样回归" / "10-锚冻结" / "02-旧版夹具.py")
@@ -835,6 +836,7 @@ def case_s3_hash_sets() -> tuple[bool, str]:
     f2 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("2.0")}
     old_profiles = ("03-判据参数/01-通用指南", "03-判据参数/02-报告手册", "03-判据参数/05-规格数据")
     ok = ("02-脚本底座/模型30.py" in f3 and "02-脚本底座/模型30.py" in f2
+          and "02-脚本底座/规则集视图.py" in f3 and "02-脚本底座/规则集视图.py" in f2
           and "02-脚本底座/legacy20.py" in f2 and "02-脚本底座/legacy20.py" not in f3
           and "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json" in f3
           and "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json" not in f2
@@ -975,6 +977,374 @@ def case_grade_open_gate() -> tuple[bool, str]:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+
+# ---------------------------------------------------------------- 规则集执行单重构新增用例
+
+VIEW_RULE = "03"
+STEP_VIEW_SPEC = {
+    "1": ["02-M1A", "02-M1B", "02-M1C"], "2": [], "3": ["01-M3"],
+    "4": ["01-M4A", "01-M4B"], "5": [],
+    "6": ["01-M6A", "01-M6B", "01-M6C", "01-M6D"], "7": [],
+}
+
+
+def _view_plan_text(drop_view_from: str = "", drop_route: str = "",
+                    wrong_checks: bool = False, bad_view: str = "",
+                    bad_action: bool = False) -> str:
+    r = V.parse_rule_set("03")
+    routes = []
+    for vid in ("03-P1", "03-P2", "03-P3", "03-P4"):
+        route = vid.replace("03-", "")
+        if route == drop_route:
+            continue
+        v = r["views"][vid]
+        aids = v["action_ids"][:3]
+        if bad_action:
+            aids = [aids[0], "03-99", aids[2]]
+        crit = f"{bad_view or vid}；{'、'.join(aids)}；00 号 8.2"
+        if vid == drop_view_from:
+            crit = f"{'、'.join(aids)}；00 号 8.2"
+        checks = len(v["action_ids"]) + (1 if wrong_checks else 0)
+        routes.append(f"| {route} | 过程符合性审查 | R1 | 内涵一页.md:1-40 | {crit} | {checks} | "
+                      f"审查回执/{route}-R1.md |")
+    for rid in ("Q1", "Q2"):
+        routes.append(f"| {rid} | 文档质量审查 | R1 | 内涵一页.md:1-40 | 本路判据 | 3 | "
+                      f"审查回执/{rid}-R1.md |")
+    return ("# 审查拆分方案（步 1，第 1 轮）\n\n"
+            "| 路次 | 类别 | 轮次 | 输入行段 | 判据 | 检查项数 | 回执路径 |\n|---|---|---|---|---|---|---|\n"
+            + "\n".join(routes) + "\n\n覆盖清单：\n\n"
+            "| 产出件或章节 | 覆盖路次 |\n|---|---|\n| 内涵一页 | P1、P2、P3、P4、Q1、Q2 |\n")
+
+
+def _write_view_plan(root: Path, **kw) -> Path:
+    p = root / "1" / "审查拆分方案.md"
+    p.write_text(_view_plan_text(**kw), encoding="utf-8")
+    return p
+
+
+def _view_mode_ready() -> Path:
+    root = make_root("待审查", round_no=1)
+    sd = root / "1"
+    ready_step(root, phase="待审查", with_plan=False)
+    _write_view_plan(root)
+    st = read_state(root)
+    st["rule_views"] = True
+    (root / "批次状态.json").write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    st = set_snapshot(root, 1)
+    st["rule_views"] = True
+    (root / "批次状态.json").write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    return root
+
+
+def _view_receipt_text(cls: str, route: str, round_no: int, root: Path,
+                       view: str | None = None, blank_check_ev: bool = False,
+                       blank_check_result: bool = False, bad_check_id: bool = False) -> str:
+    fp = "12345678"
+    sp = root / "批次状态.json"
+    if sp.is_file():
+        try:
+            fp = str(json.loads(sp.read_text(encoding="utf-8")).get("snapshot_fp") or fp)
+        except Exception:
+            pass
+    finding = "| F1 | 建议 | 内涵一页 行 3 | 可更具体 | 酌改 |\n"
+    if view:
+        r = V.parse_rule_set("03")
+        acts = r["views"][view]["action_ids"][:3]
+        rows = []
+        for i, a in enumerate(acts):
+            cid = "99-99" if (bad_check_id and i == 0) else a
+            ev = " " if (blank_check_ev and i == 0) else f"行 {i + 1}"
+            res = " " if (blank_check_result and i == 0) else "通过"
+            rows.append(f"| {cid} | 检查项 {i + 1} | 判据 {i + 1} | {ev} | {res} |")
+        rows_s = "\n".join(rows)
+    else:
+        rows_s = "\n".join(f"| {route}-0{i} | 检查项{i} | 判据{i} | 行 {i} | 通过 |" for i in (1, 2, 3))
+    return (f"# 回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+            f"| 类别 | {cls} |\n| 轮次 | R{round_no} |\n| 路次 | {route} |\n"
+            "| 被审范围与输入行段 | 内涵一页.md 1-40 |\n"
+            f"| 被审件指纹 | {fp} |\n| agent_id |  |\n"
+            f"| 审查会话号与父会话号 | S-{route}-R{round_no} / S-MAIN |\n"
+            f"| 结论 | 合格 |\n| 毒样报出情况 | 三处全报 |\n| 读迹覆盖 | 内涵一页.md 1-40 |\n\n"
+            "核对项：\n\n| 编号 | 检查项 | 判据 | 证据 | 结果 |\n|---|---|---|---|---|\n"
+            f"{rows_s}\n\n发现清单：\n\n"
+            "| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n|---|---|---|---|---|\n"
+            f"{finding}")
+
+
+def _exec_receipt_text(view: str, blank_ev: bool = False, tamper_text: bool = False,
+                       structure_only: bool = False) -> str:
+    txt = V.make_execution_receipt_text(str(view)[:2], view)
+    out = []
+    for line in txt.splitlines():
+        if line.startswith("| ") and line.split("|")[1].strip().isdigit():
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if tamper_text:
+                c[1] = str(c[1]) + "改"
+            c[2] = "适用"
+            c[3] = " " if blank_ev else "受审文件 行 1"
+            c[5] = "无"
+            line = "| " + " | ".join(c) + " |"
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def _finish_view(root: Path, route: str, cls: str, view: str | None, round_no: int,
+                 agent_id: str, **kw) -> int:
+    sd = root / "1"
+    rec_dir = sd / "审查回执"
+    rec_dir.mkdir(parents=True, exist_ok=True)
+    receipt = rec_dir / f"{route}-R{round_no}.md"
+    receipt.write_text(_view_receipt_text(cls, route, round_no, root, view=view,
+                                          blank_check_ev=kw.get("blank_check_ev", False),
+                                          blank_check_result=kw.get("blank_check_result", False),
+                                          bad_check_id=kw.get("bad_check_id", False)), encoding="utf-8")
+    if view:
+        ep = rec_dir / f"{route}-R{round_no}-执行单回执.md"
+        ep.write_text(_exec_receipt_text(view, blank_ev=kw.get("blank_exec_ev", False),
+                                         tamper_text=kw.get("tamper_exec_text", False)), encoding="utf-8")
+    prompt = (f"模式: 单件\n类别: {cls}\n轮次: R{round_no}\n路次: {route}\n"
+              f"任务根: {root}\n目标: {sd}\n回执: {receipt}\n"
+              f"任务: 工作项 b-1\n独立: 是\n")
+    payload = {"cwd": str(root), "session_id": "test", "agent_id": agent_id,
+               "agent_transcript_path": "", "last_assistant_message": prompt}
+    r = hook(HOOK05, payload, root)
+    return r.returncode
+
+
+def _fill_review_all(root: Path) -> None:
+    for i, vid in enumerate(("03-P1", "03-P2", "03-P3", "03-P4")):
+        route = vid.replace("03-", "")
+        _finish_view(root, route, "过程符合性审查", vid, 1, f"a-{i+1}")
+    for i, rid in enumerate(("Q1", "Q2")):
+        _finish_view(root, rid, "文档质量审查", None, 1, f"a-q{i+1}")
+
+
+def case_view_reading_rules() -> tuple[bool, str]:
+    """五级都读同一组审查规则；来源清单必读含 00 号 8.1、8.2、8.3、8.7 与 03 号 §3 至 §6、§11、§12。"""
+    import 脚本底座 as B
+    reg = B.load_rule_registry()
+    rr = reg.get("review_rules") or {}
+    want = [{"file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+             "clauses": "8.1、8.2、8.3、8.7"},
+            {"file": "00-文档编制工具/02-规则集合/03-代理审查.md",
+             "clauses": "§3 至 §6、§11、§12"}]
+    oks = []
+    for lvl in ("一般", "合格", "良好", "优秀", "优加"):
+        got = (rr.get(lvl) or {}).get("clauses") or []
+        oks.append(got == want)
+    tmp = Path(tempfile.mkdtemp(prefix="view-read-"))
+    try:
+        out = tmp / "m.json"
+        r = run([str(PARSE13), "解析", "--guide", str(GUIDE), "--profile", "doc-authoring",
+                 "--model-version", "3.0", "--confirm", "--confirmer", "测试", "--out", str(out)])
+        data = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
+        steps = data.get("steps") or []
+        hits = 0
+        for s in steps:
+            rs = s.get("required_reading") or []
+            paths = [(str(x.get("path")), str(x.get("purpose") or "")) for x in rs]
+            has03 = all(any("03-代理审查.md" in p and f"§{k}" in z for p, z in paths) for k in ("3", "4", "5", "6", "11", "12"))
+            has00 = all(any("00-文档编制通用指南.md" in p and f"§8.{k}" in z for p, z in paths) for k in ("1", "2", "3"))
+            has00 = has00 and any("00-文档编制通用指南.md" in p and ("§8.7" in z or "两类独立审查" in z) for p, z in paths)
+            if has03 and has00:
+                hits += 1
+        return (r.returncode == 0 and all(oks) and len(steps) == 7 and hits == 7,
+                f"levels={oks} steps={len(steps)} hits={hits}")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def case_view_card_blocks() -> tuple[bool, str]:
+    """主笔贴块：七步卡的视图集合正确、原文与指纹一致、无无关视图；工具动作不进视图。"""
+    import importlib.util as _iu
+    bm_p = TOOL / "01-工作脚本" / "02-脚本实现" / "02-批次管理引擎.py"
+    spec = _iu.spec_from_file_location("bm30", str(bm_p))
+    bm = _iu.module_from_spec(spec)
+    spec.loader.exec_module(bm)
+    mp = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
+    if not mp.is_file():
+        return False, "缺来源清单"
+    man = json.loads(mp.read_text(encoding="utf-8"))
+    steps = {str(s["id"]): s for s in man.get("steps") or []}
+    errs = []
+    for grade in ("一般", "合格", "良好", "优秀", "优加"):
+        for sid, want in STEP_VIEW_SPEC.items():
+            views = V.step_views(sid)
+            text = bm.card_text_v3(steps[sid], f"b-{sid}", "n1", "2026-12-18 09:00", grade,
+                                   "b", sid, "主笔", "out.md", "", sid,
+                                   profile={"review_rounds": {"良好": 1, "优秀": 2, "优加": 3}},
+                                   views=views)
+            got = [v["view_id"] for v in views]
+            if got != want:
+                errs.append(f"{grade}/{sid} 视图 {got} != {want}")
+            if "本步执行单提示词（原文）" not in text:
+                errs.append(f"{grade}/{sid} 缺区块")
+            for vid in want:
+                if not V.verify_block(vid[:2], vid, text)[0]:
+                    errs.append(f"{grade}/{sid} 块 {vid} 原文不符")
+            for other in ("02-M1A", "01-M3", "01-M4A", "01-M6A"):
+                if other not in want and other in text:
+                    errs.append(f"{grade}/{sid} 含无关视图 {other}")
+    for rid in ("01", "02", "03"):
+        r = V.parse_rule_set(rid)
+        all_view_actions = [a for v in r["views"].values() for a in v["action_ids"]]
+        for a in all_view_actions:
+            if r["actions"].get(a, {}).get("role") == V.TOOL_ROLE:
+                errs.append(f"{rid} 工具动作入视图 {a}")
+    # 工具动作仍可查到原文
+    r1 = V.parse_rule_set("01")
+    if not r1["actions"].get("01-38", {}).get("text"):
+        errs.append("01-38 原文查不到")
+    return (not errs, "; ".join(errs[:4]))
+
+
+def case_view_plan_and_closure() -> tuple[bool, str]:
+    """拆分方案视图五项核、子代理闸正负样、D-5-3 与执行单回执双件闭合。"""
+    root = _view_mode_ready()
+    try:
+        st = read_state(root)
+        e_ok = 模型30.validate_review_plan(st)
+        _write_view_plan(root, drop_view_from="03-P1")
+        e1 = 模型30.validate_review_plan(read_state(root))
+        _write_view_plan(root, wrong_checks=True)
+        e2 = 模型30.validate_review_plan(read_state(root))
+        _write_view_plan(root, bad_view="03-P9")
+        e3 = 模型30.validate_review_plan(read_state(root))
+        _write_view_plan(root, bad_action=True)
+        e4 = 模型30.validate_review_plan(read_state(root))
+        _write_view_plan(root, drop_route="P4")
+        e5 = 模型30.validate_review_plan(read_state(root))
+        _write_view_plan(root)
+        st = read_state(root)
+        prompt = 模型30.next_review_instruction(st)
+        field = "执行单: 03-P1"
+        if field not in prompt or "执行单回执" not in prompt:
+            return False, "审查起手缺执行单两栏"
+        # 构造实际 Agent prompt（去掉行首缩进）
+        lines = prompt.splitlines()
+        idx = lines.index("  prompt: |") + 1
+        body = []
+        for line in lines[idx:]:
+            if line.startswith("---- 执行单提示词块"):
+                break
+            body.append(line[4:] if line.startswith("    ") else line)
+        hdr = "\n".join(body).rstrip()
+        block = V.render_prompt_block("03", "03-P1")
+        good = hdr + "\n\n" + block
+        p_good = {"cwd": str(root), "session_id": "test", "tool_name": "Agent",
+                  "tool_input": {"prompt": good}}
+        g1 = hook(HOOK04, p_good, root)
+        g2 = hook(HOOK04, dict(p_good, tool_input={"prompt": good.replace("执行单: 03-P1", "执行单: 03-P2")}), root)
+        g3 = hook(HOOK04, dict(p_good, tool_input={"prompt": good.replace("执行单: 03-P1", "")}), root)
+        g4 = hook(HOOK04, dict(p_good, tool_input={"prompt": good.replace(block, block.replace(
+            V.parse_rule_set("03")["actions"]["03-11"]["text"], "改"))}), root)
+        _fill_review_all(root)
+        s_ok = 模型30.review_closure(st)
+        ep = root / "1" / "审查回执" / "P1-R1-执行单回执.md"
+        bak = ep.read_text(encoding="utf-8")
+        ep.unlink()
+        s_miss = 模型30.review_closure(st)
+        ep.write_text(_exec_receipt_text("03-P1", blank_ev=True), encoding="utf-8")
+        s_ev = 模型30.review_closure(st)
+        ep.write_text(_exec_receipt_text("03-P1", tamper_text=True), encoding="utf-8")
+        s_tamper = 模型30.review_closure(st)
+        ep.write_text(bak, encoding="utf-8")
+        rp = root / "1" / "审查回执" / "P1-R1.md"
+        rbak = rp.read_text(encoding="utf-8")
+        rp.write_text(_view_receipt_text("过程符合性审查", "P1", 1, root, view="03-P1",
+                                         blank_check_ev=True), encoding="utf-8")
+        s_chk = 模型30.review_closure(st)
+        rp.write_text(_view_receipt_text("过程符合性审查", "P1", 1, root, view="03-P1",
+                                         blank_check_result=True), encoding="utf-8")
+        s_res = 模型30.review_closure(st)
+        rp.write_text(rbak, encoding="utf-8")
+        ok = (not e_ok and any("缺视图号" in x for x in e1)
+              and any("不符" in x for x in e2)
+              and any("不存在" in x for x in e3)
+              and any("不存在" in x or "不在视图" in x for x in e4)
+              and any("必查动作未覆盖" in x for x in e5)
+              and g1.returncode == 0 and g2.returncode == 2 and g3.returncode == 2 and g4.returncode == 2
+              and s_ok["closed"] and not s_miss["closed"] and not s_ev["closed"]
+              and not s_tamper["closed"] and not s_chk["closed"] and not s_res["closed"])
+        return ok, f"plan={bool(e_ok)}/{bool(e1)}/{bool(e2)}/{bool(e3)}/{bool(e4)}/{bool(e5)} gate={g1.returncode}/{g2.returncode}/{g3.returncode}/{g4.returncode} closure={s_ok['closed']}/{s_miss['closed']}/{s_ev['closed']}/{s_tamper['closed']}/{s_chk['closed']}/{s_res['closed']}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_view_receipt_write_and_five_check() -> tuple[bool, str]:
+    """主笔执行单回执可写可检、不进正式产出与快照；篡改卡面视图被五查拒。"""
+    root = make_root("可产出")
+    try:
+        sd = root / "1"
+        ready_step(root, phase="可产出")
+        mp = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
+        man = json.loads(mp.read_text(encoding="utf-8"))
+        step1 = next(s for s in man["steps"] if str(s.get("id")) == "1")
+        import importlib.util as _iu
+        bm_p = TOOL / "01-工作脚本" / "02-脚本实现" / "02-批次管理引擎.py"
+        spec = _iu.spec_from_file_location("bm30b", str(bm_p))
+        bm = _iu.module_from_spec(spec); spec.loader.exec_module(bm)
+        views = V.step_views("1")
+        card_text = bm.card_text_v3(step1, "b-1", "n", "2026-12-18 09:00", "良好",
+                                    "b", "1", "主笔", "out.md", "", "1",
+                                    profile={"review_rounds": {"良好": 1, "优秀": 2, "优加": 3}},
+                                    views=views)
+        (sd / "路由卡.md").write_text(card_text, encoding="utf-8")
+        st = read_state(root)
+        st["rule_views"] = True
+        st["step_views"] = views
+        (root / "批次状态.json").write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+        good = sd / "执行单回执" / "02-M1A-回执.md"
+        good.parent.mkdir(parents=True, exist_ok=True)
+        p = {"cwd": str(root), "session_id": "test", "tool_name": "Write",
+             "tool_input": {"file_path": str(good)}}
+        w1 = hook(HOOK01, p, root)
+        w2 = hook(HOOK01, dict(p, tool_input={"file_path": str(sd / "执行单回执" / "bad.md")}), root)
+        before = 模型30.compute_snapshot_fp(st)
+        good.write_text(_exec_receipt_text("02-M1A", blank_ev=True), encoding="utf-8")
+        after = 模型30.compute_snapshot_fp(st)
+        # 空回执被检
+        bad_rc = bool(V.check_receipt("02", "02-M1A", good))
+        # 填齐三视图
+        for vid in ("02-M1A", "02-M1B", "02-M1C"):
+            (sd / "执行单回执" / f"{vid}-回执.md").write_text(
+                _exec_receipt_text(vid), encoding="utf-8")
+        fc_p = TOOL / "01-工作脚本" / "02-脚本实现" / "04-五查总跑引擎.py"
+        fspec = _iu.spec_from_file_location("fc30", str(fc_p))
+        fc = _iu.module_from_spec(fspec); fspec.loader.exec_module(fc)
+        fs = fc._model30_check(sd, root, st)
+        no_receipt_ok = not [x for x in fs if x["rule"] in ("missing_exec_receipt", "exec_receipt")]
+        # 删一个回执应报必改
+        (sd / "执行单回执" / "02-M1C-回执.md").unlink()
+        fs2 = fc._model30_check(sd, root, st)
+        missing_reported = bool([x for x in fs2 if x["rule"] == "missing_exec_receipt"])
+        # 篡改卡面
+        bad_card = card_text.replace(V.parse_rule_set("02")["actions"]["02-01"]["text"],
+                                     V.parse_rule_set("02")["actions"]["02-01"]["text"] + "改", 1)
+        (sd / "路由卡.md").write_text(bad_card, encoding="utf-8")
+        fs3 = fc._model30_check(sd, root, st)
+        tamper_reported = bool([x for x in fs3 if x["rule"] == "prompt_block_mismatch"])
+        ok = (w1.returncode == 0 and w2.returncode == 2 and before == after
+              and bad_rc and no_receipt_ok and missing_reported and tamper_reported
+              and good not in 模型30.formal_outputs(sd))
+        return ok, f"w={w1.returncode}/{w2.returncode} fp={before[:6]}/{after[:6]} rcpt_bad={bad_rc} miss={missing_reported} tamper={tamper_reported}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_manifest_audit_and_admission() -> tuple[bool, str]:
+    """清单重出后审计与准入通过。"""
+    r1 = run([str(PARSE13), "审计"])
+    audit_ok = r1.returncode == 0 and "待办 0" in (r1.stdout or "")
+    if not audit_ok:
+        return False, f"审计 rc={r1.returncode} {(r1.stdout or r1.stderr)[-120:]}"
+    src = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
+    chk = TOOL / "04-步骤清单" / "00-通用指南" / "准入清单.json"
+    r2 = run([str(PARSE13), "准入", "--guide", str(GUIDE), "--manifest", str(src),
+              "--checklist", str(chk), "--json"])
+    return (r2.returncode == 0, f"准入 rc={r2.returncode} {(r2.stdout or r2.stderr)[-120:]}")
+
+
 def main() -> int:
     cases = [
         ("1 未读全必读依据不能写产出", case_unread_blocks_output),
@@ -1001,6 +1371,11 @@ def main() -> int:
         ("17 默认清单与 批次管理 开工 不带 manifest", case_s3_default_start),
         ("18 待审查阶段子代理只写本路回执", case_subagent_review_write_limited),
         ("19 五级都可开工，草稿与 AI 审过稿不作开工等级", case_grade_open_gate),
+        ("20 五级共读审查规则与必读行段", case_view_reading_rules),
+        ("21 主笔贴块七步卡视图正确", case_view_card_blocks),
+        ("22 视图拆分方案、审查起手与双回执闭合", case_view_plan_and_closure),
+        ("23 主笔执行单回执可写可检与篡改卡面被五查拒", case_view_receipt_write_and_five_check),
+        ("24 清单重出后审计与准入通过", case_manifest_audit_and_admission),
     ]
     bad = 0
     for name, fn in cases:

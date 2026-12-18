@@ -25,6 +25,7 @@ from 脚本底座 import (  # noqa: E402
     role_tables, row_get, row_has, run_process, sha8, to_datetime,
 )
 import 模型30  # noqa: E402
+import 规则集视图  # noqa: E402
 
 _RULES_FILE = Path(__file__).resolve().parents[2] / "03-判据参数" / "12-核查规则" / "04-五查总跑.json"
 _RULES = json.loads(read_text(_RULES_FILE))
@@ -36,6 +37,9 @@ _RULES = json.loads(read_text(_RULES_FILE))
 
 
 SKIP_DISCOVER = set(_RULES["五查总跑"]["SKIP_DISCOVER"])
+_VIEW_RULES = _RULES["五查总跑"].get("规则集视图") or {}
+CARD_VIEW_SECTION = str(_VIEW_RULES.get("CARD_SECTION") or "本步执行单提示词（原文）")
+VIEW_RECEIPT_DIR = str(_VIEW_RULES.get("MAIN_RECEIPT_DIR") or "执行单回执")
 
 
 def discover(root: Path, profile: dict) -> list[Path]:
@@ -447,6 +451,35 @@ def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
         out.append(finding(step, 齐查_NAME, "missing_review_notice",
                            "路由卡缺审查栏（6.8）",
                            file=card.name, severity=FAIL))
+    if state.get("rule_views"):
+        sv = state.get("step_views") or []
+        if isinstance(sv, dict):
+            sv = sv.get(str(step)) or sv.get(step) or []
+        view_ids = [x.get("view_id") if isinstance(x, dict) else str(x) for x in sv]
+        view_ids = [x for x in view_ids if x]
+        if view_ids and card.is_file():
+            card_text = read_text(card)
+            if CARD_VIEW_SECTION not in card_text:
+                out.append(finding(step, 齐查_NAME, "missing_prompt_section",
+                                   "路由卡缺「本步执行单提示词（原文）」区", file=card.name,
+                                   severity=FAIL))
+            for vid in view_ids:
+                rid = str(vid)[:2]
+                ok_b, msg_b = 规则集视图.verify_block(rid, vid, card_text)
+                if not ok_b:
+                    out.append(finding(step, 真查_NAME, "prompt_block_mismatch", msg_b,
+                                       file=card.name, severity=FAIL))
+        for vid in view_ids:
+            rid = str(vid)[:2]
+            rp = step_dir / VIEW_RECEIPT_DIR / f"{vid}-回执.md"
+            if not rp.is_file():
+                out.append(finding(step, 齐查_NAME, "missing_exec_receipt",
+                                   f"缺主笔执行单回执：{vid}", file=rp.name, severity=FAIL))
+                continue
+            probs = 规则集视图.check_receipt(rid, vid, rp)
+            for x in probs:
+                out.append(finding(step, 真查_NAME, "exec_receipt", x,
+                                   file=rp.name, severity=FAIL))
     out.extend(_model30_anti_laziness(step_dir))
     return out
 

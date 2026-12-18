@@ -280,14 +280,18 @@ def precheck_target(target: Path, st: dict, root: Path) -> int:
 
 
 def _planned_receipt_paths(st: dict) -> set[str]:
-    """本步拆分方案内各路回执的规范化路径。"""
+    """本步拆分方案内各路 D-5-3 回执与执行单回执的规范化路径。"""
     out: set[str] = set()
     try:
         info = 模型30.parse_review_plan(st)
+        cur_round = int(st.get("review_round") or 1)
         for r in info.get("routes") or []:
             rp = 模型30.resolve_receipt_path(st, r.get("receipt") or "")
             if rp is not None:
                 out.add(str(Path(rp).resolve()))
+            if r.get("route"):
+                ep = 模型30.execution_receipt_path(st, r.get("route"), cur_round)
+                out.add(str(Path(ep).resolve()))
     except Exception:
         pass
     return out
@@ -316,6 +320,11 @@ def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
                        f"只许调用 Agent 起审查子代理；写入 {target.name} 被拒。"))
     if is_under(target, root / "临时") or management_target(target, root):
         return 0
+    if is_under(target, step_dir / "执行单回执"):
+        if 模型30.is_main_exec_receipt(target, step_dir):
+            return 0
+        return deny("模型 3.0：主笔执行单回执只许写 步骤目录/执行单回执/<视图号>-回执.md；"
+                    "其余路径拒写。")
     if not 模型30.is_formal_output(target, step_dir):
         return 0
     res = 模型30.check_read_gate(st)

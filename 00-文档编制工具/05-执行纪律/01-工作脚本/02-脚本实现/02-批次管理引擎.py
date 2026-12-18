@@ -46,6 +46,7 @@ from 段授权模型 import (  # noqa: E402
     write_stop_list,
 )
 from 来源锁 import source_problems  # noqa: E402
+import 规则集视图  # noqa: E402
 import legacy20  # noqa: E402
 
 entry_file = find_entry_file
@@ -124,10 +125,29 @@ def stale_steps(manifest: dict, guide: Path) -> dict[str, str]:
     return out
 
 
+def _view_section_v3(views: list[dict] | None) -> str:
+    views = views or []
+    if not views:
+        return "## 本步执行单提示词（原文）\n\n本步无主笔写作视图。\n"
+    ids = "、".join(v.get("view_id", "") for v in views if v.get("view_id"))
+    parts = ["## 本步执行单提示词（原文）", "",
+             f"本步适用视图：{ids}。", ""]
+    for v in views:
+        try:
+            block = 规则集视图.render_prompt_block(v.get("rule"), v.get("view_id"))
+        except Exception:
+            block = ""
+        if block:
+            parts.append(block.rstrip())
+            parts.append("")
+    return "\n".join(parts).rstrip() + "\n"
+
+
 def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
                  batch: str, work_dir: str, agent: str, output: str,
                  criteria: str = "", step_id: str = "",
-                 profile: dict | None = None) -> str:
+                 profile: dict | None = None,
+                 views: list[dict] | None = None) -> str:
     """模型 3.0 步骤卡卡面；开工与发卡共用一份。"""
     sid = str(step_id or step.get("id") or "")
     substeps = step.get("substeps") or []
@@ -200,6 +220,7 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
 
 {sub_text}
 
+{_view_section_v3(views)}
 ## 要求
 
 读前留读迹与 read_id 并写研读记录；未读全不许写正式产出。产出须附生成说明，按产出位置逐项写依据类别、依据来源、落实方式、取舍与未落项。进入待审查后只可调用 Agent 起审查子代理；两类全部合格且必改清零才发下一步卡。
@@ -601,11 +622,13 @@ def _main_开工() -> int:
     inputs_text = "\n".join(f"- `{x}`" for x in inputs) or "- （未填）"
     card = step_dir / "路由卡.md"
     model_version = str((manifest or {}).get("model_version") or "2.0") if isinstance(manifest, dict) else "2.0"
+    step_views_info = 规则集视图.step_views(str(step["id"])) if model_version == "3.0" else []
     if model_version == "3.0":
         card_text = card_text_v3(
             step, f"{args.batch}-{step['id']}", nonce, now, read_grade(task_root),
             args.batch, args.work_dir or step.get("work_dir") or step["id"],
-            args.agent or "主笔", args.output, "", step["id"], profile=profile)
+            args.agent or "主笔", args.output, "", step["id"], profile=profile,
+            views=step_views_info)
     else:
         lb_text = "正文、引文定位与缺口登记"
         card_text = f"""# 路由卡 {step['id']}
@@ -794,6 +817,8 @@ def _main_开工() -> int:
         "target_files": list(profile.get("target_files") or step.get("target_files") or []),
         "stop_attempts": 0,
         "model_version": mv,
+        "rule_views": mv == "3.0",
+        "step_views": step_views_info if mv == "3.0" else [],
         "phase": "待读依据" if mv == "3.0" else "",
         "review_round": 0,
         "review_plan": "",
@@ -892,7 +917,8 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
             step, focus, nonce, now, grade, args.batch,
             args.work_dir or step.get("work_dir") or args.step,
             args.agent or "主笔", args.output,
-            getattr(args, "criteria", ""), args.step, profile=profile)
+            getattr(args, "criteria", ""), args.step, profile=profile,
+            views=规则集视图.step_views(str(args.step)))
     return legacy20.legacy_card_header(
         args, step, focus, nonce, now, segment, stop, grade, task_root,
         model_version, required_rules, required_review_rules, example_for,
@@ -1158,6 +1184,9 @@ def _main_发卡() -> int:
         "source_lock": bool(old_state.get("source_lock")),
         "card_kind": "步骤卡",
         "model_version": old_state.get("model_version") or "2.0",
+        "rule_views": bool(old_state.get("rule_views")) or str(old_state.get("model_version") or "") == "3.0",
+        "step_views": (规则集视图.step_views(str(args.step))
+                       if str(old_state.get("model_version") or "") == "3.0" else []),
         "phase": ("待读依据" if str(old_state.get("model_version") or "") == "3.0"
                   else old_state.get("phase", "")),
         "review_round": 0,

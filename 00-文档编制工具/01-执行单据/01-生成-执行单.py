@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""生成执行单：从规则集第二部分抽出 A.1 与 A.2，写成一份可直接交给 agent 的单子。
+"""生成执行单：从规则集第二部分按视图抽出提示词块、动作表与回执表，写成一份可直接交给 agent 的单子。
+新版规则集（B.1 至 B.4）用 --view 视图号；旧版规则集（A.1 与 A.2）省略 --view 走整表模式。
 
 用法：
   python 生成-执行单.py <规则集.md> <件名> <受审文件> [输出.md] [--note "补充参数"]
@@ -10,13 +11,17 @@
   一份 Markdown，含四节：提示词、动作表、执行回执、核对记录。
   回执表已经把动作原文预先填好，其他列留空；agent 只填后半。
 
-退出码：生成成功 0；读不到 A.1 或 A.2 1；用法错 2。
+退出码：生成成功 0；读不到动作表或回执表 1；用法错 2。
 """
 import hashlib
 import io
 import os
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "05-执行纪律" / "02-脚本底座"))
+import 规则集视图  # noqa: E402
 
 
 def cells(line):
@@ -100,8 +105,68 @@ def table_line(values):
     return '| ' + ' | '.join(values) + ' |'
 
 
+def view_mode(rule_path, view_id, piece, target, output, note):
+    """视图模式：按规则集与视图号从新版第二部分组装四节执行单。"""
+    if not os.path.exists(rule_path):
+        print('读不到规则集：%s' % rule_path)
+        return 2
+    if not os.path.exists(target):
+        print('读不到受审文件：%s' % target)
+        return 2
+    rule = 规则集视图.parse_rule_set(rule_path)
+    v = (rule.get("views") or {}).get(view_id.strip())
+    if v is None:
+        print('规则集里找不到视图：%s' % view_id)
+        return 1
+    title = io.open(rule_path, encoding='utf-8').read().splitlines()[0].strip().lstrip('# ').strip()
+    rng = 规则集视图.view_source_range(rule_path, view_id)
+    fp = 规则集视图.view_fingerprint(rule_path, view_id)
+    tmpl = rule.get("prompt_template") or ""
+    action_md = 规则集视图.action_table_lines(rule_path, view_id)
+    receipt_md = 规则集视图.receipt_table_lines(rule_path, view_id)
+    lines = []
+    lines.append('# 执行单 · %s' % piece)
+    lines.append('')
+    lines.append('- 规则集：%s（%s）' % (title, rule.get("sha8") or ''))
+    lines.append('- 规则集路径：%s' % Path(rule_path).as_posix())
+    lines.append('- 视图：%s（使用角色 %s；适用环节 %s）' % (view_id, v.get("role"), v.get("stage")))
+    if rng:
+        lines.append('- 规则集行段：%s' % rng)
+    lines.append('- 视图内容指纹：%s' % fp)
+    lines.append('- 动作数：%d' % len(v.get("action_ids") or []))
+    lines.append('- 受审文件：%s（%s）' % (target, fingerprint(target)))
+    lines.append('- 回执：本文件第三节')
+    lines.append('- 状态：待执行')
+    lines.append('')
+    lines.append('## 一、提示词')
+    lines.append('')
+    lines.append('本轮对象：%s。受审文件：%s。' % (piece, target))
+    if note:
+        lines.append(note)
+    lines.append('')
+    lines.append(tmpl)
+    lines.append('')
+    lines.append('## 二、动作表')
+    lines.append('')
+    lines.extend(action_md)
+    lines.append('')
+    lines.append('## 三、执行回执')
+    lines.append('')
+    lines.extend(receipt_md)
+    lines.append('')
+    lines.append('## 四、核对记录')
+    lines.append('')
+    lines.append('（待核对）')
+    lines.append('')
+    os.makedirs(os.path.dirname(os.path.abspath(output)), exist_ok=True)
+    io.open(output, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
+    print(output)
+    return 0
+
+
 def main(argv):
     note = ''
+    view_id = ''
     if '--note' in argv:
         i = argv.index('--note')
         if i + 1 >= len(argv):
@@ -109,12 +174,21 @@ def main(argv):
             return 2
         note = argv[i + 1]
         argv = argv[:i] + argv[i + 2:]
+    if '--view' in argv:
+        i = argv.index('--view')
+        if i + 1 >= len(argv):
+            print('--view 后面要跟视图号。')
+            return 2
+        view_id = argv[i + 1]
+        argv = argv[:i] + argv[i + 2:]
     if len(argv) not in (3, 4):
         print(__doc__)
         return 2
 
     rule_path, piece, target = argv[0], argv[1], argv[2]
     output = argv[3] if len(argv) == 4 else os.path.splitext(target)[0] + '-执行单.md'
+    if view_id:
+        return view_mode(rule_path, view_id, piece, target, output, note)
 
     if not os.path.exists(rule_path):
         print('读不到规则集：%s' % rule_path)
