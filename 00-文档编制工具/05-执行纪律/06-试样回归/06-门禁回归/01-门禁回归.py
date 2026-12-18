@@ -356,8 +356,29 @@ def main() -> int:
     bad += case("00 未开工提醒", 0, root, HOOK00,
                 {"cwd": str(root)}, check_out="未开工")
     root = make_root()
-    bad += case("01 未申请-工具目录", 2, root, HOOK01,
+    bad += case("01 未启用机制-工具目录", 0, root, HOOK01,
                 file_payload(root, REPO / "00-文档编制工具" / "05-执行纪律" / "00-说明文档.md"))
+    root = make_root()
+    mech = REPO / ".ai-agent" / "work" / ".运行态" / "机制启用.json"
+    appr = REPO / ".ai-agent" / "work" / ".运行态" / "批准清单.json"
+    old_mech = mech.read_bytes() if mech.is_file() else None
+    old_appr = appr.read_bytes() if appr.is_file() else None
+    try:
+        mech.parent.mkdir(parents=True, exist_ok=True)
+        mech.write_text(json.dumps({"session_id": "test", "expires_at": 9999999999},
+                                   ensure_ascii=False), encoding="utf-8")
+        appr.unlink(missing_ok=True)
+        bad += case("01 启用机制-未申请仓库文件", 2, root, HOOK01,
+                    file_payload(root, REPO / "00-文档编制工具" / "05-执行纪律" / "00-说明文档.md"))
+    finally:
+        if old_mech is None:
+            mech.unlink(missing_ok=True)
+        else:
+            mech.write_bytes(old_mech)
+        if old_appr is None:
+            appr.unlink(missing_ok=True)
+        else:
+            appr.write_bytes(old_appr)
     root = make_root()
     bad += case("01 豁免-/dev/null", 0, root, HOOK01,
                 bash_payload(root, "echo x >/dev/null"))

@@ -2346,6 +2346,13 @@ def _main_拟案() -> int:
     pending_prompt = read_analysis_pending() or {}
     prompt = args.prompt.strip() or str(pending_prompt.get("prompt") or "")
     sid = args.session_id.strip() or str(pending_prompt.get("session_id") or "")
+    from 提示词模型 import is_guide_authoring_trigger
+    if not prompt:
+        print("无待拟案原话：先由提示词前置钩子记下原话，或传 --prompt")
+        return 2
+    if not is_guide_authoring_trigger(prompt):
+        print("本机制只在用户明确说明依据通用指南编制文档时启用，如「依据通用指南编制xxx」；其他情况不用。")
+        return 2
     kind = str(args.kind or "编制").strip()
     if kind == "维护":
         raw = str(args.files or "").replace("；", ";").replace("，", ";").replace("、", ";").replace(",", ";")
@@ -2379,9 +2386,6 @@ def _main_拟案() -> int:
         print("说明：" + (prompt[:120] or "（未记原话）"))
         print("回复「是」批准；回复「不是」取消；或直接说改哪几件。")
         return 0
-    if not prompt:
-        print("无待拟案原话：先由提示词前置钩子记下原话，或传 --prompt")
-        return 2
     level = args.level.strip()
     if level not in ("优加", "优秀", "良好", "合格", "一般"):
         print("质量等级不合法：" + level + "；可用：优加、优秀、良好、合格、一般")

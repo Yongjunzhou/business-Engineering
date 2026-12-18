@@ -291,9 +291,11 @@ def main() -> int:
                   "要按次豁免，请确认人答同意、好、OK 或继续。", file=sys.stderr)
             return 2
         from 提示词模型 import (
-            ROOT as _ROOT, read_approved_list, read_workspace_baseline,
-            workspace_snapshot, write_workspace_baseline,
+            ROOT as _ROOT, mechanism_enabled, read_approved_list,
+            read_workspace_baseline, workspace_snapshot, write_workspace_baseline,
         )
+        if not mechanism_enabled(sid):
+            return 0
         base = read_workspace_baseline()
         if not base or str(base.get("session_id") or "") != sid:
             return 0

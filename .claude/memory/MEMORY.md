@@ -4,7 +4,7 @@
 
 - [反馈：过程件不得合装](feedback-process-docs-never-merge.md) — 一步一件一文件；合装按严重偷懒；入口矩阵与分件核对三时点跑
 - [反馈：开工确认卡给用户看见并问是否严格按照指南运行](feedback-confirm-card-visible-question.md) — systemMessage 与 additionalContext 双发；看见提示才回答
-- [反馈：依据手册指南编制文档即出确认卡](feedback-guide-reference-triggers-confirm-card.md) — 依据类词＋手册/指南等＋编制类动词一律出卡；剥 IDE 上下文，按编号解析指南与文档
+- [反馈：本机制只在明确说依据通用指南编制文档时启用](feedback-guide-reference-triggers-confirm-card.md) — 如「依据通用指南编制xxx」；其他情况不拟案、不拦写入、不对账
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
 - [规则集执行单重构](progress-rule-set-execution-sheet-refactor.md) — 2026-12-18 阶段 0 至 4 全部完成：03 v4.3、01 v2.3、02 v2.6、04 v4.2、模板 v1.1、规则归属 2.1、发卡贴块、清单重出重签与哈希回写、回归 39/39 与模型 3.0 28/28、门禁 21/21；已提交，未推送

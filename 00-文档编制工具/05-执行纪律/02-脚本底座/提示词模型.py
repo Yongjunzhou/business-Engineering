@@ -78,11 +78,18 @@ META_Q = re.compile(
 META_ASK = re.compile(
     r"(怎么|为什么|为何|怎么没有|没有提示|是不是|是否|有没有|怎么办)")
 
-# 依据某某手册、指南、作业指南、编制手册、编制指南、通用指南等编制文档，
-# 不论文档类型是否写出，都要出开工确认卡。
-REF_GUIDE = re.compile(
-    r"(?:依据|根据|按照|遵照|参照|依照|按|照|依)\s*[^，。；\n]{0,60}?"
-    r"(?:手册|指南|规范|规程|规则集)")
+# 本机制只在用户明确说明依据通用指南编制文档时启用，例如「依据通用指南编制xxx」；
+# 其他说法（依据别的手册、单说编制文档、普通修订）不启用。
+EXPLICIT_GUIDE_TRIGGER = re.compile(
+    r"(?:依据|根据|按照|遵照|参照|依照|按|照|依)\s*"
+    r"(?:00\s*号\s*|00-)?[《【]?\s*(?:文档编制)?通用指南(?:\.md)?\s*[》】]?"
+    r"[，,]?\s*(?:的要求|要求|规定)?\s*"
+    r"[^，。；\n]{0,20}?"
+    r"(?:来|去|严格|逐条|按要求)?\s*"
+    r"(?:编制(?!手册|指南)|撰写|新编|重写|改写|修订|起草|编写)"
+)
+# 兼容旧名：旧宽口径只留作历史引用，判任务一律走 EXPLICIT_GUIDE_TRIGGER。
+REF_GUIDE = EXPLICIT_GUIDE_TRIGGER
 REF_GUIDE_VERB = (
     r"(?:编制(?!手册|指南)|撰写|新编|重写|改写|修订|起草|编写(?!手册|指南)"
     r"|写一份|写份|" + WRITE_VERB + ")")
@@ -105,7 +112,9 @@ PENDING = ROOT / ".ai-agent" / "work" / ".运行态" / "开工确认.json"
 ANALYSIS_PENDING = ROOT / ".ai-agent" / "work" / ".运行态" / "待拟案.json"
 WORKSPACE_BASELINE = ROOT / ".ai-agent" / "work" / ".运行态" / "工作区基线.json"
 APPROVED_LIST = ROOT / ".ai-agent" / "work" / ".运行态" / "批准清单.json"
+MECHANISM_STATE = ROOT / ".ai-agent" / "work" / ".运行态" / "机制启用.json"
 PENDING_TTL = 600
+MECHANISM_TTL = 28800
 
 GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
 
@@ -244,6 +253,50 @@ def read_approved_list() -> dict:
         return rec if isinstance(rec, dict) else {}
     except Exception:
         return {}
+
+
+def write_mechanism_state(session_id: str = "", prompt: str = "") -> dict:
+    """记下本会话已由「依据通用指南编制文档」原话启用本机制。"""
+    rec = {
+        "session_id": str(session_id or ""),
+        "prompt_sha": hashlib.sha256(str(prompt or "").encode("utf-8")).hexdigest()[:16],
+        "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "expires_at": time.time() + MECHANISM_TTL,
+    }
+    try:
+        MECHANISM_STATE.parent.mkdir(parents=True, exist_ok=True)
+        atomic_write_text(MECHANISM_STATE, json.dumps(rec, ensure_ascii=False, indent=2))
+    except Exception:
+        return {}
+    return rec
+
+
+def read_mechanism_state() -> dict:
+    try:
+        rec = json.loads(MECHANISM_STATE.read_text(encoding="utf-8"))
+        if float(rec.get("expires_at") or 0) < time.time():
+            return {}
+        return rec if isinstance(rec, dict) else {}
+    except Exception:
+        return {}
+
+
+def clear_mechanism_state() -> None:
+    try:
+        MECHANISM_STATE.unlink()
+    except Exception:
+        return
+
+
+def mechanism_enabled(session_id: str) -> bool:
+    """本机制只在用户明确说依据通用指南编制文档后、且只对该会话启用。"""
+    rec = read_mechanism_state()
+    return bool(rec) and str(rec.get("session_id") or "") == str(session_id or "")
+
+
+def is_guide_authoring_trigger(prompt: str) -> bool:
+    """用户原话明确说依据通用指南编制文档，如「依据通用指南编制xxx」。"""
+    return bool(EXPLICIT_GUIDE_TRIGGER.search(clean_prompt(prompt)))
 
 
 def write_approved_list(files: list, nonce: str = "") -> dict:
@@ -659,22 +712,13 @@ def start_batch(rec: dict) -> list[str]:
 
 
 def classify(prompt: str, root: Path | None) -> str:
-    """判这一条提示词是不是编制文档的任务。有活动批次即活动任务。"""
+    """判这一条提示词是否触发本机制。有活动批次即活动任务。"""
     if root:
         return "active"
     text = clean_prompt(prompt)
-    if META_Q.search(text) and META_ASK.search(text):
-        return "none"
+    if is_guide_authoring_trigger(prompt):
+        return "new"
     if AUTHORING_SKILLS.search(text):
-        return "new"
-    if REF_GUIDE.search(text) and AUTHORING_VERBS.search(text):
-        return "new"
-    if DISCUSS.search(text) and not DOC_RE.search(text):
-        return "none"
-    if AUTHORING_VERBS.search(text) and DOC_TARGET.search(text):
-        if QUESTION.search(text) and not re.search(
-                r"(编制|撰写|重写|改写|修订|起草|编写)", text):
-            return "none"
         return "new"
     return "none"
 
