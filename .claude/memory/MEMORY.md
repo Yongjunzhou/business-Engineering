@@ -49,7 +49,7 @@
   - [定案：执行纪律工作项模型](pending-work-item-model.md) — v4 四对象、两指针；v1.0 同机最小闭环，v1.1 跨机与审阅；三轮评审已处置
   - [反馈：不要替用户做决定](feedback-no-substitute-decisions.md) — 抽检与关口闭合由确认人定
   - [反馈：动作前先过闸](feedback-run-gates-before-action.md) — 规矩当闸门跑，不当参考资料
-  - [反馈：产出与对话都按文风规则集](feedback-conversation-follows-style-ruleset.md) — 对话按表外散文判；落 CLAUDE.md 与记忆
+  - [反馈：产出与对话都按文风规则集](feedback-conversation-follows-style-ruleset.md) — 对话按表外散文判；钩子每轮注入，不分是否依据通用指南
   - [反馈：阶段内不要每步问继续](feedback-no-ask-to-continue.md) — 一次授权做到阶段停点
 - [反馈：跨机接续才核远端同哈希](feedback-cross-machine-handoff.md) — 交付物可跟踪；新机先核基线；普通收工不跑
 - [通用：子代理拆分方案](reference-subagent-split-scheme.md) — 90 秒/50k/10 次即拆；三轴拆法
