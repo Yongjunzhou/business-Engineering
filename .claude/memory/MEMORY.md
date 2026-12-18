@@ -5,8 +5,10 @@
 - [反馈：过程件不得合装](feedback-process-docs-never-merge.md) — 一步一件一文件；合装按严重偷懒；入口矩阵与分件核对三时点跑
 - [反馈：开工确认卡给用户看见并问是否严格按照指南运行](feedback-confirm-card-visible-question.md) — systemMessage 与 additionalContext 双发；看见提示才回答
 - [反馈：本机制只在明确说依据通用指南编制文档时启用](feedback-guide-reference-triggers-confirm-card.md) — 如「依据通用指南编制xxx」；其他情况不拟案、不拦写入、不对账
+- [反馈：各阶段结束交专家审核后再进下一阶段](feedback-stage-expert-review.md) — 独立审核子代理只审不写；必改项改完再续阶段
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
+- [质量等级重排](progress-quality-level-restructure.md) — 2026-12-18 阶段 0 至 5 完成：五级策略源、规则复核、过程末审核、清单重出；回归 39/39、模型 3.0 33/33、模型 2.0 14/14、门禁 21/21；专家审核有条件通过，待用户验收与提交
 - [规则集执行单重构](progress-rule-set-execution-sheet-refactor.md) — 2026-12-18 阶段 0 至 4 全部完成：03 v4.3、01 v2.3、02 v2.6、04 v4.2、模板 v1.1、规则归属 2.1、发卡贴块、清单重出重签与哈希回写、回归 39/39 与模型 3.0 28/28、门禁 21/21；已提交，未推送
 - [指南手册瘦身](progress-guide-slimming.md) — 2026-12-17 方案 v0.2 五件事已定：手册只留判据本，绑定源件入 14-绑定源件、模板入 06-类型模板、步骤表源件用 02 号；2026-12-17 阶段 4 完成：十本判据本合计 439 行，绑定源件 10、模板件 10、步骤表源件 3；校验 10/10、审计 0 待办、回归 39/39；验收报告待用户确认，未提交 git
 - [通用指南主控反转](progress-general-guide-inversion.md) — 阶段 0 至 4 全部完成：阶段 4 收口删旧试点档型与旧分支、14/16 号补改与重出、回归 39/39 与 23/23、哈希同步（3.0 `efe2ca1b1803dad7`、2.0 `81747c7e1606d2b0`）；结果已交用户过目，10 号 5.4-12（T-11）已裁定保留
@@ -99,7 +101,7 @@
 - [反馈：写完整句子](feedback-write-full-sentences.md) — 不压缩成短语
 - [反馈：文首四项逐段](feedback-header-metadata-paragraphs.md)
 - [定案：术语判定与定义](feedback-term-determination-and-definition.md) — 三道测试四类
-- [定案：审查轮次上限](feedback-review-round-limit.md) — 步末三轮、关末一轮
+- [定案：审查轮次上限](feedback-review-round-limit.md) — 现行每类每阶段 1 轮＋五级过程末 1 轮（2026-12-18 重排）
 - [定名：检查三原则](feedback-review-three-layers.md)
 - [定案：研究报告布局](feedback-research-report-style.md) — 五章；范例 11 号
 - [本机取网页路径](reference-web-access-from-this-machine.md) — curl＋UA；GAO 403
