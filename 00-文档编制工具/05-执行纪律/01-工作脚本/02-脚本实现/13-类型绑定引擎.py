@@ -510,7 +510,7 @@ def cmd_generate(args) -> int:
         if not sp.is_file():
             print(f"来源清单不存在：{sp}")
             return 1
-        source_list = {"path": _rel(sp), "fp": sha8(sp), "model_version": "3.0"}
+        source_list = {"path": _rel(sp), "fp": sha8(sp), "model_version": "4.0"}
     manual_rel = _rel(manual)
     source_rel = _rel(binding_src)
     overrides = {k: None for k in OVERRIDE_FIELDS}
@@ -724,8 +724,8 @@ def validate_binding(path: Path) -> list[str]:
             errs.append(f"source_list 不存在：{(src or {}).get('path')}")
         elif str((src or {}).get("fp") or "") != sha8(sp):
             errs.append("source_list.fp 不符")
-        if str((src or {}).get("model_version")) != "3.0":
-            errs.append("source_list.model_version 必须为 3.0")
+        if str((src or {}).get("model_version")) not in ("3.0", "4.0"):
+            errs.append("source_list.model_version 必须为 3.0 或 4.0")
     seen_t = set()
     seen_src = set()
     seen_order = set()

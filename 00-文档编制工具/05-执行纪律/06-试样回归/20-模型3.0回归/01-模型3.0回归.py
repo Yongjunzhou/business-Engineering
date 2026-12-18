@@ -720,7 +720,7 @@ def case_model20_unchanged() -> tuple[bool, str]:
 
 def case_three_oh_manifest() -> tuple[bool, str]:
     cmd = [sys.executable, str(PARSE13), "解析", "--guide", str(GUIDE),
-           "--profile", "doc-authoring", "--model-version", "3.0"]
+           "--profile", "doc-authoring", "--model-version", "4.0"]
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=60)
     ok1 = r.returncode == 0 and "步数 7" in (r.stdout or "")
@@ -732,7 +732,7 @@ def case_three_oh_manifest() -> tuple[bool, str]:
                             errors="replace", timeout=60)
         data = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
         lines = GUIDE.read_text(encoding="utf-8").splitlines()
-        ok2 = r2.returncode == 0 and data.get("model_version") == "3.0" \
+        ok2 = r2.returncode == 0 and data.get("model_version") == "4.0" \
             and data.get("count") == 7
         for s in data.get("steps") or []:
             reqs = s.get("required_reading") or []
@@ -801,7 +801,7 @@ def case_s3_legacy_gate() -> tuple[bool, str]:
 
 
 def case_s3_parse13_default() -> tuple[bool, str]:
-    """13 缺省按 3.0 解七步；旧表缺省报错，显式 2.0 通过；产出 model_version 3.0。"""
+    """13 缺省按 4.0 解七阶段七步；旧表缺省报错，显式 2.0 通过；产出 model_version 4.0。"""
     tmp = Path(tempfile.mkdtemp(prefix="s3-p13-")).resolve()
     try:
         out = tmp / "manifest.json"
@@ -810,7 +810,7 @@ def case_s3_parse13_default() -> tuple[bool, str]:
                   "--confirm", "--confirmer", "测试"])
         ok1 = r1.returncode == 0 and out.is_file()
         m = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
-        ok1 = ok1 and m.get("model_version") == "3.0" and m.get("count") == 7
+        ok1 = ok1 and m.get("model_version") == "4.0" and m.get("count") == 7
         old_guide = tmp / "old-guide.md"
         old_guide.write_text(
             "# 旧式指南\n\n"
@@ -888,10 +888,10 @@ def case_s3_hash_isolation() -> tuple[bool, str]:
 
 
 def case_s3_default_start() -> tuple[bool, str]:
-    """manifest_path_for 对 00 号默认解析到 3.0 清单；其他行不带 --manifest 可开工。"""
+    """manifest_path_for 对 00 号默认解析到 4.0 清单；其他行不带 --manifest 可开工。"""
     import 脚本底座  # noqa: E402
     mp = 脚本底座.manifest_path_for(GUIDE)
-    if mp.name != "01-来源清单-模型3.0.json":
+    if mp.name != "01-来源清单-模型4.0.json":
         return False, f"默认清单={mp.name}"
     root_tmp = Path(tempfile.mkdtemp(prefix="s3-start-")).resolve()
     try:
@@ -1136,7 +1136,7 @@ def case_view_reading_rules() -> tuple[bool, str]:
     try:
         out = tmp / "m.json"
         r = run([str(PARSE13), "解析", "--guide", str(GUIDE), "--profile", "doc-authoring",
-                 "--model-version", "3.0", "--confirm", "--confirmer", "测试", "--out", str(out)])
+                 "--model-version", "4.0", "--confirm", "--confirmer", "测试", "--out", str(out)])
         data = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
         steps = data.get("steps") or []
         hits = 0
@@ -1161,7 +1161,7 @@ def case_view_card_blocks() -> tuple[bool, str]:
     spec = _iu.spec_from_file_location("bm30", str(bm_p))
     bm = _iu.module_from_spec(spec)
     spec.loader.exec_module(bm)
-    mp = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
+    mp = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型4.0.json"
     if not mp.is_file():
         return False, "缺来源清单"
     man = json.loads(mp.read_text(encoding="utf-8"))
@@ -1277,7 +1277,7 @@ def case_view_receipt_write_and_five_check() -> tuple[bool, str]:
     try:
         sd = root / "1"
         ready_step(root, phase="可产出")
-        mp = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
+        mp = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型4.0.json"
         man = json.loads(mp.read_text(encoding="utf-8"))
         step1 = next(s for s in man["steps"] if str(s.get("id")) == "1")
         import importlib.util as _iu
@@ -1338,7 +1338,7 @@ def case_manifest_audit_and_admission() -> tuple[bool, str]:
     audit_ok = r1.returncode == 0 and "待办 0" in (r1.stdout or "")
     if not audit_ok:
         return False, f"审计 rc={r1.returncode} {(r1.stdout or r1.stderr)[-120:]}"
-    src = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
+    src = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型4.0.json"
     chk = TOOL / "04-步骤清单" / "00-通用指南" / "准入清单.json"
     r2 = run([str(PARSE13), "准入", "--guide", str(GUIDE), "--manifest", str(src),
               "--checklist", str(chk), "--json"])

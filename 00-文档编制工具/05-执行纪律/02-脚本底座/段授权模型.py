@@ -84,7 +84,7 @@ def step_index(manifest: dict, step_id) -> int:
 
 
 def stop_points(manifest: dict, grade: str = "", include_inactive: bool = False) -> list[dict]:
-    if str(manifest.get("model_version") or "") == "3.0":
+    if str(manifest.get("model_version") or "") in ("3.0", "4.0"):
         out: list[dict] = []
         active = grade_stop_set(manifest, grade) if grade else []
         final = final_accept_step(manifest)
@@ -115,7 +115,7 @@ def next_stop(manifest: dict, after_step, grade: str = "") -> dict | None:
     i = step_index(manifest, after_step)
     if i < 0:
         return None
-    if str(manifest.get("model_version") or "") == "3.0":
+    if str(manifest.get("model_version") or "") in ("3.0", "4.0"):
         for s in stop_points(manifest, grade):
             if s["index"] > i:
                 return s
@@ -477,7 +477,7 @@ GRADE_STOP_LEVELS = ("一般", "合格", "良好", "优秀", "优加")
 def stage_end_steps(manifest: dict) -> dict[str, str]:
     """按清单里的七阶原子步号推出每阶段末步：只认 x.y 形，不认插入步。模型 3.0 按 1 至 7 步号直接取。"""
     ends: dict[str, str] = {}
-    is_v3 = str(manifest.get("model_version") or "") == "3.0"
+    is_v3 = str(manifest.get("model_version") or "") in ("3.0", "4.0")
     for s in manifest.get("steps") or []:
         sid = str(s.get("id") or "")
         if re.fullmatch(r"\d+\.\d+", sid):

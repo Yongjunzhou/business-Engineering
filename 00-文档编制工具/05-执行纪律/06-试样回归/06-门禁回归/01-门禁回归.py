@@ -57,7 +57,7 @@ def make_root(active: bool = False) -> Path:
         gline = next(i for i, ln in enumerate(glines, 1)
                      if "不是把旧稿小修小补" in ln)
         qline = next(i for i, ln in enumerate(glines, 1)
-                     if "每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。" in ln)
+                     if "每一编制步骤开工之前，主笔先读本步骤产出要守的规则与按类型取的范例，读完再动笔。" in ln)
         h63 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 6.3"))
         h65 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 6.5"))
         qspan = f"{h63}-{h65 - 1}"
@@ -125,7 +125,7 @@ def make_root(active: bool = False) -> Path:
             f"| Q-03 | 00-文档编制工具/02-规则集合/01-文风优化.md | {w261} | {wfp} | "
             "r3 | 10:00 | 10:00 | 本节管词层，要在全篇一次扫净。 |\n"
             f"| Q-04 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {qspan} | "
-            f"{gfp} | r4 | 10:00 | 10:00 | 每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。 |\n"
+            f"{gfp} | r4 | 10:00 | 10:00 | 每一编制步骤开工之前，主笔先读本步骤产出要守的规则与按类型取的范例，读完再动笔。 |\n"
             f"| Q-05 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {h81}-{h88 - 1} | "
             f"{gfp} | r5 | 10:00 | 10:00 | {q81} |\n"
             f"| Q-06 | 00-文档编制工具/02-规则集合/03-代理审查.md | {r3}-{rpart2 - 1} | "
@@ -200,7 +200,7 @@ def make_root(active: bool = False) -> Path:
             {"event": "read", "step": "4.4", "read_id": "r4",
              "file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
              "lines": qspan, "intent": "写作前研读", "fp": gfp,
-             "quote": "每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。",
+             "quote": "每一编制步骤开工之前，主笔先读本步骤产出要守的规则与按类型取的范例，读完再动笔。",
              "ts": "2026-01-01 09:58:03"},
             {"event": "read", "step": "4.4", "read_id": "r5",
              "file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",

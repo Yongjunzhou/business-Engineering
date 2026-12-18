@@ -206,7 +206,7 @@ def assist_mode(header: dict, prompt: str, data: dict) -> int:
     errors: list[str] = []
 
     _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
-    if st and str(st.get("model_version") or "") == "3.0":
+    if st and str(st.get("model_version") or "") in ("3.0", "4.0"):
         if str(st.get("phase") or "") == "待审查":
             return deny("模型 3.0 待审查阶段只许起本等级所需类别审查子代理；"
                         "助力只能在待读依据、可产出或待修改阶段用。")
@@ -268,7 +268,7 @@ def main() -> int:
         sid = str(data.get("session_id") or "").strip()
         cwd = Path(data.get("cwd") or ROOT).resolve()
         _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
-        if st and str(st.get("model_version") or "") == "3.0":
+        if st and str(st.get("model_version") or "") in ("3.0", "4.0"):
             return v3_gate(header, prompt, data, st, cwd, sid)
     if mode == "单件":
         return legacy20.single_mode(header, prompt, data)

@@ -663,14 +663,14 @@ def _main_开工() -> int:
     inputs_text = "\n".join(f"- `{x}`" for x in inputs) or "- （未填）"
     card = step_dir / "路由卡.md"
     model_version = str((manifest or {}).get("model_version") or "2.0") if isinstance(manifest, dict) else "2.0"
-    step_views_info = 规则集视图.step_views(str(step["id"])) if model_version == "3.0" else []
-    if model_version == "3.0":
+    step_views_info = 规则集视图.step_views(str(step["id"])) if model_version in ("3.0", "4.0") else []
+    if model_version in ("3.0", "4.0"):
         card_text = card_text_v3(
             step, f"{args.batch}-{step['id']}", nonce, now, read_grade(task_root),
             args.batch, args.work_dir or step.get("work_dir") or step["id"],
             args.agent or "主笔", args.output, "", step["id"], profile=profile,
             views=step_views_info,
-            policy_version=(模型30.POLICY_VERSION if model_version == "3.0" else ""))
+            policy_version=(模型30.POLICY_VERSION if model_version in ("3.0", "4.0") else ""))
     else:
         lb_text = "正文、引文定位与缺口登记"
         card_text = f"""# 路由卡 {step['id']}
@@ -859,11 +859,11 @@ def _main_开工() -> int:
         "target_files": list(profile.get("target_files") or step.get("target_files") or []),
         "stop_attempts": 0,
         "model_version": mv,
-        "quality_policy_version": (模型30.POLICY_VERSION if mv == "3.0" else ""),
-        "rule_views": mv == "3.0",
-        "step_views": step_views_info if mv == "3.0" else [],
-        "phase": "待读依据" if mv == "3.0" else "",
-        "final_review_phase": ("未开始" if mv == "3.0" else ""),
+        "quality_policy_version": (模型30.POLICY_VERSION if mv in ("3.0", "4.0") else ""),
+        "rule_views": mv in ("3.0", "4.0"),
+        "step_views": step_views_info if mv in ("3.0", "4.0") else [],
+        "phase": "待读依据" if mv in ("3.0", "4.0") else "",
+        "final_review_phase": ("未开始" if mv in ("3.0", "4.0") else ""),
         "final_review_round": 0,
         "final_review_plan": {},
         "review_round": 0,
@@ -959,7 +959,7 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
                 task_root: Path, model_version: str = "",
                 profile: dict | None = None,
                 policy_version: str = "") -> str:
-    if str(model_version or "") == "3.0":
+    if str(model_version or "") in ("3.0", "4.0"):
         return card_text_v3(
             step, focus, nonce, now, grade, args.batch,
             args.work_dir or step.get("work_dir") or args.step,
@@ -1233,10 +1233,10 @@ def _main_发卡() -> int:
         "source_lock": bool(old_state.get("source_lock")),
         "card_kind": "步骤卡",
         "model_version": old_state.get("model_version") or "2.0",
-        "rule_views": bool(old_state.get("rule_views")) or str(old_state.get("model_version") or "") == "3.0",
+        "rule_views": bool(old_state.get("rule_views")) or str(old_state.get("model_version") or "") in ("3.0", "4.0"),
         "step_views": (规则集视图.step_views(str(args.step))
-                       if str(old_state.get("model_version") or "") == "3.0" else []),
-        "phase": ("待读依据" if str(old_state.get("model_version") or "") == "3.0"
+                       if str(old_state.get("model_version") or "") in ("3.0", "4.0") else []),
+        "phase": ("待读依据" if str(old_state.get("model_version") or "") in ("3.0", "4.0")
                   else old_state.get("phase", "")),
         "review_round": 0,
         "review_plan": "",

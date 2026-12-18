@@ -2,86 +2,200 @@
   "version": 1,
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-    "fp": "0350282c"
+    "fp": "97718f7a"
   },
   "manifest": {
-    "path": "00-文档编制工具/05-执行纪律/04-步骤清单/00-通用指南/01-来源清单-模型3.0.json"
+    "path": "00-文档编制工具/05-执行纪律/04-步骤清单/00-通用指南/01-来源清单-模型4.0.json"
   },
   "counts": {
     "引用": 7,
-    "产出": 14,
-    "核": 18,
+    "产出": 48,
+    "核": 53,
     "证": 28
   },
   "clauses": {
-    "7.1": "046bb8ab",
-    "7.2": "ec1eafed",
-    "7.3": "48b05c34",
-    "7.4": "42fff1ea",
-    "7.5": "51fda96d",
-    "7.6": "88796fab",
-    "7.7": "08a7550c"
+    "7.1": "c75961c0",
+    "7.2": "a12483cb",
+    "7.3": "9174edfc",
+    "7.4": "912e6dc4",
+    "7.5": "f09a34cf",
+    "7.6": "e4e91ce2",
+    "7.7": "d1b4464e"
   },
   "edges": [
     {
       "type": "引用",
       "from": "clause:7.1",
       "to": "step:1",
-      "anchor": "046bb8ab",
+      "anchor": "c75961c0",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
       "from": "step:1",
-      "to": "item:1/研读记录（含题目与作者问答）",
+      "to": "item:1/题旨与依据·题旨链的内涵与道理表",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:1/研读记录（含题目与作者问答）",
+      "from": "item:1/题旨与依据·题旨链的内涵与道理表",
       "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
       "from": "step:1",
-      "to": "item:1/题旨与依据",
+      "to": "item:1/题旨与依据·题旨链的目的与目标表",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:1/题旨与依据",
+      "from": "item:1/题旨与依据·题旨链的目的与目标表",
       "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
       "from": "step:1",
-      "to": "item:1/展示件",
+      "to": "item:1/题旨与依据·题旨链的主线与气脉表及落选稿",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:1/展示件",
+      "from": "item:1/题旨与依据·题旨链的主线与气脉表及落选稿",
       "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:1",
+      "to": "item:1/题旨与依据·题旨链的内容概要与读者问题表",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:1/题旨与依据·题旨链的内容概要与读者问题表",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:1",
+      "to": "item:1/题旨与依据·架构清单节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:1/题旨与依据·架构清单节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:1",
+      "to": "item:1/题旨与依据·术语清单节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:1/题旨与依据·术语清单节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:1",
+      "to": "item:1/题旨与依据·覆盖矩阵节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:1/题旨与依据·覆盖矩阵节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:1",
+      "to": "item:1/题旨与依据·自检表节与展示件",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:1/题旨与依据·自检表节与展示件",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:1",
+      "to": "item:1/读者回执 D-3-1-13",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:1/读者回执 D-3-1-13",
+      "to": "detector:08-审查抽检引擎.py:读者回执",
       "source": "件名类型映射"
     },
     {
       "type": "引用",
       "from": "clause:7.2",
       "to": "step:2",
-      "anchor": "ec1eafed",
+      "anchor": "a12483cb",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
       "from": "step:2",
-      "to": "item:2/原料与承重句",
+      "to": "item:2/原料与承重句·点检表",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:2/原料与承重句",
+      "from": "item:2/原料与承重句·点检表",
+      "to": "detector:11-承重核对引擎.py:承重件核对",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "核",
+      "from": "item:2/原料与承重句·点检表",
+      "to": "detector:05-证据核对引擎.py:路径核对",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:2",
+      "to": "item:2/原料与承重句·料单与回查的料单表",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:2/原料与承重句·料单与回查的料单表",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:2",
+      "to": "item:2/原料与承重句·承重句表",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:2/原料与承重句·承重句表",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:2",
+      "to": "item:2/原料与承重句·料单与回查的回查表",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:2/原料与承重句·料单与回查的回查表",
       "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
@@ -89,42 +203,66 @@
       "type": "引用",
       "from": "clause:7.3",
       "to": "step:3",
-      "anchor": "48b05c34",
+      "anchor": "9174edfc",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
       "from": "step:3",
-      "to": "item:3/框架与标题",
+      "to": "item:3/框架与标题·框架条目节",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:3/框架与标题",
+      "from": "item:3/框架与标题·框架条目节",
       "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
       "from": "step:3",
-      "to": "item:3/形式关结果",
+      "to": "item:3/框架与标题·标题理解节",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:3/形式关结果",
+      "from": "item:3/框架与标题·标题理解节",
       "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
       "from": "step:3",
-      "to": "item:3/读者回执",
+      "to": "item:3/标题清单的形式关结果列与形式关回执",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:3/读者回执",
+      "from": "item:3/标题清单的形式关结果列与形式关回执",
+      "to": "detector:11-承重核对引擎.py:承重件核对",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:3",
+      "to": "item:3/框架与标题·标题清单节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:3/框架与标题·标题清单节",
+      "to": "detector:11-承重核对引擎.py:承重件核对",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:3",
+      "to": "item:3/读者回执 D-3-1-13",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:3/读者回执 D-3-1-13",
       "to": "detector:08-审查抽检引擎.py:读者回执",
       "source": "件名类型映射"
     },
@@ -132,61 +270,217 @@
       "type": "引用",
       "from": "clause:7.4",
       "to": "step:4",
-      "anchor": "42fff1ea",
+      "anchor": "912e6dc4",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
       "from": "step:4",
-      "to": "item:4/正文与工作记录",
+      "to": "item:4/正文与工作记录·底本核对表",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:4/正文与工作记录",
+      "from": "item:4/正文与工作记录·底本核对表",
       "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
       "from": "step:4",
-      "to": "item:4/读者回执（关口通读子型）",
+      "to": "item:4/正文与工作记录·量测与复算表的量测表",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:4/读者回执（关口通读子型）",
+      "from": "item:4/正文与工作记录·量测与复算表的量测表",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:4",
+      "to": "item:4/正文与工作记录·正文初稿",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:4/正文与工作记录·正文初稿",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:4",
+      "to": "item:4/正文与工作记录·改动记录与重复处置节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:4/正文与工作记录·改动记录与重复处置节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:4",
+      "to": "item:4/工作件的表理解记录或缺口登记对应节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:4/工作件的表理解记录或缺口登记对应节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:4",
+      "to": "item:4/读者回执 D-3-1-13",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:4/读者回执 D-3-1-13",
       "to": "detector:08-审查抽检引擎.py:读者回执",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:4",
+      "to": "item:4/量测与复算表的复算表",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:4/量测与复算表的复算表",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:4",
+      "to": "item:4/承重句表定稿句子回填",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:4/承重句表定稿句子回填",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:4",
+      "to": "item:4/正文与工作记录·扫描单",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:4/正文与工作记录·扫描单",
+      "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
       "type": "引用",
       "from": "clause:7.5",
       "to": "step:5",
-      "anchor": "51fda96d",
+      "anchor": "f09a34cf",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
       "from": "step:5",
-      "to": "item:5/概念一致性清单",
+      "to": "item:5/概念一致性清单·状态与口径节",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:5/概念一致性清单",
+      "from": "item:5/概念一致性清单·状态与口径节",
       "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
       "from": "step:5",
-      "to": "item:5/代理报告",
+      "to": "item:5/概念一致性清单·概念清单节",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:5/代理报告",
+      "from": "item:5/概念一致性清单·概念清单节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:5",
+      "to": "item:5/概念一致性清单·权威定义与判据汇编节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:5/概念一致性清单·权威定义与判据汇编节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:5",
+      "to": "item:5/概念一致性清单·不一致清单节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:5/概念一致性清单·不一致清单节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:5",
+      "to": "item:5/概念一致性清单·术语分级与同词同义节的两张表",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:5/概念一致性清单·术语分级与同词同义节的两张表",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:5",
+      "to": "item:5/概念一致性清单·处置建议汇总表节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:5/概念一致性清单·处置建议汇总表节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:5",
+      "to": "item:5/概念一致性清单·执行记录节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:5/概念一致性清单·执行记录节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:5",
+      "to": "item:5/代理报告 D-3-5-5",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:5/代理报告 D-3-5-5",
       "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
@@ -194,18 +488,114 @@
       "type": "引用",
       "from": "clause:7.6",
       "to": "step:6",
-      "anchor": "88796fab",
+      "anchor": "e4e91ce2",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
       "from": "step:6",
-      "to": "item:6/定稿与逐段处理表",
+      "to": "item:6/定稿与逐段处理表·名实检查表",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:6/定稿与逐段处理表",
+      "from": "item:6/定稿与逐段处理表·名实检查表",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:6",
+      "to": "item:6/定稿与逐段处理表·数字与喻体清单",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:6/定稿与逐段处理表·数字与喻体清单",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:6",
+      "to": "item:6/定稿与逐段处理表·全库引用清单",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:6/定稿与逐段处理表·全库引用清单",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:6",
+      "to": "item:6/定稿与逐段处理表·逐段处理表",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:6/定稿与逐段处理表·逐段处理表",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:6",
+      "to": "item:6/定稿与逐段处理表·单字与量词指代清单",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:6/定稿与逐段处理表·单字与量词指代清单",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:6",
+      "to": "item:6/正文定稿随件",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:6/正文定稿随件",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:6",
+      "to": "item:6/定稿与逐段处理表·断点清单，含读者视角通读",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:6/定稿与逐段处理表·断点清单，含读者视角通读",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:6",
+      "to": "item:6/定稿与逐段处理表·代理审查记录",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:6/定稿与逐段处理表·代理审查记录",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:6",
+      "to": "item:6/定稿与逐段处理表·读数与判留表",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:6/定稿与逐段处理表·读数与判留表",
       "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },
@@ -213,30 +603,54 @@
       "type": "引用",
       "from": "clause:7.7",
       "to": "step:7",
-      "anchor": "08a7550c",
+      "anchor": "d1b4464e",
       "source": "清单 criteria"
     },
     {
       "type": "产出",
       "from": "step:7",
-      "to": "item:7/读者回执（终读）",
+      "to": "item:7/读者回执 D-3-1-13 第七关三问子型",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:7/读者回执（终读）",
+      "from": "item:7/读者回执 D-3-1-13 第七关三问子型",
       "to": "detector:08-审查抽检引擎.py:读者回执",
       "source": "件名类型映射"
     },
     {
       "type": "产出",
       "from": "step:7",
-      "to": "item:7/交付说明",
+      "to": "item:7/提交记录与入口文件的提交号补记",
       "source": "清单 outputs"
     },
     {
       "type": "核",
-      "from": "item:7/交付说明",
+      "from": "item:7/提交记录与入口文件的提交号补记",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:7",
+      "to": "item:7/交付说明·交付说明节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:7/交付说明·交付说明节",
+      "to": "detector:04-五查总跑引擎.py:总跑",
+      "source": "件名类型映射"
+    },
+    {
+      "type": "产出",
+      "from": "step:7",
+      "to": "item:7/交付说明·下一件入口节",
+      "source": "清单 outputs"
+    },
+    {
+      "type": "核",
+      "from": "item:7/交付说明·下一件入口节",
       "to": "detector:04-五查总跑引擎.py:总跑",
       "source": "件名类型映射"
     },

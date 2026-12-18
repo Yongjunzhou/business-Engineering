@@ -412,7 +412,7 @@ def main() -> int:
     if st.get("exec_hash") and execution_discipline_hash(st.get("model_version")) != str(st.get("exec_hash")):
         print("执行纪律文件哈希已变：冻结值不符，收工拒；停批等确认人", file=sys.stderr)
         return 2
-    if str(st.get("model_version") or "") == "3.0":
+    if str(st.get("model_version") or "") in ("3.0", "4.0"):
         return v3_closeout(st, state_path, data)
     return legacy20.legacy_closeout(st, state_path, data)
 

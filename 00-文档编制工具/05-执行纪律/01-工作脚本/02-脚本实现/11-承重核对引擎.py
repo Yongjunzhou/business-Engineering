@@ -73,6 +73,22 @@ def clause_tokens(clauses: str) -> list[str]:
     return out
 
 
+LEGACY_STEP_TO_NEW = {
+    "7.1.1": [], "7.1.2": ["1-1"], "7.1.3": ["1-2"], "7.1.4": ["1-3"], "7.1.5": ["1-4"],
+    "7.1.6": ["1-5"], "7.1.7": ["1-6"], "7.1.8": ["1-7"], "7.1.9": ["1-8", "1-9"],
+    "7.2.1": ["2-1"], "7.2.2": ["2-1"], "7.2.3": ["2-1"], "7.2.4": ["2-2"],
+    "7.2.5": ["2-3"], "7.2.6": ["2-4"],
+    "7.3.1": ["3-1"], "7.3.2": ["3-2"], "7.3.3": ["3-3"], "7.3.4": ["3-4"], "7.3.5": ["3-5"],
+    "7.4.1": ["4-1"], "7.4.2": ["4-2"], "7.4.3": ["4-3"], "7.4.4": ["4-3", "4-4"],
+    "7.4.5": ["4-5"], "7.4.6": ["4-6"], "7.4.7": ["4-7"], "7.4.8": ["4-8"], "7.4.9": ["4-3"],
+    "7.5.1": ["5-2"], "7.5.2": ["5-3"], "7.5.3": ["5-4"], "7.5.4": ["5-5"], "7.5.5": ["5-5"],
+    "7.5.6": ["5-6", "5-8"], "7.5.7": ["5-1"], "7.5.8": ["5-7"],
+    "7.6.1": ["6-1"], "7.6.2": ["6-2"], "7.6.3": ["6-3"], "7.6.4": ["6-4"], "7.6.5": ["6-4"],
+    "7.6.6": ["6-4", "6-5", "6-6"], "7.6.7": ["6-7"], "7.6.8": ["6-8"], "7.6.9": ["6-9"],
+    "7.7.1": ["6-7"], "7.7.2": ["7-1"], "7.7.3": ["7-2"], "7.7.4": ["7-3", "7-4"],
+}
+
+
 def section_ranges(path: Path, tokens: list[str]) -> dict[str, tuple[int, int] | None]:
     lines = read_text(path).splitlines()
     heads: list[tuple[int, int, str]] = []
@@ -80,11 +96,39 @@ def section_ranges(path: Path, tokens: list[str]) -> dict[str, tuple[int, int] |
         m = HEAD_RE.match(line)
         if m:
             heads.append((i, len(m.group(1)), m.group(2)))
+    step_heads: dict[str, tuple[int, int]] = {}
+    for i, line in enumerate(lines, 1):
+        m = re.match(r"^#{3,6}\s+步骤\s+(\d-\d+)\s", line)
+        if m:
+            lvl = len(line) - len(line.lstrip("#"))
+            end = len(lines)
+            for i2, l2 in enumerate(lines[i:], i + 1):
+                if re.match(r"^#{1,%d}\s" % lvl, l2):
+                    end = i2 - 1
+                    break
+            step_heads[m.group(1)] = (i, end)
     out: dict[str, tuple[int, int] | None] = {}
     for tok in tokens:
         hit = next(((i, level) for i, level, num in heads if num == tok), None)
         if not hit:
-            out[tok] = None
+            spans = [step_heads[x] for x in LEGACY_STEP_TO_NEW.get(tok, []) if x in step_heads]
+            if spans:
+                out[tok] = (min(a for a, _ in spans), max(b for _, b in spans))
+            elif re.match(r"^7\.\d+\.\d+$", tok):
+                stage_tok = ".".join(tok.split(".")[:2])
+                hit2 = next(((i, level) for i, level, num in heads if num == stage_tok), None)
+                if hit2:
+                    start2, level2 = hit2
+                    end2 = len(lines)
+                    for i3, lv3, _ in heads:
+                        if i3 > start2 and lv3 <= level2:
+                            end2 = i3 - 1
+                            break
+                    out[tok] = (start2, end2)
+                else:
+                    out[tok] = None
+            else:
+                out[tok] = None
             continue
         start, level = hit
         end = len(lines)

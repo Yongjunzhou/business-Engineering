@@ -67,7 +67,7 @@ def build(root: Path, step: str = "1.1") -> Path:
         raise ValueError("夹具定位不到现行句：" + needle)
 
     gline = find_line(glines, "不是把旧稿小修小补")
-    qline = find_line(glines, "每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。")
+    qline = find_line(glines, "每一编制步骤开工之前，主笔先读本步骤产出要守的规则与按类型取的范例，读完再动笔。")
     h63 = find_line(glines, "### 6.3", startswith=True)
     h65 = find_line(glines, "### 6.5", startswith=True)
     qspan = f"{h63}-{h65 - 1}"

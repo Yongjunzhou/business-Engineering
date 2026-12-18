@@ -31,7 +31,7 @@ def main() -> int:
     _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
     if not st or not st.get("active"):
         return 0
-    if str(st.get("model_version") or "") != "3.0":
+    if str(st.get("model_version") or "") not in ("3.0", "4.0"):
         return 0
     if 模型30.uses_quality_policy(st) and str(st.get("final_review_phase") or "") == "过程末待修改":
         return 0

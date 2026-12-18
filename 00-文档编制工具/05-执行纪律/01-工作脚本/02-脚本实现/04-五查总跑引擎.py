@@ -569,7 +569,7 @@ def _main_五查总跑() -> int:
         state = json.loads(state_path.read_text(encoding="utf-8", errors="replace")) if state_path.is_file() else {}
     except Exception:
         state = {}
-    if str(state.get("model_version") or "") == "3.0":
+    if str(state.get("model_version") or "") in ("3.0", "4.0"):
         if args.root and not steps:
             steps = discover_model30(root)
         if not steps:

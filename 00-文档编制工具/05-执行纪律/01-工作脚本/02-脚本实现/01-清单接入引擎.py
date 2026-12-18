@@ -64,9 +64,14 @@ def is_step_table(t: dict) -> bool:
 
 def is_v3_step_table(t: dict) -> bool:
     header = t["header"]
-    return (any("步" == h.strip() or "步号" in h for h in header)
-            and any("步名" in h for h in header)
-            and any("工序" in h for h in header))
+    old_shape = (any("步" == h.strip() or "步号" in h for h in header)
+                 and any("步名" in h for h in header)
+                 and any("工序" in h for h in header))
+    new_shape = (any("步骤号" in h for h in header)
+                 and any("步骤名称" in h for h in header)
+                 and any("检查点" in h for h in header)
+                 and any("阶段" in h for h in header))
+    return old_shape or new_shape
 
 
 def is_manual_step_table(t: dict) -> bool:
@@ -309,7 +314,7 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
     r7 = _section_range(lines, lambda l: bool(re.match(rf"^###\s+7\.{re.escape(sid)}(?:\s|$)", l)))
     if r7:
         out.append({"kind": "规则", "path": source_label, "start": r7[0], "end": r7[1],
-                    "purpose": f"第 {sid} 步判据（§7.{sid}）"})
+                    "purpose": f"第 {sid} 阶段判据（§7.{sid}）"})
     re2 = _section_range(lines, lambda l: bool(re.match(r"^###\s+5\.8(?:\s|$)", l)))
     if re2:
         out.append({"kind": "规则", "path": source_label, "start": re2[0], "end": re2[1],
@@ -318,15 +323,15 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
     if re4:
         out.append({"kind": "规则", "path": source_label, "start": re4[0], "end": re4[1],
                     "purpose": "按等级三类审查与过程末文档质量审核规则"})
-    d51 = _section_range(lines, lambda l: "研读记录（模型 3.0）" in l and l.startswith("#"))
+    d51 = _section_range(lines, lambda l: ("研读记录（模型 4.0）" in l or "研读记录（模型 3.0）" in l) and l.startswith("#"))
     if d51:
         out.append({"kind": "模板", "path": source_label, "start": d51[0], "end": d51[1],
                     "purpose": "研读记录模板 D-5-1 表头与栏目"})
-    d52 = _section_range(lines, lambda l: "生成说明（模型 3.0）" in l and l.startswith("#"))
+    d52 = _section_range(lines, lambda l: ("生成说明（模型 4.0）" in l or "生成说明（模型 3.0）" in l) and l.startswith("#"))
     if d52:
         out.append({"kind": "模板", "path": source_label, "start": d52[0], "end": d52[1],
                     "purpose": "生成说明模板 D-5-2 表头与栏目"})
-    d55 = _section_range(lines, lambda l: "审查拆分方案（模型 3.0）" in l and l.startswith("#"))
+    d55 = _section_range(lines, lambda l: ("审查拆分方案（模型 4.0）" in l or "审查拆分方案（模型 3.0）" in l) and l.startswith("#"))
     if d55:
         out.append({"kind": "模板", "path": source_label, "start": d55[0], "end": d55[1],
                     "purpose": "审查拆分方案模板 D-5-5"})
@@ -353,13 +358,80 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
 
 
 def parse_steps_v3(guide_text: str, source_label: str = "") -> tuple[list[dict], str]:
-    """模型 3.0：解析表C-1 七步与工序表，产出七步制来源清单。"""
+    """模型 4.0：解析表C-1 七阶段 47 步与 22 检查点表，产出七阶段来源清单。"""
     candidates = [t for t in parse_tables(guide_text) if is_v3_step_table(t)]
     if not candidates:
-        return [], "未找到模型 3.0 步骤表（表头须含 步、步名、工序；见 00 号表C-1）"
+        return [], "未找到模型 4.0 步骤表（表头须含 阶段、检查点、步骤号、步骤名称；见 00 号表C-1）"
     steps = []
     for t in candidates:
         header = t["header"]
+        new_format = any("步骤号" in h for h in header) and any("检查点" in h for h in header)
+        if new_format:
+            stage_order = []
+            stage_map = {}
+            last_stage = ""
+            for ln, cells in t["rows"]:
+                stg = row_get(cells, header, "阶段").strip() or last_stage
+                last_stage = stg
+                sid = row_get(cells, header, "步骤号").strip()
+                name = row_get(cells, header, "步骤名称").strip()
+                cp = row_get(cells, header, "检查点").strip()
+                role = row_get(cells, header, "角色").strip() or "主笔"
+                out_cell = row_get(cells, header, "产出与落点").strip()
+                crit = row_get(cells, header, "判据").strip()
+                if not stg or not sid or not name:
+                    continue
+                if stg not in stage_map:
+                    stage_order.append(stg)
+                    stage_map[stg] = {"rows": [], "substeps": [], "checkpoints": []}
+                if cp and cp not in stage_map[stg]["checkpoints"]:
+                    stage_map[stg]["checkpoints"].append(cp)
+                outs = [x.strip() for x in re.split(r"[；;]", out_cell) if x.strip()]
+                sub = {"id": sid, "name": name, "checkpoint": cp, "role": role,
+                       "orig_steps": crit, "outputs": outs}
+                stage_map[stg]["substeps"].append(sub)
+                stage_map[stg]["rows"].append((ln, cells))
+            if not stage_order:
+                continue
+            for idx, stg in enumerate(stage_order, 1):
+                info = stage_map[stg]
+                substeps = info["substeps"]
+                outputs = []
+                for sub in substeps:
+                    outputs.extend(sub.get("outputs") or [])
+                steps.append({
+                    "id": str(idx),
+                    "name": stg,
+                    "stage": stg,
+                    "action": "；".join(info["checkpoints"]) or "；".join(
+                        f"{s['id']} {s['name']}" for s in substeps),
+                    "inputs": [],
+                    "outputs": list(dict.fromkeys(outputs)),
+                    "substeps": substeps,
+                    "checkpoints": [{"id": cp.split()[0], "name": " ".join(cp.split()[1:])}
+                                    for cp in info["checkpoints"]],
+                    "required_reading": v3_required_reading(guide_text, str(idx), source_label),
+                    "generation_note": True,
+                    "review_process": {"surfaces": ["读前与引据", "件齐与模板", "证据与台账", "生成说明与产出一致性"],
+                                       "max_items": 12},
+                    "review_quality": {"role": "资深专家", "dimensions": ["规则忠实性", "内容准确完整", "结构逻辑", "表达可读性"],
+                                       "max_items": 10, "max_chars": 3000},
+                    "max_rounds": 1,
+                    "stop": "按等级停点",
+                    "load_bearing": [],
+                    "criteria": {"line": info["rows"][0][0], "clause": "表C-1", "quote": stg},
+                    "evidence": "读据；研读记录；生成说明；按等级所需审核回执与过程末审核回执",
+                    "role": "主笔",
+                    "forbidden": "全库、别步产出、别路回执",
+                    "monitor": "开",
+                    "split": "按特征",
+                    "work_dir": str(idx),
+                    "gate": [GATE_DEFAULT],
+                    "source": source_label,
+                    "model_version": "4.0",
+                })
+            continue
+        # legacy 3.0 format
         for ln, cells in t["rows"]:
             sid = row_get(cells, header, "步").strip() or row_get(cells, header, "步号").strip()
             name = row_get(cells, header, "步名").strip()
@@ -457,8 +529,8 @@ def _main_解析() -> int:
     ap.add_argument("--out", default="")
     ap.add_argument("--confirm", action="store_true")
     ap.add_argument("--confirmer", default="")
-    ap.add_argument("--model-version", default="3.0",
-                    help="模型版本；3.0 为缺省，按 00 号表C-1 七步与工序表；2.0 已归档，须显式传")
+    ap.add_argument("--model-version", default="4.0",
+                    help="模型版本；4.0 为缺省，按 00 号表C-1 七阶段 47 步与 22 检查点表；3.0 旧批须显式传，2.0 已归档")
     ap.add_argument("--source-manual", action="store_true",
                     help="类型手册十列表模式：解析手册型步骤表，产出 model_version=3.0 的类型来源清单")
     ap.add_argument("--step-list-dir", default="",
@@ -478,8 +550,8 @@ def _main_解析() -> int:
     if not args.source_manual and not args.profile:
         print("解析清单须 --guide 与 --profile；类型来源清单用 --source-manual")
         return 2
-    if args.source_manual and args.model_version != "3.0":
-        print("--source-manual 只办模型版本 3.0")
+    if args.source_manual and args.model_version not in ("3.0", "4.0"):
+        print("--source-manual 只办模型版本 3.0 与 4.0")
         return 2
 
     guide = Path(args.guide)
@@ -497,7 +569,7 @@ def _main_解析() -> int:
     try:
         if args.source_manual:
             steps, err = parse_steps(guide_text, source_label)
-        elif args.model_version == "3.0":
+        elif args.model_version in ("3.0", "4.0"):
             steps, err = parse_steps_v3(guide_text, source_label)
         else:
             steps, err = parse_steps(guide_text, source_label)
@@ -542,7 +614,7 @@ def _main_解析() -> int:
         print("\n未加 --confirm，只打印，不落盘。")
         return 0
 
-    model_version = "3.0"
+    model_version = str(steps[0].get("model_version") or args.model_version or "4.0")
     kind = "类型来源清单" if args.source_manual else "来源清单"
     manifest = {
         "guide": {
@@ -573,8 +645,8 @@ def _main_解析() -> int:
     elif args.source_manual:
         out = step_list_dir(guide) / "01-来源清单.json"
     else:
-        out = (step_list_dir(guide) / "01-来源清单-模型3.0.json"
-               if args.model_version == "3.0"
+        out = (step_list_dir(guide) / ("01-来源清单-模型4.0.json" if str(manifest.get("model_version")) == "4.0" else "01-来源清单-模型3.0.json")
+               if args.model_version in ("3.0", "4.0")
                else step_list_dir(guide) / "01-来源清单.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes((json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
@@ -765,8 +837,8 @@ def compose_binding(base: dict, binding: dict, owner: dict | None,
     """按类型绑定合成执行清单：返回 steps, stats, stage_blocks, stop_trigger_steps, effective_profile。"""
     base_path, base_fp, base_steps = check_source(base, "base")
     base_mv = str(base.get("model_version") or "2.0")
-    if base_mv != "3.0":
-        raise ValueError(f"base model_version 必须为 3.0，现为 {base_mv}")
+    if base_mv not in ("3.0", "4.0"):
+        raise ValueError(f"base model_version 必须为 3.0 或 4.0，现为 {base_mv}")
     binding_fp = sha8(binding_path)
     manual_rec = binding.get("manual") or {}
     manual_path = resolve_tool_rel(str(manual_rec.get("path") or ""))
@@ -801,8 +873,8 @@ def compose_binding(base: dict, binding: dict, owner: dict | None,
             raise ValueError(f"来源清单不存在：{(source_info or {}).get('path')}")
         if sha8(sp) != str((source_info or {}).get("fp") or ""):
             raise ValueError("source_list.fp 与现行来源清单不符")
-        if str((source_info or {}).get("model_version")) != "3.0":
-            raise ValueError("source_list.model_version 必须为 3.0")
+        if str((source_info or {}).get("model_version")) not in ("3.0", "4.0"):
+            raise ValueError("source_list.model_version 必须为 3.0 或 4.0")
         owner_path, owner_fp, owner_steps = check_source(owner, "owner")
         owner_source = str((owner.get("guide") or {}).get("path", ""))
         if len(owner_steps) != len(placements):
@@ -820,7 +892,7 @@ def compose_binding(base: dict, binding: dict, owner: dict | None,
             raise ValueError("placements 未覆盖全部来源步：" + "、".join(sorted(set(owner_map) - seen_src)))
     base_map = _steps_by_id(base_steps, "base")
     if set(base_map) != {str(i) for i in range(1, 8)}:
-        raise ValueError("base 不是 00 号模型 3.0 七步基表")
+        raise ValueError("base 不是 00 号现行或 3.0 七步基表")
     # validate placements
     seen_t = set(); seen_order = set(); placement_map = {}
     for p in placements:
@@ -949,7 +1021,7 @@ def cmd_compose(args) -> int:
         payload = {
             "kind": "执行清单",
             "mode": str(binding.get("mode") or "extend"),
-            "model_version": "3.0",
+            "model_version": str(base.get("model_version") or "4.0"),
             "guide": base.get("guide") or {},
             "profile": "doc-authoring",
             "type_binding": {
@@ -1048,7 +1120,9 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
     d = check_dir / stem
     composed = d / "03-执行清单.json"
     source = d / "01-来源清单.json"
-    source3 = d / "01-来源清单-模型3.0.json"
+    source3 = d / "01-来源清单-模型4.0.json"
+    if not source3.is_file():
+        source3 = d / "01-来源清单-模型3.0.json"
     if not d.is_dir():
         composed = check_dir / f"{stem}-执行清单.json"
         source = check_dir / f"{stem}.json"

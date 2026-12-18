@@ -162,7 +162,7 @@ def main() -> int:
             state = json.loads(sp.read_text(encoding="utf-8", errors="replace"))
         except Exception:
             state = {}
-    is_v3 = (str(state.get("model_version") or "") == "3.0"
+    is_v3 = (str(state.get("model_version") or "") in ("3.0", "4.0")
              or bool(header.get("轮次") and (header.get("类别") or header.get("审查类别"))))
     if is_v3:
         pr = 模型30.parse_receipt_text(text)

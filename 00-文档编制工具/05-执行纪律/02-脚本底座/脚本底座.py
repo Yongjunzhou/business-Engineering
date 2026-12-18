@@ -1170,9 +1170,10 @@ def manifest_path_for(guide: Path, tool_dir: Path | None = None) -> Path:
     composed = d / "03-执行清单.json"
     if composed.is_file():
         return composed
-    source3 = d / "01-来源清单-模型3.0.json"
-    if source3.is_file():
-        return source3
+    for name in ("01-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
+        cand = d / name
+        if cand.is_file():
+            return cand
     return d / "03-执行清单.json"
 
 

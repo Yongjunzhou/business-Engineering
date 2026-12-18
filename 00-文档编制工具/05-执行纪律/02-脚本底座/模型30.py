@@ -58,7 +58,7 @@ def quality_policy(level: str) -> dict:
 def uses_quality_policy(state: dict | None) -> bool:
     """新口径批次：模型 3.0 且批次状态记有当前 quality_policy_version。旧批按旧口径。"""
     st = state or {}
-    return (str(st.get("model_version") or "") == "3.0"
+    return (str(st.get("model_version") or "") in ("3.0", "4.0")
             and str(st.get("quality_policy_version") or "").strip() == POLICY_VERSION)
 
 
@@ -468,7 +468,7 @@ VIEW_RULE_ID = "03"
 
 
 def is_v3(state) -> bool:
-    return str((state or {}).get("model_version") or "") == "3.0"
+    return str((state or {}).get("model_version") or "") in ("3.0", "4.0")
 
 
 # ---------------------------------------------------------------- 文件分类

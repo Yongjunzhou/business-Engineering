@@ -672,9 +672,11 @@ def start_batch(rec: dict) -> list[str]:
         if manifest is None and route_row == "其他":
             from 脚本底座 import step_list_dir
             g00 = ROOT / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
-            cand = step_list_dir(g00) / "01-来源清单-模型3.0.json"
-            if cand.is_file():
-                manifest = cand
+            for name in ("01-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
+                cand = step_list_dir(g00) / name
+                if cand.is_file():
+                    manifest = cand
+                    break
     if manifest is None or not Path(manifest).is_file():
         return ["入口预检：清单未冻结，未开工。先按 00 号 6.2 解析并冻结清单。"]
     tool = (Path(__file__).resolve().parents[1]
@@ -699,7 +701,7 @@ def start_batch(rec: dict) -> list[str]:
     if binding.get("binding_path"):
         cmd[cmd.index("--route-row") + 1:cmd.index("--route-row") + 2] = [route_row or "绑定"]
         cmd += ["--binding", str(ROOT / binding["binding_path"]) if not Path(binding["binding_path"]).is_absolute() else str(binding["binding_path"])]
-    if str(mdata.get("model_version") or "") == "3.0":
+    if str(mdata.get("model_version") or "") in ("3.0", "4.0"):
         cmd.append("--force")
     try:
         cp = subprocess.run(cmd, capture_output=True, text=True,
