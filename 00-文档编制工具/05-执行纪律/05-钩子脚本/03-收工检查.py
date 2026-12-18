@@ -31,14 +31,12 @@ from legacy20 import (  # noqa: E402
 
 
 def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
-    """模型 3.0 收工门：按五阶段推进；读迹、机械关、拆分方案、两类回执与轮次逐关核。"""
+    """模型 3.0 收工门：按五阶段推进；读迹、机械关、拆分方案、按等级所需审核回执与轮次逐关核。"""
     task_root = Path(str(st.get("task_root") or ""))
     step_dir = Path(str(st.get("step_dir") or ""))
     step = str(st.get("current_step") or "")
     phase = str(st.get("phase") or "待读依据")
-    if st.get("light_mode"):
-        return 0
-
+    new_policy = 模型30.uses_quality_policy(st)
     limit = 模型30.review_round_limit(st)
 
     def block(msg: str) -> int:
@@ -51,6 +49,94 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         save(state_path, st)
         if msg:
             print(msg, file=sys.stderr)
+        return 0
+
+    def handle_final_review(prefix: str = ""):
+        """过程末文档质量审核：未闭合时进入/推进过程末待审查或待修改；闭合返回 None。"""
+        res = 模型30.final_review_closure(st)
+        if res.get("closed"):
+            if st.get("final_review_phase") != "已闭合":
+                st["final_review_phase"] = "已闭合"
+                save(state_path, st)
+            return None
+        if not any(p.is_file() for p in 模型30.deliverable_targets(st)):
+            return block("过程末文档质量审核前缺整份交付文档：先产出交付文档再收工。")
+        fr_phase = str(st.get("final_review_phase") or "")
+        if fr_phase in ("", "未开始", "已闭合"):
+            st["final_review_phase"] = "过程末待审查"
+            st["final_review_round"] = 1
+            st["final_review_plan"] = {
+                "route": "F1", "round": 1,
+                "targets": [p.name for p in 模型30.deliverable_targets(st)],
+                "target_fp": 模型30.deliverable_fp(st),
+            }
+            save(state_path, st)
+            return block(模型30.final_review_instruction(
+                st, prefix=(prefix or "五级过程末文档质量审核未闭合，进入过程末待审查。").strip()))
+        if fr_phase == "过程末待审查":
+            rp = 模型30.final_review_receipt_path(st)
+            if rp.is_file():
+                pr = 模型30.parse_receipt_text(read_text(rp))
+                rprobs = 模型30.receipt_problems(pr)
+                spec = 模型30.final_review_spec()
+                want_cls = str(spec.get("class") or "文档质量审查")
+                want_route = str(spec.get("route") or "F1").upper()
+                want_round = int(spec.get("round") or 1)
+                if pr.get("class") and pr["class"] != want_cls:
+                    rprobs.append(f"回执类别 {pr['class']} 与过程末审核 {want_cls} 不符")
+                if pr.get("route") and pr["route"].upper() != want_route:
+                    rprobs.append(f"回执路次 {pr['route']} 与过程末审核 {want_route} 不符")
+                if pr.get("round") and pr["round"] != want_round:
+                    rprobs.append(f"回执轮次 R{pr['round']} 与过程末审核 R{want_round} 不符")
+                if rprobs:
+                    return block("过程末文档质量审核回执未过：\n- " + "\n- ".join(rprobs))
+                if pr.get("conclusion") == "不合格" or int(pr.get("must_fix") or 0) > 0:
+                    st["final_review_phase"] = "过程末待修改"
+                    save(state_path, st)
+                    return block(
+                        "过程末文档质量审核有必改项或结论不合格，转过程末待修改："
+                        "按回执修改交付文档，写 过程末审核/过程末修改处置表.md 并附整份交付文档指纹变化后收工。")
+                by = ("回执指纹与现行交付文档不符或台账未齐" if not res.get("closed") else "")
+                return block("过程末文档质量审核尚未闭合：\n- "
+                             + "\n- ".join(res.get("problems") or ["回执或台账未闭合"])
+                             + (f"（{by}）" if by else ""))
+            if data.get("stop_hook_active"):
+                save(state_path, st)
+                print("过程末文档质量审核子代理仍在后台运行，先放行本轮；回执到达后自动继续复核。",
+                      file=sys.stderr)
+                return 0
+            return block(模型30.final_review_instruction(st, prefix="过程末待审查未闭合："))
+        if fr_phase == "过程末待修改":
+            return block("过程末文档质量审核待修改：按回执修改交付文档，写 过程末审核/过程末修改处置表.md "
+                         "并附整份交付文档指纹变化后收工。")
+        return block("过程末文档质量审核状态不合：" + fr_phase)
+
+    def finish_turn(msg: str = "") -> int:
+        if new_policy and 模型30.all_steps_passed(st):
+            rc = handle_final_review()
+            if rc is not None:
+                return rc
+        hold = grade_stop_gate(st, data)
+        if hold:
+            save(state_path, st)
+            print(hold, file=sys.stderr)
+            return 0
+        if msg:
+            print(msg, file=sys.stderr)
+        return send_next_card()
+
+    if st.get("light_mode"):
+        if new_policy:
+            res = 模型30.final_review_closure(st)
+            if res.get("closed"):
+                if st.get("final_review_phase") != "已闭合":
+                    st["final_review_phase"] = "已闭合"
+                    save(state_path, st)
+                return 0
+            if not any(p.is_file() for p in 模型30.deliverable_targets(st)):
+                return 0
+            rc = handle_final_review("一般轻量流程过程末文档质量审核未闭合，进入过程末待审查。")
+            return rc if rc is not None else 0
         return 0
 
     def finish_pass(receipts=None, cap_closure=None) -> None:
@@ -68,16 +154,6 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items"):
             st.pop(k, None)
         save(state_path, st)
-
-    def finish_turn(msg: str = "") -> int:
-        hold = grade_stop_gate(st, data)
-        if hold:
-            save(state_path, st)
-            print(hold, file=sys.stderr)
-            return 0
-        if msg:
-            print(msg, file=sys.stderr)
-        return send_next_card()
 
     gproblem = grade_consistency_problem(st)
     if gproblem:
@@ -124,10 +200,26 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     if not card.is_file():
         return block(f"步 {step} 缺路由卡；先按 批次管理 开工 或 批次管理 发卡")
     card_text = read_text(card)
-    if not any(k in card_text for k in ("本步产出将接受独立审查", "本步产出不设独立审查")):
-        return block(f"步 {step} 路由卡缺审查栏；按 00 号 6.8 重发步骤卡")
+    cprob = 模型30.review_card_problem(st, card_text)
+    if cprob:
+        return block(f"步 {step} {cprob}；按 00 号 6.8 重发步骤卡")
 
     if phase == "已通过":
+        if new_policy and (st.get("light_mode") or 模型30.all_steps_passed(st)):
+            res = 模型30.final_review_closure(st)
+            if not res.get("closed"):
+                rc = handle_final_review()
+                if rc is not None:
+                    return rc
+            if st.get("final_review_phase") != "已闭合":
+                st["final_review_phase"] = "已闭合"
+                save(state_path, st)
+            if not st.get("stop_waiting"):
+                hold = grade_stop_gate(st, data)
+                if hold:
+                    save(state_path, st)
+                    print(hold, file=sys.stderr)
+                    return 0
         if st.get("stop_waiting"):
             hold = grade_stop_gate(st, data)
             if hold:
@@ -165,7 +257,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             return block("步 %s 五查未过，先改再收工：\n%s" % (step, "\n".join(tail)))
         if str(st.get("grade") or "").strip() in ("一般", "合格"):
             finish_pass()
-            return finish_turn(f"步 {step} 等级{st.get('grade')}不设关末审查，机械关已过，进入下一阶段。")
+            return finish_turn(f"步 {step} 等级{st.get('grade')}不设阶段审核，机械关已过，进入下一阶段。")
         plan = 模型30.review_plan_path(st)
         if plan is None:
             return block(f"步 {step} 缺审查拆分方案（模板 D-5-5）；先写审查拆分方案并随快照冻结再收工。")

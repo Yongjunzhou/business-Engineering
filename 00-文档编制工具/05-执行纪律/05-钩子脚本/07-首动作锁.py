@@ -33,12 +33,21 @@ def main() -> int:
         return 0
     if str(st.get("model_version") or "") != "3.0":
         return 0
+    if 模型30.uses_quality_policy(st) and str(st.get("final_review_phase") or "") == "过程末待修改":
+        return 0
+    if 模型30.uses_quality_policy(st) and str(st.get("final_review_phase") or "") == "过程末待审查":
+        msg = 模型30.final_review_instruction(
+            st,
+            prefix=(f"首动作锁：批次处于过程末待审查，"
+                    f"只许调用 Agent 起过程末审核子代理；工具 {tool or '未知'} 被拒。"),
+        )
+        return deny(msg)
     if str(st.get("phase") or "") != "待审查":
         return 0
     msg = 模型30.next_review_instruction(
         st,
         prefix=(f"首动作锁：步 {st.get('current_step')} 处于待审查，"
-                f"只许调用 Agent 起两类审查子代理；工具 {tool or '未知'} 被拒。"),
+                f"只许调用 Agent 起本等级所需类别审查子代理；工具 {tool or '未知'} 被拒。"),
     )
     return deny(msg)
 

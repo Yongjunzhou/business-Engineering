@@ -447,10 +447,11 @@ def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
     card = step_dir / "路由卡.md"
     if not card.is_file():
         out.append(finding(step, 落查_NAME, "missing_card", "缺路由卡", severity=FAIL))
-    elif not any(k in read_text(card) for k in ("本步产出将接受独立审查", "本步产出不设独立审查")):
-        out.append(finding(step, 齐查_NAME, "missing_review_notice",
-                           "路由卡缺审查栏（6.8）",
-                           file=card.name, severity=FAIL))
+    else:
+        cprob = 模型30.review_card_problem(state, read_text(card))
+        if cprob:
+            out.append(finding(step, 齐查_NAME, "missing_review_notice",
+                               cprob + "（6.8）", file=card.name, severity=FAIL))
     if state.get("rule_views"):
         sv = state.get("step_views") or []
         if isinstance(sv, dict):

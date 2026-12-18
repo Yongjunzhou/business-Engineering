@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """模型 3.0 步内闭环共用件。
 
-读迹闸（必读依据读迹与 read_id）、研读记录、审查拆分方案、两类审查回执与台账、
+读迹闸（必读依据读迹与 read_id）、研读记录、审查拆分方案、按等级所需审核回执与过程末审核回执、台账、
 冻结快照指纹与下一路审查调用参数。只做读判与格式化，不写台账。
 """
 
@@ -16,12 +16,450 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from 脚本底座 import load_profile, parse_tables, read_text, row_get, sha8  # noqa: E402
+from 脚本底座 import load_profile, parse_tables, read_progress, read_text, row_get, sha8  # noqa: E402
 import 规则集视图  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 
-REVIEW_CLASSES = ("过程符合性审查", "文档质量审查")
+REVIEW_CLASSES = ("规则复核", "过程符合性审查", "文档质量审查")
+LEGACY_REVIEW_CLASSES = ("过程符合性审查", "文档质量审查")
+RULE_REVIEW_CLASS = "规则复核"
+PROCESS_REVIEW_CLASS = "过程符合性审查"
+QUALITY_REVIEW_CLASS = "文档质量审查"
+POLICY_VERSION = "1.0"
+POLICY_PATH = (ROOT / "00-文档编制工具" / "05-执行纪律" / "03-判据参数"
+               / "12-核查规则" / "04-质量等级.json")
+_POLICY_CACHE: dict | None = None
+
+
+def load_quality_policy(use_cache: bool = True) -> dict:
+    """读质量等级单一策略源 04-质量等级.json。"""
+    global _POLICY_CACHE
+    if use_cache and _POLICY_CACHE is not None:
+        return _POLICY_CACHE
+    try:
+        data = json.loads(POLICY_PATH.read_text(encoding="utf-8", errors="replace"))
+        if not isinstance(data, dict):
+            data = {}
+    except Exception:
+        data = {}
+    if use_cache:
+        _POLICY_CACHE = data
+    return data
+
+
+def quality_policy(level: str) -> dict:
+    """取某一质量等级的策略；未知等级返回空表。"""
+    data = load_quality_policy()
+    g = (data.get("grades") or {}).get(str(level or "").strip())
+    return dict(g) if isinstance(g, dict) else {}
+
+
+def uses_quality_policy(state: dict | None) -> bool:
+    """新口径批次：模型 3.0 且批次状态记有当前 quality_policy_version。旧批按旧口径。"""
+    st = state or {}
+    return (str(st.get("model_version") or "") == "3.0"
+            and str(st.get("quality_policy_version") or "").strip() == POLICY_VERSION)
+
+
+def _legacy_stage_classes(grade: str) -> list[str]:
+    return [] if str(grade or "").strip() in ("", "一般", "合格") else list(LEGACY_REVIEW_CLASSES)
+
+
+def stage_review_classes(state: dict | None) -> list[str]:
+    """本等级各阶段所需审核类别（机器类别串：规则复核／过程符合性审查／文档质量审查）。"""
+    st = state or {}
+    grade = str(st.get("grade") or "").strip()
+    if uses_quality_policy(st):
+        return list((quality_policy(grade) or {}).get("stage_classes") or [])
+    return _legacy_stage_classes(grade)
+
+
+def class_round_limit(state: dict | None, cls: str) -> int:
+    st = state or {}
+    classes = stage_review_classes(st)
+    if cls not in classes:
+        return 0
+    if uses_quality_policy(st):
+        try:
+            return int((quality_policy(st.get("grade")) or {}).get("rounds_per_class") or 1)
+        except Exception:
+            return 1
+    try:
+        grade = str(st.get("grade") or "").strip()
+        prof = load_profile(str(st.get("profile") or "doc-authoring"))
+        fallback = {"良好": 1, "优秀": 2, "优加": 3}
+        return int((prof.get("review_rounds") or {}).get(grade, fallback.get(grade, 0)))
+    except Exception:
+        return 0
+
+
+_STAGE_NAMES = {"目的确立": "1", "原料选取": "2", "框架设计": "3", "正文编写": "4",
+                "概念审查": "5", "文字定稿": "6", "成稿交付": "7"}
+
+
+def stage_anchor_for_step(state: dict | None, step_id, step: dict | None = None) -> str:
+    """把步骤号归到七步锚：1 至 7 直接用；T-* 步按清单 stage_blocks 或步的 stage 名归阶段。"""
+    sid = str(step_id or "").strip()
+    if sid in ("1", "2", "3", "4", "5", "6", "7"):
+        return sid
+    st = state or {}
+    manifest = load_manifest(st) if st else {}
+    if isinstance(manifest, dict) and manifest:
+        for key, vals in (manifest.get("stage_blocks") or {}).items():
+            if sid in [str(v) for v in (vals or [])]:
+                return str(key)
+    if isinstance(step, dict):
+        num = _STAGE_NAMES.get(str(step.get("stage") or "").strip())
+        if num:
+            return num
+    return ""
+
+
+def rule_review_views_for_step(step_id, state: dict | None = None,
+                               step: dict | None = None) -> list[str]:
+    data = load_quality_policy()
+    anchor = stage_anchor_for_step(state, step_id, step)
+    if not anchor:
+        anchor = str(step_id or "")
+    return list((data.get("rule_review_views") or {}).get(anchor, []) or [])
+
+
+def rule_review_route_for_view(view_id: str) -> str:
+    data = load_quality_policy()
+    return str((data.get("rule_review_routes") or {}).get(str(view_id or "").strip(), "") or "")
+
+
+def rule_review_view_for_route(route: str) -> str:
+    data = load_quality_policy()
+    for vid, rid in (data.get("rule_review_routes") or {}).items():
+        if str(rid).upper() == str(route or "").strip().upper():
+            return str(vid)
+    return ""
+
+
+def expected_review_receipt_path(state: dict, route: str, round_no) -> Path:
+    """审核回执路径：新口径 <路次>-R<轮次>-审核回执.md；旧口径 <路次>-R<轮次>.md。"""
+    step_dir = Path(str((state or {}).get("step_dir") or ""))
+    r = parse_route_id(route)
+    n = int(round_no or 1)
+    if uses_quality_policy(state):
+        return step_dir / "审查回执" / f"{r}-R{n}-审核回执.md"
+    return step_dir / "审查回执" / f"{r}-R{n}.md"
+
+
+def final_review_spec() -> dict:
+    return dict(load_quality_policy().get("final_review") or {})
+
+
+def final_review_required(state: dict | None) -> bool:
+    st = state or {}
+    if not uses_quality_policy(st):
+        return False
+    return bool((quality_policy(st.get("grade")) or {}).get("final_review", True))
+
+
+def final_review_dir(state: dict) -> Path:
+    return Path(str((state or {}).get("task_root") or "")) / "过程末审核"
+
+
+def final_review_receipt_path(state: dict) -> Path:
+    spec = final_review_spec()
+    rel = str(spec.get("receipt") or "过程末审核/F1-R1-审核回执.md")
+    root = Path(str((state or {}).get("task_root") or ""))
+    return root / rel
+
+
+def final_review_disposition_path(state: dict) -> Path:
+    spec = final_review_spec()
+    rel = str(spec.get("disposition") or "过程末审核/过程末修改处置表.md")
+    root = Path(str((state or {}).get("task_root") or ""))
+    return root / rel
+
+
+def deliverable_targets(state: dict) -> list[Path]:
+    """整份交付文档：本批最终交付的正文成稿文件（取 allowed_outputs 中存在的文件）。"""
+    st = state or {}
+    out: list[Path] = []
+    for raw in st.get("allowed_outputs") or []:
+        p = Path(str(raw))
+        if not p.is_absolute():
+            base = Path(str(st.get("task_root") or ""))
+            p = base / p
+        if p.is_file():
+            out.append(p)
+    if not out:
+        for raw in st.get("allowed_outputs") or []:
+            p = Path(str(raw))
+            if not p.is_absolute():
+                p = Path(str(st.get("task_root") or "")) / p
+            out.append(p)
+    return sorted({Path(x).resolve() for x in out})
+
+
+def deliverable_fp(state: dict) -> str:
+    """整份交付文档指纹：单件取 sha8；多件按相对路径升序拼「相对路径 + 字节」sha256 前 8 位。"""
+    files = [Path(x) for x in deliverable_targets(state) if Path(x).is_file()]
+    if not files:
+        return ""
+    if len(files) == 1:
+        return sha8(files[0])
+    root = Path(str((state or {}).get("task_root") or ""))
+
+    def relof(p: Path) -> str:
+        try:
+            return p.resolve().relative_to(root.resolve()).as_posix()
+        except Exception:
+            return p.name
+
+    h = hashlib.sha256()
+    for p in sorted(files, key=lambda q: relof(q)):
+        h.update(relof(p).encode("utf-8"))
+        h.update(b"\0")
+        h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()[:8]
+
+
+def final_review_instruction(state: dict, prefix: str = "") -> str:
+    """过程末文档质量审核子代理调用参数（路次 F1、轮次 R1）。"""
+    spec = final_review_spec()
+    route = str(spec.get("route") or "F1")
+    round_no = int(spec.get("round") or 1)
+    cls = str(spec.get("class") or QUALITY_REVIEW_CLASS)
+    root = Path(str((state or {}).get("task_root") or ""))
+    target = final_review_receipt_path(state)
+    targets = deliverable_targets(state)
+    target_text = "；".join(str(p) for p in targets) or str(root)
+    work_item = str((state or {}).get("work_item") or (state or {}).get("batch") or "")
+    lines: list[str] = []
+    if prefix:
+        lines.append(prefix)
+    lines += [
+        f"过程末文档质量审核调用：轮次 R{round_no}｜路次 {route}｜类别 {cls}",
+        "Agent 调用参数：",
+        f'  description: "过程末审核 {route} R{round_no}"',
+        '  subagent_type: "general-purpose"',
+        "  prompt: |",
+        "    模式: 单件",
+        f"    类别: {cls}",
+        f"    轮次: R{round_no}",
+        f"    路次: {route}",
+        f"    任务根: {root}",
+        f"    目标: {target_text}",
+        f"    回执: {target}",
+        f"    任务: 工作项 {work_item}",
+        "    独立: 是",
+        "",
+        "按 D-5-14 对整份交付文档做一轮文档质量审核；被审件指纹写整份交付文档指纹；"
+        "回执落 过程末审核/F1-R1-审核回执.md，agent_id 栏留空由子代理收工钩子回填。",
+    ]
+    return "\n".join(lines)
+
+
+def final_review_closure(state: dict) -> dict:
+    """核过程末文档质量审核是否闭合。旧口径不要求过程末审核。"""
+    res = {"required": False, "closed": True, "phase": str((state or {}).get("final_review_phase") or ""),
+           "problems": [], "receipt": "", "conclusion": "", "must_fix": 0}
+    if not final_review_required(state):
+        return res
+    res["required"] = True
+    rp = final_review_receipt_path(state)
+    res["receipt"] = str(rp)
+    phase = str((state or {}).get("final_review_phase") or "")
+    if phase in ("", "未开始"):
+        res["closed"] = False
+        res["problems"].append("过程末文档质量审核未开始")
+        return res
+    if not rp.is_file():
+        res["closed"] = False
+        res["problems"].append("过程末审核回执未到")
+        return res
+    pr = parse_receipt_text(read_text(rp))
+    probs = receipt_problems(pr)
+    spec = final_review_spec()
+    want_cls = str(spec.get("class") or QUALITY_REVIEW_CLASS)
+    want_route = str(spec.get("route") or "F1").upper()
+    want_round = int(spec.get("round") or 1)
+    if pr.get("class") and pr["class"] != want_cls:
+        probs.append(f"回执类别 {pr['class']} 与过程末审核 {want_cls} 不符")
+    if pr.get("route") and pr["route"].upper() != want_route:
+        probs.append(f"回执路次 {pr['route']} 与过程末审核 {want_route} 不符")
+    if pr.get("round") and pr["round"] != want_round:
+        probs.append(f"回执轮次 R{pr['round']} 与过程末审核 R{want_round} 不符")
+    root = Path(str((state or {}).get("task_root") or ""))
+    if pr.get("agent_id"):
+        rev_ok = any(
+            str(x.get("route") or "").upper() == want_route
+            and int(x.get("round") or 0) == want_round
+            and str(x.get("agent_id") or "") == str(pr.get("agent_id"))
+            for x in review_ledger_rows(root)
+        )
+        if not rev_ok:
+            probs.append("审查台账缺过程末审核 F1 路 R1 轮行")
+        done_ok = any(
+            str(d.get("route") or "").upper() == want_route
+            and str(d.get("agent_id") or "") == str(pr.get("agent_id"))
+            and d.get("round") in (None, "", want_round)
+            for d in subagent_ledger_rows(root)
+            if d.get("event") == "done"
+        )
+        if not done_ok:
+            probs.append("子代理台账缺过程末审核 done 记录")
+    res.update(conclusion=pr.get("conclusion", ""), must_fix=pr.get("must_fix", 0))
+    if probs:
+        res["closed"] = False
+        res["problems"].extend(probs)
+        return res
+    cur_fp = deliverable_fp(state)
+    if not cur_fp:
+        res["closed"] = False
+        res["problems"].append("缺整份交付文档或交付文档指纹为空，过程末审核不能闭合")
+        return res
+    rec_fp = str(pr.get("fingerprint") or "").strip().lower()[:8]
+    if not rec_fp:
+        res["closed"] = False
+        res["problems"].append("过程末审核回执缺被审件指纹")
+        return res
+    if pr.get("conclusion") == "合格" and int(pr.get("must_fix") or 0) == 0:
+        if rec_fp != cur_fp.lower()[:8]:
+            res["closed"] = False
+            res["problems"].append(
+                f"回执被审件指纹 {rec_fp} 与现行整份交付文档指纹 {cur_fp.lower()[:8]} 不符（回执过期）")
+            return res
+        res["closed"] = True
+        return res
+    dp = final_review_disposition_path(state)
+    if not dp.is_file() or dp.stat().st_size == 0:
+        res["closed"] = False
+        res["problems"].append("过程末审核有必改项或结论不合格，缺过程末修改处置表")
+        return res
+    if rec_fp == cur_fp.lower()[:8]:
+        res["closed"] = False
+        res["problems"].append("过程末审核后交付文档指纹未变化，未见按回执修改")
+        return res
+    items = list(pr.get("must_fix_items") or [])
+    if not items:
+        items = [{"id": "结论", "finding_id": "结论", "route": "F1",
+                  "problem": "结论不合格"}]
+    errs = _final_disposition_problems(dp, items, rec_fp, cur_fp)
+    if errs:
+        res["closed"] = False
+        res["problems"].extend(errs)
+        return res
+    res["closed"] = True
+    return res
+
+
+def _final_disposition_problems(path: Path, items: list[dict],
+                                rec_fp: str, cur_fp: str) -> list[str]:
+    """核过程末修改处置表：固定列、逐条覆盖必改项、处置与证据可核、载明指纹变化。"""
+    errs: list[str] = []
+    text = read_text(path)
+    tbl = _find_rework_table(text)
+    if tbl is None:
+        return ["过程末修改处置表缺固定表头（编号、来源路次、问题、处置、证据位置）"]
+    hdr = [str(h).strip() for h in tbl["header"]]
+    for need in ("编号", "来源路次", "问题", "处置", "证据位置"):
+        if not any(need in h for h in hdr):
+            errs.append(f"过程末修改处置表缺列：{need}")
+    rows = []
+    for ln, cells in tbl["rows"]:
+        if not any(str(c).strip() for c in cells):
+            continue
+        rows.append({
+            "line": ln,
+            "no": _cell_of(cells, hdr, "编号"),
+            "route": _cell_of(cells, hdr, "来源路次", "路次", "来源"),
+            "problem": _cell_of(cells, hdr, "问题"),
+            "fix": _cell_of(cells, hdr, "处置", "修改"),
+            "evidence": _cell_of(cells, hdr, "证据位置", "证据"),
+        })
+    if not rows:
+        errs.append("过程末修改处置表没有数据行")
+    for it in items:
+        route = str(it.get("route") or "F1").upper()
+        fid = str(it.get("finding_id") or it.get("id") or "").upper()
+        key = f"{route}-{fid}"
+        match = None
+        for row in rows:
+            no = str(row.get("no") or "").strip().upper()
+            rroute = str(row.get("route") or "").strip().upper()
+            if no == key:
+                match = row
+                break
+            if fid and no == fid and (not rroute or rroute == route):
+                match = row
+                break
+            if fid == "结论" and ("结论" in no or "结论" in str(row.get("problem") or "")):
+                match = row
+                break
+        if match is None:
+            errs.append(f"过程末修改处置表缺必改项 {key} 的处置行")
+            continue
+        fix = str(match.get("fix") or "").strip()
+        ev = str(match.get("evidence") or "").strip()
+        if not fix or _REWORK_PLACEHOLDER.search(fix) or len(fix) < 3 or fix in _EMPTY_FIX_WORDS:
+            errs.append(f"过程末修改处置表第 {match['line']} 行 {key} 缺可核处置")
+        if (not ev or _REWORK_PLACEHOLDER.search(ev)
+                or not re.search(r"(\d|\.md|\.py|行|段|节|步|产出|模板|范例|条|处)", ev)):
+            errs.append(f"过程末修改处置表第 {match['line']} 行 {key} 证据位置缺可核指向")
+    low = text.lower()
+    if not rec_fp or rec_fp.lower() not in low:
+        errs.append(f"过程末修改处置表未载明修改前指纹 {rec_fp or '空'}")
+    if not cur_fp or cur_fp.lower() not in low:
+        errs.append(f"过程末修改处置表未载明修改后指纹 {cur_fp or '空'}")
+    return errs
+
+
+def final_review_problem(state: dict | None) -> str:
+    res = final_review_closure(state or {})
+    if res.get("closed"):
+        return ""
+    return "；".join(res.get("problems") or []) or "过程末文档质量审核未闭合"
+
+
+def all_steps_passed(state: dict, manifest: dict | None = None) -> bool:
+    root = Path(str((state or {}).get("task_root") or ""))
+    try:
+        prog = read_progress(root)
+    except Exception:
+        prog = {}
+    steps = (prog.get("steps") or {}) if isinstance(prog, dict) else {}
+    mp = Path(str((state or {}).get("manifest") or ""))
+    if manifest is None and mp.is_file():
+        try:
+            manifest = json.loads(mp.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            manifest = {}
+    ids = [str(s.get("id")) for s in ((manifest or {}).get("steps") or [])
+           if s.get("id") not in ("Start", "End")]
+    if ids and steps:
+        return all(str((steps.get(sid) or {}).get("status")) == "passed" for sid in ids)
+    if not steps:
+        return False
+    return all(str(rec.get("status")) == "passed" for rec in steps.values())
+
+
+def review_card_problem(state: dict, card_text: str) -> str:
+    """步骤卡首部审查预告栏按等级核文案；旧批核旧文案。"""
+    text = str(card_text or "")
+    if uses_quality_policy(state):
+        classes = stage_review_classes(state)
+        if not classes:
+            want = "本步产出不设阶段独立审查"
+        elif classes == [RULE_REVIEW_CLASS]:
+            want = "本步产出将接受规则复核"
+        else:
+            want = "本步产出将接受规则复核、过程质量审核与文档质量审核三类独立审核"
+        if want not in text:
+            return f"路由卡审查栏缺本等级文案「{want}」"
+        if not classes and "过程末将做文档质量审核一轮" not in text:
+            return "路由卡审查栏缺过程末文档质量审核预告"
+        return ""
+    if not any(k in text for k in ("本步产出将接受独立审查", "本步产出不设独立审查")):
+        return "路由卡缺审查栏（6.8）"
+    return ""
 PROCESS_NAMES = ("路由卡.md", "停点动作清单.md", "停点卡.md", "生成说明.md",
                  "修订说明.md", "修改处置表.md")
 PROCESS_DIR_PARTS = ("读据快照", "临时", "审查回执", "执行单回执", "旧稿")
@@ -73,12 +511,14 @@ def is_formal_output(target: Path, step_dir: Path) -> bool:
 
 
 def is_review_protected(target: Path) -> bool:
-    """审查回执路径、审查台账与子代理台账只由审查子代理与钩子写。"""
+    """审查回执路径、过程末审核回执、审查台账与子代理台账只由审查子代理与钩子写。"""
     parts = set(Path(target).parts)
+    if "过程末审核" in parts:
+        return Path(target).name != "过程末修改处置表.md"
     if "审查回执" in parts:
         return True
     n = Path(target).name
-    if "审查回执" in n:
+    if "审查回执" in n or "审核回执" in n:
         return True
     if n.startswith("审查台账") or n == "子代理台账.jsonl":
         return True
@@ -464,8 +904,14 @@ def parse_review_plan(state: dict, path: Path | None = None) -> dict:
             return str(cells[i]).strip().strip("`") if 0 <= i < len(cells) else ""
 
         raw_class = cell(i_class)
-        cls = ("过程符合性审查" if "过程" in raw_class
-               else ("文档质量审查" if "质量" in raw_class else ""))
+        if "规则" in raw_class:
+            cls = RULE_REVIEW_CLASS
+        elif "过程" in raw_class:
+            cls = PROCESS_REVIEW_CLASS
+        elif "质量" in raw_class:
+            cls = QUALITY_REVIEW_CLASS
+        else:
+            cls = ""
         m = re.search(r"\d+", cell(i_checks))
         crit_cell = cell(i_crit)
         res["routes"].append({
@@ -559,6 +1005,52 @@ def _validate_view_plan(info: dict) -> list[str]:
     return errs
 
 
+def _validate_rule_views(state: dict, routes: list[dict]) -> list[str]:
+    """新口径规则复核路校验：视图号、角色、路次、检查项数与动作编号。"""
+    errs: list[str] = []
+    step_id = str(state.get("current_step") or "")
+    allowed_views = rule_review_views_for_step(step_id, state=state)
+    seen_views: set[str] = set()
+    for r in routes:
+        if r.get("class") != RULE_REVIEW_CLASS:
+            continue
+        route = str(r.get("route") or "?")
+        vids = list(r.get("view_ids") or [])
+        if len(vids) != 1:
+            errs.append(f"路 {route} 规则复核须写一个视图号，实为 {'、'.join(vids) or '空'}")
+            continue
+        vid = vids[0]
+        seen_views.add(vid)
+        if allowed_views and vid not in allowed_views:
+            errs.append(f"路 {route} 视图 {vid} 不适用第 {step_id} 步；本步适用 {'、'.join(allowed_views)}")
+        exp_route = rule_review_route_for_view(vid)
+        if exp_route and str(route).upper() != exp_route:
+            errs.append(f"路 {route} 与视图 {vid} 不对应；{vid} 的路次为 {exp_route}")
+        rset = 规则集视图.parse_rule_set(str(vid)[:2])
+        if rset.get("errors"):
+            errs.extend(f"规则集 {str(vid)[:2]} 视图解析未过：{e}" for e in rset["errors"])
+        vv = (rset.get("views") or {}).get(vid)
+        if vv is None:
+            errs.append(f"路 {route} 视图号不存在：{vid}")
+            continue
+        if vv.get("role") != 规则集视图.RULE_CHECK_ROLE:
+            errs.append(f"路 {route} 视图 {vid} 角色 {vv.get('role')} 不是规则核对者")
+        n = len(vv.get("action_ids") or [])
+        if r.get("checks") is not None and int(r["checks"]) != n:
+            errs.append(f"路 {route} 检查项数 {r['checks']} 与视图 {vid} 动作数 {n} 不符")
+        allowed_actions = set(vv.get("action_ids") or [])
+        for aid in (r.get("action_ids") or []):
+            if aid not in (rset.get("actions") or {}):
+                errs.append(f"路 {route} 动作编号不存在：{aid}")
+            elif aid not in allowed_actions:
+                errs.append(f"路 {route} 动作编号 {aid} 不在视图 {vid} 的动作表里")
+    if uses_quality_policy(state) and RULE_REVIEW_CLASS in stage_review_classes(state):
+        for vid in allowed_views:
+            if vid not in seen_views:
+                errs.append(f"第 {step_id} 步适用规则复核视图 {vid} 缺一路；按 D-5-5 补规则复核路")
+    return errs
+
+
 def validate_review_plan(state: dict, plan_info: dict | None = None,
                          manifest: dict | None = None,
                          require_coverage: bool = True) -> list[str]:
@@ -567,6 +1059,7 @@ def validate_review_plan(state: dict, plan_info: dict | None = None,
     routes = info.get("routes") or []
     if is_view_mode(state) or any((r.get("view_ids") or []) for r in routes):
         errors.extend(_validate_view_plan(info))
+    errors.extend(_validate_rule_views(state, routes))
     if not routes:
         if not errors:
             errors.append("拆分方案没有路由行")
@@ -579,27 +1072,42 @@ def validate_review_plan(state: dict, plan_info: dict | None = None,
         errors.append("路次重复：" + "、".join(dups))
     for r in routes:
         if not r["class"]:
-            errors.append(f"路 {r['route']} 缺类别（过程符合性审查或文档质量审查）")
+            errors.append(f"路 {r['route']} 缺类别（规则复核、过程符合性审查或文档质量审查）")
         if r["checks"] is None:
             errors.append(f"路 {r['route']} 缺检查项数")
-        elif r["checks"] < 3:
+        elif r["checks"] < 3 and r["class"] != RULE_REVIEW_CLASS:
             errors.append(f"路 {r['route']} 检查项数 {r['checks']} 少于 3 条")
         if not r["receipt"]:
             errors.append(f"路 {r['route']} 缺回执路径")
+        if uses_quality_policy(state) and r["receipt"] and r["route"]:
+            rnd = r.get("round") or int(state.get("review_round") or 1)
+            exp = expected_review_receipt_path(state, r["route"], rnd)
+            got = resolve_receipt_path(state, r["receipt"])
+            if got is None or got.resolve() != exp.resolve():
+                errors.append(f"路 {r['route']} 审核回执路径应为 {exp}")
     classes = {r["class"] for r in routes if r["class"]}
-    if "过程符合性审查" not in classes:
-        errors.append("拆分方案缺过程符合性审查一路")
-    if "文档质量审查" not in classes:
-        errors.append("拆分方案缺文档质量审查一路")
+    expected_classes = stage_review_classes(state)
+    if uses_quality_policy(state):
+        for cls in expected_classes:
+            if cls not in classes:
+                errors.append(f"拆分方案缺{cls}一路")
+        for cls in sorted(classes - set(expected_classes)):
+            errors.append(f"拆分方案含本等级不需要的类别：{cls}")
+    else:
+        if "过程符合性审查" not in classes:
+            errors.append("拆分方案缺过程符合性审查一路")
+        if "文档质量审查" not in classes:
+            errors.append("拆分方案缺文档质量审查一路")
     text = info.get("text") or ""
-    for cls in REVIEW_CLASSES:
+    single_classes = expected_classes if uses_quality_policy(state) else list(LEGACY_REVIEW_CLASSES)
+    for cls in single_classes:
         sub = [r for r in routes if r["class"] == cls]
         if len(sub) == 1:
             m = re.search(r"单路理由[\s\S]{0,800}", text)
             reason_txt = m.group(0) if m else ""
             reason_ok = (bool(m) and "不适用" not in reason_txt.split("\n")[0]
                          and "不成立" in reason_txt)
-            sig = re.search(r"确认人签字\s*[:：]\s*([^\s_]+)", text)
+            sig = re.search(r"确认人签字(?:与日期)?\s*[:：]\s*([^\s_]+)", text)
             signer = sig.group(1).strip() if sig else ""
             if signer in ("日期：", "日期:"):
                 signer = ""
@@ -709,8 +1217,14 @@ def parse_receipt_text(text: str) -> dict:
     else:
         conclusion = ""
     cat_raw = fields.get("类别", "")
-    cls = ("过程符合性审查" if "过程" in cat_raw
-           else ("文档质量审查" if "质量" in cat_raw else ""))
+    if "规则" in cat_raw:
+        cls = RULE_REVIEW_CLASS
+    elif "过程" in cat_raw:
+        cls = PROCESS_REVIEW_CLASS
+    elif "质量" in cat_raw:
+        cls = QUALITY_REVIEW_CLASS
+    else:
+        cls = ""
     must_fix = 0
     findings_total = 0
     has_find_table = False
@@ -833,8 +1347,9 @@ def cap_rework_items(state: dict, manifest: dict | None = None) -> list[dict]:
     info = parse_review_plan(state)
     cur_round = int(state.get("review_round") or 1)
     items: list[dict] = []
+    expected_classes = stage_review_classes(state)
     for r in info.get("routes") or []:
-        if r.get("class") not in REVIEW_CLASSES:
+        if r.get("class") not in expected_classes:
             continue
         if r.get("round") not in (None, cur_round):
             continue
@@ -1047,7 +1562,7 @@ def same_receipt(a, b, task_root) -> bool:
 
 
 def review_closure(state: dict, manifest: dict | None = None) -> dict:
-    """核当前轮两类审查：拆分方案、每路回执、带 agent_id 的 done 与审查台账。"""
+    """核当前轮本等级所需审查：拆分方案、每路回执、带 agent_id 的 done 与审查台账。"""
     root = Path(str(state.get("task_root") or ""))
     cur_round = int(state.get("review_round") or 1)
     info = parse_review_plan(state)
@@ -1057,8 +1572,9 @@ def review_closure(state: dict, manifest: dict | None = None) -> dict:
     rev_rows = review_ledger_rows(root)
     statuses: list[dict] = []
     receipts_out: list[dict] = []
+    expected_classes = stage_review_classes(state)
     for r in routes:
-        if r.get("class") not in REVIEW_CLASSES:
+        if r.get("class") not in expected_classes:
             continue
         if r.get("round") not in (None, cur_round):
             continue
@@ -1066,6 +1582,12 @@ def review_closure(state: dict, manifest: dict | None = None) -> dict:
         st = {"route": r["route"], "class": r["class"], "round": cur_round,
               "receipt": str(rec_path) if rec_path else "", "state": "todo",
               "problems": [], "must_fix": 0, "conclusion": "", "agent_id": ""}
+        if uses_quality_policy(state):
+            exp = expected_review_receipt_path(state, r["route"], cur_round)
+            if rec_path is None or rec_path.resolve() != exp.resolve():
+                st["problems"].append(f"审核回执路径应为 {exp}")
+                statuses.append(st)
+                continue
         if rec_path is None or not rec_path.is_file():
             st["problems"].append("回执未到")
             statuses.append(st)
@@ -1163,12 +1685,18 @@ def review_closure(state: dict, manifest: dict | None = None) -> dict:
 
 
 def plan_round_problem(state: dict, round_no: int) -> str:
-    """拆分方案是否有本轮两类路由行；轮次列空算通用。"""
+    """拆分方案是否有本轮本等级所需类别路由行；轮次列空算通用。"""
     info = parse_review_plan(state)
+    expected_classes = stage_review_classes(state)
+    if uses_quality_policy(state):
+        if not expected_classes:
+            return ""
+    else:
+        expected_classes = list(LEGACY_REVIEW_CLASSES)
     routes = [r for r in info.get("routes") or []
-              if r.get("class") in REVIEW_CLASSES
+              if r.get("class") in expected_classes
               and r.get("round") in (None, round_no)]
-    missing = [c for c in REVIEW_CLASSES if not any(r["class"] == c for r in routes)]
+    missing = [c for c in expected_classes if not any(r["class"] == c for r in routes)]
     if missing:
         return (f"拆分方案没有第 {round_no} 轮的{'、'.join(missing)}路；"
                 f"按 D-5-5 补本轮路由再收工")
@@ -1238,7 +1766,7 @@ def next_review_instruction(state: dict, prefix: str = "") -> str:
         f"    拆分方案: {info.get('path') or ''}",
         "",
         "按拆分方案本路输入行段、判据与检查项起子代理审查；回执只由该子代理写，不改被审件；"
-        "回执照 D-5-3 同一模板写全（类别栏区分两类），agent_id 栏留空由收工钩子回填。",
+        "回执照 D-5-3 同一模板写全（类别栏区分各类），agent_id 栏留空由收工钩子回填。",
     ]
     if vids:
         for vid in vids:
@@ -1288,7 +1816,9 @@ def compute_snapshot_fp(state: dict) -> str:
 
 
 def review_round_limit(state: dict) -> int:
-    """按质量等级定独立审查轮次，映射取档型 review_rounds；缺档型按 3 轮。"""
+    """每类每阶段轮次：新口径取策略表（每类 1 轮）；旧口径取档型 review_rounds 或旧映射。"""
+    if uses_quality_policy(state):
+        return 1 if stage_review_classes(state) else 0
     grade = str((state or {}).get("grade") or "").strip()
     if grade in ("一般", "合格"):
         return 0
@@ -1297,7 +1827,8 @@ def review_round_limit(state: dict) -> int:
     except Exception:
         prof = {}
     mapping = prof.get("review_rounds") or {}
+    fallback = {"良好": 1, "优秀": 2, "优加": 3}
     try:
-        return int(mapping.get(grade, 3))
+        return int(mapping.get(grade, fallback.get(grade, 3)))
     except Exception:
-        return 3
+        return fallback.get(grade, 3)

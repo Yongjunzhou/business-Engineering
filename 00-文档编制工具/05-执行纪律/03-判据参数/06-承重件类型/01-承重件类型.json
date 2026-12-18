@@ -1,7 +1,7 @@
 {
   "_note": "同源对齐：与 00 号 v4.1 表C-5 承重件类型视图同源，逐类记 declaration 声明落点；产出文档按文档名加节名定位。",
-  "version": 5,
-  "source": "00-文档编制通用指南 v4.1 表C-5 承重件类型视图",
+  "version": 6,
+  "source": "00-文档编制通用指南 v4.4 表C-5 承重件类型视图",
   "types": {
     "研读记录": {
       "template": "D-5-1",
@@ -114,6 +114,22 @@
       "file_glob": "代理报告*.md",
       "predicates": [],
       "declaration": "D-3-5-5 内 D-0-1 节"
+    },
+    "规则复核回执": {
+      "template": "D-5-13",
+      "checker": "审查抽检 回执核对；证据核对 过程件核对",
+      "step_text": "各步",
+      "file_glob": "C*-R*-审核回执.md",
+      "predicates": [],
+      "declaration": "D-5-13 内 D-0-1 节"
+    },
+    "过程末审核回执": {
+      "template": "D-5-14",
+      "checker": "审查抽检 回执核对；证据核对 过程件核对",
+      "step_text": "过程末",
+      "file_glob": "F1-R1-审核回执.md",
+      "predicates": [],
+      "declaration": "D-5-14 内 D-0-1 节"
     }
   },
   "always": [],

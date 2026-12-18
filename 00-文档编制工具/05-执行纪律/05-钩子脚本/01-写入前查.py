@@ -301,6 +301,25 @@ def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
                   step_dir: Path, is_subagent: bool) -> int:
     """模型 3.0 写入前置：回执与台账保护、首动作锁、读迹闸与阶段推进。"""
     phase = str(st.get("phase") or "待读依据")
+    fr_phase = str(st.get("final_review_phase") or "")
+    in_final = (模型30.uses_quality_policy(st)
+                and fr_phase in ("过程末待审查", "过程末待修改"))
+    if in_final:
+        exp_receipt = 模型30.final_review_receipt_path(st)
+        if is_subagent:
+            if fr_phase == "过程末待审查" and Path(target).resolve() == exp_receipt.resolve():
+                return 0
+            return deny("模型 3.0：过程末待审查阶段审查子代理只许写 "
+                        "过程末审核/F1-R1-审核回执.md；被审件、处置表与台账不可写。")
+        if fr_phase == "过程末待修改":
+            if is_under(target, root / "临时"):
+                return 0
+            if Path(target).resolve() == 模型30.final_review_disposition_path(st).resolve():
+                return 0
+        return deny(模型30.final_review_instruction(
+            st, prefix=("过程末文档质量审核阶段："
+                        f"写入 {target.name} 不在放行范围；过程末待审查只许起 F1 子代理，"
+                        "过程末待修改只许写 临时/ 与 过程末审核/过程末修改处置表.md。")))
     if is_subagent:
         if phase == "待审查":
             if str(Path(target).resolve()) in _planned_receipt_paths(st):
@@ -312,7 +331,7 @@ def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
                 return 0
             return deny("模型 3.0：审查台账与子代理台账只由钩子写；子代理不可写。")
     elif 模型30.is_review_protected(target):
-        return deny("模型 3.0：审查回执、审查台账与子代理台账只由审查子代理与钩子写；"
+        return deny("模型 3.0：审查回执、过程末审核回执、审查台账与子代理台账只由审查子代理与钩子写；"
                     "主会话不可写。")
     if phase == "待审查":
         return deny(模型30.next_review_instruction(
@@ -385,6 +404,13 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
             and step_key(cur) < step_key(draft_step) and looks_draft(target)):
         return deny(f"阶段锁：草案只能在 {draft_step} 及以后写；当前步 {cur}。"
                     "要按次豁免，请确认人答同意、好、OK 或继续。")
+    if 模型30.is_v3(st) and 模型30.uses_quality_policy(st):
+        fr_phase = str(st.get("final_review_phase") or "")
+        if fr_phase in ("过程末待审查", "过程末待修改"):
+            return v3_write_gate(target, st, root, state_path, step_dir, is_subagent)
+        fdir = (root / "过程末审核").resolve()
+        if is_under(target, fdir):
+            return v3_write_gate(target, st, root, state_path, step_dir, is_subagent)
     if management_target(target, root):
         return 0
     for tf in st.get("target_files") or []:

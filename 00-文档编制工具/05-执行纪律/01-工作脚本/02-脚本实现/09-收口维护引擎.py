@@ -27,6 +27,7 @@ from 脚本底座 import (  # noqa: E402
     run_process, sha8, sha8_text,
 )
 from 核查共用 import cells_plain as _cells_plain, col_index as _col_index  # noqa: E402
+import 模型30  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[4]
 
@@ -187,8 +188,11 @@ def 批次_main() -> int:
     required = False
     if state_p.is_file():
         try:
-            required = bool(json.loads(state_p.read_text(encoding="utf-8"))
-                            .get("semantic_review_required"))
+            _state = json.loads(state_p.read_text(encoding="utf-8"))
+            required = bool(_state.get("semantic_review_required"))
+            frp = 模型30.final_review_problem(_state)
+            if frp:
+                problems.append(("过程末审核", frp))
         except Exception:
             pass
     receipts = sorted(root.rglob("*语义审查回执.md"))
@@ -340,7 +344,8 @@ def 红牌_main() -> int:
 
 WORK = ROOT / ".ai-agent" / "work"
 REQUIRED = ("任务根", "删除范围", "件数", "留下指针", "确认人", "确认日期", "答复")
-RECORD_NAMES = {"入口.md", "交付说明.md", "关末审查回执.md", "概念审查记录.md",
+RECORD_NAMES = {"入口.md", "交付说明.md", "F1-R1-审核回执.md", "过程末修改处置表.md",
+                "关末审查回执.md", "概念审查记录.md",
                 "文字定稿记录.md", "节号同步清单-草稿.md"}
 
 

@@ -520,9 +520,20 @@ def final_accept_step(manifest: dict) -> str:
 
 
 def grade_stop_set(manifest: dict, grade: str) -> list[str]:
-    """按 00 号表5-3 生成某等级的停点步集合；模型 3.0 落在阶段块末步。"""
+    """按 00 号表5-3 与 04-质量等级.json 生成某等级的停点步集合；中间停点取策略表，加最终确认。"""
     grade = str(grade or "").strip()
     final = final_accept_step(manifest)
+    try:
+        import 模型30
+        gp = 模型30.quality_policy(grade)
+        if gp:
+            mids = [str(x) for x in (gp.get("mid_stop_steps") or [])]
+            out = [_stop_anchor_step(manifest, x) for x in mids]
+            if gp.get("final_confirm", False) and final:
+                out.append(final)
+            return [x for x in out if x]
+    except Exception:
+        pass
     if grade in ("合格", "良好"):
         return [final] if final else []
     if grade == "优秀":
@@ -573,6 +584,13 @@ def grade_consistency_problem(st: dict) -> str:
         return "批次状态缺保证级别"
     if grade not in GRADE_CHOICES:
         return f"保证级别写法不合：{grade}"
+    try:
+        import 模型30
+        qv = str(st.get("quality_policy_version") or "").strip()
+        if qv and qv != 模型30.POLICY_VERSION:
+            return f"质量等级策略版本 {qv} 不在支持范围（支持 {模型30.POLICY_VERSION}）"
+    except Exception:
+        pass
     try:
         entry_grade = read_grade(st.get("task_root") or "")
     except Exception:

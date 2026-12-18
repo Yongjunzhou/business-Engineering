@@ -503,7 +503,7 @@ def case_done_without_agent_id_not_counted() -> tuple[bool, str]:
 
 
 def case_round3_freezes() -> tuple[bool, str]:
-    """优加 3 轮上限仍有必改：转待修改，按回执修改后收工直接过关，不再复审。"""
+    """旧批优加轮次上限仍有必改：转待修改，按回执修改后收工直接过关，不再复审。"""
     root = make_root("待审查", round_no=3)
     try:
         write_state(root, "待审查", round_no=3, grade="优加")
@@ -1145,7 +1145,7 @@ def case_view_reading_rules() -> tuple[bool, str]:
             paths = [(str(x.get("path")), str(x.get("purpose") or "")) for x in rs]
             has03 = all(any("03-代理审查.md" in p and f"§{k}" in z for p, z in paths) for k in ("3", "4", "5", "6", "11", "12"))
             has00 = all(any("00-文档编制通用指南.md" in p and f"§8.{k}" in z for p, z in paths) for k in ("1", "2", "3"))
-            has00 = has00 and any("00-文档编制通用指南.md" in p and ("§8.7" in z or "两类独立审查" in z) for p, z in paths)
+            has00 = has00 and any("00-文档编制通用指南.md" in p and ("§8.7" in z or "按等级三类审查" in z) for p, z in paths)
             if has03 and has00:
                 hits += 1
         return (r.returncode == 0 and all(oks) and len(steps) == 7 and hits == 7,
@@ -1345,6 +1345,252 @@ def case_manifest_audit_and_admission() -> tuple[bool, str]:
     return (r2.returncode == 0, f"准入 rc={r2.returncode} {(r2.stdout or r2.stderr)[-120:]}")
 
 
+
+
+# ---------------------------------------------------------------- 质量等级重排回归
+
+def _q_write(p: Path, text: str) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+
+
+def _q_exec_receipt(view: str) -> str:
+    txt = V.make_execution_receipt_text(str(view)[:2], view)
+    out = []
+    for line in txt.splitlines():
+        if line.startswith("| ") and line.split("|")[1].strip().isdigit():
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            c[2] = "适用"; c[3] = "受审文件 行 1"; c[5] = "无"
+            line = "| " + " | ".join(c) + " |"
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def _q_receipt(cls: str, route: str, rnd: int, fp: str, acts, must_fix=False,
+               conclusion="合格", agent="a1") -> str:
+    rows = "\n".join(f"| {a} | 检查项 | 判据 | 行 1 | 通过 |" for a in acts)
+    finding = ("| F1 | 必改 | 内涵一页 行 3 | 缺一处 | 补一处 |" if must_fix
+               else "| F1 | 建议 | 内涵一页 行 3 | 可更具体 | 酌改 |")
+    return (f"# {cls}回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+            f"| 类别 | {cls} |\n| 轮次 | R{rnd} |\n| 路次 | {route} |\n"
+            f"| 被审范围与输入行段 | 内涵一页.md 1-40 |\n| 被审件指纹 | {fp} |\n"
+            f"| agent_id | {agent} |\n| 审查会话号与父会话号 | S-{route}-R{rnd} / S-MAIN |\n"
+            f"| 结论 | {conclusion} |\n| 毒样报出情况 | 未设 |\n| 读迹覆盖 | 内涵一页.md 1-40 |\n\n"
+            "核对项：\n\n| 编号 | 检查项 | 判据 | 证据 | 结果 |\n|---|---|---|---|---|\n"
+            f"{rows}\n\n发现清单：\n\n| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n|---|---|---|---|---|\n{finding}\n")
+
+
+def _q_add_final_ledger(root: Path, agent="a1"):
+    dp = root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+    dp.parent.mkdir(parents=True, exist_ok=True)
+    with dp.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"event": "done", "agent_id": agent, "route": "F1", "round": 1,
+                            "review_class": "文档质量审查"}, ensure_ascii=False) + "\n")
+    rp = root / "审查台账.jsonl"
+    with rp.open("a", encoding="utf-8") as f:
+        f.write(json.dumps({"event": "review", "step": "过程末", "class": "文档质量审查",
+                            "route": "F1", "round": 1, "agent_id": agent}, ensure_ascii=False) + "\n")
+
+
+def case_quality_policy_matrix() -> tuple[bool, str]:
+    """五级策略矩阵、每类一轮、停点与旧批隔离。"""
+    import 段授权模型 as D
+    want_cls = {"一般": [], "合格": [], "良好": ["规则复核"],
+                "优秀": ["规则复核", "过程符合性审查", "文档质量审查"],
+                "优加": ["规则复核", "过程符合性审查", "文档质量审查"]}
+    errs = []
+    for g, cls_list in want_cls.items():
+        st = {"model_version": "3.0", "quality_policy_version": 模型30.POLICY_VERSION, "grade": g}
+        if 模型30.stage_review_classes(st) != cls_list:
+            errs.append(f"{g} 类别 {模型30.stage_review_classes(st)}")
+        if 模型30.review_round_limit(st) != (1 if cls_list else 0):
+            errs.append(f"{g} 轮次 {模型30.review_round_limit(st)}")
+        gp = 模型30.quality_policy(g)
+        if not gp or gp.get("final_review") is not True:
+            errs.append(f"{g} 策略缺 final_review")
+    m = {"model_version": "3.0", "steps": [{"id": str(i)} for i in range(1, 8)]}
+    if D.grade_stop_set(m, "优秀") != ["1", "3", "7"]:
+        errs.append("优秀停点")
+    if D.grade_stop_set(m, "优加") != [str(i) for i in range(1, 8)]:
+        errs.append("优加停点")
+    if D.grade_stop_set(m, "一般") != [] or D.grade_stop_set(m, "良好") != ["7"]:
+        errs.append("一般/良好停点")
+    old = {"model_version": "3.0", "grade": "优加"}
+    if 模型30.uses_quality_policy(old) or 模型30.stage_review_classes(old) != ["过程符合性审查", "文档质量审查"] or 模型30.review_round_limit(old) != 3:
+        errs.append("旧批隔离不成立")
+    return (not errs, "；".join(errs))
+
+
+def _q_rule_root(grade="良好", step="2"):
+    root = Path(tempfile.mkdtemp(prefix="q-rule-"))
+    sd = root / step
+    sd.mkdir(parents=True)
+    _q_write(root / "out.md", "交付正文\n")
+    manifest = {"model_version": "3.0", "steps": [
+        {"id": str(i), "name": f"步{i}", "outputs": ["内涵一页"], "substeps": []} for i in range(1, 8)]}
+    _q_write(root / "manifest.json", json.dumps(manifest, ensure_ascii=False))
+    st = {"active": True, "model_version": "3.0", "quality_policy_version": 模型30.POLICY_VERSION,
+          "grade": grade, "current_step": step, "step_dir": str(sd), "task_root": str(root),
+          "manifest": str(root / "manifest.json"), "batch": "b", "work_item": "b-1",
+          "rule_views": True, "review_round": 1, "snapshot_fp": "12345678",
+          "allowed_outputs": [str(root / "out.md")], "final_review_phase": "未开始",
+          "final_review_round": 0, "final_review_plan": {}, "phase": "待审查"}
+    _q_write(root / "批次状态.json", json.dumps(st, ensure_ascii=False))
+    return root, st, sd
+
+
+def case_rule_review_plan_and_closure() -> tuple[bool, str]:
+    """规则复核方案校验、闭合、单路签字与 T 步错视图被拒。"""
+    root, st, sd = _q_rule_root()
+    try:
+        r = V.parse_rule_set("03"); view = r["views"]["03-R1"]
+        plan = (f"# 审查拆分方案（步 2，第 1 轮）\n\n"
+                "| 路次 | 类别 | 轮次 | 输入行段 | 判据 | 检查项数 | 回执路径 |\n"
+                "|---|---|---|---|---|---|---|\n"
+                f"| C3 | 规则复核 | R1 | 内涵一页.md:1-40 | 03-R1；03-01、03-04、03-37 | {len(view['action_ids'])} | 审查回执/C3-R1-审核回执.md |\n\n"
+                "覆盖清单：\n\n| 产出件或章节 | 覆盖路次 |\n|---|---|\n| 内涵一页 | C3 |\n\n"
+                "单路理由（逐条说明七条必拆特征不成立；确认人签字）：\n\n"
+                "| 必拆特征 | 是否成立 | 理由 |\n|---|---|---|\n| 跨两份及以上文档 | 不成立 | 单件 |\n\n"
+                "确认人签字与日期：张三 2026-12-18\n")
+        _q_write(sd / "审查拆分方案.md", plan)
+        e_ok = 模型30.validate_review_plan(st, require_coverage=True)
+        e_yx = 模型30.validate_review_plan({**st, "grade": "优秀"}, require_coverage=True)
+        _q_write(sd / "审查拆分方案.md", plan.replace("C3", "C1").replace("03-R1", "01-R1"))
+        e_bad = 模型30.validate_review_plan(st, require_coverage=True)
+        _q_write(sd / "审查拆分方案.md", plan)
+        rec = sd / "审查回执"; rec.mkdir(parents=True, exist_ok=True)
+        _q_write(rec / "C3-R1-执行单回执.md", _q_exec_receipt("03-R1"))
+        _q_write(rec / "C3-R1-审核回执.md", _q_receipt("规则复核", "C3", 1, "12345678", ["03-01", "03-04", "03-37"]))
+        _q_write(root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl",
+                 json.dumps({"event": "done", "agent_id": "a1", "route": "C3", "round": 1,
+                             "review_class": "规则复核", "receipt": str(rec / "C3-R1-审核回执.md")}, ensure_ascii=False) + "\n")
+        _q_write(root / "审查台账.jsonl",
+                 json.dumps({"event": "review", "step": "2", "class": "规则复核",
+                             "route": "C3", "round": 1, "agent_id": "a1"}, ensure_ascii=False) + "\n")
+        s_ok = 模型30.review_closure(st)
+        (rec / "C3-R1-执行单回执.md").unlink()
+        s_miss = 模型30.review_closure(st)
+        # T 步错视图被拒
+        tmanifest = {"model_version": "3.0", "stage_blocks": {"4": ["4", "T-01"]},
+                     "steps": [{"id": "T-01", "stage": "正文编写", "outputs": ["内涵一页"]}]}
+        _q_write(root / "manifest.json", json.dumps(tmanifest, ensure_ascii=False))
+        tst = {**st, "current_step": "T-01", "step_dir": str(sd)}
+        tviews = 模型30.rule_review_views_for_step("T-01", state=tst)
+        ok = (not e_ok and bool(e_yx) and e_bad and s_ok["closed"] and not s_miss["closed"]
+              and tviews == ["01-R1", "03-R1"])
+        return ok, f"plan={bool(e_ok)}/{bool(e_yx)}/{bool(e_bad)} closure={s_ok['closed']}/{s_miss['closed']} tviews={tviews}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_final_review_closure_rules() -> tuple[bool, str]:
+    """过程末审核闭合：指纹、必改处置、缺交付与双必改覆盖。"""
+    root, st, sd = _q_rule_root(grade="合格")
+    try:
+        st["final_review_phase"] = "过程末待审查"
+        _q_write(root / "批次状态.json", json.dumps(st, ensure_ascii=False))
+        rp = 模型30.final_review_receipt_path(st)
+        fp = 模型30.deliverable_fp(st)
+        _q_write(rp, _q_receipt("文档质量审查", "F1", 1, fp, ["01-02"]))
+        _q_add_final_ledger(root)
+        c_ok = 模型30.final_review_closure(st)["closed"]
+        _q_write(rp, _q_receipt("文档质量审查", "F1", 1, "deadbeef", ["01-02"]))
+        c_fp = 模型30.final_review_closure(st)["closed"]
+        _q_write(rp, _q_receipt("文档质量审查", "F1", 1, fp, ["01-02"], must_fix=True))
+        c_nodp = 模型30.final_review_closure(st)["closed"]
+        dp = 模型30.final_review_disposition_path(st)
+        _q_write(dp, "| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n|---|---|---|---|---|\n"
+                     f"| F1-F1 | F1 | 缺一处 | 补齐并复算 | 行3 |\n指纹 {fp} -> {fp}\n")
+        c_same = 模型30.final_review_closure(st)["closed"]
+        _q_write(root / "out.md", "交付正文修改后\n")
+        fp2 = 模型30.deliverable_fp(st)
+        _q_write(dp, "| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n|---|---|---|---|---|\n"
+                     f"| F1-F1 | F1 | 缺一处 | 补齐并复算 | 行3 |\n指纹 {fp} -> {fp2}\n")
+        c_fix = 模型30.final_review_closure(st)["closed"]
+        two = _q_receipt("文档质量审查", "F1", 1, fp, ["01-02"], must_fix=True).replace(
+            "| F1 | 必改 | 内涵一页 行 3 | 缺一处 | 补一处 |",
+            "| F1 | 必改 | 内涵一页 行 3 | 缺一处 | 补一处 |\n| F2 | 必改 | 内涵一页 行 4 | 缺两处 | 补两处 |")
+        _q_write(rp, two)
+        _q_write(dp, "| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n|---|---|---|---|---|\n"
+                     f"| F1-F2 | F1 | 缺两处 | 补齐并复算 | 行4 |\n指纹 {fp} -> {fp2}\n")
+        c_two = 模型30.final_review_closure(st)["closed"]
+        (root / "out.md").unlink()
+        c_nodel = 模型30.final_review_closure(st)["closed"]
+        ok = c_ok and not c_fp and not c_nodp and not c_same and c_fix and not c_two and not c_nodel
+        return ok, f"ok={c_ok} fp={c_fp} nodp={c_nodp} same={c_same} fix={c_fix} two={c_two} nodel={c_nodel}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_final_review_hooks_and_gate() -> tuple[bool, str]:
+    """过程末审核写入边界、首动作锁与子代理闸。"""
+    root, st, sd = _q_rule_root(grade="良好", step="7")
+    try:
+        st.update({"phase": "已通过", "final_review_phase": "过程末待审查", "final_review_round": 1})
+        _q_write(root / "批次状态.json", json.dumps(st, ensure_ascii=False))
+        rp = 模型30.final_review_receipt_path(st)
+        def h(script, payload):
+            return hook(script, {"cwd": str(root), "session_id": "t", **payload}, root)
+        ok_sub = h(HOOK01, {"tool_name": "Write", "agent_id": "a1", "tool_input": {"file_path": str(rp)}})
+        bad_doc = h(HOOK01, {"tool_name": "Write", "agent_id": "a1", "tool_input": {"file_path": str(root / "out.md")}})
+        bad_manage = h(HOOK01, {"tool_name": "Write", "agent_id": "a1", "tool_input": {"file_path": str(root / "临时" / "x.md")}})
+        bad_main = h(HOOK01, {"tool_name": "Write", "tool_input": {"file_path": str(rp)}})
+        lock_wait = h(HOOK07, {"tool_name": "Write"})
+        st["final_review_phase"] = "过程末待修改"
+        _q_write(root / "批次状态.json", json.dumps(st, ensure_ascii=False))
+        ok_tmp = h(HOOK01, {"tool_name": "Write", "tool_input": {"file_path": str(root / "临时" / "draft.md")}})
+        ok_dp = h(HOOK01, {"tool_name": "Write", "tool_input": {"file_path": str(模型30.final_review_disposition_path(st))}})
+        bad_manage2 = h(HOOK01, {"tool_name": "Write", "tool_input": {"file_path": str(root / "清单" / "x.json")}})
+        lock_mod = h(HOOK07, {"tool_name": "Write"})
+        gate_fin = h(HOOK04, {"tool_name": "Agent", "tool_input": {"prompt":
+            f"模式: 单件\n类别: 文档质量审查\n轮次: R1\n路次: F1\n任务根: {root}\n目标: {root / 'out.md'}\n回执: {rp}\n任务: 工作项 b-1\n独立: 是\n"}})
+        gate_assist = h(HOOK04, {"tool_name": "Agent", "tool_input": {"prompt":
+            "模式: 助力\n任务: 工作项 b-1\n产出: 材料\n"}})
+        ok = (ok_sub.returncode == 0 and bad_doc.returncode == 2 and bad_manage.returncode == 2
+              and bad_main.returncode == 2 and lock_wait.returncode == 2
+              and ok_tmp.returncode == 0 and ok_dp.returncode == 0 and bad_manage2.returncode == 2
+              and lock_mod.returncode == 0 and gate_fin.returncode == 2 and gate_assist.returncode == 2)
+        return ok, f"sub={ok_sub.returncode} doc={bad_doc.returncode} mg={bad_manage.returncode} main={bad_main.returncode} lock={lock_wait.returncode} tmp={ok_tmp.returncode} dp={ok_dp.returncode} mg2={bad_manage2.returncode} lock2={lock_mod.returncode} gate={gate_fin.returncode} assist={gate_assist.returncode}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_light_mode_final_review() -> tuple[bool, str]:
+    """一般轻量流程过程末审核门与五级新卡面。"""
+    root, st, sd = _q_rule_root(grade="一般", step="1")
+    try:
+        st.update({"light_mode": True, "phase": "", "current_step": "1"})
+        _q_write(root / "批次状态.json", json.dumps(st, ensure_ascii=False))
+        payload = {"session_id": "t", "cwd": str(root), "hook_event_name": "Stop"}
+        r1 = hook(HOOK03, payload, root)
+        st2 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        rp = 模型30.final_review_receipt_path(st2)
+        _q_write(rp, _q_receipt("文档质量审查", "F1", 1, 模型30.deliverable_fp(st2), ["01-02"]))
+        _q_add_final_ledger(root)
+        r2 = hook(HOOK03, payload, root)
+        st3 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        import importlib.util as _iu
+        spec = _iu.spec_from_file_location("bm30c", str(TOOL / "01-工作脚本" / "02-脚本实现" / "02-批次管理引擎.py"))
+        bm = _iu.module_from_spec(spec); spec.loader.exec_module(bm)
+        step = {"id": "1", "name": "目的确立", "outputs": ["x"], "substeps": []}
+        card_ok = True
+        for g, marker in [("一般", "本步产出不设阶段独立审查"), ("合格", "本步产出不设阶段独立审查"),
+                          ("良好", "本步产出将接受规则复核"),
+                          ("优秀", "三类独立审核"), ("优加", "三类独立审核")]:
+            card = bm.card_text_v3(step, "b-1", "n", "now", g, "b", "1", "主笔", "out.md", "", "1",
+                                   views=[], policy_version=模型30.POLICY_VERSION)
+            cst = {"model_version": "3.0", "quality_policy_version": 模型30.POLICY_VERSION, "grade": g,
+                   "current_step": "1"}
+            if marker not in card or 模型30.review_card_problem(cst, card):
+                card_ok = False
+        ok = (r1.returncode == 2 and st2.get("final_review_phase") == "过程末待审查"
+              and r2.returncode == 0 and st3.get("final_review_phase") == "已闭合" and card_ok)
+        return ok, f"r1={r1.returncode} phase={st2.get('final_review_phase')} r2={r2.returncode} phase2={st3.get('final_review_phase')} card={card_ok}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+
 def main() -> int:
     cases = [
         ("1 未读全必读依据不能写产出", case_unread_blocks_output),
@@ -1376,6 +1622,11 @@ def main() -> int:
         ("22 视图拆分方案、审查起手与双回执闭合", case_view_plan_and_closure),
         ("23 主笔执行单回执可写可检与篡改卡面被五查拒", case_view_receipt_write_and_five_check),
         ("24 清单重出后审计与准入通过", case_manifest_audit_and_admission),
+        ("25 五级策略矩阵与旧批口径隔离", case_quality_policy_matrix),
+        ("26 规则复核方案、闭合与 T 步映射", case_rule_review_plan_and_closure),
+        ("27 过程末审核闭合指纹与必改处置", case_final_review_closure_rules),
+        ("28 过程末审核写入边界与子代理闸", case_final_review_hooks_and_gate),
+        ("29 一般轻量过程末审核门与五级新卡面", case_light_mode_final_review),
     ]
     bad = 0
     for name, fn in cases:

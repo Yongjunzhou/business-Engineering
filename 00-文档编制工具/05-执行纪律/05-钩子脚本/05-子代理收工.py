@@ -208,10 +208,13 @@ def main() -> int:
             "must_fix": pr["must_fix"],
             "ts": now,
         })
+        is_final = (want_route.upper() == "F1"
+                    or "过程末审核" in str(receipt).replace("\\", "/"))
+        step_label = "过程末" if is_final else str(state.get("current_step") or "")
         Ledger(模型30.review_ledger_path(task_root)).append({
             "event": "review",
             "batch": str(state.get("batch") or ""),
-            "step": str(state.get("current_step") or ""),
+            "step": step_label,
             "class": pr["class"],
             "route": want_route,
             "round": pr["round"],

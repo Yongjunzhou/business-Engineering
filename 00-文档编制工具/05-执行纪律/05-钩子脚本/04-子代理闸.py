@@ -43,13 +43,57 @@ def v3_gate(header: dict, prompt: str, data: dict, st: dict,
             cwd: Path, sid: str) -> int:
     """模型 3.0 审查子代理闸：核类别、轮次、路次、回执路径与拆分方案。"""
     errors: list[str] = []
+    cls = str(header.get("类别") or header.get("审查类别") or "").strip()
     phase = str(st.get("phase") or "")
+    fr_phase = str(st.get("final_review_phase") or "")
+    if 模型30.uses_quality_policy(st) and fr_phase == "过程末待修改":
+        return deny("模型 3.0 过程末待修改阶段不再起审查子代理；"
+                    "按回执修改交付文档并写 过程末审核/过程末修改处置表.md。")
+    in_final = 模型30.uses_quality_policy(st) and fr_phase == "过程末待审查"
+    if in_final:
+        spec = 模型30.final_review_spec()
+        want_cls = str(spec.get("class") or "文档质量审查")
+        want_route = str(spec.get("route") or "F1").upper()
+        want_round = int(spec.get("round") or 1)
+        route = 模型30.parse_route_id(header.get("路次"))
+        round_no = 模型30.parse_round(header.get("轮次"))
+        receipt_raw = str(header.get("回执") or "").strip()
+        task = str(header.get("任务") or header.get("授权") or "").strip()
+        indep = str(header.get("独立") or "").strip()
+        root_raw = str(header.get("任务根") or header.get("审阅根") or "").strip()
+        task_root = resolve(root_raw, [cwd, ROOT]) if root_raw else cwd
+        if cls != want_cls:
+            errors.append(f"过程末审核须写类别：类别: {want_cls}")
+        if route != want_route:
+            errors.append(f"过程末审核路次须写 {want_route}")
+        if round_no != want_round:
+            errors.append(f"过程末审核轮次须写 R{want_round}")
+        if not task:
+            errors.append("缺任务来源：任务: <工作项/批次/用户指令>")
+        elif not task_ok(task):
+            errors.append("任务来源写法不合：以工作项、批次、用户指令或确认人开头")
+        if not independent_ok(indep):
+            errors.append("缺独立声明或声明为否：独立: 是")
+        exp_receipt = 模型30.final_review_receipt_path({"task_root": str(task_root)})
+        receipt = resolve(receipt_raw, [task_root, cwd, ROOT]) if receipt_raw else None
+        if receipt is None or receipt.resolve() != exp_receipt.resolve():
+            errors.append(f"过程末审核回执路径须为 {exp_receipt}")
+        target_raw = str(header.get("目标") or "").strip()
+        target = resolve(target_raw, [task_root, cwd, ROOT]) if target_raw else None
+        if target is None or not target.exists():
+            errors.append("目标打不开或不存在的整份交付文档")
+        if errors:
+            return deny("模型 3.0 过程末审核子代理闸未过：\n" + "\n".join(f"- {e}" for e in errors))
+        record(task_root, "单件", header, receipt, target, want_route, prompt, sid)
+        return 0
     if phase != "待审查":
         return deny(f"模型 3.0 当前阶段 {phase or '空'} 不许起审查子代理；"
-                    "待审查阶段才许起两路审查子代理。")
-    cls = str(header.get("类别") or header.get("审查类别") or "").strip()
-    if cls not in 模型30.REVIEW_CLASSES:
-        errors.append("须写类别：类别: 过程符合性审查 或 类别: 文档质量审查")
+                    "待审查阶段才许起本等级所需类别审查子代理。")
+    allowed_classes = (模型30.stage_review_classes(st)
+                       if 模型30.uses_quality_policy(st)
+                       else list(模型30.LEGACY_REVIEW_CLASSES))
+    if cls not in allowed_classes:
+        errors.append("须写本等级所需审核类别：" + "、".join(allowed_classes or ["无阶段审核"]))
     round_no = 模型30.parse_round(header.get("轮次"))
     cur_round = int(st.get("review_round") or 0)
     if round_no is None:
@@ -58,6 +102,9 @@ def v3_gate(header: dict, prompt: str, data: dict, st: dict,
         errors.append("当前不在审查轮次")
     elif round_no != cur_round:
         errors.append(f"轮次 R{round_no} 不是当前轮次 R{cur_round}")
+    if (模型30.uses_quality_policy(st) and cls in allowed_classes
+            and round_no is not None and round_no > max(1, 模型30.class_round_limit(st, cls))):
+        errors.append(f"本等级{cls}每类每阶段固定 {max(1, 模型30.class_round_limit(st, cls))} 轮；不得起下一轮")
     if not str(header.get("路次") or "").strip():
         errors.append("缺路次：路次: <拆分方案里的路次>")
     route = 模型30.parse_route_id(header.get("路次"))
@@ -115,7 +162,10 @@ def v3_gate(header: dict, prompt: str, data: dict, st: dict,
     elif row is not None:
         if row.get("round") not in (None, cur_round):
             errors.append(f"拆分方案路次 {route} 轮次是 R{row.get('round')}，不是本轮 R{cur_round}")
-        expected = 模型30.resolve_receipt_path(st, row.get("receipt") or "")
+        if 模型30.uses_quality_policy(st):
+            expected = 模型30.expected_review_receipt_path(st, route, cur_round)
+        else:
+            expected = 模型30.resolve_receipt_path(st, row.get("receipt") or "")
         if receipt and expected and receipt.resolve() != expected.resolve():
             errors.append(f"回执路径与拆分方案不符；路次 {route} 应为 {expected}")
         vids = 模型30.route_view_ids(row)
@@ -158,8 +208,12 @@ def assist_mode(header: dict, prompt: str, data: dict) -> int:
     _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
     if st and str(st.get("model_version") or "") == "3.0":
         if str(st.get("phase") or "") == "待审查":
-            return deny("模型 3.0 待审查阶段只许起两类审查子代理；"
+            return deny("模型 3.0 待审查阶段只许起本等级所需类别审查子代理；"
                         "助力只能在待读依据、可产出或待修改阶段用。")
+        if (模型30.uses_quality_policy(st)
+                and str(st.get("final_review_phase") or "") in ("过程末待审查", "过程末待修改")):
+            return deny("模型 3.0 过程末文档质量审核阶段只许按 F1 起该路审查子代理（待审查时）；"
+                        "助力不得充当过程末审核。")
 
     task = str(header.get("任务") or header.get("授权") or "").strip()
     if not task:

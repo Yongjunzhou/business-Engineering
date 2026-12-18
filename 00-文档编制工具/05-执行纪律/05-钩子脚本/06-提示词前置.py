@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import read_payload  # noqa: E402
 from 段授权模型 import grade_consistency_problem  # noqa: E402
 from 脚本底座 import ROOT  # noqa: E402
+import 模型30  # noqa: E402
 from 提示词模型 import (  # noqa: E402
     AFFIRM, DENY, NON_USER_NOTICE, check_seven, clear_mechanism_state,
     clear_pending, is_guide_authoring_trigger, list_binding_ids,
@@ -94,6 +95,10 @@ def main() -> int:
         print("【给模型】一般级只使用范例：不读条款、不走七步、不出过程件。")
         print(f"暂存稿写到 {task_root}/临时/，再用 发布代理 正本 发布到：{outs}"
               f"（--step {st.get('current_step', '1')} --from 暂存稿 --out 产出 --task-root {task_root}）。")
+        if 模型30.uses_quality_policy(st):
+            print("五级在交付或收口前各做一轮过程末文档质量审核（过程末审核/F1-R1-审核回执.md）；未闭合不得交付或收口。")
+            if str(st.get("final_review_phase") or "") in ("过程末待审查", "过程末待修改"):
+                print(模型30.final_review_instruction(st, prefix="过程末文档质量审核未闭合："))
         print("写完按用户要求交付或收口；需要时用 批次管理 关闭 或 释放。")
         return 0
     marker = root / "指南执行.json"
@@ -164,6 +169,9 @@ def main() -> int:
     else:
         print(f"步 {step_id}：{step.get('name', '')}；"
               f"停点 {step.get('stop') or '无'}；禁读项 {step.get('forbidden') or '无'}")
+    if (模型30.uses_quality_policy(st)
+            and str(st.get("final_review_phase") or "") in ("过程末待审查", "过程末待修改")):
+        print(模型30.final_review_instruction(st, prefix="过程末文档质量审核未闭合："))
     print("对话要求：一律用平实人话回复，先说结论与下一步，再说必要理由；"
           "不堆术语，不用选项卡片。")
     return 0

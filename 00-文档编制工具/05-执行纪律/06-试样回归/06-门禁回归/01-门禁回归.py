@@ -62,7 +62,13 @@ def make_root(active: bool = False) -> Path:
         h65 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 6.5"))
         qspan = f"{h63}-{h65 - 1}"
         gfp = hashlib.sha256(guide_path.read_bytes()).hexdigest()[:8]
-        wfp = hashlib.sha256((REPO / "00-文档编制工具" / "02-规则集合" / "01-文风优化.md").read_bytes()).hexdigest()[:8]
+        wpath = REPO / "00-文档编制工具" / "02-规则集合" / "01-文风优化.md"
+        wfp = hashlib.sha256(wpath.read_bytes()).hexdigest()[:8]
+        wlines = wpath.read_text(encoding="utf-8").splitlines()
+        w134 = next(i for i, ln in enumerate(wlines, 1)
+                    if "一条一行：左边写原来长什么样，右边写改成什么。" in ln)
+        w261 = next(i for i, ln in enumerate(wlines, 1)
+                    if "本节管词层，要在全篇一次扫净。" in ln)
         h81 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 8.1"))
         h88 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 8.8"))
         rpath = REPO / "00-文档编制工具" / "02-规则集合" / "03-代理审查.md"
@@ -114,9 +120,9 @@ def make_root(active: bool = False) -> Path:
             "|---|---|---|---|---|---|---|---|\n"
             f"| Q-01 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
             f"{gfp} | r1 | 10:00 | 10:00 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n"
-            f"| Q-02 | 00-文档编制工具/02-规则集合/01-文风优化.md | 134 | {wfp} | "
+            f"| Q-02 | 00-文档编制工具/02-规则集合/01-文风优化.md | {w134} | {wfp} | "
             "r2 | 10:00 | 10:00 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
-            f"| Q-03 | 00-文档编制工具/02-规则集合/01-文风优化.md | 261 | {wfp} | "
+            f"| Q-03 | 00-文档编制工具/02-规则集合/01-文风优化.md | {w261} | {wfp} | "
             "r3 | 10:00 | 10:00 | 本节管词层，要在全篇一次扫净。 |\n"
             f"| Q-04 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {qspan} | "
             f"{gfp} | r4 | 10:00 | 10:00 | 每一步开工之前，主笔先读本步产出要守的规则与按类型取的范例，读完再动笔。 |\n"
@@ -183,12 +189,12 @@ def make_root(active: bool = False) -> Path:
              "ts": "2026-01-01 09:58:00"},
             {"event": "read", "step": "4.4", "read_id": "r2",
              "file": "00-文档编制工具/02-规则集合/01-文风优化.md",
-             "lines": "134", "intent": "写作前研读", "fp": wfp,
+             "lines": str(w134), "intent": "写作前研读", "fp": wfp,
              "quote": "一条一行：左边写原来长什么样，右边写改成什么。",
              "ts": "2026-01-01 09:58:01"},
             {"event": "read", "step": "4.4", "read_id": "r3",
              "file": "00-文档编制工具/02-规则集合/01-文风优化.md",
-             "lines": "261", "intent": "写作前研读", "fp": wfp,
+             "lines": str(w261), "intent": "写作前研读", "fp": wfp,
              "quote": "本节管词层，要在全篇一次扫净。",
              "ts": "2026-01-01 09:58:02"},
             {"event": "read", "step": "4.4", "read_id": "r4",

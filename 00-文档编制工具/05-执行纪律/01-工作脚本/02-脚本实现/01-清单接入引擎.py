@@ -317,7 +317,7 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
     re4 = _section_range(lines, lambda l: bool(re.match(r"^###\s+8\.7(?:\s|$)", l)))
     if re4:
         out.append({"kind": "规则", "path": source_label, "start": re4[0], "end": re4[1],
-                    "purpose": "两类独立审查与拆分合并规则"})
+                    "purpose": "按等级三类审查与过程末文档质量审核规则"})
     d51 = _section_range(lines, lambda l: "研读记录（模型 3.0）" in l and l.startswith("#"))
     if d51:
         out.append({"kind": "模板", "path": source_label, "start": d51[0], "end": d51[1],
@@ -397,11 +397,11 @@ def parse_steps_v3(guide_text: str, source_label: str = "") -> tuple[list[dict],
                                    "max_items": 12},
                 "review_quality": {"role": "资深专家", "dimensions": ["规则忠实性", "内容准确完整", "结构逻辑", "表达可读性"],
                                    "max_items": 10, "max_chars": 3000},
-                "max_rounds": 3,
+                "max_rounds": 1,
                 "stop": "按等级停点",
                 "load_bearing": [],
                 "criteria": {"line": ln, "clause": "表C-1", "quote": name},
-                "evidence": "读据；研读记录；生成说明；两类审查回执",
+                "evidence": "读据；研读记录；生成说明；按等级所需审核回执与过程末审核回执",
                 "role": "主笔",
                 "forbidden": "全库、别步产出、别路回执",
                 "monitor": "开",

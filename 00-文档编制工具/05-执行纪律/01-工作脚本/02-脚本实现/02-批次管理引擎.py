@@ -47,6 +47,7 @@ from 段授权模型 import (  # noqa: E402
 )
 from 来源锁 import source_problems  # noqa: E402
 import 规则集视图  # noqa: E402
+import 模型30  # noqa: E402
 import legacy20  # noqa: E402
 
 entry_file = find_entry_file
@@ -147,7 +148,8 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
                  batch: str, work_dir: str, agent: str, output: str,
                  criteria: str = "", step_id: str = "",
                  profile: dict | None = None,
-                 views: list[dict] | None = None) -> str:
+                 views: list[dict] | None = None,
+                 policy_version: str = "") -> str:
     """模型 3.0 步骤卡卡面；开工与发卡共用一份。"""
     sid = str(step_id or step.get("id") or "")
     substeps = step.get("substeps") or []
@@ -170,22 +172,61 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
             or (step.get("criteria") or {}).get("quote") or "")
     stop_text = step.get("stop") or "按等级停点"
     forbidden = step.get("forbidden") or "全库、别步产出、别路回执"
-    rounds = {}
-    if isinstance(profile, dict) and isinstance(profile.get("review_rounds"), dict):
-        rounds = profile.get("review_rounds") or {}
-    if not rounds:
-        rounds = {"良好": 1, "优秀": 2, "优加": 3}
     grade_s = str(grade or "").strip()
-    no_review = grade_s in ("一般", "合格")
-    round_limit = 0 if no_review else rounds.get(grade_s, int(step.get("max_rounds") or 3))
-    round_desc = "、".join(f"{k} {v}" for k, v in rounds.items())
-    review_header = "本步产出不设独立审查" if no_review else "本步产出将接受独立审查"
-    review_cell = ("本等级不设关末审查；按必读依据与范例先读后写，产出同时交生成说明。"
-                   if no_review else
-                   f"本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。")
-    review_notice = ("本等级不设两类独立子代理审查；机械关与生成说明核对过即进入下一阶段。"
-                     if no_review else
-                     f"本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。")
+    new_policy = str(policy_version or "").strip() == 模型30.POLICY_VERSION
+    if new_policy:
+        card_state = {"model_version": "3.0", "quality_policy_version": policy_version,
+                      "grade": grade_s, "current_step": sid}
+        classes = 模型30.stage_review_classes(card_state)
+        names = {"规则复核": "规则复核", "过程符合性审查": "过程质量审核",
+                 "文档质量审查": "文档质量审核"}
+        class_names = "、".join(names.get(c, c) for c in classes)
+        rule_views = 模型30.rule_review_views_for_step(sid, step=step)
+        views_txt = "、".join(rule_views) or "按本阶段适用规则集 R1 视图"
+        no_review = not classes
+        round_limit = 1 if classes else 0
+        round_desc = "每类每阶段 1 轮" if classes else "无阶段审核"
+        round_label = "审查类别与轮次"
+        round_value = f"{round_limit} 轮（{class_names or '无阶段审核'}）"
+        if no_review:
+            review_header = "本步产出不设阶段独立审查"
+            review_cell = ("本等级不设阶段独立审核；按必读依据与范例先读后写，产出同时交生成说明。"
+                           "过程末将做文档质量审核一轮（过程末审核/F1-R1-审核回执.md）；未闭合不得交付或收口。")
+            review_notice = ("本等级不设阶段独立子代理审核；机械关与生成说明核对过即进入下一阶段。"
+                             "过程末将做文档质量审核一轮，受审件为整份交付文档；未闭合不得交付或收口。")
+        else:
+            review_header = ("本步产出将接受规则复核" if classes == ["规则复核"]
+                             else "本步产出将接受规则复核、过程质量审核与文档质量审核三类独立审核")
+            review_cell = (f"本阶段所需审核类别：{class_names}；每类轮次上限 1 轮（每类每阶段固定 1 轮）；"
+                           f"本步适用规则复核视图：{views_txt}；审核回执落 步骤目录/审查回执/<路次>-R<轮次>-审核回执.md，"
+                           f"执行单回执落 <路次>-R<轮次>-执行单回执.md；本轮出现必改项的写修改处置表，修改完成即过步，不再复审；"
+                           "五级过程末各做一轮文档质量审核（过程末审核/F1-R1-审核回执.md）。"
+                           "主笔须按卡列必读规则、模板与范例先读后写，产出同时交生成说明。")
+            review_notice = (f"本步产出将接受{class_names}独立审核，每类每阶段固定 1 轮；"
+                             f"本步适用规则复核视图：{views_txt}；本轮出现必改项时按回执修改并写修改处置表，"
+                             "修改完成即过步，不再复审；五级过程末另做一轮文档质量审核，未闭合不得进入最终交付确认或收口。"
+                             "请严格按必读规则、模板与范例先读后写，产出同时写生成说明。")
+        req_tail = ("本等级所需各类全部合格且必改清零才发下一步卡；"
+                    "五级过程末文档质量审核各一轮，未闭合不得进入最终交付确认或收口。")
+    else:
+        rounds = {}
+        if isinstance(profile, dict) and isinstance(profile.get("review_rounds"), dict):
+            rounds = profile.get("review_rounds") or {}
+        if not rounds:
+            rounds = {"良好": 1, "优秀": 2, "优加": 3}
+        no_review = grade_s in ("一般", "合格")
+        round_limit = 0 if no_review else rounds.get(grade_s, int(step.get("max_rounds") or 3))
+        round_desc = "、".join(f"{k} {v}" for k, v in rounds.items())
+        round_label = "轮次上限"
+        round_value = f"{round_limit} 轮（按档型：{round_desc}）"
+        review_header = "本步产出不设独立审查" if no_review else "本步产出将接受独立审查"
+        review_cell = ("本等级不设阶段独立审查；按必读依据与范例先读后写，产出同时交生成说明。"
+                       if no_review else
+                       f"本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。")
+        review_notice = ("本等级不设两类独立子代理审查；机械关与生成说明核对过即进入下一阶段。"
+                         if no_review else
+                         f"本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。")
+        req_tail = "两类全部合格且必改清零才发下一步卡。"
     return f"""# 路由卡 {sid}
 
 | 栏目 | 内容 |
@@ -197,7 +238,7 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
 | 必读依据 | 见下方必读依据清单 |
 | 产出 | {outputs} |
 | 判据 | {crit} |
-| 轮次上限 | {round_limit} 轮（按档型：{round_desc}） |
+| {round_label} | {round_value} |
 | 停点与授权 | {stop_text} |
 | 禁止读项 | {forbidden} |
 | 工作项 | {focus} |
@@ -223,7 +264,7 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
 {_view_section_v3(views)}
 ## 要求
 
-读前留读迹与 read_id 并写研读记录；未读全不许写正式产出。产出须附生成说明，按产出位置逐项写依据类别、依据来源、落实方式、取舍与未落项。进入待审查后只可调用 Agent 起审查子代理；两类全部合格且必改清零才发下一步卡。
+读前留读迹与 read_id 并写研读记录；未读全不许写正式产出。产出须附生成说明，按产出位置逐项写依据类别、依据来源、落实方式、取舍与未落项。进入待审查后只可调用 Agent 起审查子代理；{req_tail}
 """
 
 
@@ -628,7 +669,8 @@ def _main_开工() -> int:
             step, f"{args.batch}-{step['id']}", nonce, now, read_grade(task_root),
             args.batch, args.work_dir or step.get("work_dir") or step["id"],
             args.agent or "主笔", args.output, "", step["id"], profile=profile,
-            views=step_views_info)
+            views=step_views_info,
+            policy_version=(模型30.POLICY_VERSION if model_version == "3.0" else ""))
     else:
         lb_text = "正文、引文定位与缺口登记"
         card_text = f"""# 路由卡 {step['id']}
@@ -817,9 +859,13 @@ def _main_开工() -> int:
         "target_files": list(profile.get("target_files") or step.get("target_files") or []),
         "stop_attempts": 0,
         "model_version": mv,
+        "quality_policy_version": (模型30.POLICY_VERSION if mv == "3.0" else ""),
         "rule_views": mv == "3.0",
         "step_views": step_views_info if mv == "3.0" else [],
         "phase": "待读依据" if mv == "3.0" else "",
+        "final_review_phase": ("未开始" if mv == "3.0" else ""),
+        "final_review_round": 0,
+        "final_review_plan": {},
         "review_round": 0,
         "review_plan": "",
         "snapshot_fp": "",
@@ -911,14 +957,16 @@ def fill_from_step(args, step: dict) -> None:
 def card_header(args, step: dict, focus: str, nonce: str, now: str,
                 segment: dict, stop: dict, grade: str,
                 task_root: Path, model_version: str = "",
-                profile: dict | None = None) -> str:
+                profile: dict | None = None,
+                policy_version: str = "") -> str:
     if str(model_version or "") == "3.0":
         return card_text_v3(
             step, focus, nonce, now, grade, args.batch,
             args.work_dir or step.get("work_dir") or args.step,
             args.agent or "主笔", args.output,
             getattr(args, "criteria", ""), args.step, profile=profile,
-            views=规则集视图.step_views(str(args.step)))
+            views=规则集视图.step_views(str(args.step)),
+            policy_version=policy_version)
     return legacy20.legacy_card_header(
         args, step, focus, nonce, now, segment, stop, grade, task_root,
         model_version, required_rules, required_review_rules, example_for,
@@ -1138,7 +1186,8 @@ def _main_发卡() -> int:
     card.write_text(card_header(args, step, focus, nonce, now, segment,
                                 stop_info(step), str(old_state.get("grade") or ""),
                                 task_root, str(old_state.get("model_version") or ""),
-                                profile=prof),
+                                profile=prof,
+                                policy_version=str(old_state.get("quality_policy_version") or "")),
                     encoding="utf-8")
 
     outs = concrete_outputs(args.output, task_root)
@@ -1538,6 +1587,9 @@ def 重开(args) -> int:
         "early_stop_streak": 0,
         "early_stop_cursor": "",
         "issued_at": now,
+        "final_review_phase": "未开始",
+        "final_review_round": 0,
+        "final_review_plan": {},
         "reopened": {"by": args.confirmer.strip(), "reason": args.reason.strip(),
                      "at": now, "from": from_status},
     })
@@ -1692,7 +1744,12 @@ def 依据(args) -> int:
 
 def 收口(args) -> int:
     root = Path(args.task_root).resolve()
-    light = bool(read_json_file(root / "批次状态.json").get("light_mode"))
+    _st = read_json_file(root / "批次状态.json")
+    _frp = 模型30.final_review_problem(_st)
+    if _frp:
+        print("收口前过程末文档质量审核未闭合：" + _frp)
+        return 1
+    light = bool(_st.get("light_mode"))
     if not light:
         progress = read_progress(root)
         steps = progress.get("steps") or {}
@@ -1763,6 +1820,11 @@ def 暂停(args) -> int:
 
 
 def 关闭(args) -> int:
+    _st = read_json_file(Path(args.task_root).resolve() / "批次状态.json")
+    _frp = 模型30.final_review_problem(_st)
+    if _frp:
+        print("关闭前过程末文档质量审核未闭合：" + _frp)
+        return 1
     if not close_item(args.task_root, args.work_item, session_id()):
         print(f"工作项不存在：{args.work_item}")
         return 2
