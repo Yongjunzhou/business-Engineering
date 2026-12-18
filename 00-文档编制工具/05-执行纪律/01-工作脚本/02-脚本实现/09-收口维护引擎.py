@@ -1324,7 +1324,7 @@ def _main_规则对账() -> int:
 
 
 GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
-_M3 = TOOL_DIR / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型4.0.json"
+_M3 = TOOL_DIR / "04-步骤清单" / "00-通用指南" / "03-来源清单-模型4.0.json"
 if not _M3.is_file():
     _M3 = TOOL_DIR / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
 MANIFEST = _M3
@@ -1409,7 +1409,7 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
 
     return {
         "version": 1,
-        "guide": {"path": guide.relative_to(REPO).as_posix(), "fp": sha8_text(text)},
+        "guide": {"path": guide.relative_to(REPO).as_posix(), "fp": sha8(guide)},
         "manifest": {"path": manifest.relative_to(REPO).as_posix()},
         "counts": {
             "引用": sum(1 for e in edges if e["type"] == "引用"),
@@ -1435,6 +1435,9 @@ def check_追溯核对(edges_doc: dict, guide: Path, manifest: Path, rule_reg: P
     fs: list[str] = []
     warns: list[str] = []
     edges = edges_doc.get("edges") or []
+    g_fp = str((edges_doc.get("guide") or {}).get("fp") or "")
+    if g_fp != sha8(guide):
+        fs.append(f"边表指南指纹不符：记 {g_fp or '空'}，现行 {sha8(guide)}")
 
     def endpoint(kind: str, raw: str) -> bool:
         if kind == "clause":

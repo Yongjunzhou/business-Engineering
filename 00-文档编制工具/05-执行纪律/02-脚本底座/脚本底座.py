@@ -1165,12 +1165,12 @@ def step_list_dir(guide: Path, tool_dir: Path | None = None) -> Path:
 
 
 def manifest_path_for(guide: Path, tool_dir: Path | None = None) -> Path:
-    """按 00 号指南求默认执行清单：03-执行清单 优先，其次 01-来源清单-模型3.0；旧 guide 分支已删。"""
+    """按 00 号指南求默认执行清单：03-执行清单 优先，其次 03-来源清单-模型4.0，再次旧 3.0 清单；旧 guide 分支已删。"""
     d = step_list_dir(guide, tool_dir)
     composed = d / "03-执行清单.json"
     if composed.is_file():
         return composed
-    for name in ("01-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
+    for name in ("03-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
         cand = d / name
         if cand.is_file():
             return cand

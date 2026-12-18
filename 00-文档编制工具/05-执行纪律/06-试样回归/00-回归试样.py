@@ -92,6 +92,11 @@ def check_model_3() -> bool:
     return r.returncode == 0
 
 
+def check_model_4() -> bool:
+    r = run([str(BASE / "22-模型4.0回归" / "01-模型4.0回归.py")])
+    return r.returncode == 0
+
+
 def check_gates() -> bool:
     r = run([str(BASE / "06-门禁回归" / "01-门禁回归.py")])
     return r.returncode == 0
@@ -877,8 +882,13 @@ def main() -> int:
     else:
         print("FAIL  十一命令直调  期望全过，实际不符")
         bad += 1
+    if check_model_4():
+        print("PASS  模型 4.0 回归  期望全过，实际全过")
+    else:
+        print("FAIL  模型 4.0 回归  期望全过，实际不符")
+        bad += 1
     print("")
-    total = len(cases) + 31
+    total = len(cases) + 32
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

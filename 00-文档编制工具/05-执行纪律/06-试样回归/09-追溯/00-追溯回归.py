@@ -71,6 +71,11 @@ def main() -> int:
     d3["edges"] = [e for e in d3["edges"]
                    if not (e.get("type") == "核" and e.get("from") == item)]
     bad += case("件无检测器", d3, tmp, 1)
+
+    # 四 边表指南指纹陈旧
+    d4 = json.loads(json.dumps(doc))
+    d4["guide"]["fp"] = "deadbeef"
+    bad += case("指南指纹陈旧", d4, tmp, 1)
     return 1 if bad else 0
 
 

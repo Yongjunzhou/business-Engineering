@@ -12,14 +12,14 @@
     },
     "过程符合性审查": {
       "label": "过程质量审核",
-      "receipt_class": "过程符合性审查",
+      "receipt_class": "过程质量审核",
       "route_prefix": "P",
       "view_role": "过程质量审查代理",
       "max_checks": 12
     },
     "文档质量审查": {
       "label": "文档质量审核",
-      "receipt_class": "文档质量审查",
+      "receipt_class": "文档质量审核",
       "route_prefix": "Q",
       "view_role": "文档质量审查代理",
       "max_checks": 10

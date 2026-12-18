@@ -510,7 +510,11 @@ def cmd_generate(args) -> int:
         if not sp.is_file():
             print(f"来源清单不存在：{sp}")
             return 1
-        source_list = {"path": _rel(sp), "fp": sha8(sp), "model_version": "4.0"}
+        try:
+            src_mv = str(json.loads(read_text(sp)).get("model_version") or "3.0")
+        except Exception:
+            src_mv = "3.0"
+        source_list = {"path": _rel(sp), "fp": sha8(sp), "model_version": src_mv}
     manual_rel = _rel(manual)
     source_rel = _rel(binding_src)
     overrides = {k: None for k in OVERRIDE_FIELDS}
@@ -722,8 +726,17 @@ def validate_binding(path: Path) -> list[str]:
         sp = _resolve(str((src or {}).get("path") or ""))
         if not sp.is_file():
             errs.append(f"source_list 不存在：{(src or {}).get('path')}")
-        elif str((src or {}).get("fp") or "") != sha8(sp):
-            errs.append("source_list.fp 不符")
+        else:
+            if str((src or {}).get("fp") or "") != sha8(sp):
+                errs.append("source_list.fp 不符")
+            try:
+                actual_mv = str(json.loads(read_text(sp)).get("model_version") or "")
+            except Exception:
+                actual_mv = ""
+            declared_mv = str((src or {}).get("model_version") or "")
+            if actual_mv and declared_mv != actual_mv:
+                errs.append(f"source_list.model_version 记 {declared_mv or '空'}，"
+                            f"来源清单实际 {actual_mv}")
         if str((src or {}).get("model_version")) not in ("3.0", "4.0"):
             errs.append("source_list.model_version 必须为 3.0 或 4.0")
     seen_t = set()

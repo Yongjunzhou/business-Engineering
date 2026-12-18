@@ -357,15 +357,23 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
     return out
 
 
-def parse_steps_v3(guide_text: str, source_label: str = "") -> tuple[list[dict], str]:
-    """模型 4.0：解析表C-1 七阶段 47 步与 22 检查点表，产出七阶段来源清单。"""
+def parse_steps_v3(guide_text: str, source_label: str = "",
+                   model_version: str = "4.0") -> tuple[list[dict], str]:
+    """模型 3.0 与 4.0：4.0 解析表C-1 七阶段 47 步表，3.0 解析旧三列表；模型版本与表式须一致。"""
+    mv = str(model_version or "4.0").strip()
+    want_new = mv != "3.0"
+    err_none = ("未找到模型 4.0 步骤表（表头须含 阶段、检查点、步骤号、步骤名称；见 00 号表C-1）"
+                if want_new else
+                "未找到模型 3.0 步骤表（表头须含 步、步名、工序；旧版表C-1）")
     candidates = [t for t in parse_tables(guide_text) if is_v3_step_table(t)]
     if not candidates:
-        return [], "未找到模型 4.0 步骤表（表头须含 阶段、检查点、步骤号、步骤名称；见 00 号表C-1）"
+        return [], err_none
     steps = []
     for t in candidates:
         header = t["header"]
         new_format = any("步骤号" in h for h in header) and any("检查点" in h for h in header)
+        if new_format != want_new:
+            continue
         if new_format:
             stage_order = []
             stage_map = {}
@@ -388,7 +396,7 @@ def parse_steps_v3(guide_text: str, source_label: str = "") -> tuple[list[dict],
                     stage_map[stg]["checkpoints"].append(cp)
                 outs = [x.strip() for x in re.split(r"[；;]", out_cell) if x.strip()]
                 sub = {"id": sid, "name": name, "checkpoint": cp, "role": role,
-                       "orig_steps": crit, "outputs": outs}
+                       "criteria_ref": crit, "outputs": outs}
                 stage_map[stg]["substeps"].append(sub)
                 stage_map[stg]["rows"].append((ln, cells))
             if not stage_order:
@@ -483,6 +491,8 @@ def parse_steps_v3(guide_text: str, source_label: str = "") -> tuple[list[dict],
                 "source": source_label,
                 "model_version": "3.0",
             })
+    if not steps:
+        return [], err_none
     return steps, ""
 
 
@@ -570,7 +580,7 @@ def _main_解析() -> int:
         if args.source_manual:
             steps, err = parse_steps(guide_text, source_label)
         elif args.model_version in ("3.0", "4.0"):
-            steps, err = parse_steps_v3(guide_text, source_label)
+            steps, err = parse_steps_v3(guide_text, source_label, args.model_version)
         else:
             steps, err = parse_steps(guide_text, source_label)
     except ValueError as exc:
@@ -614,7 +624,8 @@ def _main_解析() -> int:
         print("\n未加 --confirm，只打印，不落盘。")
         return 0
 
-    model_version = str(steps[0].get("model_version") or args.model_version or "4.0")
+    model_version = ("3.0" if args.source_manual
+                     else str(steps[0].get("model_version") or args.model_version or "4.0"))
     kind = "类型来源清单" if args.source_manual else "来源清单"
     manifest = {
         "guide": {
@@ -645,7 +656,7 @@ def _main_解析() -> int:
     elif args.source_manual:
         out = step_list_dir(guide) / "01-来源清单.json"
     else:
-        out = (step_list_dir(guide) / ("01-来源清单-模型4.0.json" if str(manifest.get("model_version")) == "4.0" else "01-来源清单-模型3.0.json")
+        out = (step_list_dir(guide) / ("03-来源清单-模型4.0.json" if str(manifest.get("model_version")) == "4.0" else "01-来源清单-模型3.0.json")
                if args.model_version in ("3.0", "4.0")
                else step_list_dir(guide) / "01-来源清单.json")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -996,6 +1007,9 @@ def cmd_compose(args) -> int:
         owner = load_json(Path(args.owner))
         owner_stem = step_list_name(Path(str((owner.get("guide") or {}).get("path", ""))))
         binding_path = STEP_LIST_DIR / owner_stem / "02-合成绑定表.json"
+    if not binding_path.is_absolute():
+        here_p = (Path.cwd() / binding_path)
+        binding_path = (here_p if here_p.is_file() else (ROOT / binding_path)).resolve()
     if not binding_path.is_file():
         print(f"绑定表不存在：{binding_path}")
         return 2
@@ -1025,7 +1039,9 @@ def cmd_compose(args) -> int:
             "guide": base.get("guide") or {},
             "profile": "doc-authoring",
             "type_binding": {
-                "binding_path": str(binding_path.relative_to(ROOT)).replace("\\", "/") if binding_path.is_relative_to(ROOT) else str(binding_path),
+                "binding_path": (binding_path.resolve().relative_to(ROOT.resolve()).as_posix()
+                                 if binding_path.resolve().is_relative_to(ROOT.resolve())
+                                 else str(binding_path)),
                 "binding_fp": sha8(binding_path),
                 "manual_path": str(manual.get("path") or ""),
                 "manual_fp": str(manual.get("fp") or ""),
@@ -1120,7 +1136,7 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
     d = check_dir / stem
     composed = d / "03-执行清单.json"
     source = d / "01-来源清单.json"
-    source3 = d / "01-来源清单-模型4.0.json"
+    source3 = d / "03-来源清单-模型4.0.json"
     if not source3.is_file():
         source3 = d / "01-来源清单-模型3.0.json"
     if not d.is_dir():

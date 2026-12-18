@@ -153,10 +153,16 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
     """模型 3.0 步骤卡卡面；开工与发卡共用一份。"""
     sid = str(step_id or step.get("id") or "")
     substeps = step.get("substeps") or []
-    sub_text = "\n".join(
-        f"- {s.get('id', '')} {s.get('name', '')}（原步 {s.get('orig_steps', '')}）："
-        f"{'；'.join(s.get('outputs') or []) or '（未列产出）'}"
-        for s in substeps) or "- （清单未列工序）"
+
+    def _substep_line(s: dict) -> str:
+        ref = str(s.get("criteria_ref") or "").strip()
+        orig = str(s.get("orig_steps") or "").strip()
+        tag = (f"（判据 {ref}）" if ref else
+               (f"（原步 {orig}）" if orig else ""))
+        return (f"- {s.get('id', '')} {s.get('name', '')}{tag}："
+                f"{'；'.join(s.get('outputs') or []) or '（未列产出）'}")
+
+    sub_text = "\n".join(_substep_line(s) for s in substeps) or "- （清单未列步骤）"
     readings = step.get("required_reading") or []
     reading_lines = []
     for r in readings:

@@ -672,7 +672,7 @@ def start_batch(rec: dict) -> list[str]:
         if manifest is None and route_row == "其他":
             from 脚本底座 import step_list_dir
             g00 = ROOT / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
-            for name in ("01-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
+            for name in ("03-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
                 cand = step_list_dir(g00) / name
                 if cand.is_file():
                     manifest = cand

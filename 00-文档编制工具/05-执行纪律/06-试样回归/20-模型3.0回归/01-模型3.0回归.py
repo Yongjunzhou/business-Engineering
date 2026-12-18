@@ -718,32 +718,61 @@ def case_model20_unchanged() -> tuple[bool, str]:
     return ok1 and ok2, f"model20_rc={r.returncode} compat={ok2}"
 
 
+def _legacy_v3_guide_text() -> str:
+    """旧 3.0 三列表式（步、步名、工序）夹具，供显式 --model-version 3.0 解析用例。"""
+    rows = [
+        ("1", "目的确立", "1A 题旨与框架（1.1–1.5）"),
+        ("2", "原料选取", "2A 全库点检（2.1–2.3）"),
+        ("3", "框架设计", "3A 框架与标题（3.1–3.4）"),
+        ("4", "正文编写", "4A 底本与量测（4.1–4.2）"),
+        ("5", "概念审查", "5A 概念与定义（5.1–5.3）"),
+        ("6", "文字定稿", "6A 名实与边界（6.1–6.4）"),
+        ("7", "成稿交付", "7A 读者终读（7.1–7.2）"),
+    ]
+    out = ["# 旧版指南（模型 3.0 表式夹具）", "", "| 步 | 步名 | 工序 |", "|---|---|---|"]
+    out += [f"| {a} | {b} | {c} |" for a, b, c in rows]
+    for i in range(1, 8):
+        out += ["", f"### 7.{i} 阶段夹具", "", f"第 {i} 阶段判据夹具。"]
+    return "\n".join(out) + "\n"
+
+
 def case_three_oh_manifest() -> tuple[bool, str]:
-    cmd = [sys.executable, str(PARSE13), "解析", "--guide", str(GUIDE),
-           "--profile", "doc-authoring", "--model-version", "4.0"]
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", timeout=60)
-    ok1 = r.returncode == 0 and "步数 7" in (r.stdout or "")
+    """11 模型 3.0 旧三列表式经显式 --model-version 3.0 解析，必读行段齐。"""
     tmp = Path(tempfile.mkdtemp(prefix="m30-man-"))
     try:
+        fx = tmp / "旧版指南.md"
+        fx.write_text(_legacy_v3_guide_text(), encoding="utf-8")
         out = tmp / "清单.json"
+        cmd = [sys.executable, str(PARSE13), "解析", "--guide", str(fx),
+               "--profile", "doc-authoring", "--model-version", "3.0"]
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=60)
         r2 = subprocess.run(cmd + ["--confirm", "--confirmer", "用户", "--out", str(out)],
                             capture_output=True, text=True, encoding="utf-8",
                             errors="replace", timeout=60)
         data = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
-        lines = GUIDE.read_text(encoding="utf-8").splitlines()
-        ok2 = r2.returncode == 0 and data.get("model_version") == "4.0" \
-            and data.get("count") == 7
-        for s in data.get("steps") or []:
+        steps = data.get("steps") or []
+        ok = (r.returncode == 0 and "步数 7" in (r.stdout or "")
+              and r2.returncode == 0 and data.get("model_version") == "3.0"
+              and data.get("count") == 7 and len(steps) == 7
+              and str((steps[0].get("substeps") or [{}])[0].get("id", "")).startswith("1A"))
+        line_cache: dict[str, list[str]] = {}
+        for s in steps:
             reqs = s.get("required_reading") or []
             if not reqs:
-                ok2 = False
+                ok = False
             for rq in reqs:
-                if not (1 <= int(rq.get("start", 0)) <= int(rq.get("end", 0)) <= len(lines)):
-                    ok2 = False
-                if not (REPO / str(rq.get("path", ""))).is_file():
-                    ok2 = False
-        return ok1 and ok2, f"rc={r.returncode}/{r2.returncode}"
+                p = Path(str(rq.get("path") or ""))
+                if not p.is_absolute():
+                    p = REPO / p
+                if not p.is_file():
+                    ok = False
+                    continue
+                if str(p) not in line_cache:
+                    line_cache[str(p)] = p.read_text(encoding="utf-8").splitlines()
+                if not (1 <= int(rq.get("start", 0)) <= int(rq.get("end", 0)) <= len(line_cache[str(p)])):
+                    ok = False
+        return ok, f"rc={r.returncode}/{r2.returncode} mv={data.get('model_version')}"
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -801,7 +830,7 @@ def case_s3_legacy_gate() -> tuple[bool, str]:
 
 
 def case_s3_parse13_default() -> tuple[bool, str]:
-    """13 缺省按 4.0 解七阶段七步；旧表缺省报错，显式 2.0 通过；产出 model_version 4.0。"""
+    """14 缺省按 4.0 解析；显式 3.0 只解旧表式且拒现行表；旧 2.0 表须显式 2.0。"""
     tmp = Path(tempfile.mkdtemp(prefix="s3-p13-")).resolve()
     try:
         out = tmp / "manifest.json"
@@ -811,6 +840,18 @@ def case_s3_parse13_default() -> tuple[bool, str]:
         ok1 = r1.returncode == 0 and out.is_file()
         m = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
         ok1 = ok1 and m.get("model_version") == "4.0" and m.get("count") == 7
+        out3 = tmp / "m3.json"
+        r3 = run([str(PARSE13), "解析", "--guide", str(GUIDE),
+                  "--profile", "doc-authoring", "--model-version", "3.0", "--out", str(out3)])
+        ok3 = r3.returncode != 0 and not out3.exists()
+        fx = tmp / "old-v3.md"
+        fx.write_text(_legacy_v3_guide_text(), encoding="utf-8")
+        out4 = tmp / "m3ok.json"
+        r4 = run([str(PARSE13), "解析", "--guide", str(fx),
+                  "--profile", "doc-authoring", "--model-version", "3.0",
+                  "--out", str(out4), "--confirm", "--confirmer", "测试"])
+        m4 = json.loads(out4.read_text(encoding="utf-8")) if out4.is_file() else {}
+        ok4 = r4.returncode == 0 and m4.get("model_version") == "3.0" and m4.get("count") == 7
         old_guide = tmp / "old-guide.md"
         old_guide.write_text(
             "# 旧式指南\n\n"
@@ -821,37 +862,45 @@ def case_s3_parse13_default() -> tuple[bool, str]:
         out2 = tmp / "m2.json"
         r2 = run([str(PARSE13), "解析", "--guide", str(old_guide),
                   "--profile", "doc-authoring", "--out", str(out2)])
-        r3 = run([str(PARSE13), "解析", "--guide", str(old_guide),
+        r5 = run([str(PARSE13), "解析", "--guide", str(old_guide),
                   "--profile", "doc-authoring", "--model-version", "2.0", "--out", str(out2)])
-        ok2 = r2.returncode != 0 and r3.returncode == 0
-        return ok1 and ok2, f"v3={r1.returncode} old={r2.returncode} old2={r3.returncode}"
+        ok2 = r2.returncode != 0 and r5.returncode == 0
+        return (ok1 and ok3 and ok4 and ok2,
+                f"v4={r1.returncode} v3now={r3.returncode} v3old={r4.returncode} old2={r2.returncode}/{r5.returncode}")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 def case_s3_hash_sets() -> tuple[bool, str]:
-    """哈希按版本分集：3.0 独占文件不入 2.0 集，legacy20 不入 3.0 集；旧试点档型已删。"""
+    """哈希按版本分集：三集各自独占清单互不影响，legacy20 与旧 49 步归属不入 4.0 集。"""
     import 脚本底座  # noqa: E402
     f3 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("3.0")}
     f2 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("2.0")}
+    f4 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("4.0")}
+    src4 = "04-步骤清单/00-通用指南/03-来源清单-模型4.0.json"
+    src3 = "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json"
     old_profiles = ("03-判据参数/01-通用指南", "03-判据参数/02-报告手册", "03-判据参数/05-规格数据")
     ok = ("02-脚本底座/模型30.py" in f3 and "02-脚本底座/模型30.py" in f2
+          and "02-脚本底座/模型30.py" in f4
           and "02-脚本底座/规则集视图.py" in f3 and "02-脚本底座/规则集视图.py" in f2
+          and "02-脚本底座/规则集视图.py" in f4
           and "02-脚本底座/legacy20.py" in f2 and "02-脚本底座/legacy20.py" not in f3
-          and "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json" in f3
-          and "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json" not in f2
-          and "04-步骤清单/00-通用指南/01-来源清单.json" not in f3 | f2
+          and "02-脚本底座/legacy20.py" not in f4
+          and src3 in f3 and src3 not in f2 and src3 not in f4
+          and src4 in f4 and src4 not in f3 and src4 not in f2
+          and "04-步骤清单/00-通用指南/01-来源清单.json" not in f3 | f2 | f4
           and "03-判据参数/09-规则归属/02-旧49步规则归属.json" not in f3
           and "03-判据参数/09-规则归属/02-旧49步规则归属.json" in f2
-          and not any(x.startswith(old_profiles) for x in f3 | f2)
+          and "03-判据参数/09-规则归属/02-旧49步规则归属.json" not in f4
+          and not any(x.startswith(old_profiles) for x in f3 | f2 | f4)
           and not any((TOOL / x).exists() for x in old_profiles + (
               "04-步骤清单/00-通用指南/01-来源清单.json",))
           and "04-步骤清单/10-报告手册/03-执行清单.json" not in f2
           and "04-步骤清单/10-报告手册/03-执行清单.json" not in f3
-          and not any(x.startswith("03-判据参数/13-类型绑定") for x in f3 | f2)
+          and not any(x.startswith("03-判据参数/13-类型绑定") for x in f3 | f2 | f4)
           and "04-步骤清单/00-通用指南/02-追溯边表.json" in f3
           and "04-步骤清单/00-通用指南/02-追溯边表.json" not in f2)
-    return ok, f"3.0={len(f3)} 2.0={len(f2)}"
+    return ok, f"3.0={len(f3)} 2.0={len(f2)} 4.0={len(f4)}"
 
 
 def case_s3_hash_isolation() -> tuple[bool, str]:
@@ -891,7 +940,7 @@ def case_s3_default_start() -> tuple[bool, str]:
     """manifest_path_for 对 00 号默认解析到 4.0 清单；其他行不带 --manifest 可开工。"""
     import 脚本底座  # noqa: E402
     mp = 脚本底座.manifest_path_for(GUIDE)
-    if mp.name != "01-来源清单-模型4.0.json":
+    if mp.name != "03-来源清单-模型4.0.json":
         return False, f"默认清单={mp.name}"
     root_tmp = Path(tempfile.mkdtemp(prefix="s3-start-")).resolve()
     try:
@@ -1161,7 +1210,7 @@ def case_view_card_blocks() -> tuple[bool, str]:
     spec = _iu.spec_from_file_location("bm30", str(bm_p))
     bm = _iu.module_from_spec(spec)
     spec.loader.exec_module(bm)
-    mp = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型4.0.json"
+    mp = TOOL / "04-步骤清单" / "00-通用指南" / "03-来源清单-模型4.0.json"
     if not mp.is_file():
         return False, "缺来源清单"
     man = json.loads(mp.read_text(encoding="utf-8"))
@@ -1277,7 +1326,7 @@ def case_view_receipt_write_and_five_check() -> tuple[bool, str]:
     try:
         sd = root / "1"
         ready_step(root, phase="可产出")
-        mp = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型4.0.json"
+        mp = TOOL / "04-步骤清单" / "00-通用指南" / "03-来源清单-模型4.0.json"
         man = json.loads(mp.read_text(encoding="utf-8"))
         step1 = next(s for s in man["steps"] if str(s.get("id")) == "1")
         import importlib.util as _iu
@@ -1338,7 +1387,7 @@ def case_manifest_audit_and_admission() -> tuple[bool, str]:
     audit_ok = r1.returncode == 0 and "待办 0" in (r1.stdout or "")
     if not audit_ok:
         return False, f"审计 rc={r1.returncode} {(r1.stdout or r1.stderr)[-120:]}"
-    src = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型4.0.json"
+    src = TOOL / "04-步骤清单" / "00-通用指南" / "03-来源清单-模型4.0.json"
     chk = TOOL / "04-步骤清单" / "00-通用指南" / "准入清单.json"
     r2 = run([str(PARSE13), "准入", "--guide", str(GUIDE), "--manifest", str(src),
               "--checklist", str(chk), "--json"])
@@ -1608,10 +1657,10 @@ def main() -> int:
         ("8 两类合格后自动发下一步卡", case_all_pass_auto_next),
         ("9 三档 stop_set 七步映射", case_stop_sets),
         ("10 模型 2.0 旧批次行为不变且旧指纹按锚兼容", case_model20_unchanged),
-        ("11 七步制来源清单必读行段齐", case_three_oh_manifest),
+        ("11 模型 3.0 旧表式显式解析且必读行段齐", case_three_oh_manifest),
         ("12 子代理闸核类别轮次路次与回执路径", case_subagent_gate_v3),
         ("13 模型 2.0 新开批次由 legacy 开关控制", case_s3_legacy_gate),
-        ("14 清单解析缺省 3.0 且旧表须显式 2.0", case_s3_parse13_default),
+        ("14 清单解析缺省 4.0，显式 3.0 只解旧表式，旧 2.0 表须显式 2.0", case_s3_parse13_default),
         ("15 执行纪律哈希按版本分集", case_s3_hash_sets),
         ("16 哈希独占件互不影响", case_s3_hash_isolation),
         ("17 默认清单与 批次管理 开工 不带 manifest", case_s3_default_start),
