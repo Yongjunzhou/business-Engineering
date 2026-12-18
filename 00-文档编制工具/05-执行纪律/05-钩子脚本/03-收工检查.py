@@ -202,7 +202,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     card_text = read_text(card)
     cprob = 模型30.review_card_problem(st, card_text)
     if cprob:
-        return block(f"步 {step} {cprob}；按 00 号 6.8 重发步骤卡")
+        return block(f"步 {step} {cprob}；按 00 号 5.8 重发步骤卡")
 
     if phase == "已通过":
         if new_policy and (st.get("light_mode") or 模型30.all_steps_passed(st)):

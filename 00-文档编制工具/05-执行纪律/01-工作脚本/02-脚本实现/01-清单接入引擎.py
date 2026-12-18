@@ -37,6 +37,7 @@ GATE_DEFAULT = (
     "总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
 )
 MUST_SPLIT = ("代理核对", "代理规程", "派三路", "冷读与对抗")
+GUIDE_07_REL = "00-文档编制工具/00-指南手册/07-作业指南落地方案.md"
 
 
 def split_policy(name: str, action: str) -> str:
@@ -307,21 +308,88 @@ def _add_clause_readings(out: list[dict], file_rel: str, clauses: str,
                     "purpose": f"{purpose}（§{tok}）"})
 
 
-def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[dict]:
-    """模型 3.0 每步必读依据：本步判据、每步闭环、过步条件、审查规则、按步规则条款与模板。"""
+def _anchor_section(lines: list[str], num: str, title: str, label: str):
+    """按稳定节号取行段并核标题含预期题名；缺失或题名不符即报错。"""
+    rng = _clause_heading_range(lines, num)
+    if rng is None:
+        raise ValueError(f"{label} 条款锚缺失：§{num}")
+    heading = lines[rng[0] - 1]
+    if title and title not in heading:
+        raise ValueError(f"{label} 条款锚标题不符：§{num} 应含「{title}」，实为「{heading}」")
+    return rng
+
+
+def _parse_inputs(model_version: str) -> list[dict]:
+    """模型 4.0 来源清单的附加解析输入：07 号 3.2 状态与守卫。"""
+    if str(model_version) != "4.0":
+        return []
+    p = ROOT / GUIDE_07_REL
+    if not p.is_file():
+        raise ValueError(f"07 号落地方案不存在：{GUIDE_07_REL}")
+    return [{"path": GUIDE_07_REL, "fp": sha8(p),
+             "lines": len(read_text(p).splitlines()),
+             "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"}]
+
+
+def check_inputs(entry: dict, label: str) -> None:
+    """核来源清单登记的附加解析输入指纹；不符即拒。"""
+    for inp in entry.get("inputs") or []:
+        if not isinstance(inp, dict):
+            raise ValueError(f"{label} 输入记录格式不合")
+        rel = str(inp.get("path") or "").strip()
+        fp = str(inp.get("fp") or "").strip()
+        if not rel or not fp:
+            raise ValueError(f"{label} 输入记录缺 path 或 fp")
+        p = Path(rel)
+        p = p if p.is_absolute() else ROOT / p
+        if not p.is_file():
+            raise ValueError(f"{label} 输入不存在：{rel}")
+        if sha8(p) != fp:
+            raise ValueError(f"{label} 输入指纹不符：{rel} 记 {fp}，现行 {sha8(p)}；重跑 清单接入 解析")
+
+
+def _inputs_problem(entry: dict) -> str:
+    try:
+        check_inputs(entry, "清单")
+    except ValueError as exc:
+        return str(exc)
+    return ""
+
+
+def v3_required_reading(guide_text: str, sid: str, source_label: str,
+                        model_version: str = "4.0", stage_name: str = "") -> list[dict]:
+    """每步必读依据：本步判据、每步闭环、过步条件、审查规则、按步规则条款与模板。
+
+    模型 3.0 读旧 00 号节号（7.x、5.8、8.7），保留旧夹具行为；
+    模型 4.0 读新 00 号 6.x 与 7.7，过步条件改读 07 号 3.2。
+    """
     lines = guide_text.splitlines()
     out: list[dict] = []
-    r7 = _section_range(lines, lambda l: bool(re.match(rf"^###\s+7\.{re.escape(sid)}(?:\s|$)", l)))
-    if r7:
-        out.append({"kind": "规则", "path": source_label, "start": r7[0], "end": r7[1],
-                    "purpose": f"第 {sid} 阶段判据（§7.{sid}）"})
-    re2 = _section_range(lines, lambda l: bool(re.match(r"^###\s+5\.8(?:\s|$)", l)))
-    if re2:
-        out.append({"kind": "规则", "path": source_label, "start": re2[0], "end": re2[1],
+    if str(model_version) == "3.0":
+        r7 = _section_range(lines, lambda l: bool(re.match(rf"^###\s+7\.{re.escape(sid)}(?:\s|$)", l)))
+        if r7:
+            out.append({"kind": "规则", "path": source_label, "start": r7[0], "end": r7[1],
+                        "purpose": f"第 {sid} 阶段判据（§7.{sid}）"})
+        re2 = _section_range(lines, lambda l: bool(re.match(r"^###\s+5\.8(?:\s|$)", l)))
+        if re2:
+            out.append({"kind": "规则", "path": source_label, "start": re2[0], "end": re2[1],
+                        "purpose": "每步五阶段与过步条件"})
+        re4 = _section_range(lines, lambda l: bool(re.match(r"^###\s+8\.7(?:\s|$)", l)))
+        if re4:
+            out.append({"kind": "规则", "path": source_label, "start": re4[0], "end": re4[1],
+                        "purpose": "按等级三类审查与过程末文档质量审核规则"})
+    else:
+        r_stage = _anchor_section(lines, f"6.{sid}", stage_name, source_label)
+        out.append({"kind": "规则", "path": source_label, "start": r_stage[0], "end": r_stage[1],
+                    "purpose": f"第 {sid} 阶段判据（§6.{sid}）"})
+        p07 = ROOT / GUIDE_07_REL
+        if not p07.is_file():
+            raise ValueError(f"07 号落地方案不存在：{GUIDE_07_REL}")
+        r07 = _anchor_section(read_text(p07).splitlines(), "3.2", "状态与守卫", GUIDE_07_REL)
+        out.append({"kind": "规则", "path": GUIDE_07_REL, "start": r07[0], "end": r07[1],
                     "purpose": "每步五阶段与过步条件"})
-    re4 = _section_range(lines, lambda l: bool(re.match(r"^###\s+8\.7(?:\s|$)", l)))
-    if re4:
-        out.append({"kind": "规则", "path": source_label, "start": re4[0], "end": re4[1],
+        r77 = _anchor_section(lines, "7.7", "按等级的三类审查与过程末文档质量审核", source_label)
+        out.append({"kind": "规则", "path": source_label, "start": r77[0], "end": r77[1],
                     "purpose": "按等级三类审查与过程末文档质量审核规则"})
     d51 = _section_range(lines, lambda l: ("研读记录（模型 4.0）" in l or "研读记录（模型 3.0）" in l) and l.startswith("#"))
     if d51:
@@ -347,7 +415,7 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str) -> list[di
                 uniq.setdefault((f, c), item)
     for f, c in uniq:
         _add_clause_readings(out, f, c, "审查规则")
-    # 每步规则条款：00 号 7.x 判据点到的 01、02 号条款
+    # 每步规则条款：00 号 6.x 判据点到的 01、02 号条款
     sc = ((reg.get("step_clauses") or {}).get("steps") or {}).get(str(sid)) or []
     for item in sc:
         f = str(item.get("file") or "").strip()
@@ -418,7 +486,7 @@ def parse_steps_v3(guide_text: str, source_label: str = "",
                     "substeps": substeps,
                     "checkpoints": [{"id": cp.split()[0], "name": " ".join(cp.split()[1:])}
                                     for cp in info["checkpoints"]],
-                    "required_reading": v3_required_reading(guide_text, str(idx), source_label),
+                    "required_reading": v3_required_reading(guide_text, str(idx), source_label, "4.0", stg),
                     "generation_note": True,
                     "review_process": {"surfaces": ["读前与引据", "件齐与模板", "证据与台账", "生成说明与产出一致性"],
                                        "max_items": 12},
@@ -471,7 +539,7 @@ def parse_steps_v3(guide_text: str, source_label: str = "",
                 "inputs": [],
                 "outputs": list(dict.fromkeys(outputs)),
                 "substeps": substeps,
-                "required_reading": v3_required_reading(guide_text, sid, source_label),
+                "required_reading": v3_required_reading(guide_text, sid, source_label, "3.0", name),
                 "generation_note": True,
                 "review_process": {"surfaces": ["读前与引据", "件齐与模板", "证据与台账", "生成说明与产出一致性"],
                                    "max_items": 12},
@@ -579,6 +647,16 @@ def _main_解析() -> int:
     try:
         if args.source_manual:
             steps, err = parse_steps(guide_text, source_label)
+            if err and err.startswith("未找到步骤表") and args.step_list_dir:
+                cand_dir = Path(args.step_list_dir)
+                cand_dir = cand_dir if cand_dir.is_absolute() else ROOT / cand_dir
+                cand = cand_dir / "02-步骤表源.md"
+                if cand.is_file():
+                    guide = cand
+                    source_label = (str(guide.relative_to(ROOT)).replace("\\", "/")
+                                    if guide.is_relative_to(ROOT) else str(guide))
+                    guide_text = read_text(guide)
+                    steps, err = parse_steps(guide_text, source_label)
         elif args.model_version in ("3.0", "4.0"):
             steps, err = parse_steps_v3(guide_text, source_label, args.model_version)
         else:
@@ -644,6 +722,9 @@ def _main_解析() -> int:
         "count": len(steps),
         "steps": steps,
     }
+    extra_inputs = _parse_inputs(model_version)
+    if extra_inputs:
+        manifest["inputs"] = extra_inputs
     if args.out:
         out = Path(args.out)
         if not out.is_absolute():
@@ -709,6 +790,7 @@ def check_source(entry: dict, label: str) -> tuple[Path, str, list[dict]]:
             pass  # 指南改版未动 2.0 步骤表：按步骤表锚兼容旧指纹
         else:
             raise ValueError(f"{label} 指纹不符：清单 {fp}，现行 {now}；重跑 清单接入 解析")
+    check_inputs(entry, label)
     steps = entry.get("steps") or []
     if not steps:
         raise ValueError(f"{label} 没有步骤")
@@ -1017,6 +1099,12 @@ def cmd_compose(args) -> int:
     is_new = isinstance(binding, dict) and ("schema_version" in binding or "binding_id" in binding)
     if is_new:
         owner = load_json(Path(args.owner)) if args.owner else None
+        if owner is None:
+            src_info = binding.get("source_list")
+            if isinstance(src_info, dict) and str(src_info.get("path") or "").strip():
+                sp = resolve_tool_rel(str(src_info.get("path")))
+                if sp.is_file():
+                    owner = load_json(sp)
         try:
             steps, stats, stage_blocks, stop_trigger_steps, prof = compose_binding(
                 base, binding, owner, binding_path)
@@ -1037,6 +1125,7 @@ def cmd_compose(args) -> int:
             "mode": str(binding.get("mode") or "extend"),
             "model_version": str(base.get("model_version") or "4.0"),
             "guide": base.get("guide") or {},
+            "inputs": base.get("inputs") or [],
             "profile": "doc-authoring",
             "type_binding": {
                 "binding_path": (binding_path.resolve().relative_to(ROOT.resolve()).as_posix()
@@ -1150,6 +1239,9 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
             return "读不了", str(exc)
         if str((d3.get("guide") or {}).get("fp", "")) != sha8(guide):
             return "来源过期", str(source3)
+        prob = _inputs_problem(d3)
+        if prob:
+            return "输入指纹过期", prob
         if not d3.get("confirmed_by"):
             return "来源未签", str(source3)
         return "来源现行", str(source3)
@@ -1181,6 +1273,9 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
             ep = ep if ep.is_absolute() else ROOT / ep
             if not ep.is_file() or (eff.get("fp") and sha8(ep) != str(eff.get("fp"))):
                 return "有效档型不符", str(ep)
+            prob = _inputs_problem(d)
+            if prob:
+                return "输入指纹过期", prob
             return "现行", str(composed)
         if str((d.get("guide") or {}).get("fp", "")) != sha8(guide):
             g = d.get("guide") or {}
@@ -1196,6 +1291,9 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
             if not (str(d.get("model_version") or "2.0") in ("2.0", "")
                     and _v2_anchor_ok(bp, str(b.get("section_anchor") or ""))):
                 return "通用指纹过期", ""
+        prob = _inputs_problem(d)
+        if prob:
+            return "输入指纹过期", prob
         return "现行", str(composed)
     if source.is_file():
         try:
@@ -1207,6 +1305,9 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
             if not (str(d.get("model_version") or "2.0") in ("2.0", "")
                     and _v2_anchor_ok(guide, str(g.get("section_anchor") or ""))):
                 return "来源过期", str(source)
+        prob = _inputs_problem(d)
+        if prob:
+            return "输入指纹过期", prob
         if not d.get("confirmed_by"):
             return "来源未签", str(source)
         if str(d.get("mode") or "base") == "extend":
@@ -1259,6 +1360,9 @@ def audit_binding(binding_path: Path) -> tuple[str, str]:
     ep = resolve_tool_rel(str(eff.get("path") or ""))
     if not ep.is_file() or (eff.get("fp") and sha8(ep) != str(eff.get("fp"))):
         return "有效档型不符", str(ep)
+    prob = _inputs_problem(m)
+    if prob:
+        return "输入指纹过期", prob
     return "现行", str(manifest)
 
 
@@ -1382,6 +1486,10 @@ def _main_准入() -> int:
     if recorded != actual:
         findings.append({"item": 7,
                          "detail": f"第七条：清单记指南指纹 {recorded or '空'}，现行 {actual}"})
+    try:
+        check_inputs(manifest, "清单")
+    except ValueError as exc:
+        findings.append({"item": 7, "detail": f"第七条：{exc}"})
     if isinstance(manifest.get("type_binding"), dict):
         tb = manifest.get("type_binding") or {}
         bp = Path(str(tb.get("binding_path") or ""))

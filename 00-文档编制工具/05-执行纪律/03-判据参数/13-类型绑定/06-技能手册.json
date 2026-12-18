@@ -10,8 +10,8 @@
   },
   "manual": {
     "path": "00-文档编制工具/00-指南手册/16-指南及其skill类.md",
-    "version": "第 3 版",
-    "fp": "f8856b24",
+    "version": "第 2 版",
+    "fp": "db88f529",
     "lines": 33
   },
   "step_list_dir": "04-步骤清单/16-技能手册",
@@ -111,49 +111,49 @@
     "stage_table": [
       {
         "stage": "目的确立",
-        "guide_ref": "7.1",
+        "guide_ref": "6.1",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "§二 入口层 范例一、范例二；§三 完整样例 开篇与边界",
         "deliverable": "内涵、目的、目标、主线、气脉、内容概要、读者问题；能力缺口与问题句；三正三负触发场景；输入输出约定；成功判据；基线跑记录；术语清单"
       },
       {
         "stage": "原料选取",
-        "guide_ref": "7.2",
+        "guide_ref": "6.2",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "§三 完整样例；§二 判断与纪律层 范例六；§七 来源",
         "deliverable": "点检表、料单、承重句表、来源登记；工序清单、命令与路径清单、正例反例、失败案例"
       },
       {
         "stage": "框架设计",
-        "guide_ref": "7.3",
+        "guide_ref": "6.3",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "§一 整体版式；§二 入口层 范例二；§六 参考书用法",
         "deliverable": "框架条目、skill 类型、披露层级图、文件树、步骤骨架、判断点清单、描述初稿、标题清单"
       },
       {
         "stage": "正文编写",
-        "guide_ref": "7.4",
+        "guide_ref": "6.4",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "§二 正文层 范例三、范例四；§三 完整样例 步骤、验证、失败与退路",
         "deliverable": "`SKILL.md` 正文、引用文件、脚本、素材、运行记录"
       },
       {
         "stage": "概念审查",
-        "guide_ref": "7.5",
+        "guide_ref": "6.5",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "§二 入口层 范例一；§四 人类读法与 AI 读法",
         "deliverable": "概念清单、权威定义、不一致清单、术语分级表、同词同义表、触发词表、近义负例表"
       },
       {
         "stage": "文字定稿",
-        "guide_ref": "7.6",
+        "guide_ref": "6.6",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "§四 人类读法与 AI 读法；§五 指标",
         "deliverable": "人类通读记录、AI 歧义清单、命令重跑记录、描述定稿、断点清单、读数"
       },
       {
         "stage": "成稿交付",
-        "guide_ref": "7.7",
+        "guide_ref": "6.7",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "§五 指标；§三 完整样例",
         "deliverable": "评测集、基线对照、触发测试、运行时复核、迭代记录、人类回执、打包件、交付单"
@@ -539,11 +539,11 @@
       "section_anchor": "B.15 交付单"
     }
   ],
-  "generated_at": "2026-12-18T12:34:53",
+  "generated_at": "2026-12-18T21:03:45",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/06-技能手册.md",
-    "version": "第 3 版",
-    "fp": "fe23d0c9",
+    "version": "第 2 版",
+    "fp": "8c71d68f",
     "lines": 217
   }
 }

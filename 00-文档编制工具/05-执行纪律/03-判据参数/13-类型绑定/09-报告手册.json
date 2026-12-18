@@ -10,8 +10,8 @@
   },
   "manual": {
     "path": "00-文档编制工具/00-指南手册/10-报告编制手册类.md",
-    "version": "第 14 版",
-    "fp": "58169ca6",
+    "version": "第 15 版",
+    "fp": "f6e92d0e",
     "lines": 85
   },
   "step_list_dir": "04-步骤清单/10-报告手册",
@@ -62,98 +62,98 @@
         "stage": "目的确立",
         "deliverable": "《题旨与依据》D-5-6 含研究对象与边界表",
         "location": "入口文件·目的确立",
-        "criterion": "本手册 1.1、1.3；00 号 7.1",
+        "criterion": "本手册 1.1、1.3；00 号 6.1",
         "evidence": "研读记录、生成说明、按等级所需审核回执"
       },
       {
         "stage": "原料选取",
         "deliverable": "《原料与承重句》D-5-7",
         "location": "入口文件·原料选取",
-        "criterion": "本手册 1.1、1.2；00 号 7.2",
+        "criterion": "本手册 1.1、1.2；00 号 6.2",
         "evidence": "研读记录、生成说明、按等级所需审核回执"
       },
       {
         "stage": "框架设计",
         "deliverable": "《框架与标题》D-5-8；读者回执 D-3-1-13",
         "location": "入口文件·框架设计",
-        "criterion": "本手册 1.1、1.2；00 号 7.3；01 号规则集第 4 章",
+        "criterion": "本手册 1.1、1.2；00 号 6.3；01 号规则集第 4 章",
         "evidence": "形式关结果、读者回执"
       },
       {
         "stage": "正文编写",
         "deliverable": "《正文与工作记录》D-5-9 含判据本与配套件",
         "location": "入口文件·正文编写",
-        "criterion": "本手册 1.2、1.3、1.4；00 号 7.4",
+        "criterion": "本手册 1.2、1.3、1.4；00 号 6.4",
         "evidence": "研读记录、生成说明、按等级所需审核回执"
       },
       {
         "stage": "概念审查",
         "deliverable": "《概念一致性清单》D-5-10",
         "location": "入口文件·概念审查",
-        "criterion": "本手册 1.3；00 号 7.5",
+        "criterion": "本手册 1.3；00 号 6.5",
         "evidence": "代理报告 D-3-5-5"
       },
       {
         "stage": "文字定稿",
         "deliverable": "《定稿与逐段处理表》D-5-11",
         "location": "入口文件·文字定稿",
-        "criterion": "本手册 1.3、1.5；00 号 7.6",
+        "criterion": "本手册 1.3、1.5；00 号 6.6",
         "evidence": "形式关读数"
       },
       {
         "stage": "成稿交付",
         "deliverable": "《交付说明》D-5-12 含交付单与验收表",
         "location": "入口文件·成稿交付",
-        "criterion": "本手册 1.2、1.3、1.5；00 号 7.7",
+        "criterion": "本手册 1.2、1.3、1.5；00 号 6.7",
         "evidence": "放行五样重算、验收表"
       }
     ],
     "stage_table": [
       {
         "stage": "目的确立",
-        "guide_ref": "7.1",
+        "guide_ref": "6.1",
         "criteria_ref": "本手册 1.1、1.3；02 号规则集",
         "example_ref": "元手册不配范例",
         "deliverable": "《题旨与依据》D-5-6 含研究对象与边界表"
       },
       {
         "stage": "原料选取",
-        "guide_ref": "7.2",
+        "guide_ref": "6.2",
         "criteria_ref": "本手册 1.1、1.2",
         "example_ref": "元手册不配范例",
         "deliverable": "《原料与承重句》D-5-7"
       },
       {
         "stage": "框架设计",
-        "guide_ref": "7.3",
+        "guide_ref": "6.3",
         "criteria_ref": "本手册 1.1、1.2；01 号规则集第 4 章",
         "example_ref": "元手册不配范例",
         "deliverable": "《框架与标题》D-5-8；读者回执 D-3-1-13"
       },
       {
         "stage": "正文编写",
-        "guide_ref": "7.4",
+        "guide_ref": "6.4",
         "criteria_ref": "本手册 1.2、1.3、1.4；01 号规则集第 3、4 章",
         "example_ref": "元手册不配范例",
         "deliverable": "《正文与工作记录》D-5-9 含判据本与配套件"
       },
       {
         "stage": "概念审查",
-        "guide_ref": "7.5",
+        "guide_ref": "6.5",
         "criteria_ref": "本手册 1.3",
         "example_ref": "元手册不配范例",
         "deliverable": "《概念一致性清单》D-5-10"
       },
       {
         "stage": "文字定稿",
-        "guide_ref": "7.6",
+        "guide_ref": "6.6",
         "criteria_ref": "本手册 1.3、1.5",
         "example_ref": "元手册不配范例",
         "deliverable": "《定稿与逐段处理表》D-5-11"
       },
       {
         "stage": "成稿交付",
-        "guide_ref": "7.7",
+        "guide_ref": "6.7",
         "criteria_ref": "本手册 1.2、1.3；表1-2",
         "example_ref": "元手册不配范例",
         "deliverable": "《交付说明》D-5-12 含交付单与验收表"
@@ -256,7 +256,7 @@
   },
   "source_list": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/01-来源清单.json",
-    "fp": "c22e4eba",
+    "fp": "53aa3c37",
     "model_version": "3.0"
   },
   "placements": [
@@ -430,11 +430,11 @@
       "section_anchor": "F 覆盖声明模板"
     }
   ],
-  "generated_at": "2026-12-18T16:58:39",
+  "generated_at": "2026-12-18T21:03:45",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
-    "version": "第 14 版",
-    "fp": "aa4228dc",
+    "version": "第 15 版",
+    "fp": "f5c629e9",
     "lines": 103
   }
 }

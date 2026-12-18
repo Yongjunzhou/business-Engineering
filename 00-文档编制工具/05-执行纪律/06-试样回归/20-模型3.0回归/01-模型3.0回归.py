@@ -1050,9 +1050,9 @@ def _view_plan_text(drop_view_from: str = "", drop_route: str = "",
         aids = v["action_ids"][:3]
         if bad_action:
             aids = [aids[0], "03-99", aids[2]]
-        crit = f"{bad_view or vid}；{'、'.join(aids)}；00 号 8.2"
+        crit = f"{bad_view or vid}；{'、'.join(aids)}；00 号 7.2"
         if vid == drop_view_from:
-            crit = f"{'、'.join(aids)}；00 号 8.2"
+            crit = f"{'、'.join(aids)}；00 号 7.2"
         checks = len(v["action_ids"]) + (1 if wrong_checks else 0)
         routes.append(f"| {route} | 过程符合性审查 | R1 | 内涵一页.md:1-40 | {crit} | {checks} | "
                       f"审查回执/{route}-R1.md |")
@@ -1169,12 +1169,12 @@ def _fill_review_all(root: Path) -> None:
 
 
 def case_view_reading_rules() -> tuple[bool, str]:
-    """五级都读同一组审查规则；来源清单必读含 00 号 8.1、8.2、8.3、8.7 与 03 号 §3 至 §6、§11、§12。"""
+    """五级都读同一组审查规则；来源清单必读含 00 号 7.1、7.2、7.3、7.7 与 03 号 §3 至 §6、§11、§12。"""
     import 脚本底座 as B
     reg = B.load_rule_registry()
     rr = reg.get("review_rules") or {}
     want = [{"file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
-             "clauses": "8.1、8.2、8.3、8.7"},
+             "clauses": "7.1、7.2、7.3、7.7"},
             {"file": "00-文档编制工具/02-规则集合/03-代理审查.md",
              "clauses": "§3 至 §6、§11、§12"}]
     oks = []
@@ -1193,8 +1193,8 @@ def case_view_reading_rules() -> tuple[bool, str]:
             rs = s.get("required_reading") or []
             paths = [(str(x.get("path")), str(x.get("purpose") or "")) for x in rs]
             has03 = all(any("03-代理审查.md" in p and f"§{k}" in z for p, z in paths) for k in ("3", "4", "5", "6", "11", "12"))
-            has00 = all(any("00-文档编制通用指南.md" in p and f"§8.{k}" in z for p, z in paths) for k in ("1", "2", "3"))
-            has00 = has00 and any("00-文档编制通用指南.md" in p and ("§8.7" in z or "按等级三类审查" in z) for p, z in paths)
+            has00 = all(any("00-文档编制通用指南.md" in p and f"§7.{k}" in z for p, z in paths) for k in ("1", "2", "3"))
+            has00 = has00 and any("00-文档编制通用指南.md" in p and ("§7.7" in z or "按等级三类审查" in z) for p, z in paths)
             if has03 and has00:
                 hits += 1
         return (r.returncode == 0 and all(oks) and len(steps) == 7 and hits == 7,

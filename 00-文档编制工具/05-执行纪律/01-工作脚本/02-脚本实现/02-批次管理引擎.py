@@ -55,7 +55,7 @@ BUDGET_ITEMS = ("可用时间", "可验证步数", "质量上限")
 
 
 def read_budget(task_root: Path) -> tuple[str, str]:
-    """读入口页表A-1 的预算与范围栏；缺栏或未填实际值即不开工（5.7、表A-1）。"""
+    """读入口页表A-1 的预算与范围栏；缺栏或未填实际值即不开工（4.7、表A-1）。"""
     p = entry_file(task_root)
     if not p:
         return "", "缺入口文件，读不到表A-1 的预算与范围栏；补入口文件再开工"
@@ -72,7 +72,7 @@ def read_budget(task_root: Path) -> tuple[str, str]:
         m = re.search(r"预算与范围[：:]\s*([^\n]+)", text)
         value = m.group(1).strip() if m else ""
     if not value:
-        return "", "表A-1 缺「预算与范围」栏；按 5.7 补可用时间、可验证步数、质量上限再开工"
+        return "", "表A-1 缺「预算与范围」栏；按 4.7 补可用时间、可验证步数、质量上限再开工"
     parsed = {}
     for k in BUDGET_ITEMS:
         m = re.search(rf"{k}\s*[：:、,，\s]\s*([^；;、]+)", value)
@@ -83,7 +83,7 @@ def read_budget(task_root: Path) -> tuple[str, str]:
     blank = [k for k, v in parsed.items() if not v]
     if blank:
         return "", f"预算与范围缺 {'、'.join(blank)} 的实际内容；三项写全再开工"
-    placeholders = ("按 5.7", "按5.7", "缺这一栏", "待填", "填写", "见 5.7", "见5.7")
+    placeholders = ("按 4.7", "按4.7", "缺这一栏", "待填", "填写", "见 4.7", "见4.7")
     if any(w in value for w in placeholders):
         return "", f"预算与范围仍是模板或占位文字：{value}；填实际值再开工"
     if not re.search(r"[0-9一二三四五六七八九十百千万两]", value):

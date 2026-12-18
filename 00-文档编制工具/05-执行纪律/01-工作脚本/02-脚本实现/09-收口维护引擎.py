@@ -1368,7 +1368,7 @@ def generate(guide: Path, manifest: Path, rule_reg: Path) -> dict:
         crit = str((step.get("criteria") or {}).get("clause") or "")
         cids = re.findall(r"\d+(?:\.\d+)+", crit)
         if not cids and sid.isdigit() and 1 <= int(sid) <= 7 and str(man.get("model_version") or "") in ("3.0", "4.0"):
-            cids = [f"7.{sid}"]
+            cids = [f"6.{sid}"]
         for cid in cids:
             a = clause_anchor(text, cid)
             clauses[cid] = a

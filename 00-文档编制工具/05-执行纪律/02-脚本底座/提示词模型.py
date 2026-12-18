@@ -678,7 +678,7 @@ def start_batch(rec: dict) -> list[str]:
                     manifest = cand
                     break
     if manifest is None or not Path(manifest).is_file():
-        return ["入口预检：清单未冻结，未开工。先按 00 号 6.2 解析并冻结清单。"]
+        return ["入口预检：清单未冻结，未开工。先按 00 号 5.2 解析并冻结清单。"]
     tool = (Path(__file__).resolve().parents[1]
             / "01-工作脚本" / "01-命令入口" / "02-批次管理.py")
     profile = rec.get("profile") or "doc-authoring"

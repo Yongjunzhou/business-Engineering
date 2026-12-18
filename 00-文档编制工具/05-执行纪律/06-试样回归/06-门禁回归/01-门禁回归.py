@@ -58,9 +58,9 @@ def make_root(active: bool = False) -> Path:
                      if "不是把旧稿小修小补" in ln)
         qline = next(i for i, ln in enumerate(glines, 1)
                      if "每一编制步骤开工之前，主笔先读本步骤产出要守的规则与按类型取的范例，读完再动笔。" in ln)
-        h63 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 6.3"))
-        h65 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 6.5"))
-        qspan = f"{h63}-{h65 - 1}"
+        h53 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 5.3 真源取证与缺口登记"))
+        h55 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 5.5 五查签收与放行"))
+        qspan = f"{h53}-{h55 - 1}"
         gfp = hashlib.sha256(guide_path.read_bytes()).hexdigest()[:8]
         wpath = REPO / "00-文档编制工具" / "02-规则集合" / "01-文风优化.md"
         wfp = hashlib.sha256(wpath.read_bytes()).hexdigest()[:8]
@@ -69,8 +69,8 @@ def make_root(active: bool = False) -> Path:
                     if "一条一行：左边写原来长什么样，右边写改成什么。" in ln)
         w261 = next(i for i, ln in enumerate(wlines, 1)
                     if "本节管词层，要在全篇一次扫净。" in ln)
-        h81 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 8.1"))
-        h88 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 8.8"))
+        h81 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 7.1 机械核对"))
+        h88 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("## 8 异常与记录"))
         rpath = REPO / "00-文档编制工具" / "02-规则集合" / "03-代理审查.md"
         rlines = rpath.read_text(encoding="utf-8").splitlines()
         rfp = hashlib.sha256(rpath.read_bytes()).hexdigest()[:8]
@@ -109,13 +109,13 @@ def make_root(active: bool = False) -> Path:
             "| W-02 | 每段只装一件事。 | §3.3 | r2 | 全文 |\n"
             "| W-03 | 句子能判对错。 | §3.3 | r2 | 全文 |\n"
             "| W-04 | 词层写全。 | §3.5 | r3 | 全文 |\n"
-            "| W-05 | 审查规则 00 号 8.1、8.2、8.3、8.7。 | 8.1、8.2、8.3、8.7 | r4 | 本步审查 |\n"
+            "| W-05 | 审查规则 00 号 7.1、7.2、7.3、7.7。 | 7.1、7.2、7.3、7.7 | r4 | 本步审查 |\n"
             "| W-06 | 审查按 03 号 §3 至 §6、§11、§12。 | §11、§12、§3 至 §6 | r4 | 本步审查 |\n\n"
             "| 项目编号 | 过程文档 | 审核依据 | 要求内容 | 读据位置 | 合例说明 | 反例说明 |\n"
             "|---|---|---|---|---|---|---|\n"
-            "| P-01 | D-1-1 | 6.3、6.4 | 六项齐 | Q-04 | 读据在行段 | 只列书名不列行号 |\n"
-            "| P-02 | D-1-2 | 6.3 | 计划在产出前 | Q-04 | 计划列出产出 | 计划晚于产出 |\n"
-            "| P-03 | D-1-3 | 6.4 | 结果有起止 | Q-04 | 结果落点可开 | 结果无时间 |\n\n"
+            "| P-01 | D-1-1 | 5.3、5.4 | 六项齐 | Q-04 | 读据在行段 | 只列书名不列行号 |\n"
+            "| P-02 | D-1-2 | 5.3 | 计划在产出前 | Q-04 | 计划列出产出 | 计划晚于产出 |\n"
+            "| P-03 | D-1-3 | 5.4 | 结果有起止 | Q-04 | 结果落点可开 | 结果无时间 |\n\n"
             "| 项目编号 | 文件路径 | 读到行号 | 指纹前八位 | read_id | 阅读起止 | 理解起止 | 原文引句 |\n"
             "|---|---|---|---|---|---|---|---|\n"
             f"| Q-01 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "

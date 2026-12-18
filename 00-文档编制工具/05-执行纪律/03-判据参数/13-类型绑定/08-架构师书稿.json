@@ -11,7 +11,7 @@
   "manual": {
     "path": "00-文档编制工具/00-指南手册/52-架构师逐章编制类.md",
     "version": "第 2 版",
-    "fp": "e2427026",
+    "fp": "b802e0fe",
     "lines": 33
   },
   "step_list_dir": "04-步骤清单/52-架构师书稿",
@@ -111,49 +111,49 @@
     "stage_table": [
       {
         "stage": "目的确立",
-        "guide_ref": "7.1",
+        "guide_ref": "6.1",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "本范例 §7.2.1、§二 范例一至三",
         "deliverable": "八样、读者问题、覆盖矩阵、自检表"
       },
       {
         "stage": "原料选取",
-        "guide_ref": "7.2",
+        "guide_ref": "6.2",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "本范例 §五、§九",
         "deliverable": "点检表、料单、承重句表"
       },
       {
         "stage": "框架设计",
-        "guide_ref": "7.3",
+        "guide_ref": "6.3",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "本范例 §7.3.1、§二 表2-3",
         "deliverable": "框架条目、标题清单"
       },
       {
         "stage": "正文编写",
-        "guide_ref": "7.4",
+        "guide_ref": "6.4",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "本范例 §7.2.2、§7.3.3、§7.3.4、§二",
         "deliverable": "正文成稿、扫描单"
       },
       {
         "stage": "概念审查",
-        "guide_ref": "7.5",
+        "guide_ref": "6.5",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "本范例 §7.5.2 术语块检查单",
         "deliverable": "概念一致性清单六节"
       },
       {
         "stage": "文字定稿",
-        "guide_ref": "7.6",
+        "guide_ref": "6.6",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "本范例 §7.3.2 至 §7.3.4、§7.4、§7.5",
         "deliverable": "标题定稿、逐段处理表、读数"
       },
       {
         "stage": "成稿交付",
-        "guide_ref": "7.7",
+        "guide_ref": "6.7",
         "criteria_ref": "本手册 1.2、1.3、1.4",
         "example_ref": "本范例 §7.4.1",
         "deliverable": "终读回执、交付说明"
@@ -361,7 +361,7 @@
       {
         "name": "提交双远端",
         "condition": "同一提交推两个远端",
-        "compensation": "同哈希核对；无库的分支照指南 7.7.3",
+        "compensation": "同哈希核对；无库的分支照 00 号 6.7 步骤 7-2 提交与推送",
         "source_anchor": "2.5.1 裁剪与运行约定"
       },
       {
@@ -730,11 +730,11 @@
       "section_anchor": "5.3 阈值出处"
     }
   ],
-  "generated_at": "2026-12-18T12:34:53",
+  "generated_at": "2026-12-18T21:03:45",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/08-架构师书稿.md",
     "version": "第 2 版",
-    "fp": "d8efb007",
+    "fp": "93430feb",
     "lines": 259
   }
 }

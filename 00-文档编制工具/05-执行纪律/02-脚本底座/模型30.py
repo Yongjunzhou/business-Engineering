@@ -458,7 +458,7 @@ def review_card_problem(state: dict, card_text: str) -> str:
             return "路由卡审查栏缺过程末文档质量审核预告"
         return ""
     if not any(k in text for k in ("本步产出将接受独立审查", "本步产出不设独立审查")):
-        return "路由卡缺审查栏（6.8）"
+        return "路由卡缺审查栏（5.8）"
     return ""
 PROCESS_NAMES = ("路由卡.md", "停点动作清单.md", "停点卡.md", "生成说明.md",
                  "修订说明.md", "修改处置表.md")

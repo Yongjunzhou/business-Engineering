@@ -68,16 +68,16 @@ def build(root: Path, step: str = "1.1") -> Path:
 
     gline = find_line(glines, "不是把旧稿小修小补")
     qline = find_line(glines, "每一编制步骤开工之前，主笔先读本步骤产出要守的规则与按类型取的范例，读完再动笔。")
-    h63 = find_line(glines, "### 6.3", startswith=True)
-    h65 = find_line(glines, "### 6.5", startswith=True)
-    qspan = f"{h63}-{h65 - 1}"
-    h81 = find_line(glines, "### 8.1", startswith=True)
-    h88 = find_line(glines, "### 8.8", startswith=True)
+    h53 = find_line(glines, "### 5.3 真源取证与缺口登记", startswith=True)
+    h55 = find_line(glines, "### 5.5 五查签收与放行", startswith=True)
+    qspan = f"{h53}-{h55 - 1}"
+    hr1 = find_line(glines, "### 7.1 机械核对", startswith=True)
+    hr_end = find_line(glines, "## 8 异常与记录", startswith=True)
     g81 = find_line(glines, "审查代理按关口分配脚本")
     g624 = find_line(glines, "本关要想清：这份文档为什么存在，它要立住哪一句判断，读者一路追什么问题。")
     gproc = find_line(glines, "过程末文档质量审核不是停点，是最终交付确认或收口前的门")
-    h71 = find_line(glines, "### 7.1 ", startswith=True)
-    h72 = find_line(glines, "### 7.2 ", startswith=True)
+    h61 = find_line(glines, "### 6.1 目的确立", startswith=True)
+    h62 = find_line(glines, "### 6.2 原料选取", startswith=True)
     r3 = find_line(rlines, "## 3 ", startswith=True)
     rpart2 = find_line(rlines, "## 第二部分", startswith=True)
     rq = find_line(rlines, "阶段审核按质量等级所需类别起独立子代理，不共用子代理，不共享上下文与中间结论，在同一份冻结快照上各自开工，各自出回执；各类可用同一模型。")
@@ -119,11 +119,11 @@ def build(root: Path, step: str = "1.1") -> Path:
 ## 五 读据
 
 {table(["项目编号", "文件路径", "读到行号", "指纹前八位", "read_id", "阅读起止", "理解起止", "原文引句"],
-       [["R-01", guide, f"{h81}-{h88 - 1}", sha8(gpath), "r1", "10:00-10:01", "10:01-10:01",
+       [["R-01", guide, f"{hr1}-{hr_end - 1}", sha8(gpath), "r1", "10:00-10:01", "10:01-10:01",
          glines[g81 - 1]],
         ["R-02", review, f"{r3}-{rpart2 - 1}", sha8(rpath), "r2", "10:00-10:01", "10:01-10:02",
          rlines[rq - 1]],
-        ["R-03", guide, f"{h71}-{h72 - 1}", sha8(gpath), "r3", "10:00-10:01", "10:01-10:02",
+        ["R-03", guide, f"{h61}-{h62 - 1}", sha8(gpath), "r3", "10:00-10:01", "10:01-10:02",
          glines[g624 - 1]],
         ["R-04", style, "107-432", sha8(spath), "r4", "10:00-10:01", "10:01-10:02",
          "句子骨架与风格、词层清理两节合读。"],
@@ -137,15 +137,15 @@ def build(root: Path, step: str = "1.1") -> Path:
         ["W-02", "每段只装一件事，段长不超过 200 汉字。", "§3.3", "r4", "全文"],
         ["W-03", "句子能判对错，一口气读懂，一句只推进一件事。", "§3.3", "r4", "全文"],
         ["W-06", "词层写全，单字不悬空。", "§3.5", "r4", "全文"],
-        ["W-04", "各等级读同一组审查规则。", "8.1、8.2、8.3、8.7", "r1", "本步审查"],
+        ["W-04", "各等级读同一组审查规则。", "7.1、7.2、7.3、7.7", "r1", "本步审查"],
         ["W-05", "审查按 03 号第 11、12 章与第 3 至 6 章。", "§11、§12、§3 至 §6", "r2", "本步审查"]])}
 
 ## 七 审核
 
 {table(["项目编号", "过程文档", "审核依据", "要求内容", "读据位置", "合例说明", "反例说明"],
-       [["A-01", "D-1-1", "6.3、6.4", "六项齐", "R-05", "读据在行段", "不以未读充数"],
-        ["A-02", "D-1-2", "6.3", "计划在产出前一页", "R-05", "计划列出产出", "计划晚于产出"],
-        ["A-03", "D-1-3", "6.4", "结果记录有起止", "R-05", "结果落点可开", "结果无时间"]])}
+       [["A-01", "D-1-1", "5.3、5.4", "六项齐", "R-05", "读据在行段", "不以未读充数"],
+        ["A-02", "D-1-2", "5.3", "计划在产出前一页", "R-05", "计划列出产出", "计划晚于产出"],
+        ["A-03", "D-1-3", "5.4", "结果记录有起止", "R-05", "结果落点可开", "结果无时间"]])}
 """, encoding="utf-8")
 
     d2.write_text(f"""# D-1-2 执行计划（{step}）
@@ -200,7 +200,7 @@ def build(root: Path, step: str = "1.1") -> Path:
 ## 零 转换单元声明
 
 {table(["项目编号", "单元号", "转换类型", "输入", "转换规则或判据", "输出元素与定位", "核验方式与证据", "责任与状态", "组合与理由"],
-       [["1", "U-003", "判断转换", d1.name, "6.3、6.4", "D-1-4 审核表", "独立核验记录", "主笔/通过", "—"]])}
+       [["1", "U-003", "判断转换", d1.name, "5.3、5.4", "D-1-4 审核表", "独立核验记录", "主笔/通过", "—"]])}
 
 ## 一 审核
 
@@ -285,9 +285,9 @@ def build(root: Path, step: str = "1.1") -> Path:
         return (t0 + timedelta(minutes=m)).strftime("%Y-%m-%d %H:%M:%S")
 
     events = [
-        ev("read", read_id="r1", file=guide, lines=f"{h81}-{h88 - 1}", intent="写作前研读", fp=sha8(gpath), quote=glines[g81 - 1], ts=ts(-5)),
+        ev("read", read_id="r1", file=guide, lines=f"{hr1}-{hr_end - 1}", intent="写作前研读", fp=sha8(gpath), quote=glines[g81 - 1], ts=ts(-5)),
         ev("read", read_id="r2", file=review, lines=f"{r3}-{rpart2 - 1}", intent="写作前研读", fp=sha8(rpath), quote=rlines[rq - 1], ts=ts(-5)),
-        ev("read", read_id="r3", file=guide, lines=f"{h71}-{h72 - 1}", intent="写作前研读", fp=sha8(gpath), quote=glines[g624 - 1], ts=ts(-5)),
+        ev("read", read_id="r3", file=guide, lines=f"{h61}-{h62 - 1}", intent="写作前研读", fp=sha8(gpath), quote=glines[g624 - 1], ts=ts(-5)),
         ev("read", read_id="r4", file=style, lines="107-432", intent="写作前研读", fp=sha8(spath), quote="句子骨架与风格、词层清理两节合读。", ts=ts(-5)),
         ev("read", read_id="r5", file=guide, lines=qspan, intent="写作前研读", fp=sha8(gpath), quote=glines[qline - 1], ts=ts(-5)),
         ev("read", read_id="r6", file=guide, lines=f"{gproc}-{gproc}", intent="写作前研读", fp=sha8(gpath), quote=glines[gproc - 1], ts=ts(-5)),

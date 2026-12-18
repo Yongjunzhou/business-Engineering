@@ -451,7 +451,7 @@ def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
         cprob = 模型30.review_card_problem(state, read_text(card))
         if cprob:
             out.append(finding(step, 齐查_NAME, "missing_review_notice",
-                               cprob + "（6.8）", file=card.name, severity=FAIL))
+                               cprob + "（5.8）", file=card.name, severity=FAIL))
     if state.get("rule_views"):
         sv = state.get("step_views") or []
         if isinstance(sv, dict):
