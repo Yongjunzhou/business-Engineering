@@ -26,6 +26,6 @@ metadata:
 - 通用指南准入清单注文仍为 2026-12-15 复核件，待确认人按 v5.0 复核重签（H1-S2）。
 - 卡面与拒绝文案仍沿用「模型 3.0」字样，行为 3.0 与 4.0 同路，文案参数化留后续统一（H2-S1）。
 - 04 号「工序归属」「工序不归本层」按 G2-M3 保留；52 号类型手册与风格范例的工序字样不在本轮核心正本范围。
-- 工作现场 `.ai-agent/work/通用指南重构-20261218/` 未入 git，是否纳入追踪待用户定。
+- 工作现场 `.ai-agent/work/通用指南重构-20261218/` 已按白名单纳入追踪，过程记录含阶段 0 至 4 及子代理台账。
 
 关联：[[doc-tooling-layout]]、[[progress-quality-level-restructure]]、[[progress-rule-set-execution-sheet-refactor]]。
