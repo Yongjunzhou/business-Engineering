@@ -26,7 +26,7 @@ LEGACY_REVIEW_CLASSES = ("过程符合性审查", "文档质量审查")
 RULE_REVIEW_CLASS = "规则复核"
 PROCESS_REVIEW_CLASS = "过程符合性审查"
 QUALITY_REVIEW_CLASS = "文档质量审查"
-POLICY_VERSION = "1.0"
+POLICY_VERSION = "1.1"
 POLICY_PATH = (ROOT / "00-文档编制工具" / "05-执行纪律" / "03-判据参数"
                / "12-核查规则" / "04-质量等级.json")
 _POLICY_CACHE: dict | None = None
@@ -53,6 +53,26 @@ def quality_policy(level: str) -> dict:
     data = load_quality_policy()
     g = (data.get("grades") or {}).get(str(level or "").strip())
     return dict(g) if isinstance(g, dict) else {}
+
+
+def stop_text_for_stage(grade: str, step_id: str) -> str:
+    """阶段卡「停点与授权」文案：按等级算本阶段停还是不停。"""
+    grade_s = str(grade or "").strip()
+    sid = str(step_id or "").strip()
+    gp = quality_policy(grade_s)
+    if not gp:
+        return "按等级停点"
+    mids = [str(x) for x in (gp.get("mid_stop_steps") or [])]
+    final_confirm = bool(gp.get("final_confirm", False))
+    if sid in mids:
+        return f"停点：停（中间停点，确认人签；按等级「{grade_s}」）"
+    if sid == "7" and final_confirm:
+        return f"停点：停（最终交付确认，确认人签；按等级「{grade_s}」）"
+    if not mids and not final_confirm:
+        return f"停点：不停（按等级「{grade_s}」不设停点）"
+    if final_confirm:
+        return f"停点：不停（按等级「{grade_s}」；最后停点为阶段 7 最终交付确认）"
+    return f"停点：不停（按等级「{grade_s}」）"
 
 
 def uses_quality_policy(state: dict | None) -> bool:

@@ -562,7 +562,7 @@ def case_cap_rework_gate() -> tuple[bool, str]:
         r4 = hook(HOOK03, payload, root)
         ok4 = (r4.returncode == 2 and "缺必改项" in (r4.stderr or "")
                and not read_state(root).get("passed"))
-        # 完整处置表且产出已改：过步并自动续发下一卡
+        # 完整处置表且产出已改：过步，到良好级阶段 1 中间停点发停点卡
         (sd / "修改处置表.md").write_text(
             "# 修改处置表（步 1）\n\n"
             "| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n|---|---|---|---|---|\n"
@@ -572,10 +572,10 @@ def case_cap_rework_gate() -> tuple[bool, str]:
         st5 = read_state(root)
         prog = json.loads((root / "步骤进度.json").read_text(encoding="utf-8")) \
             if (root / "步骤进度.json").is_file() else {}
-        ok5 = (r5.returncode == 2
-               and "进入下一阶段" in (r5.stderr or "")
-               and "已自动发下一步卡" in (r5.stderr or "")
-               and st5.get("current_step") == "2"
+        ok5 = (r5.returncode == 0
+               and "已发停点卡" in (r5.stderr or "")
+               and "中间停点" in (r5.stderr or "")
+               and st5.get("current_step") == "1"
                and ((prog.get("steps") or {}).get("1") or {}).get("status") == "passed"
                and bool(st5.get("cap_closure")))
         ok = ok1 and ok2 and ok3 and ok4 and ok5
@@ -610,11 +610,13 @@ def case_cap_rework_in_gen_note() -> tuple[bool, str]:
         ), encoding="utf-8")
         r2 = hook(HOOK03, payload, root)
         st2 = read_state(root)
+        prog = json.loads((root / "步骤进度.json").read_text(encoding="utf-8")) \
+            if (root / "步骤进度.json").is_file() else {}
         ok = (r1.returncode == 2 and r1.stderr.find("待修改") >= 0
-              and r2.returncode == 2
-              and "进入下一阶段" in (r2.stderr or "")
-              and "已自动发下一步卡" in (r2.stderr or "")
-              and st2.get("current_step") == "2"
+              and r2.returncode == 0
+              and "已发停点卡" in (r2.stderr or "")
+              and "中间停点" in (r2.stderr or "")
+              and ((prog.get("steps") or {}).get("1") or {}).get("status") == "passed"
               and not (sd / "修改处置表.md").exists())
         return ok, f"r1={r1.returncode} r2={r2.returncode} step={st2.get('current_step')} err={(r2.stderr or '')[:160]}"
     finally:
@@ -652,12 +654,14 @@ def case_grade_stop_consistency() -> tuple[bool, str]:
 
 
 def case_all_pass_auto_next() -> tuple[bool, str]:
-    root = make_root("待审查", round_no=1)
+    root = make_root("可产出")
     try:
-        sd = root / "1"
-        ready_step(root, with_plan=True, round_plan=1)
-        set_snapshot(root, 1)
-        finish_all(root, round_no=1)
+        (root / "入口文件.md").write_text(
+            "# 入口文件\n\n| 栏目 | 内容 |\n|---|---|\n"
+            "| 预算与范围 | 可用时间：2小时；可验证步数：7；质量上限：良好 |\n"
+            "| 质量等级 | 合格 |\n", encoding="utf-8")
+        write_state(root, "可产出", grade="合格")
+        ready_step(root)
         payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
         r = hook(HOOK03, payload, root)
         st = read_state(root)
@@ -667,7 +671,6 @@ def case_all_pass_auto_next() -> tuple[bool, str]:
         ok = (r.returncode == 2
               and "已自动发下一步卡" in (r.stderr or "")
               and card2.is_file()
-              and "本步产出将接受独立审查" in card2.read_text(encoding="utf-8")
               and st.get("current_step") == "2"
               and st.get("phase") == "待读依据"
               and ((prog.get("steps") or {}).get("1") or {}).get("status") == "passed")
@@ -680,7 +683,9 @@ def case_all_pass_auto_next() -> tuple[bool, str]:
 def case_stop_sets() -> tuple[bool, str]:
     manifest = {"model_version": "3.0", "steps": [{"id": str(i)} for i in range(1, 8)]}
     from 段授权模型 import grade_stop_set
-    ok = (grade_stop_set(manifest, "良好") == ["7"]
+    ok = (grade_stop_set(manifest, "一般") == []
+          and grade_stop_set(manifest, "合格") == ["7"]
+          and grade_stop_set(manifest, "良好") == ["1", "7"]
           and grade_stop_set(manifest, "优秀") == ["1", "3", "7"]
           and grade_stop_set(manifest, "优加") == [str(i) for i in range(1, 8)])
     return ok, ""
@@ -1458,12 +1463,16 @@ def case_quality_policy_matrix() -> tuple[bool, str]:
         if not gp or gp.get("final_review") is not True:
             errs.append(f"{g} 策略缺 final_review")
     m = {"model_version": "3.0", "steps": [{"id": str(i)} for i in range(1, 8)]}
+    if D.grade_stop_set(m, "合格") != ["7"]:
+        errs.append("合格停点")
+    if D.grade_stop_set(m, "良好") != ["1", "7"]:
+        errs.append("良好停点")
     if D.grade_stop_set(m, "优秀") != ["1", "3", "7"]:
         errs.append("优秀停点")
     if D.grade_stop_set(m, "优加") != [str(i) for i in range(1, 8)]:
         errs.append("优加停点")
-    if D.grade_stop_set(m, "一般") != [] or D.grade_stop_set(m, "良好") != ["7"]:
-        errs.append("一般/良好停点")
+    if D.grade_stop_set(m, "一般") != []:
+        errs.append("一般停点")
     old = {"model_version": "3.0", "grade": "优加"}
     if 模型30.uses_quality_policy(old) or 模型30.stage_review_classes(old) != ["过程符合性审查", "文档质量审查"] or 模型30.review_round_limit(old) != 3:
         errs.append("旧批隔离不成立")
@@ -1639,6 +1648,34 @@ def case_light_mode_final_review() -> tuple[bool, str]:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def case_stop_card_text() -> tuple[bool, str]:
+    """阶段卡停点栏按等级显示停或不停（策略版本 1.1）。"""
+    import importlib.util as _iu
+    bm_p = TOOL / "01-工作脚本" / "02-脚本实现" / "02-批次管理引擎.py"
+    spec = _iu.spec_from_file_location("bm_stop", str(bm_p))
+    bm = _iu.module_from_spec(spec)
+    spec.loader.exec_module(bm)
+    expect = {"一般": set(), "合格": {"7"}, "良好": {"1", "7"},
+              "优秀": {"1", "3", "7"}, "优加": {str(i) for i in range(1, 8)}}
+    errs = []
+    for g, stops in expect.items():
+        for sid in [str(i) for i in range(1, 8)]:
+            step = {"id": sid, "name": f"阶段{sid}", "outputs": ["x"],
+                    "substeps": [], "stop": "按等级停点"}
+            card = bm.card_text_v3(step, "b-1", "n", "now", g, "b", sid, "主笔", "out.md",
+                                   "", sid, views=[], policy_version=模型30.POLICY_VERSION)
+            row = next((ln for ln in card.splitlines() if ln.startswith("| 停点与授权 |")), "")
+            want = "停点：停" if sid in stops else "停点：不停"
+            if want not in row:
+                errs.append(f"{g}/{sid} 期望{want}，实际{row}")
+    step = {"id": "1", "name": "阶段1", "outputs": ["x"], "substeps": [], "stop": "按等级停点"}
+    old = bm.card_text_v3(step, "b-1", "n", "now", "合格", "b", "1", "主笔", "out.md",
+                          "", "1", views=[], policy_version="")
+    if "按等级停点" not in old:
+        errs.append("旧政策版本卡面被改动")
+    return (not errs, "; ".join(errs[:3]))
+
+
 
 def main() -> int:
     cases = [
@@ -1654,8 +1691,8 @@ def main() -> int:
         ("7b 达上限须按回执修改审核问题并写修改处置表才进入下一阶段", case_cap_rework_gate),
         ("7c 修改处置表写在生成说明分节内即可过", case_cap_rework_in_gen_note),
         ("7d 等级与停点集合核一致性", case_grade_stop_consistency),
-        ("8 两类合格后自动发下一步卡", case_all_pass_auto_next),
-        ("9 三档 stop_set 七步映射", case_stop_sets),
+        ("8 合格过机械关后自动发下一步卡", case_all_pass_auto_next),
+        ("9 五档 stop_set 七步映射", case_stop_sets),
         ("10 模型 2.0 旧批次行为不变且旧指纹按锚兼容", case_model20_unchanged),
         ("11 模型 3.0 旧表式显式解析且必读行段齐", case_three_oh_manifest),
         ("12 子代理闸核类别轮次路次与回执路径", case_subagent_gate_v3),
@@ -1676,6 +1713,7 @@ def main() -> int:
         ("27 过程末审核闭合指纹与必改处置", case_final_review_closure_rules),
         ("28 过程末审核写入边界与子代理闸", case_final_review_hooks_and_gate),
         ("29 一般轻量过程末审核门与五级新卡面", case_light_mode_final_review),
+        ("30 阶段卡停点栏按等级显示停或不停", case_stop_card_text),
     ]
     bad = 0
     for name, fn in cases:

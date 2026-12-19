@@ -60,6 +60,7 @@
   "grade": "良好",
   "light_mode": false,
   "stop_set": [
+    "1",
     "7"
   ],
   "stop_list": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/00-文档编制通用指南-20261219/90-停点清单/停点清单.json",
@@ -75,7 +76,7 @@
   "target_files": [],
   "stop_attempts": 3,
   "model_version": "4.0",
-  "quality_policy_version": "1.0",
+  "quality_policy_version": "1.1",
   "rule_views": true,
   "step_views": [],
   "phase": "已通过",
@@ -260,7 +261,7 @@
       "done": true
     }
   ],
-  "exec_hash": "d2b5674365819334",
+  "exec_hash": "52f660468af303ec",
   "semantic_review_required": false,
   "reader_receipt_required": false,
   "reader_test": false,

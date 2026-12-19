@@ -181,6 +181,7 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
     grade_s = str(grade or "").strip()
     new_policy = str(policy_version or "").strip() == 模型30.POLICY_VERSION
     if new_policy:
+        stop_text = 模型30.stop_text_for_stage(grade_s, sid)
         card_state = {"model_version": "3.0", "quality_policy_version": policy_version,
                       "grade": grade_s, "current_step": sid}
         classes = 模型30.stage_review_classes(card_state)

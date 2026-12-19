@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1.0",
+  "version": "1.1",
   "note": "质量等级唯一策略源：五级阶段审核类别集与每类轮次、中间停点、过程末文档质量审核与规则复核视图映射。批次状态 quality_policy_version 记本版本；无该字段的旧批按旧口径继续。",
   "classes": {
     "规则复核": {
@@ -54,7 +54,9 @@
         "规则复核"
       ],
       "rounds_per_class": 1,
-      "mid_stop_steps": [],
+      "mid_stop_steps": [
+        "1"
+      ],
       "final_confirm": true,
       "final_review": true
     },

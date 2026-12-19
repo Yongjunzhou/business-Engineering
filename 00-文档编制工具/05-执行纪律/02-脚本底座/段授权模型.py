@@ -523,15 +523,17 @@ def grade_stop_set(manifest: dict, grade: str) -> list[str]:
     """按 00 号表5-3 与 04-质量等级.json 生成某等级的停点步集合；中间停点取策略表，加最终确认。"""
     grade = str(grade or "").strip()
     final = final_accept_step(manifest)
+    mv = str((manifest or {}).get("model_version") or "").strip()
     try:
-        import 模型30
-        gp = 模型30.quality_policy(grade)
-        if gp:
-            mids = [str(x) for x in (gp.get("mid_stop_steps") or [])]
-            out = [_stop_anchor_step(manifest, x) for x in mids]
-            if gp.get("final_confirm", False) and final:
-                out.append(final)
-            return [x for x in out if x]
+        if mv in ("3.0", "4.0"):
+            import 模型30
+            gp = 模型30.quality_policy(grade)
+            if gp:
+                mids = [str(x) for x in (gp.get("mid_stop_steps") or [])]
+                out = [_stop_anchor_step(manifest, x) for x in mids]
+                if gp.get("final_confirm", False) and final:
+                    out.append(final)
+                return [x for x in out if x]
     except Exception:
         pass
     if grade in ("合格", "良好"):
