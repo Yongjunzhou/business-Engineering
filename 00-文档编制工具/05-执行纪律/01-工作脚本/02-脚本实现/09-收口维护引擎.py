@@ -123,6 +123,61 @@ def waived(problem: tuple[str, str], devs: list[dict]) -> dict | None:
     return None
 
 
+def _gate_step_dir(root: Path, sid: str) -> Path:
+    d = root / sid
+    if d.is_dir():
+        return d
+    for p in root.rglob(sid):
+        if p.is_dir():
+            return p
+    return d
+
+
+def _has_mod_disposition(step_dir: Path) -> bool:
+    if (step_dir / "修改处置表.md").is_file():
+        return True
+    p = step_dir / "生成说明.md"
+    if not p.is_file():
+        return False
+    text = read_text(p)
+    if "修改处置表" not in text:
+        return False
+    tail = text.split("修改处置表", 1)[1]
+    return any(ln.lstrip().startswith("|") and "---" not in ln for ln in tail.splitlines())
+
+
+def _model4_step_review_problem(step_dir: Path, state: dict) -> str:
+    """模型 4.0 独立审查核：认本类审查回执与必改项的修改处置记录，不要求每步 reviewer 五查。"""
+    grade = str((state or {}).get("grade") or "").strip()
+    gp = 模型30.quality_policy(grade) or {}
+    want = [str(x) for x in (gp.get("stage_classes") or [])]
+    if not want:
+        return ""
+    rec_dir = step_dir / "审查回执"
+    receipts = (sorted(rec_dir.glob("*-审核回执.md")) if rec_dir.is_dir()
+                else sorted(step_dir.rglob("*审核回执.md")))
+    by_cls: dict[str, list[dict]] = {}
+    for p in receipts:
+        try:
+            pr = 模型30.parse_receipt_text(read_text(p))
+        except Exception:
+            continue
+        cls = str(pr.get("class") or "")
+        if cls:
+            by_cls.setdefault(cls, []).append(pr)
+    probs: list[str] = []
+    for cls in want:
+        got = by_cls.get(cls) or []
+        if not got:
+            probs.append(f"{step_dir.name} 无{cls}审核回执")
+            continue
+        need_disp = any(str(pr.get("conclusion") or "") != "合格"
+                        or int(pr.get("must_fix") or 0) > 0 for pr in got)
+        if need_disp and not _has_mod_disposition(step_dir):
+            probs.append(f"{step_dir.name} {cls}回执有必改项或无合格结论，缺修改处置记录")
+    return "；".join(probs)
+
+
 def 批次_main() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -149,15 +204,30 @@ def 批次_main() -> int:
     problems: list[str] = []
     rows = []
 
+    state_p = root / "批次状态.json"
+    _pre_state: dict = {}
+    if state_p.is_file():
+        try:
+            _pre_state = json.loads(state_p.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            _pre_state = {}
+    model4 = str(_pre_state.get("model_version") or "") == "4.0"
+
     for s in steps:
         sid = str(s)
         w = step_pass(records, sid, {"writer", "auto"})
         r = step_pass(records, sid, {"reviewer"})
-        rows.append((sid, w or "—", r or "—"))
         if not w:
             problems.append(("主笔五查", f"{sid} 无主笔五查通过记录"))
-        if not r:
-            problems.append(("独立审查", f"{sid} 无独立审查通过记录"))
+        if model4:
+            rprob = _model4_step_review_problem(_gate_step_dir(root, sid), _pre_state)
+            if rprob:
+                problems.append(("独立审查", rprob))
+            rows.append((sid, w or "—", "回执" if not rprob else "—"))
+        else:
+            rows.append((sid, w or "—", r or "—"))
+            if not r:
+                problems.append(("独立审查", f"{sid} 无独立审查通过记录"))
 
     if errors:
         problems.append(("运行台账", f"运行台账哈希链断开 {len(errors)} 处"))
@@ -190,7 +260,14 @@ def 批次_main() -> int:
         try:
             _state = json.loads(state_p.read_text(encoding="utf-8"))
             required = bool(_state.get("semantic_review_required"))
-            frp = 模型30.final_review_problem(_state)
+            _fr_state = dict(_state)
+            if not Path(str(_fr_state.get("task_root") or "")).is_dir():
+                _fr_state["task_root"] = str(root)
+            if not Path(str(_fr_state.get("manifest") or "")).is_file():
+                cand = Path(args.manifest) if args.manifest else None
+                if cand and cand.is_file():
+                    _fr_state["manifest"] = str(cand.resolve())
+            frp = 模型30.final_review_problem(_fr_state)
             if frp:
                 problems.append(("过程末审核", frp))
         except Exception:

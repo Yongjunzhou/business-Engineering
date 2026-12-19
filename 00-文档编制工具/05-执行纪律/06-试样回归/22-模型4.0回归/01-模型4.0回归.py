@@ -264,6 +264,40 @@ def case_negatives() -> tuple[bool, str]:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def case_gate_model4_review() -> tuple[bool, str]:
+    """9 收口门禁模型 4.0 分支：认本类审查回执与修改处置记录，不要求 reviewer 五查。"""
+    import importlib.util as _iu
+    p = TOOL / "01-工作脚本" / "02-脚本实现" / "09-收口维护引擎.py"
+    spec = _iu.spec_from_file_location("m09_gate", str(p))
+    m = _iu.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    tmp = Path(tempfile.mkdtemp(prefix="m40-gate-"))
+    try:
+        sd = tmp / "1"
+        (sd / "审查回执").mkdir(parents=True)
+        receipt = sd / "审查回执" / "C3-R1-审核回执.md"
+        receipt.write_text(
+            "# 规则复核回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+            "| 类别 | 规则复核 |\n| 轮次 | R1 |\n| 路次 | C3 |\n| 结论 | 不合格 |\n",
+            encoding="utf-8")
+        (sd / "生成说明.md").write_text(
+            "修改处置表：\n\n| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n"
+            "|---|---|---|---|---|\n| Q1 | C3 | 缺项 | 已补 | 产出行 1 |\n",
+            encoding="utf-8")
+        st = {"model_version": "4.0", "grade": "良好"}
+        ok0 = m._model4_step_review_problem(sd, st) == ""
+        receipt.unlink()
+        ok1 = "无规则复核审核回执" in m._model4_step_review_problem(sd, st)
+        receipt.write_text("# 规则复核回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+                           "| 类别 | 规则复核 |\n| 轮次 | R1 |\n| 路次 | C3 |\n| 结论 | 不合格 |\n",
+                           encoding="utf-8")
+        (sd / "生成说明.md").write_text("无修改处置表。\n", encoding="utf-8")
+        ok2 = "缺修改处置记录" in m._model4_step_review_problem(sd, st)
+        return ok0 and ok1 and ok2, f"ok={ok0}/{ok1}/{ok2}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -274,6 +308,7 @@ def main() -> int:
         ("6 类型绑定 10/10 通过，版本漂移负样被拦", case_bindings_and_drift),
         ("7 十类执行清单由 4.0 基表重合成且路径规范", case_ten_exec_lists),
         ("8 坏表头、旧表误按 4.0 解析、篡改清单均被拦", case_negatives),
+        ("9 收口门禁模型 4.0 分支认回执与修改处置记录", case_gate_model4_review),
     ]
     bad = 0
     for name, fn in cases:
