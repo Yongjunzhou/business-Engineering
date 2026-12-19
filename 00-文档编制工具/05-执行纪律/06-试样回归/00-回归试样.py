@@ -606,12 +606,14 @@ def check_rule_coverage() -> bool:
                  if "不是把旧稿小修小补" in ln)
     h53 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 5.3 真源取证与缺口登记"))
     h55 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 5.5 五查签收与放行"))
+    qline = next(i for i in range(h53 + 1, h55)
+                 if glines[i - 1].strip() and not glines[i - 1].lstrip().startswith("#"))
     qspan = f"{h53}-{h55 - 1}"
     gfp = hashlib.sha256(gpath.read_bytes()).hexdigest()[:8]
     guide = (f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
-             f"{gfp} | r1 | 不是把旧稿小修小补，是对着最新底本把内容重做一遍。 |\n"
+             f"{gfp} | r1 | {glines[gline - 1]} |\n"
              f"| 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {qspan} | "
-             f"{gfp} | r4 | 每一编制步骤开工之前，主笔先读本步骤产出要守的规则与按类型取的范例，读完再动笔。 |\n")
+             f"{gfp} | r4 | {glines[qline - 1]} |\n")
     hr1 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 7.1 机械核对"))
     hr_end = next(i for i, ln in enumerate(glines, 1) if ln.startswith("## 8 异常与记录"))
     rpath = TOOL.parent / "02-规则集合" / "03-代理审查.md"
@@ -687,6 +689,9 @@ def main() -> int:
                           "--only", "D-5-6", "--allow-missing"], 0),
         ("模板核对 负样", [str(TOOL / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"), "模板核对",
                           str(BASE / "03-模板核对" / "02-负样文件"),
+                          "--only", "D-5-6", "--allow-missing"], 1),
+        ("模板核对 架构列负样", [str(TOOL / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"), "模板核对",
+                          str(BASE / "03-模板核对" / "03-架构表列负样"),
                           "--only", "D-5-6", "--allow-missing"], 1),
         ("审查回执 正样", [str(TOOL / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"), "回执核对",
                           str(BASE / "02-审查回执" / "01-正样文件"),

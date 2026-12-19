@@ -66,17 +66,26 @@ def build(root: Path, step: str = "1.1") -> Path:
                 return i
         raise ValueError("夹具定位不到现行句：" + needle)
 
+    def first_body_line(heading_line):
+        i = heading_line + 1
+        while i <= len(glines):
+            ln = glines[i - 1]
+            if ln.strip() and not ln.lstrip().startswith("#"):
+                return i
+            i += 1
+        raise ValueError("夹具定位不到节下现行句：" + str(heading_line))
+
     gline = find_line(glines, "不是把旧稿小修小补")
-    qline = find_line(glines, "每一编制步骤开工之前，主笔先读本步骤产出要守的规则与按类型取的范例，读完再动笔。")
     h53 = find_line(glines, "### 5.3 真源取证与缺口登记", startswith=True)
     h55 = find_line(glines, "### 5.5 五查签收与放行", startswith=True)
+    qline = first_body_line(h53)
     qspan = f"{h53}-{h55 - 1}"
     hr1 = find_line(glines, "### 7.1 机械核对", startswith=True)
     hr_end = find_line(glines, "## 8 异常与记录", startswith=True)
-    g81 = find_line(glines, "审查代理按关口分配脚本")
-    g624 = find_line(glines, "本关要想清：这份文档为什么存在，它要立住哪一句判断，读者一路追什么问题。")
+    g81 = first_body_line(hr1)
     gproc = find_line(glines, "过程末文档质量审核不是停点，是最终交付确认或收口前的门")
     h61 = find_line(glines, "### 6.1 目的确立", startswith=True)
+    g624 = first_body_line(h61)
     h62 = find_line(glines, "### 6.2 原料选取", startswith=True)
     r3 = find_line(rlines, "## 3 ", startswith=True)
     rpart2 = find_line(rlines, "## 第二部分", startswith=True)
