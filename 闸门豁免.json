@@ -102,6 +102,48 @@
       "dirs": [
         ".ai-agent/work/模型1.0试跑-复跑-20261215"
       ]
+    },
+    {
+      "target": ".claude/memory",
+      "gate": "写入前查",
+      "reason": "",
+      "answer": "同意豁免",
+      "confirmer": "用户",
+      "issued_by": "用户",
+      "nonce": "1914175c",
+      "prompt_nonce": "ff64c94d",
+      "expires": "2026-12-19",
+      "dirs": [
+        ".claude/memory"
+      ]
+    },
+    {
+      "target": ".gitignore",
+      "gate": "写入前查",
+      "reason": "",
+      "answer": "同意豁免",
+      "confirmer": "用户",
+      "issued_by": "用户",
+      "nonce": "8700d164",
+      "prompt_nonce": "ff64c94d",
+      "expires": "2026-12-19",
+      "paths": [
+        ".gitignore"
+      ]
+    },
+    {
+      "target": ".ai-agent/README.md",
+      "gate": "写入前查",
+      "reason": "",
+      "answer": "同意豁免",
+      "confirmer": "用户",
+      "issued_by": "用户",
+      "nonce": "bb05e3bc",
+      "prompt_nonce": "ff64c94d",
+      "expires": "2026-12-19",
+      "paths": [
+        ".ai-agent/README.md"
+      ]
     }
   ]
 }

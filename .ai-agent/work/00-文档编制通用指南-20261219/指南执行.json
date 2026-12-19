@@ -1,0 +1,22 @@
+{
+  "guide": "/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+  "profile": "doc-authoring",
+  "type_binding": null,
+  "fingerprints": {
+    "guide_fp": "daa73508",
+    "manual_fp": "",
+    "binding_fp": "",
+    "profile_fp": "",
+    "manifest_fp": "6af47ea1"
+  },
+  "task_root": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/00-文档编制通用指南-20261219",
+  "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/00-文档编制通用指南-20261219/1",
+  "monitor_mode": "strict",
+  "confirmer": "用户",
+  "started_at": "2026-12-19 07:59",
+  "owner": {
+    "session_id": "bab5b1a0-6c92-41cc-b379-719bee896c74",
+    "pid": 3015,
+    "started_at": "2026-12-19 07:59"
+  }
+}

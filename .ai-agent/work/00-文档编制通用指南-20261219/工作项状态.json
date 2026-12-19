@@ -1,0 +1,26 @@
+{
+  "work_items": {
+    "00-文档编制通用指南-20261219-1": {
+      "work_item": "00-文档编制通用指南-20261219-1",
+      "document": "/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+      "mode": "编制型",
+      "batch": "00-文档编制通用指南-20261219",
+      "status": "active",
+      "author_session": "bab5b1a0-6c92-41cc-b379-719bee896c74",
+      "source_session": "bab5b1a0-6c92-41cc-b379-719bee896c74",
+      "execution_session": "bab5b1a0-6c92-41cc-b379-719bee896c74",
+      "focus": true,
+      "created_at": "2026-12-19 07:59:58",
+      "segment_auth": null,
+      "events": [
+        {
+          "event": "open",
+          "mode": "编制型",
+          "session": "bab5b1a0-6c92-41cc-b379-719bee896c74",
+          "ts": "2026-12-19 07:59:58"
+        }
+      ]
+    }
+  },
+  "focus": "00-文档编制通用指南-20261219-1"
+}

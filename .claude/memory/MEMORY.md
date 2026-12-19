@@ -6,6 +6,7 @@
 - [反馈：开工确认卡给用户看见并问是否严格按照指南运行](feedback-confirm-card-visible-question.md) — systemMessage 与 additionalContext 双发；看见提示才回答
 - [反馈：本机制只在明确说依据通用指南编制文档时启用](feedback-guide-reference-triggers-confirm-card.md) — 如「依据通用指南编制xxx」；其他情况不拟案、不拦写入、不对账
 - [反馈：各阶段结束交专家审核后再进下一阶段](feedback-stage-expert-review.md) — 独立审核子代理只审不写；必改项改完再续阶段
+- [挂账：通用指南重构暴露的工具与规则缺口](pending-guide-rewrite-issues.md) — 2026-12-19 重构后逐条修订：收工钩子、日志字段、单路签字、模板表式冲突、门禁口径
 
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
 - [02 号架构清单三类写法与架构清单重做](progress-02-arch-list-decomposition.md) — 02 号 v2.12、00 号 v6.1、02-通用指南架构清单 v1.24（七概念、属性无、落地方案 1+10 原则、术语清单）；回归 40/40，提交 f377c47d 双推；明天重写通用指南（用户反馈：AI 味道太重、内容太多，需精简去味）

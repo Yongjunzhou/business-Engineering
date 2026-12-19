@@ -1,0 +1,60 @@
+{
+  "steps": {
+    "1": {
+      "status": "passed",
+      "at": "2026-12-19T08:16:49",
+      "batch": "00-文档编制通用指南-20261219",
+      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/00-文档编制通用指南-20261219/1",
+      "run_id": "20261219T081649-72b9b8",
+      "outputs": []
+    },
+    "2": {
+      "status": "passed",
+      "at": "2026-12-19T08:23:22",
+      "batch": "00-文档编制通用指南-20261219",
+      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/00-文档编制通用指南-20261219/2",
+      "run_id": "20261219T082322-342da0",
+      "outputs": []
+    },
+    "3": {
+      "status": "passed",
+      "at": "2026-12-19T12:17:55",
+      "batch": "00-文档编制通用指南-20261219",
+      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/00-文档编制通用指南-20261219/3",
+      "run_id": "20261219T121755-8f0a73",
+      "outputs": []
+    },
+    "4": {
+      "status": "passed",
+      "at": "2026-12-19T12:46:29",
+      "batch": "00-文档编制通用指南-20261219",
+      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/00-文档编制通用指南-20261219/4",
+      "run_id": "20261219T124629-a3fa97",
+      "outputs": []
+    },
+    "5": {
+      "status": "passed",
+      "at": "2026-12-19T13:06:04",
+      "batch": "00-文档编制通用指南-20261219",
+      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/00-文档编制通用指南-20261219/5",
+      "run_id": "20261219T130604-322378",
+      "outputs": []
+    },
+    "6": {
+      "status": "passed",
+      "at": "2026-12-19T13:21:03",
+      "batch": "00-文档编制通用指南-20261219",
+      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/00-文档编制通用指南-20261219/6",
+      "run_id": "20261219T132103-8417f9",
+      "outputs": []
+    },
+    "7": {
+      "status": "passed",
+      "at": "2026-12-19T13:27:06",
+      "batch": "00-文档编制通用指南-20261219",
+      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/00-文档编制通用指南-20261219/7",
+      "run_id": "20261219T132706-7129cd",
+      "outputs": []
+    }
+  }
+}
