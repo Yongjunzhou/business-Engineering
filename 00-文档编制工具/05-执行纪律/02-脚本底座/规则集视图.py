@@ -20,9 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 RULE_DIR = ROOT / "00-文档编制工具" / "02-规则集合"
 RULE_FILES = {
-    "01": RULE_DIR / "01-文风优化.md",
-    "02": RULE_DIR / "02-架构清单.md",
-    "03": RULE_DIR / "03-代理审查.md",
+    "01": RULE_DIR / "01-规则集-文风优化.md",
+    "02": RULE_DIR / "02-规则集-架构清单.md",
+    "03": RULE_DIR / "03-规则集-代理审查.md",
     "04": RULE_DIR / "04-规则集-防偷懒.md",
 }
 RULE_TITLES = {

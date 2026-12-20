@@ -616,14 +616,14 @@ def check_rule_coverage() -> bool:
              f"{gfp} | r4 | {glines[qline - 1]} |\n")
     hr1 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 7.1 机械核对"))
     hr_end = next(i for i, ln in enumerate(glines, 1) if ln.startswith("## 8 异常与记录"))
-    rpath = TOOL.parent / "02-规则集合" / "03-代理审查.md"
+    rpath = TOOL.parent / "02-规则集合" / "03-规则集-代理审查.md"
     rlines = rpath.read_text(encoding="utf-8").splitlines()
     r3 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 3 "))
     rpart2 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 第二部分"))
     rfp = hashlib.sha256(rpath.read_bytes()).hexdigest()[:8]
     review = (f"| 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {hr1}-{hr_end - 1} | "
               f"{gfp} | r4 | 审查规则 7.1 至 7.3、7.7 读据。 |\n"
-              f"| 00-文档编制工具/02-规则集合/03-代理审查.md | {r3}-{rpart2 - 1} | "
+              f"| 00-文档编制工具/02-规则集合/03-规则集-代理审查.md | {r3}-{rpart2 - 1} | "
               f"{rfp} | r4 | 审查规则 03 号 §3 至 §6、§11、§12 读据。 |\n")
     d1.write_text(audit + head + guide + review, encoding="utf-8")
     (step / "D-1-2-计划清单-4.4.md").write_text(
@@ -637,11 +637,11 @@ def check_rule_coverage() -> bool:
         "本步判据 | r1 |\n", encoding="utf-8")
     r_bad = run([str(TOOL / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"), "承重件核对",
                  "--task-root", str(tmp), "--step-dir", str(step)])
-    spath = TOOL.parent / "02-规则集合" / "01-文风优化.md"
+    spath = TOOL.parent / "02-规则集合" / "01-规则集-文风优化.md"
     sfp = hashlib.sha256(spath.read_bytes()).hexdigest()[:8]
-    style = (f"| 00-文档编制工具/02-规则集合/01-文风优化.md | 136 | {sfp} | "
+    style = (f"| 00-文档编制工具/02-规则集合/01-规则集-文风优化.md | 136 | {sfp} | "
              "r2 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
-             f"| 00-文档编制工具/02-规则集合/01-文风优化.md | 263 | {sfp} | "
+             f"| 00-文档编制工具/02-规则集合/01-规则集-文风优化.md | 263 | {sfp} | "
              "r3 | 本节管词层，要在全篇一次扫净。 |\n")
     d1.write_text(audit + head + guide + review + style, encoding="utf-8")
     r_ok = run([str(TOOL / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"), "承重件核对",

@@ -1181,7 +1181,7 @@ def case_view_reading_rules() -> tuple[bool, str]:
     rr = reg.get("review_rules") or {}
     want = [{"file": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
              "clauses": "7.1、7.2、7.3、7.7"},
-            {"file": "00-文档编制工具/02-规则集合/03-代理审查.md",
+            {"file": "00-文档编制工具/02-规则集合/03-规则集-代理审查.md",
              "clauses": "§3 至 §6、§11、§12"}]
     oks = []
     for lvl in ("一般", "合格", "良好", "优秀", "优加"):
@@ -1198,7 +1198,7 @@ def case_view_reading_rules() -> tuple[bool, str]:
         for s in steps:
             rs = s.get("required_reading") or []
             paths = [(str(x.get("path")), str(x.get("purpose") or "")) for x in rs]
-            has03 = all(any("03-代理审查.md" in p and f"§{k}" in z for p, z in paths) for k in ("3", "4", "5", "6", "11", "12"))
+            has03 = all(any("03-规则集-代理审查.md" in p and f"§{k}" in z for p, z in paths) for k in ("3", "4", "5", "6", "11", "12"))
             has00 = all(any("00-文档编制作业指南.md" in p and f"§7.{k}" in z for p, z in paths) for k in ("1", "2", "3"))
             has00 = has00 and any("00-文档编制作业指南.md" in p and ("§7.7" in z or "按等级三类审查" in z) for p, z in paths)
             if has03 and has00:
