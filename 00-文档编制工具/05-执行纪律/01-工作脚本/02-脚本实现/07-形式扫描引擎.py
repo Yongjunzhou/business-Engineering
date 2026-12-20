@@ -439,6 +439,28 @@ def _main_停点形式() -> int:
     return 0 if args.report else 1
 
 
+def _main_议单形式() -> int:
+    """议单形式：校验停点议单 D-4-11 的表头、取值、无待议写法与处置三值；有违规退出 1。"""
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    parser = argparse.ArgumentParser(description="校验停点议单 D-4-11 的形式。")
+    parser.add_argument("path", nargs="?", default="", help="停点议单.md 路径")
+    parser.add_argument("--report", action="store_true", help="只报告，有违规也不退出 1")
+    args = parser.parse_args()
+    if not args.path:
+        print("用法：07-形式扫描.py 议单形式 <停点议单.md路径>")
+        return 2
+    import 停点议单 as _d
+    agenda = _d.parse_agenda(Path(args.path))
+    probs = _d.form_problems(agenda)
+    for one in probs:
+        print("违规：" + one)
+    print(f"议单形式：{len(probs)} 处违规")
+    return 0 if (not probs or args.report) else 1
+
+
 
 
 
@@ -1530,6 +1552,7 @@ def main(argv: list[str] | None = None) -> int:
         "标题形式": (_main_标题形式, "direct"),
         "扫描覆盖": (_main_扫描覆盖, "direct"),
         "停点形式": _main_停点形式,
+        "议单形式": _main_议单形式,
         "文风量尺": (_main_文风量尺, "direct"),
         "单字形式": (_main_单字形式, "direct"),
         "对偶形式": (_main_对偶形式, "direct"),

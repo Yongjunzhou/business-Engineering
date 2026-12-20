@@ -1,7 +1,7 @@
 {
-  "_note": "同源对齐：与 00 号 v6.0 表C-5 承重件类型视图同源，逐类记 declaration 声明落点；产出文档按文档名加节名定位。",
-  "version": 6,
-  "source": "00-文档编制通用指南 v6.0 表C-5 承重件类型视图",
+  "_note": "同源对齐：与 00 号 v7.1 表C-5 承重件类型视图同源，逐类记 declaration 声明落点；产出文档按文档名加节名定位。",
+  "version": 7,
+  "source": "00-文档编制通用指南 v7.1 表C-5 承重件类型视图",
   "types": {
     "研读记录": {
       "template": "D-5-1",
@@ -130,6 +130,14 @@
       "file_glob": "F1-R1-审核回执.md",
       "predicates": [],
       "declaration": "D-5-14 内 D-0-1 节"
+    },
+    "停点议单": {
+      "template": "D-4-11",
+      "checker": "形式扫描 停点形式；审查抽检 抽检",
+      "step_text": "中间停点、最终交付确认",
+      "file_glob": "停点议单*.md",
+      "predicates": [],
+      "declaration": "D-4-11 内 D-0-1 节"
     }
   },
   "always": [],

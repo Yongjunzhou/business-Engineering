@@ -298,6 +298,146 @@ def case_gate_model4_review() -> tuple[bool, str]:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _stop_fixture(root: Path, agenda: str | None = None) -> tuple[Path, Path]:
+    """搭一个模型 4.0 停点现场：批次状态为待答复停点卡，步目录内放结果件与可选议单。"""
+    sd = root / "1"
+    sd.mkdir(parents=True, exist_ok=True)
+    (sd / "内涵一页.md").write_text("# 内涵一页\n\n正文。\n", encoding="utf-8")
+    st = {"active": True, "batch": "B", "model_version": "4.0", "current_step": "1",
+          "step_dir": str(sd), "work_item": "W-1", "grade": "良好",
+          "card_kind": "停点卡", "stop_card_nonce": "abcd1234", "stop_state": "待答复",
+          "stop_round": 1, "stop_waiting": True, "stop_type": "中间停点",
+          "task_root": str(root)}
+    (root / "批次状态.json").write_text(
+        json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    if agenda is not None:
+        (sd / "停点议单.md").write_text(agenda, encoding="utf-8")
+    return root, sd
+
+
+AGENDA_NO = """# 停点议单
+
+| 项号 | 议项 | 类型 | 可选做法与代价 | 主笔倾向与理由 | 要确认人定的哪一处 | 状态 | 关闭凭据 |
+|---|---|---|---|---|---|---|---|
+| — | 无待议，理由：题旨与框架已在步 1-8 自检定过 | | | | | | |
+
+| 轮次 | 项号 | 确认人原话 | 主笔处置 | 改动处与指纹 | 时刻 |
+|---|---|---|---|---|---|
+| | | | | | |
+"""
+
+AGENDA_ITEM = """# 停点议单
+
+| 项号 | 议项 | 类型 | 可选做法与代价 | 主笔倾向与理由 | 要确认人定的哪一处 | 状态 | 关闭凭据 |
+|---|---|---|---|---|---|---|---|
+| P1 | 框架分三块还是两块 | 取舍 | 三块：层次清楚但显散；两块：紧凑但第三块要并入 | 倾向三块，层次顺 | 请定框架分几块 | 待议 | |
+
+| 轮次 | 项号 | 确认人原话 | 主笔处置 | 改动处与指纹 | 时刻 |
+|---|---|---|---|---|---|
+| | | | | | |
+"""
+
+
+def _run_batch(*args):
+    """调 02-批次管理.py 的子命令，返回完成结果。"""
+    return run([TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py", *args])
+
+
+def _confirm_stop(root: Path, sd: Path, nonce: str = "abcd1234"):
+    """按停点签署命令登记确认。"""
+    return _run_batch("确认", "--task-root", root, "--step-dir", sd, "--confirmer", "测试员",
+                      "--kind", "gate", "--stop-id", "S-1", "--nonce", nonce,
+                      "--artifact", "内涵一页.md", "--answer", "同意")
+
+
+def case_stop_agenda_required() -> tuple[bool, str]:
+    """10 停点审议单：缺议单拒签；写无待议并写理由可签，state 记已签，台账记停点闭合。"""
+    with tempfile.TemporaryDirectory(prefix="m40-stop1-") as td:
+        root, sd = _stop_fixture(Path(td))
+        r0 = _confirm_stop(root, sd)
+        ok0 = r0.returncode == 2 and "停点议单缺件" in (r0.stdout or "")
+        (sd / "停点议单.md").write_text(AGENDA_NO, encoding="utf-8")
+        r1 = _confirm_stop(root, sd)
+        st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        led = (root / "停点台账.jsonl").read_text(encoding="utf-8") if (root / "停点台账.jsonl").is_file() else ""
+        ok1 = r1.returncode == 0 and st.get("stop_state") == "已签" and "stop_close" in led
+        return ok0 and ok1, f"缺={r0.returncode} 签={r1.returncode} state={st.get('stop_state')}"
+
+
+def case_stop_discussion_rounds() -> tuple[bool, str]:
+    """11 停点讨论六步：待议不签、答复转待处置、未处置不回送、回送重出第二轮、二轮签闭。"""
+    with tempfile.TemporaryDirectory(prefix="m40-stop2-") as td:
+        root, sd = _stop_fixture(Path(td), AGENDA_ITEM)
+        r1 = _confirm_stop(root, sd)
+        ok1 = r1.returncode == 2 and "待议且未处置" in (r1.stdout or "")
+        r2 = _run_batch("答复", "--task-root", root, "--step-dir", sd, "--confirmer", "测试员",
+                        "--stop-id", "S-1", "--nonce", "abcd1234",
+                        "--answer", "两块，第三块并入第二块")
+        st2 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        ok2 = r2.returncode == 0 and st2.get("stop_state") == "待处置"
+        r3 = _confirm_stop(root, sd)
+        ok3 = r3.returncode == 2 and "待处置" in (r3.stdout or "")
+        r4 = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        ok4 = r4.returncode == 2 and "处置未填齐" in (r4.stdout or "")
+        txt = (sd / "停点议单.md").read_text(encoding="utf-8").replace(
+            "| | | | | | |",
+            "| 1 | P1 | 两块，第三块并入第二块 | 照改：按两块重排框架 | 框架与标题.md 行 12 指纹 a1b2c3d4 | 2026-12-20 10:00 |",
+            1)
+        (sd / "停点议单.md").write_text(txt, encoding="utf-8")
+        r5 = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        st5 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        card = (sd / "停点卡.md").read_text(encoding="utf-8") if (sd / "停点卡.md").is_file() else ""
+        ok5 = (r5.returncode == 0 and st5.get("stop_round") == 2
+               and st5.get("stop_state") == "待签" and "第 2 轮" in card
+               and "本轮处置" in card and "P1 照改" in card)
+        r6 = _confirm_stop(root, sd, nonce=str(st5.get("stop_card_nonce") or ""))
+        st6 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        led = [json.loads(x).get("event") for x in
+               (root / "停点台账.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+        ok6 = (r6.returncode == 0 and st6.get("stop_state") == "已签"
+               and "stop_reply" in led and "stop_reissue" in led and "stop_close" in led)
+        ok = ok1 and ok2 and ok3 and ok4 and ok5 and ok6
+        return ok, f"1={ok1} 2={ok2} 3={ok3} 4={ok4} 5={ok5} 6={ok6} r5={(r5.stdout or '')[:80]}"
+
+
+def case_stop_gate_v4_card() -> tuple[bool, str]:
+    """12 模型 4.0 停点卡带议单指针、议项数、轮次与停点状态；停点卡按待答复守住。"""
+    from legacy20 import grade_stop_gate
+    with tempfile.TemporaryDirectory(prefix="m40-stop3-") as td:
+        root, sd = _stop_fixture(Path(td), AGENDA_ITEM)
+        st = {"task_root": str(root), "step_dir": str(sd), "current_step": "1",
+              "model_version": "4.0", "grade": "良好",
+              "stop_set": ["1"], "manifest": "", "work_item": "W-1", "batch": "B"}
+        msg = grade_stop_gate(st, {"session_id": "t"})
+        card = (sd / "停点卡.md").read_text(encoding="utf-8") if (sd / "停点卡.md").is_file() else ""
+        ok1 = ("已发停点卡" in msg and "停点议单.md" in card and "| 议项数 | 1 |" in card
+               and "| 本卡轮次 | 第 1 轮 |" in card and "| 停点状态 | 待答复 |" in card
+               and st.get("stop_state") == "待答复" and st.get("stop_round") == 1)
+        st["stop_state"] = "待处置"
+        msg2 = grade_stop_gate(st, {"session_id": "t"})
+        ok2 = "待处置" in msg2 and "发卡 回送" in msg2
+        return ok1 and ok2, f"1={ok1} 2={ok2} msg={(msg or '')[:60]} msg2={msg2[:60]}"
+
+
+def case_agenda_form_scan() -> tuple[bool, str]:
+    """13 议单形式扫描：正样零违规，坏状态与缺表头各被拦。"""
+    scan = TOOL / "01-工作脚本" / "01-命令入口" / "07-形式扫描.py"
+    with tempfile.TemporaryDirectory(prefix="m40-agenda-") as td:
+        good = Path(td) / "停点议单.md"
+        good.write_text(AGENDA_ITEM, encoding="utf-8")
+        r0 = run([scan, "议单形式", good])
+        bad = Path(td) / "坏状态.md"
+        bad.write_text(AGENDA_ITEM.replace("| 待议 |", "| 待办 |"), encoding="utf-8")
+        r1 = run([scan, "议单形式", bad])
+        miss = Path(td) / "缺表.md"
+        miss.write_text("# 停点议单\n\n空文件。\n", encoding="utf-8")
+        r2 = run([scan, "议单形式", miss])
+        ok = (r0.returncode == 0 and "0 处违规" in (r0.stdout or "")
+              and r1.returncode == 1 and "状态" in (r1.stdout or "")
+              and r2.returncode == 1 and "缺栏" in (r2.stdout or ""))
+        return ok, f"ok={r0.returncode} bad={r1.returncode} miss={r2.returncode}"
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -309,6 +449,10 @@ def main() -> int:
         ("7 十类执行清单由 4.0 基表重合成且路径规范", case_ten_exec_lists),
         ("8 坏表头、旧表误按 4.0 解析、篡改清单均被拦", case_negatives),
         ("9 收口门禁模型 4.0 分支认回执与修改处置记录", case_gate_model4_review),
+        ("10 停点审议单：缺议单拒签，无待议写理由可签", case_stop_agenda_required),
+        ("11 停点讨论六步：待议不签、答复、回送第二轮、签闭", case_stop_discussion_rounds),
+        ("12 模型 4.0 停点卡带议单指针、议项数、轮次与状态", case_stop_gate_v4_card),
+        ("13 议单形式扫描：正样过，坏状态与缺表被拦", case_agenda_form_scan),
     ]
     bad = 0
     for name, fn in cases:

@@ -49,6 +49,7 @@ from 来源锁 import source_problems  # noqa: E402
 import 规则集视图  # noqa: E402
 import 模型30  # noqa: E402
 import legacy20  # noqa: E402
+import 停点议单  # noqa: E402
 
 entry_file = find_entry_file
 BUDGET_ITEMS = ("可用时间", "可验证步数", "质量上限")
@@ -1025,6 +1026,21 @@ def _main_发卡() -> int:
         if probs:
             print("依据锁未过：\n" + "\n".join(probs))
             return 2
+
+    # 模型 4.0 停点未签：不发下一张阶段卡；待处置时核本轮处置后重发停点卡（07 号 3.2）。
+    stop_state = str(old_state.get("stop_state") or "")
+    if (str(old_state.get("model_version") or "") == "4.0"
+            and str(old_state.get("card_kind") or "") == "停点卡"
+            and old_state.get("stop_waiting") and stop_state):
+        if stop_state == "待处置":
+            return reissue_stop_card(task_root, state_path, old_state, args.batch, sid)
+        if stop_state in ("待答复", "待签"):
+            cur = str(old_state.get("current_step") or "")
+            rnd = int(old_state.get("stop_round") or 1)
+            tail = "答复或签字" if stop_state == "待答复" else "签字"
+            print(f"停点 S-{cur} 第 {rnd} 轮（{stop_state}）：停点卡已发，等确认人{tail}；"
+                  f"未签不发下一卡。")
+            return 0
 
     if args.step and not args.work_item:
         msg = ("发卡只认工作项号：当前步由冻结清单与步骤进度推导，不由调用者传。"
@@ -2213,6 +2229,132 @@ def _main_提交文档() -> int:
     return (提交 if args.cmd == "提交" else 并稿)(args)
 
 
+def _confirmer_problem(confirmer: str) -> str:
+    """核确认人是否实名：空、泛称或作者自称都拒；返回空串表示通过。"""
+    if not confirmer:
+        return "确认人为空"
+    bad_conf = ("主笔", "AI", "Claude", "模型", "助手", "作者", "自查", "自动")
+    if confirmer in ("确认人", "待", "无") or any(x in confirmer for x in bad_conf):
+        return f"确认人不是实名确认人：{confirmer}；自填确认不成立"
+    return ""
+
+
+def _write_json(path: Path, data: dict) -> None:
+    """写状态文件：统一 UTF-8、缩进两格、末尾换行。"""
+    atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def _main_答复() -> int:
+    """登记确认人对停点议单的答复：原话入停点台账，状态转待处置，不写确认事件。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--step-dir", default="")
+    ap.add_argument("--confirmer", required=True)
+    ap.add_argument("--answer", required=True)
+    ap.add_argument("--stop-id", default="")
+    ap.add_argument("--nonce", required=True, help="当前停点卡的 nonce")
+    ap.add_argument("--source", default="用户消息")
+    args = ap.parse_args()
+
+    task_root = Path(args.task_root)
+    state_path = task_root / "批次状态.json"
+    if not state_path.is_file():
+        print("缺批次状态：先开工")
+        return 2
+    st = read_json_file(state_path)
+    if str(st.get("model_version") or "") != "4.0":
+        print("停点答复只适用于模型 4.0；旧批按旧口径办")
+        return 2
+    confirmer = args.confirmer.strip()
+    problem = _confirmer_problem(confirmer)
+    if problem:
+        print(problem)
+        return 2
+    answer = args.answer.strip()
+    if not answer:
+        print("答复为空；确认人未答，不登记")
+        return 2
+    if str(st.get("card_kind") or "") != "停点卡":
+        print("当前不在停点卡状态；停点答复只在停点处登记")
+        return 2
+    stop_state = str(st.get("stop_state") or "")
+    if stop_state not in ("待答复", "待签"):
+        print(f"当前停点状态是{stop_state or '未记'}，不在待答复或待签，不受理答复")
+        return 2
+    cur = str(st.get("current_step") or "")
+    sid = f"S-{cur}"
+    if args.stop_id.strip() and args.stop_id.strip() != sid:
+        print(f"停点号不符：当前停点 {sid}，来件 {args.stop_id.strip()}")
+        return 2
+    if str(st.get("stop_card_nonce") or "") != args.nonce.strip():
+        print("nonce 与当前停点卡不符；答复不登记")
+        return 2
+
+    round_no = int(st.get("stop_round") or 1)
+    step_dir = Path(args.step_dir) if args.step_dir else Path(str(st.get("step_dir") or ""))
+    seg = st.get("segment") or {}
+    stop_event(task_root, "stop_reply",
+               work_item=st.get("work_item", ""), session=session_id(), turn=0,
+               segment=str(seg.get("id") or ""), start_step="", end_step=cur,
+               cursor=cur, stop_judge="停", exception="无",
+               reason="确认人答复有意见", release="阻断",
+               next_action="主笔按停点议单处置后 批次管理 发卡 回送",
+               evidence=args.nonce.strip(), round=round_no, stop_id=sid,
+               confirmer=confirmer, answer=answer,
+               source=args.source.strip(), step_dir=str(step_dir))
+    st["stop_state"] = "待处置"
+    st["stop_reply_round"] = round_no
+    _write_json(state_path, st)
+    print(f"已登记停点答复：{sid} 第 {round_no} 轮｜确认人 {confirmer}；"
+          f"原话入停点台账，未签。主笔按停点议单逐条处置后运行 批次管理 发卡 回送。")
+    return 0
+
+
+def reissue_stop_card(task_root: Path, state_path: Path, old_state: dict,
+                      batch: str, sid: str) -> int:
+    """停点答复后的回送：核本轮处置填齐，换新 nonce 重发停点卡并增轮次。"""
+    cur = str(old_state.get("current_step") or "")
+    step_dir = Path(str(old_state.get("step_dir") or (task_root / cur)))
+    stop_id = f"S-{cur}"
+    reply_round = int(old_state.get("stop_reply_round") or old_state.get("stop_round") or 1)
+    agenda = 停点议单.parse_agenda(停点议单.agenda_path(step_dir))
+    probs = 停点议单.disposition_problems(agenda, reply_round)
+    if probs:
+        print("本轮停点答复的处置未填齐，不发下一轮停点卡：\n- " + "\n- ".join(probs))
+        return 2
+    new_round = int(old_state.get("stop_round") or 1) + 1
+    nonce = uuid.uuid4().hex[:8]
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    disp = 停点议单.disposition_summary(agenda, reply_round)
+    card = step_dir / "停点卡.md"
+    card.write_text(停点议单.render_stop_card(
+        task_root=str(task_root), step_dir=str(step_dir), step_id=cur, sid=stop_id,
+        typ=str(old_state.get("stop_type") or "中间停点"),
+        grade=str(old_state.get("grade") or ""), nonce=nonce, now=now,
+        round_no=new_round, state_label="待签", agenda=agenda,
+        disposition_text=disp), encoding="utf-8")
+    st = {**old_state, "stop_state": "待签", "stop_round": new_round,
+          "stop_card_nonce": nonce,
+          "stop_agenda_fp": str(agenda.get("fp") or ""),
+          "card_kind": "停点卡", "stop_waiting": True, "issued_at": now}
+    _write_json(state_path, st)
+    seg = old_state.get("segment") or {}
+    stop_event(task_root, "stop_reissue",
+               work_item=old_state.get("work_item", ""), session=sid, turn=0,
+               segment=str(seg.get("id") or ""), start_step="", end_step=cur,
+               cursor=cur, stop_judge="停", exception="无",
+               reason=f"停点答复第 {reply_round} 轮处置回送", release="阻断",
+               next_action=f"等确认人看第 {new_round} 轮停点卡",
+               evidence=nonce, round=new_round, reply_round=reply_round,
+               stop_id=stop_id, disposition=disp,
+               agenda_fp=str(agenda.get("fp") or ""))
+    print(f"已发停点卡（第 {new_round} 轮） {card}")
+    print(f"nonce {nonce}")
+    print(f"停点 {stop_id}｜第 {new_round} 轮｜待签")
+    return 0
+
+
 def _main_确认() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -2262,16 +2404,52 @@ def _main_确认() -> int:
             print(f"缺结果件：{d3}；非步类事件用 --artifact 或入口文件")
             return 2
     confirmer = args.confirmer.strip()
-    if not confirmer:
-        print("确认人为空")
-        return 2
-    bad_conf = ("主笔", "AI", "Claude", "模型", "助手", "作者", "自查", "自动")
-    if confirmer in ("确认人", "待", "无") or any(x in confirmer for x in bad_conf):
-        print(f"确认人不是实名确认人：{confirmer}；自填确认不成立")
+    problem = _confirmer_problem(confirmer)
+    if problem:
+        print(problem)
         return 2
     if not args.answer.strip():
         print("答复为空；确认人未答，不登记")
         return 2
+
+    # 停点签署：模型 4.0 在停点处签字前核议单闭合（00 号 7.3，07 号 3.2）。
+    stop_close_pending = False
+    agenda: dict = {}
+    agenda_fp = ""
+    stop_round = 0
+    st4: dict = {}
+    state_path = task_root / "批次状态.json"
+    is_stop_sign = bool(args.stop_id.strip()) and args.kind in ("gate", "acceptance")
+    if is_stop_sign and state_path.is_file():
+        st4 = read_json_file(state_path)
+    if is_stop_sign and str(st4.get("model_version") or "") == "4.0":
+        cur = str(st4.get("current_step") or "")
+        sid = f"S-{cur}"
+        if str(st4.get("card_kind") or "") != "停点卡":
+            print("当前不在停点卡状态；停点签署先在停点处发卡")
+            return 2
+        if args.stop_id.strip() != sid:
+            print(f"停点号不符：当前停点 {sid}，来件 {args.stop_id.strip()}")
+            return 2
+        if str(st4.get("stop_card_nonce") or "") and args.nonce.strip() \
+                and args.nonce.strip() != str(st4.get("stop_card_nonce")):
+            print("nonce 与当前停点卡不符；签署不登记")
+            return 2
+        stop_state = str(st4.get("stop_state") or "")
+        if stop_state == "待处置":
+            print("停点议项待处置：先按停点议单逐条处置并回送，未闭不签")
+            return 2
+        if stop_state == "已签":
+            print("停点已签，不重复登记")
+            return 2
+        agenda = 停点议单.parse_agenda(停点议单.agenda_path(step_dir))
+        probs = 停点议单.closure_problems(agenda)
+        if probs:
+            print("停点议项未闭，不签：\n- " + "\n- ".join(probs))
+            return 2
+        agenda_fp = str(agenda.get("fp") or "")
+        stop_round = int(st4.get("stop_round") or 1)
+        stop_close_pending = True
     fp = hashlib.sha256(d3.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
     rec = {
         "event": "confirm",
@@ -2307,6 +2485,19 @@ def _main_确认() -> int:
             return 2
     with (task_root / "确认事件.jsonl").open("a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    if stop_close_pending:
+        # 签署后议项随签闭合：停点状态记已签，停点台账记停点闭合事件。
+        st4["stop_state"] = "已签"
+        st4["stop_signed_nonce"] = rec["nonce"]
+        st4["stop_agenda_fp"] = agenda_fp
+        _write_json(state_path, st4)
+        stop_event(task_root, "stop_close",
+                   work_item=st4.get("work_item", ""), step=step,
+                   stop_id=args.stop_id.strip(), round_no=stop_round,
+                   confirmer=rec["confirmer"], answer=rec["answer"],
+                   evidence=rec["nonce"], agenda_fp=agenda_fp,
+                   items=[it["项号"] for it in (agenda.get("items") or [])],
+                   no_agenda=bool(agenda.get("no_agenda")))
     if args.kind == "exemption":
         ep = Path(ROOT) / EXEMPT_FILE
         data = {}
@@ -2533,6 +2724,7 @@ def main(argv: list[str] | None = None) -> int:
         "拟案": _main_拟案,
         "申请": _main_拟案,
         "确认": _main_确认,
+        "答复": _main_答复,
         "提交": (_main_提交文档, "prefix"),
         "并稿": (_main_提交文档, "prefix"),
     }

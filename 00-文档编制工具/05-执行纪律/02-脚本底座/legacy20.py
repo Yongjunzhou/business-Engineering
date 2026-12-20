@@ -552,6 +552,8 @@ def grade_stop_gate(st: dict, data: dict) -> str:
                    exception="无", reason="停点已有实名确认", release="放行",
                    next_action="推下一步", evidence=str(conf.get("nonce") or ""))
         return ""
+    if str(st.get("model_version") or "") == "4.0":
+        return _grade_stop_gate_v4(st, data, manifest, cur)
     step_dir = Path(str(st.get("step_dir") or ""))
     step_dir.mkdir(parents=True, exist_ok=True)
     nonce = str(st.get("stop_card_nonce") or uuid.uuid4().hex[:8])
@@ -598,6 +600,60 @@ python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/02-
                evidence=nonce)
     return (f"步 {cur} 是{st.get('grade', '')}级{typ}，已发停点卡 {card}；"
             f"等确认人签，未签不发下一卡。登记命令已写入停点卡。")
+
+
+def _grade_stop_gate_v4(st: dict, data: dict, manifest: dict, cur: str) -> str:
+    """模型 4.0 停点卡：带停点议单指针、议项数、轮次与停点状态，区分待答复、待处置与待签。"""
+    from 停点议单 import agenda_path, parse_agenda, render_stop_card
+
+    task_root = str(st.get("task_root") or "")
+    step_dir = Path(str(st.get("step_dir") or ""))
+    step_dir.mkdir(parents=True, exist_ok=True)
+    sid = f"S-{cur}"
+    is_final = cur == final_accept_step(manifest)
+    typ = str(st.get("stop_type") or ("最终验收" if is_final else "中间停点"))
+
+    # 已在停点等待：不改卡、不换 nonce，只按当前停点状态回报。
+    if st.get("card_kind") == "停点卡" and st.get("stop_state"):
+        state = str(st.get("stop_state") or "")
+        rnd = int(st.get("stop_round") or 1)
+        if state == "待处置":
+            return (f"停点 {sid} 第 {rnd} 轮答复待处置：主笔按停点议单逐条处置后运行 "
+                    f"批次管理 发卡 回送，未闭不发下一卡。")
+        if state in ("待答复", "待签"):
+            tail = "答复或签字" if state == "待答复" else "签字"
+            return (f"停点 {sid} 第 {rnd} 轮（{state}）：已发停点卡，等确认人{tail}，"
+                    f"未签不发下一卡。")
+        if state == "已签":
+            return f"停点 {sid} 已签但确认事件未见：核对确认登记。"
+
+    nonce = uuid.uuid4().hex[:8]
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    agenda = parse_agenda(agenda_path(step_dir))
+    card = step_dir / "停点卡.md"
+    card.write_text(render_stop_card(
+        task_root=task_root, step_dir=step_dir, step_id=cur, sid=sid, typ=typ,
+        grade=str(st.get("grade") or ""), nonce=nonce, now=now, round_no=1,
+        state_label="待答复", agenda=agenda), encoding="utf-8")
+    st["card_kind"] = "停点卡"
+    st["stop_card_nonce"] = nonce
+    st["stop_waiting"] = True
+    st["stop_state"] = "待答复"
+    st["stop_round"] = 1
+    st["stop_type"] = typ
+    st["stop_agenda_fp"] = str(agenda.get("fp") or "")
+    stop_event(task_root, "stop_card", work_item=st.get("work_item", ""),
+               session=str(data.get("session_id") or ""),
+               turn=int(st.get("turn_seq", 0)),
+               segment=str((st.get("segment") or {}).get("id") or ""),
+               start_step="", end_step=cur, cursor=cur, stop_judge="停",
+               exception="无", reason=f"{st.get('grade', '')}级停点，等确认人答复或签",
+               release="阻断", next_action=f"等答复或签 {sid}",
+               evidence=nonce, round=1, stop_id=sid,
+               agenda_fp=str(agenda.get("fp") or ""),
+               agenda_items=len(agenda.get("items") or []))
+    return (f"步 {cur} 是{st.get('grade', '')}级{typ}，已发停点卡 {card}；"
+            f"等确认人答复或签字，未签不发下一卡。")
 
 def auto_continue_next(st: dict) -> str:
     """本步通过后若还有未过步，返回续跑提示；到末步或清单读不了时返回空串放行。"""
