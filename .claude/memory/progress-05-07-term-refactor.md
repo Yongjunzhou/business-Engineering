@@ -17,4 +17,4 @@ metadata:
 
 **清单与哈希**：重出 03-来源清单-模型4.0.json（guide.fp `109172e2`、清单指纹 `1064bf69`、07 输入 `098c3a91`、810 行）、十类执行清单与追溯边表；执行纪律哈希 4.0 `cdb7d7fe892c2721`、3.0 `90889cef1b2e3718`、2.0 `52f5c50b3f55b967`；在途批次已迁并记 hash_migrate。回归 41/41、类型绑定 10/10、清单审计 0 待办、规则对账与追溯核对 PASS。
 
-**下一步**：待用户过目后提交，未推送。相关：[[progress-02-arch-list-decomposition]]、[[progress-stop-point-discussion]]。
+**收口**：用户 2026-12-20 令提交全部变更并双推，主提交 `7fbebf668e0d9e0dc4cd52b6037cb99ffb514590`。相关：[[progress-02-arch-list-decomposition]]、[[progress-stop-point-discussion]]。
