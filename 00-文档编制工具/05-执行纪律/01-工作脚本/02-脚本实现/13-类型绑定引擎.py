@@ -150,7 +150,7 @@ def _parse_stage_table(tables: list[dict]) -> list[dict]:
     for t in tables:
         h = t["header"]
         if any("阶段" in x for x in h) and any("判据" in x for x in h) \
-                and any(("范例" in x or "通用指南" in x) for x in h):
+                and any(("范例" in x or "作业指南" in x) for x in h):
             out = []
             for _, c in t["rows"]:
                 stage = (row_get(c, h, "阶段名称").strip()
@@ -159,7 +159,7 @@ def _parse_stage_table(tables: list[dict]) -> list[dict]:
                     continue
                 out.append({
                     "stage": stage,
-                    "guide_ref": row_get(c, h, "通用指南").strip(),
+                    "guide_ref": row_get(c, h, "作业指南").strip(),
                     "criteria_ref": row_get(c, h, "判据").strip(),
                     "example_ref": (row_get(c, h, "范例取材").strip()
                                      or row_get(c, h, "范例").strip()),

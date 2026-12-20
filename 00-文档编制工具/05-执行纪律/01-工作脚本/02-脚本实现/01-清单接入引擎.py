@@ -1286,7 +1286,7 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
         bp = Path(str(b.get("path", "")))
         bp = bp if bp.is_absolute() else ROOT / bp
         if not bp.is_file():
-            return "通用指南不在", str(bp)
+            return "作业指南不在", str(bp)
         if str(b.get("fp", "")) != sha8(bp):
             if not (str(d.get("model_version") or "2.0") in ("2.0", "")
                     and _v2_anchor_ok(bp, str(b.get("section_anchor") or ""))):
@@ -1371,7 +1371,7 @@ def cmd_audit(args) -> int:
     root = root if root.is_absolute() else ROOT / root
     check_dir = Path(args.dir)
     check_dir = check_dir if check_dir.is_absolute() else ROOT / check_dir
-    skip = {"README.md", "02-通用指南架构清单.md",
+    skip = {"README.md", "02-作业指南架构清单.md",
             "01-文档编制路由说明.md", "04-分层与调用接口.md"}
     rows = []
     for p in sorted(root.glob("*.md")):

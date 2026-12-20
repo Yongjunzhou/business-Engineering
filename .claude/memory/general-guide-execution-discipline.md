@@ -1,12 +1,12 @@
 ---
 name: general-guide-execution-discipline
-description: 通用指南补执行纪律与子代理两层拆法（2026-12-07，指纹 5dbac0e9）
+description: 作业指南补执行纪律与子代理两层拆法（2026-12-07，指纹 5dbac0e9）
 metadata:
   node_type: memory
   type: project
 ---
 
-2026-12-07 通用指南补两批内容，正本 4821 行、指纹 `5dbac0e9`；提交 `1b4927fd`，GitHub 与 Gitee 同哈希。
+2026-12-07 作业指南补两批内容，正本 4821 行、指纹 `5dbac0e9`；提交 `1b4927fd`，GitHub 与 Gitee 同哈希。
 
 ## 执行纪律
 

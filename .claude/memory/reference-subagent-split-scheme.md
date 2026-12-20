@@ -8,7 +8,7 @@ metadata:
   modified: 2026-12-08T09:00:56.503Z
 ---
 
-2026-12-07 定。用于判断一个子代理任务该不该拆、怎么拆、拆完怎么合。已写入通用指南 5.11.6，实例见 [[general-guide-execution-discipline]] 与 [[progress-11-manual-rewrite]]。
+2026-12-07 定。用于判断一个子代理任务该不该拆、怎么拆、拆完怎么合。已写入作业指南 5.11.6，实例见 [[general-guide-execution-discipline]] 与 [[progress-11-manual-rewrite]]。
 
 ## 触发判据
 

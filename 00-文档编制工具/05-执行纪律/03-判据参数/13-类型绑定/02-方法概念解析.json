@@ -11,7 +11,7 @@
   "manual": {
     "path": "00-文档编制工具/00-指南手册/14-方法与概念解析类.md",
     "version": "第 2 版",
-    "fp": "ec991cc1",
+    "fp": "7f25b9dd",
     "lines": 35
   },
   "step_list_dir": "04-步骤清单/14-方法概念解析",
@@ -296,7 +296,7 @@
   },
   "source_list": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/01-来源清单.json",
-    "fp": "3fea1721",
+    "fp": "4c4ba54a",
     "model_version": "3.0"
   },
   "placements": [
@@ -609,11 +609,11 @@
       "section_anchor": "5.3 表图编号与版式指标"
     }
   ],
-  "generated_at": "2026-12-18T21:03:44",
+  "generated_at": "2026-12-21T07:34:14",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/02-方法概念解析.md",
     "version": "第 2 版",
-    "fp": "ecda7d31",
+    "fp": "ba0abb4e",
     "lines": 198
   }
 }

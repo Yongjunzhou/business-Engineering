@@ -20,17 +20,17 @@ TOOL = BASE.parents[1]
 REPO = TOOL.parents[1]
 PARSE13 = TOOL / "01-工作脚本" / "01-命令入口" / "01-清单接入.py"
 BIND11 = TOOL / "01-工作脚本" / "01-命令入口" / "11-类型绑定.py"
-GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
-SRC4 = TOOL / "04-步骤清单" / "00-通用指南" / "03-来源清单-模型4.0.json"
-SRC3 = TOOL / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
+GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md"
+SRC4 = TOOL / "04-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
+SRC3 = TOOL / "04-步骤清单" / "00-作业指南" / "01-来源清单-模型3.0.json"
 SRC2 = TOOL / "04-步骤清单" / "00-通用清单.json"
 BIND_DIR = TOOL / "03-判据参数" / "13-类型绑定"
 EXEC_ROOT = TOOL / "04-步骤清单"
 EXPECTED_PER = [9, 4, 5, 8, 8, 9, 4]
 SIX_TYPES = ["内容生成", "过程审查", "文档审查", "规则复核", "决策确认", "机械核对"]
 ROLE_ALLOWED = {"主笔", "主笔派助力代理", "读者", "工具与钩子", "独立审查会话"}
-SRC4_REL = "04-步骤清单/00-通用指南/03-来源清单-模型4.0.json"
-SRC3_REL = "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json"
+SRC4_REL = "04-步骤清单/00-作业指南/03-来源清单-模型4.0.json"
+SRC3_REL = "04-步骤清单/00-作业指南/01-来源清单-模型3.0.json"
 SRC3_FP = "f3314efb"
 SRC2_FP = "4a0ff9f1"
 
@@ -173,7 +173,7 @@ def case_old_lists_kept() -> tuple[bool, str]:
 
 
 def case_audit_admission() -> tuple[bool, str]:
-    """5 清单审计零待办；00 通用指南与 10 报告手册执行清单准入通过。"""
+    """5 清单审计零待办；00 作业指南与 10 报告手册执行清单准入通过。"""
     r1 = run([PARSE13, "审计"])
     out1 = r1.stdout or ""
     ok1 = r1.returncode == 0 and "待办 0" in out1 and "现行 11" in out1

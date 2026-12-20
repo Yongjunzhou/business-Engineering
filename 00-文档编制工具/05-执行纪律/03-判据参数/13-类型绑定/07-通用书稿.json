@@ -11,7 +11,7 @@
   "manual": {
     "path": "00-文档编制工具/00-指南手册/51-通用书稿逐章编制类.md",
     "version": "第 2 版",
-    "fp": "6fe0c652",
+    "fp": "b74f433b",
     "lines": 33
   },
   "step_list_dir": "04-步骤清单/51-通用书稿",
@@ -650,11 +650,11 @@
       "section_anchor": "A.1 类型卡模板"
     }
   ],
-  "generated_at": "2026-12-18T21:03:45",
+  "generated_at": "2026-12-21T07:34:14",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/07-通用书稿.md",
     "version": "第 2 版",
-    "fp": "afda6e7b",
+    "fp": "add33772",
     "lines": 249
   }
 }

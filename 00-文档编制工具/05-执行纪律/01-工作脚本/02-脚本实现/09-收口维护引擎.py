@@ -1177,7 +1177,7 @@ DEFAULT_REG = (TOOL_DIR / "03-判据参数" / "08-规则登记" / "01-规则登�
 DEFAULT_GUIDE = (REPO / "00-文档编制工具" / "02-规则集合"
                  / "04-规则集-防偷懒.md")
 DEFAULT_TEMPLATE_REG = (TOOL_DIR / "03-判据参数" / "03-文档编制" / "02-文档模板.json")
-DEFAULT_MAIN_GUIDE = (REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md")
+DEFAULT_MAIN_GUIDE = (REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md")
 STATUS = ("已覆盖", "未覆盖", "停用")
 
 
@@ -1400,12 +1400,12 @@ def _main_规则对账() -> int:
 
 
 
-GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
-_M3 = TOOL_DIR / "04-步骤清单" / "00-通用指南" / "03-来源清单-模型4.0.json"
+GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md"
+_M3 = TOOL_DIR / "04-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
 if not _M3.is_file():
-    _M3 = TOOL_DIR / "04-步骤清单" / "00-通用指南" / "01-来源清单-模型3.0.json"
+    _M3 = TOOL_DIR / "04-步骤清单" / "00-作业指南" / "01-来源清单-模型3.0.json"
 MANIFEST = _M3
-OUT = TOOL_DIR / "04-步骤清单" / "00-通用指南" / "02-追溯边表.json"
+OUT = TOOL_DIR / "04-步骤清单" / "00-作业指南" / "02-追溯边表.json"
 TYPE_REG = TOOL_DIR / "03-判据参数" / "06-承重件类型" / "01-承重件类型.json"
 RULE_REG = TOOL_DIR / "03-判据参数" / "08-规则登记" / "01-规则登记.json"
 SAMPLE_DIR = TOOL_DIR / "06-试样回归" / "08-规则模型"

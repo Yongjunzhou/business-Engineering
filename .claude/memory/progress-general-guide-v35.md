@@ -1,6 +1,6 @@
 ---
 name: progress-general-guide-v35
-description: 通用指南 v3.5 已定稿并双推 2bf5aa9e；判留两条留 v3.6；收口待用户发起
+description: 作业指南 v3.5 已定稿并双推 2bf5aa9e；判留两条留 v3.6；收口待用户发起
 metadata:
   node_type: memory
   type: project

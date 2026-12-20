@@ -11,7 +11,7 @@
   "manual": {
     "path": "00-文档编制工具/00-指南手册/50-书稿编制手册类.md",
     "version": "第 3 版",
-    "fp": "cba71198",
+    "fp": "2d9d0b8a",
     "lines": 78
   },
   "step_list_dir": "04-步骤清单/50-书稿手册",
@@ -355,11 +355,11 @@
       "section_anchor": "G 风格基线模板"
     }
   ],
-  "generated_at": "2026-12-18T21:03:45",
+  "generated_at": "2026-12-21T07:34:15",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/10-书稿手册.md",
     "version": "第 3 版",
-    "fp": "6cbb10ea",
+    "fp": "b28d29c1",
     "lines": 87
   }
 }

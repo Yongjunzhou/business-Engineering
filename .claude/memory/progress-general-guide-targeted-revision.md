@@ -1,11 +1,11 @@
 ---
 name: progress-general-guide-targeted-revision
-description: 2026-12-07 通用指南定点修订七项，表号顺次，5.11.1 去重，不整本重写
+description: 2026-12-07 作业指南定点修订七项，表号顺次，5.11.1 去重，不整本重写
 metadata:
   type: project
 ---
 
-2026-12-07 用户问通用指南“被多轮修订了，要不要重写一遍”。评估结论：不整本重写，做定点修订。理由：正文 1,147 行、附录 3,674 行，内容一致；问题在章节归位与表号顺序；外部有 143 处精确节号引用，重排节号成本高。用户同意七项方案。
+2026-12-07 用户问作业指南“被多轮修订了，要不要重写一遍”。评估结论：不整本重写，做定点修订。理由：正文 1,147 行、附录 3,674 行，内容一致；问题在章节归位与表号顺序；外部有 143 处精确节号引用，重排节号成本高。用户同意七项方案。
 
 七项与落点：
 
@@ -23,4 +23,4 @@ metadata:
 
 **Why:** 记录“不重写”的评估口径与表号映射，下一轮再谈重写时不必重新勘查。
 
-**How to apply:** 引通用指南这几张表时按新号；若要整本重写，先看本条的评估与 143 处引用的代价。相关：[[doc-tooling-layout]]、[[feedback-general-guide-quality-level]]、[[general-guide-readlog-amendment]]。
+**How to apply:** 引作业指南这几张表时按新号；若要整本重写，先看本条的评估与 143 处引用的代价。相关：[[doc-tooling-layout]]、[[feedback-general-guide-quality-level]]、[[general-guide-readlog-amendment]]。

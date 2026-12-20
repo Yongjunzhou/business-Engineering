@@ -1,6 +1,6 @@
 ---
 name: pending-antilazy-pilot
-description: 下一机任务：继续优化通用指南，再以新版跑一次试跑，量防偷懒措施的实际效果；起点 v3.6
+description: 下一机任务：继续优化作业指南，再以新版跑一次试跑，量防偷懒措施的实际效果；起点 v3.6
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,7 @@ metadata:
   modified: 2026-12-08T10:18:16.009Z
 ---
 
-2026-12-08 通用指南 v3.5／v3.6 收工，用户转到另一台电脑继续。下一任务两段：先按需优化 00 号，再以新版跑一次试跑，看防偷懒措施的效果。
+2026-12-08 作业指南 v3.5／v3.6 收工，用户转到另一台电脑继续。下一任务两段：先按需优化 00 号，再以新版跑一次试跑，看防偷懒措施的效果。
 
 **起点。** 00 号 v3.6、`d9c2693f`；架构清单 v1.17（P-01 至 P-14）。提交 `6eeda1b2`（v3.6）、`1e1dd4c2`（记忆）、`b1bea85c`（收口记忆）；GitHub `business-Engineering` 与 Gitee `business-engineering` 同哈希。v3.5 基线 `408bb3ba` 在 `2bf5aa9e`。
 

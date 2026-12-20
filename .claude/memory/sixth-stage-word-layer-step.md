@@ -1,6 +1,6 @@
 ---
 name: sixth-stage-word-layer-step
-description: 通用指南第六阶段增设单字、量词与指代专扫步骤（2026-12-05 用户提议并落地）
+description: 作业指南第六阶段增设单字、量词与指代专扫步骤（2026-12-05 用户提议并落地）
 metadata:
   node_type: memory
   type: project

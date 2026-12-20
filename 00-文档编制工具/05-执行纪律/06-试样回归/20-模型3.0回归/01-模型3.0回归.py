@@ -27,7 +27,7 @@ HOOK05 = TOOL / "05-钩子脚本" / "05-子代理收工.py"
 HOOK07 = TOOL / "05-钩子脚本" / "07-首动作锁.py"
 CHK05 = TOOL / "01-工作脚本" / "01-命令入口" / "04-五查总跑.py"
 PARSE13 = TOOL / "01-工作脚本" / "01-命令入口" / "01-清单接入.py"
-GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
+GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md"
 
 sys.path.insert(0, str(TOOL / "02-脚本底座"))
 import 模型30  # noqa: E402
@@ -91,7 +91,7 @@ def write_manifest(root: Path, steps: list[dict] | None = None) -> Path:
     data = {
         "kind": "来源清单", "model_version": "3.0", "profile": "doc-authoring",
         "mode": "base",
-        "guide": {"path": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+        "guide": {"path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
                   "fp": "00000000", "section_anchor": ""},
         "confirmed_by": "用户", "confirmed_at": "2026-12-16T09:00:00",
         "count": len(steps or step_manifest()),
@@ -882,8 +882,8 @@ def case_s3_hash_sets() -> tuple[bool, str]:
     f3 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("3.0")}
     f2 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("2.0")}
     f4 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("4.0")}
-    src4 = "04-步骤清单/00-通用指南/03-来源清单-模型4.0.json"
-    src3 = "04-步骤清单/00-通用指南/01-来源清单-模型3.0.json"
+    src4 = "04-步骤清单/00-作业指南/03-来源清单-模型4.0.json"
+    src3 = "04-步骤清单/00-作业指南/01-来源清单-模型3.0.json"
     old_profiles = ("03-判据参数/01-通用指南", "03-判据参数/02-报告手册", "03-判据参数/05-规格数据")
     ok = ("02-脚本底座/模型30.py" in f3 and "02-脚本底座/模型30.py" in f2
           and "02-脚本底座/模型30.py" in f4
@@ -893,18 +893,18 @@ def case_s3_hash_sets() -> tuple[bool, str]:
           and "02-脚本底座/legacy20.py" not in f4
           and src3 in f3 and src3 not in f2 and src3 not in f4
           and src4 in f4 and src4 not in f3 and src4 not in f2
-          and "04-步骤清单/00-通用指南/01-来源清单.json" not in f3 | f2 | f4
+          and "04-步骤清单/00-作业指南/01-来源清单.json" not in f3 | f2 | f4
           and "03-判据参数/09-规则归属/02-旧49步规则归属.json" not in f3
           and "03-判据参数/09-规则归属/02-旧49步规则归属.json" in f2
           and "03-判据参数/09-规则归属/02-旧49步规则归属.json" not in f4
           and not any(x.startswith(old_profiles) for x in f3 | f2 | f4)
           and not any((TOOL / x).exists() for x in old_profiles + (
-              "04-步骤清单/00-通用指南/01-来源清单.json",))
+              "04-步骤清单/00-作业指南/01-来源清单.json",))
           and "04-步骤清单/10-报告手册/03-执行清单.json" not in f2
           and "04-步骤清单/10-报告手册/03-执行清单.json" not in f3
           and not any(x.startswith("03-判据参数/13-类型绑定") for x in f3 | f2 | f4)
-          and "04-步骤清单/00-通用指南/02-追溯边表.json" in f3
-          and "04-步骤清单/00-通用指南/02-追溯边表.json" not in f2)
+          and "04-步骤清单/00-作业指南/02-追溯边表.json" in f3
+          and "04-步骤清单/00-作业指南/02-追溯边表.json" not in f2)
     return ok, f"3.0={len(f3)} 2.0={len(f2)} 4.0={len(f4)}"
 
 
@@ -963,7 +963,7 @@ def case_s3_default_start() -> tuple[bool, str]:
                "--guide", str(GUIDE), "--route-row", "其他",
                "--profile", "doc-authoring", "--batch", "s3b",
                "--task-root", str(root), "--output", str(root_tmp / "out.md"),
-               "--input", "00-文档编制工具/00-指南手册/00-文档编制通用指南.md:1-10"]
+               "--input", "00-文档编制工具/00-指南手册/00-文档编制作业指南.md:1-10"]
         r = run(cmd)
         ok = r.returncode == 0 and (root / "批次状态.json").is_file()
         return ok, f"rc={r.returncode} out={(r.stdout or r.stderr or '').strip()[:160]}"
@@ -1179,7 +1179,7 @@ def case_view_reading_rules() -> tuple[bool, str]:
     import 脚本底座 as B
     reg = B.load_rule_registry()
     rr = reg.get("review_rules") or {}
-    want = [{"file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+    want = [{"file": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
              "clauses": "7.1、7.2、7.3、7.7"},
             {"file": "00-文档编制工具/02-规则集合/03-代理审查.md",
              "clauses": "§3 至 §6、§11、§12"}]
@@ -1199,8 +1199,8 @@ def case_view_reading_rules() -> tuple[bool, str]:
             rs = s.get("required_reading") or []
             paths = [(str(x.get("path")), str(x.get("purpose") or "")) for x in rs]
             has03 = all(any("03-代理审查.md" in p and f"§{k}" in z for p, z in paths) for k in ("3", "4", "5", "6", "11", "12"))
-            has00 = all(any("00-文档编制通用指南.md" in p and f"§7.{k}" in z for p, z in paths) for k in ("1", "2", "3"))
-            has00 = has00 and any("00-文档编制通用指南.md" in p and ("§7.7" in z or "按等级三类审查" in z) for p, z in paths)
+            has00 = all(any("00-文档编制作业指南.md" in p and f"§7.{k}" in z for p, z in paths) for k in ("1", "2", "3"))
+            has00 = has00 and any("00-文档编制作业指南.md" in p and ("§7.7" in z or "按等级三类审查" in z) for p, z in paths)
             if has03 and has00:
                 hits += 1
         return (r.returncode == 0 and all(oks) and len(steps) == 7 and hits == 7,
@@ -1216,7 +1216,7 @@ def case_view_card_blocks() -> tuple[bool, str]:
     spec = _iu.spec_from_file_location("bm30", str(bm_p))
     bm = _iu.module_from_spec(spec)
     spec.loader.exec_module(bm)
-    mp = TOOL / "04-步骤清单" / "00-通用指南" / "03-来源清单-模型4.0.json"
+    mp = TOOL / "04-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
     if not mp.is_file():
         return False, "缺来源清单"
     man = json.loads(mp.read_text(encoding="utf-8"))
@@ -1332,7 +1332,7 @@ def case_view_receipt_write_and_five_check() -> tuple[bool, str]:
     try:
         sd = root / "1"
         ready_step(root, phase="可产出")
-        mp = TOOL / "04-步骤清单" / "00-通用指南" / "03-来源清单-模型4.0.json"
+        mp = TOOL / "04-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
         man = json.loads(mp.read_text(encoding="utf-8"))
         step1 = next(s for s in man["steps"] if str(s.get("id")) == "1")
         import importlib.util as _iu
@@ -1393,8 +1393,8 @@ def case_manifest_audit_and_admission() -> tuple[bool, str]:
     audit_ok = r1.returncode == 0 and "待办 0" in (r1.stdout or "")
     if not audit_ok:
         return False, f"审计 rc={r1.returncode} {(r1.stdout or r1.stderr)[-120:]}"
-    src = TOOL / "04-步骤清单" / "00-通用指南" / "03-来源清单-模型4.0.json"
-    chk = TOOL / "04-步骤清单" / "00-通用指南" / "准入清单.json"
+    src = TOOL / "04-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
+    chk = TOOL / "04-步骤清单" / "00-作业指南" / "准入清单.json"
     r2 = run([str(PARSE13), "准入", "--guide", str(GUIDE), "--manifest", str(src),
               "--checklist", str(chk), "--json"])
     return (r2.returncode == 0, f"准入 rc={r2.returncode} {(r2.stdout or r2.stderr)[-120:]}")

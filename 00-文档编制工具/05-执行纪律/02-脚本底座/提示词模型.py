@@ -78,11 +78,11 @@ META_Q = re.compile(
 META_ASK = re.compile(
     r"(怎么|为什么|为何|怎么没有|没有提示|是不是|是否|有没有|怎么办)")
 
-# 本机制只在用户明确说明依据通用指南编制文档时启用，例如「依据通用指南编制xxx」；
+# 本机制只在用户明确说明依据作业指南编制文档时启用，例如「依据作业指南编制xxx」；
 # 其他说法（依据别的手册、单说编制文档、普通修订）不启用。
 EXPLICIT_GUIDE_TRIGGER = re.compile(
     r"(?:依据|根据|按照|遵照|参照|依照|按|照|依)\s*"
-    r"(?:00\s*号\s*|00-)?[《【]?\s*(?:文档编制)?通用指南(?:\.md)?\s*[》】]?"
+    r"(?:00\s*号\s*|00-)?[《【]?\s*(?:文档编制)?作业指南(?:\.md)?\s*[》】]?"
     r"[，,]?\s*(?:的要求|要求|规定)?\s*"
     r"[^，。；\n]{0,20}?"
     r"(?:来|去|严格|逐条|按要求)?\s*"
@@ -120,7 +120,7 @@ GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
 
 # 指南名称词到手册文件的映射；编号写法另由目录扫描解析。
 GUIDE_ALIASES = (
-    (re.compile(r"通用指南|文档编制通用指南|00\s*号"), "00"),
+    (re.compile(r"作业指南|文档编制作业指南|00\s*号"), "00"),
     (re.compile(r"路由说明|路由"), "01"),
     (re.compile(r"通用模型|文档编制通用模型"), "05"),
     (re.compile(r"落地方案"), "07"),
@@ -256,7 +256,7 @@ def read_approved_list() -> dict:
 
 
 def write_mechanism_state(session_id: str = "", prompt: str = "") -> dict:
-    """记下本会话已由「依据通用指南编制文档」原话启用本机制。"""
+    """记下本会话已由「依据作业指南编制文档」原话启用本机制。"""
     rec = {
         "session_id": str(session_id or ""),
         "prompt_sha": hashlib.sha256(str(prompt or "").encode("utf-8")).hexdigest()[:16],
@@ -289,13 +289,13 @@ def clear_mechanism_state() -> None:
 
 
 def mechanism_enabled(session_id: str) -> bool:
-    """本机制只在用户明确说依据通用指南编制文档后、且只对该会话启用。"""
+    """本机制只在用户明确说依据作业指南编制文档后、且只对该会话启用。"""
     rec = read_mechanism_state()
     return bool(rec) and str(rec.get("session_id") or "") == str(session_id or "")
 
 
 def is_guide_authoring_trigger(prompt: str) -> bool:
-    """用户原话明确说依据通用指南编制文档，如「依据通用指南编制xxx」。"""
+    """用户原话明确说依据作业指南编制文档，如「依据作业指南编制xxx」。"""
     return bool(EXPLICIT_GUIDE_TRIGGER.search(clean_prompt(prompt)))
 
 
@@ -553,8 +553,8 @@ def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
     route_row = "其他"
     if got:
         bdata, bp = got
-        guide = "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
-        gname = "00 号《文档编制通用指南》"
+        guide = "00-文档编制工具/00-指南手册/00-文档编制作业指南.md"
+        gname = "00 号《文档编制作业指南》"
         route = bdata.get("route") or {}
         route_row = str(route.get("row") or route.get("type_name") or "")
         binding = {
@@ -567,8 +567,8 @@ def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
         }
     elif not guide:
         # 类型不明的「其他」行无绑定：以 00 号为主指南，由主笔开工时填七样参数与阶段产出表。
-        guide = "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
-        gname = "00 号《文档编制通用指南》"
+        guide = "00-文档编制工具/00-指南手册/00-文档编制作业指南.md"
+        gname = "00 号《文档编制作业指南》"
     doc_abs, doc_show = infer_doc(prompt, cwd)
     m = re.search(r"(?:名称为|名称是|报告名[为是]?)\s*([^，。；\n]+)", text)
     if m:
@@ -671,7 +671,7 @@ def start_batch(rec: dict) -> list[str]:
             manifest = cands[0] if cands else None
         if manifest is None and route_row == "其他":
             from 脚本底座 import step_list_dir
-            g00 = ROOT / "00-文档编制工具" / "00-指南手册" / "00-文档编制通用指南.md"
+            g00 = ROOT / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md"
             for name in ("03-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
                 cand = step_list_dir(g00) / name
                 if cand.is_file():

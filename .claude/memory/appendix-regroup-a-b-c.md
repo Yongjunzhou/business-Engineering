@@ -1,6 +1,6 @@
 ---
 name: appendix-regroup-a-b-c
-description: 通用指南附录整合为 A 模板包、B 阶段卡成品、C 运行件，D 留给过程文档模板（2026-12-05 用户定）
+description: 作业指南附录整合为 A 模板包、B 阶段卡成品、C 运行件，D 留给过程文档模板（2026-12-05 用户定）
 metadata:
   node_type: memory
   type: project

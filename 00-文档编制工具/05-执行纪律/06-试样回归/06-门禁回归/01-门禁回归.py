@@ -51,7 +51,7 @@ def make_root(active: bool = False) -> Path:
             json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
         step = root / "4.4"
         d1 = step / "D-1-1-研读记录-4.4.md"
-        guide_path = REPO / "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
+        guide_path = REPO / "00-文档编制工具/00-指南手册/00-文档编制作业指南.md"
         guide_text = guide_path.read_text(encoding="utf-8")
         glines = guide_text.splitlines()
         gline = next(i for i, ln in enumerate(glines, 1)
@@ -97,7 +97,7 @@ def make_root(active: bool = False) -> Path:
             "| 11 | 反例说明 | 落实与例 | 本件 §四 | 齐备 |\n\n"
             "| 项目编号 | 材料名称 | 文件版本 | 文件路径 | 读到行号 | 阅读深度 | 元文件或工作件 | 支撑段落 | 要求或长相 |\n"
             "|---|---|---|---|---|---|---|---|---|\n"
-            f"| R-01 | 通用指南 | v1 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | 逐字 | 元文件 | 7.4.4 | 整篇重做 |\n\n"
+            f"| R-01 | 作业指南 | v1 | 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {gline} | 逐字 | 元文件 | 7.4.4 | 整篇重做 |\n\n"
             "| 项目编号 | 依据条款 | 理解起止 | 产出起止 | 落实位置 |\n"
             "|---|---|---|---|---|\n"
             "| U-01 | 7.4.4 | 10:00 | 10:01 | 本件 §四 |\n\n"
@@ -120,15 +120,15 @@ def make_root(active: bool = False) -> Path:
             "| P-03 | D-1-3 | 5.4 | 结果有起止 | Q-04 | 结果落点可开 | 结果无时间 |\n\n"
             "| 项目编号 | 文件路径 | 读到行号 | 指纹前八位 | read_id | 阅读起止 | 理解起止 | 原文引句 |\n"
             "|---|---|---|---|---|---|---|---|\n"
-            f"| Q-01 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
+            f"| Q-01 | 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {gline} | "
             f"{gfp} | r1 | 10:00 | 10:00 | {gline_text} |\n"
             f"| Q-02 | 00-文档编制工具/02-规则集合/01-文风优化.md | {w134} | {wfp} | "
             "r2 | 10:00 | 10:00 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
             f"| Q-03 | 00-文档编制工具/02-规则集合/01-文风优化.md | {w261} | {wfp} | "
             "r3 | 10:00 | 10:00 | 本节管词层，要在全篇一次扫净。 |\n"
-            f"| Q-04 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {qspan} | "
+            f"| Q-04 | 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {qspan} | "
             f"{gfp} | r4 | 10:00 | 10:00 | {qline_text} |\n"
-            f"| Q-05 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {h81}-{h88 - 1} | "
+            f"| Q-05 | 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {h81}-{h88 - 1} | "
             f"{gfp} | r5 | 10:00 | 10:00 | {q81} |\n"
             f"| Q-06 | 00-文档编制工具/02-规则集合/03-代理审查.md | {r3}-{rpart2 - 1} | "
             f"{rfp} | r6 | 10:00 | 10:00 | {q03} |\n",
@@ -140,7 +140,7 @@ def make_root(active: bool = False) -> Path:
             "| A-01 | 重做正文 | 7.4.4 | 正文初稿 | 7.4.4 | 主笔 |\n\n"
             "| 项目编号 | 输入文档 | 起止行 | 用途 | read_id |\n"
             "|---|---|---|---|---|\n"
-            f"| I-01 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {gline} | "
+            f"| I-01 | 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {gline} | "
             "本步判据 | r1 |\n",
             encoding="utf-8")
         d3 = step / "D-1-3-结果记录-4.4.md"
@@ -162,7 +162,7 @@ def make_root(active: bool = False) -> Path:
         fp4 = hashlib.sha256((step / "D-1-4-审核记录-4.4.md").read_bytes()).hexdigest()[:8]
         fp6 = hashlib.sha256((step / "D-1-6-展示记录-4.4.md").read_bytes()).hexdigest()[:8]
         fp_guide = hashlib.sha256(
-            (REPO / "00-文档编制工具/00-指南手册/00-文档编制通用指南.md").read_bytes()
+            (REPO / "00-文档编制工具/00-指南手册/00-文档编制作业指南.md").read_bytes()
         ).hexdigest()[:8]
         d5 = step / "D-1-5-分项展示-4.4.md"
         d5.write_text(
@@ -173,7 +173,7 @@ def make_root(active: bool = False) -> Path:
             f"| 3 | D-1-3 | D-1-3-结果记录-4.4.md | {fp3} |\n"
             f"| 4 | D-1-4 | D-1-4-审核记录-4.4.md | {fp4} |\n"
             f"| 5 | D-1-6 | D-1-6-展示记录-4.4.md | {fp6} |\n"
-            f"| 6 | 约束本件的规则与范例 | 00-文档编制工具/00-指南手册/00-文档编制通用指南.md | {fp_guide} |\n",
+            f"| 6 | 约束本件的规则与范例 | 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {fp_guide} |\n",
             encoding="utf-8")
         ev = [
             ("D-1-2-计划清单-4.4.md", 0, "计划", "09:59:59"),
@@ -185,7 +185,7 @@ def make_root(active: bool = False) -> Path:
         ]
         reads = [
             {"event": "read", "step": "4.4", "read_id": "r1",
-             "file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+             "file": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
              "lines": str(gline), "intent": "写作前研读", "fp": gfp,
              "quote": gline_text,
              "ts": "2026-01-01 09:58:00"},
@@ -200,12 +200,12 @@ def make_root(active: bool = False) -> Path:
              "quote": "本节管词层，要在全篇一次扫净。",
              "ts": "2026-01-01 09:58:02"},
             {"event": "read", "step": "4.4", "read_id": "r4",
-             "file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+             "file": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
              "lines": qspan, "intent": "写作前研读", "fp": gfp,
              "quote": qline_text,
              "ts": "2026-01-01 09:58:03"},
             {"event": "read", "step": "4.4", "read_id": "r5",
-             "file": "00-文档编制工具/00-指南手册/00-文档编制通用指南.md",
+             "file": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
              "lines": f"{h81}-{h88 - 1}", "intent": "写作前研读", "fp": gfp,
              "quote": q81, "ts": "2026-01-01 09:58:04"},
             {"event": "read", "step": "4.4", "read_id": "r6",

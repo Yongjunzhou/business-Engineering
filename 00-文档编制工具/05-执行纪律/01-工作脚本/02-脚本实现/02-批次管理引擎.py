@@ -352,7 +352,7 @@ def _main_开工() -> int:
         print(f"指南不存在：{guide}")
         return 2
 
-    guide_is_00 = guide.stem == "00-文档编制通用指南"
+    guide_is_00 = guide.stem == "00-文档编制作业指南"
     binding_data = None
     if args.binding:
         bp = Path(args.binding)
@@ -2611,7 +2611,7 @@ def _main_拟案() -> int:
         print("无待拟案原话：先由提示词前置钩子记下原话，或传 --prompt")
         return 2
     if not is_guide_authoring_trigger(prompt):
-        print("本机制只在用户明确说明依据通用指南编制文档时启用，如「依据通用指南编制xxx」；其他情况不用。")
+        print("本机制只在用户明确说明依据作业指南编制文档时启用，如「依据作业指南编制xxx」；其他情况不用。")
         return 2
     kind = str(args.kind or "编制").strip()
     if kind == "维护":
@@ -2660,8 +2660,8 @@ def _main_拟案() -> int:
         print(str(exc))
         return 2
 
-    guide = "00-文档编制工具/00-指南手册/00-文档编制通用指南.md"
-    gname = "00 号《文档编制通用指南》"
+    guide = "00-文档编制工具/00-指南手册/00-文档编制作业指南.md"
+    gname = "00 号《文档编制作业指南》"
     binding = {}
     route_row = "其他"
     if choice:

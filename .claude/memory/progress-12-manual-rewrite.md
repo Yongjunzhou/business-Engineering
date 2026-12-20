@@ -28,6 +28,6 @@ metadata:
 
 ## 沿革
 
-第 2 版（2026-12-06，良好）以通用指南七阶重写，970 行，提交 `1caa065`。第 3 版在其上按 10 号第 2 版对齐。
+第 2 版（2026-12-06，良好）以作业指南七阶重写，970 行，提交 `1caa065`。第 3 版在其上按 10 号第 2 版对齐。
 
 相关：[[doc-tooling-layout]]、[[guide-appendix-requirement]]、[[quality-level-step-review]]、[[feedback-stop-only-by-stop-list]]
