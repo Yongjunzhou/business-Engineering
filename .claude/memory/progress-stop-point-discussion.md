@@ -15,4 +15,4 @@ metadata:
 
 **2026-12-20 阶段 2 至 4 完成（工作区未提交，待确认人过目）**：新增 `02-脚本底座/停点议单.py`（解析、形式检查、闭合检查、处置检查与停点卡渲染，全中文注释）；`legacy20.grade_stop_gate` 模型 4.0 分支出带议单指针、议项数、轮次与状态的新卡；`批次管理 答复` 子命令、`确认` 闭合检查与 `发卡` 待处置回送重出；`07-形式扫描.py 议单形式`；命令映射增两子命令；`02-文档模板.json` 增 D-4-11（22 条）、`01-承重件类型.json` 增停点议单并升版本 7；绑定源件 02 与准入清单改十二列，binding 02 的 binding_source.fp 改 `ecda7d31`。重出 03-来源清单-模型4.0.json（guide.fp `5ef97c29`、清单指纹 `9851e563`、07 输入 `d29034b8`）、十类执行清单与追溯边表；执行纪律哈希 4.0 `da60d2f01ac73a4f`、3.0 `d08b43f2db6d7f72`、2.0 `52f5c50b3f55b967`；在途批次 exec_hash 迁到新值并记两条 hash_migrate。回归：22-模型4.0 13/13（增停点议单四例）、20-模型3.0 34/34、全套 41/41、类型绑定 10/10、清单审计 0 待办、规则对账与追溯核对 PASS。
 
-**下一步**：等用户过目后提交（不推送）；若发现问题按阶段回改并重出清单重算哈希。相关：[[feedback-stop-only-by-stop-list]]、[[feedback-affirmative-words]]、[[feedback-no-substitute-decisions]]、[[progress-guide-rewrite-handoff]]。
+**收口**：用户 2026-12-20 过目「暂时没有问题」，已提交 `5f1454576f7d65a15c3247ba389a30dd6bc170ee`，未推送。相关：[[feedback-stop-only-by-stop-list]]、[[feedback-affirmative-words]]、[[feedback-no-substitute-decisions]]、[[progress-guide-rewrite-handoff]]。
