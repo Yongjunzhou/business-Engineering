@@ -322,34 +322,9 @@ def _main_开工() -> int:
     args = ap.parse_args()
 
     if args.mode in ("编辑型", "审阅型"):
-        task_root = Path(args.task_root).resolve()
-        if red_cards_open(task_root):
-            print("有未闭合红牌；不开工")
-            return 2
-        sid = session_id()
-        work_item_id = f"{args.batch}-{args.mode}"
-        new_work_item(task_root, work_item_id, args.output, args.mode, args.batch, sid)
-        state = {
-            "active": True,
-            "owner": {"session_id": sid, "pid": os.getpid(),
-                      "started_at": datetime.now().strftime("%Y-%m-%d %H:%M")},
-            "batch": args.batch,
-            "work_item": work_item_id,
-            "focus": work_item_id,
-            "mode": args.mode,
-            "task_root": str(task_root),
-            "current_step": "",
-            "step_dir": "",
-            "allowed_outputs": [],
-            "stop_attempts": 0,
-            "passed": False,
-            "model_version": "2.0",
-            "exec_hash": execution_discipline_hash("2.0"),
-        }
-        atomic_write_text(task_root / "批次状态.json",
-                          json.dumps(state, ensure_ascii=False, indent=2))
-        print(f"已轻量开工：{args.batch}；工作项 {work_item_id}（{args.mode}）；不建步骤卡")
-        return 0
+        print(f"{args.mode}轻量开工已停用：现行只支持编制型开工；"
+              "编辑型与审阅型尚未接入模型 4.0，不建批次状态")
+        return 2
 
     guide = Path(args.guide)
     if not guide.is_absolute():
@@ -444,6 +419,7 @@ def _main_开工() -> int:
         print("步骤执行清单不是合法 JSON")
         return 1
     has_type_binding = isinstance(manifest.get("type_binding"), dict)
+    mv = str(manifest.get("model_version") or "2.0")
     profile_path_rel = profile.get("name", args.profile)
     if has_type_binding:
         eff_path = manifest_path.parent / "04-有效档型.json"
@@ -548,8 +524,9 @@ def _main_开工() -> int:
 
     rework_range: list[str] = []
     if args.steps:
-        if not (args.reason.strip() and args.confirmer.strip()):
-            print("返工范围须 --confirmer 与 --reason；不签不放")
+        problem = _signer_problem(args)
+        if problem:
+            print("返工范围须 --confirmer 与 --reason；" + problem + "；不签不放")
             return 2
         ids = [str(s["id"]) for s in steps]
         for part in [p.strip() for p in args.steps.split(",") if p.strip()]:
@@ -575,6 +552,13 @@ def _main_开工() -> int:
     if not budget:
         print(f"不开工：{why}")
         return 1
+    if mv == "4.0":
+        from 提示词模型 import check_seven
+        missing7 = check_seven(task_root)
+        if missing7:
+            print("七件缺 " + "、".join(missing7) + "；七件缺一件不开工；"
+                  "先按 00 号 4.7 补入口文件")
+            return 1
     sid = session_id()
     if red_cards_open(task_root):
         print("有未闭合红牌；不开工")
@@ -619,8 +603,9 @@ def _main_开工() -> int:
             print("要接管，加 --takeover --confirmer <名> --reason <由>；"
                   "先跑 批次管理 查看。")
             return 2
-        if not (args.confirmer.strip() and args.reason.strip()):
-            print("接管须 --confirmer 与 --reason")
+        problem = _signer_problem(args)
+        if problem:
+            print("接管须 --confirmer 与 --reason；" + problem)
             return 2
         Ledger(task_root / "开关台账.jsonl").append({
             "event": "takeover", "batch": args.batch, "session": sid,
@@ -637,9 +622,10 @@ def _main_开工() -> int:
             print(f"步骤执行清单里没有步 {args.step}")
             return 1
         if first and str(step["id"]) != str(first["id"]):
-            if not (args.reason.strip() and args.confirmer.strip()):
+            problem = _signer_problem(args)
+            if problem:
                 print(f"步 {step['id']} 不是第一个未过的步 {first['id']}；"
-                      f"跳步须 --confirmer 与 --reason")
+                      f"跳步须 --confirmer 与 --reason；{problem}")
                 return 2
             Ledger(task_root / "开关台账.jsonl").append({
                 "event": "skip", "batch": args.batch, "from": str(first["id"]),
@@ -672,8 +658,9 @@ def _main_开工() -> int:
     primary_action = (args.primary_action or step.get("primary_action")
                       or args.action or step.get("action", ""))
     inputs = args.input or step.get("inputs", [])
-    if not inputs and not args.force:
-        print(f"步 {step['id']} 没有输入行段；补 --input 或加 --force")
+    readings = step.get("required_reading") or []
+    if not inputs and not readings and not args.force:
+        print(f"步 {step['id']} 没有输入行段与必读依据；补 --input、--force 或重跑 清单接入 解析")
         return 1
 
     step_dir = task_root / (args.work_dir or step.get("work_dir") or str(step["id"]))
@@ -764,44 +751,37 @@ def _main_开工() -> int:
     if grade not in GRADE_STOP_LEVELS:
         print(f"入口页等级写法不合：{grade}；开工等级取一般、合格、良好、优秀、优加；不开工")
         return 1
+    if grade in ("优秀", "优加") and not _grade_basis_recorded(task_root):
+        print(f"等级{grade}须确认人先登记 等级与依据 实名确认；"
+              "运行 批次管理 确认 --kind grade_basis --artifact <入口文件> --answer <原话> 再开工")
+        return 1
     stop_list_path = ""
     stop_set: list[str] = []
-    stop_data = None
-    mapped = None
-    if grade in GRADE_STOP_LEVELS:
-        stop_data = read_stop_list(task_root)
-        if stop_data["errors"]:
-            print("停点清单不可用：" + "；".join(stop_data["errors"]))
-            return 1
-        mapped = map_stop_rows(manifest, stop_data["rows"])
-        stop_set = grade_stop_set(manifest, grade)
-        listed = {
-            str(r.get("step_id") or "") for r in mapped
-            if r.get("step_id") and "停" in str(r.get("停点判定") or "")
-            and str(r.get("类型") or "") not in ("开工确认", "例外")
-        }
-        missing = [x for x in stop_set if x not in listed]
-        if missing:
-            print(f"停点清单缺{grade}级停点步：" + "、".join(missing))
-            return 1
-        stop_list_path = str(write_stop_list(
-            task_root, mapped, stop_data["source"], stop_data["source_fp"], grade))
+    stop_data = read_stop_list(task_root)
+    if stop_data["errors"]:
+        print("停点清单不可用：" + "；".join(stop_data["errors"]))
+        return 1
+    mapped = map_stop_rows(manifest, stop_data["rows"])
+    stop_set = grade_stop_set(manifest, grade)
+    listed = {
+        str(r.get("step_id") or "") for r in mapped
+        if r.get("step_id") and "停" in str(r.get("停点判定") or "")
+        and str(r.get("类型") or "") not in ("开工确认", "例外")
+    }
+    missing = [x for x in stop_set if x not in listed]
+    if missing:
+        print(f"停点清单缺{grade}级停点步：" + "、".join(missing))
+        return 1
+    stop_list_path = str(write_stop_list(
+        task_root, mapped, stop_data["source"], stop_data["source_fp"], grade))
     if segment_required:
         if not args.confirmer.strip() or args.confirmer.strip() == "确认人":
             print("段授权须实名确认人；--confirmer 写姓名再开工")
             return 1
-        if stop_data is None:
-            stop_data = read_stop_list(task_root)
-            if stop_data["errors"]:
-                print("停点清单不可用：" + "；".join(stop_data["errors"]))
-                return 1
-            mapped = map_stop_rows(manifest, stop_data["rows"])
         gaps = stop_list_gaps(manifest, mapped, grade)
         if gaps:
             print("停点清单与清单对不上：" + "；".join(gaps))
             return 1
-        stop_list_path = stop_list_path or str(write_stop_list(
-            task_root, mapped, stop_data["source"], stop_data["source_fp"], grade))
         end = segment_end(manifest, str(step["id"]), grade)
         if not end:
             print("清单没有可用的段终点")
@@ -825,7 +805,6 @@ def _main_开工() -> int:
                    evidence=stop_data["source_fp"])
 
     owner = {"session_id": sid, "pid": os.getpid(), "started_at": now}
-    mv = str(manifest.get("model_version") or "2.0")
     state = {
         "active": True,
         "owner": owner,
@@ -2296,6 +2275,36 @@ def _confirmer_problem(confirmer: str) -> str:
     if confirmer in ("确认人", "待", "无") or any(x in confirmer for x in bad_conf):
         return f"确认人不是实名确认人：{confirmer}；自填确认不成立"
     return ""
+
+
+def _signer_problem(args) -> str:
+    """核 --reason 与实名确认人；返回空串表示通过。"""
+    if not str(args.reason or "").strip():
+        return "缺 --reason"
+    return _confirmer_problem(str(args.confirmer or "").strip())
+
+
+def _grade_basis_recorded(task_root: Path) -> bool:
+    """优秀与优加开工前须有确认人的等级与依据实名确认，结果件指纹对现行入口文件。"""
+    entry = find_entry_file(task_root)
+    if not entry or not entry.is_file():
+        return False
+    try:
+        efp = hashlib.sha256(entry.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
+    except Exception:
+        return False
+    for rec in read_jsonl(Path(task_root) / "确认事件.jsonl"):
+        if rec.get("event") != "confirm" or str(rec.get("kind") or "") != "grade_basis":
+            continue
+        if _confirmer_problem(str(rec.get("confirmer") or "")):
+            continue
+        ans = str(rec.get("answer") or "").strip()
+        if not (approved(ans) or re.match(
+                r"^(是|好|好的|可以|同意|开工|确认|行|开始|开始改|ok|OK)[。！!，,\s]*$", ans)):
+            continue
+        if str(rec.get("artifact_fp") or "") == efp:
+            return True
+    return False
 
 
 def _write_json(path: Path, data: dict) -> None:

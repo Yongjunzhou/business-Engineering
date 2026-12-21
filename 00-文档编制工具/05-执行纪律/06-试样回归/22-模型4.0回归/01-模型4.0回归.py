@@ -445,6 +445,127 @@ def case_agenda_form_scan() -> tuple[bool, str]:
         return ok, f"ok={r0.returncode} bad={r1.returncode} miss={r2.returncode}"
 
 
+def _open_fixture(grade: str = "良好", *, drop_risk: bool = False) -> Path:
+    root = Path(tempfile.mkdtemp(prefix="v4-open-")).resolve()
+    (root / "10-入口").mkdir()
+    fp = hashlib.sha256(GUIDE.read_bytes()).hexdigest()[:8]
+    stops = {"良好": ["1", "7"], "优秀": ["1", "3", "7"]}[grade]
+    stop_rows = "\n".join(
+        f"| {s} | {'最终验收' if s == '7' else '中间停点'} | 停 | | 确认人 | 展示 | 无 | "
+        f"停点台账 | {'验收' if s == '7' else '关口'} | | |" for s in stops)
+    risk_row = "| 风险登记 | 见下表 风险登记 |\n" if not drop_risk else ""
+    risk_sec = "" if drop_risk else (
+        "## 风险登记\n\n| 项目 | 内容 |\n|---|---|\n"
+        "| 风险级 | 中 |\n| 依据 | 测试 |\n| 确认人 | 测试人 |\n\n")
+    (root / "10-入口" / "00-入口文件.md").write_text(
+        "# 入口文件\n\n## 表A-1 入口页\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+        "| 所写文档 | 测试文档 |\n| 七样参数 | 见下表 七样参数 |\n"
+        "| 阶段产出表 | 见下表 阶段产出表 |\n| 依据登记 | 见下表 依据登记 |\n"
+        "| 等级登记 | 见下表 等级登记 |\n" + risk_row +
+        "| 停点清单 | 见下表 停点清单 |\n"
+        f"| 预算与范围 | 可用时间：1 天；可验证步数：7；质量上限：{grade} |\n"
+        "| 步骤清单冻结回执 | 见下表 步骤清单冻结回执 |\n\n"
+        "## 七样参数\n\n| 参数名称 | 填写内容 |\n|---|---|\n"
+        "| 所写文档 | 测试文档 |\n| 上位依据 | 00 号作业指南 |\n"
+        "| 原料 | 无 |\n| 结构模板 | 研究报告模板 |\n| 角色 | 主笔、确认人 |\n"
+        "| 特有判据 | 无 |\n| 裁剪 | 无 |\n\n"
+        "## 阶段产出表\n\n| 阶段 | 交付内容 | 存放位置 | 判定依据 | 证据材料 |\n"
+        "|---|---|---|---|---|\n| 1 目的确立 | 题旨与依据 | 工作件 | 6.1 | 展示件 |\n\n"
+        "## 依据登记\n\n| 文件名 | 版本 | 指纹 | 登记时间 |\n|---|---|---|---|\n"
+        f"| 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | 现行 | {fp} | 2026-12-21 |\n\n"
+        "## 等级登记\n\n| 项目 | 内容 |\n|---|---|\n"
+        f"| 质量等级 | {grade} |\n| 依据 | 测试 |\n| 确认人 | 测试人 |\n\n" +
+        risk_sec +
+        "## 停点清单\n\n| 位置 | 类型 | 停点判定 | 停点集合 | 触发条件 | 确认角色 | "
+        "展示内容 | 议单 | 记录落点 | 授权事件 | 实名记录 | 结果件指纹 |\n"
+        "|---|---|---|---|---|---|---|---|---|---|---|---|\n" + stop_rows + "\n\n"
+        "## 步骤清单冻结回执\n\n| 项目 | 内容 |\n|---|---|\n"
+        "| 清单 | 04-步骤清单/11-研究报告/03-执行清单.json |\n"
+        f"| 清单指纹 | {_norm_sha8(EXEC_ROOT / '11-研究报告' / '03-执行清单.json')} |\n"
+        "| 确认人 | 测试人 |\n| 确认日期 | 2026-12-21 |\n", encoding="utf-8")
+    return root
+
+
+def _open_cmd(root: Path, *extra, confirmer: str | None = "用户"):
+    cmd = [TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py", "开工",
+           "--guide", GUIDE, "--route-row", "研究报告",
+           "--binding", BIND_DIR / "01-研究报告.json", "--profile", "doc-authoring",
+           "--batch", "v4open", "--task-root", root,
+           "--output", root / "产出文档.md",
+           "--manifest", EXEC_ROOT / "11-研究报告" / "03-执行清单.json"]
+    if confirmer is not None:
+        cmd += ["--confirmer", confirmer]
+    return cmd + list(extra)
+
+
+def case_open_gates_v4() -> tuple[bool, str]:
+    """开工关：七件缺件拒、优秀须等级与依据实名确认、确认人实名、必读依据代输入、轻量开工停用。"""
+    errs = []
+    roots = []
+    try:
+        r = _open_fixture()
+        roots.append(r)
+        c1 = _run_batch(*_open_cmd(r)[1:])
+        if c1.returncode != 0:
+            errs.append(f"良好好七件齐应开工，实际 {c1.returncode} {(c1.stdout or '').strip()[:80]}")
+
+        r2 = _open_fixture(drop_risk=True)
+        roots.append(r2)
+        c2 = _run_batch(*_open_cmd(r2, "--force")[1:])
+        if not (c2.returncode == 1 and "七件缺 风险登记" in (c2.stdout or "")):
+            errs.append(f"缺风险登记应拒，实际 {c2.returncode}")
+
+        r3 = _open_fixture(grade="优秀")
+        roots.append(r3)
+        c3 = _run_batch(*_open_cmd(r3, "--force")[1:])
+        if not (c3.returncode == 1 and "等级与依据" in (c3.stdout or "")):
+            errs.append(f"优秀无确认应拒，实际 {c3.returncode}")
+
+        r4 = _open_fixture(grade="优秀")
+        roots.append(r4)
+        entry = r4 / "10-入口" / "00-入口文件.md"
+        rc = _run_batch("确认", "--task-root", r4, "--step-dir", entry.parent,
+                        "--confirmer", "张三", "--kind", "grade_basis",
+                        "--artifact", entry, "--answer", "是", "--note", "等级确认")
+        c4 = _run_batch(*_open_cmd(r4, "--force")[1:])
+        if not (rc.returncode == 0 and c4.returncode == 0):
+            errs.append(f"优秀经确认应开工，确认 {rc.returncode} 开工 {c4.returncode}")
+
+        r5 = _open_fixture()
+        roots.append(r5)
+        c5 = _run_batch("开工", "--guide", GUIDE, "--batch", "v4open",
+                        "--task-root", r5, "--output", r5 / "x.md", "--mode", "编辑型")
+        if not (c5.returncode == 2 and "轻量开工已停用" in (c5.stdout or "")):
+            errs.append(f"编辑型轻量开工应拒，实际 {c5.returncode}")
+
+        r6 = _open_fixture()
+        roots.append(r6)
+        c6 = _run_batch(*_open_cmd(r6, "--force", "--steps", "1-2",
+                                   "--reason", "返工", confirmer=None)[1:])
+        if not (c6.returncode == 2 and "不是实名确认人" in (c6.stdout or "")):
+            errs.append(f"返工占位确认人应拒，实际 {c6.returncode}")
+
+        r7 = _open_fixture(grade="优秀")
+        roots.append(r7)
+        import 提示词模型 as PM  # noqa: E402
+        rec = {"guide": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+               "doc_abs": str(r7 / "产出文档.md"), "task_root": str(r7),
+               "batch": "v4hook", "level": "优秀", "kind": "编制",
+               "route_row": "研究报告", "profile": "doc-authoring",
+               "binding": {"binding_path":
+                           "00-文档编制工具/05-执行纪律/03-判据参数/13-类型绑定/01-研究报告.json"}}
+        lines = PM.start_batch(rec, "是")
+        ev = r7 / "确认事件.jsonl"
+        ok7 = (any("开工成功" in x for x in lines) and ev.is_file()
+               and "grade_basis" in ev.read_text(encoding="utf-8"))
+        if not ok7:
+            errs.append(f"钩子路径优秀应登记等级确认并开工，{lines[:1]}")
+        return not errs, "; ".join(errs[:4])
+    finally:
+        for root in roots:
+            shutil.rmtree(root, ignore_errors=True)
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -460,6 +581,7 @@ def main() -> int:
         ("11 停点讨论六步：待议不签、答复、回送第二轮、签闭", case_stop_discussion_rounds),
         ("12 模型 4.0 停点卡带议单指针、议项数、轮次与状态", case_stop_gate_v4_card),
         ("13 议单形式扫描：正样过，坏状态与缺表被拦", case_agenda_form_scan),
+        ("14 开工关：七件缺件、优秀授权、确认人实名、必读依据代输入、轻量开工停用", case_open_gates_v4),
     ]
     bad = 0
     for name, fn in cases:

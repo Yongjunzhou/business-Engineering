@@ -75,7 +75,7 @@ def main() -> int:
             if missing:
                 print("入口预检：七件缺 " + "、".join(missing) + "；未开工。")
                 return 0
-            for line in start_batch(pend):
+            for line in start_batch(pend, prompt):
                 print(line)
             clear_pending()
             return 0

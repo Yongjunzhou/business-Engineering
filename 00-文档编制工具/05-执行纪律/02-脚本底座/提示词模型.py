@@ -17,7 +17,10 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from 脚本底座 import atomic_write_text, find_entry_file, run_checks, sha8, manifest_path_for_binding  # noqa: E402
+from 脚本底座 import (  # noqa: E402
+    atomic_write_text, find_entry_file, manifest_path_for_binding, parse_tables,
+    read_text, run_checks, sha8,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -446,14 +449,117 @@ def entry_file(task_root: Path) -> Path | None:
     return find_entry_file(task_root)
 
 
+SEVEN_NAMES = ("七样参数", "阶段产出表", "依据登记", "等级登记", "风险登记",
+               "停点清单", "步骤清单冻结回执")
+SEVEN_PARAMS = ("所写文档", "上位依据", "原料", "结构模板", "角色", "特有判据", "裁剪")
+_PLACEHOLDER_VALS = {"", "—", "-", "无", "待填", "待补", "未填", "TBD", "TODO"}
+
+
+def _sp_section(text: str, name: str) -> str:
+    """按标题取一节；标题含项目名，到同级或更高级标题止。"""
+    lines = text.splitlines()
+    start, level = None, 0
+    for i, line in enumerate(lines):
+        m = re.match(r"^(#{1,4})\s+(.*)$", line.strip())
+        if m and name in m.group(2):
+            start, level = i, len(m.group(1))
+            break
+    if start is None:
+        return ""
+    end = len(lines)
+    for j in range(start + 1, len(lines)):
+        m = re.match(r"^(#{1,4})\s+", lines[j].strip())
+        if m and len(m.group(1)) <= level:
+            end = j
+            break
+    return "\n".join(lines[start + 1:end])
+
+
+def _sp_has_rows(tables: list[dict]) -> bool:
+    return any(any(str(c).strip() for c in cells)
+               for t in tables for _, cells in (t.get("rows") or []))
+
+
+def _sp_kv(tables: list[dict]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for t in tables:
+        for _, cells in t.get("rows") or []:
+            if len(cells) >= 2:
+                k = str(cells[0]).strip().strip("*").strip()
+                v = str(cells[1]).strip().strip("*").strip()
+                if k and k not in out:
+                    out[k] = v
+    return out
+
+
+def _sp_has_col(tables: list[dict], *want: str) -> bool:
+    for t in tables:
+        hdr = [str(h).strip() for h in (t.get("header") or [])]
+        if all(any(w in h for h in hdr) for w in want):
+            if any(any(str(c).strip() for c in cells) for _, cells in (t.get("rows") or [])):
+                return True
+    return False
+
+
+def _seven_item_ok(name: str, section: str, tables: list[dict], kv: dict[str, str]) -> bool:
+    if not section or not _sp_has_rows(tables):
+        return False
+    if name == "七样参数":
+        return all(kv.get(k) and kv.get(k) not in ("", "待填", "待补", "未填", "TBD", "TODO")
+                   for k in SEVEN_PARAMS)
+    if name == "阶段产出表":
+        return _sp_has_col(tables, "阶段")
+    if name == "依据登记":
+        for t in tables:
+            hdr = [str(h).strip() for h in (t.get("header") or [])]
+            if not any("指纹" in h for h in hdr):
+                continue
+            if not any(("文件" in h or "路径" in h) for h in hdr):
+                continue
+            for _, cells in t.get("rows") or []:
+                if any(re.fullmatch(r"[0-9a-fA-F]{8}", str(c).strip().strip("`"))
+                       for c in cells):
+                    return True
+        return False
+    if name == "等级登记":
+        return bool(kv.get("质量等级") or kv.get("等级")) and bool(kv.get("确认人"))
+    if name == "风险登记":
+        return bool(kv.get("风险级")) and bool(kv.get("确认人"))
+    if name == "停点清单":
+        return _sp_has_col(tables, "位置", "停点判定")
+    if name == "步骤清单冻结回执":
+        return bool(kv.get("确认人")) and bool(kv.get("确认日期") or kv.get("清单指纹"))
+    return True
+
+
 def check_seven(task_root: Path) -> list[str]:
+    """七件结构核：表A-1 七行俱在且非空，各节表齐且关键字段有实值。"""
     p = entry_file(task_root)
     if p is None:
-        return [name for name, _ in SEVEN]
-    text = p.read_text(encoding="utf-8", errors="replace")
-    missing = []
-    for name, pats in SEVEN:
-        if not any(re.search(x, text) for x in pats):
+        return list(SEVEN_NAMES)
+    text = read_text(p)
+    a1 = None
+    for t in parse_tables(text):
+        hdr = [str(h).strip() for h in (t.get("header") or [])]
+        if "栏目" in hdr and "填写内容" in hdr:
+            a1 = t
+            break
+    if a1 is None:
+        return list(SEVEN_NAMES)
+    a1map: dict[str, str] = {}
+    for _, cells in a1.get("rows") or []:
+        if len(cells) >= 2 and str(cells[0]).strip():
+            a1map[str(cells[0]).strip()] = str(cells[1]).strip()
+    missing: list[str] = []
+    for name in SEVEN_NAMES:
+        val = a1map.get(name, "")
+        if not val or val in _PLACEHOLDER_VALS:
+            missing.append(name)
+            continue
+        section = _sp_section(text, name)
+        tables = parse_tables(section) if section else []
+        kv = _sp_kv(tables)
+        if not _seven_item_ok(name, section, tables, kv):
             missing.append(name)
     return missing
 
@@ -670,7 +776,28 @@ def confirmation_card(rec: dict) -> str:
     return "\n".join(lines)
 
 
-def start_batch(rec: dict) -> list[str]:
+def _record_grade_basis(rec: dict, answer: str) -> bool:
+    """优秀与优加：把确认人对确认卡的肯定答复登记为 等级与依据 实名确认。"""
+    root = Path(str(rec.get("task_root") or ""))
+    entry = entry_file(root)
+    if entry is None or not entry.is_file():
+        return False
+    tool = (Path(__file__).resolve().parents[1]
+            / "01-工作脚本" / "01-命令入口" / "02-批次管理.py")
+    cmd = [sys.executable, str(tool), "确认",
+           "--task-root", str(root), "--step-dir", str(entry.parent),
+           "--confirmer", "用户", "--kind", "grade_basis",
+           "--artifact", str(entry), "--answer", str(answer or "是"),
+           "--note", f"开工确认卡肯定答复；拟保证级别 {rec.get('level', '')}"]
+    try:
+        cp = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", timeout=60)
+    except Exception:
+        return False
+    return cp.returncode == 0
+
+
+def start_batch(rec: dict, answer: str = "") -> list[str]:
     if not rec.get("guide"):
         return ["入口预检：指南未定，未开工。"]
     doc = rec.get("doc_abs") or rec.get("doc")
@@ -704,6 +831,10 @@ def start_batch(rec: dict) -> list[str]:
                     break
     if manifest is None or not Path(manifest).is_file():
         return ["入口预检：清单未冻结，未开工。先按 00 号 5.2 解析并冻结清单。"]
+    if (str(rec.get("level") or "").strip() in ("优秀", "优加")
+            and str(rec.get("kind") or "") != "维护"):
+        if not _record_grade_basis(rec, answer):
+            return ["入口预检：等级与依据实名确认未登记，未开工。"]
     tool = (Path(__file__).resolve().parents[1]
             / "01-工作脚本" / "01-命令入口" / "02-批次管理.py")
     profile = rec.get("profile") or "doc-authoring"
