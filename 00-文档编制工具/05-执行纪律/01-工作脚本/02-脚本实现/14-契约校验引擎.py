@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""规定契约校验：按 08 号《文档框架内容规定契约》J-01 至 J-12 检查规定与绑定。
+"""规定契约校验：按 08 号《文档内容规定契约》J-01 至 J-12 检查规定与绑定。
 
 用法：python 11-类型绑定.py 契约 --manual <规定路径> [--manual ...] 或 --all
 退出码：0 全过；1 有不符合；2 参数或读件失败。
@@ -20,7 +20,7 @@ from 脚本底座 import ROOT, ensure_utf8, parse_tables, read_text, sha8  # noq
 
 TOOL_DIR = ROOT / "00-文档编制工具" / "05-执行纪律"
 BIND_DIR = TOOL_DIR / "03-判据参数" / "13-类型绑定"
-GEN_FILE = ROOT / "00-文档编制工具" / "00-指南手册" / "09-通用文档框架内容规定.md"
+GEN_FILE = ROOT / "00-文档编制工具" / "00-指南手册" / "09-通用文档内容规定.md"
 H2_EXPECT = ["1 成品形态", "2 内容判据", "3 证据与度量", "4 特例与判例", "5 配套件指针"]
 C_HEADER = ["判据号", "名称", "判法", "证据", "处置", "类别"]
 F_HEADER = ["行号", "章或块", "必含要素", "放什么", "对应判据号"]
@@ -183,7 +183,7 @@ def check_manual(path: Path) -> list[str]:
         if "本规定是通用底线的正本" not in text:
             errs.append("J-07 09 号缺通用底线正本句")
     else:
-        m = re.search(r"通用文档框架内容规定\s*(G\d{2})\s*至\s*(G\d{2})\s*并入本规定", text)
+        m = re.search(r"通用文档内容规定\s*(G\d{2})\s*至\s*(G\d{2})\s*并入本规定", text)
         if not m:
             errs.append("J-07 缺并入声明句")
         else:
@@ -194,7 +194,7 @@ def check_manual(path: Path) -> list[str]:
                         errs.append(f"J-07 并入号段不在 09 号 G 条内：{gid}")
             if bdata is None:
                 errs.append("J-07 找不到对应绑定 JSON")
-            elif not any(r.get("kind") == "通用底线" and "09-通用文档框架内容规定" in str(r.get("path") or "")
+            elif not any(r.get("kind") == "通用底线" and "09-通用文档内容规定" in str(r.get("path") or "")
                          for r in (bdata.get("required_reading") or [])):
                 errs.append("J-07 绑定未收通用底线 G 段")
 
