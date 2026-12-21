@@ -87,8 +87,17 @@ def read_budget(task_root: Path) -> tuple[str, str]:
     placeholders = ("按 4.7", "按4.7", "缺这一栏", "待填", "填写", "见 4.7", "见4.7")
     if any(w in value for w in placeholders):
         return "", f"预算与范围仍是模板或占位文字：{value}；填实际值再开工"
-    if not re.search(r"[0-9一二三四五六七八九十百千万两]", value):
-        return "", f"预算与范围只有栏目名、没有实际值：{value}；填实际值再开工"
+    vague = ("待定", "未知", "若干", "待补", "待填", "未定", "TBD", "TODO")
+    bad = []
+    for k, v in parsed.items():
+        if any(x in v for x in vague):
+            bad.append(k)
+        elif k == "可验证步数" and not re.search(r"[0-9一二三四五六七八九十百千万两]", v):
+            bad.append(k)
+        elif k == "质量上限" and not any(g in v for g in GRADE_STOP_LEVELS):
+            bad.append(k)
+    if bad:
+        return "", f"预算与范围缺 {'、'.join(bad)} 的实际值；三项写全再开工"
     return value, ""
 
 
@@ -107,23 +116,50 @@ def last_registered(task_root: Path, doc: Path) -> str:
 
 
 def stale_steps(manifest: dict, guide: Path) -> dict[str, str]:
-    """逐步核条款锚；返回 步号 → 条款号。缺锚的步不列，按旧法办。"""
+    """逐步核条款锚或必读行段；返回 步号 → 说明。旧锚步按锚核，其余步核必读行段存在与行数。"""
     out: dict[str, str] = {}
     for s in manifest.get("steps") or []:
         crit = s.get("criteria") or {}
         anchor = str(crit.get("anchor") or "").strip()
-        if not anchor:
-            continue
         cids = re.findall(r"\d+(?:\.\d+)+", str(crit.get("clause") or ""))
-        if not cids:
+        if anchor and cids:
+            src = str(s.get("source") or (manifest.get("guide") or {}).get("path") or "")
+            p = Path(src)
+            p = p if p.is_absolute() else ROOT / p
+            if not p.is_file():
+                p = guide
+            if clause_anchor(read_text(p), cids[0]) != anchor:
+                out[str(s.get("id"))] = cids[0]
             continue
-        src = str(s.get("source") or (manifest.get("guide") or {}).get("path") or "")
-        p = Path(src)
-        p = p if p.is_absolute() else ROOT / p
-        if not p.is_file():
-            p = guide
-        if clause_anchor(read_text(p), cids[0]) != anchor:
-            out[str(s.get("id"))] = cids[0]
+        bad: list[str] = []
+        for r in s.get("required_reading") or []:
+            if not isinstance(r, dict):
+                continue
+            rel = str(r.get("path") or "").strip()
+            if not rel:
+                continue
+            rp = Path(rel)
+            rp = rp if rp.is_absolute() else ROOT / rp
+            if not rp.is_file():
+                bad.append(f"缺 {rel}")
+                continue
+            try:
+                nlines = len(read_text(rp).splitlines())
+            except Exception:
+                bad.append(f"读不了 {rel}")
+                continue
+            try:
+                st_i = int(r.get("start") or 0)
+                en_i = int(r.get("end") or 0)
+            except Exception:
+                bad.append(f"行号不合 {rel}")
+                continue
+            if st_i < 1 or en_i < st_i:
+                bad.append(f"行段不合 {rel}:{st_i}-{en_i}")
+            elif en_i > nlines:
+                bad.append(f"行段越界 {rel}:{en_i}>{nlines}")
+        if bad:
+            out[str(s.get("id"))] = "；".join(bad[:2])
     return out
 
 
@@ -333,7 +369,8 @@ def _main_开工() -> int:
         print(f"指南不存在：{guide}")
         return 2
 
-    guide_is_00 = guide.stem == "00-文档编制作业指南"
+    guide_is_00 = (guide.resolve()
+                   == (ROOT / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md").resolve())
     binding_data = None
     if args.binding:
         bp = Path(args.binding)
@@ -372,6 +409,15 @@ def _main_开工() -> int:
     if guide_is_00 and not args.route_row and not args.binding and not args.legacy20:
         print("用 00 号开工须 --route-row 并配一本规定；类型绑定由 --binding 给出，其他行自动配通用规定")
         return 2
+    if args.route_row and binding_data is not None:
+        route = binding_data.get("route") or {}
+        ok_rows = {str(route.get("row") or ""), str(route.get("type_name") or ""),
+                   str(binding_data.get("binding_id") or ""),
+                   Path(str(args.binding or "")).stem}
+        if args.route_row.strip() not in ok_rows and args.route_row.strip() != "绑定":
+            print(f"route-row 与类型绑定不一致：route-row {args.route_row}，"
+                  f"绑定 route.row {route.get('row', '')}")
+            return 2
 
     try:
         profile = load_profile(args.profile)
@@ -439,13 +485,20 @@ def _main_开工() -> int:
             profile_path_rel = eff_path.resolve().relative_to(ROOT).as_posix()
         except Exception:
             profile_path_rel = str(eff_path.resolve())
-    if not str(manifest.get("confirmed_by") or "").strip():
+    confirmed_by = str(manifest.get("confirmed_by") or "").strip()
+    if not confirmed_by:
         print("步骤执行清单未签：先由确认人跑 清单接入 解析/合成 的 --confirm；批次管理 开工 不认未签清单")
+        return 1
+    cproblem = _confirmer_problem(confirmed_by)
+    if cproblem:
+        print(f"步骤执行清单确认人不是实名确认人：{confirmed_by}；{cproblem}")
         return 1
     if not legacy20.allows_new_batch(str(manifest.get("model_version") or "2.0"), args.legacy20):
         print("模型 2.0 已冻结：不再新开批次；旧批只收口，维护或回归须显式加 --legacy20")
         return 2
 
+    checklist_path = manifest_path.parent / "准入清单.json"
+    admission_needed = bool(profile.get("admission_required") or checklist_path.is_file())
     mguide = manifest.get("guide") or {}
     section_anchor = str(mguide.get("section_anchor") or "").strip()
     if section_anchor:
@@ -453,7 +506,7 @@ def _main_开工() -> int:
             print("步骤表锚与步骤执行清单不符；"
                   "重跑 清单接入 解析 与 清单接入 合成，确认人重签；批次管理 开工 只核不编")
             return 1
-    elif mguide.get("fp") != sha8(guide):
+    elif not admission_needed and mguide.get("fp") != sha8(guide):
         print("指南指纹与步骤执行清单不符；"
               "主笔重跑 清单接入 解析 与 清单接入 合成，确认人重签；批次管理 开工 只核不编")
         return 1
@@ -488,7 +541,7 @@ def _main_开工() -> int:
             print(f"合成清单的 {key} 指纹不符；重跑 清单接入 解析 与 清单接入 合成")
             return 1
     tb = manifest.get("type_binding") if has_type_binding else None
-    if tb:
+    if tb and not admission_needed:
         tp = Path(str(tb.get("binding_path") or ""))
         tp = tp if tp.is_absolute() else ROOT / tp
         if not tp.is_file() or sha8(tp) != str(tb.get("binding_fp") or ""):
@@ -501,20 +554,19 @@ def _main_开工() -> int:
             return 1
 
     steps = [s for s in manifest.get("steps", []) if s.get("id") not in ("Start", "End")]
-    if not steps:
+    if not steps and not admission_needed:
         print("步骤执行清单没有步骤")
         return 1
 
-    if profile.get("admission_required"):
+    if admission_needed:
+        if not checklist_path.is_file():
+            print(f"档型要求准入清单，{checklist_path.name} 不在；第二至六条与第八条按未查，拒开工")
+            return 1
         tool71 = (ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本"
                   / "01-命令入口" / "01-清单接入.py")
-        checklist = manifest_path.parent / "准入清单.json"
-        if not checklist.is_file():
-            print(f"档型要求准入清单，{checklist.name} 不在；第二至六条与第八条按未查，拒开工")
-            return 1
         r71 = run_process(
             [sys.executable, str(tool71), "准入", "--guide", str(guide),
-             "--manifest", str(manifest_path), "--checklist", str(checklist)],
+             "--manifest", str(manifest_path), "--checklist", str(checklist_path)],
             timeout=60,
         )
         if r71.returncode != 0:
@@ -641,10 +693,10 @@ def _main_开工() -> int:
 
     stale = stale_steps(manifest, guide)
     if stale:
-        print("以下步的条款锚已变，待重确认："
+        print("以下步的必读依据或条款锚已变，待重确认："
               + "、".join(f"{k}（{v}）" for k, v in sorted(stale.items())))
         if str(step["id"]) in stale:
-            print(f"当前步 {step['id']} 的条款锚已变；"
+            print(f"当前步 {step['id']} 的必读依据或条款锚已变；"
                   "重跑 清单接入 解析 与 清单接入 合成，确认人重签本步后再开工")
             return 1
     if rework_range:
@@ -753,8 +805,9 @@ def _main_开工() -> int:
         return 1
     end = None
     if segment_required:
-        if not args.confirmer.strip() or args.confirmer.strip() == "确认人":
-            print("段授权须实名确认人；--confirmer 写姓名再开工")
+        cproblem = _confirmer_problem(args.confirmer.strip())
+        if cproblem:
+            print("段授权须实名确认人；" + cproblem)
             return 1
         gaps = stop_list_gaps(manifest, mapped, grade)
         if gaps:
@@ -1455,8 +1508,9 @@ def 释放(args) -> int:
     if not st:
         print(f"任务根没有批次状态：{sp}")
         return 2
-    if not (args.confirmer.strip() and args.reason.strip()):
-        print("释放须 --confirmer 与 --reason")
+    problem = _signer_problem(args)
+    if problem:
+        print("释放须 --confirmer 与 --reason；" + problem)
         return 2
     if not st.get("active"):
         marker = root / "指南执行.json"
@@ -1511,8 +1565,12 @@ def 聚焦(args) -> int:
 
 
 def 交接(args) -> int:
-    if not (args.confirmer.strip() and args.reason.strip() and args.new_session.strip()):
+    if not args.new_session.strip():
         print("交接须 --new-session、--confirmer 与 --reason")
+        return 2
+    problem = _signer_problem(args)
+    if problem:
+        print("交接须 --new-session、--confirmer 与 --reason；" + problem)
         return 2
     pending = open_subagents(Path(args.task_root).resolve())
     if pending and not args.force:
@@ -1536,8 +1594,9 @@ def 交接(args) -> int:
 def 例外(args) -> int:
     """登记停点例外：交接或例外；只由确认人发起，记停点台账与开关台账。"""
     root = Path(args.task_root).resolve()
-    if not (args.confirmer.strip() and args.reason.strip()):
-        print("例外须 --confirmer 与 --reason")
+    problem = _signer_problem(args)
+    if problem:
+        print("例外须 --confirmer 与 --reason；" + problem)
         return 2
     kind = args.type.strip()
     if kind not in ("交接", "例外"):
@@ -1571,8 +1630,9 @@ def 例外(args) -> int:
 def 重开(args) -> int:
     """把一步退回 current，保留台账，记 reopen；段授权挂起，须重签。"""
     root = Path(args.task_root).resolve()
-    if not (args.confirmer.strip() and args.reason.strip()):
-        print("重开须 --confirmer 与 --reason")
+    problem = _signer_problem(args)
+    if problem:
+        print("重开须 --confirmer 与 --reason；" + problem)
         return 2
     sp = root / "批次状态.json"
     st = read_json_file(sp)
@@ -1655,8 +1715,9 @@ def 偏差(args) -> int:
     """偏差登记：规则、范围、确认人、到期与关闭判据；或按编号关闭。"""
     root = Path(args.task_root).resolve()
     p = root / "偏差登记.jsonl"
-    if not args.confirmer.strip():
-        print("偏差须 --confirmer")
+    cproblem = _confirmer_problem(args.confirmer.strip())
+    if cproblem:
+        print("偏差须实名确认人：" + cproblem)
         return 2
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     if args.close.strip():
@@ -1704,9 +1765,12 @@ def 偏差(args) -> int:
 def 覆盖(args) -> int:
     """登记前步产出的覆盖：旧步、路径、确认人与理由。"""
     root = Path(args.task_root).resolve()
-    if not (args.old_step.strip() and args.path.strip()
-            and args.confirmer.strip() and args.reason.strip()):
+    if not (args.old_step.strip() and args.path.strip()):
         print("覆盖须 --old-step、--path、--confirmer 与 --reason")
+        return 2
+    problem = _signer_problem(args)
+    if problem:
+        print("覆盖须 --old-step、--path、--confirmer 与 --reason；" + problem)
         return 2
     p = Path(args.path.strip())
     p = p.resolve() if p.is_absolute() else (root / p).resolve()
@@ -1785,8 +1849,12 @@ def 快照(args) -> int:
 def 依据(args) -> int:
     """登记依据换版：路径、现行指纹、确认人与理由。"""
     root = Path(args.task_root).resolve()
-    if not (args.path.strip() and args.confirmer.strip() and args.reason.strip()):
+    if not args.path.strip():
         print("依据换版须 --path、--confirmer 与 --reason")
+        return 2
+    problem = _signer_problem(args)
+    if problem:
+        print("依据换版须 --path、--confirmer 与 --reason；" + problem)
         return 2
     p = Path(args.path.strip())
     p = p.resolve() if p.is_absolute() else (ROOT / p).resolve()
@@ -1838,6 +1906,10 @@ def 收口(args) -> int:
             if not done:
                 print("收口前没有本工作项的 done 提交；先提交再收口")
                 return 1
+    cproblem = _confirmer_problem(args.confirmer.strip())
+    if cproblem:
+        print("收口须实名确认人：" + cproblem)
+        return 2
     if not complete_item(root, args.work_item, args.confirmer.strip(),
                          args.evidence.strip()):
         print(f"工作项不存在：{args.work_item}")
@@ -1855,6 +1927,10 @@ def 收口(args) -> int:
 
 def 暂停(args) -> int:
     root = Path(args.task_root).resolve()
+    cproblem = _confirmer_problem(args.confirmer.strip())
+    if cproblem:
+        print("暂停须实名确认人：" + cproblem)
+        return 2
     if not pause_item(root, args.work_item, args.confirmer.strip(),
                       args.reason.strip()):
         print(f"工作项不存在：{args.work_item}")
@@ -1907,8 +1983,9 @@ def 设置(args) -> int:
     if not st:
         print(f"任务根没有批次状态：{sp}")
         return 2
-    if not (args.confirmer.strip() and args.reason.strip()):
-        print("设置须 --confirmer 与 --reason")
+    problem = _signer_problem(args)
+    if problem:
+        print("设置须 --confirmer 与 --reason；" + problem)
         return 2
     allowed = {
         "clause_check": ("strict", "warn", "off"),

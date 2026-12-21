@@ -578,6 +578,71 @@ def case_open_gates_v4() -> tuple[bool, str]:
             shutil.rmtree(root, ignore_errors=True)
 
 
+def case_rule_fixes_v4() -> tuple[bool, str]:
+    """批次管理规则修正：route-row 与绑定一致、预算逐项实值、必读行段核、管理命令确认人实名。"""
+    errs = []
+    roots = []
+    try:
+        r = _open_fixture()
+        roots.append(r)
+        cmd = [TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py", "开工",
+               "--guide", GUIDE, "--route-row", "其他",
+               "--binding", BIND_DIR / "01-研究报告.json", "--profile", "doc-authoring",
+               "--batch", "v4rule", "--task-root", r, "--output", r / "产出文档.md",
+               "--manifest", EXEC_ROOT / "11-研究报告" / "03-执行清单.json",
+               "--confirmer", "用户", "--force"]
+        c1 = run(cmd)
+        if not (c1.returncode == 2 and "route-row 与类型绑定不一致" in (c1.stdout or "")):
+            errs.append(f"route-row 不一致应拒，实际 {c1.returncode}")
+
+        r2 = _open_fixture()
+        roots.append(r2)
+        entry = r2 / "10-入口" / "00-入口文件.md"
+        txt = entry.read_text(encoding="utf-8").replace(
+            "可用时间：1 天；可验证步数：7；质量上限：良好",
+            "可用时间：待定；可验证步数：几步；质量上限：待定")
+        entry.write_text(txt, encoding="utf-8")
+        c2 = _run_batch(*_open_cmd(r2, "--force")[1:])
+        if not (c2.returncode == 1 and "预算与范围缺" in (c2.stdout or "")):
+            errs.append(f"预算占位应拒，实际 {c2.returncode} {(c2.stdout or '')[:60]}")
+
+        import importlib.util as _iu
+        spec = _iu.spec_from_file_location(
+            "bm_stale", TOOL / "01-工作脚本" / "02-脚本实现" / "02-批次管理引擎.py")
+        bm = _iu.module_from_spec(spec)
+        spec.loader.exec_module(bm)
+        stale = bm.stale_steps(
+            {"steps": [{"id": "1", "required_reading": [
+                {"path": "不存在.md", "start": 1, "end": 2}]}]}, GUIDE)
+        stale2 = bm.stale_steps(
+            {"steps": [{"id": "1", "required_reading": [
+                {"path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+                 "start": 1, "end": 999999}]}]}, GUIDE)
+        if "1" not in stale or "缺 不存在.md" not in stale.get("1", "") \
+                or "1" not in stale2 or "越界" not in stale2.get("1", ""):
+            errs.append(f"必读行段核未命中：{stale} {stale2}")
+
+        tmp = Path(tempfile.mkdtemp(prefix="v4conf-")).resolve()
+        roots.append(tmp)
+        c3 = _run_batch("重开", "--task-root", tmp, "--step", "1",
+                        "--confirmer", "确认人", "--reason", "测试")
+        if not (c3.returncode == 2 and "不是实名确认人" in (c3.stdout or "")):
+            errs.append(f"重开占位确认人应拒，实际 {c3.returncode}")
+        (tmp / "批次状态.json").write_text(
+            json.dumps({"active": True}, ensure_ascii=False), encoding="utf-8")
+        c4 = _run_batch("设置", "--task-root", tmp, "--key", "clause_check",
+                        "--value", "warn", "--confirmer", "确认人", "--reason", "测试")
+        if not (c4.returncode == 2 and "不是实名确认人" in (c4.stdout or "")):
+            errs.append(f"设置占位确认人应拒，实际 {c4.returncode}")
+        c5 = _run_batch("偏差", "--task-root", tmp, "--confirmer", "确认人")
+        if not (c5.returncode == 2 and "偏差须实名确认人" in (c5.stdout or "")):
+            errs.append(f"偏差占位确认人应拒，实际 {c5.returncode}")
+        return not errs, "; ".join(errs[:4])
+    finally:
+        for root in roots:
+            shutil.rmtree(root, ignore_errors=True)
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -594,6 +659,7 @@ def main() -> int:
         ("12 模型 4.0 停点卡带议单指针、议项数、轮次与状态", case_stop_gate_v4_card),
         ("13 议单形式扫描：正样过，坏状态与缺表被拦", case_agenda_form_scan),
         ("14 开工关：七件缺件、优秀授权、确认人实名、必读依据代输入、轻量开工停用", case_open_gates_v4),
+        ("15 规则修正：route-row 一致、预算实值、必读行段核、管理命令实名", case_rule_fixes_v4),
     ]
     bad = 0
     for name, fn in cases:
