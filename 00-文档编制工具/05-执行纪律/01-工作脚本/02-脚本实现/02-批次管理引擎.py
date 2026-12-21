@@ -1072,6 +1072,14 @@ def _main_发卡() -> int:
             return 2
 
     step_dir.mkdir(parents=True, exist_ok=True)
+    if state.get("stage_precheck") and str(args.step).isdigit():
+        try:
+            import 模板骨架 as _ts
+            written = _ts.write_stage_skeletons(step_dir, str(args.step), prof)
+            if written:
+                print(f"模板骨架 {len(written)} 件已写：" + "、".join(p.name for p in written))
+        except Exception as exc:
+            print(f"模板骨架未写：{exc}")
     card.write_text(card_text, encoding="utf-8")
     _write_json(state_path, state)
     set_progress(task_root, args.step, "current",

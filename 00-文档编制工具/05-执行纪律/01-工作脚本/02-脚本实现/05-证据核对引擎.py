@@ -376,9 +376,18 @@ def find_read_tables(lines):
 
 def resolve_读据(path_text, md_dir, snapshot_dir, fp):
     p = Path(path_text)
-    snaps = [snapshot_dir / p.name]
-    if fp:
-        snaps.append(snapshot_dir / ("%s-%s%s" % (p.stem, fp, p.suffix)))
+    roots = [Path(snapshot_dir), Path(md_dir) / "读据快照",
+             Path(md_dir).parent / "读据快照"]
+    seen = set()
+    snaps = []
+    for root in roots:
+        key = str(root.resolve()) if root.exists() else str(root)
+        if key in seen:
+            continue
+        seen.add(key)
+        snaps.append(root / p.name)
+        if fp:
+            snaps.append(root / ("%s-%s%s" % (p.stem, fp, p.suffix)))
     for snap in snaps:
         if snap.is_file() and fp:
             snap_fp = hashlib.sha256(snap.read_bytes()).hexdigest()[:8]
@@ -475,7 +484,9 @@ def check_row_读据(row, header, md_dir, snapshot_dir, step_name="", events=Non
         if not ev:
             return "FAIL", "read_id 不在取证台账：%s" % retrieval
         if str(ev.get("step", "")) != step_name:
-            return "FAIL", "read_id 属于步 %s，不是 %s" % (ev.get("step", ""), step_name)
+            ev_fp = str(ev.get("fp") or "").lower()
+            if not (fp and ev_fp and ev_fp == fp.lower()):
+                return "FAIL", "read_id 属于步 %s，不是 %s" % (ev.get("step", ""), step_name)
         if not str(ev.get("intent", "")).strip():
             return "FAIL", "读迹无用途，不作读据：%s" % retrieval
         if str(ev.get("fp", "")).lower() != fp.lower():

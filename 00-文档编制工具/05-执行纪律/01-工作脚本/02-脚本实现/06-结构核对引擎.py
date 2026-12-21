@@ -456,6 +456,30 @@ def resolve_mode(arg: str, step: Path) -> str:
     return "strict"
 
 
+def _main_模板骨架() -> int:
+    """按 02-文档模板.json 把本阶段应交件的表头、节名与转换声明铺成骨架。"""
+    import 模板骨架 as _ts
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step_dir")
+    ap.add_argument("--step", required=True)
+    ap.add_argument("--profile", default="doc-authoring")
+    ap.add_argument("--force", action="store_true")
+    args = ap.parse_args()
+    profile = load_profile(args.profile)
+    try:
+        written = _ts.write_stage_skeletons(Path(args.step_dir), args.step, profile,
+                                            force=args.force)
+    except Exception as exc:
+        print(f"模板骨架生成失败：{exc}")
+        return 2
+    for p in written:
+        print(f"骨架已写：{p}")
+    if not written:
+        print("无可写骨架：件已存在，加 --force 覆盖，或先确认阶段号。")
+    return 0
+
+
 def _main_模板核对() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -1527,6 +1551,7 @@ def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
         "形式核对": _main_形式核对,
+        "模板骨架": _main_模板骨架,
         "模板核对": _main_模板核对,
         "表结构核对": _main_表结构核对,
         "覆盖核对": _main_覆盖核对,

@@ -442,8 +442,10 @@ def _model30_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
                                file="生成说明.md", severity=FAIL))
     if not any(str(e.get("step")) == str(step) and str(e.get("read_id") or "").strip()
                for e in 模型30.read_events(task_root)):
-        out.append(finding(step, 异查_NAME, "missing_read_events",
-                           "取证事件.jsonl 本步无读事件；读迹与 read_id 不可核", severity=FAIL))
+        if not (res.get("ok") and res.get("read_ids")):
+            out.append(finding(step, 异查_NAME, "missing_read_events",
+                               "取证事件.jsonl 本步无读事件；读迹与 read_id 不可核",
+                               severity=FAIL))
     card = step_dir / "路由卡.md"
     if not card.is_file():
         out.append(finding(step, 落查_NAME, "missing_card", "缺路由卡", severity=FAIL))
@@ -885,15 +887,16 @@ def snapshot_for(path: Path, fp: str, step_dir) -> Path | None:
     """按记录指纹找回冻结快照：阶段依据版本冻结时，指纹核认快照。"""
     if not fp or not path:
         return None
-    d = Path(step_dir) / "读据快照"
-    if not d.is_dir():
-        return None
-    cands = [d / path.name]
-    cands += list(d.glob(f"{path.stem}-{fp}{path.suffix}"))
-    cands += list(d.glob(f"*-{fp}{path.suffix}"))
-    for c in cands:
-        if c.is_file() and sha8(c).lower() == fp.lower():
-            return c
+    dirs = [Path(step_dir) / "读据快照", Path(step_dir).parent / "读据快照"]
+    for d in dirs:
+        if not d.is_dir():
+            continue
+        cands = [d / path.name]
+        cands += list(d.glob(f"{path.stem}-{fp}{path.suffix}"))
+        cands += list(d.glob(f"*-{fp}{path.suffix}"))
+        for c in cands:
+            if c.is_file() and sha8(c).lower() == fp.lower():
+                return c
     return None
 
 

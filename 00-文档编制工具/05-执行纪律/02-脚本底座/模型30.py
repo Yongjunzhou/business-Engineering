@@ -694,6 +694,18 @@ def _abs_candidates(raw, task_root: Path) -> set[str]:
     return out
 
 
+def _current_file_fp(path_text: str, task_root: Path) -> str:
+    """当前源文件指纹；文件不在时回空，读据跨阶段复用只认指纹相同的旧读事件。"""
+    for cand in _abs_candidates(path_text, task_root):
+        p = Path(cand)
+        if p.is_file():
+            try:
+                return sha8(p)
+            except Exception:
+                continue
+    return ""
+
+
 def same_file(a: str, b: str, task_root: Path) -> bool:
     ca = _abs_candidates(a, task_root)
     cb = _abs_candidates(b, task_root)
@@ -791,16 +803,18 @@ def check_read_gate(state: dict, manifest: dict | None = None) -> dict:
             issued = m.group(1).strip()[:16]
     if not issued:
         issued = str(state.get("issued_at") or "")[:16]
-    events: list[dict] = []
+    step_events: list[dict] = []
+    other_events: list[dict] = []
     for e in read_events(root):
-        if str(e.get("step")) != step_id:
-            continue
         if not str(e.get("read_id") or "").strip():
             continue
-        ts = str(e.get("ts") or "")[:16]
-        if issued and ts and ts < issued:
-            continue
-        events.append(e)
+        if str(e.get("step")) == step_id:
+            ts = str(e.get("ts") or "")[:16]
+            if issued and ts and ts < issued:
+                continue
+            step_events.append(e)
+        else:
+            other_events.append(e)
     notes = find_research_notes(step_dir)
     note_problem = research_note_problem(notes)
     note_text = "\n".join(read_text(p) for p in notes) if notes else ""
@@ -810,7 +824,12 @@ def check_read_gate(state: dict, manifest: dict | None = None) -> dict:
         if not r["path"] or r["start"] is None or r["end"] is None:
             missing.append({**r, "reason": "必读依据缺路径或行段", "gaps": [], "read_ids": []})
             continue
-        matching = [e for e in events if same_file(e.get("file", ""), r["path"], root)]
+        cur_fp = _current_file_fp(r["path"], root)
+        reuse = [e for e in other_events
+                 if same_file(e.get("file", ""), r["path"], root)
+                 and cur_fp and str(e.get("fp") or "").lower() == cur_fp.lower()]
+        matching = [e for e in step_events + reuse
+                    if same_file(e.get("file", ""), r["path"], root)]
         gaps = _gaps(_intervals(matching), r["start"], r["end"])
         if gaps:
             missing.append({**r, "reason": "无读迹" if not matching else "未读全",
@@ -855,12 +874,18 @@ def read_requirements_summary(state: dict, manifest: dict | None = None) -> list
     root = Path(str(state.get("task_root") or ""))
     step_id = str(state.get("current_step") or "")
     reqs = required_readings(state, manifest)
-    events = [e for e in read_events(root)
-              if str(e.get("step")) == step_id and str(e.get("read_id") or "").strip()]
+    step_events = [e for e in read_events(root)
+                   if str(e.get("step")) == step_id and str(e.get("read_id") or "").strip()]
+    other_events = [e for e in read_events(root)
+                    if str(e.get("step")) != step_id and str(e.get("read_id") or "").strip()]
     out: list[dict] = []
     for r in reqs:
         rids: list[str] = []
-        for e in events:
+        cur_fp = _current_file_fp(r["path"], root)
+        reuse = [e for e in other_events
+                 if same_file(e.get("file", ""), r["path"], root)
+                 and cur_fp and str(e.get("fp") or "").lower() == cur_fp.lower()]
+        for e in step_events + reuse:
             if not same_file(e.get("file", ""), r["path"], root):
                 continue
             for a, b in _intervals([e]):

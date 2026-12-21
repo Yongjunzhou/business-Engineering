@@ -823,6 +823,119 @@ def case_stop_transition_steps345_v4() -> tuple[bool, str]:
     return ok and ok2, "; ".join(details)
 
 
+def case_template_skeleton_v4() -> tuple[bool, str]:
+    """18 模板骨架：按登记表头铺骨架，模板核对全过；无 --force 不覆盖已有件。"""
+    cmd = TOOL / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"
+    with tempfile.TemporaryDirectory(prefix="m40-skel-") as td:
+        sd = Path(td) / "3"
+        r0 = run([cmd, "模板骨架", sd, "--step", "3", "--profile", "doc-authoring"])
+        names = sorted(p.name for p in sd.glob("*.md")) if sd.is_dir() else []
+        ok0 = (r0.returncode == 0 and names == sorted(["研读记录.md", "生成说明.md", "审查拆分方案.md", "框架与标题.md"]))
+        r1 = run([cmd, "模板核对", sd, "--profile", "doc-authoring", "--mode", "strict",
+                  "--only", "D-5-1,D-5-2,D-5-5,D-5-8"])
+        ok1 = r1.returncode == 0 and "PASS 4" in (r1.stdout or "")
+        (sd / "生成说明.md").write_text("作者手写内容。\n", encoding="utf-8")
+        r2 = run([cmd, "模板骨架", sd, "--step", "3", "--profile", "doc-authoring"])
+        kept = (sd / "生成说明.md").read_text(encoding="utf-8") == "作者手写内容。\n"
+        ok2 = r2.returncode == 0 and kept and "无可写骨架" in (r2.stdout or "")
+        return ok0 and ok1 and ok2, f"0={r0.returncode}/{names} 1={r1.returncode} 2={ok2}"
+
+
+def _reuse_fixture() -> tuple[Path, Path]:
+    root = Path(tempfile.mkdtemp(prefix="m40-reuse-")).resolve()
+    (root / "依据").mkdir()
+    src = root / "依据" / "规则.md"
+    src.write_text("".join(f"规则第 {i} 行：必遵要点。\n" for i in range(1, 21)), encoding="utf-8")
+    sd = root / "2"
+    sd.mkdir()
+    (sd / "路由卡.md").write_text(
+        "# 路由卡 2\n\n| 栏目 | 内容 |\n|---|---|\n| 步号 | 2 |\n"
+        "| 发卡时间 | 2026-12-16 09:00 |\n", encoding="utf-8")
+    manifest = {
+        "kind": "来源清单", "model_version": "4.0", "profile": "doc-authoring",
+        "mode": "base", "confirmed_by": "用户", "confirmed_at": "2026-12-16T09:00:00",
+        "count": 1, "steps": [{
+            "id": "2", "name": "原料选取", "stage": "原料选取", "action": "测试",
+            "outputs": ["原料与承重句"], "required_reading": [
+                {"kind": "规则", "path": "依据/规则.md", "start": 1, "end": 10, "purpose": "本步判据"}],
+            "generation_note": True, "work_dir": "2",
+        }],
+    }
+    mp = root / "执行清单.json"
+    mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    state = {"task_root": str(root), "step_dir": str(sd), "current_step": "2",
+             "issued_at": "2026-12-16 09:00", "manifest": str(mp),
+             "model_version": "4.0", "profile": "doc-authoring"}
+    return root, state
+
+
+def case_read_reuse_v4() -> tuple[bool, str]:
+    """19 读据跨阶段复用：同文件同指纹可沿用上一步 read_id；源文件改指纹即失效。"""
+    root, state = _reuse_fixture()
+    try:
+        src = root / "依据" / "规则.md"
+        fp = sha8(src)
+        sd = Path(state["step_dir"])
+        (root / "取证事件.jsonl").write_text(json.dumps({
+            "event": "read", "step": "1", "read_id": "r-old-001", "file": "依据/规则.md",
+            "lines": [1, 10], "quote": "规则第 1 行：必遵要点。", "fp": fp,
+            "intent": "读必读依据", "ts": "2026-12-16 08:30", "session": "s1",
+        }, ensure_ascii=False) + "\n", encoding="utf-8")
+        (sd / "研读记录.md").write_text(
+            "# 研读记录\n\n| 依据类型 | 文件路径 | 行段 | 必遵要点 | 拟落实位置 | read_id |\n"
+            "|---|---|---|---|---|---|\n| 规则 | 依据/规则.md | 1-10 | 照规则写 | 本步产出 | r-old-001 |\n\n"
+            "理解摘要：\n\n| 序号 | 摘要 |\n|---|---|\n| 1 | 已读。 |\n", encoding="utf-8")
+        res0 = 模型30.check_read_gate(state)
+        ok0 = bool(res0.get("ok")) and "r-old-001" in (res0.get("read_ids") or [])
+        src.write_text(src.read_text(encoding="utf-8") + "改过一行。\n", encoding="utf-8")
+        res1 = 模型30.check_read_gate(state)
+        ok1 = not res1.get("ok")
+        fp2 = sha8(src)
+        with open(root / "取证事件.jsonl", "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "event": "read", "step": "2", "read_id": "r-new-002",
+                "file": "依据/规则.md", "lines": [1, 10],
+                "quote": "规则第 1 行：必遵要点。", "fp": fp2,
+                "intent": "读必读依据", "ts": "2026-12-16 10:00", "session": "s2",
+            }, ensure_ascii=False) + "\n")
+        note = (sd / "研读记录.md").read_text(encoding="utf-8").replace(
+            "| r-old-001 |", "| r-new-002 |")
+        (sd / "研读记录.md").write_text(note, encoding="utf-8")
+        res2 = 模型30.check_read_gate(state)
+        ok2 = bool(res2.get("ok"))
+        return ok0 and ok1 and ok2, f"0={ok0} 1={ok1} 2={ok2} missing={(res1.get('missing') or [None])[0]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_shared_snapshot_v4() -> tuple[bool, str]:
+    """20 读据快照共享：取引句写任务根共用快照，五查快照回溯能按指纹找到。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("m04_snap", str(TOOL / "01-工作脚本" / "02-脚本实现" / "04-五查总跑引擎.py"))
+    m04 = _iu.module_from_spec(spec)
+    spec.loader.exec_module(m04)
+    root = Path(tempfile.mkdtemp(prefix="m40-snap-")).resolve()
+    try:
+        (root / "依据").mkdir()
+        src = root / "依据" / "规则.md"
+        src.write_text("".join(f"规则第 {i} 行：必遵要点。\n" for i in range(1, 21)), encoding="utf-8")
+        sd = root / "1"
+        sd.mkdir()
+        cmd = TOOL / "01-工作脚本" / "01-命令入口" / "03-取证发布.py"
+        r = run([cmd, "取引句", "--task-root", root, "--step", "1",
+                 "--file", "依据/规则.md", "--lines", "1-10", "--for", "读必读依据"])
+        fp = sha8(src)
+        shared = root / "读据快照"
+        files = sorted(shared.glob(f"*{fp}*.md")) if shared.is_dir() else []
+        step_snap = sd / "读据快照"
+        ok0 = r.returncode == 0 and bool(files) and not step_snap.exists()
+        found = m04.snapshot_for(src, fp, sd)
+        ok1 = found is not None and sha8(found).lower() == fp.lower()
+        return ok0 and ok1, f"rc={r.returncode} shared={len(files)} found={bool(found)}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -842,6 +955,9 @@ def main() -> int:
         ("15 规则修正：route-row 一致、预算实值、必读行段核、管理命令实名", case_rule_fixes_v4),
         ("16 审查前阶段机械预检：正样过，模板缺列与标题形式拦，开关关不跑", case_stage_precheck_v4),
         ("17 步 3、4、5 的可产出到待审查正常推进，预检开时未过被拦", case_stop_transition_steps345_v4),
+        ("18 模板骨架：表头与转换声明按登记铺设，模板核对全过且不覆盖已有件", case_template_skeleton_v4),
+        ("19 读据跨阶段复用：同指纹沿用旧 read_id，源文件改动即失效", case_read_reuse_v4),
+        ("20 读据快照共享：取引句写任务根共用快照，五查按指纹可回溯", case_shared_snapshot_v4),
     ]
     bad = 0
     for name, fn in cases:
