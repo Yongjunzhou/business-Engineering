@@ -286,3 +286,8 @@ def signer_problem(args) -> str:
     if not str(args.reason or "").strip():
         return "缺 --reason"
     return confirmer_problem(str(args.confirmer or "").strip())
+
+
+def write_json(path: Path, data: dict) -> None:
+    """写状态文件：统一 UTF-8、缩进两格、末尾换行。"""
+    atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
