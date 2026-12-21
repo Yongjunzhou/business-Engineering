@@ -936,6 +936,32 @@ def case_shared_snapshot_v4() -> tuple[bool, str]:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def case_prefill_review_plan_v4() -> tuple[bool, str]:
+    """21 审查拆分方案预填：按阶段视图预填规则复核路与覆盖清单，拆分校验通过。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("tpl_skel", str(TOOL / "02-脚本底座" / "模板骨架.py"))
+    ts = _iu.module_from_spec(spec)
+    spec.loader.exec_module(ts)
+    with tempfile.TemporaryDirectory(prefix="m40-plan-") as td:
+        root = Path(td)
+        sd = root / "3"
+        sd.mkdir()
+        mp = root / "执行清单.json"
+        manifest = {"model_version": "4.0", "steps": [{"id": "3", "outputs": ["框架与标题"]}]}
+        mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        state = {"current_step": "3", "step_dir": str(sd), "task_root": str(root),
+                 "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
+                 "quality_policy_version": "1.1", "manifest": str(mp), "rule_views": True}
+        ts.write_stage_skeletons(sd, "3", None, state=state, manifest=manifest)
+        txt = (sd / "审查拆分方案.md").read_text(encoding="utf-8")
+        ok0 = ("| C1 | 规则复核 |" in txt and "| C3 | 规则复核 |" in txt
+               and "| 框架与标题 | C1、C3 |" in txt)
+        errs = 模型30.validate_review_plan(state, manifest=manifest)
+        ok1 = errs == []
+        return ok0 and ok1, f"prefill={ok0} errs={errs[:2]}"
+    return False, "unexpected"
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -958,6 +984,7 @@ def main() -> int:
         ("18 模板骨架：表头与转换声明按登记铺设，模板核对全过且不覆盖已有件", case_template_skeleton_v4),
         ("19 读据跨阶段复用：同指纹沿用旧 read_id，源文件改动即失效", case_read_reuse_v4),
         ("20 读据快照共享：取引句写任务根共用快照，五查按指纹可回溯", case_shared_snapshot_v4),
+        ("21 审查拆分方案预填：规则复核路与覆盖清单按视图预填，拆分校验通过", case_prefill_review_plan_v4),
     ]
     bad = 0
     for name, fn in cases:

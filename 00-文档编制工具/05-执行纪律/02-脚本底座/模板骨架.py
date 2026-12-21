@@ -98,15 +98,81 @@ def stage_skeletons(step_id: str, profile: dict | None = None) -> list[tuple[str
     return out
 
 
+def _prefill_review_plan(text: str, state: dict, manifest: dict | None) -> str:
+    """把规则复核路线与覆盖清单按质量等级与视图表预填进拆分方案骨架。"""
+    try:
+        import 模型30
+        import 规则集视图
+    except Exception:
+        return text
+    step_id = str(state.get("current_step") or "")
+    views = 模型30.rule_review_views_for_step(step_id, state=state)
+    if not views:
+        return text
+    route_rows, route_ids = [], []
+    for vid in views:
+        route = 模型30.rule_review_route_for_view(vid) or ""
+        if not route:
+            continue
+        vv = 规则集视图.get_view(str(vid)[:2], vid) or {}
+        aids = list(vv.get("action_ids") or [])
+        if not aids:
+            continue
+        route_rows.append(
+            f"| {route} | 规则复核 | R1 | 本阶段产出 | {vid}；"
+            + "、".join(aids)
+            + f" | {len(aids)} | 审查回执/{route}-R1-审核回执.md |")
+        route_ids.append(route)
+    if not route_rows:
+        return text
+    outputs = []
+    for st in (manifest or {}).get("steps") or []:
+        if str(st.get("id")) == step_id:
+            outputs = [str(x) for x in (st.get("outputs") or []) if str(x).strip()]
+            break
+    lines = text.splitlines()
+    out = []
+    i = 0
+    routes_joined = "、".join(route_ids)
+    while i < len(lines):
+        ln = lines[i]
+        if ln.strip().startswith("| 路次 |"):
+            out.append(ln); i += 1
+            if i < len(lines):
+                out.append(lines[i]); i += 1  # separator
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                if not any(cells):
+                    out.extend(route_rows)
+                i += 1
+            continue
+        if ln.strip().startswith("| 产出件或章节 |"):
+            out.append(ln); i += 1
+            if i < len(lines):
+                out.append(lines[i]); i += 1
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                if not any(cells):
+                    for o in outputs or ["本阶段产出"]:
+                        out.append(f"| {o} | {routes_joined} |")
+                i += 1
+            continue
+        out.append(ln); i += 1
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
 def write_stage_skeletons(step_dir: Path, step_id: str, profile: dict | None = None,
-                          force: bool = False) -> list[Path]:
+                          force: bool = False, state: dict | None = None,
+                          manifest: dict | None = None) -> list[Path]:
     """把本阶段骨架写进步目录，已有件不覆盖；返回本次新写的文件。"""
     step_dir = Path(step_dir)
     step_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
-    for _code, artifact, text in stage_skeletons(step_id, profile):
+    for code, artifact, text in stage_skeletons(step_id, profile):
         if not artifact:
             continue
+        if code == "D-5-5" and state is not None:
+            text = _prefill_review_plan(text, state, manifest)
         p = step_dir / f"{artifact}.md"
         if p.exists() and not force:
             continue
