@@ -269,3 +269,20 @@ def record(root: Path, mode: str, header: dict, receipt: Path | None,
 def allows_new_batch(model_version: str, legacy_flag: bool = False) -> bool:
     """模型 2.0 不再新开批次；仅显式 legacy 开关放行维护与回归。"""
     return str(model_version or "2.0") != "2.0" or bool(legacy_flag)
+
+
+def confirmer_problem(confirmer: str) -> str:
+    """核确认人是否实名：空、泛称或作者自称都拒；返回空串表示通过。"""
+    if not confirmer:
+        return "确认人为空"
+    bad_conf = ("主笔", "AI", "Claude", "模型", "助手", "作者", "自查", "自动")
+    if confirmer in ("确认人", "待", "无") or any(x in confirmer for x in bad_conf):
+        return f"确认人不是实名确认人：{confirmer}；自填确认不成立"
+    return ""
+
+
+def signer_problem(args) -> str:
+    """核 --reason 与实名确认人；返回空串表示通过。"""
+    if not str(args.reason or "").strip():
+        return "缺 --reason"
+    return confirmer_problem(str(args.confirmer or "").strip())
