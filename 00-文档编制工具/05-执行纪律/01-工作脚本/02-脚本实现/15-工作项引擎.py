@@ -28,8 +28,9 @@ from 工作项状态 import (  # noqa: E402
     close as close_item, complete as complete_item, handoff, new_work_item,
     pause as pause_item, read_state, set_focus, write_state,
 )
-from 批次共用 import confirmer_problem as _confirmer_problem, signer_problem as _signer_problem  # noqa: E402
+from 批次共用 import confirmer_problem as _confirmer_problem, signer_problem as _signer_problem, write_json as _write_json  # noqa: E402
 import 模型30  # noqa: E402
+import 批次状态  # noqa: E402
 
 
 def open_subagents(task_root: Path) -> list[str]:
@@ -251,30 +252,11 @@ def 重开(args) -> int:
             "status": "挂起", "reason": "重开一步，段授权挂起",
             "ts": now,
         })
-    st.update({
-        "active": True,
-        "owner": {"session_id": sid, "pid": os.getpid(), "started_at": now},
-        "work_item": work_item,
-        "focus": work_item,
-        "current_step": step,
-        "step_dir": str(step_dir),
-        "work_dir": str(step_dir),
-        "work_dir_rel": str(args.work_dir or target.get("work_dir") or step),
-        "allowed_outputs": [output] + [
-            str(process_doc_path(step_dir, f"D-1-{n}", step)) for n in (3, 4, 5, 6)
-        ],
-        "passed": False,
-        "stop_attempts": 0,
-        "early_stop_streak": 0,
-        "early_stop_cursor": "",
-        "issued_at": now,
-        "final_review_phase": "未开始",
-        "final_review_round": 0,
-        "final_review_plan": {},
-        "reopened": {"by": args.confirmer.strip(), "reason": args.reason.strip(),
-                     "at": now, "from": from_status},
-    })
-    atomic_write_text(sp, json.dumps(st, ensure_ascii=False, indent=2))
+    st.update(批次状态.reopen_update(
+        args=args, step=step, step_dir=step_dir, target=target, sid=sid,
+        now=now, output=output, work_item=work_item, from_status=from_status,
+    ))
+    _write_json(sp, st)
     set_progress(root, step, "current", batch=batch, step_dir=str(step_dir))
     Ledger(root / "开关台账.jsonl").append({
         "event": "reopen", "step": step, "from": from_status,

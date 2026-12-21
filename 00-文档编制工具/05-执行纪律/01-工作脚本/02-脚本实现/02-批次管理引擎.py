@@ -52,6 +52,7 @@ import legacy20  # noqa: E402
 from 批次共用 import allows_new_batch, confirmer_problem as _confirmer_problem, last_registered, signer_problem as _signer_problem, write_json as _write_json  # noqa: E402
 import 停点议单  # noqa: E402
 from 卡面渲染 import _view_section_v3, card_text_v3  # noqa: E402,F401
+import 批次状态  # noqa: E402
 
 entry_file = find_entry_file
 BUDGET_ITEMS = ("可用时间", "可验证步数", "质量上限")
@@ -702,92 +703,17 @@ def _main_开工() -> int:
                    evidence=stop_data["source_fp"])
 
     owner = {"session_id": sid, "pid": os.getpid(), "started_at": now}
-    state = {
-        "active": True,
-        "owner": owner,
-        "batch": args.batch,
-        "work_item": work_item_id,
-        "focus": work_item_id,
-        "mode": args.mode,
-        "profile": profile_path_rel,
-        "guide": str(guide),
-        "type_binding": manifest.get("type_binding") if has_type_binding else None,
-        "fingerprints": {
-            "guide_fp": str((manifest.get("guide") or {}).get("fp") or ""),
-            "manual_fp": str((manifest.get("type_binding") or {}).get("manual_fp") or ""),
-            "binding_fp": str((manifest.get("type_binding") or {}).get("binding_fp") or ""),
-            "profile_fp": str((manifest.get("effective_profile") or {}).get("fp") or "") if has_type_binding else "",
-            "manifest_fp": sha8(manifest_path),
-        },
-        "budget": budget,
-        "judgment_class": args.judgment_class.strip() or "判断件",
-        "judgment_class_step": str(step["id"]),
-        "manifest": str(manifest_path),
-        "task_root": str(task_root),
-        "current_step": str(step["id"]),
-        "draft_step": str(profile.get("draft_step") or step.get("draft_step") or "4.4"),
-        "monitor": step_monitor,
-        "monitor_mode": "strict" if step_monitor == "开" else "",
-        "monitor_required": bool(profile.get("monitor_required")),
-        "laziness_types": list(profile.get("laziness_types") or []),
-        "poison_kind": str(profile.get("poison_kind") or ""),
-        "poison_count": int(profile.get("poison_count") or 0),
-        "review_role": str(profile.get("review_role") or ""),
-        "allowed_agent_ids": list(profile.get("allowed_agent_ids") or []),
-        "step_dir": str(step_dir),
-        "work_dir": str(step_dir),
-        "work_dir_rel": str(args.work_dir or step.get("work_dir") or step["id"]),
-        "split": step.get("split", "按特征"),
-        "split_sheet": "",
-        "routes": [],
-        "rework_range": rework_range,
-        "manifest_kind": manifest.get("kind", ""),
-        "nonce": nonce,
-        "token_expires": (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S"),
-        "segment": segment,
-        "segment_required": segment_required,
-        "write_precheck": bool(profile.get("write_precheck")),
-        "read_before_write": bool(profile.get("read_before_write")),
-        "source_lock": bool(profile.get("source_lock")),
-        "grade": grade,
-        "light_mode": grade == "一般",
-        "stop_set": stop_set,
-        "stop_list": stop_list_path,
-        "turn_seq": 0,
-        "early_stop_streak": 0,
-        "early_stop_cursor": "",
-        "allowed_outputs": [args.output],
-        "base_versions": base_versions,
-        "target_files": list(profile.get("target_files") or step.get("target_files") or []),
-        "stop_attempts": 0,
-        "model_version": mv,
-        "quality_policy_version": (模型30.POLICY_VERSION if mv in ("3.0", "4.0") else ""),
-        "rule_views": mv in ("3.0", "4.0"),
-        "step_views": step_views_info if mv in ("3.0", "4.0") else [],
-        "phase": "待读依据" if mv in ("3.0", "4.0") else "",
-        "final_review_phase": ("未开始" if mv in ("3.0", "4.0") else ""),
-        "final_review_round": 0,
-        "final_review_plan": {},
-        "review_round": 0,
-        "review_plan": "",
-        "snapshot_fp": "",
-        "final_receipts": [],
-        "read_requirements": [],
-        "exec_hash": execution_discipline_hash(mv),
-        "semantic_review_required": bool(args.semantic_review or step.get("semantic_items")),
-        "reader_receipt_required": bool(step.get("reader_receipt_required")),
-        "reader_test": bool(profile.get("reader_test") or step.get("reader_test")),
-        "agent_events": bool(profile.get("agent_events") or step.get("agent_events")),
-        "reader_min_routes": int(profile.get("reader_min_routes") or step.get("reader_min_routes") or 2),
-        "reader_source": str(profile.get("reader_source") or step.get("reader_source") or ""),
-        "reader_backfill_step": str(profile.get("reader_backfill_step") or step.get("reader_backfill_step") or ""),
-        "reader_form_artifact": str(profile.get("reader_form_artifact") or step.get("reader_form_artifact") or ""),
-        "evidence_required": bool(profile.get("evidence_required") or step.get("evidence_required")),
-        "independent_review_required": bool(profile.get("independent_review_required") or step.get("independent_review_required")),
-        "pilot": bool(profile.get("pilot")),
-        "passed": False,
-        "issued_at": now,
-    }
+    state = 批次状态.open_state(
+        args=args, task_root=task_root, guide=guide,
+        profile_path_rel=profile_path_rel, has_type_binding=has_type_binding,
+        manifest=manifest, manifest_path=manifest_path, step=step,
+        step_dir=step_dir, profile=profile, budget=budget, grade=grade,
+        step_monitor=step_monitor, stop_set=stop_set,
+        stop_list_path=stop_list_path, base_versions=base_versions,
+        step_views_info=step_views_info, segment=segment,
+        segment_required=segment_required, work_item_id=work_item_id,
+        rework_range=rework_range, nonce=nonce, mv=mv, sid=sid, now=now,
+    )
     marker = {
         "guide": str(guide),
         "profile": state["profile"],
@@ -802,8 +728,7 @@ def _main_开工() -> int:
     }
     atomic_write_text(task_root / "指南执行.json",
                       json.dumps(marker, ensure_ascii=False, indent=2))
-    atomic_write_text(state_file,
-                      json.dumps(state, ensure_ascii=False, indent=2))
+    _write_json(state_file, state)
     set_progress(task_root, str(step["id"]), "current",
                  batch=args.batch, step_dir=str(step_dir))
 
@@ -1134,50 +1059,12 @@ def _main_发卡() -> int:
     judgment_class = (args.judgment_class
                       or (old_state.get("judgment_class") if same_step else "")
                       or step.get("judgment_class") or "判断件")
-    state = {
-        **old_state,
-        "active": True,
-        "owner": old_state.get("owner") or {
-            "session_id": sid, "pid": os.getpid(), "started_at": now,
-        },
-        "batch": args.batch,
-        "profile": old_state.get("profile") or args.profile,
-        "task_root": str(task_root),
-        "manifest": str(manifest_path) if manifest_path.is_file() else old_state.get("manifest", ""),
-        "current_step": args.step,
-        "step_dir": str(step_dir),
-        "work_dir": str(step_dir),
-        "work_dir_rel": str(args.work_dir or step.get("work_dir") or args.step),
-        "split": step.get("split", old_state.get("split", "按特征")),
-        "judgment_class": judgment_class,
-        "judgment_class_step": str(args.step),
-        "split_sheet": "",
-        "routes": [],
-        "monitor": monitor,
-        "monitor_mode": "strict" if monitor == "开" else "",
-        "manifest_kind": manifest.get("kind", old_state.get("manifest_kind", "")),
-        "nonce": nonce,
-        "token_expires": (datetime.now() + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M:%S"),
-        "allowed_outputs": [args.output],
-        "segment": segment,
-        "write_precheck": bool(old_state.get("write_precheck")),
-        "source_lock": bool(old_state.get("source_lock")),
-        "card_kind": "步骤卡",
-        "model_version": old_state.get("model_version") or "2.0",
-        "rule_views": bool(old_state.get("rule_views")) or str(old_state.get("model_version") or "") in ("3.0", "4.0"),
-        "step_views": (规则集视图.step_views(str(args.step))
-                       if str(old_state.get("model_version") or "") in ("3.0", "4.0") else []),
-        "phase": ("待读依据" if str(old_state.get("model_version") or "") in ("3.0", "4.0")
-                  else old_state.get("phase", "")),
-        "review_round": 0,
-        "review_plan": "",
-        "snapshot_fp": "",
-        "final_receipts": [],
-        "read_requirements": [],
-        "stop_attempts": 0,
-        "passed": False,
-        "issued_at": now,
-    }
+    state = 批次状态.card_state(
+        old_state=old_state, args=args, task_root=task_root, manifest=manifest,
+        manifest_path=manifest_path, step=step, step_dir=step_dir,
+        judgment_class=judgment_class, monitor=monitor, segment=segment,
+        sid=sid, now=now, nonce=nonce,
+    )
     for doc in outs:
         ok, why = claim_document(doc, state, task_root)
         if not ok:
@@ -1186,8 +1073,7 @@ def _main_发卡() -> int:
 
     step_dir.mkdir(parents=True, exist_ok=True)
     card.write_text(card_text, encoding="utf-8")
-    atomic_write_text(state_path,
-                      json.dumps(state, ensure_ascii=False, indent=2))
+    _write_json(state_path, state)
     set_progress(task_root, args.step, "current",
                  batch=args.batch, step_dir=str(step_dir))
 
@@ -1257,24 +1143,11 @@ python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/02-
   --artifact <结果件> --answer <原话>
 ```
 """, encoding="utf-8")
-    state = {
-        **old_state,
-        "active": True,
-        "batch": batch,
-        "current_step": step_id,
-        "step_dir": str(step_dir),
-        "work_dir": str(step_dir),
-        "work_dir_rel": str(end_step.get("work_dir") or step_id),
-        "allowed_outputs": old_state.get("allowed_outputs") or [],
-        "segment": segment,
-        "card_kind": "停点卡",
-        "stop_card_nonce": nonce,
-        "stop_attempts": 0,
-        "passed": False,
-        "issued_at": now,
-    }
-    atomic_write_text(state_path,
-                      json.dumps(state, ensure_ascii=False, indent=2))
+    state = 批次状态.issue_stop_card_state(
+        old_state=old_state, batch=batch, step_id=step_id, step_dir=step_dir,
+        end_step=end_step, segment=segment, nonce=nonce, now=now,
+    )
+    _write_json(state_path, state)
     stop_event(task_root, "stop_card", work_item=old_state.get("work_item", ""),
                session=sid, turn=0, segment=segment.get("id", ""),
                start_step=segment.get("start_step", ""),
@@ -1337,10 +1210,10 @@ def reissue_stop_card(task_root: Path, state_path: Path, old_state: dict,
         grade=str(old_state.get("grade") or ""), nonce=nonce, now=now,
         round_no=new_round, state_label="待签", agenda=agenda,
         disposition_text=disp), encoding="utf-8")
-    st = {**old_state, "stop_state": "待签", "stop_round": new_round,
-          "stop_card_nonce": nonce,
-          "stop_agenda_fp": str(agenda.get("fp") or ""),
-          "card_kind": "停点卡", "stop_waiting": True, "issued_at": now}
+    st = 批次状态.reissue_stop_card_state(
+        old_state=old_state, new_round=new_round, nonce=nonce,
+        agenda_fp=str(agenda.get("fp") or ""), now=now,
+    )
     _write_json(state_path, st)
     seg = old_state.get("segment") or {}
     stop_event(task_root, "stop_reissue",

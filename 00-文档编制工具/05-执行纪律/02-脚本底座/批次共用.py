@@ -21,7 +21,7 @@ import 模型30
 
 
 def save(path: Path, st: dict) -> None:
-    atomic_write_text(path, json.dumps(st, ensure_ascii=False, indent=2))
+    write_json(path, st)
 
 
 def task_root_from(cwd: Path) -> Path | None:
