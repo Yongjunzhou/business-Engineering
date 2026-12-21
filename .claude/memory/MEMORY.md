@@ -7,7 +7,7 @@
 - [反馈：本机制只在明确说依据作业指南编制文档时启用](feedback-guide-reference-triggers-confirm-card.md) — 如「依据作业指南编制xxx」；其他情况不拟案、不拦写入、不对账
 - [反馈：各阶段结束交专家审核后再进下一阶段](feedback-stage-expert-review.md) — 独立审核子代理只审不写；必改项改完再续阶段
 - [挂账：作业指南重构暴露的工具与规则缺口](pending-guide-rewrite-issues.md) — 2026-12-19 重构后逐条修订：收工钩子、日志字段、单路签字、模板表式冲突、门禁口径
-- [欠账清理方案与计划待签](progress-debt-cleanup.md) — 43 份 pending 分七类，批 0 盘点至批 6 试跑复测，工作文件 `00-文档编制工具/00-欠账清理方案与计划.md`
+- [欠账清理执行中](progress-debt-cleanup.md) — 2026-12-22 已签；批 0 盘点表与批 1 销账 18 份完成，余 25 份 pending；当前限 00-文档编制工具 目录内文档
 - [交接：作业指南重构七阶段完成待收口](progress-guide-rewrite-handoff.md) — 基线 2d872795；阶段 1 `c8be6e00`、阶段 2 `e3118d18`、阶段 3 `a9d58388`；阶段 4、5 完成（门禁 4.0 分支、附录 A 至 D 补齐、清单与十类执行清单重出、全套回归 41/41、S-7 抽检签字、门禁通过）；方案一已提交 `6b51801c`，00 号 fp `298fd29a`；方案二已提交 `bbbbb85f`，07 号 v5.3、821 行、27,334 字、fp `6028dbe0`；方案三（三处指针清理）已提交 `31d37d63`；三方案全部完成，00 号 fp `c82137ef`、哈希 4.0 `b250aa9f19a35d38`；待推送
 
 - [交接：文档内容规定重构收口](progress-frame-content-rule-refactor.md) — 2026-12-21 四次提交 `3782d21d`/`038b567f`/`5cc50f50`/`c879676a`；第二批、第三批已完成并双推；四份规定更名（08 文档内容规定契约、09 通用文档内容规定、51 通用书稿章节规定、52 架构师各章节规定）已提交 `eb968808` 并双推；余模板 C10 与步骤表源件旧名
@@ -47,12 +47,8 @@
  — 专家评审已出；五步自修订完成：正本 00 号升 v3.28（`16f92526`，2487 行），表C-2 91 行总表、表C-5 52 行视图，删并 14 项、D-4-10 授权事件台账、D-1-4 升承重件；清单 00 重签、10/11 合成 63/55 步，JSON/模板档/脚本同步，回归 36/36；未提交 git；记录在 `.ai-agent/work/00-通用指南自修订-20261215/20-修订记录/`
   - [10 号手册编制指南升第 8 版](progress-10-manual-guide-v8.md) — 按 00 号 v3.28 与 05 号模型 v1.3 重构；增三类转换与声明、执行契约、四闸与授权事件、防套话；步骤表 18 步、验收 27 项；文风量尺过；未提交 git
   - [10 号手册编制指南升第 11 版](progress-10-manual-guide-v11.md) — 2026-12-16 对齐 00 v4.0、05 v5.2、07 v4.0，简洁为主目标；834→754 行、18,853→17,896 汉字；专家复核 6 必改已修；量尺与元信息过；未提交
-  - [挂账：编制依据的两条路径](pending-authoring-guide-chain.md) — 已随主控反转收口：统一为 00 号主指南加类型绑定，培训教材待建例外走其他无绑定
   - [先读后写白盒链](progress-read-before-write-whitebox.md) — 2026-12-14 已落；指南 v3.19、运行方案 v1.22（03 号）；回归 37/37；清单 fp `7f5f4853` 已复核
-  - [执行纪律对齐三份正本](pending-realign-three-sources.md) — 交付说明已交 e2f17498；余 RL-8 真实批次跑通
-  - [挂账：6.3 审核依据与规则归属](pending-rule-attribution-split.md) — 6.1 至 7.4 已过；工具修 `c50fbd5a`；A 12 与 B 25 均已处理；67 已落 `2195a4b2`；正本同步 v1.15/v3.13 `48ba3259`，已双推
   - [挂账：通用指南自修订试跑](pending-general-guide-self-revision.md) — 用户裁停，明天重新做；旧任务根已释放
-  - [两份报告：多对多机制与修改方案](pending-multidoc-two-reports.md) — 报告一 v1.19 待验收（过程件文件名短名）；报告二 v1.1 归档；第五问连续性执行侧已落并验收；B0 至 B3 机制与夹具已落，门禁余独立审查与抽检
   - [通用指南代码化梳理与 05 重构](progress-guide-codeification.md) — 05 收成十五自含脚本；待扩七关规格
   - [反馈：偷懒点要在动笔前警告](feedback-pre-step-anti-laziness-warning.md) — 卡片加「本步反偷懒点」；落 5.1 与 05
   - [反馈：白盒化与文档化是总机制](feedback-whitebox-documentation.md) — 可审计的必要条件；输入输出走文档，人类对话先落纸
@@ -60,7 +56,6 @@
   - [反馈：子代理任务先拆再并行](feedback-subagent-parallel-split.md) — 先写拆分单再同批启动；每路一份回执
   - [反馈：非审查子代理走助力模式](feedback-assist-subagent-mode.md) — 只核任务来源与产出类型，不核回执；不得充当审查路
   - [挂账：毒样由 AI 手做](pending-guide-poison-code.md) — 三关毒样手做；B-14 出题归代码
-  - [定案：执行纪律工作项模型](pending-work-item-model.md) — v4 四对象、两指针；v1.0 同机最小闭环，v1.1 跨机与审阅；三轮评审已处置
   - [反馈：不要替用户做决定](feedback-no-substitute-decisions.md) — 抽检与关口闭合由确认人定
   - [反馈：动作前先过闸](feedback-run-gates-before-action.md) — 规矩当闸门跑，不当参考资料
   - [反馈：产出与对话都按文风规则集](feedback-conversation-follows-style-ruleset.md) — 对话按表外散文判；钩子每轮注入，不分是否依据作业指南
@@ -135,7 +130,6 @@
 - [待办：记忆库 ba-* 术语更新](pending-memory-ba-bp-term.md)
 - [挂账：91 号反向修订](pending-91-align-to-94.md) — 待点头范围批次
 - [待决：表C 权威承载位置](pending-or-table-c-authority.md) — 启动前重判
-- [待决：子线目录名 subpl/subpd](pending-subpd-subpl-naming.md) — 定名后再扫
 - [定案：93 §2.4 第十一条](skill-guide-rule-no-layout-explanation.md)
 - [定案：传出承诺→移交承诺](term-chuanchu-chengnuo-renamed-shouyi.md)
 - [反馈：93 用原则不用术语](feedback-93-principles-over-terms.md)

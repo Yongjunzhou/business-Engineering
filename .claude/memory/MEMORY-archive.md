@@ -120,7 +120,6 @@ metadata:
 - [状态文档子表映射](status-document-subtable-references.md)
 - [23号资产§11符合性修复](23-asset-sec11-conformance-fix.md)
 - [23号资产节点表单化+六级层级](23-asset-node-form-six-level.md)
-- [92-srf 悬空引用 wft03a（已解决）](pending-srf-wft03a-dangling-ref.md)
 - [wft01-eng 深审 + 全链术语正名](wft01-eng-deep-review-chain-term-renaming.md)
 - [定案：四五章章名成对改名 ＋ biz01abr 第四章重建（2026-09-18）](ch4-ch5-rename-and-abr-ch4-rebuild.md)
 - [定案：biz01abp 的业务文档只复用／新增，不合并（2026-09-21）](biz01abp-business-document-reuse-or-add.md)
@@ -159,9 +158,6 @@ metadata:
 以下条目从 MEMORY.md 移出，文件仍在记忆库，按需展开。
 
 - [作业指南 v3.5/v3.6 已定稿双推、已收口](progress-general-guide-v35.md) — 00 号 v3.6 `d9c2693f`、P-14；提交 `b1bea85c`
-- [下一机：优化后用新版试跑，量防偷懒效果](pending-antilazy-pilot.md) — 起点 v3.6 `d9c2693f`；提交 `b1bea85c` 同哈希
-- [挂账：钩子闸门机制落地](pending-hook-gate-mechanism.md) — 设计稿 03；一表一账三闸；四件待点头
-- [v1 原型：多会话并行与钩子归户](pending-multi-session-hooks.md) — 已被工作项模型取代；代码未提交
 - [10 号第 4 版重写](progress-10-manual-guide.md) — 663 行；毒样 3/3；正本已替换未提交
 - [10 号第 6 版良好级交付](progress-10-manual-guide-v6.md) — 正本 2fa28c29；九栏取九栏；清单 63 步
 - [00 号 v2.1 增设 3.6](general-guide-36-workguide-division.md) — 五处与三层；指纹 `b86a4063`
@@ -187,10 +183,8 @@ metadata:
 - [SKILL 指南规范与三份试点](progress-93-skill-guide.md) — 93/abr/abp/cr 版次
 - [原始需求处理链 or03 重写](or-chain-or03-rewrite-and-status-model.md) — or03 三支树／对话单轨
 - [作业指南正文精简](general-guide-body-trim.md) — 汉字 81070→75603
-- [待办：通用指南术语重识别](pending-guide-term-reidentification.md) — 表2-1 改 2 行；已写回
 - [定案：作业指南附录要求](guide-appendix-requirement.md) — 清单与模板分两附录
 - [定案：优秀加步末审查](quality-level-step-review.md) — 停点 0/2/7
-- [待办：重写通用研究报告手册](pending-research-report-manual-rewrite.md) — 第 2 版双推 cfa83d7
 - [DSH 安装位置与升级](dsh-install-and-upgrade.md) — CLI npm 全局；桌面 AppData
 
 ## 2026-12-12 索引压缩第二批
@@ -205,15 +199,12 @@ metadata:
 - [91 附录A 两处自相抵](91-appendix-a-internal-conflicts.md) — 图5-1 两条退回
 - [md2pdf 锚点修复](md2pdf-anchor-slug-github-compat.md) — slug 与 GitHub 一致
 - [95 号报告](95-product-data-itemization-tree-allocation-report.md) — 只取材外部权威
-- [子代理拆分闸与助力模式（2026-12-14 收口）](pending-guide-subagent-split.md) — 三模式；检查项三条、单路五条；指纹 7f5f4853；回归 25/25、37/37
 
 ## 2026-12-15 索引压缩第三批
 
   - [盲重建与防偷懒重构](progress-blind-reconstruction.md) — 第二章三路站不住 2.5/18.4/15.8，极差 15.9 点，不作基线；15 条分歧全在部分一档；下一步把边界做成行号可复现；29 件已判留 9 退 20；04 v2.0、00 v3.22
   - [防偷懒模型：主张表新方向](progress-anti-laziness-model.md) — 04 号 v3.3、78 号三子命令（骨架、核对、差异）、使用测验表5-1；29 件按新模型重订留21退8并删8件；00 号升 v3.24 清旧红线，回归 36/36，US-001 四条缺陷已处置，38 号扫查清单已落；已提交 0d7d4289；00 号升 v3.26 对齐 05 号模型三类件，同日校订升 v3.27，05 号升 v1.2，清单 fp `a21e1bd9`
   - [规则集已交：防偷懒](pending-anti-laziness-ruleset.md) — 04 号 v1.0，50 条；机制审查已交，独立审查未跑
-  - [7.x 交接](pending-4x-kickoff.md) — 7.1 至 7.4 收口；审计补修 34/54/55 与 03；待裁项沿用
-  - [第二份试点：10 号](pending-second-guide.md) — 5.8 十四步已冻；1.1 样板已验，1.2 起待续
   - [挂账：通用指南代码化](pending-guide-codeification.md) — 分类表与三脚本已落；待裁指纹重签与档型参数
   - [步骤表归属三层口径](pending-step-table-ownership.md) — 通用步归 00 号；三处正本待补
   - [方案：子代理抽点三段](pending-subagent-spot-check.md) — 代码随机抽、人判人签；未实现
@@ -222,11 +213,9 @@ metadata:
   - [防 AI 偷懒执行协议落地](progress-anti-laziness-protocol.md) — 五查脚本与三钩子；毒样 48/48；六次提交
   - [步骤运行器合成试点](progress-step-runner-pilot.md) — 合成 13/13；40/41 已加；第一关已按新主线重写并收口；下一步 4.1
   - [作业指南 v3.7 第一批与字段契约](progress-general-guide-v37.md) — 已交 `b00944c4`；下午从 7.3 重抽接
-  - [挂账：v3.5 三处偷懒检出](pending-guide-v35-laziness.md) — D-1-1 已改；04 拆分核对与覆盖核对待办
   - [作业指南语义毒样与拆分核对](progress-general-guide-poison-split.md) — 第一、二关闭合；下一机从第三关 3.1 接
   - [作业指南定点修订](progress-general-guide-targeted-revision.md) — 七项；指纹 `afa4c11b`
   - [机制与方案 v1.14 定稿](progress-mechanism-doc-v114.md) — 增 1.6 全貌与 5.9 详解；全用完整脚本名
-  - [待做：10/11 合成清单重跑](pending-traceability-draft.md) — 旧基线 `2e2da234`；下一步 v3.11 试跑
   - [规则模型最小起步](progress-rule-model.md) — 七条红线全有检测器与正负样；60/61/62/63；复检闭合
   - [追溯边表与节点冻结](progress-traceability.md) — 边表 50/61/77/67；13/28/11 节点锚；64 接入 28/10
   - [过程件机制](progress-过程件机制.md) — 发布阶段与修订；65 号；审核指纹与例证；试跑待重跑
