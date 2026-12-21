@@ -63,6 +63,23 @@ def _stage_precheck(st: dict, step_dir: Path, step: str) -> list[str]:
             fails = [x for x in lines if "| FAIL |" in x or x.startswith("FAIL")]
             detail = "\n".join((fails or lines[-8:])[:12])
             problems.append("模板核对未过（" + "、".join(templates) + "）：\n" + detail)
+    specs = [str(x) for x in (cfg.get("table_specs") or []) if str(x).strip()]
+    for spec_name in specs:
+        spec_p = TOOL_DIR / "03-判据参数" / "12-核查规则" / spec_name
+        try:
+            r = subprocess.run(
+                [sys.executable, str(PRECHECK_STRUCT), "表结构核对",
+                 "--spec", str(spec_p), "--base", str(step_dir)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=90)
+        except Exception as exc:
+            problems.append(f"表结构核对执行出错：{exc}")
+            continue
+        if r.returncode != 0:
+            lines = [x.strip() for x in (r.stdout or r.stderr or "").splitlines() if x.strip()]
+            fails = [x for x in lines if x.startswith("[FAIL]")]
+            detail = "\n".join((fails or lines[-8:])[:12])
+            problems.append("表结构核对未过（" + spec_name + "）：\n" + detail)
     scans = [str(x) for x in (cfg.get("scans") or []) if str(x).strip()]
     if scans:
         files = [str(p) for p in 模型30.formal_outputs(step_dir) if p.is_file()]

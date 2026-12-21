@@ -1072,6 +1072,66 @@ def case_entry_render_v4() -> tuple[bool, str]:
         return ok0 and ok1, f"1={ok0} 2={ok1} rc={r1.returncode}/{r2.returncode}"
 
 
+def case_table_structure_v4() -> tuple[bool, str]:
+    """25 第二关表结构核对：预检按规格跑，正样过，判定理由留空被拦。"""
+    import importlib.util as _iu
+    ts_spec = _iu.spec_from_file_location("tpl_skel4", str(TOOL / "02-脚本底座" / "模板骨架.py"))
+    ts = _iu.module_from_spec(ts_spec)
+    ts_spec.loader.exec_module(ts)
+    hk_spec = _iu.spec_from_file_location("hook03_ts", str(HOOK03))
+    hk = _iu.module_from_spec(hk_spec)
+    hk_spec.loader.exec_module(hk)
+    valid = """# 原料与承重句
+
+## 转换单元声明
+
+| 文档标识 | 转换类型 | 单元数 | 单元表指针 |
+|---|---|---|---|
+| 测试 | 留痕件 | 1 | 本件 |
+
+## 点检表
+
+| 项目编号 | 材料名称 | 文件版本 | 文件路径 | 判定档次 | 判定理由 | 使用用途 |
+|---|---|---|---|---|---|---|
+| P-01 | 甲 | v1 | 甲.md | 底本或权威文本 | 正本 | 底本 |
+
+## 料单与回查
+
+| 项目编号 | 原料名称 | 文件版本 | 材料位置 | 文档用法 |
+|---|---|---|---|---|
+| L-01 | 甲 | v1 | 甲.md | 引用 |
+
+| 项目编号 | 回查项目 | 料单位置 | 第一关出处 | 核对结果 | 处置办法 |
+|---|---|---|---|---|---|
+| R-01 | 缺口 | L-01 | 题旨行 1 | 核过 | 不改 |
+| R-02 | 边界 | L-01 | 题旨行 2 | 核过 | 不改 |
+| R-03 | 不可替代 | L-01 | 题旨行 3 | 核过 | 不改 |
+
+## 承重句表
+
+| 项目编号 | 权威条款 | 落点节次 | 拟写句子 | 定稿句子 |
+|---|---|---|---|---|
+| S-01 | 甲 v1 §1 | 第 1 节 | 甲句 | 拟 |
+"""
+    with tempfile.TemporaryDirectory(prefix="m40-ts-") as td:
+        root = Path(td)
+        sd = root / "2"
+        sd.mkdir()
+        state = {"current_step": "2", "step_dir": str(sd), "task_root": str(root),
+                 "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
+                 "quality_policy_version": "1.1", "stage_precheck": True, "rule_views": True}
+        manifest = {"steps": [{"id": "2", "outputs": ["原料与承重句·点检表", "原料与承重句·承重句表"]}]}
+        ts.write_stage_skeletons(sd, "2", None, state=state, manifest=manifest)
+        (sd / "原料与承重句.md").write_text(valid, encoding="utf-8")
+        p0 = hk._stage_precheck(state, sd, "2")
+        ok0 = p0 == []
+        bad = valid.replace("| 底本或权威文本 | 正本 | 底本 |", "| 底本或权威文本 |  | 底本 |", 1)
+        (sd / "原料与承重句.md").write_text(bad, encoding="utf-8")
+        p1 = hk._stage_precheck(state, sd, "2")
+        ok1 = any("表结构核对未过" in x for x in p1)
+        return ok0 and ok1, f"正={p0[:1]} 负={p1[:1]}"
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -1098,6 +1158,7 @@ def main() -> int:
         ("22 机械列工具渲染：生成说明预填产出位置，读据行按研读记录格式出三列", case_mechanical_render_v4),
         ("23 合格级纳入：发卡写骨架不写拆分方案，预检对合格不收 D-5-5", case_hege_scope_v4),
         ("24 入口工具渲染块：按状态与进度渲染产出登记，重复刷新原位替换不重复追加", case_entry_render_v4),
+        ("25 第二关表结构核对：预检按规格跑，正样过，判定理由留空被拦", case_table_structure_v4),
     ]
     bad = 0
     for name, fn in cases:
