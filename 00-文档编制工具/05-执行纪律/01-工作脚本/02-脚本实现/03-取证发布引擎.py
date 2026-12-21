@@ -22,7 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     Ledger, ensure_utf8, find_process_doc, find_task_root, new_run_id,
-    parse_ranges, publish_stages, read_json_file, read_text, run_process, sha8,
+    parse_ranges, publish_stages, read_json_file, read_text, run_process, sha8, session_id,
 )
 
 REPO = Path(__file__).resolve().parents[4]
@@ -115,9 +115,12 @@ def 取引句_main() -> int:
         snap.write_bytes(raw)
 
     ledger = Ledger(task_root / "取证事件.jsonl")
+    sid = session_id()
     ledger.append({
         "event": "read",
         "read_id": read_id,
+        "会话号": sid,
+        "session": sid,
         "step": args.step,
         "file": str(rel).replace("\\", "/"),
         "lines": [a, b],

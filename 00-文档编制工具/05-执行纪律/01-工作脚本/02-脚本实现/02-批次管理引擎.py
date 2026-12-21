@@ -1055,6 +1055,32 @@ def _main_发卡() -> int:
         if stop_state in ("待答复", "待签"):
             cur = str(old_state.get("current_step") or "")
             rnd = int(old_state.get("stop_round") or 1)
+            # 议单后补或已落盘时，刷新停点卡上的议单指针、议项数与议单指纹；nonce 与轮次不变。
+            try:
+                sd = Path(str(old_state.get("step_dir") or (task_root / cur)))
+                ap = 停点议单.agenda_path(sd)
+                if ap.is_file() and (sd / "停点卡.md").is_file():
+                    agenda = 停点议单.parse_agenda(ap)
+                    if agenda.get("items") is not None and agenda.get("fp"):
+                        nonce_now = str(old_state.get("stop_card_nonce") or "")
+                        now2 = str(old_state.get("issued_at") or datetime.now().strftime("%Y-%m-%d %H:%M"))
+                        disp = ""
+                        rr = int(old_state.get("stop_reply_round") or 0)
+                        if rr:
+                            try:
+                                disp = 停点议单.disposition_summary(agenda, rr)
+                            except Exception:
+                                disp = ""
+                        (sd / "停点卡.md").write_text(停点议单.render_stop_card(
+                            task_root=str(task_root), step_dir=str(sd), step_id=cur,
+                            sid=f"S-{cur}", typ=str(old_state.get("stop_type") or "中间停点"),
+                            grade=str(old_state.get("grade") or ""), nonce=nonce_now, now=now2,
+                            round_no=rnd, state_label=stop_state, agenda=agenda,
+                            disposition_text=disp), encoding="utf-8")
+                        st_ref = {**old_state, "stop_agenda_fp": str(agenda.get("fp") or "")}
+                        _write_json(state_path, st_ref)
+            except Exception:
+                pass
             tail = "答复或签字" if stop_state == "待答复" else "签字"
             print(f"停点 S-{cur} 第 {rnd} 轮（{stop_state}）：停点卡已发，等确认人{tail}；"
                   f"未签不发下一卡。")
@@ -1724,28 +1750,43 @@ def 快照(args) -> int:
     step = str(args.step or st.get("current_step") or "")
     step_dir = Path(str(st.get("step_dir") or root / step))
     plan = find_process_doc(step_dir, "D-1-2", step)
-    if not plan.is_file():
+    raw_items: list[str] = []
+    if plan.is_file():
+        t = find_table(parse_tables(read_text(plan)), "产出文档")
+        if not t:
+            print("计划没有产出文档表")
+            return 2
+        for _, cells in t["rows"]:
+            raw = ""
+            for i, h in enumerate(t["header"]):
+                if "产出文档" in h:
+                    raw = cells[i] if i < len(cells) else ""
+                    break
+            raw_items += [v for v in raw.replace("、", ";").replace("，", ";").split(";")]
+    elif str(st.get("model_version") or "") in ("3.0", "4.0"):
+        # 模型 3.0 与 4.0 无 D-1-2；按本步路由卡「产出」栏登记的计划产出取件。
+        card = step_dir / "路由卡.md"
+        if not card.is_file():
+            print(f"缺计划且缺路由卡：{card}")
+            return 2
+        m = re.search(r"^\|\s*产出\s*\|\s*(.+?)\s*\|\s*$", read_text(card), re.M)
+        raw_items = [v.strip().strip("`") for v in (m.group(1) if m else "").split("；") if v.strip()]
+        if not raw_items:
+            print("路由卡没有产出栏")
+            return 2
+    else:
         print(f"缺计划：{plan}")
-        return 2
-    t = find_table(parse_tables(read_text(plan)), "产出文档")
-    if not t:
-        print("计划没有产出文档表")
         return 2
     snap_dir = root / "计划快照" / step
     snap_dir.mkdir(parents=True, exist_ok=True)
     files = []
-    for _, cells in t["rows"]:
-        raw = ""
-        for i, h in enumerate(t["header"]):
-            if "产出文档" in h:
-                raw = cells[i] if i < len(cells) else ""
-                break
+    for raw in raw_items:
         for v in raw.replace("、", ";").replace("，", ";").split(";"):
             v = v.strip().strip("`")
             if not v:
                 continue
             loc = resolve_location(v, step_dir, root)
-            p = Path(loc["path"]).resolve() if loc else (root / v).resolve()
+            p = Path(loc["path"]).resolve() if loc else (step_dir / v).resolve()
             rec = {"path": str(p), "fp": ""}
             if p.is_file():
                 fp = sha8(p)
@@ -2381,7 +2422,8 @@ def _main_确认() -> int:
     ap.add_argument("--confirmer", required=True)
     ap.add_argument("--kind", default="gate",
                     choices=["gate", "reader", "sampling", "red_card", "after_fact",
-                             "exemption", "acceptance", "grade_basis", "delete_merge"])
+                             "exemption", "acceptance", "grade_basis", "delete_merge",
+                             "single_route"])
     ap.add_argument("--template", default="")
     ap.add_argument("--answer", default="")
     ap.add_argument("--source", default="用户消息")

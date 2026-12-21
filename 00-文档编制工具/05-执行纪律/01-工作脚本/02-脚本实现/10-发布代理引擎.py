@@ -361,6 +361,19 @@ def _main_发布正本() -> int:
             bad = legacy20.legacy_read_before_write(task_root, step_dir, str(payload["step"]))
             if bad:
                 return fail(bad[0], bad[1])
+        elif str(batch.get("model_version") or "") == "4.0":
+            import 模型30
+            note = 模型30.find_research_notes(step_dir)
+            nprob = 模型30.research_note_problem(note)
+            if nprob:
+                return fail("read_before_write", "读前于写未过：" + nprob)
+            gate_st = {**batch, "current_step": str(payload["step"]),
+                       "step_dir": str(step_dir), "task_root": str(task_root)}
+            res = 模型30.check_read_gate(gate_st)
+            if not res.get("ok"):
+                return fail("read_before_write",
+                            "读前于写未过：必读依据读迹未齐；"
+                            + 模型30.format_read_missing(res))
         else:
             bad, why = coverage_fail(str(payload["step"]), task_root, step_dir)
             if bad:

@@ -4,7 +4,7 @@
   "model_version": "4.0",
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-    "fp": "c617db51",
+    "fp": "8d9c4b0b",
     "lines": 1905,
     "section_anchor": ""
   },
@@ -19,7 +19,7 @@
   "profile": "doc-authoring",
   "type_binding": {
     "binding_path": "00-文档编制工具/05-执行纪律/03-判据参数/13-类型绑定/10-书稿手册.json",
-    "binding_fp": "95a34123",
+    "binding_fp": "7722fb9a",
     "manual_path": "00-文档编制工具/00-指南手册/50-书稿编制手册规定.md",
     "manual_fp": "9a47b574",
     "binding_source_path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/10-书稿手册.md",
@@ -29,7 +29,7 @@
   "binding": {
     "base": {
       "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-      "fp": "c617db51",
+      "fp": "8d9c4b0b",
       "steps": 7,
       "section_anchor": ""
     },
@@ -38,7 +38,7 @@
   },
   "effective_profile": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/50-书稿手册/04-有效档型.json",
-    "fp": "669c5bd7"
+    "fp": "302c7155"
   },
   "stage_blocks": {
     "1": [
@@ -73,7 +73,7 @@
     "7": "7"
   },
   "count": 7,
-  "confirmed_at": "2026-12-21T16:39:33",
+  "confirmed_at": "2026-12-21T16:58:58",
   "confirmed_by": "用户",
   "steps": [
     {

@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from 脚本底座 import load_profile, parse_tables, read_progress, read_text, row_get, sha8  # noqa: E402
+from 脚本底座 import approved, load_profile, parse_tables, read_progress, read_text, row_get, sha8  # noqa: E402
 import 规则集视图  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -208,6 +208,21 @@ def deliverable_targets(state: dict) -> list[Path]:
             p = base / p
         if p.is_file():
             out.append(p)
+    if not out:
+        # 产出描述不是文件路径时，按入口文件登记的所写文档目录位置取整份交付文档。
+        tr = Path(str(st.get("task_root") or ""))
+        for cand in (tr / "10-入口" / "00-入口文件.md", tr / "入口文件.md",
+                     tr / "10-入口" / "入口文件.md"):
+            if not cand.is_file():
+                continue
+            m = re.search(r"目录位置\s*`?([^`|\s]+\.md)`?", read_text(cand))
+            if m:
+                p = Path(m.group(1).strip().strip("`"))
+                if not p.is_absolute():
+                    p = (ROOT / p) if (ROOT / p).is_file() else (tr / p)
+                if p.is_file():
+                    out.append(p)
+            break
     if not out:
         for raw in st.get("allowed_outputs") or []:
             p = Path(str(raw))
@@ -766,7 +781,16 @@ def check_read_gate(state: dict, manifest: dict | None = None) -> dict:
     step_dir = Path(str(state.get("step_dir") or ""))
     step_id = str(state.get("current_step") or "")
     reqs = required_readings(state, manifest)
-    issued = str(state.get("issued_at") or "")[:16]
+    # 读迹门槛取本步路由卡的发卡时间；无卡时回落批次状态。重开或发下一步卡不改前步卡面时间，
+    # 前步读迹不因批次 issued_at 变化而被判过期。
+    issued = ""
+    card_p = step_dir / "路由卡.md"
+    if card_p.is_file():
+        m = re.search(r"发卡时间\s*\|\s*([0-9:\- ]+)", read_text(card_p))
+        if m:
+            issued = m.group(1).strip()[:16]
+    if not issued:
+        issued = str(state.get("issued_at") or "")[:16]
     events: list[dict] = []
     for e in read_events(root):
         if str(e.get("step")) != step_id:
@@ -1132,8 +1156,24 @@ def validate_review_plan(state: dict, plan_info: dict | None = None,
             signer = sig.group(1).strip() if sig else ""
             if signer in ("日期：", "日期:"):
                 signer = ""
-            if not reason_ok or not signer:
-                errors.append(f"{cls}只有 1 路，须写单路理由并经确认人签字")
+            ev_ok = False
+            if signer:
+                evp = Path(str(state.get("task_root") or "")) / "确认事件.jsonl"
+                if evp.is_file():
+                    for line in read_text(evp).splitlines():
+                        try:
+                            rec = json.loads(line)
+                        except Exception:
+                            continue
+                        if (rec.get("kind") == "single_route"
+                                and str(rec.get("step")) == str(state.get("current_step") or "")
+                                and approved(str(rec.get("answer") or ""))):
+                            ev_ok = True
+                            break
+            if not reason_ok or not signer or not ev_ok:
+                errors.append(
+                    f"{cls}只有 1 路，须写单路理由并经确认人签字并登记单路复核实名事件"
+                    "（批次管理 确认 --kind single_route）")
     if require_coverage:
         cov = info.get("coverage") or []
         if not cov:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""首动作锁：模型 3.0 进入待审查后，PreToolUse 只放行 Agent/Task。
+"""首动作锁：模型 3.0 进入待审查后，PreToolUse 放行 Agent/Task 与只读工具（Read、Glob、Grep）。
 
 其余工具一律拒绝，并给出下一路审查子代理的完整调用参数。
 子代理自身调用工具时不锁，由写入前查限制为只许写本路回执；非 3.0 批次、不在待审查阶段或未激活均放行。
@@ -23,6 +23,8 @@ def main() -> int:
         return 0
     tool = str(data.get("tool_name") or "")
     if tool in ("Agent", "Task"):
+        return 0
+    if tool in ("Read", "Glob", "Grep"):
         return 0
     if str(data.get("agent_id") or "").strip() or str(data.get("agent_type") or "").strip():
         return 0

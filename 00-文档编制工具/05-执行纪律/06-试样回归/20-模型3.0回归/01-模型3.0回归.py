@@ -373,11 +373,14 @@ def case_first_action_lock() -> tuple[bool, str]:
         ready_step(root, phase="待读依据")
         write_state(root, "待审查", round_no=1)
         write_plan(root, sd, 1)
-        payload = {"cwd": str(root), "session_id": "test", "tool_name": "Read",
-                   "tool_input": {"file_path": str(sd / "内涵一页.md")}}
+        payload_read = {"cwd": str(root), "session_id": "test", "tool_name": "Read",
+                        "tool_input": {"file_path": str(sd / "内涵一页.md")}}
+        r_read = hook(HOOK07, payload_read, root)
+        payload = {"cwd": str(root), "session_id": "test", "tool_name": "Bash",
+                   "tool_input": {"command": "ls"}}
         r1 = hook(HOOK07, payload, root)
         out1 = (r1.stdout or "") + (r1.stderr or "")
-        ok1 = (r1.returncode == 2 and "首动作锁" in out1
+        ok1 = (r_read.returncode == 0 and r1.returncode == 2 and "首动作锁" in out1
                and "下一路审查调用" in out1 and "permissionDecision" in out1)
         payload_agent = {"cwd": str(root), "session_id": "test",
                          "tool_name": "Agent", "tool_input": {}}
@@ -1495,6 +1498,10 @@ def _q_rule_root(grade="良好", step="2"):
           "allowed_outputs": [str(root / "out.md")], "final_review_phase": "未开始",
           "final_review_round": 0, "final_review_plan": {}, "phase": "待审查"}
     _q_write(root / "批次状态.json", json.dumps(st, ensure_ascii=False))
+    _q_write(root / "确认事件.jsonl", json.dumps({
+        "event": "confirm", "kind": "single_route", "step": step,
+        "artifact": "审查拆分方案.md", "confirmer": "张三", "answer": "同意单路复核",
+        "nonce": "sr000001"}, ensure_ascii=False) + "\n")
     return root, st, sd
 
 

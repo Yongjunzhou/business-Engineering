@@ -2,7 +2,7 @@
   "version": 1,
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-    "fp": "c617db51"
+    "fp": "8d9c4b0b"
   },
   "manifest": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/00-作业指南/03-来源清单-模型4.0.json"
@@ -17,10 +17,10 @@
     "6.1": "6630d102",
     "6.2": "065284ad",
     "6.3": "6db1f7f6",
-    "6.4": "24c7cb91",
-    "6.5": "21d02ee1",
-    "6.6": "5fbc2d03",
-    "6.7": "32d908d8"
+    "6.4": "0eb7a40e",
+    "6.5": "f774d816",
+    "6.6": "f7d8cf4c",
+    "6.7": "68806370"
   },
   "edges": [
     {
@@ -270,7 +270,7 @@
       "type": "引用",
       "from": "clause:6.4",
       "to": "step:4",
-      "anchor": "24c7cb91",
+      "anchor": "0eb7a40e",
       "source": "清单 criteria"
     },
     {
@@ -373,7 +373,7 @@
       "type": "引用",
       "from": "clause:6.5",
       "to": "step:5",
-      "anchor": "21d02ee1",
+      "anchor": "f774d816",
       "source": "清单 criteria"
     },
     {
@@ -476,7 +476,7 @@
       "type": "引用",
       "from": "clause:6.6",
       "to": "step:6",
-      "anchor": "5fbc2d03",
+      "anchor": "f7d8cf4c",
       "source": "清单 criteria"
     },
     {
@@ -591,7 +591,7 @@
       "type": "引用",
       "from": "clause:6.7",
       "to": "step:7",
-      "anchor": "32d908d8",
+      "anchor": "68806370",
       "source": "清单 criteria"
     },
     {

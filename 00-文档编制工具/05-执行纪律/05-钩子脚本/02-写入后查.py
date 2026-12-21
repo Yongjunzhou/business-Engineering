@@ -42,6 +42,30 @@ def main() -> int:
     if not is_under(target, Path(st["step_dir"])):
         return 0
 
+    # 记写入或发布时点：正式产出记 publish，过程件记 write；读迹、写入与发布三时点同入取证日志。
+    try:
+        sys.path.insert(0, str(TOOL_DIR / "02-脚本底座"))
+        from 脚本底座 import Ledger, sha8  # noqa: E402
+        from datetime import datetime  # noqa: E402
+        root = Path(str(st.get("task_root") or ""))
+        if root.is_dir() and target.is_file():
+            rel = target.relative_to(root).as_posix()
+            name0 = target.name
+            is_proc = (name0.startswith(("研读记录", "生成说明", "审查拆分方案"))
+                       or "审查回执" in target.parts or "执行单回执" in target.parts)
+            Ledger(root / "取证事件.jsonl").append({
+                "event": "write" if is_proc else "publish",
+                "file": rel,
+                "fp": sha8(target),
+                "step": str(st.get("current_step") or ""),
+                "会话号": sid,
+                "session": sid,
+                "tool": tool,
+                "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
+            })
+    except Exception:
+        pass
+
     name = target.name
     if name.startswith("D-1-1"):
         checks = ["真查"]
