@@ -19,7 +19,7 @@
   "profile": "doc-authoring",
   "type_binding": {
     "binding_path": "00-文档编制工具/05-执行纪律/03-判据参数/13-类型绑定/06-技能手册.json",
-    "binding_fp": "6c6bae8a",
+    "binding_fp": "7d4cbbd7",
     "manual_path": "00-文档编制工具/00-指南手册/16-指南及其skill规定.md",
     "manual_fp": "ef5877cc",
     "binding_source_path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/06-技能手册.md",
@@ -38,7 +38,7 @@
   },
   "effective_profile": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/16-技能手册/04-有效档型.json",
-    "fp": "5556f83c"
+    "fp": "cd0fb252"
   },
   "stage_blocks": {
     "1": [
@@ -73,7 +73,7 @@
     "7": "7"
   },
   "count": 7,
-  "confirmed_at": "2026-12-21T11:11:42",
+  "confirmed_at": "2026-12-21T11:22:58",
   "confirmed_by": "用户",
   "steps": [
     {
@@ -505,48 +505,48 @@
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 5,
-          "end": 293,
+          "start": 91,
+          "end": 379,
           "purpose": "skill 编制手册模板·过程文档模板与范例",
           "section_anchor": "附录 B 过程文档模板与范例"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 11,
-          "end": 26,
+          "start": 97,
+          "end": 112,
           "purpose": "skill 编制手册模板·触发场景表",
           "section_anchor": "B.1 触发场景表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 28,
-          "end": 52,
+          "start": 114,
+          "end": 138,
           "purpose": "skill 编制手册模板·输入输出约定表",
           "section_anchor": "B.2 输入输出约定表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 78,
-          "end": 92,
+          "start": 164,
+          "end": 178,
           "purpose": "skill 编制手册模板·判断点清单",
           "section_anchor": "B.5 判断点清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 108,
-          "end": 118,
+          "start": 194,
+          "end": 204,
           "purpose": "skill 编制手册模板·术语清单",
           "section_anchor": "B.7 术语清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 279,
-          "end": 293,
+          "start": 365,
+          "end": 379,
           "purpose": "skill 编制手册模板·交付单",
           "section_anchor": "B.15 交付单"
         }
@@ -914,48 +914,48 @@
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 5,
-          "end": 293,
+          "start": 91,
+          "end": 379,
           "purpose": "skill 编制手册模板·过程文档模板与范例",
           "section_anchor": "附录 B 过程文档模板与范例"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 11,
-          "end": 26,
+          "start": 97,
+          "end": 112,
           "purpose": "skill 编制手册模板·触发场景表",
           "section_anchor": "B.1 触发场景表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 28,
-          "end": 52,
+          "start": 114,
+          "end": 138,
           "purpose": "skill 编制手册模板·输入输出约定表",
           "section_anchor": "B.2 输入输出约定表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 78,
-          "end": 92,
+          "start": 164,
+          "end": 178,
           "purpose": "skill 编制手册模板·判断点清单",
           "section_anchor": "B.5 判断点清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 108,
-          "end": 118,
+          "start": 194,
+          "end": 204,
           "purpose": "skill 编制手册模板·术语清单",
           "section_anchor": "B.7 术语清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 279,
-          "end": 293,
+          "start": 365,
+          "end": 379,
           "purpose": "skill 编制手册模板·交付单",
           "section_anchor": "B.15 交付单"
         }
@@ -1337,48 +1337,48 @@
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 5,
-          "end": 293,
+          "start": 91,
+          "end": 379,
           "purpose": "skill 编制手册模板·过程文档模板与范例",
           "section_anchor": "附录 B 过程文档模板与范例"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 11,
-          "end": 26,
+          "start": 97,
+          "end": 112,
           "purpose": "skill 编制手册模板·触发场景表",
           "section_anchor": "B.1 触发场景表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 28,
-          "end": 52,
+          "start": 114,
+          "end": 138,
           "purpose": "skill 编制手册模板·输入输出约定表",
           "section_anchor": "B.2 输入输出约定表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 78,
-          "end": 92,
+          "start": 164,
+          "end": 178,
           "purpose": "skill 编制手册模板·判断点清单",
           "section_anchor": "B.5 判断点清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 108,
-          "end": 118,
+          "start": 194,
+          "end": 204,
           "purpose": "skill 编制手册模板·术语清单",
           "section_anchor": "B.7 术语清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 279,
-          "end": 293,
+          "start": 365,
+          "end": 379,
           "purpose": "skill 编制手册模板·交付单",
           "section_anchor": "B.15 交付单"
         }
@@ -1801,48 +1801,48 @@
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 5,
-          "end": 293,
+          "start": 91,
+          "end": 379,
           "purpose": "skill 编制手册模板·过程文档模板与范例",
           "section_anchor": "附录 B 过程文档模板与范例"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 11,
-          "end": 26,
+          "start": 97,
+          "end": 112,
           "purpose": "skill 编制手册模板·触发场景表",
           "section_anchor": "B.1 触发场景表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 28,
-          "end": 52,
+          "start": 114,
+          "end": 138,
           "purpose": "skill 编制手册模板·输入输出约定表",
           "section_anchor": "B.2 输入输出约定表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 78,
-          "end": 92,
+          "start": 164,
+          "end": 178,
           "purpose": "skill 编制手册模板·判断点清单",
           "section_anchor": "B.5 判断点清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 108,
-          "end": 118,
+          "start": 194,
+          "end": 204,
           "purpose": "skill 编制手册模板·术语清单",
           "section_anchor": "B.7 术语清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 279,
-          "end": 293,
+          "start": 365,
+          "end": 379,
           "purpose": "skill 编制手册模板·交付单",
           "section_anchor": "B.15 交付单"
         }
@@ -2254,48 +2254,48 @@
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 5,
-          "end": 293,
+          "start": 91,
+          "end": 379,
           "purpose": "skill 编制手册模板·过程文档模板与范例",
           "section_anchor": "附录 B 过程文档模板与范例"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 11,
-          "end": 26,
+          "start": 97,
+          "end": 112,
           "purpose": "skill 编制手册模板·触发场景表",
           "section_anchor": "B.1 触发场景表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 28,
-          "end": 52,
+          "start": 114,
+          "end": 138,
           "purpose": "skill 编制手册模板·输入输出约定表",
           "section_anchor": "B.2 输入输出约定表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 78,
-          "end": 92,
+          "start": 164,
+          "end": 178,
           "purpose": "skill 编制手册模板·判断点清单",
           "section_anchor": "B.5 判断点清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 108,
-          "end": 118,
+          "start": 194,
+          "end": 204,
           "purpose": "skill 编制手册模板·术语清单",
           "section_anchor": "B.7 术语清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 279,
-          "end": 293,
+          "start": 365,
+          "end": 379,
           "purpose": "skill 编制手册模板·交付单",
           "section_anchor": "B.15 交付单"
         }
@@ -2736,48 +2736,48 @@
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 5,
-          "end": 293,
+          "start": 91,
+          "end": 379,
           "purpose": "skill 编制手册模板·过程文档模板与范例",
           "section_anchor": "附录 B 过程文档模板与范例"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 11,
-          "end": 26,
+          "start": 97,
+          "end": 112,
           "purpose": "skill 编制手册模板·触发场景表",
           "section_anchor": "B.1 触发场景表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 28,
-          "end": 52,
+          "start": 114,
+          "end": 138,
           "purpose": "skill 编制手册模板·输入输出约定表",
           "section_anchor": "B.2 输入输出约定表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 78,
-          "end": 92,
+          "start": 164,
+          "end": 178,
           "purpose": "skill 编制手册模板·判断点清单",
           "section_anchor": "B.5 判断点清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 108,
-          "end": 118,
+          "start": 194,
+          "end": 204,
           "purpose": "skill 编制手册模板·术语清单",
           "section_anchor": "B.7 术语清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 279,
-          "end": 293,
+          "start": 365,
+          "end": 379,
           "purpose": "skill 编制手册模板·交付单",
           "section_anchor": "B.15 交付单"
         }
@@ -3141,48 +3141,48 @@
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 5,
-          "end": 293,
+          "start": 91,
+          "end": 379,
           "purpose": "skill 编制手册模板·过程文档模板与范例",
           "section_anchor": "附录 B 过程文档模板与范例"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 11,
-          "end": 26,
+          "start": 97,
+          "end": 112,
           "purpose": "skill 编制手册模板·触发场景表",
           "section_anchor": "B.1 触发场景表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 28,
-          "end": 52,
+          "start": 114,
+          "end": 138,
           "purpose": "skill 编制手册模板·输入输出约定表",
           "section_anchor": "B.2 输入输出约定表"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 78,
-          "end": 92,
+          "start": 164,
+          "end": 178,
           "purpose": "skill 编制手册模板·判断点清单",
           "section_anchor": "B.5 判断点清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 108,
-          "end": 118,
+          "start": 194,
+          "end": 204,
           "purpose": "skill 编制手册模板·术语清单",
           "section_anchor": "B.7 术语清单"
         },
         {
           "kind": "类型模板",
           "path": "00-文档编制工具/06-类型模板/16-文档模板-技能手册.md",
-          "start": 279,
-          "end": 293,
+          "start": 365,
+          "end": 379,
           "purpose": "skill 编制手册模板·交付单",
           "section_anchor": "B.15 交付单"
         }

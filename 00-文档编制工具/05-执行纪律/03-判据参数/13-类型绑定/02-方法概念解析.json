@@ -213,37 +213,37 @@
       {
         "name": "整体版式",
         "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
-        "section_anchor": "4.1 整体版式",
-        "start": 5,
-        "end": 27
+        "section_anchor": "整体版式",
+        "start": 82,
+        "end": 104
       },
       {
         "name": "前置件",
         "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
-        "section_anchor": "4.2 前置件",
-        "start": 29,
-        "end": 35
+        "section_anchor": "前置件",
+        "start": 10,
+        "end": 17
       },
       {
         "name": "本类模板",
         "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
-        "section_anchor": "4.8 本类模板",
-        "start": 37,
-        "end": 45
+        "section_anchor": "1 本类模板",
+        "start": 6,
+        "end": 143
       },
       {
         "name": "量测与复算",
         "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
-        "section_anchor": "5.2 量测与复算",
-        "start": 47,
-        "end": 49
+        "section_anchor": "量测与复算",
+        "start": 124,
+        "end": 126
       },
       {
         "name": "表图编号与版式指标",
         "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
-        "section_anchor": "5.3 表图编号与版式指标",
-        "start": 51,
-        "end": 66
+        "section_anchor": "表图编号与版式指标",
+        "start": 128,
+        "end": 143
       }
     ],
     "example_refs": [
@@ -323,7 +323,7 @@
   },
   "source_list": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/14-方法概念解析/01-来源清单.json",
-    "fp": "4c4ba54a",
+    "fp": "608fca2a",
     "model_version": "3.0"
   },
   "placements": [
@@ -622,49 +622,49 @@
     {
       "kind": "类型模板",
       "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
-      "start": 5,
-      "end": 27,
+      "start": 82,
+      "end": 104,
       "purpose": "方法与概念解析报告模板·整体版式",
-      "section_anchor": "4.1 整体版式"
+      "section_anchor": "整体版式"
     },
     {
       "kind": "类型模板",
       "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
-      "start": 29,
-      "end": 35,
+      "start": 10,
+      "end": 17,
       "purpose": "方法与概念解析报告模板·前置件",
-      "section_anchor": "4.2 前置件"
+      "section_anchor": "前置件"
     },
     {
       "kind": "类型模板",
       "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
-      "start": 37,
-      "end": 45,
+      "start": 6,
+      "end": 143,
       "purpose": "方法与概念解析报告模板·本类模板",
-      "section_anchor": "4.8 本类模板"
+      "section_anchor": "1 本类模板"
     },
     {
       "kind": "类型模板",
       "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
-      "start": 47,
-      "end": 49,
+      "start": 124,
+      "end": 126,
       "purpose": "方法与概念解析报告模板·量测与复算",
-      "section_anchor": "5.2 量测与复算"
+      "section_anchor": "量测与复算"
     },
     {
       "kind": "类型模板",
       "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
-      "start": 51,
-      "end": 66,
+      "start": 128,
+      "end": 143,
       "purpose": "方法与概念解析报告模板·表图编号与版式指标",
-      "section_anchor": "5.3 表图编号与版式指标"
+      "section_anchor": "表图编号与版式指标"
     }
   ],
-  "generated_at": "2026-12-21T11:11:25",
+  "generated_at": "2026-12-21T11:22:55",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/02-方法概念解析.md",
     "version": "第 3 版",
-    "fp": "4d2b1b47",
+    "fp": "89ae4b59",
     "lines": 198
   }
 }

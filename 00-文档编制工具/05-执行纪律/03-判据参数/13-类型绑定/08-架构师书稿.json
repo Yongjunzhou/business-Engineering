@@ -248,9 +248,9 @@
       {
         "name": "阈值与读数",
         "path": "00-文档编制工具/06-类型模板/52-文档模板-架构师.md",
-        "section_anchor": "5.3 阈值出处",
-        "start": 5,
-        "end": 21
+        "section_anchor": "阈值出处",
+        "start": 64,
+        "end": 80
       }
     ],
     "example_refs": [
@@ -775,17 +775,17 @@
     {
       "kind": "类型模板",
       "path": "00-文档编制工具/06-类型模板/52-文档模板-架构师.md",
-      "start": 5,
-      "end": 21,
+      "start": 64,
+      "end": 80,
       "purpose": "架构师书稿逐章模板·阈值与读数",
-      "section_anchor": "5.3 阈值出处"
+      "section_anchor": "阈值出处"
     }
   ],
-  "generated_at": "2026-12-21T11:11:26",
+  "generated_at": "2026-12-21T11:22:56",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/08-架构师书稿.md",
     "version": "第 4 版",
-    "fp": "aa9ede4a",
+    "fp": "b15501ed",
     "lines": 259
   }
 }

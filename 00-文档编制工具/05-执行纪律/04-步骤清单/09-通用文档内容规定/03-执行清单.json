@@ -19,7 +19,7 @@
   "profile": "doc-authoring",
   "type_binding": {
     "binding_path": "00-文档编制工具/05-执行纪律/03-判据参数/13-类型绑定/11-通用文档内容规定.json",
-    "binding_fp": "dbcd5a71",
+    "binding_fp": "a9bbf799",
     "manual_path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
     "manual_fp": "25d3edca",
     "binding_source_path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/11-通用文档内容规定.md",
@@ -38,7 +38,7 @@
   },
   "effective_profile": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/09-通用文档内容规定/04-有效档型.json",
-    "fp": "8f39084a"
+    "fp": "244e0f79"
   },
   "stage_blocks": {
     "1": [
@@ -73,7 +73,7 @@
     "7": "7"
   },
   "count": 7,
-  "confirmed_at": "2026-12-21T11:11:43",
+  "confirmed_at": "2026-12-21T11:22:59",
   "confirmed_by": "用户",
   "steps": [
     {
