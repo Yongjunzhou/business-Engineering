@@ -1,14 +1,14 @@
 {
   "guide": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/02-步骤表源.md",
-    "fp": "2b1be3a1",
+    "fp": "a0e6a171",
     "lines": 179,
     "section_anchor": "26dd145b"
   },
   "profile": "doc-authoring",
   "mode": "base",
   "model_version": "3.0",
-  "confirmed_at": "2026-12-21T21:30:22",
+  "confirmed_at": "2026-12-21T21:55:26",
   "confirmed_by": "用户",
   "kind": "类型来源清单",
   "count": 8,
@@ -194,7 +194,7 @@
       "criteria": {
         "line": 91,
         "quote": "核对版式指标",
-        "clause": "本手册 3.4、5.3；00 号 6.4 步骤 4-7 复算回填",
+        "clause": "本手册 3.4、5.3；00 号 6.4 步骤 4-6 复算回填",
         "anchor": "",
         "refs": [
           "5.3",
@@ -234,7 +234,7 @@
       "criteria": {
         "line": 92,
         "quote": "做水分检测",
-        "clause": "本手册 3.4、5.4；00 号 6.4 步骤 4-8 文风扫描",
+        "clause": "本手册 3.4、5.4；00 号 6.4 步骤 4-7 文风扫描",
         "anchor": "",
         "refs": [
           "5.4",

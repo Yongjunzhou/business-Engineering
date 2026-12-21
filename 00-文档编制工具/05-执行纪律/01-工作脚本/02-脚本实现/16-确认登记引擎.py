@@ -229,12 +229,18 @@ def _main_确认() -> int:
         st4["stop_signed_nonce"] = rec["nonce"]
         st4["stop_agenda_fp"] = agenda_fp
         _write_json(state_path, st4)
+        open_items = [it["项号"] for it in 停点议单.unclosed_items(agenda)]
+        closed_items = sorted(
+            ({it["项号"] for it in (agenda.get("items") or []) if it.get("状态") == "已闭"}
+             | {str(x.get("项号") or "").strip() for x in (agenda.get("records") or [])
+                if str(x.get("处置") or "") in ("照改", "不改", "转裁定")})
+            - {""})
         stop_event(task_root, "stop_close",
                    work_item=st4.get("work_item", ""), step=step,
                    stop_id=args.stop_id.strip(), round_no=stop_round,
                    confirmer=rec["confirmer"], answer=rec["answer"],
                    evidence=rec["nonce"], agenda_fp=agenda_fp,
-                   items=[it["项号"] for it in (agenda.get("items") or [])],
+                   items=open_items, closed_items=closed_items,
                    no_agenda=bool(agenda.get("no_agenda")))
     if args.kind == "exemption":
         ep = Path(ROOT) / EXEMPT_FILE

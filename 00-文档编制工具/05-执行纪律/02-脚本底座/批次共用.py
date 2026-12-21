@@ -133,7 +133,7 @@ python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/02-
 
 def _grade_stop_gate_v4(st: dict, data: dict, manifest: dict, cur: str) -> str:
     """模型 4.0 停点卡：带停点议单指针、议项数、轮次与停点状态，区分待答复、待处置与待签。"""
-    from 停点议单 import agenda_path, parse_agenda, render_stop_card
+    from 停点议单 import agenda_path, parse_agenda, render_stop_card, unclosed_items
 
     task_root = str(st.get("task_root") or "")
     step_dir = Path(str(st.get("step_dir") or ""))
@@ -180,7 +180,7 @@ def _grade_stop_gate_v4(st: dict, data: dict, manifest: dict, cur: str) -> str:
                release="阻断", next_action=f"等答复或签 {sid}",
                evidence=nonce, round=1, stop_id=sid,
                agenda_fp=str(agenda.get("fp") or ""),
-               agenda_items=len(agenda.get("items") or []))
+               agenda_items=len(unclosed_items(agenda)))
     return (f"步 {cur} 是{st.get('grade', '')}级{typ}，已发停点卡 {card}；"
             f"等确认人答复或签字，未签不发下一卡。")
 

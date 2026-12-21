@@ -426,7 +426,7 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str,
 
 def parse_steps_v3(guide_text: str, source_label: str = "",
                    model_version: str = "4.0") -> tuple[list[dict], str]:
-    """模型 3.0 与 4.0：4.0 解析表C-1 七阶段 47 步表，3.0 解析旧三列表；模型版本与表式须一致。"""
+    """模型 3.0 与 4.0：4.0 解析表C-1 七阶段 46 步表，3.0 解析旧三列表；模型版本与表式须一致。"""
     mv = str(model_version or "4.0").strip()
     want_new = mv != "3.0"
     err_none = ("未找到模型 4.0 步骤表（表头须含 阶段、检查点、通用步骤编号、步骤名称；见 00 号表C-1）"
@@ -608,7 +608,7 @@ def _main_解析() -> int:
     ap.add_argument("--confirm", action="store_true")
     ap.add_argument("--confirmer", default="")
     ap.add_argument("--model-version", default="4.0",
-                    help="模型版本；4.0 为缺省，按 00 号表C-1 七阶段 47 步与 22 检查点表；3.0 旧批须显式传，2.0 已归档")
+                    help="模型版本；4.0 为缺省，按 00 号表C-1 七阶段 46 步与 22 检查点表；3.0 旧批须显式传，2.0 已归档")
     ap.add_argument("--source-manual", action="store_true",
                     help="类型手册十列表模式：解析手册型步骤表，产出 model_version=3.0 的类型来源清单")
     ap.add_argument("--step-list-dir", default="",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""模型 4.0 回归：三层颗粒度、47 步来源清单、六类步骤、旧批隔离与负样。
+"""模型 4.0 回归：三层颗粒度、46 步来源清单、六类步骤、旧批隔离与负样。
 
 用法：
     python 00-文档编制工具/05-执行纪律/06-试样回归/22-模型4.0回归/01-模型4.0回归.py
@@ -26,7 +26,7 @@ SRC3 = TOOL / "04-步骤清单" / "00-作业指南" / "01-来源清单-模型3.0
 SRC2 = TOOL / "04-步骤清单" / "00-通用清单.json"
 BIND_DIR = TOOL / "03-判据参数" / "13-类型绑定"
 EXEC_ROOT = TOOL / "04-步骤清单"
-EXPECTED_PER = [9, 4, 5, 8, 8, 9, 4]
+EXPECTED_PER = [9, 4, 5, 7, 8, 9, 4]
 SIX_TYPES = ["内容生成", "过程审查", "文档审查", "规则复核", "决策确认", "机械核对"]
 ROLE_ALLOWED = {"主笔", "主笔派助力代理", "读者", "工具与钩子", "独立审查会话"}
 SRC4_REL = "04-步骤清单/00-作业指南/03-来源清单-模型4.0.json"
@@ -75,7 +75,7 @@ def _bad_new_guide_text() -> str:
 
 
 def case_source_list_47() -> tuple[bool, str]:
-    """1 来源清单：7 阶段 47 步 22 检查点，字段齐，一步一产出，非待读依据步骤。"""
+    """1 来源清单：7 阶段 46 步 22 检查点，字段齐，一步一产出，非待读依据步骤。"""
     if not SRC4.is_file():
         return False, "缺 03-来源清单-模型4.0.json"
     d = _src4()
@@ -84,7 +84,7 @@ def case_source_list_47() -> tuple[bool, str]:
     cps = _cps(d)
     per = [len(st.get("substeps") or []) for st in steps]
     ok = (d.get("model_version") == "4.0" and d.get("count") == 7
-          and len(steps) == 7 and len(subs) == 47 and len(cps) == 22
+          and len(steps) == 7 and len(subs) == 46 and len(cps) == 22
           and per == EXPECTED_PER
           and str((d.get("guide") or {}).get("fp") or "") == sha8(GUIDE)
           and (d.get("guide") or {}).get("lines") == len(GUIDE.read_text(encoding="utf-8").splitlines())
@@ -103,7 +103,7 @@ def case_source_list_47() -> tuple[bool, str]:
 
 
 def case_parse_47() -> tuple[bool, str]:
-    """2 解析表C-1 产出 7 阶段 47 步 22 检查点；现行 4.0 表显式 3.0 被拒。"""
+    """2 解析表C-1 产出 7 阶段 46 步 22 检查点；现行 4.0 表显式 3.0 被拒。"""
     tmp = Path(tempfile.mkdtemp(prefix="m40-parse-"))
     try:
         out = tmp / "m.json"
@@ -114,7 +114,7 @@ def case_parse_47() -> tuple[bool, str]:
         ok = (r.returncode == 0 and "步数 7" in (r.stdout or "")
               and data.get("model_version") == "4.0"
               and len(data.get("steps") or []) == 7
-              and len(_subs(data)) == 47 and len(_cps(data)) == 22
+              and len(_subs(data)) == 46 and len(_cps(data)) == 22
               and per == EXPECTED_PER)
         out3 = tmp / "m3.json"
         r3 = run([PARSE13, "解析", "--guide", GUIDE, "--profile", "doc-authoring",
@@ -142,7 +142,7 @@ def case_six_step_types() -> tuple[bool, str]:
     ok = ok and all(s.get("role") in ROLE_ALLOWED for s in subs)
     ok = ok and (by_id.get("3-3") or {}).get("role") == "工具与钩子" \
         and (by_id.get("1-9") or {}).get("role") == "读者" \
-        and (by_id.get("4-8") or {}).get("role") == "独立审查会话" \
+        and (by_id.get("4-7") or {}).get("role") == "独立审查会话" \
         and (by_id.get("5-8") or {}).get("role") == "主笔派助力代理"
     ok = ok and "待读依据不是第七类" not in types and len(types) == 6
     return ok, f"types={types}"
@@ -233,7 +233,7 @@ def case_ten_exec_lists() -> tuple[bool, str]:
                 and "\\" not in str(tb.get("binding_path") or "")
                 and len(steps_now) == 7
                 and [str(st.get("id")) for st in steps_now] == [str(i) for i in range(1, 8)]
-                and len(base_subs) == 47
+                and len(base_subs) == 46
                 and all(s.get("criteria_ref") and len(s.get("outputs") or []) == 1 for s in base_subs)
                 and len(spec_subs) == want_spec
                 and all(s.get("id", "").startswith("T-") and s.get("criteria_ref") for s in spec_subs))
@@ -443,6 +443,84 @@ def case_agenda_form_scan() -> tuple[bool, str]:
               and r1.returncode == 1 and "状态" in (r1.stdout or "")
               and r2.returncode == 1 and "缺栏" in (r2.stdout or ""))
         return ok, f"ok={r0.returncode} bad={r1.returncode} miss={r2.returncode}"
+
+
+AGENDA_TWO = """# 停点议单
+
+| 项号 | 议项 | 类型 | 可选做法与代价 | 主笔倾向与理由 | 要确认人定的哪一处 | 状态 | 关闭凭据 |
+|---|---|---|---|---|---|---|---|
+| P1 | 框架分三块还是两块 | 取舍 | 三块：层次清楚但显散；两块：紧凑但第三块要并入 | 倾向三块，层次顺 | 请定框架分几块 | 待议 | |
+| P2 | 案例放正文还是附录 | 请示 | 正文：读者顺手；附录：正文轻 | 倾向附录 | 请定案例位置 | 待议 | |
+
+| 轮次 | 项号 | 确认人原话 | 主笔处置 | 改动处与指纹 | 时刻 |
+|---|---|---|---|---|---|
+| | | | | | |
+"""
+
+AGENDA_CLOSED_ROW = """# 停点议单
+
+| 项号 | 议项 | 类型 | 可选做法与代价 | 主笔倾向与理由 | 要确认人定的哪一处 | 状态 | 关闭凭据 |
+|---|---|---|---|---|---|---|---|
+| — | 无待议，理由：P1 已在第 1 轮照改回送，见讨论记录表第 1 轮与停点台账 | | | | | | |
+
+| 轮次 | 项号 | 确认人原话 | 主笔处置 | 改动处与指纹 | 时刻 |
+|---|---|---|---|---|---|
+| 1 | P1 | 两块，第三块并入第二块 | 照改：按两块重排框架 | 框架与标题.md 行 12 指纹 a1b2c3d4 | 2026-12-20 10:00 |
+"""
+
+
+def case_agenda_unclosed_only() -> tuple[bool, str]:
+    """26 议单只列未闭议项：处置后移出并写无待议理由，卡议项数写 0（无待议），可签且停点台账记已闭项。"""
+    with tempfile.TemporaryDirectory(prefix="m40-stop4-") as td:
+        root, sd = _stop_fixture(Path(td), AGENDA_ITEM)
+        r2 = _run_batch("答复", "--task-root", root, "--step-dir", sd, "--confirmer", "测试员",
+                        "--stop-id", "S-1", "--nonce", "abcd1234",
+                        "--answer", "两块，第三块并入第二块")
+        (sd / "停点议单.md").write_text(AGENDA_CLOSED_ROW, encoding="utf-8")
+        r4 = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        st4 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        card = (sd / "停点卡.md").read_text(encoding="utf-8") if (sd / "停点卡.md").is_file() else ""
+        ok4 = (r4.returncode == 0 and st4.get("stop_round") == 2
+               and st4.get("stop_state") == "待签"
+               and "| 议项数 | 0（无待议） |" in card and "P1 照改" in card)
+        r5 = _confirm_stop(root, sd, nonce=str(st4.get("stop_card_nonce") or ""))
+        st5 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        closes = [json.loads(x) for x in
+                  (root / "停点台账.jsonl").read_text(encoding="utf-8").splitlines()
+                  if x.strip() and json.loads(x).get("event") == "stop_close"]
+        ok5 = (r5.returncode == 0 and st5.get("stop_state") == "已签"
+               and bool(closes) and closes[-1].get("closed_items") == ["P1"]
+               and closes[-1].get("items") == [])
+        ok = r2.returncode == 0 and ok4 and ok5
+        return ok, f"答复={r2.returncode} 回送={ok4} 签={r5.returncode} closed={closes[-1].get('closed_items') if closes else None}"
+
+
+def case_agenda_unclosed_count() -> tuple[bool, str]:
+    """27 议项数只计未闭项：两项一项移出、一项仍待议，卡议项数写 1，未闭未处置拒签。"""
+    with tempfile.TemporaryDirectory(prefix="m40-stop5-") as td:
+        root, sd = _stop_fixture(Path(td), AGENDA_TWO)
+        r2 = _run_batch("答复", "--task-root", root, "--step-dir", sd, "--confirmer", "测试员",
+                        "--stop-id", "S-1", "--nonce", "abcd1234",
+                        "--answer", "P1 按两块；P2 再看")
+        one_left = """# 停点议单
+
+| 项号 | 议项 | 类型 | 可选做法与代价 | 主笔倾向与理由 | 要确认人定的哪一处 | 状态 | 关闭凭据 |
+|---|---|---|---|---|---|---|---|
+| P2 | 案例放正文还是附录 | 请示 | 正文：读者顺手；附录：正文轻 | 倾向附录 | 请定案例位置 | 待议 | |
+
+| 轮次 | 项号 | 确认人原话 | 主笔处置 | 改动处与指纹 | 时刻 |
+|---|---|---|---|---|---|
+| 1 | P1 | P1 按两块 | 照改：按两块重排框架 | 框架与标题.md 行 12 指纹 a1b2c3d4 | 2026-12-20 10:00 |
+"""
+        (sd / "停点议单.md").write_text(one_left, encoding="utf-8")
+        r4 = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        st4 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        card = (sd / "停点卡.md").read_text(encoding="utf-8") if (sd / "停点卡.md").is_file() else ""
+        ok4 = r4.returncode == 0 and "| 议项数 | 1 |" in card and st4.get("stop_state") == "待签"
+        r5 = _confirm_stop(root, sd, nonce=str(st4.get("stop_card_nonce") or ""))
+        ok5 = r5.returncode == 2 and "待议且未处置" in (r5.stdout or "")
+        ok = r2.returncode == 0 and ok4 and ok5
+        return ok, f"答复={r2.returncode} 回送={ok4} 拒签={ok5} r5={(r5.stdout or '')[:80]}"
 
 
 def _open_fixture(grade: str = "良好", *, drop_risk: bool = False,
@@ -1134,8 +1212,8 @@ def case_table_structure_v4() -> tuple[bool, str]:
 
 def main() -> int:
     cases = [
-        ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
-        ("2 解析表C-1 产出 7 阶段 47 步 22 检查点且拒 3.0 强解析", case_parse_47),
+        ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
+        ("2 解析表C-1 产出 7 阶段 46 步 22 检查点且拒 3.0 强解析", case_parse_47),
         ("3 六类步骤表、统一句式与角色归属，待读依据不单列", case_six_step_types),
         ("4 旧 3.0 与 2.0 清单保留，4.0 与旧批哈希集隔离", case_old_lists_kept),
         ("5 审计零待办，00 与 10 号准入通过", case_audit_admission),
@@ -1159,6 +1237,8 @@ def main() -> int:
         ("23 合格级纳入：发卡写骨架不写拆分方案，预检对合格不收 D-5-5", case_hege_scope_v4),
         ("24 入口工具渲染块：按状态与进度渲染产出登记，重复刷新原位替换不重复追加", case_entry_render_v4),
         ("25 第二关表结构核对：预检按规格跑，正样过，判定理由留空被拦", case_table_structure_v4),
+        ("26 议单只列未闭议项：移出写无待议理由，卡议项数 0（无待议），签记 closed_items", case_agenda_unclosed_only),
+        ("27 议项数只计未闭项：一项移出、一项待议，卡计数 1，未闭未处置拒签", case_agenda_unclosed_count),
     ]
     bad = 0
     for name, fn in cases:

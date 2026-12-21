@@ -34,6 +34,11 @@ def agenda_path(step_dir) -> Path:
     return Path(step_dir) / name
 
 
+def unclosed_items(agenda: dict) -> list[dict]:
+    """尚未闭合的议项：状态不为已闭的行；已闭行只兼容旧批读取。"""
+    return [it for it in (agenda.get("items") or []) if str(it.get("状态") or "") != "已闭"]
+
+
 def _pick_table(tables: list[dict], want: list[str]):
     """按必需栏名找表：栏名全含即算命中。"""
     for t in tables:
@@ -171,7 +176,7 @@ def parse_agenda(path) -> dict:
     if no_agenda and items:
         errors.append("无待议不得再列议项")
     if not no_agenda and not items:
-        errors.append("议项表至少一行；全部已定的写无待议并写理由")
+        errors.append("议项表至少一行；已闭合或全部已定的写无待议并写理由")
 
     return {"exists": True, "path": p, "fp": fp, "items": items, "records": records,
             "no_agenda": no_agenda, "errors": errors}
@@ -221,13 +226,11 @@ def disposition_problems(agenda: dict, reply_round) -> list[str]:
     out: list[str] = []
     if not mine:
         out.append(f"第 {rr} 轮答复的处置未填：讨论记录表须有轮次为 {rr} 的处置行")
-    # 处置为转裁定的项，议项表状态须同步写转裁定。
+    # 处置为转裁定的项，仍在议项表里的，状态须同步写转裁定；已移出的已闭项以讨论记录表为凭。
     by_no = {it["项号"]: it for it in (agenda.get("items") or [])}
     for x in mine:
         it = by_no.get(x["项号"])
-        if it is None:
-            out.append(f"讨论记录表第 {x['line']} 行的项号 {x['项号']} 不在议项表里")
-        elif x["处置"] == "转裁定" and it["状态"] != "转裁定":
+        if it is not None and x["处置"] == "转裁定" and it["状态"] != "转裁定":
             out.append(f"议项 {x['项号']} 处置写转裁定，议项表状态应同步写转裁定")
     return out
 
@@ -259,7 +262,9 @@ def agenda_brief(agenda: dict, task_root="") -> tuple[str, str]:
         ptr = name
     if agenda.get("no_agenda"):
         return (ptr, "0（无待议）")
-    n = len(agenda.get("items") or [])
+    n = len(unclosed_items(agenda))
+    if n == 0:
+        return (ptr, "0（无待议）")
     if agenda.get("errors"):
         return (ptr, f"{n}（有格式缺口 {len(agenda['errors'])} 处）")
     return (ptr, str(n))
