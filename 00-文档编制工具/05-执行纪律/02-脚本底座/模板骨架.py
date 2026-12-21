@@ -135,22 +135,27 @@ def _prefill_review_plan(text: str, state: dict, manifest: dict | None) -> str:
     except Exception:
         return text
     step_id = str(state.get("current_step") or "")
-    views = 模型30.rule_review_views_for_step(step_id, state=state)
-    if not views:
+    merged = 模型30.rule_review_merged_for_step(step_id, state=state)
+    if not merged:
         return text
     route_rows, route_ids = [], []
-    for vid in views:
-        route = 模型30.rule_review_route_for_view(vid) or ""
-        if not route:
+    for grp in merged:
+        route = str(grp.get("route") or "")
+        vids = [str(v) for v in (grp.get("views") or [])]
+        if not route or not vids:
             continue
-        vv = 规则集视图.get_view(str(vid)[:2], vid) or {}
-        aids = list(vv.get("action_ids") or [])
-        if not aids:
+        aids_all: list[str] = []
+        for vid in vids:
+            vv = 规则集视图.get_view(str(vid)[:2], vid) or {}
+            for a in (vv.get("action_ids") or []):
+                if a not in aids_all:
+                    aids_all.append(a)
+        if not aids_all:
             continue
+        crit = "、".join(vids) + "；" + "、".join(aids_all)
         route_rows.append(
-            f"| {route} | 规则复核 | R1 | 本阶段产出 | {vid}；"
-            + "、".join(aids)
-            + f" | {len(aids)} | 审查回执/{route}-R1-审核回执.md |")
+            f"| {route} | 规则复核 | R1 | 本阶段产出 | {crit} | {len(aids_all)} | "
+            f"审查回执/{route}-R1-审核回执.md |")
         route_ids.append(route)
     if not route_rows:
         return text

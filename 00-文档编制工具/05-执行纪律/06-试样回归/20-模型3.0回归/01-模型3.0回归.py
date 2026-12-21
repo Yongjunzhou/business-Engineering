@@ -1324,7 +1324,7 @@ def case_view_plan_and_closure() -> tuple[bool, str]:
         g2 = hook(HOOK04, dict(p_good, tool_input={"prompt": good.replace("执行单: 03-P1", "执行单: 03-P2")}), root)
         g3 = hook(HOOK04, dict(p_good, tool_input={"prompt": good.replace("执行单: 03-P1", "")}), root)
         g4 = hook(HOOK04, dict(p_good, tool_input={"prompt": good.replace(block, block.replace(
-            V.parse_rule_set("03")["actions"]["03-11"]["text"], "改"))}), root)
+            V.parse_rule_set("03")["actions"]["03-04"]["text"], "改"))}), root)
         _fill_review_all(root)
         s_ok = 模型30.review_closure(st)
         ep = root / "1" / "审查回执" / "P1-R1-执行单回执.md"
@@ -1542,7 +1542,7 @@ def case_rule_review_plan_and_closure() -> tuple[bool, str]:
         plan = (f"# 审查拆分方案（步 2，第 1 轮）\n\n"
                 "| 路次 | 类别 | 轮次 | 输入行段 | 判据 | 检查项数 | 回执路径 |\n"
                 "|---|---|---|---|---|---|---|\n"
-                f"| C3 | 规则复核 | R1 | 内涵一页.md:1-40 | 03-R1；03-01、03-04、03-37 | {len(view['action_ids'])} | 审查回执/C3-R1-审核回执.md |\n\n"
+                f"| C3 | 规则复核 | R1 | 内涵一页.md:1-40 | 03-R1；03-04、03-17、03-37 | {len(view['action_ids'])} | 审查回执/C3-R1-审核回执.md |\n\n"
                 "覆盖清单：\n\n| 产出件或章节 | 覆盖路次 |\n|---|---|\n| 内涵一页 | C3 |\n\n"
                 "单路理由（逐条说明七条必拆特征不成立；确认人签字）：\n\n"
                 "| 必拆特征 | 是否成立 | 理由 |\n|---|---|---|\n| 跨两份及以上文档 | 不成立 | 单件 |\n\n"
@@ -1555,7 +1555,7 @@ def case_rule_review_plan_and_closure() -> tuple[bool, str]:
         _q_write(sd / "审查拆分方案.md", plan)
         rec = sd / "审查回执"; rec.mkdir(parents=True, exist_ok=True)
         _q_write(rec / "C3-R1-执行单回执.md", _q_exec_receipt("03-R1"))
-        _q_write(rec / "C3-R1-审核回执.md", _q_receipt("规则复核", "C3", 1, "12345678", ["03-01", "03-04", "03-37"]))
+        _q_write(rec / "C3-R1-审核回执.md", _q_receipt("规则复核", "C3", 1, "12345678", ["03-04", "03-17", "03-37"]))
         _q_write(root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl",
                  json.dumps({"event": "done", "agent_id": "a1", "route": "C3", "round": 1,
                              "review_class": "规则复核", "receipt": str(rec / "C3-R1-审核回执.md")}, ensure_ascii=False) + "\n")

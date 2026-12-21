@@ -543,77 +543,95 @@ def _receipt_text_from(receipt) -> str:
 
 def check_receipt(rule: str | Path, view_id: str, receipt, structure_only: bool = False) -> list[str]:
     """核执行单回执：行数、序号、动作原文、适用判定、证据位置与不适用理由。"""
-    r = parse_rule_set(rule)
-    vid = str(view_id or "").strip()
-    v = r.get("views", {}).get(vid)
-    if v is None:
-        return [f"未知视图：{vid}"]
+    return check_receipt_views([(rule, view_id)], receipt, structure_only=structure_only)
+
+
+def check_receipt_views(view_pairs, receipt, structure_only: bool = False) -> list[str]:
+    """核合并视图或单视图执行单回执：各视图动作按序拼接成期望行，接受一张合并表或按视图顺序的多张表。"""
+    expected = []
+    for rule, view_id in view_pairs:
+        r = parse_rule_set(rule)
+        vid = str(view_id or "").strip()
+        v = r.get("views", {}).get(vid)
+        if v is None:
+            return [f"未知视图：{vid}"]
+        expected += [r["actions"][aid] for aid in v["action_ids"]]
     text = _receipt_text_from(receipt)
+    label = "、".join(str(v) for _r, v in view_pairs)
     if not text.strip():
-        return [f"执行单回执缺失或为空：{vid}"]
+        return [f"执行单回执缺失或为空：{label}"]
     tables = _parse_tables_with_lines(text.splitlines())
-    rt = None
+    need = ("动作原文", "适用判定", "证据位置", "不适用理由", "发现与处置")
+    rtables = []
     for t in tables:
         h = t["header"]
         if (_col(h, "动作原文") >= 0 and _col(h, "适用判定") >= 0
                 and _col(h, "证据位置") >= 0 and _col(h, "不适用理由") >= 0):
-            rt = t
-            break
-    if rt is None:
+            rtables.append(t)
+    if not rtables:
         return ["回执里找不到执行回执表（需有 序号、动作原文、适用判定、证据位置、不适用理由、发现与处置 列）"]
-    h = rt["header"]
-    i_no = _col(h, "序号")
-    i_act = _col(h, "动作原文")
-    i_use = _col(h, "适用判定")
-    i_ev = _col(h, "证据位置")
-    i_reason = _col(h, "不适用理由")
-    i_find = _col(h, "发现与处置")
-    missing = [n for n, i in (("序号", i_no), ("动作原文", i_act), ("适用判定", i_use),
-                              ("证据位置", i_ev), ("不适用理由", i_reason),
-                              ("发现与处置", i_find)) if i < 0]
-    if missing:
-        return ["回执表缺列：" + "、".join(missing)]
-    expected = [r["actions"][aid] for aid in v["action_ids"]]
     problems: list[str] = []
-    rows = [(ln, cells) for ln, cells in rt["rows"] if any(str(c).strip() for c in cells)]
-    if len(rows) != len(expected):
-        problems.append(f"行数不对：视图 {vid} 有 {len(expected)} 条动作，回执有 {len(rows)} 行")
-    numbers: list[int] = []
-    for idx, (ln, cells) in enumerate(rows, start=1):
+    all_rows: list[tuple[int, list[str]]] = []
+    for t in rtables:
+        h = t["header"]
+        cols = {n: _col(h, n) for n in ("序号", "动作原文", "适用判定", "证据位置", "不适用理由", "发现与处置")}
+        missing = [n for n, i in cols.items() if i < 0]
+        if missing:
+            problems.append("回执表缺列：" + "、".join(missing))
+            continue
+        rows = [(ln, cells) for ln, cells in t["rows"] if any(str(c).strip() for c in cells)]
+        numbers = []
+        for ln, cells in rows:
+            raw_no = cells[cols["序号"]].strip() if cols["序号"] < len(cells) else ""
+            if raw_no.isdigit():
+                numbers.append(int(raw_no))
+            else:
+                problems.append(f"第 {ln} 行：序号不是数字：{raw_no or '空'}")
+        if numbers and numbers != list(range(1, len(numbers) + 1)):
+            problems.append("序号不连续：应为 1 至 %d 连续编号，实为 %s"
+                            % (len(rows), "、".join(str(x) for x in numbers)))
+        if len(numbers) != len(set(numbers)):
+            problems.append("序号有重号")
+        all_rows += rows
+    if len(all_rows) != len(expected):
+        problems.append(f"行数不对：视图 {label} 有 {len(expected)} 条动作，回执有 {len(all_rows)} 行")
+    for idx, (ln, cells) in enumerate(all_rows, start=1):
         def cell(i: int) -> str:
             return cells[i].strip() if 0 <= i < len(cells) else ""
-
-        raw_no = cell(i_no)
-        if raw_no.isdigit():
-            numbers.append(int(raw_no))
-        else:
-            problems.append(f"第 {idx} 行：序号不是数字：{raw_no or '空'}")
-        if idx <= len(expected):
-            exp = expected[idx - 1]
-            got = _norm(cell(i_act))
-            want = _norm(exp["text"])
-            if got != want:
-                problems.append(f"第 {idx} 行：动作原文与动作表 {exp['id']} 不一致，按改写处理")
-        if structure_only:
+        # find the column indices of the table this row belongs to: rows stored raw, but column order same as header; use generic positions
+        # Since all tables have identical registered header order, locate by row's table header is skipped; rely on order below.
+        pass
+    # Re-run per-table row validation with its own header indices, in global expected order.
+    idx = 0
+    for t in rtables:
+        h = t["header"]
+        cols = {n: _col(h, n) for n in ("序号", "动作原文", "适用判定", "证据位置", "不适用理由", "发现与处置")}
+        if any(i < 0 for i in cols.values()):
             continue
-        verdict = cell(i_use)
-        if verdict not in ("适用", "不适用"):
-            problems.append(f"第 {idx} 行：适用判定应填「适用」或「不适用」，实为「{verdict or '空'}」")
-            continue
-        if verdict == "适用":
-            ev = cell(i_ev)
-            if not ev or ev in EMPTY_EVIDENCE:
-                problems.append(f"第 {idx} 行：适用行缺证据位置，按没有执行处理")
-        else:
-            if not cell(i_reason):
-                problems.append(f"第 {idx} 行：不适用行缺理由")
-    if numbers and numbers != list(range(1, len(numbers) + 1)):
-        problems.append("序号不连续：应为 1 至 %d 连续编号，实为 %s"
-                        % (len(rows), "、".join(str(x) for x in numbers)))
-    if len(numbers) != len(set(numbers)):
-        problems.append("序号有重号")
+        rows = [(ln, cells) for ln, cells in t["rows"] if any(str(c).strip() for c in cells)]
+        for ln, cells in rows:
+            idx += 1
+            def cell(name: str) -> str:
+                i = cols[name]
+                return cells[i].strip() if 0 <= i < len(cells) else ""
+            if idx <= len(expected):
+                exp = expected[idx - 1]
+                if _norm(cell("动作原文")) != _norm(exp["text"]):
+                    problems.append(f"第 {ln} 行：动作原文与动作表 {exp['id']} 不一致，按改写处理")
+            if structure_only:
+                continue
+            verdict = cell("适用判定")
+            if verdict not in ("适用", "不适用"):
+                problems.append(f"第 {ln} 行：适用判定应填「适用」或「不适用」，实为「{verdict or '空'}」")
+                continue
+            if verdict == "适用":
+                ev = cell("证据位置")
+                if not ev or ev in EMPTY_EVIDENCE:
+                    problems.append(f"第 {ln} 行：适用行缺证据位置，按没有执行处理")
+            else:
+                if not cell("不适用理由"):
+                    problems.append(f"第 {ln} 行：不适用行缺理由")
     return problems
-
 
 def make_execution_receipt_text(rule: str | Path, view_id: str,
                                 title: str = "") -> str:

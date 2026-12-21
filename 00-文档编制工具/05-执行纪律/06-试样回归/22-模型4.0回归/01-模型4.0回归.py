@@ -955,8 +955,9 @@ def case_prefill_review_plan_v4() -> tuple[bool, str]:
                  "quality_policy_version": "1.1", "manifest": str(mp), "rule_views": True}
         ts.write_stage_skeletons(sd, "3", None, state=state, manifest=manifest)
         txt = (sd / "审查拆分方案.md").read_text(encoding="utf-8")
-        ok0 = ("| C1 | 规则复核 |" in txt and "| C3 | 规则复核 |" in txt
-               and "| 框架与标题 | C1、C3 |" in txt)
+        ok0 = ("| C1 | 规则复核 |" in txt and "01-R1、03-R1" in txt
+               and "| C3 | 规则复核 |" not in txt
+               and "| 框架与标题 | C1 |" in txt)
         errs = 模型30.validate_review_plan(state, manifest=manifest)
         ok1 = errs == []
         return ok0 and ok1, f"prefill={ok0} errs={errs[:2]}"

@@ -269,7 +269,7 @@
   },
   "source_list": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/01-来源清单.json",
-    "fp": "ac44d094",
+    "fp": "72e88533",
     "model_version": "3.0"
   },
   "placements": [
@@ -451,7 +451,7 @@
       "section_anchor": "F 覆盖声明模板"
     }
   ],
-  "generated_at": "2026-12-21T20:43:18",
+  "generated_at": "2026-12-21T21:30:25",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
     "version": "第 16 版",

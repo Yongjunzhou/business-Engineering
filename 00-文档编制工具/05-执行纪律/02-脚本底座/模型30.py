@@ -145,6 +145,24 @@ def rule_review_views_for_step(step_id, state: dict | None = None,
     return list((data.get("rule_review_views") or {}).get(anchor, []) or [])
 
 
+def rule_review_merged_for_step(step_id, state: dict | None = None,
+                                step: dict | None = None) -> list[dict]:
+    """本步规则复核合并路：按 04-质量等级.json 的 rule_review_merged_routes 取，无则按旧单视图回退。"""
+    data = load_quality_policy()
+    anchor = stage_anchor_for_step(state, step_id, step)
+    if not anchor:
+        anchor = str(step_id or "")
+    merged = (data.get("rule_review_merged_routes") or {}).get(anchor)
+    if isinstance(merged, list) and merged:
+        return [dict(x) for x in merged if isinstance(x, dict)]
+    out = []
+    for vid in rule_review_views_for_step(step_id, state=state, step=step):
+        route = rule_review_route_for_view(vid)
+        if route:
+            out.append({"route": route, "views": [vid]})
+    return out
+
+
 def rule_review_route_for_view(view_id: str) -> str:
     data = load_quality_policy()
     return str((data.get("rule_review_routes") or {}).get(str(view_id or "").strip(), "") or "")
@@ -1024,11 +1042,16 @@ def _validate_view_plan(info: dict) -> list[str]:
     proc_routes = [x for x in routes if x.get("class") == "过程符合性审查"]
     if not proc_routes:
         return errs
-    # 必查动作：跳过条件标「每轮都要查」的过程角色动作
+    # 必查动作：跳过条件标「每轮都要查」且仍留在过程审查视图里的过程角色动作
+    in_views: set[str] = set()
+    for vv in (r.get("views") or {}).values():
+        if vv.get("role") == 规则集视图.PROCESS_ROLE:
+            in_views.update(vv.get("action_ids") or [])
     required: set[str] = set()
     for aid in r.get("action_order") or []:
         a = r["actions"][aid]
-        if a.get("role") == 规则集视图.PROCESS_ROLE and "每轮都要查" in str(a.get("skip") or ""):
+        if (aid in in_views and a.get("role") == 规则集视图.PROCESS_ROLE
+                and "每轮都要查" in str(a.get("skip") or "")):
             required.add(aid)
     covered: set[str] = set()
     for row in proc_routes:
@@ -1076,50 +1099,55 @@ def _validate_view_plan(info: dict) -> list[str]:
 
 
 def _validate_rule_views(state: dict, routes: list[dict]) -> list[str]:
-    """新口径规则复核路校验：视图号、角色、路次、检查项数与动作编号。"""
+    """新口径规则复核路校验：按阶段的合并路核视图集、动作集、条数与路次。"""
     errs: list[str] = []
     step_id = str(state.get("current_step") or "")
-    allowed_views = rule_review_views_for_step(step_id, state=state)
-    seen_views: set[str] = set()
+    merged = rule_review_merged_for_step(step_id, state=state)
+    exp_by_route = {str(g.get("route") or "").upper(): [str(v) for v in (g.get("views") or [])]
+                    for g in merged}
+    seen: set[str] = set()
     for r in routes:
         if r.get("class") != RULE_REVIEW_CLASS:
             continue
-        route = str(r.get("route") or "?")
-        vids = list(r.get("view_ids") or [])
-        if len(vids) != 1:
-            errs.append(f"路 {route} 规则复核须写一个视图号，实为 {'、'.join(vids) or '空'}")
+        route = str(r.get("route") or "").upper()
+        if route not in exp_by_route:
+            errs.append(f"路 {r.get('route')} 不是本步规则复核路；应为 {'、'.join(exp_by_route) or '无'}")
             continue
-        vid = vids[0]
-        seen_views.add(vid)
-        if allowed_views and vid not in allowed_views:
-            errs.append(f"路 {route} 视图 {vid} 不适用第 {step_id} 步；本步适用 {'、'.join(allowed_views)}")
-        exp_route = rule_review_route_for_view(vid)
-        if exp_route and str(route).upper() != exp_route:
-            errs.append(f"路 {route} 与视图 {vid} 不对应；{vid} 的路次为 {exp_route}")
-        rset = 规则集视图.parse_rule_set(str(vid)[:2])
-        if rset.get("errors"):
-            errs.extend(f"规则集 {str(vid)[:2]} 视图解析未过：{e}" for e in rset["errors"])
-        vv = (rset.get("views") or {}).get(vid)
-        if vv is None:
-            errs.append(f"路 {route} 视图号不存在：{vid}")
+        seen.add(route)
+        want = exp_by_route[route]
+        vids = [str(x) for x in (r.get("view_ids") or [])]
+        if sorted(set(vids)) != sorted(set(want)):
+            errs.append(f"路 {r.get('route')} 规则复核视图应为 {'、'.join(want)}，实为 {'、'.join(vids) or '空'}")
             continue
-        if vv.get("role") != 规则集视图.RULE_CHECK_ROLE:
-            errs.append(f"路 {route} 视图 {vid} 角色 {vv.get('role')} 不是规则核对者")
-        n = len(vv.get("action_ids") or [])
-        if r.get("checks") is not None and int(r["checks"]) != n:
-            errs.append(f"路 {route} 检查项数 {r['checks']} 与视图 {vid} 动作数 {n} 不符")
-        allowed_actions = set(vv.get("action_ids") or [])
+        total = 0
+        allowed: set[str] = set()
+        all_actions: set[str] = set()
+        for vid in want:
+            rset = 规则集视图.parse_rule_set(str(vid)[:2])
+            if rset.get("errors"):
+                errs.extend(f"规则集 {str(vid)[:2]} 视图解析未过：{e}" for e in rset["errors"])
+            vv = (rset.get("views") or {}).get(vid)
+            if vv is None:
+                errs.append(f"路 {r.get('route')} 视图号不存在：{vid}")
+                continue
+            if vv.get("role") != 规则集视图.RULE_CHECK_ROLE:
+                errs.append(f"路 {r.get('route')} 视图 {vid} 角色 {vv.get('role')} 不是规则核对者")
+            aids = set(vv.get("action_ids") or [])
+            total += len(aids)
+            allowed |= aids
+            all_actions |= set((rset.get("actions") or {}).keys())
+        if r.get("checks") is not None and int(r["checks"]) != total:
+            errs.append(f"路 {r.get('route')} 检查项数 {r['checks']} 与合并视图动作数 {total} 不符")
         for aid in (r.get("action_ids") or []):
-            if aid not in (rset.get("actions") or {}):
-                errs.append(f"路 {route} 动作编号不存在：{aid}")
-            elif aid not in allowed_actions:
-                errs.append(f"路 {route} 动作编号 {aid} 不在视图 {vid} 的动作表里")
+            if aid not in all_actions:
+                errs.append(f"路 {r.get('route')} 动作编号不存在：{aid}")
+            elif aid not in allowed:
+                errs.append(f"路 {r.get('route')} 动作编号 {aid} 不在合并视图动作表里")
     if uses_quality_policy(state) and RULE_REVIEW_CLASS in stage_review_classes(state):
-        for vid in allowed_views:
-            if vid not in seen_views:
-                errs.append(f"第 {step_id} 步适用规则复核视图 {vid} 缺一路；按 D-5-5 补规则复核路")
+        for route in exp_by_route:
+            if route not in seen:
+                errs.append(f"第 {step_id} 步规则复核路 {route} 缺一路；按 D-5-5 补规则复核路")
     return errs
-
 
 def validate_review_plan(state: dict, plan_info: dict | None = None,
                          manifest: dict | None = None,
@@ -1173,6 +1201,8 @@ def validate_review_plan(state: dict, plan_info: dict | None = None,
     for cls in single_classes:
         sub = [r for r in routes if r["class"] == cls]
         if len(sub) == 1:
+            if cls == RULE_REVIEW_CLASS and len(sub[0].get("view_ids") or []) > 1:
+                continue
             m = re.search(r"单路理由[\s\S]{0,800}", text)
             reason_txt = m.group(0) if m else ""
             reason_ok = (bool(m) and "不适用" not in reason_txt.split("\n")[0]
@@ -1702,13 +1732,13 @@ def review_closure(state: dict, manifest: dict | None = None) -> dict:
                        if str(x.get("id") or "") and not any(str(x.get("id")).startswith(a) for a in allowed)]
             if bad_ids:
                 probs.append("D-5-3 核对项动作编号不在本路视图动作表：" + "、".join(bad_ids))
-            for vid in vids:
-                epath = execution_receipt_path(state, r["route"], cur_round)
-                st["exec_receipt"] = str(epath)
-                if not epath.is_file():
-                    probs.append(f"缺执行单回执：{vid} 路执行单回执未到 {epath}")
-                    break
-                eprob = 规则集视图.check_receipt(str(vid)[:2], vid, epath)
+            epath = execution_receipt_path(state, r["route"], cur_round)
+            st["exec_receipt"] = str(epath)
+            if not epath.is_file():
+                probs.append(f"缺执行单回执：{'、'.join(vids)} 路执行单回执未到 {epath}")
+            else:
+                pairs = [(str(vid)[:2], vid) for vid in vids]
+                eprob = 规则集视图.check_receipt_views(pairs, epath)
                 if eprob:
                     probs.extend(["执行单回执未过：" + x for x in eprob])
         st.update(problems=probs, must_fix=pr["must_fix"],
@@ -1846,6 +1876,8 @@ def next_review_instruction(state: dict, prefix: str = "") -> str:
             f"    执行单: {'、'.join(vids)}",
             f"    执行单回执: {exec_receipt}",
         ]
+        if len(vids) > 1:
+            lines += [f"    合并视图: 按 {'、'.join(vids)} 顺序合并执行单回执，序号连续"]
     lines += [
         f"    任务: 工作项 {work_item}",
         "    独立: 是",

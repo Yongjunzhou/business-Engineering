@@ -276,7 +276,7 @@
   },
   "source_list": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/11-研究报告/01-来源清单.json",
-    "fp": "dccd207b",
+    "fp": "333e60c0",
     "model_version": "3.0"
   },
   "placements": [
@@ -523,7 +523,7 @@
       "section_anchor": "B-7 方法章模板"
     }
   ],
-  "generated_at": "2026-12-21T20:43:18",
+  "generated_at": "2026-12-21T21:30:24",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/01-研究报告.md",
     "version": "第 3 版",
