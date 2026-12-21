@@ -1073,7 +1073,7 @@ def _main_发卡() -> int:
 
     step_dir.mkdir(parents=True, exist_ok=True)
     if (state.get("stage_precheck") and str(args.step).isdigit()
-            and str(state.get("grade") or "") in ("良好", "优秀", "优加")):
+            and str(state.get("grade") or "") in ("合格", "良好", "优秀", "优加")):
         try:
             import 模板骨架 as _ts
             written = _ts.write_stage_skeletons(

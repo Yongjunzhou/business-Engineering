@@ -202,8 +202,11 @@ def write_stage_skeletons(step_dir: Path, step_id: str, profile: dict | None = N
     step_dir = Path(step_dir)
     step_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
+    grade = str((state or {}).get("grade") or "")
     for code, artifact, text in stage_skeletons(step_id, profile):
         if not artifact:
+            continue
+        if code == "D-5-5" and grade == "合格":
             continue
         if code == "D-5-2" and manifest is not None:
             text = _prefill_generation_note(text, step_id, manifest)

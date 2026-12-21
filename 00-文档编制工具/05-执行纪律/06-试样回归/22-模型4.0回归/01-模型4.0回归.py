@@ -1002,6 +1002,37 @@ def case_mechanical_render_v4() -> tuple[bool, str]:
         return ok0 and ok1, f"gen={ok0} 读据行={ok1} out={out[:80]}"
 
 
+def case_hege_scope_v4() -> tuple[bool, str]:
+    """23 合格级纳入：发卡写骨架不写拆分方案；预检对合格不收 D-5-5，坏模板被拦。"""
+    import importlib.util as _iu
+    ts_spec = _iu.spec_from_file_location("tpl_skel3", str(TOOL / "02-脚本底座" / "模板骨架.py"))
+    ts = _iu.module_from_spec(ts_spec)
+    ts_spec.loader.exec_module(ts)
+    hk_spec = _iu.spec_from_file_location("hook03_hg", str(HOOK03))
+    hk = _iu.module_from_spec(hk_spec)
+    hk_spec.loader.exec_module(hk)
+    with tempfile.TemporaryDirectory(prefix="m40-hg-") as td:
+        root = Path(td)
+        sd = root / "1"
+        sd.mkdir()
+        state = {"current_step": "1", "step_dir": str(sd), "task_root": str(root),
+                 "profile": "doc-authoring", "model_version": "4.0", "grade": "合格",
+                 "quality_policy_version": "1.1", "stage_precheck": True}
+        manifest = {"steps": [{"id": "1", "outputs": ["题旨与依据"]}]}
+        ts.write_stage_skeletons(sd, "1", None, state=state, manifest=manifest)
+        names = sorted(p.name for p in sd.glob("*.md"))
+        ok0 = ("审查拆分方案.md" not in names and "生成说明.md" in names
+               and "题旨与依据.md" in names and "研读记录.md" in names)
+        p0 = hk._stage_precheck(state, sd, "1")
+        ok1 = p0 == []
+        bad = (sd / "题旨与依据.md").read_text(encoding="utf-8").replace(
+            "| 内涵项目名称 | 填写内容 | 依据条款 |", "| 项目名称 | 填写内容 | 依据 |", 1)
+        (sd / "题旨与依据.md").write_text(bad, encoding="utf-8")
+        p1 = hk._stage_precheck(state, sd, "1")
+        ok2 = any("模板核对未过" in x for x in p1)
+        return ok0 and ok1 and ok2, f"names={names} 正={p0[:1]} 负={p1[:1]}"
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -1026,6 +1057,7 @@ def main() -> int:
         ("20 读据快照共享：取引句写任务根共用快照，五查按指纹可回溯", case_shared_snapshot_v4),
         ("21 审查拆分方案预填：规则复核路与覆盖清单按视图预填，拆分校验通过", case_prefill_review_plan_v4),
         ("22 机械列工具渲染：生成说明预填产出位置，读据行按研读记录格式出三列", case_mechanical_render_v4),
+        ("23 合格级纳入：发卡写骨架不写拆分方案，预检对合格不收 D-5-5", case_hege_scope_v4),
     ]
     bad = 0
     for name, fn in cases:

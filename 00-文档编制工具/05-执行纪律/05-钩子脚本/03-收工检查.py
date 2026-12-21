@@ -45,6 +45,8 @@ def _stage_precheck(st: dict, step_dir: Path, step: str) -> list[str]:
     cfg = (data.get("stages") or {}).get(str(step)) or {}
     problems: list[str] = []
     templates = [str(x) for x in (cfg.get("templates") or []) if str(x).strip()]
+    if str(st.get("grade") or "").strip() == "合格":
+        templates = [t for t in templates if t != "D-5-5"]
     profile = str(st.get("profile") or "doc-authoring")
     if templates:
         try:
@@ -308,6 +310,10 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             tail = [x for x in (r.stdout or r.stderr or "").splitlines() if x.strip()][-8:]
             return block("步 %s 五查未过，先改再收工：\n%s" % (step, "\n".join(tail)))
         if str(st.get("grade") or "").strip() in ("一般", "合格"):
+            if str(st.get("grade") or "").strip() == "合格":
+                pre = _stage_precheck(st, step_dir, step)
+                if pre:
+                    return block(f"步 {step} 阶段机械预检未过，先改再收工：\n" + "\n".join(pre))
             finish_pass()
             return finish_turn(f"步 {step} 等级{st.get('grade')}不设阶段审核，机械关已过，进入下一阶段。")
         pre = _stage_precheck(st, step_dir, step)
