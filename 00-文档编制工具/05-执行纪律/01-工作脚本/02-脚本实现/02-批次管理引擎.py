@@ -1072,6 +1072,12 @@ def _main_发卡() -> int:
             return 2
 
     step_dir.mkdir(parents=True, exist_ok=True)
+    if state.get("stage_precheck"):
+        try:
+            import 入口渲染 as _er
+            _er.refresh_entry(task_root, state)
+        except Exception as exc:
+            print(f"入口渲染块未刷新：{exc}")
     if (state.get("stage_precheck") and str(args.step).isdigit()
             and str(state.get("grade") or "") in ("合格", "良好", "优秀", "优加")):
         try:
@@ -1423,12 +1429,38 @@ def _main_拟案() -> int:
     return 0
 
 
+def _main_刷新入口() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--entry", default="")
+    args = ap.parse_args()
+    root = Path(args.task_root).resolve()
+    sp = root / "批次状态.json"
+    if not sp.is_file():
+        print(f"缺批次状态：{sp}")
+        return 2
+    try:
+        state = json.loads(read_text(sp))
+    except Exception as exc:
+        print(f"批次状态读不了：{exc}")
+        return 2
+    import 入口渲染 as _er
+    p = _er.refresh_entry(root, state, args.entry)
+    if p is None:
+        print("找不到入口文件；先建入口文件或加 --entry")
+        return 1
+    print(f"入口工具渲染块已刷新：{p}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
         "审计": (_main_状态审计, "direct"),
         "开工": _main_开工,
         "发卡": _main_发卡,
+        "刷新入口": _main_刷新入口,
         "拟案": _main_拟案,
         "申请": _main_拟案,
     }

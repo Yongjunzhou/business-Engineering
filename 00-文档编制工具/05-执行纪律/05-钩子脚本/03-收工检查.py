@@ -23,6 +23,7 @@ from 脚本底座 import (  # noqa: E402
 )
 from 段授权模型 import grade_consistency_problem  # noqa: E402
 import 模型30  # noqa: E402
+import 入口渲染 as _入口渲染  # noqa: E402
 from 批次共用 import (  # noqa: E402
     auto_continue_next, grade_stop_gate, planned_outputs, save, task_root_from,
 )
@@ -208,6 +209,11 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items"):
             st.pop(k, None)
         save(state_path, st)
+        if st.get("stage_precheck"):
+            try:
+                _入口渲染.refresh_entry(task_root, st)
+            except Exception:
+                pass
 
     gproblem = grade_consistency_problem(st)
     if gproblem:

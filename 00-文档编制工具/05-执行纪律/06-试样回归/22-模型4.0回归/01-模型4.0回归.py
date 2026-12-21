@@ -1033,6 +1033,45 @@ def case_hege_scope_v4() -> tuple[bool, str]:
         return ok0 and ok1 and ok2, f"names={names} 正={p0[:1]} 负={p1[:1]}"
 
 
+def case_entry_render_v4() -> tuple[bool, str]:
+    """24 入口工具渲染块：按状态与进度渲染产出登记，重复刷新原位替换不重复追加。"""
+    with tempfile.TemporaryDirectory(prefix="m40-entry-") as td:
+        root = Path(td)
+        (root / "10-入口").mkdir()
+        entry = root / "10-入口" / "00-入口文件.md"
+        entry.write_text("# 入口文件\n\n作者写说明。\n", encoding="utf-8")
+        sd = root / "1"
+        sd.mkdir()
+        (sd / "题旨与依据.md").write_text("# 题旨与依据\n\n正文内容。\n", encoding="utf-8")
+        (root / "执行清单.json").write_text(json.dumps({
+            "steps": [{"id": "1", "name": "目的确立"}]}, ensure_ascii=False), encoding="utf-8")
+        (root / "步骤进度.json").write_text(json.dumps({"steps": {
+            "1": {"status": "passed", "step_dir": str(sd)}}}, ensure_ascii=False), encoding="utf-8")
+        state = {"batch": "b1", "work_item": "b1-1", "current_step": "1",
+                 "phase": "已通过", "manifest": str(root / "执行清单.json"),
+                 "model_version": "4.0", "stage_precheck": True}
+        (root / "批次状态.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        cmd = TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"
+        r1 = run([cmd, "刷新入口", "--task-root", root])
+        txt1 = entry.read_text(encoding="utf-8")
+        fp = sha8(sd / "题旨与依据.md")
+        ok0 = (r1.returncode == 0 and "入口工具渲染" in txt1
+               and "| 1 | 题旨与依据.md | 1/题旨与依据.md | " + fp + " |" in txt1
+               and "当前状态 | 已通过" in txt1 and "1 目的确立" in txt1)
+        sd2 = root / "2"
+        sd2.mkdir()
+        (sd2 / "原料与承重句.md").write_text("# 原料与承重句\n\n正文内容。\n", encoding="utf-8")
+        (root / "步骤进度.json").write_text(json.dumps({"steps": {
+            "1": {"status": "passed", "step_dir": str(sd)},
+            "2": {"status": "passed", "step_dir": str(sd2)}}}, ensure_ascii=False), encoding="utf-8")
+        r2 = run([cmd, "刷新入口", "--task-root", root])
+        txt2 = entry.read_text(encoding="utf-8")
+        ok1 = (r2.returncode == 0 and txt2.count("<!-- 入口工具渲染开始") == 1
+               and "| 2 | 原料与承重句.md | 2/原料与承重句.md |" in txt2
+               and "作者写说明" in txt2)
+        return ok0 and ok1, f"1={ok0} 2={ok1} rc={r1.returncode}/{r2.returncode}"
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -1058,6 +1097,7 @@ def main() -> int:
         ("21 审查拆分方案预填：规则复核路与覆盖清单按视图预填，拆分校验通过", case_prefill_review_plan_v4),
         ("22 机械列工具渲染：生成说明预填产出位置，读据行按研读记录格式出三列", case_mechanical_render_v4),
         ("23 合格级纳入：发卡写骨架不写拆分方案，预检对合格不收 D-5-5", case_hege_scope_v4),
+        ("24 入口工具渲染块：按状态与进度渲染产出登记，重复刷新原位替换不重复追加", case_entry_render_v4),
     ]
     bad = 0
     for name, fn in cases:
