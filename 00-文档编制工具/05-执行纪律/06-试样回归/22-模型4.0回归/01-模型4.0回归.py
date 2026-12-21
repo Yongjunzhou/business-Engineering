@@ -643,6 +643,186 @@ def case_rule_fixes_v4() -> tuple[bool, str]:
             shutil.rmtree(root, ignore_errors=True)
 
 
+REGISTRY = TOOL / "03-判据参数" / "03-文档编制" / "02-文档模板.json"
+HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
+
+
+def _template_skeleton(code: str) -> str:
+    """按 02-文档模板.json 造一份表头齐、转换声明齐的最小正样，供预检正样用。"""
+    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    item = next(x for x in reg if x["template"] == code)
+    decl = next(x for x in reg if x["template"] == "D-0-1")
+    first = decl["tables"][0]["headers"]
+    out = [f"# {item['artifact']}", ""]
+    if item.get("declaration") == "D-0-1":
+        out += ["## 转换单元声明", "",
+                "| " + " | ".join(first) + " |",
+                "|" + "---|" * len(first),
+                "| 测试文档 | 留痕件 | 1 | 本件 |", ""]
+
+    def table(spec):
+        hs = spec["headers"] if isinstance(spec, dict) else spec
+        out.extend(["| " + " | ".join(hs) + " |", "|" + "---|" * len(hs)])
+        rows = spec.get("rows", []) if isinstance(spec, dict) else []
+        if rows:
+            for r in rows:
+                out.append("| " + " | ".join([r] + [""] * (len(hs) - 1)) + " |")
+        else:
+            out.append("| " + " | ".join(["测试"] + ["测试内容"] * (len(hs) - 1)) + " |")
+        out.append("")
+
+    if item.get("sections"):
+        for sec in item["sections"]:
+            out += [f"## {sec['name']}", ""]
+            for tf in sec.get("tables", []):
+                table(tf)
+    else:
+        for tf in item.get("tables", []):
+            table(tf)
+    return "\n".join(out) + "\n"
+
+
+def case_stage_precheck_v4() -> tuple[bool, str]:
+    """16 审查前阶段机械预检：正样过，模板缺列与标题形式各拦，开关关时不跑。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("hook03_pc", str(HOOK03))
+    mod = _iu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    st = {"model_version": "4.0", "profile": "doc-authoring",
+          "stage_precheck": True, "current_step": "3"}
+    with tempfile.TemporaryDirectory(prefix="m40-pre-") as td:
+        sd = Path(td) / "3"
+        sd.mkdir()
+        gen = _template_skeleton("D-5-2")
+        plan = _template_skeleton("D-5-5")
+        out = _template_skeleton("D-5-8") + "\n本节按模板列出框架条目、标题理解与标题清单，供下一阶段使用。\n"
+        (sd / "生成说明.md").write_text(gen, encoding="utf-8")
+        (sd / "审查拆分方案.md").write_text(plan, encoding="utf-8")
+        (sd / "框架与标题.md").write_text(out, encoding="utf-8")
+        p0 = mod._stage_precheck(st, sd, "3")
+        ok0 = p0 == []
+        # 模板负样：删掉 D-5-8 一列的列名
+        bad = out.replace("| 行号 | 章或块 | 必含要素 |", "| 行号 | 章或块 | 必含项 |", 1)
+        (sd / "框架与标题.md").write_text(bad, encoding="utf-8")
+        p1 = mod._stage_precheck(st, sd, "3")
+        ok1 = any("模板核对未过" in x for x in p1)
+        # 形式负样：恢复模板，在正式产出里加一个超十五字的标题
+        (sd / "框架与标题.md").write_text(
+            out + "\n## 这是一个超过十五个汉字的超长章节标题带字样\n", encoding="utf-8")
+        p2 = mod._stage_precheck(st, sd, "3")
+        ok2 = any("标题形式" in x for x in p2)
+        # 开关关：旧批不跑预检
+        st_off = {**st, "stage_precheck": False}
+        p3 = mod._stage_precheck(st_off, sd, "3")
+        ok3 = p3 == []
+        return (ok0 and ok1 and ok2 and ok3,
+                f"正={p0[:1]} 模板={p1[:1]} 扫描={p2[:1]} 关={p3[:1]}")
+
+
+def _transition_fixture(step: str, precheck: bool = False) -> tuple[Path, Path]:
+    """搭一个模型 4.0 的步现场：读迹、研读记录、产出、生成说明、拆分方案齐，供收工转待审查。"""
+    root = Path(tempfile.mkdtemp(prefix=f"m40-tr{step}-")).resolve()
+    (root / "入口文件.md").write_text(
+        "# 入口文件\n\n| 栏目 | 内容 |\n|---|---|\n"
+        "| 预算与范围 | 可用时间：2小时；可验证步数：7；质量上限：良好 |\n"
+        "| 质量等级 | 良好 |\n", encoding="utf-8")
+    (root / "依据").mkdir()
+    (root / "依据" / "规则.md").write_text(
+        "".join(f"规则第 {i} 行：必遵要点。\n" for i in range(1, 21)), encoding="utf-8")
+    sd = root / step
+    sd.mkdir()
+    (sd / "路由卡.md").write_text(
+        "# 路由卡 3\n\n| 栏目 | 内容 |\n|---|---|\n| 步号 | 3 |\n"
+        "| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查。 |\n",
+        encoding="utf-8")
+    manifest = {
+        "kind": "来源清单", "model_version": "4.0", "profile": "doc-authoring",
+        "mode": "base", "guide": {"path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+                                  "fp": "00000000", "section_anchor": ""},
+        "confirmed_by": "用户", "confirmed_at": "2026-12-16T09:00:00", "count": 1,
+        "steps": [{
+            "id": step, "name": "阶段过渡", "stage": "阶段过渡", "action": "测试",
+            "outputs": ["内涵一页"], "substeps": [{"id": f"{step}-1", "name": "测试", "outputs": ["内涵一页"]}],
+            "required_reading": [{"kind": "规则", "path": "依据/规则.md", "start": 1, "end": 10,
+                                  "purpose": "本步判据"}],
+            "generation_note": True, "max_rounds": 3, "work_dir": step, "stop": "按等级停点",
+        }],
+    }
+    (root / "执行清单.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    state = {
+        "active": True, "batch": "b", "work_item": "b-1", "focus": "b-1",
+        "owner": {"session_id": "test", "pid": 0, "started_at": "2026-12-16 09:00"},
+        "profile": "doc-authoring", "grade": "良好", "model_version": "4.0",
+        "task_root": str(root), "manifest": str(root / "执行清单.json"),
+        "current_step": step, "step_dir": str(sd), "work_dir": str(sd),
+        "allowed_outputs": [], "exec_hash": "", "phase": "可产出", "review_round": 0,
+        "review_plan": "", "snapshot_fp": "", "final_receipts": [], "read_requirements": [],
+        "stop_attempts": 0, "passed": False, "issued_at": "2026-12-16 09:00",
+        "segment_required": False, "allowed_agent_ids": [], "target_files": [],
+        "stage_precheck": precheck,
+    }
+    (root / "批次状态.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    (root / "取证事件.jsonl").write_text(json.dumps({
+        "event": "read", "step": step, "read_id": "r-1a-001", "file": "依据/规则.md",
+        "lines": [1, 10], "quote": "规则第 1 行：必遵要点。", "fp": "abcd1234",
+        "intent": "读必读依据", "ts": "2026-12-16 10:00"}, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+    (sd / "研读记录.md").write_text(
+        "# 研读记录\n\n| 依据类型 | 文件路径 | 行段 | 必遵要点 | 拟落实位置 | read_id |\n"
+        "|---|---|---|---|---|---|\n| 规则 | 依据/规则.md | 1-10 | 按判据写 | 内涵一页 | r-1a-001 |\n\n"
+        "理解摘要：\n\n| 序号 | 摘要 |\n|---|---|\n| 1 | 必读规则已读全并留读迹。 |\n",
+        encoding="utf-8")
+    (sd / "内涵一页.md").write_text(
+        "# 内涵一页\n\n本步把本阶段要立的要点写到结构层，讲清对象由哪些部分组成、各部分之间怎样相互支撑，"
+        "以及为什么这样组织才把目的立住。\n", encoding="utf-8")
+    (sd / "生成说明.md").write_text(
+        "# 生成说明\n\n## 转换单元声明\n\n| 文档标识 | 转换类型 | 单元数 | 单元表指针 |\n"
+        "|---|---|---|---|\n| 测试文档 | 留痕件 | 1 | 本件 |\n\n"
+        "| 产出位置 | 依据类别 | 依据来源（文件与行段、模板栏或范例落点） | 落实方式 | 取舍与未落项 | 待确认 |\n"
+        "|---|---|---|---|---|---|\n| 内涵一页 | 规则 | 依据/规则.md 行 1-10 | 按必读规则逐条落实 | 无 | 无 |\n",
+        encoding="utf-8")
+    rows = "\n".join(
+        f"| {rid} | {cls} | R1 | 内涵一页.md:1-40 | 本路判据 | 3 | 审查回执/{rid}-R1.md |"
+        for rid, cls in (("P1", "过程符合性审查"), ("P2", "过程符合性审查"),
+                         ("Q1", "文档质量审查"), ("Q2", "文档质量审查")))
+    (sd / "审查拆分方案.md").write_text(
+        "# 审查拆分方案\n\n## 转换单元声明\n\n| 文档标识 | 转换类型 | 单元数 | 单元表指针 |\n"
+        "|---|---|---|---|\n| 测试文档 | 留痕件 | 1 | 本件 |\n\n"
+        "| 路次 | 类别 | 轮次 | 输入行段 | 判据 | 检查项数 | 回执路径 |\n"
+        "|---|---|---|---|---|---|---|\n" + rows + "\n\n"
+        "覆盖清单：\n\n| 产出件或章节 | 覆盖路次 |\n|---|---|\n| 内涵一页 | P1、P2、Q1、Q2 |\n",
+        encoding="utf-8")
+    return root, sd
+
+
+def case_stop_transition_steps345_v4() -> tuple[bool, str]:
+    """17 步 3、4、5 的可产出到待审查：收工检查正常推进，预检开时未过被拦。"""
+    payload = {"cwd": "", "session_id": "test", "hook_event_name": "Stop"}
+    details = []
+    ok = True
+    for step in ("3", "4", "5"):
+        root, sd = _transition_fixture(step, precheck=False)
+        try:
+            r = run([HOOK03], input=json.dumps({**payload, "cwd": str(root)}),
+                    cwd=str(root))
+            st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+            one = (r.returncode == 2 and st.get("phase") == "待审查"
+                   and st.get("review_round") == 1 and "下一路审查调用" in (r.stderr or ""))
+            ok = ok and one
+            details.append(f"{step}:{r.returncode}/{st.get('phase')}")
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+    root, sd = _transition_fixture("3", precheck=True)
+    try:
+        r = run([HOOK03], input=json.dumps({**payload, "cwd": str(root)}),
+                cwd=str(root))
+        ok2 = r.returncode == 2 and "阶段机械预检未过" in (r.stderr or "")
+        details.append(f"预检:{r.returncode}/{'hit' if ok2 else (r.stderr or '')[:60]}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    return ok and ok2, "; ".join(details)
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -660,6 +840,8 @@ def main() -> int:
         ("13 议单形式扫描：正样过，坏状态与缺表被拦", case_agenda_form_scan),
         ("14 开工关：七件缺件、优秀授权、确认人实名、必读依据代输入、轻量开工停用", case_open_gates_v4),
         ("15 规则修正：route-row 一致、预算实值、必读行段核、管理命令实名", case_rule_fixes_v4),
+        ("16 审查前阶段机械预检：正样过，模板缺列与标题形式拦，开关关不跑", case_stage_precheck_v4),
+        ("17 步 3、4、5 的可产出到待审查正常推进，预检开时未过被拦", case_stop_transition_steps345_v4),
     ]
     bad = 0
     for name, fn in cases:

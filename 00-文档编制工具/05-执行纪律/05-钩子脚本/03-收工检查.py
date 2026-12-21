@@ -27,6 +27,60 @@ from 批次共用 import (  # noqa: E402
     auto_continue_next, grade_stop_gate, planned_outputs, save, task_root_from,
 )
 
+PRECHECK_FILE = TOOL_DIR / "03-判据参数" / "12-核查规则" / "07-阶段机械预检.json"
+PRECHECK_STRUCT = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"
+PRECHECK_SCAN = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "07-形式扫描.py"
+
+
+def _stage_precheck(st: dict, step_dir: Path, step: str) -> list[str]:
+    """模型 4.0 审查前阶段机械预检：按阶段调模板核对与形式扫描，不新增判据。"""
+    if not st.get("stage_precheck"):
+        return []
+    try:
+        data = json.loads(read_text(PRECHECK_FILE))
+    except Exception as exc:
+        return [f"阶段机械预检表读不了：{exc}"]
+    if str(st.get("model_version") or "") not in (data.get("versions") or []):
+        return []
+    cfg = (data.get("stages") or {}).get(str(step)) or {}
+    problems: list[str] = []
+    templates = [str(x) for x in (cfg.get("templates") or []) if str(x).strip()]
+    profile = str(st.get("profile") or "doc-authoring")
+    if templates:
+        try:
+            r = subprocess.run(
+                [sys.executable, str(PRECHECK_STRUCT), "模板核对", str(step_dir),
+                 "--profile", profile, "--mode", "strict", "--only", ",".join(templates)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                timeout=90)
+        except Exception as exc:
+            return [f"模板核对执行出错：{exc}"]
+        if r.returncode != 0:
+            lines = [x.strip() for x in (r.stdout or "").splitlines() if x.strip()]
+            fails = [x for x in lines if "| FAIL |" in x or x.startswith("FAIL")]
+            detail = "\n".join((fails or lines[-8:])[:12])
+            problems.append("模板核对未过（" + "、".join(templates) + "）：\n" + detail)
+    scans = [str(x) for x in (cfg.get("scans") or []) if str(x).strip()]
+    if scans:
+        files = [str(p) for p in 模型30.formal_outputs(step_dir) if p.is_file()]
+        if not files:
+            problems.append("形式扫描未跑：本步没有正式产出文件")
+        else:
+            for scan in scans:
+                try:
+                    r = subprocess.run(
+                        [sys.executable, str(PRECHECK_SCAN), scan, *files],
+                        capture_output=True, text=True, encoding="utf-8",
+                        errors="replace", timeout=90)
+                except Exception as exc:
+                    problems.append(f"形式扫描 {scan} 执行出错：{exc}")
+                    continue
+                if r.returncode != 0:
+                    lines = [x.strip() for x in (r.stdout or r.stderr or "").splitlines()
+                             if x.strip()]
+                    problems.append(f"形式扫描 {scan} 未过：\n" + "\n".join(lines[-8:]))
+    return problems
+
 
 def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     """模型 3.0 收工门：按五阶段推进；读迹、机械关、拆分方案、按等级所需审核回执与轮次逐关核。"""
@@ -256,6 +310,9 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         if str(st.get("grade") or "").strip() in ("一般", "合格"):
             finish_pass()
             return finish_turn(f"步 {step} 等级{st.get('grade')}不设阶段审核，机械关已过，进入下一阶段。")
+        pre = _stage_precheck(st, step_dir, step)
+        if pre:
+            return block(f"步 {step} 阶段机械预检未过，先改再收工：\n" + "\n".join(pre))
         plan = 模型30.review_plan_path(st)
         if plan is None:
             return block(f"步 {step} 缺审查拆分方案（模板 D-5-5）；先写审查拆分方案并随快照冻结再收工。")
