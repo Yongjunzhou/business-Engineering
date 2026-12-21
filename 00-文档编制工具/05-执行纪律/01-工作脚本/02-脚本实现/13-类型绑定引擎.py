@@ -399,10 +399,46 @@ def _parse_refs_table(tables: list[dict], manual_path: Path, manual_rel: str,
     return out
 
 
+def _heading_span_by_keyword(lines: list[str], keyword: str):
+    """按标题含关键词找第一个标题，返回题文、起止行。"""
+    heads = _heading_lines(lines)
+    for i, level, title in heads:
+        if keyword in title:
+            end = _span_end(lines, heads, i, level)
+            return {"anchor": title.strip(), "start": i, "end": end}
+    return None
+
+
+def _new_format_reading(manual_lines: list[str], manual_rel: str) -> list[dict]:
+    """六块规定：必读条目取框架表、本类判据、通用底线、证据与度量、特例与判例。"""
+    out: list[dict] = []
+    for keyword in ("框架表", "本类判据", "通用底线", "证据与度量", "特例与判例"):
+        sec = _heading_span_by_keyword(manual_lines, keyword)
+        if sec:
+            out.append({"name": f"规定·{keyword}", "path": manual_rel,
+                        "section_anchor": sec["anchor"], "kind": "类型判据",
+                        "start": sec["start"], "end": sec["end"]})
+    return out
+
+
+def _general_bottom_reading():
+    """通用规定的通用底线节；文件未落盘时返回 None。"""
+    p = ROOT / "00-文档编制工具" / "00-指南手册" / "09-通用文档框架内容规定.md"
+    if not p.is_file():
+        return None
+    lines = read_text(p).splitlines()
+    sec = _heading_span_by_keyword(lines, "通用底线")
+    if not sec:
+        return None
+    return {"name": "通用底线", "path": _rel(p), "section_anchor": sec["anchor"],
+            "kind": "通用底线", "start": sec["start"], "end": sec["end"]}
+
+
 def _criteria_refs(stage_table: list[dict], manual_lines: list[str],
                    manual_rel: str, strict: bool = False) -> list[dict]:
     out: list[dict] = []
     seen = set()
+    new_fmt = bool(_heading_span_by_keyword(manual_lines, "成品形态"))
     for row in stage_table:
         stage = str(row.get("stage") or "")
         text = str(row.get("criteria_ref") or "")
@@ -433,6 +469,18 @@ def _criteria_refs(stage_table: list[dict], manual_lines: list[str],
                 out.append({"name": f"{stage} 判据", "path": manual_rel,
                             "section_anchor": sec["anchor"],
                             "start": sec["start"], "end": sec["end"]})
+            if new_fmt and re.search(r"(?<![\d-])\d{2}-[CG]\d{2}(?!\d)", part):
+                for sec in _new_format_reading(manual_lines, manual_rel):
+                    key = ("sec", sec["path"], sec["section_anchor"])
+                    if key in seen or ("sec", sec["section_anchor"]) in seen:
+                        continue
+                    seen.add(key)
+                    out.append(sec)
+                if re.search(r"(?<![\d-])\d{2}-G\d{2}(?!\d)", part):
+                    gsec = _general_bottom_reading()
+                    if gsec and ("sec", gsec["path"], gsec["section_anchor"]) not in seen:
+                        seen.add(("sec", gsec["path"], gsec["section_anchor"]))
+                        out.append(gsec)
     return out
 
 
@@ -531,9 +579,11 @@ def cmd_generate(args) -> int:
         return 1
     for e in criteria_refs:
         if "section_anchor" in e:
-            req.append({"kind": "类型判据", "path": e["path"], "start": e["start"],
-                        "end": e["end"],
-                        "purpose": f"{type_name or '类型'}判据·{e['section_anchor']}",
+            ek = str(e.get("kind") or "类型判据")
+            purpose = (f"通用底线·{e['section_anchor']}" if ek == "通用底线"
+                       else f"{type_name or '类型'}判据·{e['section_anchor']}")
+            req.append({"kind": ek, "path": e["path"], "start": e["start"],
+                        "end": e["end"], "purpose": purpose,
                         "section_anchor": e["section_anchor"]})
     ov_rows = _parse_override_rows(tables)
     if ov_rows is not None:

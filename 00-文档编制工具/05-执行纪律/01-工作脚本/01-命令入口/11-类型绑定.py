@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""命令「类型绑定」：子命令 生成、校验。
+"""命令「类型绑定」：子命令 生成、校验、契约。
 
-用法：python 11-类型绑定.py 生成|校验 [参数...]
+用法：python 11-类型绑定.py 生成|校验|契约 [参数...]
 """
 from __future__ import annotations
 

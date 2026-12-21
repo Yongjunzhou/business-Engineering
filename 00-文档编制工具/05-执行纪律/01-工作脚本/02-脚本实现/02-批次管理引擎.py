@@ -370,14 +370,26 @@ def _main_开工() -> int:
             print(f"类型绑定不是合法 JSON：{exc}")
             return 2
         args.binding = str(bp.resolve())
-    if args.route_row == "其他" and args.binding:
-        print("其他行不得带 --binding")
-        return 2
-    if args.route_row and args.route_row != "其他" and not args.binding:
-        print("非其他行须 --binding")
-        return 2
+    if args.route_row and not args.binding and not args.legacy20:
+        # 每次编制都配一本规定：「其他」行自动选路由为「其他」的通用规定绑定。
+        if args.route_row == "其他":
+            for jp in sorted((TOOL_DIR / "03-判据参数" / "13-类型绑定").glob("*.json")):
+                try:
+                    cand = json.loads(jp.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                if str((cand.get("route") or {}).get("row") or "") == "其他":
+                    args.binding = str(jp.resolve())
+                    binding_data = cand
+                    break
+            if binding_data is None:
+                print("其他行找不到通用规定绑定")
+                return 2
+        else:
+            print("非其他行须 --binding")
+            return 2
     if guide_is_00 and not args.route_row and not args.binding and not args.legacy20:
-        print("用 00 号开工须 --route-row；类型绑定另给 --binding；其他行写 --route-row 其他")
+        print("用 00 号开工须 --route-row 并配一本规定；类型绑定由 --binding 给出，其他行自动配通用规定")
         return 2
 
     try:

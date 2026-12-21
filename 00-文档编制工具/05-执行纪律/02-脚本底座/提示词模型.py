@@ -510,8 +510,20 @@ def list_binding_ids() -> list[str]:
 def resolve_binding_choice(spec: str):
     """按主模型给出的类型说法找绑定；不靠原话猜。空或「其他」返回 None。"""
     s = str(spec or "").strip()
-    if not s or s in ("其他", "无", "无绑定"):
+    if s in ("无", "无绑定"):
         return None
+    if not s or s == "其他":
+        gb = None
+        if BIND_DIR.is_dir():
+            for p in sorted(BIND_DIR.glob("*.json")):
+                try:
+                    d = json.loads(p.read_text(encoding="utf-8"))
+                except Exception:
+                    continue
+                if str((d.get("route") or {}).get("row") or "") == "其他":
+                    gb = (d, p)
+                    break
+        return gb
 
     def _norm(x: str) -> str:
         return re.sub(r"[类报告文档手册指南\s]", "", str(x or ""))
@@ -566,9 +578,22 @@ def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
             "step_list_dir": str(bdata.get("step_list_dir") or ""),
         }
     elif not guide:
-        # 类型不明的「其他」行无绑定：以 00 号为主指南，由主笔开工时填七样参数与阶段产出表。
+        # 类型不明按「其他」行办，配 09 号通用规定；每次编制都配一本规定。
         guide = "00-文档编制工具/00-指南手册/00-文档编制作业指南.md"
         gname = "00 号《文档编制作业指南》"
+        gb = resolve_binding_choice("其他")
+        if gb:
+            bdata, bp = gb
+            route = bdata.get("route") or {}
+            route_row = str(route.get("row") or route.get("type_name") or "其他")
+            binding = {
+                "binding_id": str(bdata.get("binding_id") or ""),
+                "binding_path": str(bp.relative_to(ROOT)).replace("\\", "/") if bp.is_relative_to(ROOT) else str(bp),
+                "binding_fp": sha8(bp),
+                "type_manual": str((bdata.get("manual") or {}).get("path") or ""),
+                "variant": str(route.get("variant") or ""),
+                "step_list_dir": str(bdata.get("step_list_dir") or ""),
+            }
     doc_abs, doc_show = infer_doc(prompt, cwd)
     m = re.search(r"(?:名称为|名称是|报告名[为是]?)\s*([^，。；\n]+)", text)
     if m:
