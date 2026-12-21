@@ -29,7 +29,6 @@ from 脚本底座 import (  # noqa: E402
     run_process, sha8, step_list_dir, step_list_name, step_table_anchor,
 )
 from 段授权模型 import stop_info  # noqa: E402
-import legacy20  # noqa: E402
 
 
 GATE_DEFAULT = (
@@ -773,7 +772,8 @@ def guide_file(entry: dict, label: str) -> Path:
 
 
 def _v2_anchor_ok(guide_path: Path, recorded_anchor: str = "") -> bool:
-    return legacy20.legacy_anchor_ok(guide_path, recorded_anchor)
+    from legacy20 import legacy_anchor_ok
+    return legacy_anchor_ok(guide_path, recorded_anchor)
 
 
 def check_source(entry: dict, label: str) -> tuple[Path, str, list[dict]]:

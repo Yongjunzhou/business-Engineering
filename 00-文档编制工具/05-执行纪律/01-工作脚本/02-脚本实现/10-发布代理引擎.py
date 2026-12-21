@@ -22,7 +22,6 @@ from 脚本底座 import (  # noqa: E402
     ensure_utf8, find_process_doc, load_profile, parse_tables, publish_stages,
     read_json_file, read_text, red_cards_open, run_process, session_id, sha8,
 )
-import legacy20  # noqa: E402
 from 工作项状态 import read_state  # noqa: E402
 
 
@@ -358,7 +357,8 @@ def _main_发布正本() -> int:
     if not light_mode and stage == 2 and not is_infra(out.name) and read_before_write(batch):
         step_dir = step_dir_of(task_root, str(payload["step"]))
         if str(batch.get("model_version") or "") == "2.0":
-            bad = legacy20.legacy_read_before_write(task_root, step_dir, str(payload["step"]))
+            from legacy20 import legacy_read_before_write
+            bad = legacy_read_before_write(task_root, step_dir, str(payload["step"]))
             if bad:
                 return fail(bad[0], bad[1])
         elif str(batch.get("model_version") or "") == "4.0":

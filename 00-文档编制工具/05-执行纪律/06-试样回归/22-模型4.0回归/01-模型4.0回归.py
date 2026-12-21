@@ -409,7 +409,7 @@ def case_stop_discussion_rounds() -> tuple[bool, str]:
 
 def case_stop_gate_v4_card() -> tuple[bool, str]:
     """12 模型 4.0 停点卡带议单指针、议项数、轮次与停点状态；停点卡按待答复守住。"""
-    from legacy20 import grade_stop_gate
+    from 批次共用 import grade_stop_gate
     with tempfile.TemporaryDirectory(prefix="m40-stop3-") as td:
         root, sd = _stop_fixture(Path(td), AGENDA_ITEM)
         st = {"task_root": str(root), "step_dir": str(sd), "current_step": "1",

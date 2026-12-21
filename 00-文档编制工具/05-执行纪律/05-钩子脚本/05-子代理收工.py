@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import read_payload  # noqa: E402
 from 脚本底座 import ROOT, Ledger, parse_prompt_header, sha8  # noqa: E402
 import 模型30  # noqa: E402
-import legacy20  # noqa: E402
+from 子代理共用 import subagent_closeout  # noqa: E402
 
 REVIEW_MARKERS = ("审查结论", "发现清单", "退回", "补正", "判留", "转裁定", "不通过", "风险档")
 
@@ -226,7 +226,7 @@ def main() -> int:
             "ts": now,
         })
         return 0
-    return legacy20.legacy_subagent_closeout(mode, header, task_root, receipt, text, agent_id)
+    return subagent_closeout(mode, header, task_root, receipt, text, agent_id)
 
 if __name__ == "__main__":
     sys.exit(main())

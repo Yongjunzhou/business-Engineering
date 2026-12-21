@@ -48,7 +48,6 @@ from 段授权模型 import (  # noqa: E402
 from 来源锁 import source_problems  # noqa: E402
 import 规则集视图  # noqa: E402
 import 模型30  # noqa: E402
-import legacy20  # noqa: E402
 from 批次共用 import allows_new_batch, confirmer_problem as _confirmer_problem, last_registered, signer_problem as _signer_problem, write_json as _write_json  # noqa: E402
 import 停点议单  # noqa: E402
 from 卡面渲染 import _view_section_v3, card_text_v3  # noqa: E402,F401
@@ -784,7 +783,8 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
             getattr(args, "criteria", ""), args.step, profile=profile,
             views=规则集视图.step_views(str(args.step)),
             policy_version=policy_version)
-    return legacy20.legacy_card_header(
+    from legacy20 import legacy_card_header
+    return legacy_card_header(
         args, step, focus, nonce, now, segment, stop, grade, task_root,
         model_version, required_rules, required_review_rules, example_for,
         publish_stages)

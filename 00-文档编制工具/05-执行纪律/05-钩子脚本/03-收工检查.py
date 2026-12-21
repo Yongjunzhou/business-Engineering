@@ -23,8 +23,6 @@ from 脚本底座 import (  # noqa: E402
 )
 from 段授权模型 import grade_consistency_problem  # noqa: E402
 import 模型30  # noqa: E402
-import legacy20  # noqa: E402
-from legacy20 import segment_gate  # noqa: E402
 from 批次共用 import (  # noqa: E402
     auto_continue_next, grade_stop_gate, planned_outputs, save, task_root_from,
 )
@@ -414,7 +412,8 @@ def main() -> int:
         return 2
     if str(st.get("model_version") or "") in ("3.0", "4.0"):
         return v3_closeout(st, state_path, data)
-    return legacy20.legacy_closeout(st, state_path, data)
+    from legacy20 import legacy_closeout
+    return legacy_closeout(st, state_path, data)
 
 
 if __name__ == "__main__":

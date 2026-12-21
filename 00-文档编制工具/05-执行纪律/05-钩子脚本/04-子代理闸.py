@@ -25,7 +25,7 @@ from _钩子共用 import (  # noqa: E402
 from 脚本底座 import ROOT, parse_prompt_header  # noqa: E402
 import 模型30  # noqa: E402
 import 规则集视图  # noqa: E402
-import legacy20  # noqa: E402
+from 子代理共用 import single_mode, split_mode  # noqa: E402
 from 批次共用 import independent_ok, record, resolve, task_ok  # noqa: E402
 
 ASSIST_OUTPUTS = ("材料", "探索", "命令输出", "读数", "扫描")
@@ -271,11 +271,11 @@ def main() -> int:
         if st and str(st.get("model_version") or "") in ("3.0", "4.0"):
             return v3_gate(header, prompt, data, st, cwd, sid)
     if mode == "单件":
-        return legacy20.single_mode(header, prompt, data)
+        return single_mode(header, prompt, data)
     if mode == "助力":
         return assist_mode(header, prompt, data)
     if mode in ("拆分", ""):
-        return legacy20.split_mode(header, prompt, data)
+        return split_mode(header, prompt, data)
     return deny("模式只写「拆分」「单件」「助力」；旧「扫描」并入助力，产出类型写扫描；现在的写法是：" + mode)
 
 

@@ -10,7 +10,6 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import shutil
 import subprocess
@@ -20,16 +19,14 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[1]
-HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
+sys.path.insert(0, str(TOOL / "02-脚本底座"))
+from legacy20 import segment_gate  # noqa: E402
 HOOK01 = TOOL / "05-钩子脚本" / "01-写入前查.py"
 S12 = TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"
 
 
 def load_gate():
-    spec = importlib.util.spec_from_file_location("cont03", HOOK03)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod.segment_gate
+    return segment_gate
 
 
 def steps6():
