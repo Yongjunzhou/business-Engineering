@@ -13,8 +13,8 @@ from pathlib import Path
 
 from 脚本底座 import (
     Ledger, atomic_write_text, find_process_doc, find_table, first_unpassed,
-    parse_tables, read_progress, read_text, resolve_location, row_get, sha8,
-    stop_event,
+    parse_tables, read_jsonl, read_progress, read_text, resolve_location, row_get,
+    sha8, stop_event,
 )
 from 段授权模型 import final_accept_step, stop_confirm_recorded, stop_set_from_state
 import 模型30
@@ -291,3 +291,16 @@ def signer_problem(args) -> str:
 def write_json(path: Path, data: dict) -> None:
     """写状态文件：统一 UTF-8、缩进两格、末尾换行。"""
     atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
+
+
+def last_registered(task_root: Path, doc: Path) -> str:
+    p = task_root / "文档登记.jsonl"
+    last = ""
+    for rec in read_jsonl(p):
+        try:
+            same = Path(str(rec.get("document"))).resolve() == Path(str(doc)).resolve()
+        except Exception:
+            same = str(rec.get("document")) == str(doc)
+        if same:
+            last = str(rec.get("version") or "")
+    return last
