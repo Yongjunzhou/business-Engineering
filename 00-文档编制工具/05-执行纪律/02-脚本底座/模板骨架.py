@@ -98,6 +98,35 @@ def stage_skeletons(step_id: str, profile: dict | None = None) -> list[tuple[str
     return out
 
 
+def _prefill_generation_note(text: str, step_id: str, manifest: dict | None) -> str:
+    """按步骤清单本步 outputs 预填生成说明的产出位置列，其余列留作者填写。"""
+    outputs: list[str] = []
+    for st in (manifest or {}).get("steps") or []:
+        if str(st.get("id")) == str(step_id):
+            outputs = [str(x) for x in (st.get("outputs") or []) if str(x).strip()]
+            break
+    if not outputs:
+        return text
+    lines = text.splitlines()
+    out: list[str] = []
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        if ln.strip().startswith("| 产出位置 |"):
+            out.append(ln); i += 1
+            if i < len(lines):
+                out.append(lines[i]); i += 1
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                if not any(cells):
+                    for name in outputs:
+                        out.append("| " + " | ".join([name] + [""] * 5) + " |")
+                i += 1
+            continue
+        out.append(ln); i += 1
+    return "\n".join(out) + ("\n" if text.endswith("\n") else "")
+
+
 def _prefill_review_plan(text: str, state: dict, manifest: dict | None) -> str:
     """把规则复核路线与覆盖清单按质量等级与视图表预填进拆分方案骨架。"""
     try:
@@ -171,6 +200,8 @@ def write_stage_skeletons(step_dir: Path, step_id: str, profile: dict | None = N
     for code, artifact, text in stage_skeletons(step_id, profile):
         if not artifact:
             continue
+        if code == "D-5-2" and manifest is not None:
+            text = _prefill_generation_note(text, step_id, manifest)
         if code == "D-5-5" and state is not None:
             text = _prefill_review_plan(text, state, manifest)
         p = step_dir / f"{artifact}.md"

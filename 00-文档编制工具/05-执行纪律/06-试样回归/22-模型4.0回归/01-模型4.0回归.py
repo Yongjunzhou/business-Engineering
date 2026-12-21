@@ -916,6 +916,7 @@ def case_shared_snapshot_v4() -> tuple[bool, str]:
     spec.loader.exec_module(m04)
     root = Path(tempfile.mkdtemp(prefix="m40-snap-")).resolve()
     try:
+        (root / "入口文件.md").write_text("# 入口文件\n", encoding="utf-8")
         (root / "依据").mkdir()
         src = root / "依据" / "规则.md"
         src.write_text("".join(f"规则第 {i} 行：必遵要点。\n" for i in range(1, 21)), encoding="utf-8")
@@ -962,6 +963,44 @@ def case_prefill_review_plan_v4() -> tuple[bool, str]:
     return False, "unexpected"
 
 
+def case_mechanical_render_v4() -> tuple[bool, str]:
+    """22 机械列工具渲染：生成说明预填产出位置，读据行按研读记录格式出三列。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("tpl_skel2", str(TOOL / "02-脚本底座" / "模板骨架.py"))
+    ts = _iu.module_from_spec(spec)
+    spec.loader.exec_module(ts)
+    with tempfile.TemporaryDirectory(prefix="m40-render-") as td:
+        root = Path(td)
+        sd = root / "1"
+        sd.mkdir()
+        manifest = {"model_version": "4.0", "steps": [{
+            "id": "1", "outputs": ["题旨与依据·题旨链的内涵与道理表", "题旨与依据·术语清单节"]}]}
+        state = {"current_step": "1", "step_dir": str(sd), "task_root": str(root),
+                 "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
+                 "quality_policy_version": "1.1", "rule_views": True}
+        ts.write_stage_skeletons(sd, "1", None, state=state, manifest=manifest)
+        gen = (sd / "生成说明.md").read_text(encoding="utf-8")
+        ok0 = ("| 题旨与依据·题旨链的内涵与道理表 |  |  |  |  |  |" in gen
+               and "| 题旨与依据·术语清单节 |  |  |  |  |  |" in gen)
+        (root / "入口文件.md").write_text("# 入口文件\n", encoding="utf-8")
+        (root / "依据").mkdir()
+        src = root / "依据" / "规则.md"
+        src.write_text("".join(f"规则第 {i} 行：必遵要点。\n" for i in range(1, 21)), encoding="utf-8")
+        fp = sha8(src)
+        (root / "取证事件.jsonl").write_text(json.dumps({
+            "event": "read", "step": "1", "read_id": "r-render-001", "file": "依据/规则.md",
+            "lines": [1, 10], "quote": "规则第 1 行：必遵要点。", "fp": fp,
+            "intent": "读必读依据", "ts": "2026-12-16 10:00", "session": "s1",
+        }, ensure_ascii=False) + "\n", encoding="utf-8")
+        cmd = TOOL / "01-工作脚本" / "01-命令入口" / "03-取证发布.py"
+        r = run([cmd, "读据行", "--task-root", root, "--read-id", "r-render-001",
+                 "--format", "研读记录"])
+        out = r.stdout or ""
+        ok1 = (r.returncode == 0 and "| 依据类型 | 文件路径 | 行段 | 必遵要点 | 拟落实位置 | read_id |" in out
+               and "|  | 依据/规则.md | 1-10 |  |  | r-render-001 |" in out)
+        return ok0 and ok1, f"gen={ok0} 读据行={ok1} out={out[:80]}"
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 47 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -985,6 +1024,7 @@ def main() -> int:
         ("19 读据跨阶段复用：同指纹沿用旧 read_id，源文件改动即失效", case_read_reuse_v4),
         ("20 读据快照共享：取引句写任务根共用快照，五查按指纹可回溯", case_shared_snapshot_v4),
         ("21 审查拆分方案预填：规则复核路与覆盖清单按视图预填，拆分校验通过", case_prefill_review_plan_v4),
+        ("22 机械列工具渲染：生成说明预填产出位置，读据行按研读记录格式出三列", case_mechanical_render_v4),
     ]
     bad = 0
     for name, fn in cases:

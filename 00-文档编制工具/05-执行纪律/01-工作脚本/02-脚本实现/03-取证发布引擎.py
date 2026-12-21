@@ -295,6 +295,7 @@ def 读据行_main() -> int:
     ap.add_argument("--task-root", required=True)
     ap.add_argument("--read-id", action="append", default=[])
     ap.add_argument("--out", default="")
+    ap.add_argument("--format", choices=["读据", "研读记录"], default="读据")
     args = ap.parse_args()
     if not args.read_id:
         print("读据行须给至少一个 --read-id")
@@ -313,12 +314,19 @@ def 读据行_main() -> int:
         rng = rec.get("lines") or []
         span = f"{rng[0]}-{rng[1]}" if len(rng) == 2 else ""
         quote = str(rec.get("quote") or "").replace("|", "\\|")
-        rows.append(f"| {rec.get('file', '')} | {span} | {rec.get('fp', '')} | {rid} | {quote} |")
+        if args.format == "研读记录":
+            rows.append(f"|  | {rec.get('file', '')} | {span} |  |  | {rid} |")
+        else:
+            rows.append(f"| {rec.get('file', '')} | {span} | {rec.get('fp', '')} | {rid} | {quote} |")
     if missing:
         print("读据行：read_id 不在台账：" + "、".join(missing))
         return 1
-    text = ("| 文件路径 | 读到行号 | 指纹 | read_id | 原文引句 |\n"
-            "|---|---|---|---|---|\n" + "\n".join(rows))
+    if args.format == "研读记录":
+        text = ("| 依据类型 | 文件路径 | 行段 | 必遵要点 | 拟落实位置 | read_id |\n"
+                "|---|---|---|---|---|---|\n" + "\n".join(rows))
+    else:
+        text = ("| 文件路径 | 读到行号 | 指纹 | read_id | 原文引句 |\n"
+                "|---|---|---|---|---|\n" + "\n".join(rows))
     if args.out:
         Path(args.out).write_text(text + "\n", encoding="utf-8")
         print(f"读据行已渲染：{args.out}（{len(rows)} 行）")
