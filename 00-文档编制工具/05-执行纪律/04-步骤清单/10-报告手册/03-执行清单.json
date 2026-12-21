@@ -4,8 +4,8 @@
   "model_version": "4.0",
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-    "fp": "8cba2ad3",
-    "lines": 1900,
+    "fp": "c617db51",
+    "lines": 1905,
     "section_anchor": ""
   },
   "inputs": [
@@ -19,25 +19,25 @@
   "profile": "doc-authoring",
   "type_binding": {
     "binding_path": "00-文档编制工具/05-执行纪律/03-判据参数/13-类型绑定/09-报告手册.json",
-    "binding_fp": "e98f9869",
+    "binding_fp": "a60b95a9",
     "manual_path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-    "manual_fp": "4afbdce4",
+    "manual_fp": "1da97ad0",
     "binding_source_path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
-    "binding_source_fp": "b61a950a",
+    "binding_source_fp": "2d7f3a78",
     "step_list_dir": "04-步骤清单/10-报告手册"
   },
   "binding": {
     "base": {
       "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-      "fp": "8cba2ad3",
+      "fp": "c617db51",
       "steps": 7,
       "section_anchor": ""
     },
     "owner": {
       "path": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
-      "fp": "738c5818",
+      "fp": "390aae51",
       "steps": 8,
-      "section_anchor": "3c248a89"
+      "section_anchor": "9f1b50dd"
     },
     "placements": [
       {
@@ -92,7 +92,7 @@
   },
   "effective_profile": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/04-有效档型.json",
-    "fp": "590389dc"
+    "fp": "63c992e5"
   },
   "stage_blocks": {
     "1": [
@@ -105,13 +105,7 @@
       "3"
     ],
     "4": [
-      "4",
-      "T-01",
-      "T-02",
-      "T-03",
-      "T-04",
-      "T-05",
-      "T-06"
+      "4"
     ],
     "5": [
       "5"
@@ -120,22 +114,20 @@
       "6"
     ],
     "7": [
-      "7",
-      "T-07",
-      "T-08"
+      "7"
     ]
   },
   "stop_trigger_steps": {
     "1": "1",
     "2": "2",
     "3": "3",
-    "4": "T-06",
+    "4": "4",
     "5": "5",
     "6": "6",
-    "7": "T-08"
+    "7": "7"
   },
-  "count": 15,
-  "confirmed_at": "2026-12-21T11:22:58",
+  "count": 7,
+  "confirmed_at": "2026-12-21T16:39:33",
   "confirmed_by": "用户",
   "steps": [
     {
@@ -164,7 +156,8 @@
           "criteria_ref": "6.1·1-1",
           "outputs": [
             "题旨与依据·题旨链的内涵与道理表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "1-2",
@@ -174,7 +167,8 @@
           "criteria_ref": "6.1·1-2",
           "outputs": [
             "题旨与依据·题旨链的目的与目标表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "1-3",
@@ -184,7 +178,8 @@
           "criteria_ref": "6.1·1-3",
           "outputs": [
             "题旨与依据·题旨链的主线与气脉表及落选稿"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "1-4",
@@ -194,7 +189,8 @@
           "criteria_ref": "6.1·1-4",
           "outputs": [
             "题旨与依据·题旨链的内容概要与读者问题表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "1-5",
@@ -204,7 +200,8 @@
           "criteria_ref": "6.1·1-5",
           "outputs": [
             "题旨与依据·架构清单节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "1-6",
@@ -214,7 +211,8 @@
           "criteria_ref": "6.1·1-6",
           "outputs": [
             "题旨与依据·术语清单节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "1-7",
@@ -224,7 +222,8 @@
           "criteria_ref": "6.1·1-7",
           "outputs": [
             "题旨与依据·覆盖矩阵节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "1-8",
@@ -234,7 +233,8 @@
           "criteria_ref": "6.1·1-8",
           "outputs": [
             "题旨与依据·自检表节与展示件"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "1-9",
@@ -244,7 +244,8 @@
           "criteria_ref": "6.1·1-9",
           "outputs": [
             "读者回执 D-3-1-13"
-          ]
+          ],
+          "source_kind": "通用步骤"
         }
       ],
       "checkpoints": [
@@ -269,8 +270,8 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 373,
-          "end": 489,
+          "start": 378,
+          "end": 494,
           "purpose": "第 1 阶段判据（§6.1）"
         },
         {
@@ -283,50 +284,50 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 983,
-          "end": 986,
+          "start": 988,
+          "end": 991,
           "purpose": "按等级三类审查与过程末文档质量审核规则"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1222,
-          "end": 1236,
+          "start": 1227,
+          "end": 1241,
           "purpose": "研读记录模板 D-5-1 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1237,
-          "end": 1253,
+          "start": 1242,
+          "end": 1258,
           "purpose": "生成说明模板 D-5-2 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1254,
-          "end": 1283,
+          "start": 1259,
+          "end": 1288,
           "purpose": "审查拆分方案模板 D-5-5"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 927,
-          "end": 956,
+          "start": 932,
+          "end": 961,
           "purpose": "审查规则（§7.1）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 957,
-          "end": 960,
+          "start": 962,
+          "end": 965,
           "purpose": "审查规则（§7.2）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 961,
-          "end": 970,
+          "start": 966,
+          "end": 975,
           "purpose": "审查规则（§7.3）"
         },
         {
@@ -550,7 +551,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1084,
+        "line": 1089,
         "clause": "表C-1",
         "quote": "目的确立"
       },
@@ -588,7 +589,8 @@
           "criteria_ref": "6.2·2-1",
           "outputs": [
             "原料与承重句·点检表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "2-2",
@@ -598,7 +600,8 @@
           "criteria_ref": "6.2·2-2",
           "outputs": [
             "原料与承重句·料单与回查的料单表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "2-3",
@@ -608,7 +611,8 @@
           "criteria_ref": "6.2·2-3",
           "outputs": [
             "原料与承重句·承重句表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "2-4",
@@ -618,7 +622,8 @@
           "criteria_ref": "6.2·2-4",
           "outputs": [
             "原料与承重句·料单与回查的回查表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         }
       ],
       "checkpoints": [
@@ -639,8 +644,8 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 490,
-          "end": 534,
+          "start": 495,
+          "end": 539,
           "purpose": "第 2 阶段判据（§6.2）"
         },
         {
@@ -653,50 +658,50 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 983,
-          "end": 986,
+          "start": 988,
+          "end": 991,
           "purpose": "按等级三类审查与过程末文档质量审核规则"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1222,
-          "end": 1236,
+          "start": 1227,
+          "end": 1241,
           "purpose": "研读记录模板 D-5-1 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1237,
-          "end": 1253,
+          "start": 1242,
+          "end": 1258,
           "purpose": "生成说明模板 D-5-2 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1254,
-          "end": 1283,
+          "start": 1259,
+          "end": 1288,
           "purpose": "审查拆分方案模板 D-5-5"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 927,
-          "end": 956,
+          "start": 932,
+          "end": 961,
           "purpose": "审查规则（§7.1）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 957,
-          "end": 960,
+          "start": 962,
+          "end": 965,
           "purpose": "审查规则（§7.2）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 961,
-          "end": 970,
+          "start": 966,
+          "end": 975,
           "purpose": "审查规则（§7.3）"
         },
         {
@@ -871,7 +876,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1093,
+        "line": 1098,
         "clause": "表C-1",
         "quote": "原料选取"
       },
@@ -910,7 +915,8 @@
           "criteria_ref": "6.3·3-1",
           "outputs": [
             "框架与标题·框架条目节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "3-2",
@@ -920,7 +926,8 @@
           "criteria_ref": "6.3·3-2",
           "outputs": [
             "框架与标题·标题理解节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "3-3",
@@ -930,7 +937,8 @@
           "criteria_ref": "6.3·3-3",
           "outputs": [
             "标题清单的形式关结果列与形式关回执"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "3-4",
@@ -940,7 +948,8 @@
           "criteria_ref": "6.3·3-4",
           "outputs": [
             "框架与标题·标题清单节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "3-5",
@@ -950,7 +959,8 @@
           "criteria_ref": "6.3·3-5",
           "outputs": [
             "读者回执 D-3-1-13"
-          ]
+          ],
+          "source_kind": "通用步骤"
         }
       ],
       "checkpoints": [
@@ -967,8 +977,8 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 535,
-          "end": 586,
+          "start": 540,
+          "end": 591,
           "purpose": "第 3 阶段判据（§6.3）"
         },
         {
@@ -981,50 +991,50 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 983,
-          "end": 986,
+          "start": 988,
+          "end": 991,
           "purpose": "按等级三类审查与过程末文档质量审核规则"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1222,
-          "end": 1236,
+          "start": 1227,
+          "end": 1241,
           "purpose": "研读记录模板 D-5-1 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1237,
-          "end": 1253,
+          "start": 1242,
+          "end": 1258,
           "purpose": "生成说明模板 D-5-2 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1254,
-          "end": 1283,
+          "start": 1259,
+          "end": 1288,
           "purpose": "审查拆分方案模板 D-5-5"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 927,
-          "end": 956,
+          "start": 932,
+          "end": 961,
           "purpose": "审查规则（§7.1）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 957,
-          "end": 960,
+          "start": 962,
+          "end": 965,
           "purpose": "审查规则（§7.2）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 961,
-          "end": 970,
+          "start": 966,
+          "end": 975,
           "purpose": "审查规则（§7.3）"
         },
         {
@@ -1206,7 +1216,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1097,
+        "line": 1102,
         "clause": "表C-1",
         "quote": "框架设计"
       },
@@ -1237,7 +1247,13 @@
         "工作件的表理解记录或缺口登记对应节",
         "读者回执 D-3-1-13",
         "正文与工作记录·量测与复算表的复算表",
-        "正文与工作记录·扫描单"
+        "正文与工作记录·扫描单",
+        "判据本骨架",
+        "绑定源件",
+        "判据本判据各节",
+        "模板件",
+        "步骤表源件或空叠加声明",
+        "齐备核对表"
       ],
       "substeps": [
         {
@@ -1248,7 +1264,8 @@
           "criteria_ref": "6.4·4-1",
           "outputs": [
             "正文与工作记录·底本核对表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "4-2",
@@ -1258,7 +1275,8 @@
           "criteria_ref": "6.4·4-2",
           "outputs": [
             "正文与工作记录·量测与复算表的量测表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "4-3",
@@ -1268,7 +1286,8 @@
           "criteria_ref": "6.4·4-3",
           "outputs": [
             "正文与工作记录·正文初稿"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "4-4",
@@ -1278,7 +1297,8 @@
           "criteria_ref": "6.4·4-4",
           "outputs": [
             "正文与工作记录·改动记录与重复处置节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "4-5",
@@ -1288,7 +1308,8 @@
           "criteria_ref": "6.4·4-5",
           "outputs": [
             "工作件的表理解记录或缺口登记对应节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "4-6",
@@ -1298,7 +1319,8 @@
           "criteria_ref": "6.4·4-6",
           "outputs": [
             "读者回执 D-3-1-13"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "4-7",
@@ -1308,7 +1330,8 @@
           "criteria_ref": "6.4·4-7",
           "outputs": [
             "正文与工作记录·量测与复算表的复算表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "4-8",
@@ -1318,7 +1341,283 @@
           "criteria_ref": "6.4·4-8",
           "outputs": [
             "正文与工作记录·扫描单"
-          ]
+          ],
+          "source_kind": "通用步骤"
+        },
+        {
+          "id": "T-01",
+          "name": "判据本骨架",
+          "action": "建卷首、本类判据、术语与判例、路径指针骨架",
+          "inputs": [
+            "路由表6-2 本类行",
+            "判据本 1.1"
+          ],
+          "outputs": [
+            "判据本骨架"
+          ],
+          "load_bearing": [],
+          "criteria": {
+            "line": 8,
+            "quote": "判据本骨架",
+            "clause": "本手册 1.1",
+            "anchor": "",
+            "refs": [],
+            "anchor_missing": true
+          },
+          "evidence": "工作现场；阶段产出表正文行",
+          "role": "主笔",
+          "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
+          "forbidden": "别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "T-01",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
+          "t_id": "T-01",
+          "source_step": "5.4-01",
+          "base_step": 4,
+          "order": 1,
+          "stage": "正文编写",
+          "source_kind": "特有步骤",
+          "criteria_ref": "本手册 1.1",
+          "checkpoint": "—"
+        },
+        {
+          "id": "T-02",
+          "name": "绑定源件",
+          "action": "写绑定身份、七样参数、阶段产出表、逐阶表、覆盖声明、范例与模板绑定六组表",
+          "inputs": [
+            "5.4-01",
+            "判据本 1.2"
+          ],
+          "outputs": [
+            "绑定源件"
+          ],
+          "load_bearing": [],
+          "criteria": {
+            "line": 9,
+            "quote": "绑定源件",
+            "clause": "本手册 1.2",
+            "anchor": "",
+            "refs": [],
+            "anchor_missing": true
+          },
+          "evidence": "工作现场；阶段产出表正文行",
+          "role": "主笔",
+          "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
+          "forbidden": "别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "T-02",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
+          "t_id": "T-02",
+          "source_step": "5.4-02",
+          "base_step": 4,
+          "order": 2,
+          "stage": "正文编写",
+          "source_kind": "特有步骤",
+          "criteria_ref": "本手册 1.2",
+          "checkpoint": "—"
+        },
+        {
+          "id": "T-03",
+          "name": "本类判据",
+          "action": "写本类版式章法、证据与度量判据与判例，只写本类特有",
+          "inputs": [
+            "5.4-01",
+            "01 号规则集"
+          ],
+          "outputs": [
+            "判据本判据各节"
+          ],
+          "load_bearing": [],
+          "criteria": {
+            "line": 10,
+            "quote": "本类判据",
+            "clause": "本手册 1.3",
+            "anchor": "",
+            "refs": [],
+            "anchor_missing": true
+          },
+          "evidence": "工作现场；阶段产出表正文行",
+          "role": "主笔",
+          "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
+          "forbidden": "别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "T-03",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
+          "t_id": "T-03",
+          "source_step": "5.4-03",
+          "base_step": 4,
+          "order": 3,
+          "stage": "正文编写",
+          "source_kind": "特有步骤",
+          "criteria_ref": "本手册 1.3",
+          "checkpoint": "—"
+        },
+        {
+          "id": "T-04",
+          "name": "模板件",
+          "action": "写本类模板、特有过程件模板与验收空表",
+          "inputs": [
+            "5.4-01",
+            "判据本 1.2"
+          ],
+          "outputs": [
+            "模板件"
+          ],
+          "load_bearing": [],
+          "criteria": {
+            "line": 11,
+            "quote": "模板件",
+            "clause": "本手册 1.2；表1-2",
+            "anchor": "",
+            "refs": [],
+            "anchor_missing": true
+          },
+          "evidence": "工作现场；阶段产出表正文行",
+          "role": "主笔",
+          "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
+          "forbidden": "别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "T-04",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
+          "t_id": "T-04",
+          "source_step": "5.4-04",
+          "base_step": 4,
+          "order": 4,
+          "stage": "正文编写",
+          "source_kind": "特有步骤",
+          "criteria_ref": "本手册 1.2；表1-2",
+          "checkpoint": "—"
+        },
+        {
+          "id": "T-05",
+          "name": "步骤表源件",
+          "action": "有特有步骤的写十列步骤表源件，无的声明空叠加",
+          "inputs": [
+            "5.4-01",
+            "判据本 1.2"
+          ],
+          "outputs": [
+            "步骤表源件或空叠加声明"
+          ],
+          "load_bearing": [],
+          "criteria": {
+            "line": 12,
+            "quote": "步骤表源件",
+            "clause": "本手册 1.2",
+            "anchor": "",
+            "refs": [],
+            "anchor_missing": true
+          },
+          "evidence": "工作现场；阶段产出表正文行",
+          "role": "主笔",
+          "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
+          "forbidden": "别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "T-05",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
+          "t_id": "T-05",
+          "source_step": "5.4-05",
+          "base_step": 4,
+          "order": 5,
+          "stage": "正文编写",
+          "source_kind": "特有步骤",
+          "criteria_ref": "本手册 1.2",
+          "checkpoint": "—"
+        },
+        {
+          "id": "T-06",
+          "name": "齐备自检",
+          "action": "按表1-2 逐行核齐备判据",
+          "inputs": [
+            "5.4-02 至 5.4-05"
+          ],
+          "outputs": [
+            "齐备核对表"
+          ],
+          "load_bearing": [],
+          "criteria": {
+            "line": 13,
+            "quote": "齐备自检",
+            "clause": "本手册 1.3；表1-2 逐行有结果",
+            "anchor": "",
+            "refs": [],
+            "anchor_missing": true
+          },
+          "evidence": "工作现场；阶段产出表正文行",
+          "role": "主笔",
+          "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
+          "forbidden": "别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "T-06",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
+          "t_id": "T-06",
+          "source_step": "5.4-06",
+          "base_step": 4,
+          "order": 6,
+          "stage": "正文编写",
+          "source_kind": "特有步骤",
+          "criteria_ref": "本手册 1.3；表1-2 逐行有结果",
+          "checkpoint": "—"
         }
       ],
       "checkpoints": [
@@ -1343,8 +1642,8 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 587,
-          "end": 677,
+          "start": 592,
+          "end": 682,
           "purpose": "第 4 阶段判据（§6.4）"
         },
         {
@@ -1357,50 +1656,50 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 983,
-          "end": 986,
+          "start": 988,
+          "end": 991,
           "purpose": "按等级三类审查与过程末文档质量审核规则"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1222,
-          "end": 1236,
+          "start": 1227,
+          "end": 1241,
           "purpose": "研读记录模板 D-5-1 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1237,
-          "end": 1253,
+          "start": 1242,
+          "end": 1258,
           "purpose": "生成说明模板 D-5-2 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1254,
-          "end": 1283,
+          "start": 1259,
+          "end": 1288,
           "purpose": "审查拆分方案模板 D-5-5"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 927,
-          "end": 956,
+          "start": 932,
+          "end": 961,
           "purpose": "审查规则（§7.1）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 957,
-          "end": 960,
+          "start": 962,
+          "end": 965,
           "purpose": "审查规则（§7.2）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 961,
-          "end": 970,
+          "start": 966,
+          "end": 975,
           "purpose": "审查规则（§7.3）"
         },
         {
@@ -1582,7 +1881,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1102,
+        "line": 1107,
         "clause": "表C-1",
         "quote": "正文编写"
       },
@@ -1598,899 +1897,6 @@
       "source": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
       "model_version": "4.0",
       "base_step": 4
-    },
-    {
-      "id": "T-01",
-      "name": "判据本骨架",
-      "action": "建卷首、本类判据、术语与判例、路径指针骨架",
-      "inputs": [
-        "路由表6-2 本类行",
-        "判据本 1.1"
-      ],
-      "outputs": [
-        "判据本骨架"
-      ],
-      "load_bearing": [],
-      "criteria": {
-        "line": 8,
-        "quote": "判据本骨架",
-        "clause": "本手册 1.1",
-        "anchor": "",
-        "refs": [],
-        "anchor_missing": true
-      },
-      "evidence": "工作现场；阶段产出表正文行",
-      "role": "主笔",
-      "stop": "无",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": "",
-      "forbidden": "别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "T-01",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
-      "t_id": "T-01",
-      "source_step": "5.4-01",
-      "base_step": 4,
-      "order": 1,
-      "stage": "正文编写",
-      "required_reading": [
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 19,
-          "end": 31,
-          "purpose": "单章式文档编制手册判据·1.2 框架表",
-          "section_anchor": "1.2 框架表"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 41,
-          "end": 94,
-          "purpose": "单章式文档编制手册判据·2.1 本类判据",
-          "section_anchor": "2.1 本类判据"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 96,
-          "end": 102,
-          "purpose": "单章式文档编制手册判据·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 104,
-          "end": 118,
-          "purpose": "单章式文档编制手册判据·3 证据与度量",
-          "section_anchor": "3 证据与度量"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 120,
-          "end": 144,
-          "purpose": "单章式文档编制手册判据·4 特例与判例",
-          "section_anchor": "4 特例与判例"
-        },
-        {
-          "kind": "通用底线",
-          "path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
-          "start": 50,
-          "end": 61,
-          "purpose": "通用底线·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "覆盖-裁剪",
-          "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
-          "start": 88,
-          "end": 103,
-          "purpose": "被编手册裁剪逐项写情形与补做证据，须确认人批准，只能加严或补充判据",
-          "section_anchor": "裁剪清单"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 73,
-          "end": 99,
-          "purpose": "单章式文档编制手册模板·手册骨架模板",
-          "section_anchor": "A 手册骨架模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 101,
-          "end": 115,
-          "purpose": "单章式文档编制手册模板·验收空表",
-          "section_anchor": "B 验收空表"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 117,
-          "end": 127,
-          "purpose": "单章式文档编制手册模板·七样参数模板",
-          "section_anchor": "C 七样参数模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 129,
-          "end": 139,
-          "purpose": "单章式文档编制手册模板·阶段产出表模板",
-          "section_anchor": "D 阶段产出表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 141,
-          "end": 151,
-          "purpose": "单章式文档编制手册模板·逐阶表模板",
-          "section_anchor": "E 逐阶表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 153,
-          "end": 167,
-          "purpose": "单章式文档编制手册模板·覆盖声明模板",
-          "section_anchor": "F 覆盖声明模板"
-        }
-      ]
-    },
-    {
-      "id": "T-02",
-      "name": "绑定源件",
-      "action": "写绑定身份、七样参数、阶段产出表、逐阶表、覆盖声明、范例与模板绑定六组表",
-      "inputs": [
-        "5.4-01",
-        "判据本 1.2"
-      ],
-      "outputs": [
-        "绑定源件"
-      ],
-      "load_bearing": [],
-      "criteria": {
-        "line": 9,
-        "quote": "绑定源件",
-        "clause": "本手册 1.2",
-        "anchor": "",
-        "refs": [],
-        "anchor_missing": true
-      },
-      "evidence": "工作现场；阶段产出表正文行",
-      "role": "主笔",
-      "stop": "无",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": "",
-      "forbidden": "别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "T-02",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
-      "t_id": "T-02",
-      "source_step": "5.4-02",
-      "base_step": 4,
-      "order": 2,
-      "stage": "正文编写",
-      "required_reading": [
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 19,
-          "end": 31,
-          "purpose": "单章式文档编制手册判据·1.2 框架表",
-          "section_anchor": "1.2 框架表"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 41,
-          "end": 94,
-          "purpose": "单章式文档编制手册判据·2.1 本类判据",
-          "section_anchor": "2.1 本类判据"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 96,
-          "end": 102,
-          "purpose": "单章式文档编制手册判据·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 104,
-          "end": 118,
-          "purpose": "单章式文档编制手册判据·3 证据与度量",
-          "section_anchor": "3 证据与度量"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 120,
-          "end": 144,
-          "purpose": "单章式文档编制手册判据·4 特例与判例",
-          "section_anchor": "4 特例与判例"
-        },
-        {
-          "kind": "通用底线",
-          "path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
-          "start": 50,
-          "end": 61,
-          "purpose": "通用底线·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "覆盖-裁剪",
-          "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
-          "start": 88,
-          "end": 103,
-          "purpose": "被编手册裁剪逐项写情形与补做证据，须确认人批准，只能加严或补充判据",
-          "section_anchor": "裁剪清单"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 73,
-          "end": 99,
-          "purpose": "单章式文档编制手册模板·手册骨架模板",
-          "section_anchor": "A 手册骨架模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 101,
-          "end": 115,
-          "purpose": "单章式文档编制手册模板·验收空表",
-          "section_anchor": "B 验收空表"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 117,
-          "end": 127,
-          "purpose": "单章式文档编制手册模板·七样参数模板",
-          "section_anchor": "C 七样参数模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 129,
-          "end": 139,
-          "purpose": "单章式文档编制手册模板·阶段产出表模板",
-          "section_anchor": "D 阶段产出表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 141,
-          "end": 151,
-          "purpose": "单章式文档编制手册模板·逐阶表模板",
-          "section_anchor": "E 逐阶表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 153,
-          "end": 167,
-          "purpose": "单章式文档编制手册模板·覆盖声明模板",
-          "section_anchor": "F 覆盖声明模板"
-        }
-      ]
-    },
-    {
-      "id": "T-03",
-      "name": "本类判据",
-      "action": "写本类版式章法、证据与度量判据与判例，只写本类特有",
-      "inputs": [
-        "5.4-01",
-        "01 号规则集"
-      ],
-      "outputs": [
-        "判据本判据各节"
-      ],
-      "load_bearing": [],
-      "criteria": {
-        "line": 10,
-        "quote": "本类判据",
-        "clause": "本手册 1.3",
-        "anchor": "",
-        "refs": [],
-        "anchor_missing": true
-      },
-      "evidence": "工作现场；阶段产出表正文行",
-      "role": "主笔",
-      "stop": "无",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": "",
-      "forbidden": "别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "T-03",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
-      "t_id": "T-03",
-      "source_step": "5.4-03",
-      "base_step": 4,
-      "order": 3,
-      "stage": "正文编写",
-      "required_reading": [
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 19,
-          "end": 31,
-          "purpose": "单章式文档编制手册判据·1.2 框架表",
-          "section_anchor": "1.2 框架表"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 41,
-          "end": 94,
-          "purpose": "单章式文档编制手册判据·2.1 本类判据",
-          "section_anchor": "2.1 本类判据"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 96,
-          "end": 102,
-          "purpose": "单章式文档编制手册判据·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 104,
-          "end": 118,
-          "purpose": "单章式文档编制手册判据·3 证据与度量",
-          "section_anchor": "3 证据与度量"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 120,
-          "end": 144,
-          "purpose": "单章式文档编制手册判据·4 特例与判例",
-          "section_anchor": "4 特例与判例"
-        },
-        {
-          "kind": "通用底线",
-          "path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
-          "start": 50,
-          "end": 61,
-          "purpose": "通用底线·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "覆盖-裁剪",
-          "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
-          "start": 88,
-          "end": 103,
-          "purpose": "被编手册裁剪逐项写情形与补做证据，须确认人批准，只能加严或补充判据",
-          "section_anchor": "裁剪清单"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 73,
-          "end": 99,
-          "purpose": "单章式文档编制手册模板·手册骨架模板",
-          "section_anchor": "A 手册骨架模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 101,
-          "end": 115,
-          "purpose": "单章式文档编制手册模板·验收空表",
-          "section_anchor": "B 验收空表"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 117,
-          "end": 127,
-          "purpose": "单章式文档编制手册模板·七样参数模板",
-          "section_anchor": "C 七样参数模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 129,
-          "end": 139,
-          "purpose": "单章式文档编制手册模板·阶段产出表模板",
-          "section_anchor": "D 阶段产出表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 141,
-          "end": 151,
-          "purpose": "单章式文档编制手册模板·逐阶表模板",
-          "section_anchor": "E 逐阶表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 153,
-          "end": 167,
-          "purpose": "单章式文档编制手册模板·覆盖声明模板",
-          "section_anchor": "F 覆盖声明模板"
-        }
-      ]
-    },
-    {
-      "id": "T-04",
-      "name": "模板件",
-      "action": "写本类模板、特有过程件模板与验收空表",
-      "inputs": [
-        "5.4-01",
-        "判据本 1.2"
-      ],
-      "outputs": [
-        "模板件"
-      ],
-      "load_bearing": [],
-      "criteria": {
-        "line": 11,
-        "quote": "模板件",
-        "clause": "本手册 1.2；表1-2",
-        "anchor": "",
-        "refs": [],
-        "anchor_missing": true
-      },
-      "evidence": "工作现场；阶段产出表正文行",
-      "role": "主笔",
-      "stop": "无",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": "",
-      "forbidden": "别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "T-04",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
-      "t_id": "T-04",
-      "source_step": "5.4-04",
-      "base_step": 4,
-      "order": 4,
-      "stage": "正文编写",
-      "required_reading": [
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 19,
-          "end": 31,
-          "purpose": "单章式文档编制手册判据·1.2 框架表",
-          "section_anchor": "1.2 框架表"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 41,
-          "end": 94,
-          "purpose": "单章式文档编制手册判据·2.1 本类判据",
-          "section_anchor": "2.1 本类判据"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 96,
-          "end": 102,
-          "purpose": "单章式文档编制手册判据·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 104,
-          "end": 118,
-          "purpose": "单章式文档编制手册判据·3 证据与度量",
-          "section_anchor": "3 证据与度量"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 120,
-          "end": 144,
-          "purpose": "单章式文档编制手册判据·4 特例与判例",
-          "section_anchor": "4 特例与判例"
-        },
-        {
-          "kind": "通用底线",
-          "path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
-          "start": 50,
-          "end": 61,
-          "purpose": "通用底线·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "覆盖-裁剪",
-          "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
-          "start": 88,
-          "end": 103,
-          "purpose": "被编手册裁剪逐项写情形与补做证据，须确认人批准，只能加严或补充判据",
-          "section_anchor": "裁剪清单"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 73,
-          "end": 99,
-          "purpose": "单章式文档编制手册模板·手册骨架模板",
-          "section_anchor": "A 手册骨架模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 101,
-          "end": 115,
-          "purpose": "单章式文档编制手册模板·验收空表",
-          "section_anchor": "B 验收空表"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 117,
-          "end": 127,
-          "purpose": "单章式文档编制手册模板·七样参数模板",
-          "section_anchor": "C 七样参数模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 129,
-          "end": 139,
-          "purpose": "单章式文档编制手册模板·阶段产出表模板",
-          "section_anchor": "D 阶段产出表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 141,
-          "end": 151,
-          "purpose": "单章式文档编制手册模板·逐阶表模板",
-          "section_anchor": "E 逐阶表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 153,
-          "end": 167,
-          "purpose": "单章式文档编制手册模板·覆盖声明模板",
-          "section_anchor": "F 覆盖声明模板"
-        }
-      ]
-    },
-    {
-      "id": "T-05",
-      "name": "步骤表源件",
-      "action": "有额外工序的写十列步骤表源件，无的声明空叠加",
-      "inputs": [
-        "5.4-01",
-        "判据本 1.2"
-      ],
-      "outputs": [
-        "步骤表源件或空叠加声明"
-      ],
-      "load_bearing": [],
-      "criteria": {
-        "line": 12,
-        "quote": "步骤表源件",
-        "clause": "本手册 1.2",
-        "anchor": "",
-        "refs": [],
-        "anchor_missing": true
-      },
-      "evidence": "工作现场；阶段产出表正文行",
-      "role": "主笔",
-      "stop": "无",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": "",
-      "forbidden": "别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "T-05",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
-      "t_id": "T-05",
-      "source_step": "5.4-05",
-      "base_step": 4,
-      "order": 5,
-      "stage": "正文编写",
-      "required_reading": [
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 19,
-          "end": 31,
-          "purpose": "单章式文档编制手册判据·1.2 框架表",
-          "section_anchor": "1.2 框架表"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 41,
-          "end": 94,
-          "purpose": "单章式文档编制手册判据·2.1 本类判据",
-          "section_anchor": "2.1 本类判据"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 96,
-          "end": 102,
-          "purpose": "单章式文档编制手册判据·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 104,
-          "end": 118,
-          "purpose": "单章式文档编制手册判据·3 证据与度量",
-          "section_anchor": "3 证据与度量"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 120,
-          "end": 144,
-          "purpose": "单章式文档编制手册判据·4 特例与判例",
-          "section_anchor": "4 特例与判例"
-        },
-        {
-          "kind": "通用底线",
-          "path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
-          "start": 50,
-          "end": 61,
-          "purpose": "通用底线·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "覆盖-裁剪",
-          "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
-          "start": 88,
-          "end": 103,
-          "purpose": "被编手册裁剪逐项写情形与补做证据，须确认人批准，只能加严或补充判据",
-          "section_anchor": "裁剪清单"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 73,
-          "end": 99,
-          "purpose": "单章式文档编制手册模板·手册骨架模板",
-          "section_anchor": "A 手册骨架模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 101,
-          "end": 115,
-          "purpose": "单章式文档编制手册模板·验收空表",
-          "section_anchor": "B 验收空表"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 117,
-          "end": 127,
-          "purpose": "单章式文档编制手册模板·七样参数模板",
-          "section_anchor": "C 七样参数模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 129,
-          "end": 139,
-          "purpose": "单章式文档编制手册模板·阶段产出表模板",
-          "section_anchor": "D 阶段产出表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 141,
-          "end": 151,
-          "purpose": "单章式文档编制手册模板·逐阶表模板",
-          "section_anchor": "E 逐阶表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 153,
-          "end": 167,
-          "purpose": "单章式文档编制手册模板·覆盖声明模板",
-          "section_anchor": "F 覆盖声明模板"
-        }
-      ]
-    },
-    {
-      "id": "T-06",
-      "name": "齐备自检",
-      "action": "按表1-2 逐行核齐备判据",
-      "inputs": [
-        "5.4-02 至 5.4-05"
-      ],
-      "outputs": [
-        "齐备核对表"
-      ],
-      "load_bearing": [],
-      "criteria": {
-        "line": 13,
-        "quote": "齐备自检",
-        "clause": "本手册 1.3；表1-2 逐行有结果",
-        "anchor": "",
-        "refs": [],
-        "anchor_missing": true
-      },
-      "evidence": "工作现场；阶段产出表正文行",
-      "role": "主笔",
-      "stop": "无",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": "",
-      "forbidden": "别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "T-06",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
-      "t_id": "T-06",
-      "source_step": "5.4-06",
-      "base_step": 4,
-      "order": 6,
-      "stage": "正文编写",
-      "required_reading": [
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 19,
-          "end": 31,
-          "purpose": "单章式文档编制手册判据·1.2 框架表",
-          "section_anchor": "1.2 框架表"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 41,
-          "end": 94,
-          "purpose": "单章式文档编制手册判据·2.1 本类判据",
-          "section_anchor": "2.1 本类判据"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 96,
-          "end": 102,
-          "purpose": "单章式文档编制手册判据·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 104,
-          "end": 118,
-          "purpose": "单章式文档编制手册判据·3 证据与度量",
-          "section_anchor": "3 证据与度量"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 120,
-          "end": 144,
-          "purpose": "单章式文档编制手册判据·4 特例与判例",
-          "section_anchor": "4 特例与判例"
-        },
-        {
-          "kind": "通用底线",
-          "path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
-          "start": 50,
-          "end": 61,
-          "purpose": "通用底线·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "覆盖-裁剪",
-          "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
-          "start": 88,
-          "end": 103,
-          "purpose": "被编手册裁剪逐项写情形与补做证据，须确认人批准，只能加严或补充判据",
-          "section_anchor": "裁剪清单"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 73,
-          "end": 99,
-          "purpose": "单章式文档编制手册模板·手册骨架模板",
-          "section_anchor": "A 手册骨架模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 101,
-          "end": 115,
-          "purpose": "单章式文档编制手册模板·验收空表",
-          "section_anchor": "B 验收空表"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 117,
-          "end": 127,
-          "purpose": "单章式文档编制手册模板·七样参数模板",
-          "section_anchor": "C 七样参数模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 129,
-          "end": 139,
-          "purpose": "单章式文档编制手册模板·阶段产出表模板",
-          "section_anchor": "D 阶段产出表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 141,
-          "end": 151,
-          "purpose": "单章式文档编制手册模板·逐阶表模板",
-          "section_anchor": "E 逐阶表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 153,
-          "end": 167,
-          "purpose": "单章式文档编制手册模板·覆盖声明模板",
-          "section_anchor": "F 覆盖声明模板"
-        }
-      ]
     },
     {
       "id": "5",
@@ -2517,7 +1923,8 @@
           "criteria_ref": "6.5·5-1",
           "outputs": [
             "概念一致性清单·状态与口径节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "5-2",
@@ -2527,7 +1934,8 @@
           "criteria_ref": "6.5·5-2",
           "outputs": [
             "概念一致性清单·概念清单节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "5-3",
@@ -2537,7 +1945,8 @@
           "criteria_ref": "6.5·5-3",
           "outputs": [
             "概念一致性清单·权威定义与判据汇编节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "5-4",
@@ -2547,7 +1956,8 @@
           "criteria_ref": "6.5·5-4",
           "outputs": [
             "概念一致性清单·不一致清单节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "5-5",
@@ -2557,7 +1967,8 @@
           "criteria_ref": "6.5·5-5",
           "outputs": [
             "概念一致性清单·术语分级与同词同义节的两张表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "5-6",
@@ -2567,7 +1978,8 @@
           "criteria_ref": "6.5·5-6",
           "outputs": [
             "概念一致性清单·处置建议汇总表节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "5-7",
@@ -2577,7 +1989,8 @@
           "criteria_ref": "6.5·5-7",
           "outputs": [
             "概念一致性清单·执行记录节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "5-8",
@@ -2587,7 +2000,8 @@
           "criteria_ref": "6.5·5-8",
           "outputs": [
             "代理报告 D-3-5-5"
-          ]
+          ],
+          "source_kind": "通用步骤"
         }
       ],
       "checkpoints": [
@@ -2608,8 +2022,8 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 678,
-          "end": 765,
+          "start": 683,
+          "end": 770,
           "purpose": "第 5 阶段判据（§6.5）"
         },
         {
@@ -2622,50 +2036,50 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 983,
-          "end": 986,
+          "start": 988,
+          "end": 991,
           "purpose": "按等级三类审查与过程末文档质量审核规则"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1222,
-          "end": 1236,
+          "start": 1227,
+          "end": 1241,
           "purpose": "研读记录模板 D-5-1 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1237,
-          "end": 1253,
+          "start": 1242,
+          "end": 1258,
           "purpose": "生成说明模板 D-5-2 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1254,
-          "end": 1283,
+          "start": 1259,
+          "end": 1288,
           "purpose": "审查拆分方案模板 D-5-5"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 927,
-          "end": 956,
+          "start": 932,
+          "end": 961,
           "purpose": "审查规则（§7.1）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 957,
-          "end": 960,
+          "start": 962,
+          "end": 965,
           "purpose": "审查规则（§7.2）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 961,
-          "end": 970,
+          "start": 966,
+          "end": 975,
           "purpose": "审查规则（§7.3）"
         },
         {
@@ -2840,7 +2254,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1110,
+        "line": 1115,
         "clause": "表C-1",
         "quote": "概念审查"
       },
@@ -2883,7 +2297,8 @@
           "criteria_ref": "6.6·6-1",
           "outputs": [
             "定稿与逐段处理表·名实检查表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "6-2",
@@ -2893,7 +2308,8 @@
           "criteria_ref": "6.6·6-2",
           "outputs": [
             "定稿与逐段处理表·数字与喻体清单"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "6-3",
@@ -2903,7 +2319,8 @@
           "criteria_ref": "6.6·6-3",
           "outputs": [
             "定稿与逐段处理表·全库引用清单"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "6-4",
@@ -2913,7 +2330,8 @@
           "criteria_ref": "6.6·6-4",
           "outputs": [
             "定稿与逐段处理表·逐段处理表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "6-5",
@@ -2923,7 +2341,8 @@
           "criteria_ref": "6.6·6-5",
           "outputs": [
             "定稿与逐段处理表·单字与量词指代清单"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "6-6",
@@ -2933,7 +2352,8 @@
           "criteria_ref": "6.6·6-6",
           "outputs": [
             "正文定稿随件"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "6-7",
@@ -2943,7 +2363,8 @@
           "criteria_ref": "6.6·6-7",
           "outputs": [
             "定稿与逐段处理表·断点清单，含读者视角通读"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "6-8",
@@ -2953,7 +2374,8 @@
           "criteria_ref": "6.6·6-8",
           "outputs": [
             "定稿与逐段处理表·代理审查记录"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "6-9",
@@ -2963,7 +2385,8 @@
           "criteria_ref": "6.6·6-9",
           "outputs": [
             "定稿与逐段处理表·读数与判留表"
-          ]
+          ],
+          "source_kind": "通用步骤"
         }
       ],
       "checkpoints": [
@@ -2988,8 +2411,8 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 766,
-          "end": 874,
+          "start": 771,
+          "end": 879,
           "purpose": "第 6 阶段判据（§6.6）"
         },
         {
@@ -3002,50 +2425,50 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 983,
-          "end": 986,
+          "start": 988,
+          "end": 991,
           "purpose": "按等级三类审查与过程末文档质量审核规则"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1222,
-          "end": 1236,
+          "start": 1227,
+          "end": 1241,
           "purpose": "研读记录模板 D-5-1 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1237,
-          "end": 1253,
+          "start": 1242,
+          "end": 1258,
           "purpose": "生成说明模板 D-5-2 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1254,
-          "end": 1283,
+          "start": 1259,
+          "end": 1288,
           "purpose": "审查拆分方案模板 D-5-5"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 927,
-          "end": 956,
+          "start": 932,
+          "end": 961,
           "purpose": "审查规则（§7.1）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 957,
-          "end": 960,
+          "start": 962,
+          "end": 965,
           "purpose": "审查规则（§7.2）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 961,
-          "end": 970,
+          "start": 966,
+          "end": 975,
           "purpose": "审查规则（§7.3）"
         },
         {
@@ -3234,7 +2657,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1118,
+        "line": 1123,
         "clause": "表C-1",
         "quote": "文字定稿"
       },
@@ -3261,7 +2684,9 @@
         "读者回执 D-3-1-13 第七关三问子型",
         "提交记录与入口文件的提交号补记",
         "交付说明·交付说明节",
-        "交付说明·下一件入口节"
+        "交付说明·下一件入口节",
+        "绑定核对回执",
+        "验收表"
       ],
       "substeps": [
         {
@@ -3272,7 +2697,8 @@
           "criteria_ref": "6.7·7-1",
           "outputs": [
             "读者回执 D-3-1-13 第七关三问子型"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "7-2",
@@ -3282,7 +2708,8 @@
           "criteria_ref": "6.7·7-2",
           "outputs": [
             "提交记录与入口文件的提交号补记"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "7-3",
@@ -3292,7 +2719,8 @@
           "criteria_ref": "6.7·7-3",
           "outputs": [
             "交付说明·交付说明节"
-          ]
+          ],
+          "source_kind": "通用步骤"
         },
         {
           "id": "7-4",
@@ -3302,7 +2730,100 @@
           "criteria_ref": "6.7·7-4",
           "outputs": [
             "交付说明·下一件入口节"
-          ]
+          ],
+          "source_kind": "通用步骤"
+        },
+        {
+          "id": "T-07",
+          "name": "绑定核对",
+          "action": "核范例与模板绑定节锚与行段",
+          "inputs": [
+            "5.4-02 至 5.4-06"
+          ],
+          "outputs": [
+            "绑定核对回执"
+          ],
+          "load_bearing": [],
+          "criteria": {
+            "line": 14,
+            "quote": "绑定核对",
+            "clause": "本手册 1.2、1.3",
+            "anchor": "",
+            "refs": [
+              "1.3"
+            ],
+            "anchor_missing": true
+          },
+          "evidence": "工作现场；审查台账",
+          "role": "审查代理",
+          "stop": "无",
+          "stop_point": "不停",
+          "stop_type": "",
+          "stop_id": "",
+          "stop_condition": "",
+          "confirm_role": "",
+          "stop_auth": "",
+          "forbidden": "别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "T-07",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
+          "t_id": "T-07",
+          "source_step": "5.7-01",
+          "base_step": 7,
+          "order": 1,
+          "stage": "成稿交付",
+          "source_kind": "特有步骤",
+          "criteria_ref": "本手册 1.2、1.3",
+          "checkpoint": "—"
+        },
+        {
+          "id": "T-08",
+          "name": "验收与签认",
+          "action": "按表1-2 与验收空表逐项打勾",
+          "inputs": [
+            "5.7-01"
+          ],
+          "outputs": [
+            "验收表"
+          ],
+          "load_bearing": [],
+          "criteria": {
+            "line": 15,
+            "quote": "验收与签认",
+            "clause": "本手册 1.3",
+            "anchor": "",
+            "refs": [],
+            "anchor_missing": true
+          },
+          "evidence": "工作现场；阶段产出表成稿行",
+          "role": "确认人",
+          "stop": "最终验收",
+          "stop_point": "停",
+          "stop_type": "最终验收",
+          "stop_id": "S-5.7-02",
+          "stop_condition": "",
+          "confirm_role": "确认人",
+          "stop_auth": "验收",
+          "forbidden": "别步产出、别路回执",
+          "monitor": "开",
+          "split": "按特征",
+          "work_dir": "T-08",
+          "gate": [
+            "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+          ],
+          "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
+          "t_id": "T-08",
+          "source_step": "5.7-02",
+          "base_step": 7,
+          "order": 2,
+          "stage": "成稿交付",
+          "source_kind": "特有步骤",
+          "criteria_ref": "本手册 1.3",
+          "checkpoint": "—"
         }
       ],
       "checkpoints": [
@@ -3319,8 +2840,8 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 875,
-          "end": 924,
+          "start": 880,
+          "end": 929,
           "purpose": "第 7 阶段判据（§6.7）"
         },
         {
@@ -3333,50 +2854,50 @@
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 983,
-          "end": 986,
+          "start": 988,
+          "end": 991,
           "purpose": "按等级三类审查与过程末文档质量审核规则"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1222,
-          "end": 1236,
+          "start": 1227,
+          "end": 1241,
           "purpose": "研读记录模板 D-5-1 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1237,
-          "end": 1253,
+          "start": 1242,
+          "end": 1258,
           "purpose": "生成说明模板 D-5-2 表头与栏目"
         },
         {
           "kind": "模板",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 1254,
-          "end": 1283,
+          "start": 1259,
+          "end": 1288,
           "purpose": "审查拆分方案模板 D-5-5"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 927,
-          "end": 956,
+          "start": 932,
+          "end": 961,
           "purpose": "审查规则（§7.1）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 957,
-          "end": 960,
+          "start": 962,
+          "end": 965,
           "purpose": "审查规则（§7.2）"
         },
         {
           "kind": "规则",
           "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-          "start": 961,
-          "end": 970,
+          "start": 966,
+          "end": 975,
           "purpose": "审查规则（§7.3）"
         },
         {
@@ -3551,7 +3072,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1127,
+        "line": 1132,
         "clause": "表C-1",
         "quote": "成稿交付"
       },
@@ -3567,304 +3088,6 @@
       "source": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
       "model_version": "4.0",
       "base_step": 7
-    },
-    {
-      "id": "T-07",
-      "name": "绑定核对",
-      "action": "核范例与模板绑定节锚与行段",
-      "inputs": [
-        "5.4-02 至 5.4-06"
-      ],
-      "outputs": [
-        "绑定核对回执"
-      ],
-      "load_bearing": [],
-      "criteria": {
-        "line": 14,
-        "quote": "绑定核对",
-        "clause": "本手册 1.2、1.3",
-        "anchor": "",
-        "refs": [
-          "1.3"
-        ],
-        "anchor_missing": true
-      },
-      "evidence": "工作现场；审查台账",
-      "role": "审查代理",
-      "stop": "无",
-      "stop_point": "不停",
-      "stop_type": "",
-      "stop_id": "",
-      "stop_condition": "",
-      "confirm_role": "",
-      "stop_auth": "",
-      "forbidden": "别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "T-07",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
-      "t_id": "T-07",
-      "source_step": "5.7-01",
-      "base_step": 7,
-      "order": 1,
-      "stage": "成稿交付",
-      "required_reading": [
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 19,
-          "end": 31,
-          "purpose": "单章式文档编制手册判据·1.2 框架表",
-          "section_anchor": "1.2 框架表"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 41,
-          "end": 94,
-          "purpose": "单章式文档编制手册判据·2.1 本类判据",
-          "section_anchor": "2.1 本类判据"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 96,
-          "end": 102,
-          "purpose": "单章式文档编制手册判据·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 104,
-          "end": 118,
-          "purpose": "单章式文档编制手册判据·3 证据与度量",
-          "section_anchor": "3 证据与度量"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 120,
-          "end": 144,
-          "purpose": "单章式文档编制手册判据·4 特例与判例",
-          "section_anchor": "4 特例与判例"
-        },
-        {
-          "kind": "通用底线",
-          "path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
-          "start": 50,
-          "end": 61,
-          "purpose": "通用底线·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "覆盖-裁剪",
-          "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
-          "start": 88,
-          "end": 103,
-          "purpose": "被编手册裁剪逐项写情形与补做证据，须确认人批准，只能加严或补充判据",
-          "section_anchor": "裁剪清单"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 73,
-          "end": 99,
-          "purpose": "单章式文档编制手册模板·手册骨架模板",
-          "section_anchor": "A 手册骨架模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 101,
-          "end": 115,
-          "purpose": "单章式文档编制手册模板·验收空表",
-          "section_anchor": "B 验收空表"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 117,
-          "end": 127,
-          "purpose": "单章式文档编制手册模板·七样参数模板",
-          "section_anchor": "C 七样参数模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 129,
-          "end": 139,
-          "purpose": "单章式文档编制手册模板·阶段产出表模板",
-          "section_anchor": "D 阶段产出表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 141,
-          "end": 151,
-          "purpose": "单章式文档编制手册模板·逐阶表模板",
-          "section_anchor": "E 逐阶表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 153,
-          "end": 167,
-          "purpose": "单章式文档编制手册模板·覆盖声明模板",
-          "section_anchor": "F 覆盖声明模板"
-        }
-      ]
-    },
-    {
-      "id": "T-08",
-      "name": "验收与签认",
-      "action": "按表1-2 与验收空表逐项打勾",
-      "inputs": [
-        "5.7-01"
-      ],
-      "outputs": [
-        "验收表"
-      ],
-      "load_bearing": [],
-      "criteria": {
-        "line": 15,
-        "quote": "验收与签认",
-        "clause": "本手册 1.3",
-        "anchor": "",
-        "refs": [],
-        "anchor_missing": true
-      },
-      "evidence": "工作现场；阶段产出表成稿行",
-      "role": "确认人",
-      "stop": "最终验收",
-      "stop_point": "停",
-      "stop_type": "最终验收",
-      "stop_id": "S-5.7-02",
-      "stop_condition": "",
-      "confirm_role": "确认人",
-      "stop_auth": "验收",
-      "forbidden": "别步产出、别路回执",
-      "monitor": "开",
-      "split": "按特征",
-      "work_dir": "T-08",
-      "gate": [
-        "python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
-      ],
-      "source": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
-      "t_id": "T-08",
-      "source_step": "5.7-02",
-      "base_step": 7,
-      "order": 2,
-      "stage": "成稿交付",
-      "required_reading": [
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 19,
-          "end": 31,
-          "purpose": "单章式文档编制手册判据·1.2 框架表",
-          "section_anchor": "1.2 框架表"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 41,
-          "end": 94,
-          "purpose": "单章式文档编制手册判据·2.1 本类判据",
-          "section_anchor": "2.1 本类判据"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 96,
-          "end": 102,
-          "purpose": "单章式文档编制手册判据·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 104,
-          "end": 118,
-          "purpose": "单章式文档编制手册判据·3 证据与度量",
-          "section_anchor": "3 证据与度量"
-        },
-        {
-          "kind": "类型判据",
-          "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
-          "start": 120,
-          "end": 144,
-          "purpose": "单章式文档编制手册判据·4 特例与判例",
-          "section_anchor": "4 特例与判例"
-        },
-        {
-          "kind": "通用底线",
-          "path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
-          "start": 50,
-          "end": 61,
-          "purpose": "通用底线·2.2 通用底线",
-          "section_anchor": "2.2 通用底线"
-        },
-        {
-          "kind": "覆盖-裁剪",
-          "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
-          "start": 88,
-          "end": 103,
-          "purpose": "被编手册裁剪逐项写情形与补做证据，须确认人批准，只能加严或补充判据",
-          "section_anchor": "裁剪清单"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 73,
-          "end": 99,
-          "purpose": "单章式文档编制手册模板·手册骨架模板",
-          "section_anchor": "A 手册骨架模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 101,
-          "end": 115,
-          "purpose": "单章式文档编制手册模板·验收空表",
-          "section_anchor": "B 验收空表"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 117,
-          "end": 127,
-          "purpose": "单章式文档编制手册模板·七样参数模板",
-          "section_anchor": "C 七样参数模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 129,
-          "end": 139,
-          "purpose": "单章式文档编制手册模板·阶段产出表模板",
-          "section_anchor": "D 阶段产出表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 141,
-          "end": 151,
-          "purpose": "单章式文档编制手册模板·逐阶表模板",
-          "section_anchor": "E 逐阶表模板"
-        },
-        {
-          "kind": "类型模板",
-          "path": "00-文档编制工具/06-类型模板/10-文档模板-报告手册.md",
-          "start": 153,
-          "end": 167,
-          "purpose": "单章式文档编制手册模板·覆盖声明模板",
-          "section_anchor": "F 覆盖声明模板"
-        }
-      ]
     }
   ]
 }

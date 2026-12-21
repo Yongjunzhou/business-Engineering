@@ -221,15 +221,22 @@ def case_ten_exec_lists() -> tuple[bool, str]:
         d = json.loads(ep.read_text(encoding="utf-8"))
         tb = d.get("type_binding") or {}
         base = (d.get("binding") or {}).get("base") or {}
-        base_subs = [s for st in (d.get("steps") or []) if str(st.get("id")) in {str(i) for i in range(1, 8)}
-                     for s in (st.get("substeps") or [])]
+        steps_now = d.get("steps") or []
+        subs_all = [s for st in steps_now for s in (st.get("substeps") or [])]
+        base_subs = [s for s in subs_all if s.get("source_kind") == "通用步骤"]
+        spec_subs = [s for s in subs_all if s.get("source_kind") == "特有步骤"]
+        want_spec = len(bd.get("placements") or [])
         good = (d.get("model_version") == "4.0"
                 and str((d.get("guide") or {}).get("fp") or "") == sha8(GUIDE)
                 and base.get("fp") == sha8(GUIDE) and base.get("steps") == 7
                 and tb.get("binding_fp") == sha8(b)
                 and "\\" not in str(tb.get("binding_path") or "")
+                and len(steps_now) == 7
+                and [str(st.get("id")) for st in steps_now] == [str(i) for i in range(1, 8)]
                 and len(base_subs) == 47
-                and all(s.get("criteria_ref") and len(s.get("outputs") or []) == 1 for s in base_subs))
+                and all(s.get("criteria_ref") and len(s.get("outputs") or []) == 1 for s in base_subs)
+                and len(spec_subs) == want_spec
+                and all(s.get("id", "").startswith("T-") and s.get("criteria_ref") for s in spec_subs))
         if not good:
             ok = False
             details.append(step_dir)

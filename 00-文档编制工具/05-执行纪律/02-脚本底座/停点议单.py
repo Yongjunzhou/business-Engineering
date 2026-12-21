@@ -282,9 +282,9 @@ def render_stop_card(*, task_root, step_dir, step_id, sid, typ, grade, nonce, no
 | 类型 | {typ} |
 | 等级 | {grade} |
 | 停点判定 | 停 |
-| 触发条件 | 本步产出齐并过关 |
+| 触发条件 | 本阶段产出齐并过关 |
 | 确认角色 | 确认人 |
-| 展示内容 | 本步产出、证据与停点议单；结果件指纹 |
+| 展示内容 | 本阶段产出、证据与停点议单；结果件指纹 |
 | 议单指针 | {ptr} |
 | 议项数 | {count} |
 | 本卡轮次 | 第 {round_no} 轮 |

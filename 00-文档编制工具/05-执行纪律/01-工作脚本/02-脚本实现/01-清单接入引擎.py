@@ -68,7 +68,7 @@ def is_v3_step_table(t: dict) -> bool:
     old_shape = (any("步" == h.strip() or "步号" in h for h in header)
                  and any("步名" in h for h in header)
                  and any("工序" in h for h in header))
-    new_shape = (any("步骤号" in h for h in header)
+    new_shape = (any(("通用步骤编号" in h or "步骤号" in h) for h in header)
                  and any("步骤名称" in h for h in header)
                  and any("检查点" in h for h in header)
                  and any("阶段" in h for h in header))
@@ -430,7 +430,7 @@ def parse_steps_v3(guide_text: str, source_label: str = "",
     """模型 3.0 与 4.0：4.0 解析表C-1 七阶段 47 步表，3.0 解析旧三列表；模型版本与表式须一致。"""
     mv = str(model_version or "4.0").strip()
     want_new = mv != "3.0"
-    err_none = ("未找到模型 4.0 步骤表（表头须含 阶段、检查点、步骤号、步骤名称；见 00 号表C-1）"
+    err_none = ("未找到模型 4.0 步骤表（表头须含 阶段、检查点、通用步骤编号、步骤名称；见 00 号表C-1）"
                 if want_new else
                 "未找到模型 3.0 步骤表（表头须含 步、步名、工序；旧版表C-1）")
     candidates = [t for t in parse_tables(guide_text) if is_v3_step_table(t)]
@@ -439,7 +439,7 @@ def parse_steps_v3(guide_text: str, source_label: str = "",
     steps = []
     for t in candidates:
         header = t["header"]
-        new_format = any("步骤号" in h for h in header) and any("检查点" in h for h in header)
+        new_format = any(("通用步骤编号" in h or "步骤号" in h) for h in header) and any("检查点" in h for h in header)
         if new_format != want_new:
             continue
         if new_format:
@@ -449,7 +449,8 @@ def parse_steps_v3(guide_text: str, source_label: str = "",
             for ln, cells in t["rows"]:
                 stg = row_get(cells, header, "阶段").strip() or last_stage
                 last_stage = stg
-                sid = row_get(cells, header, "步骤号").strip()
+                sid = (row_get(cells, header, "通用步骤编号").strip()
+                       or row_get(cells, header, "步骤号").strip())
                 name = row_get(cells, header, "步骤名称").strip()
                 cp = row_get(cells, header, "检查点").strip()
                 role = row_get(cells, header, "角色").strip() or "主笔"
@@ -1025,10 +1026,11 @@ def compose_binding(base: dict, binding: dict, owner: dict | None,
             type_steps.append(st)
     req = _dedupe_reading(binding.get("required_reading") or [])
     if req:
-        for st in base_steps + type_steps:
+        for st in base_steps:
             existing = list(st.get("required_reading") or [])
             st["required_reading"] = _dedupe_reading(existing + req)
-    # order blocks: base step then attached type steps by order
+    # 方案一：顶层只有七个编制阶段；特有步骤按 base_step 与 order 并入所属阶段的编制步骤序列，
+    # 每步带 source_kind（通用步骤／特有步骤）。
     attached: dict[str, list[dict]] = {}
     for st in type_steps:
         attached.setdefault(str(st["base_step"]), []).append(st)
@@ -1041,12 +1043,27 @@ def compose_binding(base: dict, binding: dict, owner: dict | None,
         b["source"] = str((base.get("guide") or {}).get("path", ""))
         b["base_step"] = i
         b["stage"] = str(b.get("stage") or b.get("name") or "")
-        block = [b]
+        subs: list[dict] = []
+        for sub in (b.get("substeps") or []):
+            s = dict(sub)
+            s["source_kind"] = "通用步骤"
+            subs.append(s)
+        outs = list(b.get("outputs") or [])
         for ts in sorted(attached.get(bid, []), key=lambda x: x.get("order", 0)):
-            block.append(ts)
-        composed.extend(block)
-        stage_blocks[bid] = [str(x["id"]) for x in block]
-        stop_trigger_steps[bid] = str(block[-1]["id"])
+            t = dict(ts)
+            t["source_kind"] = "特有步骤"
+            crit = t.get("criteria") or {}
+            if not t.get("criteria_ref"):
+                t["criteria_ref"] = str(crit.get("clause") or "")
+            if not t.get("checkpoint"):
+                t["checkpoint"] = "—"
+            subs.append(t)
+            outs.extend(t.get("outputs") or [])
+        b["substeps"] = subs
+        b["outputs"] = list(dict.fromkeys(outs))
+        composed.append(b)
+        stage_blocks[bid] = [bid]
+        stop_trigger_steps[bid] = bid
     # effective profile
     base_profile_path = find_profile("doc-authoring")
     if base_profile_path is None:

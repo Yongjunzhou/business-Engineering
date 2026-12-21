@@ -130,10 +130,10 @@ def stale_steps(manifest: dict, guide: Path) -> dict[str, str]:
 def _view_section_v3(views: list[dict] | None) -> str:
     views = views or []
     if not views:
-        return "## 本步执行单提示词（原文）\n\n本步无主笔写作视图。\n"
+        return "## 本阶段执行单提示词（原文）\n\n本阶段无主笔写作视图。\n"
     ids = "、".join(v.get("view_id", "") for v in views if v.get("view_id"))
-    parts = ["## 本步执行单提示词（原文）", "",
-             f"本步适用视图：{ids}。", ""]
+    parts = ["## 本阶段执行单提示词（原文）", "",
+             f"本阶段适用视图：{ids}。", ""]
     for v in views:
         try:
             block = 规则集视图.render_prompt_block(v.get("rule"), v.get("view_id"))
@@ -151,15 +151,21 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
                  profile: dict | None = None,
                  views: list[dict] | None = None,
                  policy_version: str = "") -> str:
-    """模型 3.0 步骤卡卡面；开工与发卡共用一份。"""
+    """模型 3.0 阶段卡卡面；开工与发卡共用一份。一个编制阶段一张。"""
     sid = str(step_id or step.get("id") or "")
     substeps = step.get("substeps") or []
 
     def _substep_line(s: dict) -> str:
         ref = str(s.get("criteria_ref") or "").strip()
         orig = str(s.get("orig_steps") or "").strip()
-        tag = (f"（判据 {ref}）" if ref else
-               (f"（原步 {orig}）" if orig else ""))
+        parts = []
+        if s.get("source_kind") == "特有步骤":
+            parts.append("特有步骤")
+        if ref:
+            parts.append(f"判据 {ref}")
+        elif orig:
+            parts.append(f"原步 {orig}")
+        tag = ("（" + "；".join(parts) + "）") if parts else ""
         return (f"- {s.get('id', '')} {s.get('name', '')}{tag}："
                 f"{'；'.join(s.get('outputs') or []) or '（未列产出）'}")
 
@@ -173,7 +179,7 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
                 f"{r.get('start', '')}-{r.get('end', '')}：{r.get('purpose', '')}")
         else:
             reading_lines.append(f"- {r}")
-    reading_text = "\n".join(reading_lines) or "- （按本步必读规则、模板与范例；发卡前补必读范围）"
+    reading_text = "\n".join(reading_lines) or "- （按本阶段必读规则、模板与范例；发卡前补必读范围）"
     outputs = "；".join(step.get("outputs") or []) or output or "（未填）"
     crit = ((step.get("criteria") or {}).get("clause") or criteria
             or (step.get("criteria") or {}).get("quote") or "")
@@ -197,24 +203,24 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
         round_label = "审查类别与轮次"
         round_value = f"{round_limit} 轮（{class_names or '无阶段审核'}）"
         if no_review:
-            review_header = "本步产出不设阶段独立审查"
+            review_header = "本阶段产出不设阶段独立审查"
             review_cell = ("本等级不设阶段独立审核；按必读依据与范例先读后写，产出同时交生成说明。"
                            "过程末将做文档质量审核一轮（过程末审核/F1-R1-审核回执.md）；未闭合不得交付或收口。")
             review_notice = ("本等级不设阶段独立子代理审核；机械关与生成说明核对过即进入下一阶段。"
                              "过程末将做文档质量审核一轮，受审件为整份交付文档；未闭合不得交付或收口。")
         else:
-            review_header = ("本步产出将接受规则复核" if classes == ["规则复核"]
-                             else "本步产出将接受规则复核、过程质量审核与文档质量审核三类独立审核")
+            review_header = ("本阶段产出将接受规则复核" if classes == ["规则复核"]
+                             else "本阶段产出将接受规则复核、过程质量审核与文档质量审核三类独立审核")
             review_cell = (f"本阶段所需审核类别：{class_names}；每类轮次上限 1 轮（每类每阶段固定 1 轮）；"
-                           f"本步适用规则复核视图：{views_txt}；审核回执落 步骤目录/审查回执/<路次>-R<轮次>-审核回执.md，"
-                           f"执行单回执落 <路次>-R<轮次>-执行单回执.md；本轮出现必改项的写修改处置表，修改完成即过步，不再复审；"
+                           f"本阶段适用规则复核视图：{views_txt}；审核回执落 阶段目录/审查回执/<路次>-R<轮次>-审核回执.md，"
+                           f"执行单回执落 <路次>-R<轮次>-执行单回执.md；本轮出现必改项的写修改处置表，修改完成即过阶段，不再复审；"
                            "五级过程末各做一轮文档质量审核（过程末审核/F1-R1-审核回执.md）。"
                            "主笔须按卡列必读规则、模板与范例先读后写，产出同时交生成说明。")
-            review_notice = (f"本步产出将接受{class_names}独立审核，每类每阶段固定 1 轮；"
-                             f"本步适用规则复核视图：{views_txt}；本轮出现必改项时按回执修改并写修改处置表，"
-                             "修改完成即过步，不再复审；五级过程末另做一轮文档质量审核，未闭合不得进入最终交付确认或收口。"
+            review_notice = (f"本阶段产出将接受{class_names}独立审核，每类每阶段固定 1 轮；"
+                             f"本阶段适用规则复核视图：{views_txt}；本轮出现必改项时按回执修改并写修改处置表，"
+                             "修改完成即过阶段，不再复审；五级过程末另做一轮文档质量审核，未闭合不得进入最终交付确认或收口。"
                              "请严格按必读规则、模板与范例先读后写，产出同时写生成说明。")
-        req_tail = ("本等级所需各类全部合格且必改清零才发下一步卡；"
+        req_tail = ("本等级所需各类全部合格且必改清零才发下一阶段卡；"
                     "五级过程末文档质量审核各一轮，未闭合不得进入最终交付确认或收口。")
     else:
         rounds = {}
@@ -227,21 +233,21 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
         round_desc = "、".join(f"{k} {v}" for k, v in rounds.items())
         round_label = "轮次上限"
         round_value = f"{round_limit} 轮（按档型：{round_desc}）"
-        review_header = "本步产出不设独立审查" if no_review else "本步产出将接受独立审查"
+        review_header = "本阶段产出不设独立审查" if no_review else "本阶段产出将接受独立审查"
         review_cell = ("本等级不设阶段独立审查；按必读依据与范例先读后写，产出同时交生成说明。"
                        if no_review else
-                       f"本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本步必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。")
+                       f"本阶段产出须通过过程符合性审查与文档质量审查两类独立子代理审查；过程符合性审查核对读迹、产出件、过程证据、机械关读数与台账；文档质量审查由资深专家按本阶段必读规则、模板与范例核对内容质量、结构逻辑与表达。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。主笔须严格按卡列必读规则、模板与范例先读后写，产出同时交生成说明。")
         review_notice = ("本等级不设两类独立子代理审查；机械关与生成说明核对过即进入下一阶段。"
                          if no_review else
-                         f"本步产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。")
-        req_tail = "两类全部合格且必改清零才发下一步卡。"
-    return f"""# 路由卡 {sid}
+                         f"本阶段产出将被两类独立子代理审查：过程符合性审查查读前与引据、件齐与模板、证据与台账、生成说明与产出一致性；文档质量审查由资深专家查规则忠实性、内容准确完整、结构逻辑与表达可读性。审查轮次按质量等级定：{round_desc}；达上限后按回执修改完成即进入下一阶段，不再复审。请严格按必读规则、模板与范例先读后写，产出同时写生成说明。")
+        req_tail = "两类全部合格且必改清零才发下一阶段卡。"
+    return f"""# 阶段卡 {sid}
 
 | 栏目 | 内容 |
 |---|---|
-| 步号 | {sid} |
+| 阶段号 | {sid} |
 | 名称 | {step.get('name', '')} |
-| 阶段 | 模型 3.0 七步制 |
+| 阶段 | 编制阶段 |
 | {review_header} | {review_cell} |
 | 必读依据 | 见下方必读依据清单 |
 | 产出 | {outputs} |
@@ -265,7 +271,7 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
 
 {reading_text}
 
-## 工序清单
+## 编制步骤清单
 
 {sub_text}
 
@@ -718,7 +724,7 @@ def _main_开工() -> int:
 | nonce | {nonce} |
 | 发卡时间 | {now} |
 
-开工只读上面输入行段；写产出只走 发布代理 正本；本步五查不过，不发下一步卡。
+开工只读上面输入行段；写产出只走 发布代理 正本；本步五查不过，不发下一阶段卡。
 
 输入清单：
 

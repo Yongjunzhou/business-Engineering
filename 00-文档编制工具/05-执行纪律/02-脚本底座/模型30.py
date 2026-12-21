@@ -467,17 +467,18 @@ def review_card_problem(state: dict, card_text: str) -> str:
     if uses_quality_policy(state):
         classes = stage_review_classes(state)
         if not classes:
-            want = "本步产出不设阶段独立审查"
+            want = "本阶段产出不设阶段独立审查"
         elif classes == [RULE_REVIEW_CLASS]:
-            want = "本步产出将接受规则复核"
+            want = "本阶段产出将接受规则复核"
         else:
-            want = "本步产出将接受规则复核、过程质量审核与文档质量审核三类独立审核"
+            want = "本阶段产出将接受规则复核、过程质量审核与文档质量审核三类独立审核"
         if want not in text:
             return f"路由卡审查栏缺本等级文案「{want}」"
         if not classes and "过程末将做文档质量审核一轮" not in text:
             return "路由卡审查栏缺过程末文档质量审核预告"
         return ""
-    if not any(k in text for k in ("本步产出将接受独立审查", "本步产出不设独立审查")):
+    if not any(k in text for k in ("本步产出将接受独立审查", "本步产出不设独立审查",
+                                    "本阶段产出将接受独立审查", "本阶段产出不设独立审查")):
         return "路由卡缺审查栏（5.8）"
     return ""
 PROCESS_NAMES = ("路由卡.md", "停点动作清单.md", "停点卡.md", "生成说明.md",

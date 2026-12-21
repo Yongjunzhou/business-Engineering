@@ -11,7 +11,7 @@
   "manual": {
     "path": "00-文档编制工具/00-指南手册/10-报告编制手册规定.md",
     "version": "第 16 版",
-    "fp": "4afbdce4",
+    "fp": "1da97ad0",
     "lines": 175
   },
   "step_list_dir": "04-步骤清单/10-报告手册",
@@ -269,7 +269,7 @@
   },
   "source_list": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/01-来源清单.json",
-    "fp": "26c39bde",
+    "fp": "bfc761ce",
     "model_version": "3.0"
   },
   "placements": [
@@ -451,11 +451,11 @@
       "section_anchor": "F 覆盖声明模板"
     }
   ],
-  "generated_at": "2026-12-21T11:22:56",
+  "generated_at": "2026-12-21T16:39:31",
   "binding_source": {
     "path": "00-文档编制工具/05-执行纪律/03-判据参数/14-绑定源件/09-报告手册.md",
     "version": "第 16 版",
-    "fp": "b61a950a",
+    "fp": "2d7f3a78",
     "lines": 103
   }
 }

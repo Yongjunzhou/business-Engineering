@@ -1,14 +1,14 @@
 {
   "guide": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/10-报告手册/02-步骤表源.md",
-    "fp": "738c5818",
+    "fp": "390aae51",
     "lines": 15,
-    "section_anchor": "3c248a89"
+    "section_anchor": "9f1b50dd"
   },
   "profile": "doc-authoring",
   "mode": "base",
   "model_version": "3.0",
-  "confirmed_at": "2026-12-21T11:20:42",
+  "confirmed_at": "2026-12-21T16:27:53",
   "confirmed_by": "用户",
   "kind": "类型来源清单",
   "count": 8,
@@ -168,7 +168,7 @@
     {
       "id": "5.4-05",
       "name": "步骤表源件",
-      "action": "有额外工序的写十列步骤表源件，无的声明空叠加",
+      "action": "有特有步骤的写十列步骤表源件，无的声明空叠加",
       "inputs": [
         "5.4-01",
         "判据本 1.2"

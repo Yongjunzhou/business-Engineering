@@ -1232,7 +1232,7 @@ def case_view_card_blocks() -> tuple[bool, str]:
             got = [v["view_id"] for v in views]
             if got != want:
                 errs.append(f"{grade}/{sid} 视图 {got} != {want}")
-            if "本步执行单提示词（原文）" not in text:
+            if "本阶段执行单提示词（原文）" not in text:
                 errs.append(f"{grade}/{sid} 缺区块")
             for vid in want:
                 if not V.verify_block(vid[:2], vid, text)[0]:
@@ -1633,8 +1633,8 @@ def case_light_mode_final_review() -> tuple[bool, str]:
         bm = _iu.module_from_spec(spec); spec.loader.exec_module(bm)
         step = {"id": "1", "name": "目的确立", "outputs": ["x"], "substeps": []}
         card_ok = True
-        for g, marker in [("一般", "本步产出不设阶段独立审查"), ("合格", "本步产出不设阶段独立审查"),
-                          ("良好", "本步产出将接受规则复核"),
+        for g, marker in [("一般", "本阶段产出不设阶段独立审查"), ("合格", "本阶段产出不设阶段独立审查"),
+                          ("良好", "本阶段产出将接受规则复核"),
                           ("优秀", "三类独立审核"), ("优加", "三类独立审核")]:
             card = bm.card_text_v3(step, "b-1", "n", "now", g, "b", "1", "主笔", "out.md", "", "1",
                                    views=[], policy_version=模型30.POLICY_VERSION)

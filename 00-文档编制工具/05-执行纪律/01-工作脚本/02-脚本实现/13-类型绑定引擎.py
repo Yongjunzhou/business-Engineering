@@ -205,6 +205,7 @@ OVERRIDE_LABELS = {
     "关口规则增补": "gates",
     "试读点与读者回执": "reader_points",
     "额外工序": "extra_processes",
+    "特有步骤": "extra_processes",
     "提交与记录约定": "commit_and_records",
     "本类禁令与免修": "prohibitions_exemptions",
     "开工自检与前置核对": "preflight_checks",
@@ -543,10 +544,11 @@ def cmd_generate(args) -> int:
         return 1
     placements = _parse_placements(tables)
     if placements is None:
-        if "无额外工序" in "\n".join(section_lines):
+        if ("无特有步骤" in "\n".join(section_lines)
+                or "无额外工序" in "\n".join(section_lines)):
             placements = []
         else:
-            print("绑定章缺放置表，且未声明无额外工序")
+            print("绑定章缺放置表，且未声明无特有步骤")
             return 1
     source_list = None
     if placements:
