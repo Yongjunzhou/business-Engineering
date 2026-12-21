@@ -445,11 +445,14 @@ def case_agenda_form_scan() -> tuple[bool, str]:
         return ok, f"ok={r0.returncode} bad={r1.returncode} miss={r2.returncode}"
 
 
-def _open_fixture(grade: str = "良好", *, drop_risk: bool = False) -> Path:
+def _open_fixture(grade: str = "良好", *, drop_risk: bool = False,
+                  drop_stop: str = "") -> Path:
     root = Path(tempfile.mkdtemp(prefix="v4-open-")).resolve()
     (root / "10-入口").mkdir()
     fp = hashlib.sha256(GUIDE.read_bytes()).hexdigest()[:8]
     stops = {"良好": ["1", "7"], "优秀": ["1", "3", "7"]}[grade]
+    if drop_stop:
+        stops = [s for s in stops if s != drop_stop]
     stop_rows = "\n".join(
         f"| {s} | {'最终验收' if s == '7' else '中间停点'} | 停 | | 确认人 | 展示 | 无 | "
         f"停点台账 | {'验收' if s == '7' else '关口'} | | |" for s in stops)
@@ -560,6 +563,15 @@ def case_open_gates_v4() -> tuple[bool, str]:
                and "grade_basis" in ev.read_text(encoding="utf-8"))
         if not ok7:
             errs.append(f"钩子路径优秀应登记等级确认并开工，{lines[:1]}")
+
+        r8 = _open_fixture(drop_stop="7")
+        roots.append(r8)
+        c8 = _run_batch(*_open_cmd(r8, "--force")[1:])
+        residue = [p.name for p in r8.rglob("*") if p.is_file()]
+        residue = [x for x in residue if x != "00-入口文件.md"]
+        if not (c8.returncode == 1 and "停点清单缺" in (c8.stdout or "")
+                and not residue):
+            errs.append(f"停点清单缺行失败后不应留件，rc={c8.returncode} 残留={residue}")
         return not errs, "; ".join(errs[:4])
     finally:
         for root in roots:

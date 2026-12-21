@@ -663,13 +663,11 @@ def _main_开工() -> int:
         print(f"步 {step['id']} 没有输入行段与必读依据；补 --input、--force 或重跑 清单接入 解析")
         return 1
 
-    step_dir = task_root / (args.work_dir or step.get("work_dir") or str(step["id"]))
-    step_dir.mkdir(parents=True, exist_ok=True)
     if profile.get("monitor_required") and "monitor" not in step:
         print(f"步 {step['id']} 的清单缺 monitor 栏；档型要求监控，拒开工")
         return 2
+    step_dir = task_root / (args.work_dir or step.get("work_dir") or str(step["id"]))
     step_monitor = str(step.get("monitor", "开")).strip() or "开"
-    (task_root / "临时").mkdir(exist_ok=True)
 
     nonce = uuid.uuid4().hex[:8]
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -717,26 +715,7 @@ def _main_开工() -> int:
 
 {inputs_text}
 """
-    card.write_text(card_text, encoding="utf-8")
-
-    monitor_file = step_dir / "停点动作清单.md"
-    if not monitor_file.is_file():
-        monitor_file.write_text(
-            f"""# 步骤 {step['id']} 停点动作清单
-
-| 执行类别 | 动作名称 | 办理状态 | 证据位置 |
-|---|---|---|---|
-| 机械 | 本步停点确认 | 不适用 | 路由卡「停点与授权」栏 |
-| 机械 | 本步产出 | 待办 | {step_dir.name}/ |
-| 留痕 | 执行记录与展示 | 待办 | {step_dir.name}/ |
-
-本清单由 批次管理 开工 建步时生成骨架；主笔按本步实际补动作、状态与证据位置。
-""",
-            encoding="utf-8",
-        )
-
     work_item_id = f"{args.batch}-{step['id']}"
-    new_work_item(task_root, work_item_id, args.output, args.mode, args.batch, sid)
 
     segment_required = bool(profile.get("segment_auth_required"))
     segment = None
@@ -772,8 +751,7 @@ def _main_开工() -> int:
     if missing:
         print(f"停点清单缺{grade}级停点步：" + "、".join(missing))
         return 1
-    stop_list_path = str(write_stop_list(
-        task_root, mapped, stop_data["source"], stop_data["source_fp"], grade))
+    end = None
     if segment_required:
         if not args.confirmer.strip() or args.confirmer.strip() == "确认人":
             print("段授权须实名确认人；--confirmer 写姓名再开工")
@@ -786,6 +764,38 @@ def _main_开工() -> int:
         if not end:
             print("清单没有可用的段终点")
             return 1
+
+    claim_state = {"batch": args.batch, "task_root": str(task_root),
+                   "owner": {"session_id": sid}}
+    for doc in outs:
+        ok, why = claim_document(doc, claim_state, task_root, force=args.takeover)
+        if not ok:
+            release_documents(task_root, task_root)
+            print(why)
+            return 2
+
+    step_dir.mkdir(parents=True, exist_ok=True)
+    (task_root / "临时").mkdir(exist_ok=True)
+    card.write_text(card_text, encoding="utf-8")
+    monitor_file = step_dir / "停点动作清单.md"
+    if not monitor_file.is_file():
+        monitor_file.write_text(
+            f"""# 步骤 {step['id']} 停点动作清单
+
+| 执行类别 | 动作名称 | 办理状态 | 证据位置 |
+|---|---|---|---|
+| 机械 | 本步停点确认 | 不适用 | 路由卡「停点与授权」栏 |
+| 机械 | 本步产出 | 待办 | {step_dir.name}/ |
+| 留痕 | 执行记录与展示 | 待办 | {step_dir.name}/ |
+
+本清单由 批次管理 开工 建步时生成骨架；主笔按本步实际补动作、状态与证据位置。
+""",
+            encoding="utf-8",
+        )
+    new_work_item(task_root, work_item_id, args.output, args.mode, args.batch, sid)
+    stop_list_path = str(write_stop_list(
+        task_root, mapped, stop_data["source"], stop_data["source_fp"], grade))
+    if segment_required:
         segment = issue_segment(
             task_root, work_item_id, args.confirmer.strip(), str(step["id"]),
             str(end["step_id"]), str(end.get("id") or ""),
@@ -793,6 +803,7 @@ def _main_开工() -> int:
             prev_sign_nonce=args.open_nonce.strip(), basis="开工确认",
         )
         if not segment:
+            release_documents(task_root, task_root)
             print("段授权写入失败：工作项不在")
             return 1
         stop_event(task_root, "segment_issue",
@@ -920,16 +931,6 @@ def _main_开工() -> int:
         "guide_fp": manifest["guide"]["fp"],
         "ts": now,
     })
-
-    for doc in outs:
-        ok, why = claim_document(doc, state, task_root, force=args.takeover)
-        if not ok:
-            state["active"] = False
-            atomic_write_text(state_file,
-                              json.dumps(state, ensure_ascii=False, indent=2))
-            release_documents(task_root, task_root)
-            print(why)
-            return 2
 
     print(f"已开工：{args.batch}；工作项 {work_item_id}（{args.mode}）")
     print(f"预算与范围 {budget}")
@@ -1225,16 +1226,14 @@ def _main_发卡() -> int:
 
     nonce = uuid.uuid4().hex[:8]
     step_dir = task_root / (args.work_dir or (cursor or {}).get("work_dir") or args.step)
-    step_dir.mkdir(parents=True, exist_ok=True)
     card = step_dir / "路由卡.md"
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     step = step_by_id(manifest, args.step) or cursor or {}
-    card.write_text(card_header(args, step, focus, nonce, now, segment,
-                                stop_info(step), str(old_state.get("grade") or ""),
-                                task_root, str(old_state.get("model_version") or ""),
-                                profile=prof,
-                                policy_version=str(old_state.get("quality_policy_version") or "")),
-                    encoding="utf-8")
+    card_text = card_header(args, step, focus, nonce, now, segment,
+                            stop_info(step), str(old_state.get("grade") or ""),
+                            task_root, str(old_state.get("model_version") or ""),
+                            profile=prof,
+                            policy_version=str(old_state.get("quality_policy_version") or ""))
 
     outs = concrete_outputs(args.output, task_root)
     for doc in outs:
@@ -1293,16 +1292,18 @@ def _main_发卡() -> int:
         "passed": False,
         "issued_at": now,
     }
-    atomic_write_text(state_path,
-                      json.dumps(state, ensure_ascii=False, indent=2))
-    set_progress(task_root, args.step, "current",
-                 batch=args.batch, step_dir=str(step_dir))
-
     for doc in outs:
         ok, why = claim_document(doc, state, task_root)
         if not ok:
             print(why)
             return 2
+
+    step_dir.mkdir(parents=True, exist_ok=True)
+    card.write_text(card_text, encoding="utf-8")
+    atomic_write_text(state_path,
+                      json.dumps(state, ensure_ascii=False, indent=2))
+    set_progress(task_root, args.step, "current",
+                 batch=args.batch, step_dir=str(step_dir))
 
     Ledger(task_root / "五查运行台账.jsonl").append({
         "event": "card",
