@@ -49,6 +49,7 @@ from 来源锁 import source_problems  # noqa: E402
 import 规则集视图  # noqa: E402
 import 模型30  # noqa: E402
 import legacy20  # noqa: E402
+from 批次共用 import allows_new_batch  # noqa: E402
 import 停点议单  # noqa: E402
 
 entry_file = find_entry_file
@@ -493,7 +494,7 @@ def _main_开工() -> int:
     if cproblem:
         print(f"步骤执行清单确认人不是实名确认人：{confirmed_by}；{cproblem}")
         return 1
-    if not legacy20.allows_new_batch(str(manifest.get("model_version") or "2.0"), args.legacy20):
+    if not allows_new_batch(str(manifest.get("model_version") or "2.0"), args.legacy20):
         print("模型 2.0 已冻结：不再新开批次；旧批只收口，维护或回归须显式加 --legacy20")
         return 2
 

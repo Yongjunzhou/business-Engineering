@@ -26,7 +26,7 @@ from 脚本底座 import ROOT, parse_prompt_header  # noqa: E402
 import 模型30  # noqa: E402
 import 规则集视图  # noqa: E402
 import legacy20  # noqa: E402
-from legacy20 import independent_ok, record, resolve, task_ok  # noqa: E402
+from 批次共用 import independent_ok, record, resolve, task_ok  # noqa: E402
 
 ASSIST_OUTPUTS = ("材料", "探索", "命令输出", "读数", "扫描")
 
