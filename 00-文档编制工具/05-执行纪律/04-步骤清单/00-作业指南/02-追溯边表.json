@@ -2,7 +2,7 @@
   "version": 1,
   "guide": {
     "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
-    "fp": "76571723"
+    "fp": "727b3dd4"
   },
   "manifest": {
     "path": "00-文档编制工具/05-执行纪律/04-步骤清单/00-作业指南/03-来源清单-模型4.0.json"
@@ -16,11 +16,11 @@
   "clauses": {
     "6.1": "fe54d80e",
     "6.2": "fb9194ef",
-    "6.3": "8faf55d9",
-    "6.4": "700816c6",
+    "6.3": "5b17054c",
+    "6.4": "651152ab",
     "6.5": "71bcd944",
-    "6.6": "678e8d4b",
-    "6.7": "e86dfa85"
+    "6.6": "b6271e76",
+    "6.7": "2b3a1896"
   },
   "edges": [
     {
@@ -203,7 +203,7 @@
       "type": "引用",
       "from": "clause:6.3",
       "to": "step:3",
-      "anchor": "8faf55d9",
+      "anchor": "5b17054c",
       "source": "清单 criteria"
     },
     {
@@ -270,7 +270,7 @@
       "type": "引用",
       "from": "clause:6.4",
       "to": "step:4",
-      "anchor": "700816c6",
+      "anchor": "651152ab",
       "source": "清单 criteria"
     },
     {
@@ -476,7 +476,7 @@
       "type": "引用",
       "from": "clause:6.6",
       "to": "step:6",
-      "anchor": "678e8d4b",
+      "anchor": "b6271e76",
       "source": "清单 criteria"
     },
     {
@@ -591,7 +591,7 @@
       "type": "引用",
       "from": "clause:6.7",
       "to": "step:7",
-      "anchor": "e86dfa85",
+      "anchor": "2b3a1896",
       "source": "清单 criteria"
     },
     {
