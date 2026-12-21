@@ -176,7 +176,7 @@ def case_audit_admission() -> tuple[bool, str]:
     """5 清单审计零待办；00 作业指南与 10 报告手册执行清单准入通过。"""
     r1 = run([PARSE13, "审计"])
     out1 = r1.stdout or ""
-    ok1 = r1.returncode == 0 and "待办 0" in out1 and "现行 11" in out1
+    ok1 = r1.returncode == 0 and "待办 0" in out1 and "现行 12" in out1
     r2 = run([PARSE13, "准入", "--guide", GUIDE, "--manifest", SRC4])
     ok2 = r2.returncode == 0 and "准入通过" in (r2.stdout or "")
     m10 = EXEC_ROOT / "10-报告手册" / "03-执行清单.json"
@@ -186,10 +186,10 @@ def case_audit_admission() -> tuple[bool, str]:
 
 
 def case_bindings_and_drift() -> tuple[bool, str]:
-    """6 类型绑定 10/10 通过；source_list 版本漂移与缺确认人的负样被拦。"""
+    """6 类型绑定 11/11 通过；source_list 版本漂移与缺确认人的负样被拦。"""
     r = run([BIND11, "校验", "--all"])
     out = r.stdout or ""
-    ok = r.returncode == 0 and out.count("[通过]") == 10
+    ok = r.returncode == 0 and out.count("[通过]") == 11
     b09 = BIND_DIR / "09-报告手册.json"
     d09 = json.loads(b09.read_text(encoding="utf-8")) if b09.is_file() else {}
     ok = ok and str((d09.get("source_list") or {}).get("model_version")) == "3.0"
@@ -445,7 +445,7 @@ def main() -> int:
         ("3 六类步骤表、统一句式与角色归属，待读依据不单列", case_six_step_types),
         ("4 旧 3.0 与 2.0 清单保留，4.0 与旧批哈希集隔离", case_old_lists_kept),
         ("5 审计零待办，00 与 10 号准入通过", case_audit_admission),
-        ("6 类型绑定 10/10 通过，版本漂移负样被拦", case_bindings_and_drift),
+        ("6 类型绑定 11/11 通过，版本漂移负样被拦", case_bindings_and_drift),
         ("7 十类执行清单由 4.0 基表重合成且路径规范", case_ten_exec_lists),
         ("8 坏表头、旧表误按 4.0 解析、篡改清单均被拦", case_negatives),
         ("9 收口门禁模型 4.0 分支认回执与修改处置记录", case_gate_model4_review),
