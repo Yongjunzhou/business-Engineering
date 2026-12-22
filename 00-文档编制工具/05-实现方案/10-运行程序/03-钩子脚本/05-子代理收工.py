@@ -224,6 +224,29 @@ def main() -> int:
             "must_fix": pr["must_fix"],
             "ts": now,
         })
+        if is_final and str(state.get("model_version") or "") == "4.0":
+            try:
+                rel = receipt.resolve().relative_to(task_root.resolve()).as_posix()
+            except Exception:
+                rel = "过程末审核/" + receipt.name
+            ev_kind = ("final_recheck_receipt"
+                       if pr["class"] == 模型30.NARROW_REVIEW_CLASS
+                       else "final_review_receipt")
+            fp = sha8(receipt)
+            ev_path = task_root / "取证事件.jsonl"
+            old = Ledger(ev_path).load() if ev_path.is_file() else []
+            if not any(str(r.get("event") or "") == ev_kind
+                       and str(r.get("file") or "") == rel
+                       and str(r.get("fp") or "") == fp for r in old):
+                Ledger(ev_path).append({
+                    "event": ev_kind,
+                    "file": rel,
+                    "fp": fp,
+                    "step": "过程末",
+                    "agent_id": agent_id,
+                    "session": str(state.get("batch") or ""),
+                    "ts": now,
+                })
         return 0
     return subagent_closeout(mode, header, task_root, receipt, text, agent_id)
 

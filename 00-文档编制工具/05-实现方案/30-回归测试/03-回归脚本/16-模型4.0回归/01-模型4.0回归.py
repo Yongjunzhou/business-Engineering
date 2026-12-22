@@ -1426,6 +1426,200 @@ def case_stop_agenda_then_card_v4() -> tuple[bool, str]:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def _jsonl_append(path: Path, rows: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8", newline="\n") as f:
+        for r in rows:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def _narrow_receipt_text(receipt_class: str, route: str, round_txt: int, fp: str,
+                         agent: str, *, conclusion: str = "合格",
+                         items: list[tuple[str, str]] | None = None) -> str:
+    rows = "".join(
+        f"| {key} | 必改项 {key} 是否改到位 | 原审查回执 | 内涵一页.md 行 3 | {res} |\n"
+        for key, res in (items or []))
+    return (
+        "# 审查回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+        f"| 类别 | {receipt_class} |\n| 轮次 | R{round_txt} |\n| 路次 | {route} |\n"
+        "| 被审范围与输入行段 | 内涵一页.md:1-40 |\n"
+        f"| 被审件指纹 | {fp} |\n| agent_id | {agent} |\n"
+        "| 审查会话号与父会话号 | child-1 / parent-1 |\n"
+        f"| 结论 | {conclusion} |\n| 毒样报出情况 | 无 |\n| 读迹覆盖 | 内涵一页.md 1-40 |\n\n"
+        "核对项：\n\n| 编号 | 检查项 | 判据 | 证据 | 结果 |\n|---|---|---|---|---|\n"
+        + rows
+        + "\n发现清单：\n\n| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n"
+          "|---|---|---|---|---|\n| 无 | 建议 | — | 无 | — |\n")
+
+
+def _final_f1_receipt_text(fp: str, agent: str) -> str:
+    return (
+        "# 审查回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+        "| 类别 | 文档质量审核 |\n| 轮次 | R1 |\n| 路次 | F1 |\n"
+        "| 被审范围与输入行段 | out.md:1-10 |\n"
+        f"| 被审件指纹 | {fp} |\n| agent_id | {agent} |\n"
+        "| 审查会话号与父会话号 | child-1 / parent-1 |\n"
+        "| 结论 | 合格 |\n| 毒样报出情况 | 无 |\n| 读迹覆盖 | out.md 1-10 |\n\n"
+        "核对项：\n\n| 编号 | 检查项 | 判据 | 证据 | 结果 |\n|---|---|---|---|---|\n"
+        "| 质量01 | 质量维度 | 判据 | 正文 | 通过 |\n"
+        "\n发现清单：\n\n| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n"
+        "|---|---|---|---|---|\n| F1 | 必改 | 行 3 | 缺一处 | 补齐 |\n")
+
+
+def _narrow_fixture(step: str = "5") -> tuple[Path, Path]:
+    root, sd = _transition_fixture(step, precheck=False)
+    (sd / "路由卡.md").write_text(
+        f"# 路由卡 {step}\n\n| 栏目 | 内容 |\n|---|---|\n| 步号 | {step} |\n"
+        "| 本阶段产出将接受规则复核 | 规则复核 |\n", encoding="utf-8")
+    st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+    st.update({
+        "phase": "待复核", "review_round": 1, "recheck_round": 1,
+        "quality_policy_version": 模型30.POLICY_VERSION, "grade": "良好",
+        "final_review_phase": "未开始", "nonce": "n1", "issued_at": "2026-12-23 09:00",
+        "card_invalid": False,
+        "rework_items": [{"route": "C1", "finding_id": "F1", "problem": "缺一处"}],
+    })
+    st["snapshot_fp"] = 模型30.compute_snapshot_fp(st)
+    (root / "批次状态.json").write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
+    return root, sd
+
+
+def _add_narrow_evidence(root: Path, sd: Path, receipt: Path, route: str, round_no: int,
+                         agent: str, fp: str) -> None:
+    _jsonl_append(root / "审查台账.jsonl", [{
+        "event": "review", "batch": "b", "step": sd.name, "class": "必改复核",
+        "route": route, "round": round_no, "receipt": str(receipt),
+        "receipt_fp": fp, "agent_id": agent, "conclusion": "合格", "must_fix": 0,
+    }])
+    _jsonl_append(root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl", [{
+        "event": "done", "mode": "单件", "route": route, "review_class": "必改复核",
+        "round": round_no, "task_root": str(root), "receipt": str(receipt),
+        "receipt_fp": fp, "agent_id": agent, "conclusion": "合格", "must_fix": 0,
+    }])
+
+
+def case_narrow_recheck_v4() -> tuple[bool, str]:
+    """34 必改未复核不过步：待复核缺 R2 回执被拦，复核已清零后过步。"""
+    root, sd = _narrow_fixture("5")
+    payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+    try:
+        r1 = run([HOOK03], input=json.dumps(payload), cwd=str(root))
+        st1 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        blocked = (r1.returncode == 2 and not st1.get("passed")
+                   and st1.get("phase") == "待复核"
+                   and "待必改复核未闭合" in (r1.stderr or ""))
+        snap = st1.get("snapshot_fp") or ""
+        rec = sd / "审查回执" / "C1-R2-复核回执.md"
+        rec.parent.mkdir(parents=True, exist_ok=True)
+        rec.write_text(_narrow_receipt_text("必改复核", "C1", 1, snap, "a-r2",
+                                            items=[("C1-F1", "已清零")]), encoding="utf-8")
+        _add_narrow_evidence(root, sd, rec, "C1", 1, "a-r2", sha8(rec))
+        r2 = run([HOOK03], input=json.dumps(payload), cwd=str(root))
+        st2 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        progressed = bool(st2.get("passed")) and st2.get("phase") == "已通过"
+        return blocked and progressed, f"r1={r1.returncode}/{st1.get('phase')} r2={r2.returncode}/{st2.get('phase')}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_reader_gap_gate_v4() -> tuple[bool, str]:
+    """35 读者缺口无授权不过步：缺真读者且无授权被拦，登记豁免授权后过步。"""
+    root, sd = _narrow_fixture("3")
+    payload = {"cwd": str(root), "session_id": "test", "hook_event_name": "Stop"}
+    try:
+        snap = 模型30.compute_snapshot_fp(json.loads(
+            (root / "批次状态.json").read_text(encoding="utf-8")))
+        rec = sd / "审查回执" / "C1-R2-复核回执.md"
+        rec.parent.mkdir(parents=True, exist_ok=True)
+        rec.write_text(_narrow_receipt_text("必改复核", "C1", 1, snap, "a-r2",
+                                            items=[("C1-F1", "已清零")]), encoding="utf-8")
+        _add_narrow_evidence(root, sd, rec, "C1", 1, "a-r2", sha8(rec))
+        r1 = run([HOOK03], input=json.dumps(payload), cwd=str(root))
+        st1 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        blocked = (r1.returncode == 2 and not st1.get("passed")
+                   and "读者试读缺真读者" in (r1.stderr or ""))
+        rc = run([TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "02-批次管理.py",
+                  "确认", "--task-root", str(root), "--step-dir", str(sd),
+                  "--confirmer", "用户", "--kind", "reader_gap", "--answer", "同意",
+                  "--artifact", "路由卡.md", "--note", "读者缺口授权"])
+        r2 = run([HOOK03], input=json.dumps(payload), cwd=str(root))
+        st2 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        passed = bool(st2.get("passed")) and st2.get("phase") == "已通过"
+        return (blocked and rc.returncode == 0 and passed,
+                f"blocked={blocked} confirm={rc.returncode} passed={passed}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_final_recheck_fingerprint_v4() -> tuple[bool, str]:
+    """36 过程末审核必改：缺 R2 复核不闭合，已清零闭合，复核后改稿指纹不符不闭合。"""
+    root = Path(tempfile.mkdtemp(prefix="m40-f1r-")).resolve()
+    try:
+        (root / "过程末审核").mkdir()
+        doc = root / "out.md"
+        doc.write_text("v1 正文\n", encoding="utf-8")
+        fp1 = sha8(doc)
+        state = {
+            "active": True, "batch": "b", "work_item": "b-1", "focus": "b-1",
+            "owner": {"session_id": "test", "pid": 0, "started_at": "2026-12-23 09:00"},
+            "model_version": "4.0", "quality_policy_version": 模型30.POLICY_VERSION,
+            "grade": "良好", "task_root": str(root), "step_dir": str(root),
+            "current_step": "6", "allowed_outputs": [str(doc)],
+            "phase": "已通过", "final_review_phase": "过程末待修改",
+            "final_review_round": 1, "final_recheck_round": 1, "review_round": 1,
+            "manifest": "", "issued_at": "2026-12-23 09:00", "nonce": "n1",
+            "card_invalid": False,
+        }
+        rp = 模型30.final_review_receipt_path(state)
+        rp.write_text(_final_f1_receipt_text(fp1, "a-f1"), encoding="utf-8")
+        _jsonl_append(root / "审查台账.jsonl", [{
+            "event": "review", "batch": "b", "step": "过程末", "class": "文档质量审查",
+            "route": "F1", "round": 1, "receipt": str(rp), "receipt_fp": sha8(rp),
+            "agent_id": "a-f1", "conclusion": "合格", "must_fix": 1,
+        }])
+        _jsonl_append(root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl", [{
+            "event": "done", "mode": "单件", "route": "F1", "review_class": "文档质量审查",
+            "round": 1, "task_root": str(root), "receipt": str(rp),
+            "receipt_fp": sha8(rp), "agent_id": "a-f1", "conclusion": "合格", "must_fix": 1,
+        }])
+        _jsonl_append(root / "取证事件.jsonl", [{
+            "event": "final_review_receipt", "file": "过程末审核/F1-R1-审核回执.md",
+            "fp": sha8(rp), "step": "过程末", "agent_id": "a-f1",
+        }])
+        doc.write_text("v2 正文\n", encoding="utf-8")
+        fp2 = sha8(doc)
+        dp = 模型30.final_review_disposition_path(state)
+        dp.write_text(
+            "# 过程末修改处置表\n\n| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n"
+            "|---|---|---|---|---|\n| F1-F1 | F1 | 缺一处 | 补齐并复算 | 行 3 |\n\n"
+            f"指纹 {fp1} -> {fp2}\n", encoding="utf-8")
+        _jsonl_append(root / "取证事件.jsonl", [{
+            "event": "write", "file": "过程末审核/过程末修改处置表.md",
+            "fp": sha8(dp), "step": "过程末",
+        }])
+        c0 = 模型30.final_review_closure(state)["closed"]
+        rec = 模型30.narrow_receipt_path(state, "F1", 1, final=True)
+        rec.write_text(_narrow_receipt_text("必改复核", "F1", 1, fp2, "a-f1-r2",
+                                            items=[("F1-F1", "已清零")]), encoding="utf-8")
+        _jsonl_append(root / "审查台账.jsonl", [{
+            "event": "review", "batch": "b", "step": "过程末", "class": "必改复核",
+            "route": "F1", "round": 1, "receipt": str(rec), "receipt_fp": sha8(rec),
+            "agent_id": "a-f1-r2", "conclusion": "合格", "must_fix": 0,
+        }])
+        _jsonl_append(root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl", [{
+            "event": "done", "mode": "单件", "route": "F1", "review_class": "必改复核",
+            "round": 1, "task_root": str(root), "receipt": str(rec),
+            "receipt_fp": sha8(rec), "agent_id": "a-f1-r2", "conclusion": "合格", "must_fix": 0,
+        }])
+        c1 = 模型30.final_review_closure(state)["closed"]
+        doc.write_text("v3 正文改动\n", encoding="utf-8")
+        res2 = 模型30.final_review_closure(state)
+        c2 = res2["closed"]
+        return (not c0) and c1 and (not c2), f"缺复核={c0} 闭合={c1} 改稿后={c2} {res2.get('problems', [])[:1]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -1461,6 +1655,9 @@ def main() -> int:
         ("31 必读并段：同文件重叠、相邻与相差 5 行以内并段，并段后读迹闸全过", case_reading_merge_gate_v4),
         ("32 停点先交议单：议单缺件不发停点卡、不置停点状态，提示先写议单再发卡", case_stop_no_agenda_no_card_v4),
         ("33 写议单后发卡：已通过、到停点且无卡时首出停点卡，状态记待答复", case_stop_agenda_then_card_v4),
+        ("34 必改未复核不过步：待复核缺 R2 回执被拦，复核已清零后过步", case_narrow_recheck_v4),
+        ("35 读者缺口无授权不过步：缺真读者无授权被拦，豁免授权后过步", case_reader_gap_gate_v4),
+        ("36 过程末必改复核：缺 R2 不闭合，已清零闭合，复核后改稿指纹不符不闭合", case_final_recheck_fingerprint_v4),
     ]
     bad = 0
     for name, fn in cases:

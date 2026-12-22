@@ -202,12 +202,48 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
                 return 0
             return block(模型30.final_review_instruction(st, prefix="过程末待审查未闭合："))
         if fr_phase == "过程末待修改":
+            if 模型30.is_model_40(st) and res.get("disposition_ok"):
+                st["final_review_phase"] = "过程末待复核"
+                st["final_recheck_round"] = int(st.get("final_recheck_round") or 0) + 1
+                save(state_path, st)
+                return block(模型30.narrow_recheck_instruction(
+                    st,
+                    prefix=(f"过程末修改处置表已过，进入过程末必改复核"
+                            f"（第 {st['final_recheck_round']} 轮）；必改清零前不闭合。"),
+                    final=True))
+            tail = ""
+            if res.get("problems"):
+                tail = "\n- " + "\n- ".join(res["problems"][:10])
             return block("过程末文档质量审核待修改：按回执修改交付文档，写 过程末审核/过程末修改处置表.md "
-                         "并附整份交付文档指纹变化后收工。")
+                         "并附整份交付文档指纹变化后收工。" + tail)
+        if fr_phase == "过程末待复核":
+            rc = 模型30.narrow_recheck_closure(st, final=True)
+            if rc["closed"]:
+                st["final_review_phase"] = "已闭合"
+                save(state_path, st)
+                return None
+            if rc["invalid"]:
+                return block("过程末必改复核回执未过：\n- " + "\n- ".join(rc["problems"]))
+            if rc["uncleared"]:
+                items_txt = "；".join(x for p in rc["uncleared"] for x in p["uncleared"])
+                if int(st.get("final_recheck_round") or 1) >= 2:
+                    return block("过程末必改复核已两轮仍有未清零项（" + items_txt
+                                 + "）；转确认人裁定，不再自动重起。")
+                st["final_review_phase"] = "过程末待修改"
+                save(state_path, st)
+                return block("过程末必改复核有未清零项：" + items_txt
+                             + "；按回执修改交付文档并更新 过程末审核/过程末修改处置表.md 后收工。")
+            if data.get("stop_hook_active"):
+                save(state_path, st)
+                print("过程末必改复核子代理仍在后台运行，先放行本轮；复核回执到达后自动继续。",
+                      file=sys.stderr)
+                return 0
+            return block(模型30.narrow_recheck_instruction(
+                st, prefix="过程末待必改复核未闭合：", final=True))
         return block("过程末文档质量审核状态不合：" + fr_phase)
 
     def finish_turn(msg: str = "") -> int:
-        if new_policy and 模型30.all_steps_passed(st):
+        if new_policy and 模型30.final_review_due(st):
             rc = handle_final_review()
             if rc is not None:
                 return rc
@@ -246,7 +282,8 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             st["final_receipts"] = receipts
         if cap_closure is not None:
             st["cap_closure"] = cap_closure
-        for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items"):
+        for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items",
+                  "recheck_round"):
             st.pop(k, None)
         save(state_path, st)
         if st.get("stage_precheck"):
@@ -305,7 +342,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         return block(f"步 {step} {cprob}；按 00 号 5.8 重发步骤卡")
 
     if phase == "已通过":
-        if new_policy and (st.get("light_mode") or 模型30.all_steps_passed(st)):
+        if new_policy and 模型30.final_review_due(st):
             res = 模型30.final_review_closure(st)
             if not res.get("closed"):
                 rc = handle_final_review()
@@ -335,8 +372,8 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             return 2
         return 0
 
-    if phase not in ("待读依据", "可产出", "待审查", "待修改"):
-        return block(f"步 {step} 阶段写法不合：{phase}；应为 待读依据/可产出/待审查/待修改/已通过")
+    if phase not in ("待读依据", "可产出", "待审查", "待修改", "待复核"):
+        return block(f"步 {step} 阶段写法不合：{phase}；应为 待读依据/可产出/待审查/待修改/待复核/已通过")
 
     if phase in ("待读依据", "可产出"):
         res = 模型30.check_read_gate(st)
@@ -360,6 +397,9 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
                 pre = _stage_precheck(st, step_dir, step)
                 if pre:
                     return block(f"步 {step} 阶段机械预检未过，先改再收工：\n" + "\n".join(pre))
+            gp = 模型30.reader_gate_problem(st)
+            if gp:
+                return block(gp)
             finish_pass()
             return finish_turn(f"步 {step} 等级{st.get('grade')}不设阶段审核，机械关已过，进入下一阶段。")
         pre = _stage_precheck(st, step_dir, step)
@@ -392,6 +432,14 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
                 if rerr:
                     return block(f"步 {step} 达本等级审查轮次上限（{limit} 轮），"
                                  "修改处置表未过：\n- " + "\n- ".join(rerr))
+                if 模型30.is_narrow_policy_state(st):
+                    st["phase"] = "待复核"
+                    st["recheck_round"] = int(st.get("recheck_round") or 0) + 1
+                    save(state_path, st)
+                    return block(模型30.narrow_recheck_instruction(
+                        st,
+                        prefix=(f"步 {step} 必改项修改处置表已过，进入必改复核"
+                                f"（第 {st['recheck_round']} 轮）；必改清零前不过步、不发下一卡。")))
                 rp = 模型30.rework_table_path(step_dir)
                 finish_pass(cap_closure={
                     "round": int(st.get("review_round") or 0),
@@ -413,7 +461,8 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         st["snapshot_fp"] = 模型30.compute_snapshot_fp(st)
         st["review_plan"] = str(plan)
         st["phase"] = "待审查"
-        for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items"):
+        for k in ("rework_reason", "rework_from_fp", "rework_round", "rework_items",
+                  "recheck_round"):
             st.pop(k, None)
         save(state_path, st)
         return block(模型30.next_review_instruction(
@@ -459,18 +508,66 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             if int(st.get("review_round") or 1) >= limit:
                 save(state_path, st)
                 nitems = len(st["rework_items"])
+                how = ("收工核过进入必改复核，必改清零后才过步"
+                       if 模型30.is_narrow_policy_state(st)
+                       else "收工核过即进入下一阶段，不再复审")
                 return block(f"步 {step} 第 {st.get('review_round')} 轮审查有不合格或必改项：\n"
                              + detail
                              + f"\n达本等级审查轮次上限（{limit} 轮），转待修改；按回执逐条修改审核问题"
-                               f"（必改项 {nitems} 项），在生成说明内写修改处置表分节，收工核过即进入下一阶段，不再复审。")
+                               f"（必改项 {nitems} 项），在生成说明内写修改处置表分节，{how}。")
             save(state_path, st)
             return block(f"步 {step} 审查有不合格或必改项，转待修改：\n" + detail
                          + "\n按回执修改并同步生成说明，重跑机械关后收工进入下一轮复审。")
         if not summary["closed"]:
             return block(f"步 {step} 审查未闭合：缺路或无有效回执。\n"
                          + 模型30.next_review_instruction(st))
+        gp = 模型30.reader_gate_problem(st)
+        if gp:
+            return block(gp)
         finish_pass(receipts=summary["receipts"])
         return finish_turn()
+
+    if phase == "待复核":
+        rc = 模型30.narrow_recheck_closure(st)
+        if rc["closed"]:
+            gp = 模型30.reader_gate_problem(st)
+            if gp:
+                return block(gp)
+            finish_pass()
+            return finish_turn()
+        if rc["invalid"]:
+            return block(f"步 {step} 必改复核回执未过：\n- " + "\n- ".join(rc["problems"]))
+        if rc["uncleared"]:
+            items_txt = "；".join(x for p in rc["uncleared"] for x in p["uncleared"])
+            rno = int(st.get("recheck_round") or 1)
+            if rno >= 2:
+                return block(f"步 {step} 必改复核已两轮仍有未清零项（{items_txt}）；"
+                             "转确认人裁定，不再自动重起。")
+            st["phase"] = "待修改"
+            st["rework_reason"] = "窄复核未清零"
+            save(state_path, st)
+            return block(f"步 {step} 必改复核有未清零项：{items_txt}；"
+                         f"按回执修改并更新生成说明内修改处置表后收工，再起第 {rno + 1} 轮必改复核。")
+        pending_routes = {str(p["route"]).upper() for p in rc["missing"]}
+        if pending_routes:
+            root = Path(str(st.get("task_root") or ""))
+            started, done = set(), set()
+            for r in 模型30.subagent_ledger_rows(root):
+                route = str(r.get("route") or "").upper()
+                if route not in pending_routes or str(r.get("review_class") or "") != 模型30.NARROW_REVIEW_CLASS:
+                    continue
+                if r.get("event") == "start":
+                    started.add(route)
+                elif r.get("event") == "done":
+                    done.add(route)
+            inflight = started - done
+            if data.get("stop_hook_active") or (inflight and pending_routes <= inflight):
+                save(state_path, st)
+                print("必改复核子代理仍在后台运行，先放行本轮；复核回执到达后自动继续复核。",
+                      file=sys.stderr)
+                return 0
+        return block(模型30.narrow_recheck_instruction(
+            st, prefix=f"步 {step} 待必改复核未闭合："))
     return 0
 
 

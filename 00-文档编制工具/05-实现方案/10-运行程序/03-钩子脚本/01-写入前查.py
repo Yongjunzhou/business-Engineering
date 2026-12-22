@@ -303,9 +303,20 @@ def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
     phase = str(st.get("phase") or "待读依据")
     fr_phase = str(st.get("final_review_phase") or "")
     in_final = (模型30.uses_quality_policy(st)
-                and fr_phase in ("过程末待审查", "过程末待修改"))
+                and fr_phase in ("过程末待审查", "过程末待修改", "过程末待复核"))
     if in_final:
         exp_receipt = 模型30.final_review_receipt_path(st)
+        if fr_phase == "过程末待复核":
+            if is_subagent:
+                if str(Path(target).resolve()) in 模型30.narrow_receipt_paths(st, final=True):
+                    return 0
+                if is_under(target, root / "临时"):
+                    return 0
+                return deny("模型 3.0：过程末待复核阶段复核子代理只许写 F1-R2 必改复核回执与任务根 临时/ 区；"
+                            "被审件、处置表与台账不可写。")
+            return deny(模型30.narrow_recheck_instruction(
+                st, prefix=f"过程末待复核阶段：写入 {target.name} 被拒；只许起必改复核子代理。",
+                final=True))
         if is_subagent:
             if fr_phase == "过程末待审查" and Path(target).resolve() == exp_receipt.resolve():
                 return 0
@@ -322,6 +333,17 @@ def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
             st, prefix=("过程末文档质量审核阶段："
                         f"写入 {target.name} 不在放行范围；过程末待审查只许起 F1 子代理，"
                         "过程末待修改只许写 临时/ 与 过程末审核/过程末修改处置表.md。")))
+    if phase == "待复核":
+        if is_subagent:
+            if str(Path(target).resolve()) in 模型30.narrow_receipt_paths(st):
+                return 0
+            if is_under(target, root / "临时"):
+                return 0
+            return deny("模型 3.0：待复核阶段必改复核子代理只许写本路必改复核回执与任务根 临时/ 区；"
+                        "被审件、生成说明、拆分方案与台账不可写。")
+        return deny(模型30.narrow_recheck_instruction(
+            st, prefix=f"首动作锁：步 {st.get('current_step')} 处于待复核，"
+                       f"只许调用 Agent 起必改复核子代理；写入 {target.name} 被拒。"))
     if is_subagent:
         if phase == "待审查":
             if str(Path(target).resolve()) in _planned_receipt_paths(st):
@@ -378,6 +400,9 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
     # 记忆写回不属于任务产出：工作批次活动期间也放行，待审查阶段另由首动作锁拦。
     if is_under(target, ROOT / ".claude" / "memory") or "claude-memory" in target.parts:
         return 0
+    card_problem = 模型30.early_write_card_problem(st, target)
+    if card_problem:
+        return deny(card_problem)
     rc = segment_integrity(root)
     if rc != 0:
         return rc
@@ -415,7 +440,7 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
                     "要按次豁免，请确认人答同意、好、OK 或继续。")
     if 模型30.is_v3(st) and 模型30.uses_quality_policy(st):
         fr_phase = str(st.get("final_review_phase") or "")
-        if fr_phase in ("过程末待审查", "过程末待修改"):
+        if fr_phase in ("过程末待审查", "过程末待修改", "过程末待复核"):
             return v3_write_gate(target, st, root, state_path, step_dir, is_subagent)
         fdir = (root / "过程末审核").resolve()
         if is_under(target, fdir):

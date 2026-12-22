@@ -774,6 +774,7 @@ def _main_开工() -> int:
         "nonce": nonce,
         "guide_fp": manifest["guide"]["fp"],
         "ts": now,
+        "ts_full": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     })
 
     print(f"已开工：{args.batch}；工作项 {work_item_id}（{args.mode}）")
@@ -962,6 +963,15 @@ def _main_发卡() -> int:
             print("全部步已过；走收口")
             return 0
 
+    if (str(old_state.get("model_version") or "") == "4.0"
+            and cursor is not None and str(cursor.get("id")) == "7"
+            and not old_state.get("stop_waiting")):
+        fr = 模型30.final_review_closure(old_state)
+        if not fr.get("closed"):
+            print("过程末文档质量审核未闭合，不发第七阶段卡："
+                  + 模型30.final_review_problem(old_state))
+            return 2
+
     if not steps:
         if not (args.step and args.name and args.action and args.output and args.criteria):
             print("发卡须给 --work-item，或给齐 --step、--name、--action、--output、--criteria")
@@ -1134,6 +1144,7 @@ def _main_发卡() -> int:
         "prev": args.prev,
         "card_kind": "步骤卡",
         "ts": now,
+        "ts_full": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     })
     if segment_required:
         stop_event(task_root, "step_card", work_item=old_state.get("work_item", ""),

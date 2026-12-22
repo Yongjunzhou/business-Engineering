@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -43,18 +44,18 @@ def main() -> int:
     if owner and owner != sid:
         return 0
     pre = pop_prewrite(target, sid)
+    ts_full = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     # 记写入或发布时点：任务根全部文件与交付路径都记；正式产出记 publish，过程件记 write。
     try:
         sys.path.insert(0, str(TOOL_DIR / "10-运行程序" / "02-脚本底座"))
         from 脚本底座 import Ledger, sha8  # noqa: E402
-        from datetime import datetime  # noqa: E402
+        import 模型30  # noqa: E402
         root = Path(str(st.get("task_root") or ""))
         rel = ""
         if root.is_dir() and is_under(target, root.resolve()):
             rel = target.relative_to(root.resolve()).as_posix()
         else:
-            import 模型30  # noqa: E402
             try:
                 deliver = [Path(x).resolve() for x in 模型30.deliverable_targets(st)]
             except Exception:
@@ -63,8 +64,9 @@ def main() -> int:
                 rel = str(target)
         if rel and target.is_file():
             name0 = target.name
-            is_proc = (name0.startswith(("研读记录", "生成说明", "审查拆分方案"))
-                       or "审查回执" in target.parts or "执行单回执" in target.parts)
+            is_proc = (name0.startswith(("研读记录", "生成说明", "审查拆分方案", "过程末修改处置表"))
+                       or "审查回执" in target.parts or "执行单回执" in target.parts
+                       or "过程末审核" in target.parts)
             Ledger(root / "取证事件.jsonl").append({
                 "event": "write" if is_proc else "publish",
                 "file": rel,
@@ -75,9 +77,19 @@ def main() -> int:
                 "session": sid,
                 "tool": tool,
                 "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "ts_full": ts_full,
             })
     except Exception:
         pass
+
+    try:
+        import 模型30  # noqa: E402
+        card_err = 模型30.early_write_after_problem(st, target, ts_full)
+    except Exception:
+        card_err = ""
+    if card_err:
+        print(card_err, file=sys.stderr)
+        return 2
 
     if not st.get("active"):
         return 0

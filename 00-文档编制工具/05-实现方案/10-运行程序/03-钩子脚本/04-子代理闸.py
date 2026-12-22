@@ -69,6 +69,83 @@ def _ledger_route_used(task_root: Path, route: str, round_no,
     return ""
 
 
+def _narrow_gate(header: dict, prompt: str, data: dict, st: dict,
+                 cwd: Path, sid: str, *, final: bool) -> int:
+    """必改复核子代理闸：只核必改项与改后指纹，类别必改复核，路次轮次沿用原审。"""
+    errors: list[str] = []
+    cls = str(header.get("类别") or header.get("审查类别") or "").strip()
+    mode = str(header.get("模式") or "").strip()
+    if mode and mode != "单件":
+        errors.append("必改复核只走单件模式：模式: 单件")
+    if cls != 模型30.NARROW_REVIEW_CLASS:
+        errors.append(f"必改复核须写类别：类别: {模型30.NARROW_REVIEW_CLASS}")
+    route = 模型30.parse_route_id(header.get("路次"))
+    round_no = 模型30.parse_round(header.get("轮次"))
+    task = str(header.get("任务") or header.get("授权") or "").strip()
+    indep = str(header.get("独立") or "").strip()
+    root_raw = str(header.get("任务根") or header.get("审阅根") or "").strip()
+    task_root = resolve(root_raw, [cwd, ROOT]) if root_raw else cwd
+    if not task:
+        errors.append("缺任务来源：任务: <工作项/批次/用户指令>")
+    elif not task_ok(task):
+        errors.append("任务来源写法不合：以工作项、批次、用户指令或确认人开头")
+    if not independent_ok(indep):
+        errors.append("缺独立声明或声明为否：独立: 是")
+    if final:
+        want_route = "F1"
+        want_round = 1
+        exp_receipt = 模型30.narrow_receipt_path(
+            st, want_route, 模型30.narrow_recheck_round(st, final=True), final=True)
+        exp_fp = 模型30.deliverable_fp(st).strip().lower()[:8]
+        targets = [Path(p) for p in 模型30.deliverable_targets(st)]
+    else:
+        routes = 模型30.stage_rework_items_by_route(st)
+        want_round = int(st.get("review_round") or 1)
+        want_route = route
+        exp_receipt = 模型30.narrow_receipt_path(
+            st, route, 模型30.narrow_recheck_round(st), final=False)
+        exp_fp = 模型30.compute_snapshot_fp(st).strip().lower()[:8]
+        targets = [Path(str(st.get("step_dir") or ""))]
+        if not route or route not in routes:
+            errors.append("路次不在本轮必改项路次里：" + (route or "空"))
+    if route and route.upper() != want_route.upper():
+        errors.append(f"必改复核路次须为 {want_route}")
+    if round_no is None:
+        errors.append(f"缺轮次：轮次: R{want_round}")
+    elif round_no != want_round:
+        errors.append(f"必改复核轮次栏写原轮次 R{want_round}，不是 R{round_no}")
+    receipt_raw = str(header.get("回执") or "").strip()
+    receipt = resolve(receipt_raw, [task_root, cwd, ROOT]) if receipt_raw else None
+    if receipt is None or receipt.resolve() != exp_receipt.resolve():
+        errors.append(f"必改复核回执路径须为 {exp_receipt}")
+    dup = _ledger_route_used(task_root, want_route, want_round, exp_receipt)
+    if dup:
+        errors.append(dup)
+    fp_raw = _prompt_field(prompt, "被审件指纹")
+    if not fp_raw:
+        errors.append("缺被审件指纹：Agent 起手参数须写 被审件指纹: <改后指纹>")
+    elif not exp_fp:
+        errors.append("必改复核被审件指纹为空，不能起子代理")
+    elif fp_raw.lower()[:8] != exp_fp:
+        errors.append(f"被审件指纹 {fp_raw} 与现行指纹 {exp_fp} 不符")
+    target_raw = str(header.get("目标") or "").strip()
+    hit_target = None
+    for part in re.split(r"[；;]", target_raw):
+        part = part.strip()
+        if not part:
+            continue
+        cand = resolve(part, [task_root, cwd, ROOT])
+        if cand.exists():
+            hit_target = cand
+            break
+    if hit_target is None:
+        errors.append("目标打不开或不存在的被审件")
+    if errors:
+        return deny("模型 3.0 必改复核子代理闸未过：\n" + "\n".join(f"- {e}" for e in errors))
+    record(task_root, "单件", header, exp_receipt, hit_target, want_route, prompt, sid)
+    return 0
+
+
 def v3_gate(header: dict, prompt: str, data: dict, st: dict,
             cwd: Path, sid: str) -> int:
     """模型 3.0 审查子代理闸：核类别、轮次、路次、回执路径与拆分方案。"""
@@ -79,6 +156,10 @@ def v3_gate(header: dict, prompt: str, data: dict, st: dict,
     if 模型30.uses_quality_policy(st) and fr_phase == "过程末待修改":
         return deny("模型 3.0 过程末待修改阶段不再起审查子代理；"
                     "按回执修改交付文档并写 过程末审核/过程末修改处置表.md。")
+    if 模型30.uses_quality_policy(st) and fr_phase == "过程末待复核":
+        return _narrow_gate(header, prompt, data, st, cwd, sid, final=True)
+    if phase == "待复核":
+        return _narrow_gate(header, prompt, data, st, cwd, sid, final=False)
     in_final = 模型30.uses_quality_policy(st) and fr_phase == "过程末待审查"
     if in_final:
         spec = 模型30.final_review_spec()
@@ -264,8 +345,11 @@ def assist_mode(header: dict, prompt: str, data: dict) -> int:
         if str(st.get("phase") or "") == "待审查":
             return deny("模型 3.0 待审查阶段只许起本等级所需类别审查子代理；"
                         "助力只能在待读依据、可产出或待修改阶段用。")
+        if str(st.get("phase") or "") == "待复核":
+            return deny("模型 3.0 待复核阶段只许起必改复核子代理；助力不得充当必改复核。")
         if (模型30.uses_quality_policy(st)
-                and str(st.get("final_review_phase") or "") in ("过程末待审查", "过程末待修改")):
+                and str(st.get("final_review_phase") or "") in
+                ("过程末待审查", "过程末待修改", "过程末待复核")):
             return deny("模型 3.0 过程末文档质量审核阶段只许按 F1 起该路审查子代理（待审查时）；"
                         "助力不得充当过程末审核。")
 

@@ -28,6 +28,8 @@ RULE_REVIEW_CLASS = "规则复核"
 PROCESS_REVIEW_CLASS = "过程符合性审查"
 QUALITY_REVIEW_CLASS = "文档质量审查"
 POLICY_VERSION = "1.2"
+NARROW_REVIEW_CLASS = "必改复核"
+READER_GATE_STEPS = ("3", "4", "7")
 POLICY_PATH = (ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数"
                / "12-核查规则" / "04-质量等级.json")
 _POLICY_CACHE: dict | None = None
@@ -310,6 +312,451 @@ def final_review_instruction(state: dict, prefix: str = "") -> str:
     return "\n".join(lines)
 
 
+def is_model_40(state) -> bool:
+    return str((state or {}).get("model_version") or "") == "4.0"
+
+
+def is_narrow_policy_state(state) -> bool:
+    return is_model_40(state) and uses_quality_policy(state)
+
+
+def final_review_due(state: dict | None) -> bool:
+    """过程末审核时点：模型 4.0 在阶段 1 至 6 全过后、阶段 7 前；旧批在七阶段全过后；一般轻量按原路。"""
+    st = state or {}
+    if not final_review_required(st):
+        return False
+    if st.get("light_mode"):
+        return True
+    if is_model_40(st):
+        manifest = load_manifest(st)
+        root = Path(str(st.get("task_root") or ""))
+        try:
+            prog = read_progress(root)
+        except Exception:
+            prog = {}
+        steps = (prog.get("steps") or {}) if isinstance(prog, dict) else {}
+        ids = [str(s.get("id")) for s in ((manifest or {}).get("steps") or [])
+               if s.get("id") not in ("Start", "End")]
+        pre = [i for i in ids if i != "7"]
+        if pre:
+            return all(str((steps.get(i) or {}).get("status")) == "passed" for i in pre)
+    return all_steps_passed(st)
+
+
+def card_events(root) -> list[dict]:
+    return [r for r in _jsonl_rows(Path(str(root or "")) / "五查运行台账.jsonl")
+            if r.get("event") == "card"]
+
+
+def valid_step_card(state: dict, root) -> tuple[bool, dict | str]:
+    """有效步卡：当前步在办、发卡事件与状态 nonce 与发卡时间相符、未因重开失效。"""
+    st = state or {}
+    root = Path(str(root or ""))
+    if not st.get("active"):
+        return False, "批次不活动"
+    if st.get("card_invalid"):
+        return False, "批次释放或重开后未重发步骤卡"
+    step = str(st.get("current_step") or "")
+    nonce = str(st.get("nonce") or "")
+    if not step or not nonce:
+        return False, "缺当前步骤卡 nonce"
+    try:
+        prog = read_progress(root)
+    except Exception:
+        prog = {}
+    rec = ((prog.get("steps") or {}).get(step) or {}) if isinstance(prog, dict) else {}
+    status = str(rec.get("status") or "")
+    if status != "current":
+        return False, f"步 {step} 不是当前在办步（状态 {status or '无'}）；先 批次管理 发卡"
+    hits = [
+        r for r in card_events(root)
+        if str(r.get("nonce") or "") == nonce
+        and str(r.get("step") or "") == step
+        and str(r.get("batch") or "") == str(st.get("batch") or "")
+        and str(r.get("card_kind") or "步骤卡") == "步骤卡"
+    ]
+    if not hits:
+        return False, "无有效步骤卡：五查运行台账无与当前步骤卡 nonce 相符的发卡事件；批次释放或重开后须重发卡再写"
+    ev = hits[-1]
+    issued = str(st.get("issued_at") or "")
+    if issued and str(ev.get("ts") or "") and str(ev.get("ts")) != issued:
+        return False, f"发卡事件时间 {ev.get('ts')} 与状态发卡时间 {issued} 不符；须重发卡"
+    return True, ev
+
+
+def early_write_card_problem(state: dict, target) -> str:
+    """步骤卡时序：无有效步卡或早于发卡时间不写任务根。"""
+    st = state or {}
+    if not is_narrow_policy_state(st) or not st.get("active"):
+        return ""
+    root = Path(str(st.get("task_root") or ""))
+    if not root.is_dir():
+        return ""
+    tgt = Path(str(target)).resolve()
+    try:
+        tgt.relative_to(root.resolve())
+    except Exception:
+        return ""
+    if str(st.get("final_review_phase") or "") in ("过程末待审查", "过程末待修改", "过程末待复核"):
+        return ""
+    ok, info = valid_step_card(st, root)
+    if not ok:
+        return "步骤卡时序：写入拒；" + str(info)
+    issued = str(st.get("issued_at") or "")[:16]
+    from datetime import datetime as _dt
+    now = _dt.now().strftime("%Y-%m-%d %H:%M")
+    if issued and now < issued:
+        return f"步骤卡时序：当前时间 {now} 早于发卡时间 {issued}；写入拒"
+    return ""
+
+
+def early_write_after_problem(state: dict, target, ts_full: str) -> str:
+    """写入后查：写事件时间不得早于当前步发卡时间；无有效步卡也拦。"""
+    st = state or {}
+    if not is_narrow_policy_state(st) or not st.get("active"):
+        return ""
+    if str(st.get("final_review_phase") or "") in ("过程末待审查", "过程末待修改", "过程末待复核"):
+        return ""
+    if str(st.get("phase") or "") == "已通过":
+        return ""
+    root = Path(str(st.get("task_root") or ""))
+    if not root.is_dir():
+        return ""
+    tgt = Path(str(target)).resolve()
+    try:
+        tgt.relative_to(root.resolve())
+    except Exception:
+        return ""
+    ok, info = valid_step_card(st, root)
+    if not ok:
+        return "写入后查：步骤卡时序不过；" + str(info)
+    ev = info if isinstance(info, dict) else {}
+    card_full = str(ev.get("ts_full") or "")
+    if card_full:
+        if str(ts_full) < card_full:
+            return f"写入后查：写事件时间 {ts_full} 早于发卡时间 {card_full}；属早写"
+    else:
+        card_min = str(ev.get("ts") or "")[:16]
+        if card_min and str(ts_full)[:16] < card_min:
+            return f"写入后查：写事件时间 {ts_full} 早于发卡时间 {card_min}；属早写"
+    return ""
+
+
+_READER_BAD_NAMES = ("甲", "乙", "丙", "丁", "外部读者", "读者A", "读者B", "匿名", "测试",
+                     "甲方", "乙方", "待", "无", "AI", "Claude", "主笔", "缺口", "占位", "未派", "未读")
+
+
+def reader_receipt_present(step_dir) -> bool:
+    sd = Path(str(step_dir or ""))
+    agg = sd / "读者回执.md"
+    if not agg.is_file():
+        return False
+    rec: dict[str, str] = {}
+    for t in parse_tables(read_text(agg)):
+        hdr = [str(h).strip() for h in t["header"]]
+        if any("项目名称" in h for h in hdr) and any("填写内容" in h for h in hdr):
+            for _, cells in t["rows"]:
+                k = _cell_of(cells, hdr, "项目名称")
+                v = _cell_of(cells, hdr, "填写内容")
+                if k:
+                    rec[k] = v.strip()
+    reader = str(rec.get("读者") or "").strip()
+    if not reader or len(reader) < 2 or any(x in reader for x in _READER_BAD_NAMES):
+        return False
+    if not list(sd.glob("读者回执-R*.md")):
+        return False
+    return True
+
+
+def reader_gap_authorized(state: dict) -> bool:
+    st = state or {}
+    root = Path(str(st.get("task_root") or ""))
+    step = str(st.get("current_step") or "")
+    sd = Path(str(st.get("step_dir") or ""))
+    for r in _jsonl_rows(root / "确认事件.jsonl"):
+        if r.get("event") != "confirm":
+            continue
+        if str(r.get("step") or "") != step:
+            continue
+        if str(r.get("kind") or "") != "exemption":
+            continue
+        sub = str(r.get("subtype") or "")
+        note = str(r.get("note") or "") + str(r.get("target") or "")
+        if not (sub == "reader_gap" or "读者缺口" in note or ("读者" in note and "缺口" in note)):
+            continue
+        if not str(r.get("confirmer") or "").strip():
+            continue
+        art = str(r.get("artifact") or "").strip()
+        exp = str(r.get("artifact_fp") or "").strip()
+        p = Path(art) if art else (sd / "路由卡.md")
+        if not p.is_absolute():
+            p = sd / p if (sd / p).is_file() else root / p
+        if not p.is_file():
+            continue
+        cur = hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
+        if exp and cur == exp:
+            return True
+    return False
+
+
+def reader_gate_problem(state: dict) -> str:
+    st = state or {}
+    if not is_narrow_policy_state(st):
+        return ""
+    step = str(st.get("current_step") or "")
+    if step not in READER_GATE_STEPS:
+        return ""
+    sd = Path(str(st.get("step_dir") or ""))
+    if reader_receipt_present(sd):
+        return ""
+    if reader_gap_authorized(st):
+        return ""
+    return (f"步 {step} 读者试读缺真读者：缺口登记只作记录，不能放行；"
+            "须由确认人经 批次管理 确认 --kind reader_gap 登记豁免授权事件，"
+            "目标绑阶段卡或关口展示件指纹后方可过步。")
+
+
+def narrow_recheck_round(state: dict, *, final: bool = False) -> int:
+    st = state or {}
+    if final:
+        return max(1, int(st.get("final_recheck_round") or 1))
+    return max(1, int(st.get("recheck_round") or 1))
+
+
+def narrow_receipt_path(state: dict, route: str, recheck_no, *, final: bool = False) -> Path:
+    r = parse_route_id(route)
+    n = max(1, int(recheck_no or 1))
+    name = f"{r}-R{n + 1}-复核回执.md"
+    if final:
+        return Path(str((state or {}).get("task_root") or "")) / "过程末审核" / name
+    return Path(str((state or {}).get("step_dir") or "")) / "审查回执" / name
+
+
+def stage_rework_items_by_route(state: dict) -> dict[str, list[dict]]:
+    st = state or {}
+    items = st.get("rework_items") or cap_rework_items(st)
+    out: dict[str, list[dict]] = {}
+    for it in items or []:
+        route = str(it.get("route") or "").upper()
+        if route:
+            out.setdefault(route, []).append(it)
+    return out
+
+
+def final_rework_items(state: dict) -> list[dict]:
+    rp = final_review_receipt_path(state)
+    if not rp.is_file():
+        return []
+    pr = parse_receipt_text(read_text(rp))
+    items = []
+    for mi in pr.get("must_fix_items") or []:
+        fid = str(mi.get("id") or "").strip() or f"F{len(items) + 1}"
+        items.append({"route": "F1", "finding_id": fid, "problem": mi.get("problem", "")})
+    if not items and pr.get("conclusion") == "不合格":
+        items = [{"route": "F1", "finding_id": "结论", "problem": "结论不合格"}]
+    return items
+
+
+def _narrow_one(state: dict, route: str, items: list[dict], recheck_no: int,
+                *, final: bool = False) -> dict:
+    st = state or {}
+    route_u = route.upper()
+    want_round = 1 if final else int(st.get("review_round") or 1)
+    exp = narrow_receipt_path(st, route_u, recheck_no, final=final)
+    out = {"route": route_u, "path": str(exp), "state": "missing",
+           "problems": [], "uncleared": []}
+    if not exp.is_file():
+        out["problems"].append(f"必改复核回执未到：{exp}")
+        return out
+    pr = parse_receipt_text(read_text(exp))
+    probs = receipt_problems(pr)
+    if pr.get("class") != NARROW_REVIEW_CLASS:
+        probs.append(f"回执类别应为{NARROW_REVIEW_CLASS}，现为{pr.get('class') or '空'}")
+    if pr.get("round") and pr.get("round") != want_round:
+        probs.append(f"回执轮次 R{pr.get('round')} 应为原轮次 R{want_round}")
+    if pr.get("route") and pr.get("route").upper() != route_u:
+        probs.append(f"回执路次 {pr.get('route')} 应为 {route_u}")
+    cur_fp = deliverable_fp(st) if final else compute_snapshot_fp(st)
+    rec_fp = str(pr.get("fingerprint") or "").strip().lower()[:8]
+    if rec_fp and cur_fp and rec_fp != cur_fp.lower()[:8]:
+        probs.append(f"回执被审件指纹 {rec_fp} 与现行指纹 {cur_fp} 不符（改后未复核或复核后改稿）")
+    if int(pr.get("must_fix") or 0) > 0:
+        probs.append("必改复核不新开必改项；新发现记建议或挂账")
+    root = Path(str(st.get("task_root") or ""))
+    agent = str(pr.get("agent_id") or "").strip()
+    rows = review_ledger_rows(root)
+    orig_agents = {
+        str(x.get("agent_id") or "").strip()
+        for x in rows
+        if str(x.get("route") or "").upper() == route_u
+        and int(x.get("round") or 0) == want_round
+        and str(x.get("class") or "") != NARROW_REVIEW_CLASS
+        and str(x.get("agent_id") or "").strip()
+    }
+    if agent and agent in orig_agents:
+        probs.append("必改复核子代理不得与原审查子代理相同")
+    done_rows = [r for r in subagent_ledger_rows(root) if r.get("event") == "done"]
+    matched_done = [
+        d for d in done_rows
+        if agent and str(d.get("agent_id") or "").strip() == agent
+        and str(d.get("route") or "").upper() == route_u
+        and str(d.get("review_class") or "") == NARROW_REVIEW_CLASS
+        and (d.get("round") in (None, "", want_round))
+        and d.get("receipt") and same_receipt(d.get("receipt"), exp, root)
+    ]
+    if not matched_done:
+        probs.append("无带 agent_id 的必改复核子代理 done 记录")
+    matched_rev = [
+        x for x in rows
+        if str(x.get("class") or "") == NARROW_REVIEW_CLASS
+        and str(x.get("route") or "").upper() == route_u
+        and int(x.get("round") or 0) == want_round
+        and str(x.get("agent_id") or "") == agent
+        and x.get("receipt") and same_receipt(x.get("receipt"), exp, root)
+    ]
+    if not matched_rev:
+        probs.append("审查台账缺必改复核行")
+    items_seen = pr.get("check_items") or []
+    for it in items:
+        fid = str(it.get("finding_id") or it.get("id") or "").strip().upper()
+        key = f"{route_u}-{fid}"
+        match = None
+        for ci in items_seen:
+            blob = (str(ci.get("id") or "") + " " + str(ci.get("item") or "")).upper()
+            if (fid and fid in blob) or key in blob:
+                match = ci
+                break
+        if match is None:
+            probs.append(f"必改复核核对项缺 {key}")
+            continue
+        res = str(match.get("result") or "").strip()
+        if "未清零" in res or "未通过" in res or "不合格" in res:
+            out["uncleared"].append(key)
+        elif "已清零" not in res:
+            probs.append(f"必改复核 {key} 结果须写已清零或未清零")
+    if pr.get("conclusion") == "不合格" and not out["uncleared"]:
+        out["uncleared"].append(f"{route_u} 结论不合格")
+    if probs:
+        out["state"] = "invalid"
+        out["problems"] = probs
+    elif out["uncleared"]:
+        out["state"] = "uncleared"
+    else:
+        out["state"] = "cleared"
+    return out
+
+
+def narrow_recheck_closure(state: dict, *, final: bool = False) -> dict:
+    st = state or {}
+    if final:
+        items = final_rework_items(st)
+        routes = {"F1": items} if items else {}
+        recheck_no = narrow_recheck_round(st, final=True)
+    else:
+        routes = stage_rework_items_by_route(st)
+        recheck_no = narrow_recheck_round(st)
+    per = [_narrow_one(st, r, its, recheck_no, final=final) for r, its in routes.items()]
+    missing = [p for p in per if p["state"] == "missing"]
+    invalid = [p for p in per if p["state"] == "invalid"]
+    uncleared = [p for p in per if p["state"] == "uncleared"]
+    closed = bool(per) and not missing and not invalid and not uncleared
+    return {"closed": closed, "routes": per, "missing": missing,
+            "invalid": invalid, "uncleared": uncleared, "recheck_no": recheck_no,
+            "problems": [x for p in per for x in p["problems"]]}
+
+
+def narrow_receipt_paths(state: dict, *, final: bool = False) -> set[str]:
+    st = state or {}
+    if final:
+        routes = ["F1"]
+        recheck_no = narrow_recheck_round(st, final=True)
+    else:
+        routes = list(stage_rework_items_by_route(st).keys())
+        recheck_no = narrow_recheck_round(st)
+    return {str(narrow_receipt_path(st, r, recheck_no, final=final).resolve())
+            for r in routes}
+
+
+def narrow_recheck_instruction(state: dict, prefix: str = "", *, final: bool = False) -> str:
+    st = state or {}
+    recheck_no = narrow_recheck_round(st, final=final)
+    suffix = f"R{recheck_no + 1}"
+    if final:
+        route = str(final_review_spec().get("route") or "F1").upper()
+        targets = deliverable_targets(st)
+        target_text = "；".join(str(p) for p in targets) or str(st.get("task_root") or "")
+        fp = deliverable_fp(st)
+        routes = {route: final_rework_items(st)}
+    else:
+        target_text = str(st.get("step_dir") or "")
+        fp = compute_snapshot_fp(st)
+        routes = stage_rework_items_by_route(st)
+    root = Path(str(st.get("task_root") or ""))
+    work_item = str(st.get("work_item") or st.get("batch") or "")
+    round_no = 1 if final else int(st.get("review_round") or 1)
+    lines: list[str] = []
+    if prefix:
+        lines.append(prefix)
+    for route_u, items in routes.items():
+        if not items:
+            continue
+        receipt = narrow_receipt_path(st, route_u, recheck_no, final=final)
+        keys = "、".join(f"{route_u}-{str(i.get('finding_id') or i.get('id') or '')}" for i in items)
+        dispose = final_review_disposition_path(st) if final else str(rework_table_path(st.get("step_dir")) or "")
+        lines += [
+            f"必改复核调用：轮次 R{round_no}｜路次 {route_u}｜类别 {NARROW_REVIEW_CLASS}｜复核 {suffix}",
+            "Agent 调用参数：",
+            f'  description: "必改复核 {route_u} {suffix}"',
+            '  subagent_type: "general-purpose"',
+            "  prompt: |",
+            "    模式: 单件",
+            f"    类别: {NARROW_REVIEW_CLASS}",
+            f"    轮次: R{round_no}",
+            f"    路次: {route_u}",
+            f"    任务根: {root}",
+            f"    目标: {target_text}",
+            f"    被审件指纹: {fp}",
+            f"    回执: {receipt}",
+            f"    任务: 工作项 {work_item}",
+            "    独立: 是",
+            f"    必改项: {keys}",
+            f"    修改处置表: {dispose}",
+            "",
+            "只核上面必改项是否改到位与改后指纹，不重审全文、不新开必改项；核对项表每个必改项一行，"
+            "编号写原必改编号，结果写 已清零 或 未清零；回执按 D-5-3 写全要素，类别栏写必改复核，"
+            "轮次栏写原轮次，路次栏写原路次；agent_id 栏留空由子代理收工钩子回填；"
+            "不得由原审查子代理承担。新发现记建议或挂账。",
+        ]
+    return "\n".join(lines)
+
+
+def _final_evidence_event_problems(state: dict, rp: Path, dp: Path | None = None) -> list[str]:
+    root = Path(str((state or {}).get("task_root") or ""))
+    rows = _jsonl_rows(root / "取证事件.jsonl")
+    probs: list[str] = []
+    if rp.is_file():
+        fp = sha8(rp)
+        hit = any(
+            str(r.get("event") or "") == "final_review_receipt"
+            and str(r.get("file") or "").replace("\\", "/").endswith("过程末审核/F1-R1-审核回执.md")
+            and str(r.get("fp") or "") == fp
+            for r in rows
+        )
+        if not hit:
+            probs.append("过程末审核回执未入取证事件或指纹不符")
+    if dp is not None and dp.is_file():
+        fp = sha8(dp)
+        hit = any(
+            str(r.get("event") or "") in ("write", "final_review_disposition")
+            and str(r.get("file") or "").replace("\\", "/").endswith("过程末审核/过程末修改处置表.md")
+            and str(r.get("fp") or "") == fp
+            for r in rows
+        )
+        if not hit:
+            probs.append("过程末修改处置表未入取证事件或指纹不符")
+    return probs
+
+
 def final_review_closure(state: dict) -> dict:
     """核过程末文档质量审核是否闭合。旧口径不要求过程末审核。"""
     res = {"required": False, "closed": True, "phase": str((state or {}).get("final_review_phase") or ""),
@@ -360,6 +807,8 @@ def final_review_closure(state: dict) -> dict:
         if not done_ok:
             probs.append("子代理台账缺过程末审核 done 记录")
     res.update(conclusion=pr.get("conclusion", ""), must_fix=pr.get("must_fix", 0))
+    if is_model_40(state):
+        probs.extend(_final_evidence_event_problems(state, rp))
     if probs:
         res["closed"] = False
         res["problems"].extend(probs)
@@ -399,6 +848,23 @@ def final_review_closure(state: dict) -> dict:
     if errs:
         res["closed"] = False
         res["problems"].extend(errs)
+        return res
+    if is_model_40(state):
+        ev = _final_evidence_event_problems(state, rp, dp)
+        if ev:
+            res["closed"] = False
+            res["problems"].extend(ev)
+            return res
+        res["disposition_ok"] = True
+        rc = narrow_recheck_closure(state, final=True)
+        if rc["closed"]:
+            res["closed"] = True
+            return res
+        res["closed"] = False
+        res["recheck_pending"] = [p["route"] for p in rc["missing"]]
+        res["recheck_invalid"] = [x for p in rc["invalid"] for x in p["problems"]]
+        res["recheck_uncleared"] = [x for p in rc["uncleared"] for x in p["uncleared"]]
+        res["problems"].extend(rc["problems"] or ["过程末必改复核未闭合"])
         return res
     res["closed"] = True
     return res
@@ -1331,7 +1797,9 @@ def parse_receipt_text(text: str) -> dict:
     else:
         conclusion = ""
     cat_raw = fields.get("类别", "")
-    if "规则" in cat_raw:
+    if "必改复核" in cat_raw or ("必改" in cat_raw and "复核" in cat_raw):
+        cls = NARROW_REVIEW_CLASS
+    elif "规则" in cat_raw:
         cls = RULE_REVIEW_CLASS
     elif "过程" in cat_raw:
         cls = PROCESS_REVIEW_CLASS

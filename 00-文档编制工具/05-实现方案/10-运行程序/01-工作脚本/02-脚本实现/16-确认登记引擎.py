@@ -101,7 +101,7 @@ def _main_确认() -> int:
     ap.add_argument("--kind", default="gate",
                     choices=["gate", "reader", "sampling", "red_card", "after_fact",
                              "exemption", "acceptance", "grade_basis", "delete_merge",
-                             "single_route"])
+                             "single_route", "reader_gap"])
     ap.add_argument("--template", default="")
     ap.add_argument("--answer", default="")
     ap.add_argument("--source", default="用户消息")
@@ -138,6 +138,10 @@ def _main_确认() -> int:
                 if cand.is_file():
                     d3 = cand
                     break
+        elif args.kind == "reader_gap":
+            cand = step_dir / "路由卡.md"
+            if cand.is_file():
+                d3 = cand
         if not d3.is_file():
             print(f"缺结果件：{d3}；非步类事件用 --artifact 或入口文件")
             return 2
@@ -211,6 +215,15 @@ def _main_确认() -> int:
             return 2
         rec["template"] = tp.name
         rec["template_fp"] = hashlib.sha256(tp.read_bytes()).hexdigest()[:8]
+    if args.kind == "reader_gap":
+        if not approved(rec["answer"]):
+            print("确认人答复不是肯定语；读者缺口授权不登记")
+            return 2
+        rec["kind"] = "exemption"
+        rec["subtype"] = "reader_gap"
+        rec["target"] = f"读者缺口:{step}"
+        if not rec.get("note"):
+            rec["note"] = f"读者缺口授权（步 {step}）"
     if args.kind == "exemption":
         if not args.exemption_target or not args.exemption_expires:
             print("豁免登记缺 --exemption-target 或 --exemption-expires")
