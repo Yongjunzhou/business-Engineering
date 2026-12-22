@@ -195,6 +195,27 @@ def _prefill_review_plan(text: str, state: dict, manifest: dict | None) -> str:
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
+def agenda_skeleton(profile: dict | None = None) -> str:
+    """按 02-文档模板.json 的 D-4-11 铺停点议单骨架；模板不在返回空串。"""
+    registry = load_registry(profile)
+    item = next((x for x in registry if x.get("template") == "D-4-11"), None)
+    return build_skeleton(item, registry) if item else ""
+
+
+def write_agenda_skeleton(step_dir: Path, profile: dict | None = None,
+                          force: bool = False) -> Path | None:
+    """在步目录写停点议单空骨架（停点议单.md）；已有件不覆盖。"""
+    p = Path(step_dir) / "停点议单.md"
+    if p.exists() and not force:
+        return None
+    text = agenda_skeleton(profile)
+    if not text:
+        return None
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
 def write_stage_skeletons(step_dir: Path, step_id: str, profile: dict | None = None,
                           force: bool = False, state: dict | None = None,
                           manifest: dict | None = None) -> list[Path]:

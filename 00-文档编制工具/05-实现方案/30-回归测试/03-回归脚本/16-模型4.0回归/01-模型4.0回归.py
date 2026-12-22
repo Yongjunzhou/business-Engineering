@@ -589,6 +589,8 @@ def case_open_gates_v4() -> tuple[bool, str]:
         c1 = _run_batch(*_open_cmd(r)[1:])
         if c1.returncode != 0:
             errs.append(f"良好好七件齐应开工，实际 {c1.returncode} {(c1.stdout or '').strip()[:80]}")
+        elif not ((r / "1" / "研读记录.md").is_file() and (r / "1" / "停点议单.md").is_file()):
+            errs.append("开工未写首阶段模板骨架或停点议单骨架")
 
         r2 = _open_fixture(drop_risk=True)
         roots.append(r2)

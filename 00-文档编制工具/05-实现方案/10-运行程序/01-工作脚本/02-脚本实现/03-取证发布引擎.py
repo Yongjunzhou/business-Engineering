@@ -68,77 +68,132 @@ def pick(lines: list[str], a: int, b: int, match: str | None) -> tuple[int, str]
     return -1, ""
 
 
-def 取引句_main() -> int:
-    ensure_utf8()
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--step", required=True)
-    ap.add_argument("--file", required=True)
-    ap.add_argument("--lines", required=True)
-    ap.add_argument("--for", dest="intent", required=True)
-    ap.add_argument("--task-root", default=".")
-    ap.add_argument("--match", default=None)
-    args = ap.parse_args()
-
-    task_root = Path(args.task_root).resolve()
-    src = resolve_input(args.file, task_root)
+def _take_quote(task_root: Path, step: str, file_arg: str, lines_arg: str,
+                intent: str, match: str | None = None) -> tuple[int, dict]:
+    """取一条引句并记读事件；返回退出码与记录。"""
+    src = resolve_input(file_arg, task_root)
     if not src.is_file():
         print(f"文件不存在：{src}")
-        return 2
-
-    ranges = parse_ranges(args.lines)
+        return 2, {}
+    ranges = parse_ranges(lines_arg)
     if not ranges:
-        print(f"行号不可解析：{args.lines}")
-        return 2
+        print(f"行号不可解析：{lines_arg}")
+        return 2, {}
     a, b = ranges[0]
-
     lines = read_text(src).splitlines()
     if a < 1 or b > len(lines):
         print(f"行段越界：{a}-{b}，文件共 {len(lines)} 行")
-        return 2
-
-    ln, quote = pick(lines, a, b, args.match)
+        return 2, {}
+    ln, quote = pick(lines, a, b, match)
     if not quote:
         print("行段内没有可取的句子")
-        return 1
-
+        return 1, {}
     fp = sha8(src)
     read_id = new_run_id()
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     rel = src.relative_to(task_root) if src.is_relative_to(task_root) else src
-
-    # 取引即定版：把所读版本存进任务根共享的读据快照，同指纹复用一份；上游日后改动仍可复核。
     snap_dir = task_root / "读据快照"
     snap_dir.mkdir(parents=True, exist_ok=True)
     raw = src.read_bytes()
     snap = snap_dir / f"{src.stem}-{fp}{src.suffix}"
     if not snap.is_file():
         snap.write_bytes(raw)
-
-    ledger = Ledger(task_root / "取证事件.jsonl")
     sid = session_id()
-    ledger.append({
+    Ledger(task_root / "取证事件.jsonl").append({
         "event": "read",
         "read_id": read_id,
         "会话号": sid,
         "session": sid,
-        "step": args.step,
+        "step": step,
         "file": str(rel).replace("\\", "/"),
         "lines": [a, b],
         "quote_line": ln,
         "quote": quote,
         "fp": fp,
-        "intent": args.intent,
+        "intent": intent,
         "ts": now,
     })
+    rel_s = str(rel).replace("\\", "/")
+    return 0, {"read_id": read_id, "file": rel_s, "lines": [a, b], "ln": ln,
+                "fp": fp, "quote": quote, "intent": intent}
 
-    print(f"read_id {read_id}")
-    print(f"file    {str(rel).replace(chr(92), '/')}")
-    print(f"lines   {a}-{b}（引句在第 {ln} 行）")
-    print(f"fp      {fp}")
-    print(f"quote   {quote}")
+
+def _取引句_all(task_root: Path, step: str) -> int:
+    st = read_json_file(task_root / "批次状态.json")
+    mp = Path(str(st.get("manifest") or ""))
+    if not mp.is_file():
+        mp = task_root / "清单" / "执行清单.json"
+    if not mp.is_file():
+        print("取引句批读找不到执行清单：批次状态未记 manifest，任务根也无 清单/执行清单.json")
+        return 2
+    try:
+        manifest = json.loads(read_text(mp))
+    except Exception as exc:
+        print(f"执行清单读不了：{exc}")
+        return 2
+    steps = [s for s in (manifest.get("steps") or []) if str(s.get("id")) == str(step)]
+    if not steps:
+        print(f"执行清单里没有步 {step}")
+        return 2
+    reqs = [r for r in (steps[0].get("required_reading") or []) if isinstance(r, dict)]
+    if not reqs:
+        print(f"步 {step} 没有必读依据")
+        return 2
+    print(f"批读必读依据：步 {step}，共 {len(reqs)} 条")
+    fails = 0
+    for i, r in enumerate(reqs, 1):
+        path = str(r.get("path") or "").strip()
+        a, b = r.get("start"), r.get("end")
+        intent = str(r.get("purpose") or r.get("kind") or "必读")
+        if not path or not a or not b:
+            print(f"[{i}/{len(reqs)}] 跳过：必读项缺路径或行段")
+            fails += 1
+            continue
+        print(f"\n[{i}/{len(reqs)}] {path} 行 {a}-{b} — {intent}")
+        rc, rec = _take_quote(task_root, step, path, f"{a}-{b}", intent, None)
+        if rc:
+            print(f"  FAIL 取引句退出 {rc}")
+            fails += 1
+            continue
+        print(f"  read_id {rec['read_id']}")
+        print(f"  file    {rec['file']}")
+        print(f"  lines   {rec['lines'][0]}-{rec['lines'][1]}（引句在第 {rec['ln']} 行）")
+        print(f"  fp      {rec['fp']}")
+        print(f"  quote   {rec['quote']}")
+    print(f"\n批读完成：共 {len(reqs)} 条，成功 {len(reqs) - fails}，失败 {fails}")
+    return 0 if fails == 0 else 1
+
+
+def 取引句_main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--step", required=True)
+    ap.add_argument("--file", default="")
+    ap.add_argument("--lines", default="")
+    ap.add_argument("--for", dest="intent", default="")
+    ap.add_argument("--task-root", default=".")
+    ap.add_argument("--match", default=None)
+    ap.add_argument("--all-required", action="store_true",
+                    help="按执行清单本步 required_reading 批量取引句")
+    args = ap.parse_args()
+
+    task_root = Path(args.task_root).resolve()
+    if args.all_required:
+        return _取引句_all(task_root, args.step)
+    if not (args.file and args.lines and args.intent):
+        print("取引句须 --file、--lines 与 --for；批读用 --all-required（按执行清单本步必读）")
+        return 2
+    rc, rec = _take_quote(task_root, args.step, args.file, args.lines, args.intent, args.match)
+    if rc:
+        return rc
+    print(f"read_id {rec['read_id']}")
+    print(f"file    {rec['file']}")
+    print(f"lines   {rec['lines'][0]}-{rec['lines'][1]}（引句在第 {rec['ln']} 行）")
+    print(f"fp      {rec['fp']}")
+    print(f"quote   {rec['quote']}")
     print("\n可粘贴的读据行（起止时间请当场填）：")
-    print(f"| 1 | {str(rel).replace(chr(92), '/')} | {ln} | {fp} "
-          f"|  |  | {quote} |")
+    print(f"| 1 | {rec['file']} | {rec['ln']} | {rec['fp']} "
+          f"|  |  | {rec['quote']} |")
     return 0
 
 

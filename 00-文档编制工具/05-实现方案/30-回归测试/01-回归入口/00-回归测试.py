@@ -744,7 +744,32 @@ def check_kit_prep() -> bool:
     tmpman.write_text(json.dumps(man_bad, ensure_ascii=False), encoding="utf-8")
     m2, why2 = mod._validate(tmpman, bdata, bpath)
     ok = ok and m1 is None and "主指南指纹" in why1 and m2 is None and "类型绑定指纹" in why2
-    for d in (root, root_miss, root_batch, tmpman.parent):
+    # 取引句批读：按执行清单本步 required_reading 一次取全并记读事件
+    rd = Path(tempfile.mkdtemp(prefix="prep-read-"))
+    man_read = {"steps": [{"id": "1", "required_reading": [
+        {"path": "00-文档编制工具/05-实现方案/20-判据资料/01-判据参数/15-判据摘录/00-文档编制作业指南/6.1.md",
+         "start": 13, "end": 129, "purpose": "第 1 阶段判据"},
+        {"path": "00-文档编制工具/05-实现方案/20-判据资料/01-判据参数/15-判据摘录/07-作业指南概要设计/3.2.md",
+         "start": 13, "end": 34, "purpose": "每步五阶段"}]}]}
+    mp_read = rd / "m.json"
+    mp_read.write_text(json.dumps(man_read, ensure_ascii=False), encoding="utf-8")
+    (rd / "批次状态.json").write_text(json.dumps({"manifest": str(mp_read)}, ensure_ascii=False),
+                                  encoding="utf-8")
+    read_tool = str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "03-取证发布.py")
+    r7 = run([read_tool, "取引句", "--step", "1", "--all-required", "--task-root", str(rd)])
+    led = rd / "取证事件.jsonl"
+    ok = ok and r7.returncode == 0 and "批读完成" in (r7.stdout or "") \
+        and led.is_file() and len(led.read_text(encoding="utf-8").splitlines()) == 2
+    # 停点议单骨架
+    spec2 = importlib.util.spec_from_file_location(
+        "tskel", TOOL / "10-运行程序" / "02-脚本底座" / "模板骨架.py")
+    ts = importlib.util.module_from_spec(spec2)
+    spec2.loader.exec_module(ts)
+    agdir = Path(tempfile.mkdtemp(prefix="prep-agenda-"))
+    agp = ts.write_agenda_skeleton(agdir)
+    ok = ok and agp is not None and agp.name == "停点议单.md" \
+        and "项号" in agp.read_text(encoding="utf-8")
+    for d in (root, root_miss, root_batch, tmpman.parent, rd, agdir):
         shutil.rmtree(d, ignore_errors=True)
     return ok
 

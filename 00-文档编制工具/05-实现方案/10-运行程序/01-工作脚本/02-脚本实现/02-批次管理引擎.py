@@ -152,6 +152,32 @@ def stale_steps(manifest: dict, guide: Path) -> dict[str, str]:
     return out
 
 
+def _write_stage_scaffold(task_root: Path, step_dir: Path, step_id: str, grade: str,
+                          profile: dict, state: dict, manifest: dict) -> None:
+    """发卡与开工共用：刷新入口渲染块，按阶段写模板骨架；停点步另写停点议单空骨架。"""
+    if state.get("stage_precheck"):
+        try:
+            import 入口渲染 as _er
+            _er.refresh_entry(task_root, state)
+        except Exception as exc:
+            print(f"入口渲染块未刷新：{exc}")
+    if not (state.get("stage_precheck") and str(step_id).isdigit()
+            and str(grade or "") in ("合格", "良好", "优秀", "优加")):
+        return
+    try:
+        import 模板骨架 as _ts
+        written = _ts.write_stage_skeletons(
+            step_dir, str(step_id), profile, state=state, manifest=manifest)
+        if written:
+            print(f"模板骨架 {len(written)} 件已写：" + "、".join(p.name for p in written))
+        if str(step_id) in grade_stop_set(manifest, str(grade or "")):
+            ag = _ts.write_agenda_skeleton(step_dir, profile)
+            if ag:
+                print(f"停点议单骨架已写：{ag}")
+    except Exception as exc:
+        print(f"模板骨架未写：{exc}")
+
+
 def _main_开工() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -736,6 +762,8 @@ def _main_开工() -> int:
     _write_json(state_file, state)
     set_progress(task_root, str(step["id"]), "current",
                  batch=args.batch, step_dir=str(step_dir))
+    _write_stage_scaffold(task_root, step_dir, str(step["id"]), grade,
+                          profile, state, manifest)
 
     Ledger(task_root / "五查运行台账.jsonl").append({
         "event": "card",
@@ -1090,22 +1118,8 @@ def _main_发卡() -> int:
             return 2
 
     step_dir.mkdir(parents=True, exist_ok=True)
-    if state.get("stage_precheck"):
-        try:
-            import 入口渲染 as _er
-            _er.refresh_entry(task_root, state)
-        except Exception as exc:
-            print(f"入口渲染块未刷新：{exc}")
-    if (state.get("stage_precheck") and str(args.step).isdigit()
-            and str(state.get("grade") or "") in ("合格", "良好", "优秀", "优加")):
-        try:
-            import 模板骨架 as _ts
-            written = _ts.write_stage_skeletons(
-                step_dir, str(args.step), prof, state=state, manifest=manifest)
-            if written:
-                print(f"模板骨架 {len(written)} 件已写：" + "、".join(p.name for p in written))
-        except Exception as exc:
-            print(f"模板骨架未写：{exc}")
+    _write_stage_scaffold(task_root, step_dir, str(args.step),
+                          str(state.get("grade") or ""), prof, state, manifest)
     card.write_text(card_text, encoding="utf-8")
     _write_json(state_path, state)
     set_progress(task_root, args.step, "current",
