@@ -4,14 +4,14 @@
   "model_version": "4.0",
   "guide": {
     "path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
-    "fp": "4c60e699",
-    "lines": 1896,
+    "fp": "6abd65b0",
+    "lines": 1884,
     "section_anchor": ""
   },
   "inputs": [
     {
       "path": "00-文档编制工具/04-概要设计/07-作业指南概要设计.md",
-      "fp": "34941317",
+      "fp": "8b06efb1",
       "lines": 826,
       "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"
     }
@@ -19,7 +19,7 @@
   "profile": "doc-authoring",
   "type_binding": {
     "binding_path": "00-文档编制工具/05-实现方案/20-判据资料/01-判据参数/13-类型绑定/04-产品数据规范.json",
-    "binding_fp": "d0ad9736",
+    "binding_fp": "09afd3ba",
     "manual_path": "00-文档编制工具/02-系统需求/12-产品数据规范规定.md",
     "manual_fp": "c0a3e736",
     "binding_source_path": "00-文档编制工具/05-实现方案/20-判据资料/01-判据参数/14-绑定源件/04-产品数据规范.md",
@@ -29,7 +29,7 @@
   "binding": {
     "base": {
       "path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
-      "fp": "4c60e699",
+      "fp": "6abd65b0",
       "steps": 7,
       "section_anchor": ""
     },
@@ -38,7 +38,7 @@
   },
   "effective_profile": {
     "path": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/12-产品数据规范/04-有效档型.json",
-    "fp": "5c006e46"
+    "fp": "a03b3eba"
   },
   "stage_blocks": {
     "1": [
@@ -73,7 +73,7 @@
     "7": "7"
   },
   "count": 7,
-  "confirmed_at": "2026-12-22T12:20:35",
+  "confirmed_at": "2026-12-22T15:25:34",
   "confirmed_by": "用户",
   "steps": [
     {
@@ -395,7 +395,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1083,
+        "line": 1071,
         "clause": "表C-1",
         "quote": "目的确立"
       },
@@ -646,7 +646,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1092,
+        "line": 1080,
         "clause": "表C-1",
         "quote": "原料选取"
       },
@@ -912,7 +912,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1096,
+        "line": 1084,
         "clause": "表C-1",
         "quote": "框架设计"
       },
@@ -1210,7 +1210,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1101,
+        "line": 1089,
         "clause": "表C-1",
         "quote": "正文编写"
       },
@@ -1509,7 +1509,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1108,
+        "line": 1096,
         "clause": "表C-1",
         "quote": "概念审查"
       },
@@ -1838,7 +1838,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1116,
+        "line": 1104,
         "clause": "表C-1",
         "quote": "文字定稿"
       },
@@ -2085,7 +2085,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1125,
+        "line": 1113,
         "clause": "表C-1",
         "quote": "成稿交付"
       },
