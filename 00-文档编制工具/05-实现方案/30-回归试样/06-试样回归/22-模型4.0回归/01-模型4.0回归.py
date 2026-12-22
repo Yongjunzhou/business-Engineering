@@ -20,7 +20,7 @@ TOOL = BASE.parents[2]
 REPO = TOOL.parents[1]
 PARSE13 = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "01-清单接入.py"
 BIND11 = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "11-类型绑定.py"
-GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md"
+GUIDE = REPO / "00-文档编制工具" / "02-系统需求" / "00-文档编制作业指南.md"
 SRC4 = TOOL / "20-判据资料" / "04-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
 SRC3 = TOOL / "20-判据资料" / "04-步骤清单" / "00-作业指南" / "01-来源清单-模型3.0.json"
 SRC2 = TOOL / "20-判据资料" / "04-步骤清单" / "00-通用清单.json"
@@ -553,7 +553,7 @@ def _open_fixture(grade: str = "良好", *, drop_risk: bool = False,
         "## 阶段产出表\n\n| 阶段 | 交付内容 | 存放位置 | 判定依据 | 证据材料 |\n"
         "|---|---|---|---|---|\n| 1 目的确立 | 题旨与依据 | 工作件 | 6.1 | 展示件 |\n\n"
         "## 依据登记\n\n| 文件名 | 版本 | 指纹 | 登记时间 |\n|---|---|---|---|\n"
-        f"| 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | 现行 | {fp} | 2026-12-21 |\n\n"
+        f"| 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | 现行 | {fp} | 2026-12-21 |\n\n"
         "## 等级登记\n\n| 项目 | 内容 |\n|---|---|\n"
         f"| 质量等级 | {grade} |\n| 依据 | 测试 |\n| 确认人 | 测试人 |\n\n" +
         risk_sec +
@@ -629,7 +629,7 @@ def case_open_gates_v4() -> tuple[bool, str]:
         r7 = _open_fixture(grade="优秀")
         roots.append(r7)
         import 提示词模型 as PM  # noqa: E402
-        rec = {"guide": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+        rec = {"guide": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
                "doc_abs": str(r7 / "产出文档.md"), "task_root": str(r7),
                "batch": "v4hook", "level": "优秀", "kind": "编制",
                "route_row": "研究报告", "profile": "doc-authoring",
@@ -694,7 +694,7 @@ def case_rule_fixes_v4() -> tuple[bool, str]:
                 {"path": "不存在.md", "start": 1, "end": 2}]}]}, GUIDE)
         stale2 = bm.stale_steps(
             {"steps": [{"id": "1", "required_reading": [
-                {"path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+                {"path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
                  "start": 1, "end": 999999}]}]}, GUIDE)
         if "1" not in stale or "缺 不存在.md" not in stale.get("1", "") \
                 or "1" not in stale2 or "越界" not in stale2.get("1", ""):
@@ -815,7 +815,7 @@ def _transition_fixture(step: str, precheck: bool = False) -> tuple[Path, Path]:
         encoding="utf-8")
     manifest = {
         "kind": "来源清单", "model_version": "4.0", "profile": "doc-authoring",
-        "mode": "base", "guide": {"path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+        "mode": "base", "guide": {"path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
                                   "fp": "00000000", "section_anchor": ""},
         "confirmed_by": "用户", "confirmed_at": "2026-12-16T09:00:00", "count": 1,
         "steps": [{

@@ -40,10 +40,11 @@ GATE_DEFAULT = (
     "总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
 )
 MUST_SPLIT = ("代理核对", "代理规程", "派三路", "冷读与对抗")
-GUIDE_07_REL = "00-文档编制工具/00-指南手册/07-作业指南概要设计.md"
-GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
-EXCERPT_00_REL = "00-文档编制工具/00-指南手册/00-文档编制作业指南.md"
-EXCERPT_07_REL = "00-文档编制工具/00-指南手册/07-作业指南概要设计.md"
+GUIDE_07_REL = "00-文档编制工具/04-概要设计/07-作业指南概要设计.md"
+DESIGN_ROOT = ROOT / "00-文档编制工具"
+DESIGN_DIRS = ("01-相关方需求", "02-系统需求", "03-系统架构", "04-概要设计")
+EXCERPT_00_REL = "00-文档编制工具/02-系统需求/00-文档编制作业指南.md"
+EXCERPT_07_REL = "00-文档编制工具/04-概要设计/07-作业指南概要设计.md"
 EXCERPT_00_SECTIONS = ("6.1", "6.2", "6.3", "6.4", "6.5", "6.6", "6.7",
                        "7.1", "7.2", "7.3", "7.7")
 EXCERPT_TYPE_MANUALS = (
@@ -774,9 +775,6 @@ def _main_解析() -> int:
 
 
 STEP_LIST_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "04-步骤清单"
-GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
-
-
 def load_json(path: Path) -> dict:
     return json.loads(read_text(path))
 
@@ -1464,21 +1462,28 @@ def audit_binding(binding_path: Path) -> tuple[str, str]:
 
 
 def cmd_audit(args) -> int:
-    root = Path(args.root)
-    root = root if root.is_absolute() else ROOT / root
+    if str(args.root or "").strip():
+        root = Path(args.root)
+        root = root if root.is_absolute() else ROOT / root
+        roots = [root]
+    else:
+        roots = [DESIGN_ROOT / layer for layer in DESIGN_DIRS if (DESIGN_ROOT / layer).is_dir()]
     check_dir = Path(args.dir)
     check_dir = check_dir if check_dir.is_absolute() else ROOT / check_dir
     skip = {"README.md", "02-作业指南架构清单.md",
             "01-文档编制路由说明.md", "04-分层与调用接口.md"}
     rows = []
-    for p in sorted(root.glob("*.md")):
-        if p.name in skip:
-            continue
-        if not any(is_step_table(t) or is_v3_step_table(t)
-                   for t in parse_tables(read_text(p))):
-            continue
-        status, evidence = audit_status(p, check_dir)
-        rows.append((p.stem, status, evidence))
+    seen = set()
+    for root in roots:
+        for p in sorted(root.glob("*.md")):
+            if p.name in skip or p.stem in seen:
+                continue
+            if not any(is_step_table(t) or is_v3_step_table(t)
+                       for t in parse_tables(read_text(p))):
+                continue
+            seen.add(p.stem)
+            status, evidence = audit_status(p, check_dir)
+            rows.append((p.stem, status, evidence))
     if BIND_DIR.is_dir():
         for bp in sorted(BIND_DIR.glob("*.json")):
             status, evidence = audit_binding(bp)
@@ -1522,7 +1527,7 @@ def _main_合成() -> int:
     p1.add_argument("--confirm", action="store_true")
     p1.add_argument("--confirmer", default="")
     p2 = sub.add_parser("审计")
-    p2.add_argument("--root", default=str(GUIDE_DIR))
+    p2.add_argument("--root", default="")
     p2.add_argument("--dir", default=str(STEP_LIST_DIR))
     args = ap.parse_args()
     if args.cmd == "合成":
@@ -1740,7 +1745,7 @@ def _excerpt_source_blocks() -> list[dict]:
         lines07[rng[0] - 1].lstrip("# ").strip(), "3.2")
 
     for name in EXCERPT_TYPE_MANUALS:
-        rel = "00-文档编制工具/00-指南手册/" + name
+        rel = "00-文档编制工具/02-系统需求/" + name
         p = ROOT / rel
         if not p.is_file():
             raise ValueError(f"类型规定不存在：{rel}")
@@ -1781,10 +1786,13 @@ def _excerpt_write_file(block: dict, source_rel: str, fp: str,
 
 
 def _write_manual_catalog() -> int:
-    """从 00-指南手册 文件清单重出手册目录，供提示词模型运行期查编号与名称。"""
+    """从四层设计正本目录重出手册目录，供提示词模型运行期查编号与名称。"""
     items = []
-    if GUIDE_DIR.is_dir():
-        for p in sorted(GUIDE_DIR.glob("*.md")):
+    for layer in DESIGN_DIRS:
+        d = DESIGN_ROOT / layer
+        if not d.is_dir():
+            continue
+        for p in sorted(d.glob("*.md")):
             m = re.match(r"(\d{2})-(.+)\.md$", p.name)
             if not m:
                 continue

@@ -28,7 +28,7 @@ HOOK05 = TOOL / "10-运行程序" / "05-钩子脚本" / "05-子代理收工.py"
 HOOK07 = TOOL / "10-运行程序" / "05-钩子脚本" / "07-首动作锁.py"
 CHK05 = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "04-五查总跑.py"
 PARSE13 = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "01-清单接入.py"
-GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md"
+GUIDE = REPO / "00-文档编制工具" / "02-系统需求" / "00-文档编制作业指南.md"
 
 sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
 import 模型30  # noqa: E402
@@ -92,7 +92,7 @@ def write_manifest(root: Path, steps: list[dict] | None = None) -> Path:
     data = {
         "kind": "来源清单", "model_version": "3.0", "profile": "doc-authoring",
         "mode": "base",
-        "guide": {"path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+        "guide": {"path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
                   "fp": "00000000", "section_anchor": ""},
         "confirmed_by": "用户", "confirmed_at": "2026-12-16T09:00:00",
         "count": len(steps or step_manifest()),
@@ -979,7 +979,7 @@ def case_s3_default_start() -> tuple[bool, str]:
             "| 1 目的确立 | 题旨与依据 | 工作件 | 6.1 | 展示件 |\n\n"
             "## 依据登记\n\n"
             "| 文件名 | 版本 | 指纹 | 登记时间 |\n|---|---|---|---|\n"
-            f"| 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | 现行 | {fp} | 2026-12-21 |\n\n"
+            f"| 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | 现行 | {fp} | 2026-12-21 |\n\n"
             "## 等级登记\n\n| 项目 | 内容 |\n|---|---|\n"
             "| 质量等级 | 良好 |\n| 依据 | 测试登记 |\n| 确认人 | 测试人 |\n\n"
             "## 风险登记\n\n| 项目 | 内容 |\n|---|---|\n"
@@ -996,7 +996,7 @@ def case_s3_default_start() -> tuple[bool, str]:
                "--guide", str(GUIDE), "--route-row", "其他",
                "--profile", "doc-authoring", "--batch", "s3b",
                "--task-root", str(root), "--output", str(root_tmp / "out.md"),
-               "--input", "00-文档编制工具/00-指南手册/00-文档编制作业指南.md:1-10"]
+               "--input", "00-文档编制工具/02-系统需求/00-文档编制作业指南.md:1-10"]
         r = run(cmd)
         ok = r.returncode == 0 and (root / "批次状态.json").is_file()
         return ok, f"rc={r.returncode} out={(r.stdout or r.stderr or '').strip()[:160]}"
@@ -1212,7 +1212,7 @@ def case_view_reading_rules() -> tuple[bool, str]:
     import 脚本底座 as B
     reg = B.load_rule_registry()
     rr = reg.get("review_rules") or {}
-    want = [{"file": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+    want = [{"file": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
              "clauses": "7.1、7.2、7.3、7.7"},
             {"file": "00-文档编制工具/05-实现方案/20-判据资料/07-规则集/03-规则集-代理审查.md",
              "clauses": "§3 至 §6、§11、§12"}]
@@ -1236,7 +1236,7 @@ def case_view_reading_rules() -> tuple[bool, str]:
                             for p, z in paths) for k in ("1", "2", "3"))
             has00 = has00 and any("15-判据摘录/00-文档编制作业指南/7.7.md" in p
                                   and ("§7.7" in z or "按等级三类审查" in z) for p, z in paths)
-            has00 = has00 and all("00-指南手册" not in p for p, _ in paths)
+            has00 = has00 and all("00-指南手册" not in p and "02-系统需求" not in p for p, _ in paths)
             if has03 and has00:
                 hits += 1
         return (r.returncode == 0 and all(oks) and len(steps) == 7 and hits == 7,

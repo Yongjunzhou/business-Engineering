@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """运行期封闭回归：静态扫描零命中；隔离正本后走完建卡、读写、五查、收工与门禁。
 
-静态扫描：运行期命令、钩子、底座与十二本清单的必读依据不得出现 00-指南手册 路径。
-隔离样例：临时把 00-指南手册 改名藏起，用模型 4.0 夹具跑 开工、取引句、写产出、
+静态扫描：运行期命令、钩子、底座与十二本清单的必读依据不得出现 01 至 04 设计正本路径。
+隔离样例：临时把 01 至 04 四层设计正本改名藏起，用模型 4.0 夹具跑 开工、取引句、写产出、
 五查、收工检查与门禁门；断言不因缺正本报错，且门禁的规则模型与追溯锚两项闭合。
 退出码：0 全过；1 有不符合。
 """
@@ -24,9 +24,10 @@ REPO = TOOL.parents[1]
 sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
 import 判据摘录  # noqa: E402
 
-GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md"
-GUIDE_DIR = REPO / "00-文档编制工具" / "00-指南手册"
-HIDDEN_DIR = REPO / "00-文档编制工具" / "00-指南手册.__closure_hidden__"
+DESIGN_LAYERS = ("01-相关方需求", "02-系统需求", "03-系统架构", "04-概要设计")
+FORBIDDEN = ("00-指南手册",) + DESIGN_LAYERS
+HIDDEN_SUFFIX = ".__closure_hidden__"
+GUIDE = REPO / "00-文档编制工具" / "02-系统需求" / "00-文档编制作业指南.md"
 CMD = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口"
 ENGINE = TOOL / "10-运行程序" / "01-工作脚本" / "02-脚本实现"
 EXEC_ROOT = TOOL / "20-判据资料" / "04-步骤清单"
@@ -88,7 +89,7 @@ def check_static_scan() -> tuple[bool, str]:
             text = f.read_text(encoding="utf-8")
         except Exception:
             continue
-        if "00-指南手册" in text:
+        if any(x in text for x in FORBIDDEN):
             hits.append(f.name)
     manifests = [SRC4] + sorted(EXEC_ROOT.glob("*/03-执行清单.json"))
     bad_paths: list[str] = []
@@ -105,7 +106,7 @@ def check_static_scan() -> tuple[bool, str]:
         for req in reqs:
             total += 1
             rel = str(req.get("path") or "").replace("\\", "/")
-            if "00-指南手册" in rel or not rel.startswith("00-文档编制工具/05-实现方案/"):
+            if any(x in rel for x in FORBIDDEN) or not rel.startswith("00-文档编制工具/05-实现方案/"):
                 bad_paths.append(f"{mp.parent.name}:{rel}")
                 continue
             p = REPO / rel
@@ -126,7 +127,7 @@ def check_static_scan() -> tuple[bool, str]:
 
 
 def _entry_fixture() -> Path:
-    """造模型 4.0 开工夹具；依据登记指纹取摘录索引，不读 00-指南手册。"""
+    """造模型 4.0 开工夹具；依据登记指纹取摘录索引，不读设计正本。"""
     root = Path(tempfile.mkdtemp(prefix="closure-")).resolve()
     (root / "10-入口").mkdir()
     rec = 判据摘录.source_record(GUIDE)
@@ -151,7 +152,7 @@ def _entry_fixture() -> Path:
         "## 阶段产出表\n\n| 阶段 | 交付内容 | 存放位置 | 判定依据 | 证据材料 |\n"
         "|---|---|---|---|---|\n| 1 目的确立 | 题旨与依据 | 工作件 | 6.1 | 展示件 |\n\n"
         "## 依据登记\n\n| 文件名 | 版本 | 指纹 | 登记时间 |\n|---|---|---|---|\n"
-        f"| 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | 现行 | {fp} | 2026-12-22 |\n\n"
+        f"| 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | 现行 | {fp} | 2026-12-22 |\n\n"
         "## 等级登记\n\n| 项目 | 内容 |\n|---|---|\n"
         "| 质量等级 | 良好 |\n| 依据 | 测试 |\n| 确认人 | 测试人 |\n\n"
         "## 风险登记\n\n| 项目 | 内容 |\n|---|---|\n"
@@ -168,14 +169,20 @@ def _entry_fixture() -> Path:
 
 
 def check_isolated_flow() -> tuple[bool, str]:
-    """藏起 00-指南手册，跑通开工、读据、写产出、五查、收工与门禁。"""
-    if HIDDEN_DIR.exists() and not GUIDE_DIR.exists():
-        HIDDEN_DIR.rename(GUIDE_DIR)
+    """藏起 01 至 04 四层设计正本，跑通开工、读据、写产出、五查、收工与门禁。"""
+    design_root = REPO / "00-文档编制工具"
+    moved: list[tuple[Path, Path]] = []
+    for name in DESIGN_LAYERS:
+        src, dst = design_root / name, design_root / (name + HIDDEN_SUFFIX)
+        if dst.exists() and not src.exists():
+            dst.rename(src)
     root = _entry_fixture()
-    moved = False
     try:
-        GUIDE_DIR.rename(HIDDEN_DIR)
-        moved = True
+        for name in DESIGN_LAYERS:
+            src, dst = design_root / name, design_root / (name + HIDDEN_SUFFIX)
+            if src.exists():
+                src.rename(dst)
+                moved.append((src, dst))
         r_open = _run([CMD / "02-批次管理.py", "开工",
                        "--guide", GUIDE, "--route-row", "研究报告",
                        "--binding", BIND, "--profile", "doc-authoring",
@@ -219,7 +226,7 @@ def check_isolated_flow() -> tuple[bool, str]:
                        "--batch", "closure", "--no-09"])
         out_five = _out(r_five)
         ok_five = ("批次合计" in out_five and "Traceback" not in out_five
-                   and "00-指南手册" not in out_five and "指南不存在" not in out_five)
+                   and not any(x in out_five for x in FORBIDDEN) and "指南不存在" not in out_five)
         # 收工检查（Stop 钩子）
         payload = json.dumps({"session_id": "test", "cwd": str(root),
                               "hook_event_name": "Stop"}, ensure_ascii=False)
@@ -227,13 +234,14 @@ def check_isolated_flow() -> tuple[bool, str]:
                       cwd=root, input_text=payload)
         out_stop = _out(r_stop)
         ok_stop = (r_stop.returncode != 3 and "Traceback" not in out_stop
-                   and "指南不存在" not in out_stop and "00-指南手册" not in out_stop)
+                   and "指南不存在" not in out_stop
+                   and not any(x in out_stop for x in FORBIDDEN))
         # 门禁
         r_gate = _run([CMD / "09-收口维护.py", "门禁", "--task-root", root,
                        "--batch", "closure", "--manifest", EXEC_MANIFEST], timeout=180)
         out_gate = _out(r_gate)
         ok_gate = ("Traceback" not in out_gate and "指南不存在" not in out_gate
-                   and "00-指南手册" not in out_gate
+                   and not any(x in out_gate for x in FORBIDDEN)
                    and "规则模型未闭合" not in out_gate
                    and "追溯锚未闭合" not in out_gate
                    and ("门禁未通过" in out_gate or "门禁通过" in out_gate
@@ -244,8 +252,9 @@ def check_isolated_flow() -> tuple[bool, str]:
                   f"stop={r_stop.returncode} gate={r_gate.returncode}")
         return ok, detail
     finally:
-        if moved and HIDDEN_DIR.exists() and not GUIDE_DIR.exists():
-            HIDDEN_DIR.rename(GUIDE_DIR)
+        for src, dst in reversed(moved):
+            if dst.exists() and not src.exists():
+                dst.rename(src)
         shutil.rmtree(root, ignore_errors=True)
 
 

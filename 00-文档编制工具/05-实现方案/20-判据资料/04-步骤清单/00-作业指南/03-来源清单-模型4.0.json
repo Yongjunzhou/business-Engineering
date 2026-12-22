@@ -1,6 +1,6 @@
 {
   "guide": {
-    "path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+    "path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
     "fp": "8146b2fd",
     "lines": 1896,
     "section_anchor": ""
@@ -8,7 +8,7 @@
   "profile": "doc-authoring",
   "mode": "base",
   "model_version": "4.0",
-  "confirmed_at": "2026-12-22T11:46:52",
+  "confirmed_at": "2026-12-22T12:00:31",
   "confirmed_by": "用户",
   "kind": "来源清单",
   "count": 7,
@@ -264,7 +264,7 @@
       "gate": [
         "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+      "source": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
       "model_version": "4.0"
     },
     {
@@ -438,7 +438,7 @@
       "gate": [
         "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+      "source": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
       "model_version": "4.0"
     },
     {
@@ -626,7 +626,7 @@
       "gate": [
         "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+      "source": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
       "model_version": "4.0"
     },
     {
@@ -844,7 +844,7 @@
       "gate": [
         "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+      "source": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
       "model_version": "4.0"
     },
     {
@@ -1062,7 +1062,7 @@
       "gate": [
         "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+      "source": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
       "model_version": "4.0"
     },
     {
@@ -1309,7 +1309,7 @@
       "gate": [
         "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+      "source": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
       "model_version": "4.0"
     },
     {
@@ -1479,14 +1479,14 @@
       "gate": [
         "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+      "source": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
       "model_version": "4.0"
     }
   ],
   "inputs": [
     {
-      "path": "00-文档编制工具/00-指南手册/07-作业指南概要设计.md",
-      "fp": "9bf40b88",
+      "path": "00-文档编制工具/04-概要设计/07-作业指南概要设计.md",
+      "fp": "cb110c6b",
       "lines": 826,
       "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"
     }

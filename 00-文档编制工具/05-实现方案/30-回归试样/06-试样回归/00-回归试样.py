@@ -599,7 +599,7 @@ def check_rule_coverage() -> bool:
     head = ("| 文件路径 | 读到行号 | 指纹 | read_id | 原文引句 |\n"
             "|---|---|---|---|---|\n")
     import hashlib
-    gpath = TOOL.parent / "00-指南手册" / "00-文档编制作业指南.md"
+    gpath = TOOL.parent / "02-系统需求" / "00-文档编制作业指南.md"
     gtext = gpath.read_text(encoding="utf-8")
     glines = gtext.splitlines()
     gline = next(i for i, ln in enumerate(glines, 1)
@@ -610,9 +610,9 @@ def check_rule_coverage() -> bool:
                  if glines[i - 1].strip() and not glines[i - 1].lstrip().startswith("#"))
     qspan = f"{h53}-{h55 - 1}"
     gfp = hashlib.sha256(gpath.read_bytes()).hexdigest()[:8]
-    guide = (f"| 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {gline} | "
+    guide = (f"| 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | {gline} | "
              f"{gfp} | r1 | {glines[gline - 1]} |\n"
-             f"| 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {qspan} | "
+             f"| 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | {qspan} | "
              f"{gfp} | r4 | {glines[qline - 1]} |\n")
     hr1 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 7.1 机械核对"))
     hr_end = next(i for i, ln in enumerate(glines, 1) if ln.startswith("## 8 异常与记录"))
@@ -621,7 +621,7 @@ def check_rule_coverage() -> bool:
     r3 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 3 "))
     rpart2 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 第二部分"))
     rfp = hashlib.sha256(rpath.read_bytes()).hexdigest()[:8]
-    review = (f"| 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {hr1}-{hr_end - 1} | "
+    review = (f"| 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | {hr1}-{hr_end - 1} | "
               f"{gfp} | r4 | 审查规则 7.1 至 7.3、7.7 读据。 |\n"
               f"| 00-文档编制工具/05-实现方案/20-判据资料/07-规则集/03-规则集-代理审查.md | {r3}-{rpart2 - 1} | "
               f"{rfp} | r4 | 审查规则 03 号 §3 至 §6、§11、§12 读据。 |\n")
@@ -633,7 +633,7 @@ def check_rule_coverage() -> bool:
         "| P-01 | 写产出 | 7.4.4 | 产出.md | 7.4.4 | 主笔 |\n\n"
         "| 项目编号 | 输入文档 | 起止行 | 用途 | read_id |\n"
         "|---|---|---|---|---|\n"
-        f"| I-01 | 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | {gline} | "
+        f"| I-01 | 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | {gline} | "
         "本步判据 | r1 |\n", encoding="utf-8")
     r_bad = run([str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"), "承重件核对",
                  "--task-root", str(tmp), "--step-dir", str(step)])
