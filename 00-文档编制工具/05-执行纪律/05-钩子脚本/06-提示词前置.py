@@ -3,10 +3,9 @@
 """提示词前置：每次提交记录原话，按当前状态注入内容。
 
 活动批次：注入步骤卡，并跑入口预检（五查；有承重句表与成品时再跑 证据核对 承重句签收）。
-无活动批次：本机制只在用户明确说明依据作业指南编制文档时启用，例如「依据作业指南编制xxx」。
-合此条件时记原话、写工作区基线并记机制启用，交主模型运行 `批次管理 拟案` 拟确认卡、
-交用户答复；确认后回「是」查七件开工，回「不是」清状态。其他原话不启用本机制：
-不记待拟案、不写基线、不拦仓库文件写入、也不做事后对账。
+无活动批次：钩子只记原话（待拟案）供主模型读取，不判语义；是否要求按作业指南编制文档由主模型判断，
+主模型判是则运行 `批次管理 拟案`，拟案登记机制启用并出确认卡，交用户答复；
+确认后回「是」查七件开工，回「不是」清状态。用户答「不是」或没有待确认案时清机制启用状态。
 
 整场会话每一轮都注入文风提示块与对话要求，不分是否有活动批次、也不分是否依据作业指南编制文档。
 
@@ -27,10 +26,9 @@ from 脚本底座 import ROOT  # noqa: E402
 import 模型30  # noqa: E402
 from 提示词模型 import (  # noqa: E402
     AFFIRM, DENY, NON_USER_NOTICE, check_seven, clear_mechanism_state,
-    clear_pending, is_guide_authoring_trigger, list_binding_ids,
-    precheck_active, read_approved_list, read_pending, record_prompt,
-    start_batch, task_root_from, write_analysis_pending, write_approved_list,
-    write_mechanism_state, write_workspace_baseline,
+    clear_pending, precheck_active, read_approved_list, read_pending,
+    record_prompt, start_batch, task_root_from, write_analysis_pending,
+    write_approved_list,
 )
 
 
@@ -85,20 +83,9 @@ def main() -> int:
     except Exception:
         st = {}
     if not st.get("active"):
-        if is_guide_authoring_trigger(raw_prompt):
-            write_mechanism_state(sid, raw_prompt)
-            write_analysis_pending(data)
-            write_workspace_baseline(sid)
-            print("入口预检：检测到依据作业指南编制文档的请求，本机制已启用。")
-            print("【给模型】先分析用户这句话要编制的文档、类型绑定（可用："
-                  + "、".join(list_binding_ids()) + "；或「其他」）、质量等级与材料，再运行：")
-            print("python 00-文档编制工具/05-执行纪律/01-工作脚本/01-命令入口/02-批次管理.py "
-                  "拟案 --type <绑定 id 或 其他> --level <等级> --doc <文档路径>")
-            print("然后把该命令输出的确认卡原样复述给用户，等用户答复后再继续；不得先写文件或开工。")
-            if pend and pend.get("session_id") == sid:
-                print("【给模型】已有待确认案（.ai-agent/work/.运行态/开工确认.json）；"
-                      "若这句话是改项，按原案与新说法重新拟案，不得直接开工。")
-            return 0
+        # 语义由主模型判：钩子只记原话供 拟案 读取（--prompt 缺省由此取），不判是否启用本机制；
+        # 拟案登记时写机制启用状态与工作区基线，用户答「是」开工、答「不是」清状态。
+        write_analysis_pending(data)
         if not (pend and pend.get("session_id") == sid) and not (read_approved_list().get("files")):
             clear_mechanism_state()
         return 0

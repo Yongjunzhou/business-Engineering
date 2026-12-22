@@ -1315,18 +1315,17 @@ def _main_拟案() -> int:
     from 提示词模型 import (
         confirmation_card, clear_analysis_pending, list_binding_ids,
         read_analysis_pending, resolve_binding_choice, write_pending,
+        write_mechanism_state, write_workspace_baseline,
     )
 
     pending_prompt = read_analysis_pending() or {}
     prompt = args.prompt.strip() or str(pending_prompt.get("prompt") or "")
     sid = args.session_id.strip() or str(pending_prompt.get("session_id") or "")
-    from 提示词模型 import is_guide_authoring_trigger
     if not prompt:
         print("无待拟案原话：先由提示词前置钩子记下原话，或传 --prompt")
         return 2
-    if not is_guide_authoring_trigger(prompt):
-        print("本机制只在用户明确说明依据作业指南编制文档时启用，如「依据作业指南编制xxx」；其他情况不用。")
-        return 2
+    # 提示词语义由主模型判：拟案不再拿句式正则拦原话（2026-12-22 用户定）。
+    # 拟案登记即启用本会话机制并取工作区基线，用户答「是」才开工。
     kind = str(args.kind or "编制").strip()
     if kind == "维护":
         raw = str(args.files or "").replace("；", ";").replace("，", ";").replace("、", ";").replace(",", ";")
@@ -1348,6 +1347,9 @@ def _main_拟案() -> int:
         if not args.dry_run:
             write_pending(rec)
             clear_analysis_pending()
+            if sid:
+                write_mechanism_state(sid, prompt)
+                write_workspace_baseline(sid)
         print("入口预检：检测到工具/规则维护申请。")
         print("是否批准按下列清单修改文件？")
         print("性质：维护")
@@ -1425,6 +1427,9 @@ def _main_拟案() -> int:
     if not args.dry_run:
         write_pending(rec)
         clear_analysis_pending()
+        if sid:
+            write_mechanism_state(sid, prompt)
+            write_workspace_baseline(sid)
     print(confirmation_card(rec))
     return 0
 

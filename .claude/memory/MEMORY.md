@@ -4,7 +4,8 @@
 
 - [反馈：过程件不得合装](feedback-process-docs-never-merge.md) — 一步一件一文件；合装按严重偷懒；入口矩阵与分件核对三时点跑
 - [反馈：开工确认卡给用户看见并问是否严格按照指南运行](feedback-confirm-card-visible-question.md) — systemMessage 与 additionalContext 双发；看见提示才回答
-- [反馈：本机制只在明确说依据作业指南编制文档时启用](feedback-guide-reference-triggers-confirm-card.md) — 如「依据作业指南编制xxx」；其他情况不拟案、不拦写入、不对账
+- [反馈：提示词语义归主模型判](feedback-trigger-semantics-ai-judged.md) — 依据、使用、按照作业指南同义；钩子只记原话不判语义，拟案不拿正则拦原话（取代 12-18 收窄口径）
+- [反馈：规则分层（架构清单／落地方案／执行纪律）](feedback-split-principle-single-home.md) — 下层服从上层；一事只写一层，别处不复述不留指针；已落 P-13 与 07 号 §6.5.1
 - [反馈：各阶段结束交专家审核后再进下一阶段](feedback-stage-expert-review.md) — 独立审核子代理只审不写；必改项改完再续阶段
 - [待办：语义毒样真实批次](pending-semantic-poison.md) — RL-8 不再红线；批 6 用 08 语义出题跑通留凭证
 - [留待：工作项模型 v1.1](pending-work-item-v11.md) — D-08 编辑型审阅型接入模型 4.0 与跨机包导入暂不立项

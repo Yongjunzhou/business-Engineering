@@ -135,7 +135,7 @@ def _prefill_review_plan(text: str, state: dict, manifest: dict | None) -> str:
     except Exception:
         return text
     step_id = str(state.get("current_step") or "")
-    merged = 模型30.rule_review_merged_for_step(step_id, state=state)
+    merged = 模型30.rule_review_route_plan_for_step(step_id, state=state)
     if not merged:
         return text
     route_rows, route_ids = [], []

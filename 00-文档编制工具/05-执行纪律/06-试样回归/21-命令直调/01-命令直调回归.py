@@ -103,7 +103,7 @@ def main() -> int:
     print(("PASS  " if ok_ref else "FAIL  ") + "文风量尺 内部证据标注 检出与放行")
     if not ok_ref:
         bad += 1
-    # 拟案：只在原话明确说依据作业指南编制文档时启用；类型说法校验绑定，未知类型必拒
+    # 拟案：语义由主模型判，不再拿句式正则拦原话；类型说法校验绑定，未知类型必拒
     r_prop = run([CMD_DIR / "02-批次管理.py", "拟案", "--dry-run",
                   "--type", "03-问题方案报告", "--level", "良好",
                   "--doc", "x.md", "--prompt", "依据作业指南编制测试文档"])
@@ -112,14 +112,14 @@ def main() -> int:
                       "--doc", "x.md", "--prompt", "依据作业指南编制测试文档"])
     r_prop_off = run([CMD_DIR / "02-批次管理.py", "拟案", "--dry-run",
                       "--type", "03-问题方案报告", "--level", "良好",
-                      "--doc", "x.md", "--prompt", "编制一份测试文档"])
+                      "--doc", "x.md", "--prompt", "使用文档编制作业指南，编制一份测试文档"])
     ok_prop = (r_prop.returncode == 0
                and "入口预检：检测到依据指南编制文档的任务" in r_prop.stdout
                and "类型绑定：03-问题方案报告" in r_prop.stdout
                and r_prop_bad.returncode == 2
                and "找不到类型绑定" in r_prop_bad.stdout
-               and r_prop_off.returncode == 2
-               and "本机制只在用户明确说明依据作业指南编制文档时启用" in r_prop_off.stdout)
+               and r_prop_off.returncode == 0
+               and "入口预检：检测到依据指南编制文档的任务" in r_prop_off.stdout)
     print(("PASS  " if ok_prop else "FAIL  ") + "批次管理 拟案 校验与出卡")
     if not ok_prop:
         bad += 1

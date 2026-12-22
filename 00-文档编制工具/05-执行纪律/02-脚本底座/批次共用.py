@@ -181,7 +181,11 @@ def _grade_stop_gate_v4(st: dict, data: dict, manifest: dict, cur: str) -> str:
                evidence=nonce, round=1, stop_id=sid,
                agenda_fp=str(agenda.get("fp") or ""),
                agenda_items=len(unclosed_items(agenda)))
-    return (f"步 {cur} 是{st.get('grade', '')}级{typ}，已发停点卡 {card}；"
+    hint = ""
+    if not agenda.get("exists"):
+        hint = (f"；主笔尚未交停点议单：先写 {step_dir.name}/停点议单.md，"
+                "再运行 批次管理 发卡 重出本卡，卡面议单指针与议项数随之更新")
+    return (f"步 {cur} 是{st.get('grade', '')}级{typ}，已发停点卡 {card}{hint}；"
             f"等确认人答复或签字，未签不发下一卡。")
 
 

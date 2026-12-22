@@ -81,8 +81,8 @@ META_Q = re.compile(
 META_ASK = re.compile(
     r"(怎么|为什么|为何|怎么没有|没有提示|是不是|是否|有没有|怎么办)")
 
-# 本机制只在用户明确说明依据作业指南编制文档时启用，例如「依据作业指南编制xxx」；
-# 其他说法（依据别的手册、单说编制文档、普通修订）不启用。
+# 提示词是否在要求「按作业指南编制文档」，2026-12-22 用户定归主模型判语义，钩子与拟案都不拿它拦截；
+# 这条正则只作句式提示留档，不是启用门槛；「依据、使用、按照作业指南」等类似说法同义。
 EXPLICIT_GUIDE_TRIGGER = re.compile(
     r"(?:依据|根据|按照|遵照|参照|依照|按|照|依)\s*"
     r"(?:00\s*号\s*|00-)?[《【]?\s*(?:文档编制)?作业指南(?:\.md)?\s*[》】]?"
@@ -259,7 +259,7 @@ def read_approved_list() -> dict:
 
 
 def write_mechanism_state(session_id: str = "", prompt: str = "") -> dict:
-    """记下本会话已由「依据作业指南编制文档」原话启用本机制。"""
+    """记下本会话已由拟案登记启用本机制：主模型判语义提出，拟案写入，用户答「是」才开工。"""
     rec = {
         "session_id": str(session_id or ""),
         "prompt_sha": hashlib.sha256(str(prompt or "").encode("utf-8")).hexdigest()[:16],
@@ -292,13 +292,13 @@ def clear_mechanism_state() -> None:
 
 
 def mechanism_enabled(session_id: str) -> bool:
-    """本机制只在用户明确说依据作业指南编制文档后、且只对该会话启用。"""
+    """本机制在拟案登记后、只对该会话启用；用户答「不是」或过期即清。"""
     rec = read_mechanism_state()
     return bool(rec) and str(rec.get("session_id") or "") == str(session_id or "")
 
 
 def is_guide_authoring_trigger(prompt: str) -> bool:
-    """用户原话明确说依据作业指南编制文档，如「依据作业指南编制xxx」。"""
+    """旧句式提示：仅作启发，不作启用门槛；判语义归主模型（2026-12-22 用户定）。"""
     return bool(EXPLICIT_GUIDE_TRIGGER.search(clean_prompt(prompt)))
 
 

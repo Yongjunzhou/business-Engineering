@@ -146,16 +146,9 @@ def rule_review_views_for_step(step_id, state: dict | None = None,
     return list((data.get("rule_review_views") or {}).get(anchor, []) or [])
 
 
-def rule_review_merged_for_step(step_id, state: dict | None = None,
-                                step: dict | None = None) -> list[dict]:
-    """本步规则复核合并路：按 04-质量等级.json 的 rule_review_merged_routes 取，无则按旧单视图回退。"""
-    data = load_quality_policy()
-    anchor = stage_anchor_for_step(state, step_id, step)
-    if not anchor:
-        anchor = str(step_id or "")
-    merged = (data.get("rule_review_merged_routes") or {}).get(anchor)
-    if isinstance(merged, list) and merged:
-        return [dict(x) for x in merged if isinstance(x, dict)]
+def rule_review_route_plan_for_step(step_id, state: dict | None = None,
+                                    step: dict | None = None) -> list[dict]:
+    """本步规则复核路：按视图分路，一路一视图，路次取 rule_review_routes 登记（C1、C2、C3）。"""
     out = []
     for vid in rule_review_views_for_step(step_id, state=state, step=step):
         route = rule_review_route_for_view(vid)
@@ -1100,12 +1093,12 @@ def _validate_view_plan(info: dict) -> list[str]:
 
 
 def _validate_rule_views(state: dict, routes: list[dict]) -> list[str]:
-    """新口径规则复核路校验：按阶段的合并路核视图集、动作集、条数与路次。"""
+    """规则复核路校验：按视图分路核视图、动作集、条数与路次（一路一视图，路次与视图对应）。"""
     errs: list[str] = []
     step_id = str(state.get("current_step") or "")
-    merged = rule_review_merged_for_step(step_id, state=state)
+    plan = rule_review_route_plan_for_step(step_id, state=state)
     exp_by_route = {str(g.get("route") or "").upper(): [str(v) for v in (g.get("views") or [])]
-                    for g in merged}
+                    for g in plan}
     seen: set[str] = set()
     for r in routes:
         if r.get("class") != RULE_REVIEW_CLASS:
@@ -1138,12 +1131,12 @@ def _validate_rule_views(state: dict, routes: list[dict]) -> list[str]:
             allowed |= aids
             all_actions |= set((rset.get("actions") or {}).keys())
         if r.get("checks") is not None and int(r["checks"]) != total:
-            errs.append(f"路 {r.get('route')} 检查项数 {r['checks']} 与合并视图动作数 {total} 不符")
+            errs.append(f"路 {r.get('route')} 检查项数 {r['checks']} 与视图动作数 {total} 不符")
         for aid in (r.get("action_ids") or []):
             if aid not in all_actions:
                 errs.append(f"路 {r.get('route')} 动作编号不存在：{aid}")
             elif aid not in allowed:
-                errs.append(f"路 {r.get('route')} 动作编号 {aid} 不在合并视图动作表里")
+                errs.append(f"路 {r.get('route')} 动作编号 {aid} 不在该视图动作表里")
     if uses_quality_policy(state) and RULE_REVIEW_CLASS in stage_review_classes(state):
         for route in exp_by_route:
             if route not in seen:
@@ -1202,8 +1195,6 @@ def validate_review_plan(state: dict, plan_info: dict | None = None,
     for cls in single_classes:
         sub = [r for r in routes if r["class"] == cls]
         if len(sub) == 1:
-            if cls == RULE_REVIEW_CLASS and len(sub[0].get("view_ids") or []) > 1:
-                continue
             m = re.search(r"单路理由[\s\S]{0,800}", text)
             reason_txt = m.group(0) if m else ""
             reason_ok = (bool(m) and "不适用" not in reason_txt.split("\n")[0]
@@ -1898,6 +1889,7 @@ def next_review_instruction(state: dict, prefix: str = "") -> str:
         f"    路次: {target['route']}",
         f"    任务根: {task_root}",
         f"    目标: {target_path}",
+        f"    被审件指纹: {state.get('snapshot_fp') or ''}",
         f"    回执: {receipt}",
     ]
     if vids:
@@ -1913,7 +1905,8 @@ def next_review_instruction(state: dict, prefix: str = "") -> str:
         f"    拆分方案: {info.get('path') or ''}",
         "",
         "按拆分方案本路输入行段、判据与检查项起子代理审查；回执只由该子代理写，不改被审件；"
-        "回执照 D-5-3 同一模板写全（类别栏区分各类），agent_id 栏留空由收工钩子回填。",
+        "回执照 D-5-3 同一模板写全（类别栏区分各类）；被审件指纹栏逐字填上面「被审件指纹」的八个字符，"
+        "不加前缀；agent_id 栏留空由收工钩子回填。",
     ]
     if vids:
         for vid in vids:
