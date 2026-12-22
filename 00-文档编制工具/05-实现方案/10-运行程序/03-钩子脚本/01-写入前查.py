@@ -394,6 +394,8 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
         for d in root.iterdir():
             if (d.is_dir() and d.resolve() != step_dir
                     and (d / "路由卡.md").is_file() and is_under(target, d)):
+                if superseded(root, d.name, target):
+                    continue
                 return deny(f"非焦点工作项：{d.name}；焦点是 {ws.get('focus')}")
     if target.name in PROTECTED:
         return deny(f"受保护文件，不许直写：{target.name}")
@@ -441,6 +443,9 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
         rc = v3_write_gate(target, st, root, state_path, step_dir, is_subagent)
         if rc != 0:
             return rc
+    for d in root.iterdir():
+        if d.is_dir() and is_under(target, d) and superseded(root, d.name, target):
+            return 0
     return deny(f"路径锁：当前步 {st.get('current_step')}，"
                 f"只许写 {step_dir}、临时/ 与管理目录；"
                 f"要按次豁免，请确认人答同意、好、OK 或继续。")

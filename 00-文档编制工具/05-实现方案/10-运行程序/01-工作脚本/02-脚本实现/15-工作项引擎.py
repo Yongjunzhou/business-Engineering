@@ -482,6 +482,40 @@ def 收口(args) -> int:
         if not done:
             print("收口前没有本工作项的 done 提交；先 批次管理 提交 --whole 再收口")
             return 1
+        evp = root / "取证事件.jsonl"
+        last_ev: dict[str, str] = {}
+        if evp.is_file():
+            for rec in Ledger(evp).load():
+                if rec.get("event") not in ("write", "publish"):
+                    continue
+                f = rec.get("file") or rec.get("document") or rec.get("out")
+                if not f:
+                    continue
+                fp0 = str(rec.get("fp") or rec.get("version") or "")
+                pp = Path(str(f))
+                pp = pp.resolve() if pp.is_absolute() else (root / pp).resolve()
+                try:
+                    rel = pp.relative_to(root.resolve()).as_posix()
+                except Exception:
+                    continue
+                last_ev[rel] = fp0
+        skip_names = {"路由卡.md", "停点卡.md", "停点议单.md", "停点动作清单.md", "形式关回执.md", "入口文件.md"}
+        skip_dirs = {"临时", "读据快照", "90-停点清单", "快照", "过程末审核", "审查回执", "执行单回执"}
+        bad_files = []
+        for pmd in sorted(root.rglob("*.md")):
+            rel = pmd.relative_to(root).as_posix()
+            parts = set(rel.split("/"))
+            if parts & skip_dirs or pmd.name in skip_names:
+                continue
+            try:
+                cur = sha8(pmd)
+            except Exception:
+                continue
+            if last_ev.get(rel) != cur:
+                bad_files.append(f"{rel}（现行 {cur}，事件 {last_ev.get(rel) or '无'}）")
+        if bad_files:
+            print("收口前发现无事件改动（现行指纹与最后写/发事件不符）：\n- " + "\n- ".join(bad_files))
+            return 1
     cproblem = _confirmer_problem(args.confirmer.strip())
     if cproblem:
         print("收口须实名确认人：" + cproblem)
