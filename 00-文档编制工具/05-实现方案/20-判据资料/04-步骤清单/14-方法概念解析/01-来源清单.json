@@ -1,0 +1,532 @@
+{
+  "guide": {
+    "path": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md",
+    "fp": "9c6aae88",
+    "lines": 188,
+    "section_anchor": "b9a86e4e"
+  },
+  "profile": "doc-authoring",
+  "mode": "base",
+  "model_version": "3.0",
+  "confirmed_at": "2026-12-21T21:30:22",
+  "confirmed_by": "用户",
+  "kind": "类型来源清单",
+  "count": 13,
+  "steps": [
+    {
+      "id": "步1-1",
+      "name": "定题、问作者与原料阅读",
+      "action": "读风格范例 14 号七段，取技法",
+      "inputs": [
+        "用户提示词、原料库"
+      ],
+      "outputs": [
+        "研读记录（含题目与作者问答）"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 14,
+        "quote": "定题、问作者与原料阅读",
+        "clause": "00 号 6.1 前置 题目确定与原料阅读；10 号 5.1",
+        "anchor": "",
+        "refs": [
+          "5.1"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、研读记录、run_id（步骤层：证据核对 读据核对）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步1-1",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步1-3",
+      "name": "目的与目标",
+      "action": "写误用现象表，记原话、场合与代价",
+      "inputs": [
+        "1.1 研读记录"
+      ],
+      "outputs": [
+        "误用现象表、目的与目标"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 15,
+        "quote": "目的与目标",
+        "clause": "00 号 6.1 步骤 1-2 目的与目标；10 号 5.1",
+        "anchor": "",
+        "refs": [
+          "5.1"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、目的文档、run_id（步骤层：五查总跑 总跑）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步1-3",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步1-5",
+      "name": "内容概要与读者问题",
+      "action": "写解析问题清单，逐条可判是否",
+      "inputs": [
+        "1.4 主线与气脉"
+      ],
+      "outputs": [
+        "内容概要、读者问题、解析问题清单"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 16,
+        "quote": "内容概要与读者问题",
+        "clause": "00 号 6.1 步骤 1-4 内容概要与读者问题；10 号 5.1",
+        "anchor": "",
+        "refs": [
+          "5.1"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、概要文档、run_id（步骤层：五查总跑 总跑）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步1-5",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步1-6",
+      "name": "架构所指与架构清单",
+      "action": "写解析对象与边界表，作架构清单的第四张表；写依据集初稿",
+      "inputs": [
+        "1.3、1.5"
+      ],
+      "outputs": [
+        "架构清单、解析对象与边界表、依据集初稿"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 17,
+        "quote": "架构所指与架构清单",
+        "clause": "00 号 6.1 步骤 1-5 架构所指与架构清单；02 号规则集",
+        "anchor": "",
+        "refs": [],
+        "anchor_missing": true
+      },
+      "evidence": "读据、清单文档、run_id（步骤层：证据核对 事实句核对）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步1-6",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步2-2",
+      "name": "判定档次",
+      "action": "记依据集定稿，每条记级别、版本与条款范围",
+      "inputs": [
+        "2.1 点检表"
+      ],
+      "outputs": [
+        "点检表（判定列）、依据集定稿"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 40,
+        "quote": "判定档次",
+        "clause": "00 号 6.2 步骤 2-1 点检表；10 号 5.2",
+        "anchor": "",
+        "refs": [
+          "5.2"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、点检表、run_id（步骤层：结构核对 表结构核对）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步2-2",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步2-5",
+      "name": "承重句表",
+      "action": "登记每条误解的原话、出处与场合",
+      "inputs": [
+        "2.4 料单",
+        "权威文本"
+      ],
+      "outputs": [
+        "承重句表、误解出处登记"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 41,
+        "quote": "承重句表",
+        "clause": "00 号 6.2 步骤 2-3 承重句表；10 号 5.2",
+        "anchor": "",
+        "refs": [
+          "5.2"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、承重句表、run_id（步骤层：证据核对 读据核对）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步2-5",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步3-1",
+      "name": "框架条目",
+      "action": "把内容概要与解析问题归入六章；易混、误解、争议各归其位",
+      "inputs": [
+        "1.x、2.x 产出"
+      ],
+      "outputs": [
+        "框架条目、六章归位表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 61,
+        "quote": "框架条目",
+        "clause": "00 号 6.3 步骤 3-1 框架条目；10 号 5.3",
+        "anchor": "",
+        "refs": [
+          "5.3"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、框架件、run_id（步骤层：形式扫描 标题形式）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步3-1",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步4-4",
+      "name": "整篇重做",
+      "action": "按六章、概念六节、方法九节的判据写，逐章核对",
+      "inputs": [
+        "3.1 框架",
+        "4.3 次序"
+      ],
+      "outputs": [
+        "正文初稿、改动记录、正文章写法核对表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 80,
+        "quote": "整篇重做",
+        "clause": "00 号 6.4 步骤 4-3 正文整篇重做；10 号 5.4；4.3 至 4.9",
+        "anchor": "",
+        "refs": [
+          "5.4",
+          "4.3",
+          "4.9"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、初稿、run_id（步骤层：形式扫描 扫描覆盖）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步4-4",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步5-1",
+      "name": "概念清单",
+      "action": "写定义对照表，列本报告定义、标准定义、流派定义与采用理由",
+      "inputs": [
+        "4.x 正文",
+        "1.7 术语"
+      ],
+      "outputs": [
+        "概念清单、定义对照表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 99,
+        "quote": "概念清单",
+        "clause": "00 号 6.5 步骤 5-2 概念清单；10 号 5.5",
+        "anchor": "",
+        "refs": [
+          "5.5"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、清单、run_id（步骤层：五查总跑 总跑）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步5-1",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步5-3",
+      "name": "不一致分组",
+      "action": "写易混对比表、误解表与争议表",
+      "inputs": [
+        "5.1、5.2"
+      ],
+      "outputs": [
+        "易混对比表、误解表、争议表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 100,
+        "quote": "不一致分组",
+        "clause": "00 号 6.5 步骤 5-4 不一致清单；10 号 5.5；4.5 至 4.7",
+        "anchor": "",
+        "refs": [
+          "5.5",
+          "4.5",
+          "4.7"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、清单、run_id（步骤层：五查总跑 总跑）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步5-3",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步6-1",
+      "name": "名实检查",
+      "action": "写每章一句范围句",
+      "inputs": [
+        "4.x 正文",
+        "3.4 标题清单"
+      ],
+      "outputs": [
+        "名实检查表、范围句表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 122,
+        "quote": "名实检查",
+        "clause": "00 号 6.6 步骤 6-1 名实检查；10 号 5.6",
+        "anchor": "",
+        "refs": [
+          "5.6"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、检查表、run_id（步骤层：形式扫描 停点形式）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步6-1",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步6-9",
+      "name": "对表读数",
+      "action": "复算四项读数，写读数表",
+      "inputs": [
+        "6.6 处理表",
+        "范本"
+      ],
+      "outputs": [
+        "读数表、判留表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 123,
+        "quote": "对表读数",
+        "clause": "00 号 6.6 步骤 6-9 与范本比对读数；10 号 5.6",
+        "anchor": "",
+        "refs": [
+          "5.6"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、读数、run_id（步骤层：形式扫描 文风量尺）",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "全库、别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步6-9",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    },
+    {
+      "id": "步7-3",
+      "name": "提交与推送",
+      "action": "填验收单，随交付交出",
+      "inputs": [
+        "表达定稿",
+        "全部记录"
+      ],
+      "outputs": [
+        "验收单、提交记录"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 143,
+        "quote": "提交与推送",
+        "clause": "00 号 6.7 步骤 7-2 提交与推送；10 号 5.7",
+        "anchor": "",
+        "refs": [
+          "5.7"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "读据、验收单、run_id（步骤层：形式扫描 停点形式）",
+      "role": "主笔、确认人",
+      "stop": "最终验收",
+      "stop_point": "停",
+      "stop_type": "最终验收",
+      "stop_id": "S-步7-3",
+      "stop_condition": "",
+      "confirm_role": "确认人",
+      "stop_auth": "验收",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "步7-3",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/04-步骤清单/14-方法概念解析/02-步骤表源.md"
+    }
+  ]
+}

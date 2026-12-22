@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/05-钩子脚本/08-工具前置.py\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/10-运行程序/05-钩子脚本/08-工具前置.py\""
           }
         ]
       }
@@ -28,7 +28,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/05-钩子脚本/02-写入后查.py\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/10-运行程序/05-钩子脚本/02-写入后查.py\""
           }
         ]
       }
@@ -38,7 +38,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/05-钩子脚本/00-会话启动.py\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/10-运行程序/05-钩子脚本/00-会话启动.py\""
           }
         ]
       }
@@ -48,7 +48,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/05-钩子脚本/06-提示词前置.py\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/10-运行程序/05-钩子脚本/06-提示词前置.py\""
           }
         ]
       }
@@ -58,7 +58,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/05-钩子脚本/03-收工检查.py\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/10-运行程序/05-钩子脚本/03-收工检查.py\""
           }
         ]
       }
@@ -68,7 +68,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/05-钩子脚本/05-子代理收工.py\""
+            "command": "node \"$CLAUDE_PROJECT_DIR/.ai-agent/tools/run-hook.js\" \"$CLAUDE_PROJECT_DIR/00-文档编制工具/05-实现方案/10-运行程序/05-钩子脚本/05-子代理收工.py\""
           }
         ]
       }
