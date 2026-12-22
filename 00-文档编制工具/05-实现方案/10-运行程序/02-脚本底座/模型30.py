@@ -1926,6 +1926,16 @@ def _review_started_routes(state: dict, routes: list[dict], round_no: int) -> se
     return (started - done) & known
 
 
+def review_inflight_routes(state: dict, routes: list[dict] | None = None,
+                           round_no: int | None = None) -> set[str]:
+    """已起子代理、尚无 done 的路次；供收工检查在后台审查期间放行本轮。"""
+    if round_no is None:
+        round_no = int(state.get("review_round") or 1)
+    if routes is None:
+        routes = review_closure(state)["routes"]
+    return _review_started_routes(state, routes, round_no)
+
+
 def next_review_instruction(state: dict, prefix: str = "") -> str:
     """给出全部待办审查子代理的完整 Agent 调用参数；同批待起各路可同时起子代理。"""
     lines: list[str] = []

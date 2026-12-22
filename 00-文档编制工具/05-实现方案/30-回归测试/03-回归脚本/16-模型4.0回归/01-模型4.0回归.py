@@ -890,8 +890,20 @@ def case_stop_transition_steps345_v4() -> tuple[bool, str]:
                    and st.get("review_round") == 1 and "下一路审查调用" in (r.stderr or "")
                    and "同批待起审查 4 路" in (r.stderr or "")
                    and "路次 P1" in (r.stderr or "") and "路次 Q2" in (r.stderr or ""))
-            ok = ok and one
-            details.append(f"{step}:{r.returncode}/{st.get('phase')}")
+            # 四路均已起子代理待回执时，收工检查放行本轮，不重复催派也不锁死回合
+            led = root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+            led.parent.mkdir(parents=True, exist_ok=True)
+            led.write_text("".join(json.dumps({
+                "event": "start", "route": rt, "round": 1, "mode": "单件",
+                "task_root": str(root), "agent_id": f"a-{rt}", "ts": "2026-12-22 10:00:00"},
+                ensure_ascii=False) + "\n" for rt in ("P1", "P2", "Q1", "Q2")),
+                encoding="utf-8")
+            r_in = run([HOOK03], input=json.dumps({**payload, "cwd": str(root)}),
+                       cwd=str(root))
+            two = (r_in.returncode == 0 and "后台运行" in (r_in.stderr or "")
+                   and "P1" in (r_in.stderr or ""))
+            ok = ok and one and two
+            details.append(f"{step}:{r.returncode}/{st.get('phase')}/{r_in.returncode}")
         finally:
             shutil.rmtree(root, ignore_errors=True)
     root, sd = _transition_fixture("3", precheck=True)
