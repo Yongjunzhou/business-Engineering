@@ -20,7 +20,7 @@ import sys
 import difflib
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "05-执行纪律" / "02-脚本底座"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "05-实现方案" / "02-脚本底座"))
 import 规则集视图  # noqa: E402
 
 ACTION_COLS = ('执行动作', '这一条查什么')

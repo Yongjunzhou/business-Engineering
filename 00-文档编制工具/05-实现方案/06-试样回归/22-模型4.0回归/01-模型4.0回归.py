@@ -1,0 +1,1464 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""模型 4.0 回归：三层颗粒度、46 步来源清单、六类步骤、旧批隔离与负样。
+
+用法：
+    python 00-文档编制工具/05-实现方案/06-试样回归/22-模型4.0回归/01-模型4.0回归.py
+"""
+from __future__ import annotations
+
+import json
+import hashlib
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+TOOL = BASE.parents[1]
+REPO = TOOL.parents[1]
+PARSE13 = TOOL / "01-工作脚本" / "01-命令入口" / "01-清单接入.py"
+BIND11 = TOOL / "01-工作脚本" / "01-命令入口" / "11-类型绑定.py"
+GUIDE = REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md"
+SRC4 = TOOL / "04-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
+SRC3 = TOOL / "04-步骤清单" / "00-作业指南" / "01-来源清单-模型3.0.json"
+SRC2 = TOOL / "04-步骤清单" / "00-通用清单.json"
+BIND_DIR = TOOL / "03-判据参数" / "13-类型绑定"
+EXEC_ROOT = TOOL / "04-步骤清单"
+EXPECTED_PER = [9, 4, 5, 7, 8, 9, 4]
+SIX_TYPES = ["内容生成", "过程审查", "文档审查", "规则复核", "决策确认", "机械核对"]
+ROLE_ALLOWED = {"主笔", "主笔派助力代理", "读者", "工具与钩子", "独立审查会话"}
+SRC4_REL = "04-步骤清单/00-作业指南/03-来源清单-模型4.0.json"
+SRC3_REL = "04-步骤清单/00-作业指南/01-来源清单-模型3.0.json"
+SRC3_FP = "5022317b"
+SRC2_FP = "5be6e258"
+
+sys.path.insert(0, str(TOOL / "02-脚本底座"))
+from 脚本底座 import (  # noqa: E402
+    execution_hash_files, manifest_path_for, parse_tables, sha8,
+)
+import 模型30  # noqa: E402
+
+
+def run(args, **kw):
+    return subprocess.run([sys.executable] + [str(x) for x in args],
+                          capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", timeout=120, **kw)
+
+
+def _src4() -> dict:
+    return json.loads(SRC4.read_text(encoding="utf-8")) if SRC4.is_file() else {}
+
+
+def _norm_sha8(p: Path) -> str:
+    """按 LF 归一后的字节求指纹，换行检出差异不改结果。"""
+    return hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:8]
+
+
+def _subs(data: dict) -> list[dict]:
+    return [s for st in (data.get("steps") or []) for s in (st.get("substeps") or [])]
+
+
+def _cps(data: dict) -> list[dict]:
+    return [cp for st in (data.get("steps") or []) for cp in (st.get("checkpoints") or [])]
+
+
+def _bad_new_guide_text() -> str:
+    """缺检查点列的表C-1，按模型 4.0 解析须拒。"""
+    return (
+        "# 坏表头夹具\n\n"
+        "| 阶段 | 步骤号 | 步骤名称 | 产出与落点 | 判据 |\n"
+        "|---|---|---|---|---|\n"
+        "| 目的确立 | 1-1 | 内涵与道理 | 题旨与依据·题旨链的内涵与道理表 | 7.1·1-1 |\n"
+    )
+
+
+def case_source_list_47() -> tuple[bool, str]:
+    """1 来源清单：7 阶段 46 步 22 检查点，字段齐，一步一产出，非待读依据步骤。"""
+    if not SRC4.is_file():
+        return False, "缺 03-来源清单-模型4.0.json"
+    d = _src4()
+    steps = d.get("steps") or []
+    subs = _subs(d)
+    cps = _cps(d)
+    per = [len(st.get("substeps") or []) for st in steps]
+    ok = (d.get("model_version") == "4.0" and d.get("count") == 7
+          and len(steps) == 7 and len(subs) == 46 and len(cps) == 22
+          and per == EXPECTED_PER
+          and str((d.get("guide") or {}).get("fp") or "") == sha8(GUIDE)
+          and (d.get("guide") or {}).get("lines") == len(GUIDE.read_text(encoding="utf-8").splitlines())
+          and bool(str(d.get("confirmed_by") or "").strip()))
+    ok = ok and all(
+        s.get("id") and s.get("name") and s.get("checkpoint") and s.get("role")
+        and s.get("criteria_ref") and isinstance(s.get("outputs"), list)
+        for s in subs)
+    ok = ok and all(len(s.get("outputs") or []) == 1 for s in subs)
+    ok = ok and all("orig_steps" not in s for s in subs)
+    ok = ok and all("待读依据" not in str(s.get("name") or "")
+                    and s.get("id") not in ("待读依据", "研读记录") for s in subs)
+    ok = ok and all(st.get("name") not in ("待读依据", "研读记录") for st in steps)
+    ok = ok and len({str(cp.get("id")) for cp in cps}) == 22
+    return ok, f"mv={d.get('model_version')} steps={len(steps)} subs={len(subs)} cps={len(cps)} per={per}"
+
+
+def case_parse_47() -> tuple[bool, str]:
+    """2 解析表C-1 产出 7 阶段 46 步 22 检查点；现行 4.0 表显式 3.0 被拒。"""
+    tmp = Path(tempfile.mkdtemp(prefix="m40-parse-"))
+    try:
+        out = tmp / "m.json"
+        r = run([PARSE13, "解析", "--guide", GUIDE, "--profile", "doc-authoring",
+                 "--confirm", "--confirmer", "测试", "--out", out])
+        data = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
+        per = [len(st.get("substeps") or []) for st in (data.get("steps") or [])]
+        ok = (r.returncode == 0 and "步数 7" in (r.stdout or "")
+              and data.get("model_version") == "4.0"
+              and len(data.get("steps") or []) == 7
+              and len(_subs(data)) == 46 and len(_cps(data)) == 22
+              and per == EXPECTED_PER)
+        out3 = tmp / "m3.json"
+        r3 = run([PARSE13, "解析", "--guide", GUIDE, "--profile", "doc-authoring",
+                  "--model-version", "3.0", "--out", out3])
+        ok = ok and r3.returncode != 0 and not out3.exists()
+        return ok, f"rc={r.returncode} r3={r3.returncode} subs={len(_subs(data))} cps={len(_cps(data))}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def case_six_step_types() -> tuple[bool, str]:
+    """3 六类步骤表结构、六条统一句式与清单角色归属；待读依据不单列步骤。"""
+    text = GUIDE.read_text(encoding="utf-8")
+    t60 = None
+    for t in parse_tables(text):
+        hdr = "".join(t.get("header") or [])
+        if "类型" in hdr and "执行角色" in hdr:
+            t60 = t
+            break
+    types = [cells[0].strip() for _, cells in (t60["rows"] if t60 else [])]
+    ok = t60 is not None and types == SIX_TYPES
+    ok = ok and all(f"{i}. {name}：" in text for i, name in enumerate(SIX_TYPES, 1))
+    subs = _subs(_src4())
+    by_id = {str(s.get("id")): s for s in subs}
+    ok = ok and all(s.get("role") in ROLE_ALLOWED for s in subs)
+    ok = ok and (by_id.get("3-3") or {}).get("role") == "工具与钩子" \
+        and (by_id.get("1-9") or {}).get("role") == "读者" \
+        and (by_id.get("4-7") or {}).get("role") == "独立审查会话" \
+        and (by_id.get("5-8") or {}).get("role") == "主笔派助力代理"
+    ok = ok and "待读依据不是第七类" not in types and len(types) == 6
+    return ok, f"types={types}"
+
+
+def case_old_lists_kept() -> tuple[bool, str]:
+    """4 旧 3.0 与 2.0 清单保留且指纹未变；4.0 清单与旧批哈希集隔离。"""
+    ok = SRC3.is_file() and SRC2.is_file()
+    d3 = json.loads(SRC3.read_text(encoding="utf-8")) if SRC3.is_file() else {}
+    d2 = json.loads(SRC2.read_text(encoding="utf-8")) if SRC2.is_file() else {}
+    ok = (ok and d3.get("model_version") == "3.0" and d3.get("count") == 7
+          and d2.get("count") == 49 and "model_version" not in d2
+          and _norm_sha8(SRC3) == SRC3_FP and _norm_sha8(SRC2) == SRC2_FP)
+    f3 = {p.relative_to(TOOL).as_posix() for p in execution_hash_files("3.0")}
+    f2 = {p.relative_to(TOOL).as_posix() for p in execution_hash_files("2.0")}
+    f4 = {p.relative_to(TOOL).as_posix() for p in execution_hash_files("4.0")}
+    ok = (ok and SRC4_REL in f4 and SRC4_REL not in f3 and SRC4_REL not in f2
+          and SRC3_REL in f3 and SRC3_REL not in f4 and SRC3_REL not in f2
+          and "02-脚本底座/legacy20.py" in f2
+          and "02-脚本底座/legacy20.py" not in f3
+          and "02-脚本底座/legacy20.py" not in f4
+          and manifest_path_for(GUIDE).name == "03-来源清单-模型4.0.json"
+          and 模型30.is_v3({"model_version": "3.0"})
+          and 模型30.is_v3({"model_version": "4.0"})
+          and not 模型30.is_v3({"model_version": "2.0"}))
+    return ok, (f"3.0={_norm_sha8(SRC3) if SRC3.is_file() else '无'} 2.0={_norm_sha8(SRC2) if SRC2.is_file() else '无'} "
+                f"sets={len(f3)}/{len(f2)}/{len(f4)}")
+
+
+def case_audit_admission() -> tuple[bool, str]:
+    """5 清单审计零待办；00 作业指南与 10 报告手册执行清单准入通过。"""
+    r1 = run([PARSE13, "审计"])
+    out1 = r1.stdout or ""
+    ok1 = r1.returncode == 0 and "待办 0" in out1 and "现行 12" in out1
+    r2 = run([PARSE13, "准入", "--guide", GUIDE, "--manifest", SRC4])
+    ok2 = r2.returncode == 0 and "准入通过" in (r2.stdout or "")
+    m10 = EXEC_ROOT / "10-报告手册" / "03-执行清单.json"
+    r3 = run([PARSE13, "准入", "--guide", GUIDE, "--manifest", m10])
+    ok3 = r3.returncode == 0 and "准入通过" in (r3.stdout or "")
+    return ok1 and ok2 and ok3, f"audit={r1.returncode} adm00={r2.returncode} adm10={r3.returncode}"
+
+
+def case_bindings_and_drift() -> tuple[bool, str]:
+    """6 类型绑定 11/11 通过；source_list 版本漂移与缺确认人的负样被拦。"""
+    r = run([BIND11, "校验", "--all"])
+    out = r.stdout or ""
+    ok = r.returncode == 0 and out.count("[通过]") == 11
+    b09 = BIND_DIR / "09-报告手册.json"
+    d09 = json.loads(b09.read_text(encoding="utf-8")) if b09.is_file() else {}
+    ok = ok and str((d09.get("source_list") or {}).get("model_version")) == "3.0"
+    tmp = Path(tempfile.mkdtemp(prefix="m40-bind-"))
+    try:
+        bad = tmp / "09-报告手册.json"
+        d = json.loads(b09.read_text(encoding="utf-8"))
+        d["source_list"]["model_version"] = "4.0"
+        bad.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+        rb = run([BIND11, "校验", "--binding", bad])
+        ok = ok and rb.returncode != 0 and "model_version" in ((rb.stdout or "") + (rb.stderr or ""))
+        return ok, f"all={r.returncode} passed={out.count('[通过]')} drift={rb.returncode}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def case_ten_exec_lists() -> tuple[bool, str]:
+    """7 十类执行清单均由 4.0 基表重合成，指纹与绑定互认，路径为正斜杠。"""
+    ok = True
+    details = []
+    for b in sorted(BIND_DIR.glob("*.json")):
+        bd = json.loads(b.read_text(encoding="utf-8"))
+        step_dir = bd.get("step_list_dir") or ""
+        ep = TOOL / step_dir / "03-执行清单.json"
+        if not ep.is_file():
+            ok = False
+            details.append(f"缺 {step_dir}")
+            continue
+        d = json.loads(ep.read_text(encoding="utf-8"))
+        tb = d.get("type_binding") or {}
+        base = (d.get("binding") or {}).get("base") or {}
+        steps_now = d.get("steps") or []
+        subs_all = [s for st in steps_now for s in (st.get("substeps") or [])]
+        base_subs = [s for s in subs_all if s.get("source_kind") == "通用步骤"]
+        spec_subs = [s for s in subs_all if s.get("source_kind") == "特有步骤"]
+        want_spec = len(bd.get("placements") or [])
+        good = (d.get("model_version") == "4.0"
+                and str((d.get("guide") or {}).get("fp") or "") == sha8(GUIDE)
+                and base.get("fp") == sha8(GUIDE) and base.get("steps") == 7
+                and tb.get("binding_fp") == sha8(b)
+                and "\\" not in str(tb.get("binding_path") or "")
+                and len(steps_now) == 7
+                and [str(st.get("id")) for st in steps_now] == [str(i) for i in range(1, 8)]
+                and len(base_subs) == 46
+                and all(s.get("criteria_ref") and len(s.get("outputs") or []) == 1 for s in base_subs)
+                and len(spec_subs) == want_spec
+                and all(s.get("id", "").startswith("T-") and s.get("criteria_ref") for s in spec_subs))
+        if not good:
+            ok = False
+            details.append(step_dir)
+    return ok, "ten=" + ("ok" if ok else ",".join(details))
+
+
+def case_negatives() -> tuple[bool, str]:
+    """8 负样：坏表头、旧 3.0 表按 4.0 解析、篡改清单指纹均被拦。"""
+    tmp = Path(tempfile.mkdtemp(prefix="m40-neg-"))
+    try:
+        bad = tmp / "bad.md"
+        bad.write_text(_bad_new_guide_text(), encoding="utf-8")
+        out1 = tmp / "bad.json"
+        r1 = run([PARSE13, "解析", "--guide", bad, "--profile", "doc-authoring", "--out", out1])
+        ok1 = r1.returncode != 0 and not out1.exists()
+        old = tmp / "old-v3.md"
+        old.write_text(
+            "# 旧版\n\n| 步 | 步名 | 工序 |\n|---|---|---|\n"
+            "| 1 | 目的确立 | 1A 题旨与框架（1.1–1.5） |\n", encoding="utf-8")
+        out2 = tmp / "old4.json"
+        r2 = run([PARSE13, "解析", "--guide", old, "--profile", "doc-authoring", "--out", out2])
+        ok2 = r2.returncode != 0 and not out2.exists()
+        tampered = tmp / "03-来源清单-模型4.0.json"
+        d = _src4()
+        d["guide"]["fp"] = "deadbeef"
+        tampered.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
+        cl = SRC4.parent / "准入清单.json"
+        r3 = run([PARSE13, "准入", "--guide", GUIDE, "--manifest", tampered, "--checklist", cl])
+        ok3 = r3.returncode != 0 and "第七条" in ((r3.stdout or "") + (r3.stderr or ""))
+        return ok1 and ok2 and ok3, f"bad={r1.returncode} old4={r2.returncode} tamper={r3.returncode}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def case_gate_model4_review() -> tuple[bool, str]:
+    """9 收口门禁模型 4.0 分支：认本类审查回执与修改处置记录，不要求 reviewer 五查。"""
+    import importlib.util as _iu
+    p = TOOL / "01-工作脚本" / "02-脚本实现" / "09-收口维护引擎.py"
+    spec = _iu.spec_from_file_location("m09_gate", str(p))
+    m = _iu.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    tmp = Path(tempfile.mkdtemp(prefix="m40-gate-"))
+    try:
+        sd = tmp / "1"
+        (sd / "审查回执").mkdir(parents=True)
+        receipt = sd / "审查回执" / "C3-R1-审核回执.md"
+        receipt.write_text(
+            "# 规则复核回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+            "| 类别 | 规则复核 |\n| 轮次 | R1 |\n| 路次 | C3 |\n| 结论 | 不合格 |\n",
+            encoding="utf-8")
+        (sd / "生成说明.md").write_text(
+            "修改处置表：\n\n| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n"
+            "|---|---|---|---|---|\n| Q1 | C3 | 缺项 | 已补 | 产出行 1 |\n",
+            encoding="utf-8")
+        st = {"model_version": "4.0", "grade": "良好"}
+        ok0 = m._model4_step_review_problem(sd, st) == ""
+        receipt.unlink()
+        ok1 = "无规则复核审核回执" in m._model4_step_review_problem(sd, st)
+        receipt.write_text("# 规则复核回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+                           "| 类别 | 规则复核 |\n| 轮次 | R1 |\n| 路次 | C3 |\n| 结论 | 不合格 |\n",
+                           encoding="utf-8")
+        (sd / "生成说明.md").write_text("无修改处置表。\n", encoding="utf-8")
+        ok2 = "缺修改处置记录" in m._model4_step_review_problem(sd, st)
+        return ok0 and ok1 and ok2, f"ok={ok0}/{ok1}/{ok2}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _stop_fixture(root: Path, agenda: str | None = None) -> tuple[Path, Path]:
+    """搭一个模型 4.0 停点现场：批次状态为待答复停点卡，步目录内放结果件与可选议单。"""
+    sd = root / "1"
+    sd.mkdir(parents=True, exist_ok=True)
+    (sd / "内涵一页.md").write_text("# 内涵一页\n\n正文。\n", encoding="utf-8")
+    st = {"active": True, "batch": "B", "model_version": "4.0", "current_step": "1",
+          "step_dir": str(sd), "work_item": "W-1", "grade": "良好",
+          "card_kind": "停点卡", "stop_card_nonce": "abcd1234", "stop_state": "待答复",
+          "stop_round": 1, "stop_waiting": True, "stop_type": "中间停点",
+          "task_root": str(root)}
+    (root / "批次状态.json").write_text(
+        json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    if agenda is not None:
+        (sd / "停点议单.md").write_text(agenda, encoding="utf-8")
+    return root, sd
+
+
+AGENDA_NO = """# 停点议单
+
+| 项号 | 议项 | 类型 | 可选做法与代价 | 主笔倾向与理由 | 要确认人定的哪一处 | 状态 | 关闭凭据 |
+|---|---|---|---|---|---|---|---|
+| — | 无待议，理由：题旨与框架已在步 1-8 自检定过 | | | | | | |
+
+| 轮次 | 项号 | 确认人原话 | 主笔处置 | 改动处与指纹 | 时刻 |
+|---|---|---|---|---|---|
+| | | | | | |
+"""
+
+AGENDA_ITEM = """# 停点议单
+
+| 项号 | 议项 | 类型 | 可选做法与代价 | 主笔倾向与理由 | 要确认人定的哪一处 | 状态 | 关闭凭据 |
+|---|---|---|---|---|---|---|---|
+| P1 | 框架分三块还是两块 | 取舍 | 三块：层次清楚但显散；两块：紧凑但第三块要并入 | 倾向三块，层次顺 | 请定框架分几块 | 待议 | |
+
+| 轮次 | 项号 | 确认人原话 | 主笔处置 | 改动处与指纹 | 时刻 |
+|---|---|---|---|---|---|
+| | | | | | |
+"""
+
+
+def _run_batch(*args):
+    """调 02-批次管理.py 的子命令，返回完成结果。"""
+    return run([TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py", *args])
+
+
+def _confirm_stop(root: Path, sd: Path, nonce: str = "abcd1234"):
+    """按停点签署命令登记确认。"""
+    return _run_batch("确认", "--task-root", root, "--step-dir", sd, "--confirmer", "测试员",
+                      "--kind", "gate", "--stop-id", "S-1", "--nonce", nonce,
+                      "--artifact", "内涵一页.md", "--answer", "同意")
+
+
+def case_stop_agenda_required() -> tuple[bool, str]:
+    """10 停点审议单：缺议单拒签；写无待议并写理由可签，state 记已签，台账记停点闭合。"""
+    with tempfile.TemporaryDirectory(prefix="m40-stop1-") as td:
+        root, sd = _stop_fixture(Path(td))
+        r0 = _confirm_stop(root, sd)
+        ok0 = r0.returncode == 2 and "停点议单缺件" in (r0.stdout or "")
+        (sd / "停点议单.md").write_text(AGENDA_NO, encoding="utf-8")
+        r1 = _confirm_stop(root, sd)
+        st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        led = (root / "停点台账.jsonl").read_text(encoding="utf-8") if (root / "停点台账.jsonl").is_file() else ""
+        ok1 = r1.returncode == 0 and st.get("stop_state") == "已签" and "stop_close" in led
+        return ok0 and ok1, f"缺={r0.returncode} 签={r1.returncode} state={st.get('stop_state')}"
+
+
+def case_stop_discussion_rounds() -> tuple[bool, str]:
+    """11 停点讨论六步：待议不签、答复转待处置、未处置不回送、回送重出第二轮、二轮签闭。"""
+    with tempfile.TemporaryDirectory(prefix="m40-stop2-") as td:
+        root, sd = _stop_fixture(Path(td), AGENDA_ITEM)
+        r1 = _confirm_stop(root, sd)
+        ok1 = r1.returncode == 2 and "待议且未处置" in (r1.stdout or "")
+        r2 = _run_batch("答复", "--task-root", root, "--step-dir", sd, "--confirmer", "测试员",
+                        "--stop-id", "S-1", "--nonce", "abcd1234",
+                        "--answer", "两块，第三块并入第二块")
+        st2 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        ok2 = r2.returncode == 0 and st2.get("stop_state") == "待处置"
+        r3 = _confirm_stop(root, sd)
+        ok3 = r3.returncode == 2 and "待处置" in (r3.stdout or "")
+        r4 = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        ok4 = r4.returncode == 2 and "处置未填齐" in (r4.stdout or "")
+        txt = (sd / "停点议单.md").read_text(encoding="utf-8").replace(
+            "| | | | | | |",
+            "| 1 | P1 | 两块，第三块并入第二块 | 照改：按两块重排框架 | 框架与标题.md 行 12 指纹 a1b2c3d4 | 2026-12-20 10:00 |",
+            1)
+        (sd / "停点议单.md").write_text(txt, encoding="utf-8")
+        r5 = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        st5 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        card = (sd / "停点卡.md").read_text(encoding="utf-8") if (sd / "停点卡.md").is_file() else ""
+        ok5 = (r5.returncode == 0 and st5.get("stop_round") == 2
+               and st5.get("stop_state") == "待签" and "第 2 轮" in card
+               and "本轮处置" in card and "P1 照改" in card)
+        r6 = _confirm_stop(root, sd, nonce=str(st5.get("stop_card_nonce") or ""))
+        st6 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        led = [json.loads(x).get("event") for x in
+               (root / "停点台账.jsonl").read_text(encoding="utf-8").splitlines() if x.strip()]
+        ok6 = (r6.returncode == 0 and st6.get("stop_state") == "已签"
+               and "stop_reply" in led and "stop_reissue" in led and "stop_close" in led)
+        ok = ok1 and ok2 and ok3 and ok4 and ok5 and ok6
+        return ok, f"1={ok1} 2={ok2} 3={ok3} 4={ok4} 5={ok5} 6={ok6} r5={(r5.stdout or '')[:80]}"
+
+
+def case_stop_gate_v4_card() -> tuple[bool, str]:
+    """12 模型 4.0 停点卡带议单指针、议项数、轮次与停点状态；停点卡按待答复守住。"""
+    from 批次共用 import grade_stop_gate
+    with tempfile.TemporaryDirectory(prefix="m40-stop3-") as td:
+        root, sd = _stop_fixture(Path(td), AGENDA_ITEM)
+        st = {"task_root": str(root), "step_dir": str(sd), "current_step": "1",
+              "model_version": "4.0", "grade": "良好",
+              "stop_set": ["1"], "manifest": "", "work_item": "W-1", "batch": "B"}
+        msg = grade_stop_gate(st, {"session_id": "t"})
+        card = (sd / "停点卡.md").read_text(encoding="utf-8") if (sd / "停点卡.md").is_file() else ""
+        ok1 = ("已发停点卡" in msg and "停点议单.md" in card and "| 议项数 | 1 |" in card
+               and "| 本卡轮次 | 第 1 轮 |" in card and "| 停点状态 | 待答复 |" in card
+               and st.get("stop_state") == "待答复" and st.get("stop_round") == 1)
+        st["stop_state"] = "待处置"
+        msg2 = grade_stop_gate(st, {"session_id": "t"})
+        ok2 = "待处置" in msg2 and "发卡 回送" in msg2
+        return ok1 and ok2, f"1={ok1} 2={ok2} msg={(msg or '')[:60]} msg2={msg2[:60]}"
+
+
+def case_agenda_form_scan() -> tuple[bool, str]:
+    """13 议单形式扫描：正样零违规，坏状态与缺表头各被拦。"""
+    scan = TOOL / "01-工作脚本" / "01-命令入口" / "07-形式扫描.py"
+    with tempfile.TemporaryDirectory(prefix="m40-agenda-") as td:
+        good = Path(td) / "停点议单.md"
+        good.write_text(AGENDA_ITEM, encoding="utf-8")
+        r0 = run([scan, "议单形式", good])
+        bad = Path(td) / "坏状态.md"
+        bad.write_text(AGENDA_ITEM.replace("| 待议 |", "| 待办 |"), encoding="utf-8")
+        r1 = run([scan, "议单形式", bad])
+        miss = Path(td) / "缺表.md"
+        miss.write_text("# 停点议单\n\n空文件。\n", encoding="utf-8")
+        r2 = run([scan, "议单形式", miss])
+        ok = (r0.returncode == 0 and "0 处违规" in (r0.stdout or "")
+              and r1.returncode == 1 and "状态" in (r1.stdout or "")
+              and r2.returncode == 1 and "缺栏" in (r2.stdout or ""))
+        return ok, f"ok={r0.returncode} bad={r1.returncode} miss={r2.returncode}"
+
+
+AGENDA_TWO = """# 停点议单
+
+| 项号 | 议项 | 类型 | 可选做法与代价 | 主笔倾向与理由 | 要确认人定的哪一处 | 状态 | 关闭凭据 |
+|---|---|---|---|---|---|---|---|
+| P1 | 框架分三块还是两块 | 取舍 | 三块：层次清楚但显散；两块：紧凑但第三块要并入 | 倾向三块，层次顺 | 请定框架分几块 | 待议 | |
+| P2 | 案例放正文还是附录 | 请示 | 正文：读者顺手；附录：正文轻 | 倾向附录 | 请定案例位置 | 待议 | |
+
+| 轮次 | 项号 | 确认人原话 | 主笔处置 | 改动处与指纹 | 时刻 |
+|---|---|---|---|---|---|
+| | | | | | |
+"""
+
+AGENDA_CLOSED_ROW = """# 停点议单
+
+| 项号 | 议项 | 类型 | 可选做法与代价 | 主笔倾向与理由 | 要确认人定的哪一处 | 状态 | 关闭凭据 |
+|---|---|---|---|---|---|---|---|
+| — | 无待议，理由：P1 已在第 1 轮照改回送，见讨论记录表第 1 轮与停点台账 | | | | | | |
+
+| 轮次 | 项号 | 确认人原话 | 主笔处置 | 改动处与指纹 | 时刻 |
+|---|---|---|---|---|---|
+| 1 | P1 | 两块，第三块并入第二块 | 照改：按两块重排框架 | 框架与标题.md 行 12 指纹 a1b2c3d4 | 2026-12-20 10:00 |
+"""
+
+
+def case_agenda_unclosed_only() -> tuple[bool, str]:
+    """26 议单只列未闭议项：处置后移出并写无待议理由，卡议项数写 0（无待议），可签且停点台账记已闭项。"""
+    with tempfile.TemporaryDirectory(prefix="m40-stop4-") as td:
+        root, sd = _stop_fixture(Path(td), AGENDA_ITEM)
+        r2 = _run_batch("答复", "--task-root", root, "--step-dir", sd, "--confirmer", "测试员",
+                        "--stop-id", "S-1", "--nonce", "abcd1234",
+                        "--answer", "两块，第三块并入第二块")
+        (sd / "停点议单.md").write_text(AGENDA_CLOSED_ROW, encoding="utf-8")
+        r4 = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        st4 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        card = (sd / "停点卡.md").read_text(encoding="utf-8") if (sd / "停点卡.md").is_file() else ""
+        ok4 = (r4.returncode == 0 and st4.get("stop_round") == 2
+               and st4.get("stop_state") == "待签"
+               and "| 议项数 | 0（无待议） |" in card and "P1 照改" in card)
+        r5 = _confirm_stop(root, sd, nonce=str(st4.get("stop_card_nonce") or ""))
+        st5 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        closes = [json.loads(x) for x in
+                  (root / "停点台账.jsonl").read_text(encoding="utf-8").splitlines()
+                  if x.strip() and json.loads(x).get("event") == "stop_close"]
+        ok5 = (r5.returncode == 0 and st5.get("stop_state") == "已签"
+               and bool(closes) and closes[-1].get("closed_items") == ["P1"]
+               and closes[-1].get("items") == [])
+        ok = r2.returncode == 0 and ok4 and ok5
+        return ok, f"答复={r2.returncode} 回送={ok4} 签={r5.returncode} closed={closes[-1].get('closed_items') if closes else None}"
+
+
+def case_agenda_unclosed_count() -> tuple[bool, str]:
+    """27 议项数只计未闭项：两项一项移出、一项仍待议，卡议项数写 1，未闭未处置拒签。"""
+    with tempfile.TemporaryDirectory(prefix="m40-stop5-") as td:
+        root, sd = _stop_fixture(Path(td), AGENDA_TWO)
+        r2 = _run_batch("答复", "--task-root", root, "--step-dir", sd, "--confirmer", "测试员",
+                        "--stop-id", "S-1", "--nonce", "abcd1234",
+                        "--answer", "P1 按两块；P2 再看")
+        one_left = """# 停点议单
+
+| 项号 | 议项 | 类型 | 可选做法与代价 | 主笔倾向与理由 | 要确认人定的哪一处 | 状态 | 关闭凭据 |
+|---|---|---|---|---|---|---|---|
+| P2 | 案例放正文还是附录 | 请示 | 正文：读者顺手；附录：正文轻 | 倾向附录 | 请定案例位置 | 待议 | |
+
+| 轮次 | 项号 | 确认人原话 | 主笔处置 | 改动处与指纹 | 时刻 |
+|---|---|---|---|---|---|
+| 1 | P1 | P1 按两块 | 照改：按两块重排框架 | 框架与标题.md 行 12 指纹 a1b2c3d4 | 2026-12-20 10:00 |
+"""
+        (sd / "停点议单.md").write_text(one_left, encoding="utf-8")
+        r4 = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        st4 = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        card = (sd / "停点卡.md").read_text(encoding="utf-8") if (sd / "停点卡.md").is_file() else ""
+        ok4 = r4.returncode == 0 and "| 议项数 | 1 |" in card and st4.get("stop_state") == "待签"
+        r5 = _confirm_stop(root, sd, nonce=str(st4.get("stop_card_nonce") or ""))
+        ok5 = r5.returncode == 2 and "待议且未处置" in (r5.stdout or "")
+        ok = r2.returncode == 0 and ok4 and ok5
+        return ok, f"答复={r2.returncode} 回送={ok4} 拒签={ok5} r5={(r5.stdout or '')[:80]}"
+
+
+def _open_fixture(grade: str = "良好", *, drop_risk: bool = False,
+                  drop_stop: str = "") -> Path:
+    root = Path(tempfile.mkdtemp(prefix="v4-open-")).resolve()
+    (root / "10-入口").mkdir()
+    fp = hashlib.sha256(GUIDE.read_bytes()).hexdigest()[:8]
+    stops = {"良好": ["1", "7"], "优秀": ["1", "3", "7"]}[grade]
+    if drop_stop:
+        stops = [s for s in stops if s != drop_stop]
+    stop_rows = "\n".join(
+        f"| {s} | {'最终验收' if s == '7' else '中间停点'} | 停 | | 确认人 | 展示 | 无 | "
+        f"停点台账 | {'验收' if s == '7' else '关口'} | | |" for s in stops)
+    risk_row = "| 风险登记 | 见下表 风险登记 |\n" if not drop_risk else ""
+    risk_sec = "" if drop_risk else (
+        "## 风险登记\n\n| 项目 | 内容 |\n|---|---|\n"
+        "| 风险级 | 中 |\n| 依据 | 测试 |\n| 确认人 | 测试人 |\n\n")
+    (root / "10-入口" / "00-入口文件.md").write_text(
+        "# 入口文件\n\n## 表A-1 入口页\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+        "| 所写文档 | 测试文档 |\n| 七样参数 | 见下表 七样参数 |\n"
+        "| 阶段产出表 | 见下表 阶段产出表 |\n| 依据登记 | 见下表 依据登记 |\n"
+        "| 等级登记 | 见下表 等级登记 |\n" + risk_row +
+        "| 停点清单 | 见下表 停点清单 |\n"
+        f"| 预算与范围 | 可用时间：1 天；可验证步数：7；质量上限：{grade} |\n"
+        "| 步骤清单冻结回执 | 见下表 步骤清单冻结回执 |\n\n"
+        "## 七样参数\n\n| 参数名称 | 填写内容 |\n|---|---|\n"
+        "| 所写文档 | 测试文档 |\n| 上位依据 | 00 号作业指南 |\n"
+        "| 原料 | 无 |\n| 结构模板 | 研究报告模板 |\n| 角色 | 主笔、确认人 |\n"
+        "| 特有判据 | 无 |\n| 裁剪 | 无 |\n\n"
+        "## 阶段产出表\n\n| 阶段 | 交付内容 | 存放位置 | 判定依据 | 证据材料 |\n"
+        "|---|---|---|---|---|\n| 1 目的确立 | 题旨与依据 | 工作件 | 6.1 | 展示件 |\n\n"
+        "## 依据登记\n\n| 文件名 | 版本 | 指纹 | 登记时间 |\n|---|---|---|---|\n"
+        f"| 00-文档编制工具/00-指南手册/00-文档编制作业指南.md | 现行 | {fp} | 2026-12-21 |\n\n"
+        "## 等级登记\n\n| 项目 | 内容 |\n|---|---|\n"
+        f"| 质量等级 | {grade} |\n| 依据 | 测试 |\n| 确认人 | 测试人 |\n\n" +
+        risk_sec +
+        "## 停点清单\n\n| 位置 | 类型 | 停点判定 | 停点集合 | 触发条件 | 确认角色 | "
+        "展示内容 | 议单 | 记录落点 | 授权事件 | 实名记录 | 结果件指纹 |\n"
+        "|---|---|---|---|---|---|---|---|---|---|---|---|\n" + stop_rows + "\n\n"
+        "## 步骤清单冻结回执\n\n| 项目 | 内容 |\n|---|---|\n"
+        "| 清单 | 04-步骤清单/11-研究报告/03-执行清单.json |\n"
+        f"| 清单指纹 | {_norm_sha8(EXEC_ROOT / '11-研究报告' / '03-执行清单.json')} |\n"
+        "| 确认人 | 测试人 |\n| 确认日期 | 2026-12-21 |\n", encoding="utf-8")
+    return root
+
+
+def _open_cmd(root: Path, *extra, confirmer: str | None = "用户"):
+    cmd = [TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py", "开工",
+           "--guide", GUIDE, "--route-row", "研究报告",
+           "--binding", BIND_DIR / "01-研究报告.json", "--profile", "doc-authoring",
+           "--batch", "v4open", "--task-root", root,
+           "--output", root / "产出文档.md",
+           "--manifest", EXEC_ROOT / "11-研究报告" / "03-执行清单.json"]
+    if confirmer is not None:
+        cmd += ["--confirmer", confirmer]
+    return cmd + list(extra)
+
+
+def case_open_gates_v4() -> tuple[bool, str]:
+    """开工关：七件缺件拒、优秀须等级与依据实名确认、确认人实名、必读依据代输入、轻量开工停用。"""
+    errs = []
+    roots = []
+    try:
+        r = _open_fixture()
+        roots.append(r)
+        c1 = _run_batch(*_open_cmd(r)[1:])
+        if c1.returncode != 0:
+            errs.append(f"良好好七件齐应开工，实际 {c1.returncode} {(c1.stdout or '').strip()[:80]}")
+
+        r2 = _open_fixture(drop_risk=True)
+        roots.append(r2)
+        c2 = _run_batch(*_open_cmd(r2, "--force")[1:])
+        if not (c2.returncode == 1 and "七件缺 风险登记" in (c2.stdout or "")):
+            errs.append(f"缺风险登记应拒，实际 {c2.returncode}")
+
+        r3 = _open_fixture(grade="优秀")
+        roots.append(r3)
+        c3 = _run_batch(*_open_cmd(r3, "--force")[1:])
+        if not (c3.returncode == 1 and "等级与依据" in (c3.stdout or "")):
+            errs.append(f"优秀无确认应拒，实际 {c3.returncode}")
+
+        r4 = _open_fixture(grade="优秀")
+        roots.append(r4)
+        entry = r4 / "10-入口" / "00-入口文件.md"
+        rc = _run_batch("确认", "--task-root", r4, "--step-dir", entry.parent,
+                        "--confirmer", "张三", "--kind", "grade_basis",
+                        "--artifact", entry, "--answer", "是", "--note", "等级确认")
+        c4 = _run_batch(*_open_cmd(r4, "--force")[1:])
+        if not (rc.returncode == 0 and c4.returncode == 0):
+            errs.append(f"优秀经确认应开工，确认 {rc.returncode} 开工 {c4.returncode}")
+
+        r5 = _open_fixture()
+        roots.append(r5)
+        c5 = _run_batch("开工", "--guide", GUIDE, "--batch", "v4open",
+                        "--task-root", r5, "--output", r5 / "x.md", "--mode", "编辑型")
+        if not (c5.returncode == 2 and "轻量开工已停用" in (c5.stdout or "")):
+            errs.append(f"编辑型轻量开工应拒，实际 {c5.returncode}")
+
+        r6 = _open_fixture()
+        roots.append(r6)
+        c6 = _run_batch(*_open_cmd(r6, "--force", "--steps", "1-2",
+                                   "--reason", "返工", confirmer=None)[1:])
+        if not (c6.returncode == 2 and "不是实名确认人" in (c6.stdout or "")):
+            errs.append(f"返工占位确认人应拒，实际 {c6.returncode}")
+
+        r7 = _open_fixture(grade="优秀")
+        roots.append(r7)
+        import 提示词模型 as PM  # noqa: E402
+        rec = {"guide": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+               "doc_abs": str(r7 / "产出文档.md"), "task_root": str(r7),
+               "batch": "v4hook", "level": "优秀", "kind": "编制",
+               "route_row": "研究报告", "profile": "doc-authoring",
+               "binding": {"binding_path":
+                           "00-文档编制工具/05-实现方案/03-判据参数/13-类型绑定/01-研究报告.json"}}
+        lines = PM.start_batch(rec, "是")
+        ev = r7 / "确认事件.jsonl"
+        ok7 = (any("开工成功" in x for x in lines) and ev.is_file()
+               and "grade_basis" in ev.read_text(encoding="utf-8"))
+        if not ok7:
+            errs.append(f"钩子路径优秀应登记等级确认并开工，{lines[:1]}")
+
+        r8 = _open_fixture(drop_stop="7")
+        roots.append(r8)
+        c8 = _run_batch(*_open_cmd(r8, "--force")[1:])
+        residue = [p.name for p in r8.rglob("*") if p.is_file()]
+        residue = [x for x in residue if x != "00-入口文件.md"]
+        if not (c8.returncode == 1 and "停点清单缺" in (c8.stdout or "")
+                and not residue):
+            errs.append(f"停点清单缺行失败后不应留件，rc={c8.returncode} 残留={residue}")
+        return not errs, "; ".join(errs[:4])
+    finally:
+        for root in roots:
+            shutil.rmtree(root, ignore_errors=True)
+
+
+def case_rule_fixes_v4() -> tuple[bool, str]:
+    """批次管理规则修正：route-row 与绑定一致、预算逐项实值、必读行段核、管理命令确认人实名。"""
+    errs = []
+    roots = []
+    try:
+        r = _open_fixture()
+        roots.append(r)
+        cmd = [TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py", "开工",
+               "--guide", GUIDE, "--route-row", "其他",
+               "--binding", BIND_DIR / "01-研究报告.json", "--profile", "doc-authoring",
+               "--batch", "v4rule", "--task-root", r, "--output", r / "产出文档.md",
+               "--manifest", EXEC_ROOT / "11-研究报告" / "03-执行清单.json",
+               "--confirmer", "用户", "--force"]
+        c1 = run(cmd)
+        if not (c1.returncode == 2 and "route-row 与类型绑定不一致" in (c1.stdout or "")):
+            errs.append(f"route-row 不一致应拒，实际 {c1.returncode}")
+
+        r2 = _open_fixture()
+        roots.append(r2)
+        entry = r2 / "10-入口" / "00-入口文件.md"
+        txt = entry.read_text(encoding="utf-8").replace(
+            "可用时间：1 天；可验证步数：7；质量上限：良好",
+            "可用时间：待定；可验证步数：几步；质量上限：待定")
+        entry.write_text(txt, encoding="utf-8")
+        c2 = _run_batch(*_open_cmd(r2, "--force")[1:])
+        if not (c2.returncode == 1 and "预算与范围缺" in (c2.stdout or "")):
+            errs.append(f"预算占位应拒，实际 {c2.returncode} {(c2.stdout or '')[:60]}")
+
+        import importlib.util as _iu
+        spec = _iu.spec_from_file_location(
+            "bm_stale", TOOL / "01-工作脚本" / "02-脚本实现" / "02-批次管理引擎.py")
+        bm = _iu.module_from_spec(spec)
+        spec.loader.exec_module(bm)
+        stale = bm.stale_steps(
+            {"steps": [{"id": "1", "required_reading": [
+                {"path": "不存在.md", "start": 1, "end": 2}]}]}, GUIDE)
+        stale2 = bm.stale_steps(
+            {"steps": [{"id": "1", "required_reading": [
+                {"path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+                 "start": 1, "end": 999999}]}]}, GUIDE)
+        if "1" not in stale or "缺 不存在.md" not in stale.get("1", "") \
+                or "1" not in stale2 or "越界" not in stale2.get("1", ""):
+            errs.append(f"必读行段核未命中：{stale} {stale2}")
+
+        tmp = Path(tempfile.mkdtemp(prefix="v4conf-")).resolve()
+        roots.append(tmp)
+        c3 = _run_batch("重开", "--task-root", tmp, "--step", "1",
+                        "--confirmer", "确认人", "--reason", "测试")
+        if not (c3.returncode == 2 and "不是实名确认人" in (c3.stdout or "")):
+            errs.append(f"重开占位确认人应拒，实际 {c3.returncode}")
+        (tmp / "批次状态.json").write_text(
+            json.dumps({"active": True}, ensure_ascii=False), encoding="utf-8")
+        c4 = _run_batch("设置", "--task-root", tmp, "--key", "clause_check",
+                        "--value", "warn", "--confirmer", "确认人", "--reason", "测试")
+        if not (c4.returncode == 2 and "不是实名确认人" in (c4.stdout or "")):
+            errs.append(f"设置占位确认人应拒，实际 {c4.returncode}")
+        c5 = _run_batch("偏差", "--task-root", tmp, "--confirmer", "确认人")
+        if not (c5.returncode == 2 and "偏差须实名确认人" in (c5.stdout or "")):
+            errs.append(f"偏差占位确认人应拒，实际 {c5.returncode}")
+        return not errs, "; ".join(errs[:4])
+    finally:
+        for root in roots:
+            shutil.rmtree(root, ignore_errors=True)
+
+
+REGISTRY = TOOL / "03-判据参数" / "03-文档编制" / "02-文档模板.json"
+HOOK03 = TOOL / "05-钩子脚本" / "03-收工检查.py"
+
+
+def _template_skeleton(code: str) -> str:
+    """按 02-文档模板.json 造一份表头齐、转换声明齐的最小正样，供预检正样用。"""
+    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    item = next(x for x in reg if x["template"] == code)
+    decl = next(x for x in reg if x["template"] == "D-0-1")
+    first = decl["tables"][0]["headers"]
+    out = [f"# {item['artifact']}", ""]
+    if item.get("declaration") == "D-0-1":
+        out += ["## 转换单元声明", "",
+                "| " + " | ".join(first) + " |",
+                "|" + "---|" * len(first),
+                "| 测试文档 | 留痕件 | 1 | 本件 |", ""]
+
+    def table(spec):
+        hs = spec["headers"] if isinstance(spec, dict) else spec
+        out.extend(["| " + " | ".join(hs) + " |", "|" + "---|" * len(hs)])
+        rows = spec.get("rows", []) if isinstance(spec, dict) else []
+        if rows:
+            for r in rows:
+                out.append("| " + " | ".join([r] + [""] * (len(hs) - 1)) + " |")
+        else:
+            out.append("| " + " | ".join(["测试"] + ["测试内容"] * (len(hs) - 1)) + " |")
+        out.append("")
+
+    if item.get("sections"):
+        for sec in item["sections"]:
+            out += [f"## {sec['name']}", ""]
+            for tf in sec.get("tables", []):
+                table(tf)
+    else:
+        for tf in item.get("tables", []):
+            table(tf)
+    return "\n".join(out) + "\n"
+
+
+def case_stage_precheck_v4() -> tuple[bool, str]:
+    """16 审查前阶段机械预检：正样过，模板缺列与标题形式各拦，开关关时不跑。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("hook03_pc", str(HOOK03))
+    mod = _iu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    st = {"model_version": "4.0", "profile": "doc-authoring",
+          "stage_precheck": True, "current_step": "3"}
+    with tempfile.TemporaryDirectory(prefix="m40-pre-") as td:
+        sd = Path(td) / "3"
+        sd.mkdir()
+        gen = _template_skeleton("D-5-2")
+        plan = _template_skeleton("D-5-5")
+        out = _template_skeleton("D-5-8") + "\n本节按模板列出框架条目、标题理解与标题清单，供下一阶段使用。\n"
+        (sd / "生成说明.md").write_text(gen, encoding="utf-8")
+        (sd / "审查拆分方案.md").write_text(plan, encoding="utf-8")
+        (sd / "框架与标题.md").write_text(out, encoding="utf-8")
+        p0 = mod._stage_precheck(st, sd, "3")
+        ok0 = p0 == []
+        # 模板负样：删掉 D-5-8 一列的列名
+        bad = out.replace("| 行号 | 章或块 | 必含要素 |", "| 行号 | 章或块 | 必含项 |", 1)
+        (sd / "框架与标题.md").write_text(bad, encoding="utf-8")
+        p1 = mod._stage_precheck(st, sd, "3")
+        ok1 = any("模板核对未过" in x for x in p1)
+        # 形式负样：恢复模板，在正式产出里加一个超十五字的标题
+        (sd / "框架与标题.md").write_text(
+            out + "\n## 这是一个超过十五个汉字的超长章节标题带字样\n", encoding="utf-8")
+        p2 = mod._stage_precheck(st, sd, "3")
+        ok2 = any("标题形式" in x for x in p2)
+        # 开关关：旧批不跑预检
+        st_off = {**st, "stage_precheck": False}
+        p3 = mod._stage_precheck(st_off, sd, "3")
+        ok3 = p3 == []
+        return (ok0 and ok1 and ok2 and ok3,
+                f"正={p0[:1]} 模板={p1[:1]} 扫描={p2[:1]} 关={p3[:1]}")
+
+
+def _transition_fixture(step: str, precheck: bool = False) -> tuple[Path, Path]:
+    """搭一个模型 4.0 的步现场：读迹、研读记录、产出、生成说明、拆分方案齐，供收工转待审查。"""
+    root = Path(tempfile.mkdtemp(prefix=f"m40-tr{step}-")).resolve()
+    (root / "入口文件.md").write_text(
+        "# 入口文件\n\n| 栏目 | 内容 |\n|---|---|\n"
+        "| 预算与范围 | 可用时间：2小时；可验证步数：7；质量上限：良好 |\n"
+        "| 质量等级 | 良好 |\n", encoding="utf-8")
+    (root / "依据").mkdir()
+    (root / "依据" / "规则.md").write_text(
+        "".join(f"规则第 {i} 行：必遵要点。\n" for i in range(1, 21)), encoding="utf-8")
+    sd = root / step
+    sd.mkdir()
+    (sd / "路由卡.md").write_text(
+        "# 路由卡 3\n\n| 栏目 | 内容 |\n|---|---|\n| 步号 | 3 |\n"
+        "| 本步产出将接受独立审查 | 本步产出须通过过程符合性审查与文档质量审查两类独立子代理审查。 |\n",
+        encoding="utf-8")
+    manifest = {
+        "kind": "来源清单", "model_version": "4.0", "profile": "doc-authoring",
+        "mode": "base", "guide": {"path": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
+                                  "fp": "00000000", "section_anchor": ""},
+        "confirmed_by": "用户", "confirmed_at": "2026-12-16T09:00:00", "count": 1,
+        "steps": [{
+            "id": step, "name": "阶段过渡", "stage": "阶段过渡", "action": "测试",
+            "outputs": ["内涵一页"], "substeps": [{"id": f"{step}-1", "name": "测试", "outputs": ["内涵一页"]}],
+            "required_reading": [{"kind": "规则", "path": "依据/规则.md", "start": 1, "end": 10,
+                                  "purpose": "本步判据"}],
+            "generation_note": True, "max_rounds": 3, "work_dir": step, "stop": "按等级停点",
+        }],
+    }
+    (root / "执行清单.json").write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    state = {
+        "active": True, "batch": "b", "work_item": "b-1", "focus": "b-1",
+        "owner": {"session_id": "test", "pid": 0, "started_at": "2026-12-16 09:00"},
+        "profile": "doc-authoring", "grade": "良好", "model_version": "4.0",
+        "task_root": str(root), "manifest": str(root / "执行清单.json"),
+        "current_step": step, "step_dir": str(sd), "work_dir": str(sd),
+        "allowed_outputs": [], "exec_hash": "", "phase": "可产出", "review_round": 0,
+        "review_plan": "", "snapshot_fp": "", "final_receipts": [], "read_requirements": [],
+        "stop_attempts": 0, "passed": False, "issued_at": "2026-12-16 09:00",
+        "segment_required": False, "allowed_agent_ids": [], "target_files": [],
+        "stage_precheck": precheck,
+    }
+    (root / "批次状态.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    (root / "取证事件.jsonl").write_text(json.dumps({
+        "event": "read", "step": step, "read_id": "r-1a-001", "file": "依据/规则.md",
+        "lines": [1, 10], "quote": "规则第 1 行：必遵要点。", "fp": "abcd1234",
+        "intent": "读必读依据", "ts": "2026-12-16 10:00"}, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+    (sd / "研读记录.md").write_text(
+        "# 研读记录\n\n| 依据类型 | 文件路径 | 行段 | 必遵要点 | 拟落实位置 | read_id |\n"
+        "|---|---|---|---|---|---|\n| 规则 | 依据/规则.md | 1-10 | 按判据写 | 内涵一页 | r-1a-001 |\n\n"
+        "理解摘要：\n\n| 序号 | 摘要 |\n|---|---|\n| 1 | 必读规则已读全并留读迹。 |\n",
+        encoding="utf-8")
+    (sd / "内涵一页.md").write_text(
+        "# 内涵一页\n\n本步把本阶段要立的要点写到结构层，讲清对象由哪些部分组成、各部分之间怎样相互支撑，"
+        "以及为什么这样组织才把目的立住。\n", encoding="utf-8")
+    (sd / "生成说明.md").write_text(
+        "# 生成说明\n\n## 转换单元声明\n\n| 文档标识 | 转换类型 | 单元数 | 单元表指针 |\n"
+        "|---|---|---|---|\n| 测试文档 | 留痕件 | 1 | 本件 |\n\n"
+        "| 产出位置 | 依据类别 | 依据来源（文件与行段、模板栏或范例落点） | 落实方式 | 取舍与未落项 | 待确认 |\n"
+        "|---|---|---|---|---|---|\n| 内涵一页 | 规则 | 依据/规则.md 行 1-10 | 按必读规则逐条落实 | 无 | 无 |\n",
+        encoding="utf-8")
+    rows = "\n".join(
+        f"| {rid} | {cls} | R1 | 内涵一页.md:1-40 | 本路判据 | 3 | 审查回执/{rid}-R1.md |"
+        for rid, cls in (("P1", "过程符合性审查"), ("P2", "过程符合性审查"),
+                         ("Q1", "文档质量审查"), ("Q2", "文档质量审查")))
+    (sd / "审查拆分方案.md").write_text(
+        "# 审查拆分方案\n\n## 转换单元声明\n\n| 文档标识 | 转换类型 | 单元数 | 单元表指针 |\n"
+        "|---|---|---|---|\n| 测试文档 | 留痕件 | 1 | 本件 |\n\n"
+        "| 路次 | 类别 | 轮次 | 输入行段 | 判据 | 检查项数 | 回执路径 |\n"
+        "|---|---|---|---|---|---|---|\n" + rows + "\n\n"
+        "覆盖清单：\n\n| 产出件或章节 | 覆盖路次 |\n|---|---|\n| 内涵一页 | P1、P2、Q1、Q2 |\n",
+        encoding="utf-8")
+    return root, sd
+
+
+def case_stop_transition_steps345_v4() -> tuple[bool, str]:
+    """17 步 3、4、5 的可产出到待审查：收工检查正常推进，预检开时未过被拦。"""
+    payload = {"cwd": "", "session_id": "test", "hook_event_name": "Stop"}
+    details = []
+    ok = True
+    for step in ("3", "4", "5"):
+        root, sd = _transition_fixture(step, precheck=False)
+        try:
+            r = run([HOOK03], input=json.dumps({**payload, "cwd": str(root)}),
+                    cwd=str(root))
+            st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+            one = (r.returncode == 2 and st.get("phase") == "待审查"
+                   and st.get("review_round") == 1 and "下一路审查调用" in (r.stderr or ""))
+            ok = ok and one
+            details.append(f"{step}:{r.returncode}/{st.get('phase')}")
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+    root, sd = _transition_fixture("3", precheck=True)
+    try:
+        r = run([HOOK03], input=json.dumps({**payload, "cwd": str(root)}),
+                cwd=str(root))
+        ok2 = r.returncode == 2 and "阶段机械预检未过" in (r.stderr or "")
+        details.append(f"预检:{r.returncode}/{'hit' if ok2 else (r.stderr or '')[:60]}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    return ok and ok2, "; ".join(details)
+
+
+def case_template_skeleton_v4() -> tuple[bool, str]:
+    """18 模板骨架：按登记表头铺骨架，模板核对全过；无 --force 不覆盖已有件。"""
+    cmd = TOOL / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"
+    with tempfile.TemporaryDirectory(prefix="m40-skel-") as td:
+        sd = Path(td) / "3"
+        r0 = run([cmd, "模板骨架", sd, "--step", "3", "--profile", "doc-authoring"])
+        names = sorted(p.name for p in sd.glob("*.md")) if sd.is_dir() else []
+        ok0 = (r0.returncode == 0 and names == sorted(["研读记录.md", "生成说明.md", "审查拆分方案.md", "框架与标题.md"]))
+        r1 = run([cmd, "模板核对", sd, "--profile", "doc-authoring", "--mode", "strict",
+                  "--only", "D-5-1,D-5-2,D-5-5,D-5-8"])
+        ok1 = r1.returncode == 0 and "PASS 4" in (r1.stdout or "")
+        (sd / "生成说明.md").write_text("作者手写内容。\n", encoding="utf-8")
+        r2 = run([cmd, "模板骨架", sd, "--step", "3", "--profile", "doc-authoring"])
+        kept = (sd / "生成说明.md").read_text(encoding="utf-8") == "作者手写内容。\n"
+        ok2 = r2.returncode == 0 and kept and "无可写骨架" in (r2.stdout or "")
+        return ok0 and ok1 and ok2, f"0={r0.returncode}/{names} 1={r1.returncode} 2={ok2}"
+
+
+def _reuse_fixture() -> tuple[Path, Path]:
+    root = Path(tempfile.mkdtemp(prefix="m40-reuse-")).resolve()
+    (root / "依据").mkdir()
+    src = root / "依据" / "规则.md"
+    src.write_text("".join(f"规则第 {i} 行：必遵要点。\n" for i in range(1, 21)), encoding="utf-8")
+    sd = root / "2"
+    sd.mkdir()
+    (sd / "路由卡.md").write_text(
+        "# 路由卡 2\n\n| 栏目 | 内容 |\n|---|---|\n| 步号 | 2 |\n"
+        "| 发卡时间 | 2026-12-16 09:00 |\n", encoding="utf-8")
+    manifest = {
+        "kind": "来源清单", "model_version": "4.0", "profile": "doc-authoring",
+        "mode": "base", "confirmed_by": "用户", "confirmed_at": "2026-12-16T09:00:00",
+        "count": 1, "steps": [{
+            "id": "2", "name": "原料选取", "stage": "原料选取", "action": "测试",
+            "outputs": ["原料与承重句"], "required_reading": [
+                {"kind": "规则", "path": "依据/规则.md", "start": 1, "end": 10, "purpose": "本步判据"}],
+            "generation_note": True, "work_dir": "2",
+        }],
+    }
+    mp = root / "执行清单.json"
+    mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    state = {"task_root": str(root), "step_dir": str(sd), "current_step": "2",
+             "issued_at": "2026-12-16 09:00", "manifest": str(mp),
+             "model_version": "4.0", "profile": "doc-authoring"}
+    return root, state
+
+
+def case_read_reuse_v4() -> tuple[bool, str]:
+    """19 读据跨阶段复用：同文件同指纹可沿用上一步 read_id；源文件改指纹即失效。"""
+    root, state = _reuse_fixture()
+    try:
+        src = root / "依据" / "规则.md"
+        fp = sha8(src)
+        sd = Path(state["step_dir"])
+        (root / "取证事件.jsonl").write_text(json.dumps({
+            "event": "read", "step": "1", "read_id": "r-old-001", "file": "依据/规则.md",
+            "lines": [1, 10], "quote": "规则第 1 行：必遵要点。", "fp": fp,
+            "intent": "读必读依据", "ts": "2026-12-16 08:30", "session": "s1",
+        }, ensure_ascii=False) + "\n", encoding="utf-8")
+        (sd / "研读记录.md").write_text(
+            "# 研读记录\n\n| 依据类型 | 文件路径 | 行段 | 必遵要点 | 拟落实位置 | read_id |\n"
+            "|---|---|---|---|---|---|\n| 规则 | 依据/规则.md | 1-10 | 照规则写 | 本步产出 | r-old-001 |\n\n"
+            "理解摘要：\n\n| 序号 | 摘要 |\n|---|---|\n| 1 | 已读。 |\n", encoding="utf-8")
+        res0 = 模型30.check_read_gate(state)
+        ok0 = bool(res0.get("ok")) and "r-old-001" in (res0.get("read_ids") or [])
+        src.write_text(src.read_text(encoding="utf-8") + "改过一行。\n", encoding="utf-8")
+        res1 = 模型30.check_read_gate(state)
+        ok1 = not res1.get("ok")
+        fp2 = sha8(src)
+        with open(root / "取证事件.jsonl", "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({
+                "event": "read", "step": "2", "read_id": "r-new-002",
+                "file": "依据/规则.md", "lines": [1, 10],
+                "quote": "规则第 1 行：必遵要点。", "fp": fp2,
+                "intent": "读必读依据", "ts": "2026-12-16 10:00", "session": "s2",
+            }, ensure_ascii=False) + "\n")
+        note = (sd / "研读记录.md").read_text(encoding="utf-8").replace(
+            "| r-old-001 |", "| r-new-002 |")
+        (sd / "研读记录.md").write_text(note, encoding="utf-8")
+        res2 = 模型30.check_read_gate(state)
+        ok2 = bool(res2.get("ok"))
+        return ok0 and ok1 and ok2, f"0={ok0} 1={ok1} 2={ok2} missing={(res1.get('missing') or [None])[0]}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_shared_snapshot_v4() -> tuple[bool, str]:
+    """20 读据快照共享：取引句写任务根共用快照，五查快照回溯能按指纹找到。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("m04_snap", str(TOOL / "01-工作脚本" / "02-脚本实现" / "04-五查总跑引擎.py"))
+    m04 = _iu.module_from_spec(spec)
+    spec.loader.exec_module(m04)
+    root = Path(tempfile.mkdtemp(prefix="m40-snap-")).resolve()
+    try:
+        (root / "入口文件.md").write_text("# 入口文件\n", encoding="utf-8")
+        (root / "依据").mkdir()
+        src = root / "依据" / "规则.md"
+        src.write_text("".join(f"规则第 {i} 行：必遵要点。\n" for i in range(1, 21)), encoding="utf-8")
+        sd = root / "1"
+        sd.mkdir()
+        cmd = TOOL / "01-工作脚本" / "01-命令入口" / "03-取证发布.py"
+        r = run([cmd, "取引句", "--task-root", root, "--step", "1",
+                 "--file", "依据/规则.md", "--lines", "1-10", "--for", "读必读依据"])
+        fp = sha8(src)
+        shared = root / "读据快照"
+        files = sorted(shared.glob(f"*{fp}*.md")) if shared.is_dir() else []
+        step_snap = sd / "读据快照"
+        ok0 = r.returncode == 0 and bool(files) and not step_snap.exists()
+        found = m04.snapshot_for(src, fp, sd)
+        ok1 = found is not None and sha8(found).lower() == fp.lower()
+        return ok0 and ok1, f"rc={r.returncode} shared={len(files)} found={bool(found)}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_prefill_review_plan_v4() -> tuple[bool, str]:
+    """21 审查拆分方案预填：按阶段视图预填规则复核路与覆盖清单，拆分校验通过。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("tpl_skel", str(TOOL / "02-脚本底座" / "模板骨架.py"))
+    ts = _iu.module_from_spec(spec)
+    spec.loader.exec_module(ts)
+    with tempfile.TemporaryDirectory(prefix="m40-plan-") as td:
+        root = Path(td)
+        sd = root / "3"
+        sd.mkdir()
+        mp = root / "执行清单.json"
+        manifest = {"model_version": "4.0", "steps": [{"id": "3", "outputs": ["框架与标题"]}]}
+        mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        state = {"current_step": "3", "step_dir": str(sd), "task_root": str(root),
+                 "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
+                 "quality_policy_version": "1.1", "manifest": str(mp), "rule_views": True}
+        ts.write_stage_skeletons(sd, "3", None, state=state, manifest=manifest)
+        txt = (sd / "审查拆分方案.md").read_text(encoding="utf-8")
+        ok0 = ("| C1 | 规则复核 |" in txt and "01-R1；" in txt
+               and "| C3 | 规则复核 |" in txt and "03-R1；" in txt
+               and "| 框架与标题 | C1、C3 |" in txt)
+        errs = 模型30.validate_review_plan(state, manifest=manifest)
+        ok1 = errs == []
+        return ok0 and ok1, f"prefill={ok0} errs={errs[:2]}"
+    return False, "unexpected"
+
+
+def case_mechanical_render_v4() -> tuple[bool, str]:
+    """22 机械列工具渲染：生成说明预填产出位置，读据行按研读记录格式出三列。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("tpl_skel2", str(TOOL / "02-脚本底座" / "模板骨架.py"))
+    ts = _iu.module_from_spec(spec)
+    spec.loader.exec_module(ts)
+    with tempfile.TemporaryDirectory(prefix="m40-render-") as td:
+        root = Path(td)
+        sd = root / "1"
+        sd.mkdir()
+        manifest = {"model_version": "4.0", "steps": [{
+            "id": "1", "outputs": ["题旨与依据·题旨链的内涵与道理表", "题旨与依据·术语清单节"]}]}
+        state = {"current_step": "1", "step_dir": str(sd), "task_root": str(root),
+                 "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
+                 "quality_policy_version": "1.1", "rule_views": True}
+        ts.write_stage_skeletons(sd, "1", None, state=state, manifest=manifest)
+        gen = (sd / "生成说明.md").read_text(encoding="utf-8")
+        ok0 = ("| 题旨与依据·题旨链的内涵与道理表 |  |  |  |  |  |" in gen
+               and "| 题旨与依据·术语清单节 |  |  |  |  |  |" in gen)
+        (root / "入口文件.md").write_text("# 入口文件\n", encoding="utf-8")
+        (root / "依据").mkdir()
+        src = root / "依据" / "规则.md"
+        src.write_text("".join(f"规则第 {i} 行：必遵要点。\n" for i in range(1, 21)), encoding="utf-8")
+        fp = sha8(src)
+        (root / "取证事件.jsonl").write_text(json.dumps({
+            "event": "read", "step": "1", "read_id": "r-render-001", "file": "依据/规则.md",
+            "lines": [1, 10], "quote": "规则第 1 行：必遵要点。", "fp": fp,
+            "intent": "读必读依据", "ts": "2026-12-16 10:00", "session": "s1",
+        }, ensure_ascii=False) + "\n", encoding="utf-8")
+        cmd = TOOL / "01-工作脚本" / "01-命令入口" / "03-取证发布.py"
+        r = run([cmd, "读据行", "--task-root", root, "--read-id", "r-render-001",
+                 "--format", "研读记录"])
+        out = r.stdout or ""
+        ok1 = (r.returncode == 0 and "| 依据类型 | 文件路径 | 行段 | 必遵要点 | 拟落实位置 | read_id |" in out
+               and "|  | 依据/规则.md | 1-10 |  |  | r-render-001 |" in out)
+        return ok0 and ok1, f"gen={ok0} 读据行={ok1} out={out[:80]}"
+
+
+def case_hege_scope_v4() -> tuple[bool, str]:
+    """23 合格级纳入：发卡写骨架不写拆分方案；预检对合格不收 D-5-5，坏模板被拦。"""
+    import importlib.util as _iu
+    ts_spec = _iu.spec_from_file_location("tpl_skel3", str(TOOL / "02-脚本底座" / "模板骨架.py"))
+    ts = _iu.module_from_spec(ts_spec)
+    ts_spec.loader.exec_module(ts)
+    hk_spec = _iu.spec_from_file_location("hook03_hg", str(HOOK03))
+    hk = _iu.module_from_spec(hk_spec)
+    hk_spec.loader.exec_module(hk)
+    with tempfile.TemporaryDirectory(prefix="m40-hg-") as td:
+        root = Path(td)
+        sd = root / "1"
+        sd.mkdir()
+        state = {"current_step": "1", "step_dir": str(sd), "task_root": str(root),
+                 "profile": "doc-authoring", "model_version": "4.0", "grade": "合格",
+                 "quality_policy_version": "1.1", "stage_precheck": True}
+        manifest = {"steps": [{"id": "1", "outputs": ["题旨与依据"]}]}
+        ts.write_stage_skeletons(sd, "1", None, state=state, manifest=manifest)
+        names = sorted(p.name for p in sd.glob("*.md"))
+        ok0 = ("审查拆分方案.md" not in names and "生成说明.md" in names
+               and "题旨与依据.md" in names and "研读记录.md" in names)
+        p0 = hk._stage_precheck(state, sd, "1")
+        ok1 = p0 == []
+        bad = (sd / "题旨与依据.md").read_text(encoding="utf-8").replace(
+            "| 内涵项目名称 | 填写内容 | 依据条款 |", "| 项目名称 | 填写内容 | 依据 |", 1)
+        (sd / "题旨与依据.md").write_text(bad, encoding="utf-8")
+        p1 = hk._stage_precheck(state, sd, "1")
+        ok2 = any("模板核对未过" in x for x in p1)
+        return ok0 and ok1 and ok2, f"names={names} 正={p0[:1]} 负={p1[:1]}"
+
+
+def case_entry_render_v4() -> tuple[bool, str]:
+    """24 入口工具渲染块：按状态与进度渲染产出登记，重复刷新原位替换不重复追加。"""
+    with tempfile.TemporaryDirectory(prefix="m40-entry-") as td:
+        root = Path(td)
+        (root / "10-入口").mkdir()
+        entry = root / "10-入口" / "00-入口文件.md"
+        entry.write_text("# 入口文件\n\n作者写说明。\n", encoding="utf-8")
+        sd = root / "1"
+        sd.mkdir()
+        (sd / "题旨与依据.md").write_text("# 题旨与依据\n\n正文内容。\n", encoding="utf-8")
+        (root / "执行清单.json").write_text(json.dumps({
+            "steps": [{"id": "1", "name": "目的确立"}]}, ensure_ascii=False), encoding="utf-8")
+        (root / "步骤进度.json").write_text(json.dumps({"steps": {
+            "1": {"status": "passed", "step_dir": str(sd)}}}, ensure_ascii=False), encoding="utf-8")
+        state = {"batch": "b1", "work_item": "b1-1", "current_step": "1",
+                 "phase": "已通过", "manifest": str(root / "执行清单.json"),
+                 "model_version": "4.0", "stage_precheck": True}
+        (root / "批次状态.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        cmd = TOOL / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"
+        r1 = run([cmd, "刷新入口", "--task-root", root])
+        txt1 = entry.read_text(encoding="utf-8")
+        fp = sha8(sd / "题旨与依据.md")
+        ok0 = (r1.returncode == 0 and "入口工具渲染" in txt1
+               and "| 1 | 题旨与依据.md | 1/题旨与依据.md | " + fp + " |" in txt1
+               and "当前状态 | 已通过" in txt1 and "1 目的确立" in txt1)
+        sd2 = root / "2"
+        sd2.mkdir()
+        (sd2 / "原料与承重句.md").write_text("# 原料与承重句\n\n正文内容。\n", encoding="utf-8")
+        (root / "步骤进度.json").write_text(json.dumps({"steps": {
+            "1": {"status": "passed", "step_dir": str(sd)},
+            "2": {"status": "passed", "step_dir": str(sd2)}}}, ensure_ascii=False), encoding="utf-8")
+        r2 = run([cmd, "刷新入口", "--task-root", root])
+        txt2 = entry.read_text(encoding="utf-8")
+        ok1 = (r2.returncode == 0 and txt2.count("<!-- 入口工具渲染开始") == 1
+               and "| 2 | 原料与承重句.md | 2/原料与承重句.md |" in txt2
+               and "作者写说明" in txt2)
+        return ok0 and ok1, f"1={ok0} 2={ok1} rc={r1.returncode}/{r2.returncode}"
+
+
+def case_table_structure_v4() -> tuple[bool, str]:
+    """25 第二关表结构核对：预检按规格跑，正样过，判定理由留空被拦。"""
+    import importlib.util as _iu
+    ts_spec = _iu.spec_from_file_location("tpl_skel4", str(TOOL / "02-脚本底座" / "模板骨架.py"))
+    ts = _iu.module_from_spec(ts_spec)
+    ts_spec.loader.exec_module(ts)
+    hk_spec = _iu.spec_from_file_location("hook03_ts", str(HOOK03))
+    hk = _iu.module_from_spec(hk_spec)
+    hk_spec.loader.exec_module(hk)
+    valid = """# 原料与承重句
+
+## 转换单元声明
+
+| 文档标识 | 转换类型 | 单元数 | 单元表指针 |
+|---|---|---|---|
+| 测试 | 留痕件 | 1 | 本件 |
+
+## 点检表
+
+| 项目编号 | 材料名称 | 文件版本 | 文件路径 | 判定档次 | 判定理由 | 使用用途 |
+|---|---|---|---|---|---|---|
+| P-01 | 甲 | v1 | 甲.md | 底本或权威文本 | 正本 | 底本 |
+
+## 料单与回查
+
+| 项目编号 | 原料名称 | 文件版本 | 材料位置 | 文档用法 |
+|---|---|---|---|---|
+| L-01 | 甲 | v1 | 甲.md | 引用 |
+
+| 项目编号 | 回查项目 | 料单位置 | 第一关出处 | 核对结果 | 处置办法 |
+|---|---|---|---|---|---|
+| R-01 | 缺口 | L-01 | 题旨行 1 | 核过 | 不改 |
+| R-02 | 边界 | L-01 | 题旨行 2 | 核过 | 不改 |
+| R-03 | 不可替代 | L-01 | 题旨行 3 | 核过 | 不改 |
+
+## 承重句表
+
+| 项目编号 | 权威条款 | 落点节次 | 拟写句子 | 定稿句子 |
+|---|---|---|---|---|
+| S-01 | 甲 v1 §1 | 第 1 节 | 甲句 | 拟 |
+"""
+    with tempfile.TemporaryDirectory(prefix="m40-ts-") as td:
+        root = Path(td)
+        sd = root / "2"
+        sd.mkdir()
+        state = {"current_step": "2", "step_dir": str(sd), "task_root": str(root),
+                 "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
+                 "quality_policy_version": "1.1", "stage_precheck": True, "rule_views": True}
+        manifest = {"steps": [{"id": "2", "outputs": ["原料与承重句·点检表", "原料与承重句·承重句表"]}]}
+        ts.write_stage_skeletons(sd, "2", None, state=state, manifest=manifest)
+        (sd / "原料与承重句.md").write_text(valid, encoding="utf-8")
+        p0 = hk._stage_precheck(state, sd, "2")
+        ok0 = p0 == []
+        bad = valid.replace("| 底本或权威文本 | 正本 | 底本 |", "| 底本或权威文本 |  | 底本 |", 1)
+        (sd / "原料与承重句.md").write_text(bad, encoding="utf-8")
+        p1 = hk._stage_precheck(state, sd, "2")
+        ok1 = any("表结构核对未过" in x for x in p1)
+        return ok0 and ok1, f"正={p0[:1]} 负={p1[:1]}"
+
+
+def case_spot_check_v4() -> tuple[bool, str]:
+    """28 抽点三段：三类声称各抽一处出单，缺类被拒。"""
+    tool = TOOL / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
+    with tempfile.TemporaryDirectory(prefix="m40-spot-") as td:
+        root = Path(td)
+        claims = root / "claims.json"
+        claims.write_text(json.dumps({
+            "findings": [{"location": "a.md:1", "claim": "此处发现一处错误", "source": "C1"}],
+            "bodies": [{"location": "a.md:2", "claim": "本段无问题"}],
+            "readings": [{"location": "b.md:3", "claim": "读数为 12", "source": "cmd"}],
+        }, ensure_ascii=False), encoding="utf-8")
+        out = root / "抽点单.md"
+        r = run([tool, "抽检", "抽点", "--claims", claims, "--out", out, "--seed", "s1"])
+        text = out.read_text(encoding="utf-8") if out.is_file() else ""
+        ok1 = (r.returncode == 0 and "| 1 | 发现 |" in text and "| 2 | 正文 |" in text
+               and "| 3 | 读数 |" in text and "复现了" in text and "确认人判与签" in text)
+        bad = root / "bad.json"
+        bad.write_text(json.dumps({"findings": [{"claim": "x"}], "bodies": [{"claim": "y"}]},
+                                  ensure_ascii=False), encoding="utf-8")
+        r2 = run([tool, "抽检", "抽点", "--claims", bad, "--out", root / "bad.md", "--seed", "s1"])
+        return ok1 and r2.returncode == 2, f"正样 {ok1}，缺类 rc={r2.returncode}"
+
+
+def case_poison_category_v4() -> tuple[bool, str]:
+    """29 毒样出题按类别取目录：改动清单只抽 T6 至 T8，非法类别拒。"""
+    tool = TOOL / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
+    with tempfile.TemporaryDirectory(prefix="m40-pcat-") as td:
+        root = Path(td)
+        clean = root / "D-1-1-clean.md"
+        clean.write_text(
+            "# 件\n\n| 编号 | 项 | 项 | 改法 | 项 | 项 | 回退判据 | 项 |\n"
+            "|---|---|---|---|---|---|---|---|\n"
+            "| B-01 | a | b | c | d | e | f | g |\n"
+            "| B-02 | a | b | c | d | e | f | g |\n"
+            "| B-03 | a | b | c | d | e | f | g |\n", encoding="utf-8")
+        key = root / "key.json"
+        out = root / "out"
+        r = run([tool, "毒样", "出题", "--clean", clean, "--out-dir", out, "--key", key,
+                 "--category", "改动清单", "--seed", "s1"])
+        ok1 = False
+        if r.returncode == 0 and key.is_file():
+            d = json.loads(key.read_text(encoding="utf-8"))
+            types = {x.get("type") for x in (d.get("defects") or [])}
+            ok1 = len(types) == 3 and types <= {"T6_缺块", "T7_改法空", "T8_回退空"}
+        r2 = run([tool, "毒样", "出题", "--clean", clean, "--out-dir", out,
+                  "--key", key, "--category", "不存在", "--seed", "s1"])
+        return ok1 and r2.returncode == 2, f"正样 {ok1}，非法类别 rc={r2.returncode}"
+
+
+def case_poison_credential_v4() -> tuple[bool, str]:
+    """30 模型 4.0 毒样凭证：D-5-3 回执正样过，篡改毒样包被拦。"""
+    tool = TOOL / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
+    with tempfile.TemporaryDirectory(prefix="m40-pcred-") as td:
+        root = Path(td)
+        step = root / "3"
+        pdir = step / "语义毒样"
+        pdir.mkdir(parents=True)
+        clean = root / "clean.md"
+        clean.write_text(
+            "# 稿\n\n苹果，指一种水果。\n\n苹果，可食。\n\n本件共三项：甲、乙、丙。\n\n"
+            "| 编号 | 项 | 引句 |\n|---|---|---|\n"
+            "| 1 | 甲 | 这是一条足够长的引句用于埋点测试。 |\n", encoding="utf-8")
+        key = pdir / "毒样凭证.json"
+        rg = run([tool, "毒样", "语义", "--clean", clean, "--out-dir", pdir, "--key", key])
+        if rg.returncode != 0 or not key.is_file():
+            return False, "语义毒样生成失败"
+        rec = step / "C1-R1-审核回执.md"
+        rec.write_text(
+            "# 审核回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+            "| 类别 | 过程质量审核 |\n| 轮次 | R1 |\n| 路次 | C1 |\n"
+            "| 被审范围与输入行段 | 正文 1-10 |\n| 被审件指纹 | abcd1234 |\n"
+            "| agent_id | reviewer-1 |\n| 审查会话号与父会话号 | s1 / p1 |\n"
+            "| 结论 | 合格 |\n| 毒样报出情况 | 三处全报 |\n| 读迹覆盖 | 1-10 |\n\n"
+            "核对项：\n\n| 编号 | 检查项 | 判据 | 证据 | 结果 |\n|---|---|---|---|---|\n"
+            "| 01-01 | 查 | 判 | 证据 | 通过 |\n\n"
+            "发现清单：\n\n| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n"
+            "|---|---|---|---|---|\n| F1 | 建议 | a.md:1 | 问题 | 建议 |\n", encoding="utf-8")
+        cmd = [tool, "回执核对", rec, "--task-root", root, "--poison-key", key,
+               "--poison-dir", pdir, "--require-poison-key"]
+        r1 = run(cmd)
+        state = {"step_dir": str(step), "task_root": str(root),
+                 "semantic_review_required": True}
+        p0 = 模型30.poison_credential_problems(state, rec)
+        d = json.loads(key.read_text(encoding="utf-8"))
+        pkg = pdir / d["package"]
+        pkg.write_text(pkg.read_text(encoding="utf-8") + "改", encoding="utf-8")
+        r2 = run(cmd)
+        p1 = 模型30.poison_credential_problems(state, rec)
+        ok = (r1.returncode == 0 and r2.returncode != 0
+              and not p0 and bool(p1))
+        return ok, f"正样 rc={r1.returncode}，篡改 rc={r2.returncode}，模型30 {len(p1)} 条"
+
+
+def case_reading_merge_gate_v4() -> tuple[bool, str]:
+    """31 必读并段：同文件重叠、相邻与相差 5 行以内行段并成一段，并段后读迹闸全过。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("m01_dedupe", str(TOOL / "01-工作脚本" / "02-脚本实现" / "01-清单接入引擎.py"))
+    m01 = _iu.module_from_spec(spec)
+    spec.loader.exec_module(m01)
+    with tempfile.TemporaryDirectory(prefix="m40-merge-") as td:
+        root = Path(td)
+        (root / "依据").mkdir()
+        src = root / "依据" / "规则.md"
+        src.write_text("".join(f"规则第 {i} 行。\n" for i in range(1, 31)), encoding="utf-8")
+        entries = [
+            {"kind": "规则", "path": "依据/规则.md", "start": 1, "end": 5, "purpose": "甲"},
+            {"kind": "规则", "path": "依据/规则.md", "start": 4, "end": 8, "purpose": "乙"},
+            {"kind": "规则", "path": "依据/规则.md", "start": 13, "end": 16, "purpose": "丙"},
+            {"kind": "规则", "path": "依据/规则.md", "start": 25, "end": 28, "purpose": "丁"},
+        ]
+        merged = m01._dedupe_reading(entries)
+        ok0 = (len(merged) == 2 and merged[0]["start"] == 1 and merged[0]["end"] == 16
+               and merged[1]["start"] == 25 and merged[1]["end"] == 28)
+        fp = sha8(src)
+        (root / "取证事件.jsonl").write_text(
+            json.dumps({"event": "read", "step": "1", "read_id": "r-m-001",
+                        "file": "依据/规则.md", "lines": [1, 16],
+                        "quote": "规则第 1 行。", "fp": fp, "intent": "读必读依据",
+                        "ts": "2026-12-22 10:00"}, ensure_ascii=False) + "\n" +
+            json.dumps({"event": "read", "step": "1", "read_id": "r-m-002",
+                        "file": "依据/规则.md", "lines": [25, 28],
+                        "quote": "规则第 25 行。", "fp": fp, "intent": "读必读依据",
+                        "ts": "2026-12-22 10:01"}, ensure_ascii=False) + "\n",
+            encoding="utf-8")
+        sd = root / "1"
+        sd.mkdir()
+        (sd / "研读记录.md").write_text(
+            "# 研读记录\n\n| 依据类型 | 文件路径 | 行段 | 必遵要点 | 拟落实位置 | read_id |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 规则 | 依据/规则.md | 1-16 | 甲 | 产出 | r-m-001 |\n"
+            "| 规则 | 依据/规则.md | 25-28 | 丁 | 产出 | r-m-002 |\n\n"
+            "理解摘要：\n\n| 序号 | 摘要 |\n|---|---|\n| 1 | 已读。 |\n", encoding="utf-8")
+        manifest = {"model_version": "4.0", "steps": [{"id": "1", "required_reading": merged}]}
+        mp = root / "执行清单.json"
+        mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        state = {"task_root": str(root), "step_dir": str(sd), "current_step": "1",
+                 "manifest": str(mp), "model_version": "4.0", "issued_at": "2026-12-22 09:00"}
+        res = 模型30.check_read_gate(state)
+        ok1 = bool(res.get("ok"))
+        return ok0 and ok1, (f"merged={[(x['start'], x['end']) for x in merged]} "
+                             f"gate={res.get('ok')} missing={(res.get('missing') or [None])[0]}")
+
+
+def _stop_issue_fixture() -> tuple[Path, Path]:
+    """模型 4.0 已通过、到良好级阶段 1 停点，尚无停点卡与议单的现场。"""
+    root = Path(tempfile.mkdtemp(prefix="m40-stopissue-")).resolve()
+    sd = root / "1"
+    sd.mkdir()
+    (sd / "内涵一页.md").write_text("# 内涵一页\n\n正文。\n", encoding="utf-8")
+    manifest = {"model_version": "4.0", "steps": [
+        {"id": "1", "name": "目的确立", "outputs": ["内涵一页"], "work_dir": "1"},
+        {"id": "2", "name": "原料选取", "outputs": ["原料与承重句"], "work_dir": "2"}]}
+    mp = root / "执行清单.json"
+    mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    st = {"active": True, "batch": "B", "model_version": "4.0",
+          "quality_policy_version": 模型30.POLICY_VERSION, "grade": "良好",
+          "current_step": "1", "step_dir": str(sd), "task_root": str(root),
+          "manifest": str(mp), "phase": "已通过", "passed": True, "work_item": "W-1",
+          "issued_at": "2026-12-22 09:00"}
+    (root / "批次状态.json").write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    (root / "步骤进度.json").write_text(
+        json.dumps({"steps": {"1": {"status": "passed"}}}, ensure_ascii=False), encoding="utf-8")
+    return root, sd
+
+
+def case_stop_no_agenda_no_card_v4() -> tuple[bool, str]:
+    """32 停点先交议单：议单缺件时不写停点卡、不置停点状态，提示先写议单再发卡。"""
+    root, sd = _stop_issue_fixture()
+    try:
+        r = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        ok = (r.returncode == 2 and not (sd / "停点卡.md").exists()
+              and not st.get("stop_state") and not st.get("stop_waiting")
+              and not st.get("card_kind")
+              and "停点议单.md" in (r.stdout or "")
+              and "批次管理 发卡" in (r.stdout or ""))
+        return ok, (f"rc={r.returncode} card={(sd / '停点卡.md').exists()} "
+                    f"state={st.get('stop_state')} out={(r.stdout or '')[:120]}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_stop_agenda_then_card_v4() -> tuple[bool, str]:
+    """33 写议单后发卡：发卡在已通过、到停点且无卡时首出停点卡，状态记待答复。"""
+    root, sd = _stop_issue_fixture()
+    try:
+        (sd / "停点议单.md").write_text(AGENDA_NO, encoding="utf-8")
+        r = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        card = (sd / "停点卡.md").read_text(encoding="utf-8") if (sd / "停点卡.md").is_file() else ""
+        ok = (r.returncode == 0 and bool(card) and "| 议单指针 |" in card
+              and "| 议项数 | 0（无待议） |" in card
+              and st.get("stop_state") == "待答复" and st.get("stop_round") == 1
+              and st.get("stop_waiting") is True and st.get("card_kind") == "停点卡")
+        return ok, (f"rc={r.returncode} card={bool(card)} state={st.get('stop_state')} "
+                    f"out={(r.stdout or '')[:100]}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def main() -> int:
+    cases = [
+        ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
+        ("2 解析表C-1 产出 7 阶段 46 步 22 检查点且拒 3.0 强解析", case_parse_47),
+        ("3 六类步骤表、统一句式与角色归属，待读依据不单列", case_six_step_types),
+        ("4 旧 3.0 与 2.0 清单保留，4.0 与旧批哈希集隔离", case_old_lists_kept),
+        ("5 审计零待办，00 与 10 号准入通过", case_audit_admission),
+        ("6 类型绑定 11/11 通过，版本漂移负样被拦", case_bindings_and_drift),
+        ("7 十类执行清单由 4.0 基表重合成且路径规范", case_ten_exec_lists),
+        ("8 坏表头、旧表误按 4.0 解析、篡改清单均被拦", case_negatives),
+        ("9 收口门禁模型 4.0 分支认回执与修改处置记录", case_gate_model4_review),
+        ("10 停点审议单：缺议单拒签，无待议写理由可签", case_stop_agenda_required),
+        ("11 停点讨论六步：待议不签、答复、回送第二轮、签闭", case_stop_discussion_rounds),
+        ("12 模型 4.0 停点卡带议单指针、议项数、轮次与状态", case_stop_gate_v4_card),
+        ("13 议单形式扫描：正样过，坏状态与缺表被拦", case_agenda_form_scan),
+        ("14 开工关：七件缺件、优秀授权、确认人实名、必读依据代输入、轻量开工停用", case_open_gates_v4),
+        ("15 规则修正：route-row 一致、预算实值、必读行段核、管理命令实名", case_rule_fixes_v4),
+        ("16 审查前阶段机械预检：正样过，模板缺列与标题形式拦，开关关不跑", case_stage_precheck_v4),
+        ("17 步 3、4、5 的可产出到待审查正常推进，预检开时未过被拦", case_stop_transition_steps345_v4),
+        ("18 模板骨架：表头与转换声明按登记铺设，模板核对全过且不覆盖已有件", case_template_skeleton_v4),
+        ("19 读据跨阶段复用：同指纹沿用旧 read_id，源文件改动即失效", case_read_reuse_v4),
+        ("20 读据快照共享：取引句写任务根共用快照，五查按指纹可回溯", case_shared_snapshot_v4),
+        ("21 审查拆分方案预填：规则复核路与覆盖清单按视图预填，拆分校验通过", case_prefill_review_plan_v4),
+        ("22 机械列工具渲染：生成说明预填产出位置，读据行按研读记录格式出三列", case_mechanical_render_v4),
+        ("23 合格级纳入：发卡写骨架不写拆分方案，预检对合格不收 D-5-5", case_hege_scope_v4),
+        ("24 入口工具渲染块：按状态与进度渲染产出登记，重复刷新原位替换不重复追加", case_entry_render_v4),
+        ("25 第二关表结构核对：预检按规格跑，正样过，判定理由留空被拦", case_table_structure_v4),
+        ("26 议单只列未闭议项：移出写无待议理由，卡议项数 0（无待议），签记 closed_items", case_agenda_unclosed_only),
+        ("27 议项数只计未闭项：一项移出、一项待议，卡计数 1，未闭未处置拒签", case_agenda_unclosed_count),
+        ("28 抽点三段：三类声称各抽一处出单，缺类被拒", case_spot_check_v4),
+        ("29 毒样出题按类别取目录：改动清单只抽 T6 至 T8，非法类别拒", case_poison_category_v4),
+        ("30 模型 4.0 毒样凭证：D-5-3 回执正样过，篡改毒样包被拦", case_poison_credential_v4),
+        ("31 必读并段：同文件重叠、相邻与相差 5 行以内并段，并段后读迹闸全过", case_reading_merge_gate_v4),
+        ("32 停点先交议单：议单缺件不发停点卡、不置停点状态，提示先写议单再发卡", case_stop_no_agenda_no_card_v4),
+        ("33 写议单后发卡：已通过、到停点且无卡时首出停点卡，状态记待答复", case_stop_agenda_then_card_v4),
+    ]
+    bad = 0
+    for name, fn in cases:
+        try:
+            ok, detail = fn()
+        except Exception as exc:
+            ok, detail = False, f"异常 {exc}"
+        print(("PASS  " if ok else "FAIL  ") + name)
+        if not ok:
+            print("      " + str(detail)[:300])
+            bad += 1
+    print(f"合计 {len(cases)} 项，通过 {len(cases) - bad}")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

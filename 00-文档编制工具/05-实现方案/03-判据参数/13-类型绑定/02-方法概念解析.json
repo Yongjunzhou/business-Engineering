@@ -1,0 +1,670 @@
+{
+  "schema_version": "2",
+  "binding_id": "02-方法概念解析",
+  "route": {
+    "source": "表6-2",
+    "row": "方法与概念解析报告",
+    "type_name": "方法与概念解析报告",
+    "variant": null,
+    "applicable_book": null
+  },
+  "manual": {
+    "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+    "version": "第 3 版",
+    "fp": "a3361482",
+    "lines": 131
+  },
+  "step_list_dir": "04-步骤清单/14-方法概念解析",
+  "profile": {
+    "base": "doc-authoring",
+    "overrides": {}
+  },
+  "slots": {
+    "params": [
+      {
+        "name": "所写文档",
+        "value": "方法与概念解析报告；单概念、概念簇、单方法论或多方法比较",
+        "source": "路由表6-2；10 号 3.2"
+      },
+      {
+        "name": "上位依据",
+        "value": "标准条款、原始论文、技术报告与委托要求",
+        "source": "本类文档依据；10 号表3-1"
+      },
+      {
+        "name": "原料",
+        "value": "标准条款、原始文献、技术报告、实践材料、旧版底本",
+        "source": "本类原料库"
+      },
+      {
+        "name": "结构模板",
+        "value": "本规定框架表 F-01 至 F-08；样本取风格范例 14 号",
+        "source": "本规定 1.2 框架表；风格范例 14 号"
+      },
+      {
+        "name": "角色",
+        "value": "主笔、作者、确认人、读者、规则核对者、过程质量审查代理、文档质量审查代理",
+        "source": "00 号 2.2 表2-2"
+      },
+      {
+        "name": "特有判据",
+        "value": "本规定 14-C01 至 14-C09 与并入的 09-G01 至 09-G06",
+        "source": "本规定 2.1 本类判据、2.2 通用底线"
+      },
+      {
+        "name": "裁剪",
+        "value": "4.1 特例所列五处；无裁剪填写「无」",
+        "source": "本规定 4.1 特例"
+      }
+    ],
+    "stage_outputs": [
+      {
+        "stage": "目的确立",
+        "deliverable": "内涵、道理、目的、目标、主线、气脉、内容概要、读者问题、架构清单、术语清单、覆盖矩阵",
+        "location": "入口文件 §四 阶段产出表目的确立行",
+        "criterion": "14-C01、14-C02、14-C03；09-G01、09-G03",
+        "evidence": "读据、研读记录、架构清单、读者回执"
+      },
+      {
+        "stage": "原料选取",
+        "deliverable": "点检表、料单、承重句表、料单核对",
+        "location": "入口文件 §四 原料选取行",
+        "criterion": "09-G01、09-G02、09-G03",
+        "evidence": "点检表、料单核对、读据"
+      },
+      {
+        "stage": "框架设计",
+        "deliverable": "框架条目、标题理解、标题清单、读者回执",
+        "location": "入口文件 §四 框架设计行",
+        "criterion": "14-C01、14-C02、14-C03、14-C04；09-G04、09-G05",
+        "evidence": "框架、标题清单、读者回执"
+      },
+      {
+        "stage": "正文编写",
+        "deliverable": "正文六章与附录初稿、改动记录、扫描单、复算表",
+        "location": "入口文件 §四 正文编写行",
+        "criterion": "14-C04、14-C05、14-C06、14-C07、14-C08、14-C09；09-G01、09-G02、09-G04、09-G05、09-G06",
+        "evidence": "各表、扫描单、读者回执"
+      },
+      {
+        "stage": "概念审查",
+        "deliverable": "概念清单、权威定义汇编、不一致清单、术语分级表、同词同义表、代理报告、概念一致性清单",
+        "location": "入口文件 §四 概念审查行",
+        "criterion": "14-C05；09-G03",
+        "evidence": "清单六节、代理报告"
+      },
+      {
+        "stage": "文字定稿",
+        "deliverable": "名实检查表、数字与喻体清单、全库引用清单、表达边界表、功能句表、逐段处理表、未动段清单、断点清单、读数表、判留表",
+        "location": "入口文件 §四 文字定稿行",
+        "criterion": "14-C02、14-C03、14-C05、14-C07、14-C08、14-C09；09-G02、09-G03、09-G06",
+        "evidence": "各表与读数"
+      },
+      {
+        "stage": "成稿交付",
+        "deliverable": "定稿、交付说明、记录包、读者终读回执、验收表",
+        "location": "入口文件 §四 成稿交付行",
+        "criterion": "14-C01、14-C04、14-C05、14-C06、14-C09；09-G04、09-G06",
+        "evidence": "交付单、审查回执、写回记录"
+      }
+    ],
+    "stage_table": [
+      {
+        "stage": "目的确立",
+        "guide_ref": "6.1",
+        "criteria_ref": "14-C01、14-C02、14-C03；09-G01、09-G03",
+        "example_ref": "风格范例 14 号 §二 方法综述层 范例一",
+        "deliverable": "内涵、道理、目的四件、主线与气脉、内容概要、读者问题、架构清单、术语清单、覆盖矩阵"
+      },
+      {
+        "stage": "原料选取",
+        "guide_ref": "6.2",
+        "criteria_ref": "09-G01、09-G02、09-G03",
+        "example_ref": "风格范例 14 号 §二 安全标准层 范例三",
+        "deliverable": "点检表、料单、承重句表、料单核对"
+      },
+      {
+        "stage": "框架设计",
+        "guide_ref": "6.3",
+        "criteria_ref": "14-C01、14-C02、14-C03、14-C04；09-G04、09-G05",
+        "example_ref": "风格范例 14 号 §一 整体版式 表1-1",
+        "deliverable": "框架条目、标题理解、标题清单、读者回执"
+      },
+      {
+        "stage": "正文编写",
+        "guide_ref": "6.4",
+        "criteria_ref": "14-C04、14-C05、14-C06、14-C07、14-C08、14-C09；09-G01、09-G02、09-G04、09-G05、09-G06",
+        "example_ref": "风格范例 14 号 §二 四层范例一至七",
+        "deliverable": "正文六章、附录、改动记录、复算表、扫描单"
+      },
+      {
+        "stage": "概念审查",
+        "guide_ref": "6.5",
+        "criteria_ref": "14-C05；09-G03",
+        "example_ref": "风格范例 14 号 §二 方法综述层 范例二",
+        "deliverable": "概念清单、权威定义汇编、不一致清单、术语分级表、同词同义表、代理报告、概念一致性清单"
+      },
+      {
+        "stage": "文字定稿",
+        "guide_ref": "6.6",
+        "criteria_ref": "14-C02、14-C03、14-C05、14-C07、14-C08、14-C09；09-G02、09-G03、09-G06",
+        "example_ref": "风格范例 14 号 §三 指标 表3-1",
+        "deliverable": "标题定稿、名实检查表、数字与喻体清单、全库引用清单、逐段处理表、未动段清单、断点清单、单字与量词指代清单、读数表"
+      },
+      {
+        "stage": "成稿交付",
+        "guide_ref": "6.7",
+        "criteria_ref": "14-C01、14-C04、14-C05、14-C06、14-C09；09-G04、09-G06",
+        "example_ref": "风格范例 14 号 §二 方法描述层 范例五",
+        "deliverable": "定稿、交付说明、记录包、读者终读回执、验收表"
+      }
+    ],
+    "criteria_refs": [
+      {
+        "name": "规定·框架表",
+        "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+        "section_anchor": "1.2 框架表",
+        "kind": "类型判据",
+        "start": 19,
+        "end": 32
+      },
+      {
+        "name": "规定·本类判据",
+        "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+        "section_anchor": "2.1 本类判据",
+        "kind": "类型判据",
+        "start": 42,
+        "end": 56
+      },
+      {
+        "name": "规定·通用底线",
+        "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+        "section_anchor": "2.2 通用底线",
+        "kind": "类型判据",
+        "start": 58,
+        "end": 64
+      },
+      {
+        "name": "规定·证据与度量",
+        "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+        "section_anchor": "3 证据与度量",
+        "kind": "类型判据",
+        "start": 66,
+        "end": 80
+      },
+      {
+        "name": "规定·特例与判例",
+        "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+        "section_anchor": "4 特例与判例",
+        "kind": "类型判据",
+        "start": 82,
+        "end": 100
+      },
+      {
+        "name": "通用底线",
+        "path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
+        "section_anchor": "2.2 通用底线",
+        "kind": "通用底线",
+        "start": 50,
+        "end": 61
+      }
+    ],
+    "template_refs": [
+      {
+        "name": "整体版式",
+        "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
+        "section_anchor": "整体版式",
+        "start": 82,
+        "end": 104
+      },
+      {
+        "name": "前置件",
+        "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
+        "section_anchor": "前置件",
+        "start": 10,
+        "end": 17
+      },
+      {
+        "name": "本类模板",
+        "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
+        "section_anchor": "1 本类模板",
+        "start": 6,
+        "end": 143
+      },
+      {
+        "name": "量测与复算",
+        "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
+        "section_anchor": "量测与复算",
+        "start": 124,
+        "end": 126
+      },
+      {
+        "name": "表图编号与版式指标",
+        "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
+        "section_anchor": "表图编号与版式指标",
+        "start": 128,
+        "end": 143
+      }
+    ],
+    "example_refs": [
+      {
+        "example_id": "E-01",
+        "name": "整体版式",
+        "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+        "section_anchor": "一 整体版式",
+        "start": 15,
+        "end": 30
+      },
+      {
+        "example_id": "E-02",
+        "name": "分层范例",
+        "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+        "section_anchor": "二 分层范例",
+        "start": 32,
+        "end": 246
+      },
+      {
+        "example_id": "E-03",
+        "name": "方法综述层 · Estefan",
+        "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+        "section_anchor": "方法综述层 · Estefan",
+        "start": 36,
+        "end": 80
+      },
+      {
+        "example_id": "E-04",
+        "name": "安全标准层 · NIST",
+        "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+        "section_anchor": "安全标准层 · NIST",
+        "start": 82,
+        "end": 114
+      },
+      {
+        "example_id": "E-05",
+        "name": "方法描述层 · ADD",
+        "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+        "section_anchor": "方法描述层 · ADD",
+        "start": 116,
+        "end": 184
+      },
+      {
+        "example_id": "E-06",
+        "name": "方法比较与限度层 · SEI",
+        "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+        "section_anchor": "方法比较与限度层 · SEI",
+        "start": 186,
+        "end": 246
+      },
+      {
+        "example_id": "E-07",
+        "name": "指标",
+        "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+        "section_anchor": "三 指标",
+        "start": 248,
+        "end": 263
+      },
+      {
+        "example_id": "E-08",
+        "name": "参考书用法",
+        "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+        "section_anchor": "四 参考书用法",
+        "start": 265,
+        "end": 279
+      },
+      {
+        "example_id": "E-09",
+        "name": "来源",
+        "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+        "section_anchor": "五 来源",
+        "start": 281,
+        "end": 293
+      }
+    ]
+  },
+  "source_list": {
+    "path": "00-文档编制工具/05-实现方案/04-步骤清单/14-方法概念解析/01-来源清单.json",
+    "fp": "76c95b64",
+    "model_version": "3.0"
+  },
+  "placements": [
+    {
+      "source_step": "步1-1",
+      "t_id": "T-01",
+      "base_step": 1,
+      "order": 1
+    },
+    {
+      "source_step": "步1-3",
+      "t_id": "T-02",
+      "base_step": 1,
+      "order": 2
+    },
+    {
+      "source_step": "步1-5",
+      "t_id": "T-03",
+      "base_step": 1,
+      "order": 3
+    },
+    {
+      "source_step": "步1-6",
+      "t_id": "T-04",
+      "base_step": 1,
+      "order": 4
+    },
+    {
+      "source_step": "步2-2",
+      "t_id": "T-05",
+      "base_step": 2,
+      "order": 1
+    },
+    {
+      "source_step": "步2-5",
+      "t_id": "T-06",
+      "base_step": 2,
+      "order": 2
+    },
+    {
+      "source_step": "步3-1",
+      "t_id": "T-07",
+      "base_step": 3,
+      "order": 1
+    },
+    {
+      "source_step": "步4-4",
+      "t_id": "T-08",
+      "base_step": 4,
+      "order": 1
+    },
+    {
+      "source_step": "步5-1",
+      "t_id": "T-09",
+      "base_step": 5,
+      "order": 1
+    },
+    {
+      "source_step": "步5-3",
+      "t_id": "T-10",
+      "base_step": 5,
+      "order": 2
+    },
+    {
+      "source_step": "步6-1",
+      "t_id": "T-11",
+      "base_step": 6,
+      "order": 1
+    },
+    {
+      "source_step": "步6-9",
+      "t_id": "T-12",
+      "base_step": 6,
+      "order": 2
+    },
+    {
+      "source_step": "步7-3",
+      "t_id": "T-13",
+      "base_step": 7,
+      "order": 1
+    }
+  ],
+  "overrides": {
+    "level_default": "良好",
+    "crops": [
+      {
+        "name": "概念型报告压缩方法论解析",
+        "condition": "概念型报告可把方法论解析压成一节「概念所处的实践脉络」",
+        "compensation": "概念的易混对比与误解不得省",
+        "source_anchor": "2.5.1 五处裁剪"
+      },
+      {
+        "name": "方法论型报告压缩概念解析",
+        "condition": "方法论型报告可把概念解析压成第一节之前的一段「术语与前提」",
+        "compensation": "方法论涉及的核心概念仍要逐条定义",
+        "source_anchor": "2.5.1 五处裁剪"
+      },
+      {
+        "name": "概念簇报告合并易混对比",
+        "condition": "概念簇报告可把多个概念的易混对比合成一张总表",
+        "compensation": "每个概念仍要有一句自己的边界",
+        "source_anchor": "2.5.1 五处裁剪"
+      },
+      {
+        "name": "多方法比较压缩单方法解析",
+        "condition": "多方法比较可把单方法解析按同一模板压缩",
+        "compensation": "判据必须先立，不得先讲方法再找判据",
+        "source_anchor": "2.5.1 五处裁剪"
+      },
+      {
+        "name": "短报告合并限度与用法",
+        "condition": "短报告可把限度与用法合成一章",
+        "compensation": "适用条件、不适用情形与至少一条判断清单不得省",
+        "source_anchor": "2.5.1 五处裁剪"
+      }
+    ],
+    "gates": null,
+    "reader_points": [
+      {
+        "name": "目的",
+        "before_stage": "第一关之前",
+        "material": "目的与框架先单份后整体",
+        "questions": "读到了哪件事；哪个句子要猜；这个理由信不信；合起来支不支撑得住题面",
+        "source_anchor": "2.5.2 四个试读点"
+      },
+      {
+        "name": "方向",
+        "before_stage": "第三关之前",
+        "material": "先块题，再节题，最后合页",
+        "questions": "读不读得懂；像不像读过；想不想点开；要不要翻回去",
+        "source_anchor": "2.5.2 四个试读点"
+      },
+      {
+        "name": "内容",
+        "before_stage": "第四关之前",
+        "material": "正文全篇",
+        "questions": "跟到哪一段跟不下去；哪一块没有承接；哪个位置该在后面讲；哪个句子读了两遍",
+        "source_anchor": "2.5.2 四个试读点"
+      },
+      {
+        "name": "交付",
+        "before_stage": "第七关之前",
+        "material": "定稿",
+        "questions": "哪一处会去请教别人；哪一处会自己猜；哪一处不敢照着做",
+        "source_anchor": "2.5.2 四个试读点"
+      }
+    ],
+    "extra_processes": {
+      "source_list": "00-文档编制工具/05-实现方案/04-步骤清单/14-方法概念解析/01-来源清单.json",
+      "note": "附录 A 表一十列 13 步转为 T-01 至 T-13；来源清单 01-来源清单.json"
+    },
+    "commit_and_records": null,
+    "prohibitions_exemptions": null,
+    "preflight_checks": null,
+    "type_selection": null,
+    "reader_profile_trials": null,
+    "final_readthrough": null
+  },
+  "required_reading": [
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+      "start": 19,
+      "end": 32,
+      "purpose": "方法与概念解析报告判据·1.2 框架表",
+      "section_anchor": "1.2 框架表"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+      "start": 42,
+      "end": 56,
+      "purpose": "方法与概念解析报告判据·2.1 本类判据",
+      "section_anchor": "2.1 本类判据"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+      "start": 58,
+      "end": 64,
+      "purpose": "方法与概念解析报告判据·2.2 通用底线",
+      "section_anchor": "2.2 通用底线"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+      "start": 66,
+      "end": 80,
+      "purpose": "方法与概念解析报告判据·3 证据与度量",
+      "section_anchor": "3 证据与度量"
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具/00-指南手册/14-方法与概念解析规定.md",
+      "start": 82,
+      "end": 100,
+      "purpose": "方法与概念解析报告判据·4 特例与判例",
+      "section_anchor": "4 特例与判例"
+    },
+    {
+      "kind": "通用底线",
+      "path": "00-文档编制工具/00-指南手册/09-通用文档内容规定.md",
+      "start": 50,
+      "end": 61,
+      "purpose": "通用底线·2.2 通用底线",
+      "section_anchor": "2.2 通用底线"
+    },
+    {
+      "kind": "覆盖-裁剪",
+      "path": "00-文档编制工具/05-实现方案/03-判据参数/14-绑定源件/02-方法概念解析.md",
+      "start": 116,
+      "end": 130,
+      "purpose": "本类报告允许五处裁剪，均须确认人批准并写明补做哪些证据",
+      "section_anchor": "2.5.1 五处裁剪"
+    },
+    {
+      "kind": "覆盖-试读",
+      "path": "00-文档编制工具/05-实现方案/03-判据参数/14-绑定源件/02-方法概念解析.md",
+      "start": 132,
+      "end": 143,
+      "purpose": "目的、方向、内容、交付四个试读点；读者只出回执、不持有放行权",
+      "section_anchor": "2.5.2 四个试读点"
+    },
+    {
+      "kind": "类型范例",
+      "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+      "start": 15,
+      "end": 30,
+      "purpose": "风格范例·整体版式",
+      "section_anchor": "一 整体版式"
+    },
+    {
+      "kind": "类型范例",
+      "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+      "start": 32,
+      "end": 246,
+      "purpose": "风格范例·分层范例",
+      "section_anchor": "二 分层范例"
+    },
+    {
+      "kind": "类型范例",
+      "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+      "start": 36,
+      "end": 80,
+      "purpose": "风格范例·方法综述层 · Estefan",
+      "section_anchor": "方法综述层 · Estefan"
+    },
+    {
+      "kind": "类型范例",
+      "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+      "start": 82,
+      "end": 114,
+      "purpose": "风格范例·安全标准层 · NIST",
+      "section_anchor": "安全标准层 · NIST"
+    },
+    {
+      "kind": "类型范例",
+      "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+      "start": 116,
+      "end": 184,
+      "purpose": "风格范例·方法描述层 · ADD",
+      "section_anchor": "方法描述层 · ADD"
+    },
+    {
+      "kind": "类型范例",
+      "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+      "start": 186,
+      "end": 246,
+      "purpose": "风格范例·方法比较与限度层 · SEI",
+      "section_anchor": "方法比较与限度层 · SEI"
+    },
+    {
+      "kind": "类型范例",
+      "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+      "start": 248,
+      "end": 263,
+      "purpose": "风格范例·指标",
+      "section_anchor": "三 指标"
+    },
+    {
+      "kind": "类型范例",
+      "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+      "start": 265,
+      "end": 279,
+      "purpose": "风格范例·参考书用法",
+      "section_anchor": "四 参考书用法"
+    },
+    {
+      "kind": "类型范例",
+      "path": "00-文档编制工具/04-风格范例/14-风格范例-方法概念解析.md",
+      "start": 281,
+      "end": 293,
+      "purpose": "风格范例·来源",
+      "section_anchor": "五 来源"
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
+      "start": 82,
+      "end": 104,
+      "purpose": "方法与概念解析报告模板·整体版式",
+      "section_anchor": "整体版式"
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
+      "start": 10,
+      "end": 17,
+      "purpose": "方法与概念解析报告模板·前置件",
+      "section_anchor": "前置件"
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
+      "start": 6,
+      "end": 143,
+      "purpose": "方法与概念解析报告模板·本类模板",
+      "section_anchor": "1 本类模板"
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
+      "start": 124,
+      "end": 126,
+      "purpose": "方法与概念解析报告模板·量测与复算",
+      "section_anchor": "量测与复算"
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具/06-类型模板/14-文档模板-方法概念.md",
+      "start": 128,
+      "end": 143,
+      "purpose": "方法与概念解析报告模板·表图编号与版式指标",
+      "section_anchor": "表图编号与版式指标"
+    }
+  ],
+  "generated_at": "2026-12-22T10:34:55",
+  "binding_source": {
+    "path": "00-文档编制工具/05-实现方案/03-判据参数/14-绑定源件/02-方法概念解析.md",
+    "version": "第 3 版",
+    "fp": "f5ea8a50",
+    "lines": 198
+  }
+}
