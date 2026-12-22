@@ -204,11 +204,6 @@ metadata:
 
   - [盲重建与防偷懒重构](progress-blind-reconstruction.md) — 第二章三路站不住 2.5/18.4/15.8，极差 15.9 点，不作基线；15 条分歧全在部分一档；下一步把边界做成行号可复现；29 件已判留 9 退 20；04 v2.0、00 v3.22
   - [防偷懒模型：主张表新方向](progress-anti-laziness-model.md) — 04 号 v3.3、78 号三子命令（骨架、核对、差异）、使用测验表5-1；29 件按新模型重订留21退8并删8件；00 号升 v3.24 清旧红线，回归 36/36，US-001 四条缺陷已处置，38 号扫查清单已落；已提交 0d7d4289；00 号升 v3.26 对齐 05 号模型三类件，同日校订升 v3.27，05 号升 v1.2，清单 fp `a21e1bd9`
-  - [规则集已交：防偷懒](pending-anti-laziness-ruleset.md) — 04 号 v1.0，50 条；机制审查已交，独立审查未跑
-  - [挂账：通用指南代码化](pending-guide-codeification.md) — 分类表与三脚本已落；待裁指纹重签与档型参数
-  - [步骤表归属三层口径](pending-step-table-ownership.md) — 通用步归 00 号；三处正本待补
-  - [方案：子代理抽点三段](pending-subagent-spot-check.md) — 代码随机抽、人判人签；未实现
-  - [方案：语义毒样](pending-semantic-poison.md) — 埋三处、混批盲化；未实现
   - [作业指南全文重写](progress-general-guide-rewrite.md) — 12-07 已交 v2.0，迭代至 v3.7；现行 2206 行；7.x 试点对象是复盘，不是指南
   - [防 AI 偷懒执行协议落地](progress-anti-laziness-protocol.md) — 五查脚本与三钩子；毒样 48/48；六次提交
   - [步骤运行器合成试点](progress-step-runner-pilot.md) — 合成 13/13；40/41 已加；第一关已按新主线重写并收口；下一步 4.1
