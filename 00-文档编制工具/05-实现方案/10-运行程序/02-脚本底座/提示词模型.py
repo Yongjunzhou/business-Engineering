@@ -504,6 +504,15 @@ def _sp_kv(tables: list[dict]) -> dict[str, str]:
     return out
 
 
+def _filled(v, allow_wu: bool = False) -> bool:
+    s = str(v if v is not None else "").strip()
+    if allow_wu and s == "无":
+        return True
+    if not s or s in _PLACEHOLDER_VALS:
+        return False
+    return not any(w in s for w in ("待填", "待补", "待签", "TBD", "TODO"))
+
+
 def _sp_has_col(tables: list[dict], *want: str) -> bool:
     for t in tables:
         hdr = [str(h).strip() for h in (t.get("header") or [])]
@@ -517,8 +526,7 @@ def _seven_item_ok(name: str, section: str, tables: list[dict], kv: dict[str, st
     if not section or not _sp_has_rows(tables):
         return False
     if name == "七样参数":
-        return all(kv.get(k) and kv.get(k) not in ("", "待填", "待补", "未填", "TBD", "TODO")
-                   for k in SEVEN_PARAMS)
+        return all(_filled(kv.get(k), allow_wu=True) for k in SEVEN_PARAMS)
     if name == "阶段产出表":
         return _sp_has_col(tables, "阶段")
     if name == "依据登记":
@@ -534,13 +542,13 @@ def _seven_item_ok(name: str, section: str, tables: list[dict], kv: dict[str, st
                     return True
         return False
     if name == "等级登记":
-        return bool(kv.get("质量等级") or kv.get("等级")) and bool(kv.get("确认人"))
+        return _filled(kv.get("质量等级") or kv.get("等级")) and _filled(kv.get("确认人"))
     if name == "风险登记":
-        return bool(kv.get("风险级")) and bool(kv.get("确认人"))
+        return _filled(kv.get("风险级")) and _filled(kv.get("确认人"))
     if name == "停点清单":
         return _sp_has_col(tables, "位置", "停点判定")
     if name == "步骤清单冻结回执":
-        return bool(kv.get("确认人")) and bool(kv.get("确认日期") or kv.get("清单指纹"))
+        return _filled(kv.get("确认人")) and _filled(kv.get("确认日期") or kv.get("清单指纹"))
     return True
 
 
@@ -565,7 +573,7 @@ def check_seven(task_root: Path) -> list[str]:
     missing: list[str] = []
     for name in SEVEN_NAMES:
         val = a1map.get(name, "")
-        if not val or val in _PLACEHOLDER_VALS:
+        if not _filled(val):
             missing.append(name)
             continue
         section = _sp_section(text, name)

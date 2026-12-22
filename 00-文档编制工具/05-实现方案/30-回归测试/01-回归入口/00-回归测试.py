@@ -685,6 +685,70 @@ def check_read_before_write() -> bool:
             and input_bad and "输入表" in input_why)
 
 
+def check_kit_prep() -> bool:
+    """开工备料：正样一次生成入口文件与读件单；占位未填被七件核报缺；已有入口不覆盖；有批次根拒写；错等级与坏绑定拒。"""
+    import json
+    import importlib.util
+    tool = str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "02-批次管理.py")
+    root = Path(tempfile.mkdtemp(prefix="prep-ok-"))
+    base = [tool, "备料", "--type", "03-问题方案报告", "--level", "良好",
+            "--doc", "12-健康工程/01-研究报告/回归备料-试.md", "--task-root", str(root),
+            "--prompt", "测试原话"]
+    r = run(base)
+    entry = root / "入口文件.md"
+    text = entry.read_text(encoding="utf-8") if entry.is_file() else ""
+    ok = (r.returncode == 0 and entry.is_file()
+          and "开工读件单" in (r.stdout or "")
+          and "七件缺项：等级登记、风险登记" in (r.stdout or "")
+          and "## 七样参数" in text and "## 步骤清单冻结回执" in text)
+    # 已有入口不覆盖
+    before = entry.read_bytes() if entry.is_file() else b""
+    r2 = run(base)
+    ok = ok and r2.returncode == 0 and entry.is_file() and entry.read_bytes() == before \
+        and "不覆盖" in (r2.stdout or "")
+    # 缺字段负样：删掉一节再读
+    root_miss = Path(tempfile.mkdtemp(prefix="prep-miss-"))
+    (root_miss / "入口文件.md").write_text(
+        "## 表A-1 入口页\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+        "| 所写文档 | x.md |\n", encoding="utf-8")
+    r3 = run(base[:-4] + ["--task-root", str(root_miss), "--prompt", "测试原话"])
+    ok = ok and r3.returncode == 0 and "七样参数" in (r3.stdout or "")
+    # 已有批次根拒写
+    root_batch = Path(tempfile.mkdtemp(prefix="prep-batch-"))
+    (root_batch / "批次状态.json").write_text("{}", encoding="utf-8")
+    r4 = run(base[:-4] + ["--task-root", str(root_batch), "--prompt", "测试原话"])
+    ok = ok and r4.returncode == 1 and "已有批次" in (r4.stdout or "") \
+        and not (root_batch / "入口文件.md").exists()
+    # 错等级与坏类型
+    r5 = run([tool, "备料", "--type", "03-问题方案报告", "--level", "草稿",
+              "--doc", "12-健康工程/01-研究报告/回归备料-试.md", "--task-root", str(root)])
+    r6 = run([tool, "备料", "--type", "不存在的类型", "--level", "良好",
+              "--doc", "12-健康工程/01-研究报告/回归备料-试.md", "--task-root", str(root)])
+    ok = ok and r5.returncode == 2 and r6.returncode == 2
+    # 绑定指纹与清单过期负样：核验函数直调
+    spec = importlib.util.spec_from_file_location(
+        "prep_engine", TOOL / "10-运行程序" / "01-工作脚本" / "02-脚本实现" / "18-开工备料.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    bpath = TOOL / "20-判据资料" / "01-判据参数" / "13-类型绑定" / "03-问题方案报告.json"
+    bdata = json.loads(bpath.read_text(encoding="utf-8"))
+    mpath = TOOL / "20-判据资料" / "02-步骤清单" / "15-问题方案报告" / "03-执行清单.json"
+    man = json.loads(mpath.read_text(encoding="utf-8"))
+    tmpman = Path(tempfile.mkdtemp(prefix="prep-man-")) / "03-执行清单.json"
+    man_bad = json.loads(json.dumps(man, ensure_ascii=False))
+    man_bad["guide"]["fp"] = "00000000"
+    tmpman.write_text(json.dumps(man_bad, ensure_ascii=False), encoding="utf-8")
+    m1, why1 = mod._validate(tmpman, bdata, bpath)
+    man_bad = json.loads(json.dumps(man, ensure_ascii=False))
+    man_bad["type_binding"]["binding_fp"] = "00000000"
+    tmpman.write_text(json.dumps(man_bad, ensure_ascii=False), encoding="utf-8")
+    m2, why2 = mod._validate(tmpman, bdata, bpath)
+    ok = ok and m1 is None and "主指南指纹" in why1 and m2 is None and "类型绑定指纹" in why2
+    for d in (root, root_miss, root_batch, tmpman.parent):
+        shutil.rmtree(d, ignore_errors=True)
+    return ok
+
+
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"), "模板核对",
@@ -896,8 +960,13 @@ def main() -> int:
     else:
         print("FAIL  模型 4.0 回归  期望全过，实际不符")
         bad += 1
+    if check_kit_prep():
+        print("PASS  开工备料  期望 正样生成、占位报缺、已有不覆盖、坏输入拒")
+    else:
+        print("FAIL  开工备料  期望 正样生成、占位报缺、已有不覆盖、坏输入拒")
+        bad += 1
     print("")
-    total = len(cases) + 32
+    total = len(cases) + 33
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
