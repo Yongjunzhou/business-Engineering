@@ -117,8 +117,6 @@ ANALYSIS_PENDING = ROOT / ".ai-agent" / "work" / ".运行态" / "待拟案.json"
 WORKSPACE_BASELINE = ROOT / ".ai-agent" / "work" / ".运行态" / "工作区基线.json"
 APPROVED_LIST = ROOT / ".ai-agent" / "work" / ".运行态" / "批准清单.json"
 MECHANISM_STATE = ROOT / ".ai-agent" / "work" / ".运行态" / "机制启用.json"
-PENDING_TTL = 600
-MECHANISM_TTL = 28800
 
 # 指南名称词到手册文件的映射；编号写法另由目录扫描解析。
 GUIDE_ALIASES = (
@@ -149,10 +147,7 @@ def read_pending() -> dict | None:
         rec = json.loads(PENDING.read_text(encoding="utf-8"))
     except Exception:
         return None
-    if float(rec.get("expires_at") or 0) < time.time():
-        clear_pending()
-        return None
-    return rec
+    return rec if isinstance(rec, dict) else None
 
 
 def write_pending(rec: dict) -> None:
@@ -250,8 +245,6 @@ def read_workspace_baseline() -> dict:
 def read_approved_list() -> dict:
     try:
         rec = json.loads(APPROVED_LIST.read_text(encoding="utf-8"))
-        if float(rec.get("expires_at") or 0) < time.time():
-            return {}
         return rec if isinstance(rec, dict) else {}
     except Exception:
         return {}
@@ -263,7 +256,6 @@ def write_mechanism_state(session_id: str = "", prompt: str = "") -> dict:
         "session_id": str(session_id or ""),
         "prompt_sha": hashlib.sha256(str(prompt or "").encode("utf-8")).hexdigest()[:16],
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "expires_at": time.time() + MECHANISM_TTL,
     }
     try:
         MECHANISM_STATE.parent.mkdir(parents=True, exist_ok=True)
@@ -276,8 +268,6 @@ def write_mechanism_state(session_id: str = "", prompt: str = "") -> dict:
 def read_mechanism_state() -> dict:
     try:
         rec = json.loads(MECHANISM_STATE.read_text(encoding="utf-8"))
-        if float(rec.get("expires_at") or 0) < time.time():
-            return {}
         return rec if isinstance(rec, dict) else {}
     except Exception:
         return {}
@@ -291,7 +281,7 @@ def clear_mechanism_state() -> None:
 
 
 def mechanism_enabled(session_id: str) -> bool:
-    """本机制在拟案登记后、只对该会话启用；用户答「不是」或过期即清。"""
+    """本机制在拟案登记后、只对该会话启用；用户答「不是」或换会话即清，不设时间限制。"""
     rec = read_mechanism_state()
     return bool(rec) and str(rec.get("session_id") or "") == str(session_id or "")
 
@@ -306,7 +296,6 @@ def write_approved_list(files: list, nonce: str = "") -> dict:
         "files": [str(f) for f in files],
         "nonce": str(nonce),
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "expires_at": time.time() + 28800,
     }
     try:
         APPROVED_LIST.parent.mkdir(parents=True, exist_ok=True)
@@ -756,7 +745,6 @@ def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
         "missing": missing,
         "nonce": nonce,
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "expires_at": time.time() + PENDING_TTL,
     }
     return rec
 

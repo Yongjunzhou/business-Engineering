@@ -1374,7 +1374,6 @@ def _main_拟案() -> int:
         rec = {
             "kind": "维护", "session_id": sid, "files": files, "summary": prompt,
             "nonce": nonce, "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            "expires_at": datetime.now().timestamp() + 600,
         }
         if not args.dry_run:
             write_pending(rec)
@@ -1457,7 +1456,6 @@ def _main_拟案() -> int:
         "nonce": nonce,
         "proposal_via": "model",
         "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "expires_at": datetime.now().timestamp() + 600,
     }
     if not args.dry_run:
         write_pending(rec)
