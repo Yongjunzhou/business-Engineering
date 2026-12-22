@@ -4,14 +4,14 @@
   "model_version": "4.0",
   "guide": {
     "path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
-    "fp": "20395829",
-    "lines": 1884,
+    "fp": "067fab42",
+    "lines": 1886,
     "section_anchor": ""
   },
   "inputs": [
     {
       "path": "00-文档编制工具/04-概要设计/07-作业指南概要设计.md",
-      "fp": "8679548a",
+      "fp": "a9baa174",
       "lines": 826,
       "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"
     }
@@ -29,7 +29,7 @@
   "binding": {
     "base": {
       "path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
-      "fp": "20395829",
+      "fp": "067fab42",
       "steps": 7,
       "section_anchor": ""
     },
@@ -73,7 +73,7 @@
     "7": "7"
   },
   "count": 7,
-  "confirmed_at": "2026-12-22T17:52:53",
+  "confirmed_at": "2026-12-22T21:13:56",
   "confirmed_by": "用户",
   "steps": [
     {
@@ -387,7 +387,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1071,
+        "line": 1073,
         "clause": "表C-1",
         "quote": "目的确立"
       },
@@ -630,7 +630,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1080,
+        "line": 1082,
         "clause": "表C-1",
         "quote": "原料选取"
       },
@@ -888,7 +888,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1084,
+        "line": 1086,
         "clause": "表C-1",
         "quote": "框架设计"
       },
@@ -1178,7 +1178,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1089,
+        "line": 1091,
         "clause": "表C-1",
         "quote": "正文编写"
       },
@@ -1469,7 +1469,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1096,
+        "line": 1098,
         "clause": "表C-1",
         "quote": "概念审查"
       },
@@ -1790,7 +1790,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1104,
+        "line": 1106,
         "clause": "表C-1",
         "quote": "文字定稿"
       },
@@ -1880,7 +1880,7 @@
           "kind": "规则",
           "path": "00-文档编制工具/05-实现方案/20-判据资料/01-判据参数/15-判据摘录/00-文档编制作业指南/6.7.md",
           "start": 13,
-          "end": 62,
+          "end": 64,
           "purpose": "第 7 阶段判据（§6.7）"
         },
         {
@@ -2029,7 +2029,7 @@
       "stop": "按等级停点",
       "load_bearing": [],
       "criteria": {
-        "line": 1113,
+        "line": 1115,
         "clause": "表C-1",
         "quote": "成稿交付"
       },

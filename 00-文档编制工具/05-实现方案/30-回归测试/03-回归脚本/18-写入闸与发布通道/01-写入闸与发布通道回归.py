@@ -36,6 +36,25 @@ def main() -> int:
         print(("PASS  " if ok else "FAIL  ") + name + f" 期望 {want}，实际 {rc}")
         if not ok:
             bad += 1
+    # A-07 交付文档定位回退：入口文件只有「所写文档」行也能定位
+    import tempfile, shutil
+    sys.path.insert(0, str(ROOT / "10-运行程序" / "02-脚本底座"))
+    import 模型30
+    tr = Path(tempfile.mkdtemp(prefix="deliv-"))
+    try:
+        doc = tr / "12-健康工程" / "01-研究报告" / "00-test.md"
+        doc.parent.mkdir(parents=True)
+        doc.write_text("# t\n", encoding="utf-8")
+        (tr / "入口文件.md").write_text(
+            "| 栏目 | 填写内容 |\n|---|---|\n| 所写文档 | 12-健康工程/01-研究报告/00-test.md，测试 |\n",
+            encoding="utf-8")
+        got = 模型30.deliverable_targets({"task_root": str(tr), "allowed_outputs": []})
+        ok = bool(got) and Path(got[0]).resolve() == doc.resolve()
+        print(("PASS  " if ok else "FAIL  ") + "交付文档定位回退「所写文档」行")
+        if not ok:
+            bad += 1
+    finally:
+        shutil.rmtree(tr, ignore_errors=True)
     return 1 if bad else 0
 
 
