@@ -48,7 +48,7 @@ from 段授权模型 import (  # noqa: E402
 from 来源锁 import source_problems  # noqa: E402
 import 规则集视图  # noqa: E402
 import 模型30  # noqa: E402
-from 批次共用 import allows_new_batch, confirmer_problem as _confirmer_problem, last_registered, signer_problem as _signer_problem, write_json as _write_json  # noqa: E402
+from 批次共用 import allows_new_batch, confirmer_problem as _confirmer_problem, grade_stop_gate, last_registered, signer_problem as _signer_problem, write_json as _write_json  # noqa: E402
 import 停点议单  # noqa: E402
 from 卡面渲染 import _view_section_v3, card_text_v3  # noqa: E402,F401
 import 批次状态  # noqa: E402
@@ -901,6 +901,18 @@ def _main_发卡() -> int:
     elif args.work_item:
         print("按工作项发卡但找不到冻结清单")
         return 2
+
+    if (str(old_state.get("model_version") or "") == "4.0"
+            and str(old_state.get("phase") or "") == "已通过"
+            and not old_state.get("stop_waiting")):
+        hold = grade_stop_gate(old_state, {"session_id": sid})
+        if hold:
+            if old_state.get("stop_waiting") and str(old_state.get("card_kind") or "") == "停点卡":
+                _write_json(state_path, old_state)
+                print(hold)
+                return 0
+            print(hold)
+            return 2
 
     segment_required = bool(old_state.get("segment_required"))
     segment = old_state.get("segment") or {}

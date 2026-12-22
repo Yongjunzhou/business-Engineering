@@ -1303,6 +1303,113 @@ def case_poison_credential_v4() -> tuple[bool, str]:
         return ok, f"正样 rc={r1.returncode}，篡改 rc={r2.returncode}，模型30 {len(p1)} 条"
 
 
+def case_reading_merge_gate_v4() -> tuple[bool, str]:
+    """31 必读并段：同文件重叠、相邻与相差 5 行以内行段并成一段，并段后读迹闸全过。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("m01_dedupe", str(TOOL / "01-工作脚本" / "02-脚本实现" / "01-清单接入引擎.py"))
+    m01 = _iu.module_from_spec(spec)
+    spec.loader.exec_module(m01)
+    with tempfile.TemporaryDirectory(prefix="m40-merge-") as td:
+        root = Path(td)
+        (root / "依据").mkdir()
+        src = root / "依据" / "规则.md"
+        src.write_text("".join(f"规则第 {i} 行。\n" for i in range(1, 31)), encoding="utf-8")
+        entries = [
+            {"kind": "规则", "path": "依据/规则.md", "start": 1, "end": 5, "purpose": "甲"},
+            {"kind": "规则", "path": "依据/规则.md", "start": 4, "end": 8, "purpose": "乙"},
+            {"kind": "规则", "path": "依据/规则.md", "start": 13, "end": 16, "purpose": "丙"},
+            {"kind": "规则", "path": "依据/规则.md", "start": 25, "end": 28, "purpose": "丁"},
+        ]
+        merged = m01._dedupe_reading(entries)
+        ok0 = (len(merged) == 2 and merged[0]["start"] == 1 and merged[0]["end"] == 16
+               and merged[1]["start"] == 25 and merged[1]["end"] == 28)
+        fp = sha8(src)
+        (root / "取证事件.jsonl").write_text(
+            json.dumps({"event": "read", "step": "1", "read_id": "r-m-001",
+                        "file": "依据/规则.md", "lines": [1, 16],
+                        "quote": "规则第 1 行。", "fp": fp, "intent": "读必读依据",
+                        "ts": "2026-12-22 10:00"}, ensure_ascii=False) + "\n" +
+            json.dumps({"event": "read", "step": "1", "read_id": "r-m-002",
+                        "file": "依据/规则.md", "lines": [25, 28],
+                        "quote": "规则第 25 行。", "fp": fp, "intent": "读必读依据",
+                        "ts": "2026-12-22 10:01"}, ensure_ascii=False) + "\n",
+            encoding="utf-8")
+        sd = root / "1"
+        sd.mkdir()
+        (sd / "研读记录.md").write_text(
+            "# 研读记录\n\n| 依据类型 | 文件路径 | 行段 | 必遵要点 | 拟落实位置 | read_id |\n"
+            "|---|---|---|---|---|---|\n"
+            "| 规则 | 依据/规则.md | 1-16 | 甲 | 产出 | r-m-001 |\n"
+            "| 规则 | 依据/规则.md | 25-28 | 丁 | 产出 | r-m-002 |\n\n"
+            "理解摘要：\n\n| 序号 | 摘要 |\n|---|---|\n| 1 | 已读。 |\n", encoding="utf-8")
+        manifest = {"model_version": "4.0", "steps": [{"id": "1", "required_reading": merged}]}
+        mp = root / "执行清单.json"
+        mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+        state = {"task_root": str(root), "step_dir": str(sd), "current_step": "1",
+                 "manifest": str(mp), "model_version": "4.0", "issued_at": "2026-12-22 09:00"}
+        res = 模型30.check_read_gate(state)
+        ok1 = bool(res.get("ok"))
+        return ok0 and ok1, (f"merged={[(x['start'], x['end']) for x in merged]} "
+                             f"gate={res.get('ok')} missing={(res.get('missing') or [None])[0]}")
+
+
+def _stop_issue_fixture() -> tuple[Path, Path]:
+    """模型 4.0 已通过、到良好级阶段 1 停点，尚无停点卡与议单的现场。"""
+    root = Path(tempfile.mkdtemp(prefix="m40-stopissue-")).resolve()
+    sd = root / "1"
+    sd.mkdir()
+    (sd / "内涵一页.md").write_text("# 内涵一页\n\n正文。\n", encoding="utf-8")
+    manifest = {"model_version": "4.0", "steps": [
+        {"id": "1", "name": "目的确立", "outputs": ["内涵一页"], "work_dir": "1"},
+        {"id": "2", "name": "原料选取", "outputs": ["原料与承重句"], "work_dir": "2"}]}
+    mp = root / "执行清单.json"
+    mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+    st = {"active": True, "batch": "B", "model_version": "4.0",
+          "quality_policy_version": 模型30.POLICY_VERSION, "grade": "良好",
+          "current_step": "1", "step_dir": str(sd), "task_root": str(root),
+          "manifest": str(mp), "phase": "已通过", "passed": True, "work_item": "W-1",
+          "issued_at": "2026-12-22 09:00"}
+    (root / "批次状态.json").write_text(json.dumps(st, ensure_ascii=False, indent=2), encoding="utf-8")
+    (root / "步骤进度.json").write_text(
+        json.dumps({"steps": {"1": {"status": "passed"}}}, ensure_ascii=False), encoding="utf-8")
+    return root, sd
+
+
+def case_stop_no_agenda_no_card_v4() -> tuple[bool, str]:
+    """32 停点先交议单：议单缺件时不写停点卡、不置停点状态，提示先写议单再发卡。"""
+    root, sd = _stop_issue_fixture()
+    try:
+        r = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        ok = (r.returncode == 2 and not (sd / "停点卡.md").exists()
+              and not st.get("stop_state") and not st.get("stop_waiting")
+              and not st.get("card_kind")
+              and "停点议单.md" in (r.stdout or "")
+              and "批次管理 发卡" in (r.stdout or ""))
+        return ok, (f"rc={r.returncode} card={(sd / '停点卡.md').exists()} "
+                    f"state={st.get('stop_state')} out={(r.stdout or '')[:120]}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def case_stop_agenda_then_card_v4() -> tuple[bool, str]:
+    """33 写议单后发卡：发卡在已通过、到停点且无卡时首出停点卡，状态记待答复。"""
+    root, sd = _stop_issue_fixture()
+    try:
+        (sd / "停点议单.md").write_text(AGENDA_NO, encoding="utf-8")
+        r = _run_batch("发卡", "--task-root", root, "--batch", "B", "--work-item", "W-1")
+        st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        card = (sd / "停点卡.md").read_text(encoding="utf-8") if (sd / "停点卡.md").is_file() else ""
+        ok = (r.returncode == 0 and bool(card) and "| 议单指针 |" in card
+              and "| 议项数 | 0（无待议） |" in card
+              and st.get("stop_state") == "待答复" and st.get("stop_round") == 1
+              and st.get("stop_waiting") is True and st.get("card_kind") == "停点卡")
+        return ok, (f"rc={r.returncode} card={bool(card)} state={st.get('stop_state')} "
+                    f"out={(r.stdout or '')[:100]}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -1335,6 +1442,9 @@ def main() -> int:
         ("28 抽点三段：三类声称各抽一处出单，缺类被拒", case_spot_check_v4),
         ("29 毒样出题按类别取目录：改动清单只抽 T6 至 T8，非法类别拒", case_poison_category_v4),
         ("30 模型 4.0 毒样凭证：D-5-3 回执正样过，篡改毒样包被拦", case_poison_credential_v4),
+        ("31 必读并段：同文件重叠、相邻与相差 5 行以内并段，并段后读迹闸全过", case_reading_merge_gate_v4),
+        ("32 停点先交议单：议单缺件不发停点卡、不置停点状态，提示先写议单再发卡", case_stop_no_agenda_no_card_v4),
+        ("33 写议单后发卡：已通过、到停点且无卡时首出停点卡，状态记待答复", case_stop_agenda_then_card_v4),
     ]
     bad = 0
     for name, fn in cases:

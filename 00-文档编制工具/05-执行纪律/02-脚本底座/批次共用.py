@@ -156,9 +156,13 @@ def _grade_stop_gate_v4(st: dict, data: dict, manifest: dict, cur: str) -> str:
         if state == "已签":
             return f"停点 {sid} 已签但确认事件未见：核对确认登记。"
 
+    agenda = parse_agenda(agenda_path(step_dir))
+    if not agenda.get("exists"):
+        return (f"步 {cur} 是{st.get('grade', '')}级{typ}停点，到段终点先交停点议单："
+                f"主笔先写 {step_dir.name}/停点议单.md（D-4-11），"
+                "再运行 批次管理 发卡 发停点卡；议单缺件不发卡，不置停点状态。")
     nonce = uuid.uuid4().hex[:8]
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
-    agenda = parse_agenda(agenda_path(step_dir))
     card = step_dir / "停点卡.md"
     card.write_text(render_stop_card(
         task_root=task_root, step_dir=step_dir, step_id=cur, sid=sid, typ=typ,
@@ -181,11 +185,7 @@ def _grade_stop_gate_v4(st: dict, data: dict, manifest: dict, cur: str) -> str:
                evidence=nonce, round=1, stop_id=sid,
                agenda_fp=str(agenda.get("fp") or ""),
                agenda_items=len(unclosed_items(agenda)))
-    hint = ""
-    if not agenda.get("exists"):
-        hint = (f"；主笔尚未交停点议单：先写 {step_dir.name}/停点议单.md，"
-                "再运行 批次管理 发卡 重出本卡，卡面议单指针与议项数随之更新")
-    return (f"步 {cur} 是{st.get('grade', '')}级{typ}，已发停点卡 {card}{hint}；"
+    return (f"步 {cur} 是{st.get('grade', '')}级{typ}，已发停点卡 {card}；"
             f"等确认人答复或签字，未签不发下一卡。")
 
 

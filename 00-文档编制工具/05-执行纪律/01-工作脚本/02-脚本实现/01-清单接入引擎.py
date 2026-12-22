@@ -561,6 +561,9 @@ def parse_steps_v3(guide_text: str, source_label: str = "",
             })
     if not steps:
         return [], err_none
+    if str(model_version or "4.0") != "3.0":
+        for s in steps:
+            s["required_reading"] = _dedupe_reading(s.get("required_reading") or [])
     return steps, ""
 
 
@@ -911,7 +914,8 @@ def _steps_by_id(steps: list[dict], label: str) -> dict[str, dict]:
 
 
 def _dedupe_reading(entries: list[dict]) -> list[dict]:
-    out = []
+    """必读项去重并并段：同一文件重叠、相邻或相差 5 行以内的行段并成一段。"""
+    clean: list[dict] = []
     seen = set()
     for e in entries:
         if not isinstance(e, dict):
@@ -922,8 +926,60 @@ def _dedupe_reading(entries: list[dict]) -> list[dict]:
         if key in seen:
             continue
         seen.add(key)
-        out.append(dict(e))
-    return out
+        clean.append(dict(e))
+
+    def _to_int(v):
+        try:
+            return int(str(v).strip())
+        except (TypeError, ValueError):
+            return None
+
+    # 按文件分行段：重叠、相邻或相差 5 行以内的并簇。
+    passthrough: list[dict] = []
+    by_path: dict[str, list[dict]] = {}
+    for idx, e in enumerate(clean):
+        path = str(e.get("path") or "").strip()
+        start, end = _to_int(e.get("start")), _to_int(e.get("end"))
+        if not path or start is None or end is None:
+            passthrough.append({"idx": idx, "entry": e})
+            continue
+        by_path.setdefault(path, []).append(
+            {"idx": idx, "entry": e, "start": start, "end": end})
+
+    out_items: list[tuple[int, dict]] = [(p["idx"], p["entry"]) for p in passthrough]
+    for path, items in by_path.items():
+        items.sort(key=lambda x: (x["start"], x["end"], x["idx"]))
+        clusters: list[list[dict]] = []
+        for it in items:
+            if clusters and it["start"] <= max(x["end"] for x in clusters[-1]) + 5:
+                clusters[-1].append(it)
+            else:
+                clusters.append([it])
+        for group in clusters:
+            if len(group) == 1:
+                out_items.append((group[0]["idx"], group[0]["entry"]))
+                continue
+            group_order = sorted(group, key=lambda x: x["idx"])
+            base = dict(group_order[0]["entry"])
+            base["path"] = path
+            base["start"] = min(x["start"] for x in group)
+            base["end"] = max(x["end"] for x in group)
+
+            def _join(field: str) -> str:
+                vals: list[str] = []
+                for x in group_order:
+                    v = str(x["entry"].get(field) or "").strip()
+                    if v and v not in vals:
+                        vals.append(v)
+                return "；".join(vals)
+
+            base["kind"] = _join("kind")
+            base["purpose"] = _join("purpose")
+            if "section_anchor" in base:
+                base["section_anchor"] = _join("section_anchor")
+            out_items.append((min(x["idx"] for x in group), base))
+    out_items.sort(key=lambda x: x[0])
+    return [entry for _, entry in out_items]
 
 
 def compose_binding(base: dict, binding: dict, owner: dict | None,

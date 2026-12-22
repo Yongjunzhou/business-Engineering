@@ -294,6 +294,7 @@ def final_review_instruction(state: dict, prefix: str = "") -> str:
         f"    路次: {route}",
         f"    任务根: {root}",
         f"    目标: {target_text}",
+        f"    被审件指纹: {deliverable_fp(state)}",
         f"    回执: {target}",
         f"    任务: 工作项 {work_item}",
         "    独立: 是",

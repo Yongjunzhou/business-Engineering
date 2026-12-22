@@ -791,9 +791,10 @@ def case_subagent_gate_v3() -> tuple[bool, str]:
     try:
         sd = root / "1"
         ready_step(root, with_plan=True, round_plan=1)
-        set_snapshot(root, 1)
+        st = set_snapshot(root, 1)
         good = (f"模式: 单件\n类别: 过程符合性审查\n轮次: R1\n路次: P1\n"
-                f"任务根: {root}\n目标: {sd}\n回执: {sd}/审查回执/P1-R1.md\n"
+                f"任务根: {root}\n目标: {sd}\n被审件指纹: {st.get('snapshot_fp', '')}\n"
+                f"回执: {sd}/审查回执/P1-R1.md\n"
                 f"任务: 工作项 b-1\n独立: 是\n")
         p_good = {"cwd": str(root), "session_id": "test", "tool_name": "Agent",
                   "tool_input": {"prompt": good}}

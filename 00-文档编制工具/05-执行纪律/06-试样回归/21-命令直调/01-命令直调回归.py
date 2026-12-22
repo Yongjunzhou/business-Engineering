@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -36,9 +37,11 @@ OLD_PUBLISH_DIR = TOOL / "08-发布代理"
 
 
 def run(args, **kw):
+    env = {**os.environ, "PYTHONUTF8": "1"}
+    env.update(kw.pop("env", None) or {})
     return subprocess.run([sys.executable] + [str(x) for x in args],
                           capture_output=True, text=True, encoding="utf-8",
-                          errors="replace", timeout=120, **kw)
+                          errors="replace", timeout=120, env=env, **kw)
 
 
 def main() -> int:

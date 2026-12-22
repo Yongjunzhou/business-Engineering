@@ -39,6 +39,22 @@ def _prompt_field(prompt: str, key: str) -> str:
     return ""
 
 
+def _ledger_route_used(task_root: Path, route: str, round_no) -> str:
+    """同一路次同一轮次在子代理台账已有 start 或 done 时返回拒绝说明。"""
+    if not route or round_no is None:
+        return ""
+    for rec in 模型30.subagent_ledger_rows(task_root):
+        if str(rec.get("event") or "") not in ("start", "done"):
+            continue
+        if str(rec.get("route") or "").upper() != str(route).upper():
+            continue
+        rr = 模型30.parse_round(rec.get("round"))
+        if rr is not None and int(rr) == int(round_no):
+            return (f"路次 {route} 第 R{round_no} 轮子代理台账已有 {rec.get('event')} 记录；"
+                    "同一路次同一轮次只起一个审查子代理")
+    return ""
+
+
 def v3_gate(header: dict, prompt: str, data: dict, st: dict,
             cwd: Path, sid: str) -> int:
     """模型 3.0 审查子代理闸：核类别、轮次、路次、回执路径与拆分方案。"""
@@ -62,6 +78,17 @@ def v3_gate(header: dict, prompt: str, data: dict, st: dict,
         indep = str(header.get("独立") or "").strip()
         root_raw = str(header.get("任务根") or header.get("审阅根") or "").strip()
         task_root = resolve(root_raw, [cwd, ROOT]) if root_raw else cwd
+        dup = _ledger_route_used(task_root, want_route, want_round)
+        if dup:
+            errors.append(dup)
+        fp_raw = _prompt_field(prompt, "被审件指纹")
+        exp_fp = 模型30.deliverable_fp(st).strip().lower()[:8]
+        if not fp_raw:
+            errors.append("缺被审件指纹：Agent 起手参数须写 被审件指纹: <整份交付文档指纹>")
+        elif not exp_fp:
+            errors.append("整份交付文档不存在或指纹为空，不能起过程末审核子代理")
+        elif fp_raw.lower()[:8] != exp_fp:
+            errors.append(f"被审件指纹 {fp_raw} 与整份交付文档指纹 {exp_fp} 不符")
         if cls != want_cls:
             errors.append(f"过程末审核须写类别：类别: {want_cls}")
         if route != want_route:
@@ -124,6 +151,18 @@ def v3_gate(header: dict, prompt: str, data: dict, st: dict,
     if not independent_ok(indep):
         errors.append("缺独立声明或声明为否：独立: 是")
     task_root = resolve(root_raw, [cwd, ROOT]) if root_raw else cwd
+    if route and round_no is not None:
+        dup = _ledger_route_used(task_root, route, round_no)
+        if dup:
+            errors.append(dup)
+    fp_raw = _prompt_field(prompt, "被审件指纹")
+    exp_fp = str(st.get("snapshot_fp") or "").strip().lower()[:8]
+    if not fp_raw:
+        errors.append("缺被审件指纹：Agent 起手参数须写 被审件指纹: <冻结快照前八位>")
+    elif not exp_fp:
+        errors.append("批次状态缺冻结快照指纹；先冻结快照再起审查子代理")
+    elif fp_raw.lower()[:8] != exp_fp:
+        errors.append(f"被审件指纹 {fp_raw} 与冻结快照 {exp_fp} 不符")
     target = resolve(target_raw, [cwd, task_root, ROOT]) if target_raw else None
     if target is not None and not target.exists():
         errors.append(f"目标打不开：{target_raw}")
