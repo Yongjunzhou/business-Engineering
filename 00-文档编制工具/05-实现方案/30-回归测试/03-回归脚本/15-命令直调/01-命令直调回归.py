@@ -126,6 +126,38 @@ def main() -> int:
     print(("PASS  " if ok_prop else "FAIL  ") + "批次管理 拟案 校验与出卡")
     if not ok_prop:
         bad += 1
+    # 单字词性：候选召回取、判、写、列、记、核、填、看、查九字；缺 jieba 退 2
+    with tempfile.TemporaryDirectory(prefix="pos-scan-") as td:
+        sample = Path(td) / "01-单字词性样例.md"
+        sample.write_text(
+            "主笔取原料行 59 的数字。\n"
+            "本路判这条为必改。\n"
+            "目录列三条常见说法。\n"
+            "审查回执记一行待裁。\n"
+            "收口核回执与指纹。\n"
+            "主笔填一行理由。\n"
+            "读者看这一段是否明白。\n"
+            "审查代理查引文出处。\n"
+            "这一件要写全编号。\n", encoding="utf-8")
+        r_pos = run([str(CMD_DIR / "07-形式扫描.py"), "单字词性", str(sample)])
+        out_pos = r_pos.stdout or ""
+        chars = "取判写列记核填看查"
+        missing_pos = [ch for ch in chars
+                       if not __import__("re").search(r"%s \[[nv][a-z]?\]" % ch, out_pos)]
+        ok_pos = (r_pos.returncode == 1 and "候选" in out_pos and not missing_pos)
+        print(("PASS  " if ok_pos else "FAIL  ")
+              + "单字词性 候选召回九个单字" + ("；漏 " + "、".join(missing_pos) if missing_pos else ""))
+        if not ok_pos:
+            bad += 1
+        fake = Path(td) / "fake_lib"
+        fake.mkdir()
+        (fake / "jieba.py").write_text("raise ImportError('模拟缺 jieba')\n", encoding="utf-8")
+        r_no = run([str(CMD_DIR / "07-形式扫描.py"), "单字词性", str(sample)],
+                   env={"PYTHONPATH": str(fake)})
+        ok_no = (r_no.returncode == 2 and "pip install jieba" in ((r_no.stdout or "") + (r_no.stderr or "")))
+        print(("PASS  " if ok_no else "FAIL  ") + "单字词性 缺 jieba 退 2 并提示安装")
+        if not ok_no:
+            bad += 1
     return 1 if bad else 0
 
 

@@ -654,6 +654,63 @@ def _main_单字形式(argv) -> int:
     return file_scan_cli(argv, __doc__, scan=scan_单字形式, render=_render_单字形式)
 
 
+def _jieba_posseg():
+    """延迟导入切词与词性库 jieba；缺库返回 None，其余命令不受影响。"""
+    try:
+        import logging
+        import jieba
+        import jieba.posseg as pseg
+    except Exception:
+        return None
+    jieba.setLogLevel(logging.ERROR)
+    return pseg
+
+
+def scan_单字词性(path):
+    """用切词与词性标出单字名词与动词候选；候选不是违规，逐条判留。"""
+    pseg = _jieba_posseg()
+    if pseg is None:
+        return None
+    hits = []
+    for i, l in enumerate(read_text(path).splitlines(), 1):
+        if not l.strip():
+            continue
+        for w in pseg.cut(l):
+            word = str(w.word or "")
+            flag = str(w.flag or "")
+            if (len(word) == 1 and re.match(r"[\u4e00-\u9fff]", word)
+                    and flag[:1] in ("n", "v")):
+                hits.append((i, word, flag, l.strip()[:40]))
+    return hits
+
+
+def _render_单字词性(p, hits):
+    print("=" * 70)
+    nn = [h for h in hits if h[2][:1] == "n"]
+    vv = [h for h in hits if h[2][:1] == "v"]
+    chars = sorted({h[1] for h in hits})
+    print("%s　候选 %d 处（名词 %d 处、动词 %d 处；单字 %d 个）"
+          % (p.replace("\\", "/").split("/")[-1], len(hits), len(nn), len(vv), len(chars)))
+    print("  候选只报字与词性，不是违规；逐条判留，判据按 01 号规则集。")
+    for title, group in (("单字名词", nn), ("单字动词", vv)):
+        if not group:
+            continue
+        print("  —— %s" % title)
+        for i, word, flag, ctx in group:
+            print("  L%-5d %s [%s]   %s" % (i, word, flag, ctx))
+    return len(hits)
+
+
+def _main_单字词性(argv) -> int:
+    if _jieba_posseg() is None:
+        print("单字词性需要 jieba：先运行 python3 -m pip install jieba", file=sys.stderr)
+        return 2
+    if not argv:
+        print(__doc__)
+        return 2
+    return file_scan_cli(argv, __doc__, scan=scan_单字词性, render=_render_单字词性)
+
+
 
 
 HAN_对偶 = re.compile(r"[\u4e00-\u9fff]")
@@ -1556,6 +1613,7 @@ def main(argv: list[str] | None = None) -> int:
         "议单形式": _main_议单形式,
         "文风量尺": (_main_文风量尺, "direct"),
         "单字形式": (_main_单字形式, "direct"),
+        "单字词性": (_main_单字词性, "direct"),
         "对偶形式": (_main_对偶形式, "direct"),
         "列名形式": _main_列名形式,
         "元信息形式": _main_元信息形式,
