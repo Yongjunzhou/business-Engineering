@@ -14,7 +14,56 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import active_state, deny_pre_tool as deny, read_payload  # noqa: E402
+from 脚本底座 import ROOT  # noqa: E402
+import json  # noqa: E402
 import 模型30  # noqa: E402
+from 提示词模型 import mechanism_enabled  # noqa: E402
+
+_READ_SCOPE_FILE = (ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料"
+                    / "01-判据参数" / "12-核查规则" / "10-读件范围.json")
+
+
+def _read_scope_violation(data: dict, cwd: Path, sid: str) -> str:
+    """机制启用或活动批次期间，主会话读正本区目录拒；路由说明与 05-实现方案放行。"""
+    tool = str(data.get("tool_name") or "")
+    if tool not in ("Read", "Glob", "Grep"):
+        return ""
+    if str(data.get("agent_id") or "").strip() or str(data.get("agent_type") or "").strip():
+        return ""
+    _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
+    active = bool(st and st.get("active"))
+    if not active and not mechanism_enabled(sid):
+        return ""
+    inp = data.get("tool_input") or {}
+    raw = str(inp.get("file_path") or inp.get("notebook_path")
+              or inp.get("path") or "").strip()
+    if not raw:
+        return ""
+    p = Path(raw)
+    if not p.is_absolute():
+        p = cwd / p
+    try:
+        target = p.resolve()
+    except Exception:
+        return ""
+    try:
+        cfg = json.loads(_READ_SCOPE_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    for rel in cfg.get("allow_files") or []:
+        try:
+            if target == (ROOT / str(rel)).resolve():
+                return ""
+        except Exception:
+            continue
+    for rel in cfg.get("forbidden_dirs") or []:
+        try:
+            target.relative_to((ROOT / str(rel)).resolve())
+        except ValueError:
+            continue
+        return ("运行期读件范围：只读路由说明与 05-实现方案、任务根；"
+                "01 至 04 设计正本只在构建维护期读，运行期不读。")
+    return ""
 
 
 def main() -> int:
@@ -25,6 +74,11 @@ def main() -> int:
     if tool in ("Agent", "Task"):
         return 0
     if tool in ("Read", "Glob", "Grep"):
+        cwd0 = Path(data.get("cwd") or ".").resolve()
+        sid0 = str(data.get("session_id") or "")
+        msg = _read_scope_violation(data, cwd0, sid0)
+        if msg:
+            return deny(msg)
         return 0
     if str(data.get("agent_id") or "").strip() or str(data.get("agent_type") or "").strip():
         return 0

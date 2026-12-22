@@ -20,6 +20,7 @@ REPO = TOOL.parents[1]
 HOOK00 = TOOL / "10-运行程序" / "03-钩子脚本" / "00-会话启动.py"
 HOOK01 = TOOL / "10-运行程序" / "03-钩子脚本" / "01-写入前查.py"
 HOOK03 = TOOL / "10-运行程序" / "03-钩子脚本" / "03-收工检查.py"
+HOOK07 = TOOL / "10-运行程序" / "03-钩子脚本" / "07-首动作锁.py"
 EXEMPT_PATH = REPO / "闸门豁免.json"
 PROMPT_LEDGER = REPO / ".ai-agent" / "work" / ".运行态" / "提示词事件.jsonl"
 CONFIRM_LEDGER = REPO / ".ai-agent" / "work" / "_回归豁免" / "确认事件.jsonl"
@@ -319,6 +320,12 @@ def stop_payload(root: Path) -> dict:
             "hook_event_name": "Stop"}
 
 
+def read_payload(root: Path, path: Path) -> dict:
+    return {"session_id": "test", "cwd": str(root),
+            "hook_event_name": "PreToolUse", "tool_name": "Read",
+            "tool_input": {"file_path": str(path)}}
+
+
 _TOTAL = 0
 
 
@@ -363,6 +370,18 @@ def main() -> int:
     root = make_root(active=True)
     bad += case("01 活动-记忆目录放行", 0, root, HOOK01,
                 file_payload(root, REPO / ".claude" / "memory" / "x-test.md"))
+    root = make_root(active=True)
+    bad += case("07 活动-读设计正本拒", 2, root, HOOK07,
+                read_payload(root, REPO / "00-文档编制工具" / "02-系统需求" / "00-文档编制作业指南.md"))
+    root = make_root(active=True)
+    bad += case("07 活动-读路由说明放行", 0, root, HOOK07,
+                read_payload(root, REPO / "00-文档编制工具" / "01-相关方需求" / "01-文档编制路由说明.md"))
+    root = make_root(active=True)
+    bad += case("07 活动-读实现方案放行", 0, root, HOOK07,
+                read_payload(root, REPO / "00-文档编制工具" / "05-实现方案" / "00-说明文档.md"))
+    root = make_root()
+    bad += case("07 无活动-读设计正本放行", 0, root, HOOK07,
+                read_payload(root, REPO / "00-文档编制工具" / "02-系统需求" / "00-文档编制作业指南.md"))
     root = make_root(active=True)
     bad += case("01 活动-状态文件", 2, root, HOOK01,
                 file_payload(root, root / "批次状态.json"))
