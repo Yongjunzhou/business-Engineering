@@ -21,6 +21,7 @@ from _钩子共用 import read_payload  # noqa: E402
 from 脚本底座 import ROOT, Ledger, parse_prompt_header, sha8  # noqa: E402
 import 模型30  # noqa: E402
 from 子代理共用 import subagent_closeout  # noqa: E402
+from 批次共用 import ledger_path  # noqa: E402
 
 REVIEW_MARKERS = ("审查结论", "发现清单", "退回", "补正", "判留", "转裁定", "不通过", "风险档")
 
@@ -113,8 +114,7 @@ def main() -> int:
         task_root = cwd
 
     if mode == "助力":
-        ledger = task_root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
-        ledger.parent.mkdir(parents=True, exist_ok=True)
+        ledger = ledger_path(task_root)
         Ledger(ledger).append({
             "event": "done",
             "mode": "助力",
@@ -192,8 +192,7 @@ def main() -> int:
             print("子代理收工被拦：" + "；".join(probs), file=sys.stderr)
             return 2
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        ledger = task_root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
-        ledger.parent.mkdir(parents=True, exist_ok=True)
+        ledger = ledger_path(task_root)
         Ledger(ledger).append({
             "event": "done",
             "mode": mode or "单件",

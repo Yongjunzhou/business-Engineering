@@ -28,13 +28,13 @@ from 工作项状态 import (  # noqa: E402
     close as close_item, complete as complete_item, handoff, new_work_item,
     pause as pause_item, read_state, set_focus, write_state,
 )
-from 批次共用 import confirmer_problem as _confirmer_problem, signer_problem as _signer_problem, write_json as _write_json  # noqa: E402
+from 批次共用 import confirmer_problem as _confirmer_problem, ledger_path as _subagent_ledger_path, signer_problem as _signer_problem, write_json as _write_json  # noqa: E402
 import 模型30  # noqa: E402
 import 批次状态  # noqa: E402
 
 
 def open_subagents(task_root: Path) -> list[str]:
-    p = task_root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+    p = _subagent_ledger_path(task_root)
     if not p.is_file():
         return []
     started, done = {}, set()
@@ -499,6 +499,27 @@ def 收口(args) -> int:
                 except Exception:
                     continue
                 last_ev[rel] = fp0
+        chain_bad = []
+        seen_fp: dict[str, str] = {}
+        if evp.is_file():
+            for rec in Ledger(evp).load():
+                if rec.get("event") not in ("write", "publish"):
+                    continue
+                f = rec.get("file") or rec.get("document") or rec.get("out")
+                if not f:
+                    continue
+                fp0 = str(rec.get("fp") or rec.get("version") or "")
+                pp = Path(str(f))
+                pp = pp.resolve() if pp.is_absolute() else (root / pp).resolve()
+                key = str(pp)
+                if key in seen_fp and "prev_fp" in rec:
+                    prev = str(rec.get("prev_fp") or "")
+                    if prev != seen_fp[key]:
+                        chain_bad.append(f"{f}（写前 {prev or '无'}，上条事件 {seen_fp[key]}）")
+                seen_fp[key] = fp0
+        if chain_bad:
+            print("收口前发现写入事件断链（写前指纹与上条事件不符）：\n- " + "\n- ".join(chain_bad))
+            return 1
         skip_names = {"路由卡.md", "停点卡.md", "停点议单.md", "停点动作清单.md", "形式关回执.md", "入口文件.md"}
         skip_dirs = {"临时", "读据快照", "90-停点清单", "快照", "过程末审核", "审查回执", "执行单回执"}
         bad_files = []
@@ -516,6 +537,10 @@ def 收口(args) -> int:
         if bad_files:
             print("收口前发现无事件改动（现行指纹与最后写/发事件不符）：\n- " + "\n- ".join(bad_files))
             return 1
+    ev_problems = 模型30.evidence_consistency_problems(root)
+    if ev_problems:
+        print("收口前证据对账不符：\n- " + "\n- ".join(ev_problems[:20]))
+        return 1
     cproblem = _confirmer_problem(args.confirmer.strip())
     if cproblem:
         print("收口须实名确认人：" + cproblem)

@@ -13,7 +13,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _钩子共用 import (  # noqa: E402
-    TOOL_DIR, is_under, owner_session, read_payload, state_at,
+    TOOL_DIR, active_state, is_under, owner_session, pop_prewrite,
+    read_payload, state_at,
 )
 
 
@@ -34,22 +35,33 @@ def main() -> int:
     target = Path(raw).resolve()
     sid = str(data.get("session_id") or "").strip()
     _, st = state_at(target)
-    if not st or not st.get("active"):
+    if not st:
+        _, st = active_state(anchor=target, session_id=sid, fallback_single=True)
+    if not st:
         return 0
     owner = owner_session(st)
     if owner and owner != sid:
         return 0
-    if not is_under(target, Path(st["step_dir"])):
-        return 0
+    pre = pop_prewrite(target, sid)
 
-    # 记写入或发布时点：正式产出记 publish，过程件记 write；读迹、写入与发布三时点同入取证日志。
+    # 记写入或发布时点：任务根全部文件与交付路径都记；正式产出记 publish，过程件记 write。
     try:
         sys.path.insert(0, str(TOOL_DIR / "10-运行程序" / "02-脚本底座"))
         from 脚本底座 import Ledger, sha8  # noqa: E402
         from datetime import datetime  # noqa: E402
         root = Path(str(st.get("task_root") or ""))
-        if root.is_dir() and target.is_file():
-            rel = target.relative_to(root).as_posix()
+        rel = ""
+        if root.is_dir() and is_under(target, root.resolve()):
+            rel = target.relative_to(root.resolve()).as_posix()
+        else:
+            import 模型30  # noqa: E402
+            try:
+                deliver = [Path(x).resolve() for x in 模型30.deliverable_targets(st)]
+            except Exception:
+                deliver = []
+            if target in deliver:
+                rel = str(target)
+        if rel and target.is_file():
             name0 = target.name
             is_proc = (name0.startswith(("研读记录", "生成说明", "审查拆分方案"))
                        or "审查回执" in target.parts or "执行单回执" in target.parts)
@@ -57,6 +69,7 @@ def main() -> int:
                 "event": "write" if is_proc else "publish",
                 "file": rel,
                 "fp": sha8(target),
+                "prev_fp": (pre or {}).get("fp") if pre is not None else None,
                 "step": str(st.get("current_step") or ""),
                 "会话号": sid,
                 "session": sid,
@@ -65,6 +78,11 @@ def main() -> int:
             })
     except Exception:
         pass
+
+    if not st.get("active"):
+        return 0
+    if not is_under(target, Path(st["step_dir"])):
+        return 0
 
     name = target.name
     if name.startswith("D-1-1"):

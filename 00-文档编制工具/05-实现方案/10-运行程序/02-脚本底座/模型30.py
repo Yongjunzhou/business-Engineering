@@ -1626,17 +1626,43 @@ def validate_cap_rework(state: dict, items: list[dict] | None = None) -> list[st
 
 
 def subagent_ledger_rows(task_root) -> list[dict]:
-    p = Path(str(task_root or "")) / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
-    if not p.is_file():
-        return []
+    """读子代理台账：仓内任务读仓根 .运行态并按任务根过滤，仓外夹具与旧嵌套台账兼容读。"""
+    tr = Path(str(task_root or "")).resolve() if str(task_root or "").strip() else None
     out: list[dict] = []
-    for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
-        if not line.strip():
-            continue
+    paths: list[tuple[Path, bool]] = []
+    if tr is not None:
         try:
-            out.append(json.loads(line))
+            tr.relative_to(ROOT.resolve())
+            paths.append((ROOT / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl", True))
         except Exception:
+            pass
+        nested = tr / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+        if nested.is_file():
+            paths.append((nested, False))
+    seen: set[str] = set()
+    for p, need_filter in paths:
+        if not p.is_file():
             continue
+        rp = str(p.resolve())
+        if rp in seen:
+            continue
+        seen.add(rp)
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            if need_filter and tr is not None:
+                rt = str(rec.get("task_root") or "").strip()
+                if rt:
+                    try:
+                        if Path(rt).resolve() != tr:
+                            continue
+                    except Exception:
+                        continue
+            out.append(rec)
     return out
 
 
@@ -1755,7 +1781,9 @@ def review_closure(state: dict, manifest: dict | None = None) -> dict:
                 if vv:
                     allowed.update(vv.get("action_ids") or [])
             bad_ids = [str(x.get("id") or "") for x in (pr.get("check_items") or [])
-                       if str(x.get("id") or "") and not any(str(x.get("id")).startswith(a) for a in allowed)]
+                       if str(x.get("id") or "")
+                       and "待裁" not in str(x.get("id") or "")
+                       and not any(str(x.get("id")).startswith(a) for a in allowed)]
             if bad_ids:
                 probs.append("D-5-3 核对项动作编号不在本路视图动作表：" + "、".join(bad_ids))
             epath = execution_receipt_path(state, r["route"], cur_round)
@@ -2034,3 +2062,93 @@ def review_round_limit(state: dict) -> int:
         return int(mapping.get(grade, fallback.get(grade, 3)))
     except Exception:
         return fallback.get(grade, 3)
+
+
+def _jsonl_rows(path: Path) -> list[dict]:
+    rows = []
+    try:
+        for line in read_text(path).splitlines():
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            if isinstance(rec, dict):
+                rows.append(rec)
+    except Exception:
+        pass
+    return rows
+
+
+def evidence_consistency_problems(root: Path) -> list[str]:
+    """收口与收工对账：审查台账、发布回执、确认事件与现行文件的指纹。"""
+    root = Path(root)
+    problems: list[str] = []
+
+    def fit(p: Path) -> Path:
+        p = p.resolve() if p.is_absolute() else (root / p).resolve()
+        if p.is_absolute() and not p.exists():
+            parts = list(p.parts)
+            for anchor, base in ((root.name, root), (ROOT.name, ROOT)):
+                if anchor in parts:
+                    i = parts.index(anchor)
+                    cand = base.joinpath(*parts[i + 1:])
+                    if cand.exists():
+                        return cand.resolve()
+        return p
+
+    # 审查回执入账后不得改
+    for rec in _jsonl_rows(root / "审查台账.jsonl"):
+        if rec.get("event") != "review":
+            continue
+        rp = str(rec.get("receipt") or "").strip()
+        exp = str(rec.get("receipt_fp") or "").strip()
+        if not rp or not exp:
+            continue
+        p = fit(Path(rp))
+        cur = sha8(p) if p.is_file() else ""
+        if cur != exp:
+            problems.append(f"审查回执与台账不符：{rp}（台账 {exp}，现行 {cur or '缺'}）")
+    # 发布回执与现行文档
+    for rec in _jsonl_rows(root / "发布回执.jsonl"):
+        if rec.get("event") != "publish" or rec.get("ok") is False:
+            continue
+        doc = str(rec.get("document") or "").strip()
+        exp = str(rec.get("fp") or "").strip()
+        if not doc or not exp:
+            continue
+        p = fit(Path(doc))
+        cur = sha8(p) if p.is_file() else ""
+        if cur != exp:
+            problems.append(f"发布回执与现行文档不符：{doc}（回执 {exp}，现行 {cur or '缺'}）")
+    # 确认事件与现行签署件；经 supersede 登记的回写不按签后改动处理
+    superseded: dict[str, str] = {}
+    for rec in _jsonl_rows(root / "开关台账.jsonl"):
+        if rec.get("event") == "supersede" and rec.get("path"):
+            try:
+                superseded[str(fit(Path(str(rec["path"]))))] = str(rec.get("ts") or "")
+            except Exception:
+                pass
+    for rec in _jsonl_rows(root / "确认事件.jsonl"):
+        if rec.get("event") != "confirm" or str(rec.get("kind") or "") == "exemption":
+            continue
+        art = str(rec.get("artifact") or "").strip()
+        exp = str(rec.get("artifact_fp") or "").strip()
+        if not art or not exp:
+            continue
+        pa = Path(art)
+        if pa.is_absolute():
+            p = fit(pa)
+        else:
+            step = str(rec.get("step") or "").strip()
+            cands = [root / step / art, root / art] if step else [root / art]
+            hit = next((c for c in cands if c.is_file()), cands[0])
+            p = hit.resolve()
+        sup_ts = superseded.get(str(p))
+        if sup_ts is not None and sup_ts >= str(rec.get("ts") or ""):
+            continue
+        cur = sha8(p) if p.is_file() else ""
+        if cur != exp:
+            problems.append(f"确认事件与现行签署件不符：{art}（签署 {exp}，现行 {cur or '缺'}）")
+    return problems

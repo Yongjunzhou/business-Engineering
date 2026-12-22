@@ -123,6 +123,10 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             print(msg, file=sys.stderr)
         return 0
 
+    ev_problems = 模型30.evidence_consistency_problems(task_root)
+    if ev_problems:
+        return block("证据对账不符：\n- " + "\n- ".join(ev_problems[:20]))
+
     def handle_final_review(prefix: str = ""):
         """过程末文档质量审核：未闭合时进入/推进过程末待审查或待修改；闭合返回 None。"""
         res = 模型30.final_review_closure(st)

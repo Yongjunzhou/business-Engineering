@@ -24,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import (  # noqa: E402
     active_state, deny_stderr as deny, is_under, marker_state,
-    owner_session, read_payload, state_at,
+    owner_session, read_payload, remember_prewrite, state_at,
 )
 from 脚本底座 import (  # noqa: E402
     EXEMPT_FILE, ROOT, atomic_write_text, exempted, execution_discipline_hash,
@@ -520,13 +520,16 @@ _OFFICIAL_ENTRY = re.compile(r"01-命令入口/(?:0[1-9]|1[01])-[^\s'\"]+\.py")
 
 
 def bash_write_gate(cmd: str, cwd: Path, sid: str) -> int:
-    """活动批次写作阶段：Bash 只放只读命令与官方命令入口的单个调用。"""
+    """活动批次全阶段：Bash 只放只读命令、官方命令入口与收尾提交的单个调用。"""
     _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
     if not st or not st.get("active"):
         return 0
-    if str(st.get("phase") or "") not in ("待读依据", "可产出", "待修改"):
-        return 0
     c = (cmd or "").strip()
+    if not c:
+        return 0
+    # 空设备重定向不算写文件：去掉 /dev/null 与 2>&1 后再判。
+    c = re.sub(r"\s*\d?>>?\s*/dev/null", "", c)
+    c = re.sub(r"\s*\d?>&\d+", "", c).strip()
     if not c:
         return 0
     if _OFFICIAL_ENTRY.search(c):
@@ -540,11 +543,13 @@ def bash_write_gate(cmd: str, cwd: Path, sid: str) -> int:
         sub = parts[1] if len(parts) > 1 else ""
         if sub in ("status", "log", "diff", "show", "rev-parse", "ls-remote", "branch", "remote", "describe", "grep", "blame") and not sep:
             return 0
+        if sub in ("add", "commit", "push") and not sep and not re.search(r"(?:--amend|--force|\bpush\s+-f\b)", c):
+            return 0
     if first in ("ls", "cat", "head", "tail", "pwd", "grep", "rg", "find", "wc", "stat", "date", "which", "diff", "file", "du", "tree", "echo", "printf") and not sep:
         return 0
     if first == "sed" and not re.search(r"(?:-i|>|;|&&|\|\|)", c):
         return 0
-    return deny("Bash 写入闸：活动批次写作阶段不许用 Bash 里的任意脚本或写命令改文件；任务根内正式产出用 Write/Edit，前步回写先覆盖登记，整份交付文档用发布代理正本，其他命令只许只读或走官方命令入口")
+    return deny("Bash 写入闸：活动批次期间不许用 Bash 里的任意脚本或写命令改文件；任务根内正式产出用 Write/Edit，前步回写先覆盖登记，整份交付文档用发布代理正本，其他命令只许只读或走官方命令入口")
 
 
 def main() -> int:
@@ -609,7 +614,19 @@ def main() -> int:
     raw = inp.get("file_path") or inp.get("notebook_path")
     if not raw:
         return 0
-    return check_target(Path(raw).resolve(), sid, cwd, is_subagent)
+    target = Path(raw).resolve()
+    rc = check_target(target, sid, cwd, is_subagent)
+    if rc == 0:
+        _, st = state_at(target)
+        if not st:
+            _, st = active_state(anchor=target, session_id=sid, fallback_single=True)
+        tr0 = Path(str((st or {}).get("task_root") or ""))
+        in_scope = bool(st) and (
+            bool(st.get("active"))
+            or (tr0.is_dir() and is_under(target, tr0.resolve())))
+        if in_scope:
+            remember_prewrite(target, sid, tool)
+    return rc
 
 
 if __name__ == "__main__":

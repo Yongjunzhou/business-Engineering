@@ -19,7 +19,7 @@ from 脚本底座 import (  # noqa: E402
     ROOT, Ledger, active_state, is_under, parse_split_sheet, range_targets,
     split_sheet_ok, validate_ranges,
 )
-from 批次共用 import independent_ok, record, resolve, task_ok  # noqa: E402
+from 批次共用 import independent_ok, ledger_path, record, resolve, task_ok  # noqa: E402
 
 
 def subagent_closeout(mode: str, header: dict, task_root: Path,
@@ -37,8 +37,7 @@ def subagent_closeout(mode: str, header: dict, task_root: Path,
                   file=sys.stderr)
             return 2
 
-    ledger = task_root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
-    ledger.parent.mkdir(parents=True, exist_ok=True)
+    ledger = ledger_path(task_root)
     Ledger(ledger).append({
         "event": "done",
         "mode": mode or "拆分",

@@ -12,9 +12,9 @@ from datetime import datetime
 from pathlib import Path
 
 from 脚本底座 import (
-    Ledger, atomic_write_text, find_process_doc, find_table, first_unpassed,
-    parse_tables, read_jsonl, read_progress, read_text, resolve_location, row_get,
-    sha8, stop_event,
+    ROOT, Ledger, atomic_write_text, find_process_doc, find_table, first_unpassed,
+    is_under, parse_tables, read_jsonl, read_progress, read_text, resolve_location,
+    row_get, sha8, stop_event,
 )
 from 段授权模型 import final_accept_step, stop_confirm_recorded, stop_set_from_state
 import 模型30
@@ -72,14 +72,16 @@ def grade_stop_gate(st: dict, data: dict) -> str:
         return ""
     conf = stop_confirm_recorded(st.get("task_root") or "", cur)
     if conf:
-        stop_event(st["task_root"], "stop_signed",
-                   work_item=st.get("work_item", ""),
-                   session=str(data.get("session_id") or ""),
-                   turn=int(st.get("turn_seq", 0)),
-                   segment=str((st.get("segment") or {}).get("id") or ""),
-                   start_step="", end_step=cur, cursor=cur, stop_judge="签",
-                   exception="无", reason="停点已有实名确认", release="放行",
-                   next_action="推下一步", evidence=str(conf.get("nonce") or ""))
+        ev = str(conf.get("nonce") or "")
+        if not _stop_signed_recorded(st.get("task_root") or "", ev):
+            stop_event(st["task_root"], "stop_signed",
+                       work_item=st.get("work_item", ""),
+                       session=str(data.get("session_id") or ""),
+                       turn=int(st.get("turn_seq", 0)),
+                       segment=str((st.get("segment") or {}).get("id") or ""),
+                       start_step="", end_step=cur, cursor=cur, stop_judge="签",
+                       exception="无", reason="停点已有实名确认", release="放行",
+                       next_action="推下一步", evidence=ev)
         return ""
     if str(st.get("model_version") or "") == "4.0":
         return _grade_stop_gate_v4(st, data, manifest, cur)
@@ -244,8 +246,25 @@ def independent_ok(text: str) -> bool:
     return not any(n in s for n in ("不独立", "否", "无", "no"))
 
 
+def _stop_signed_recorded(task_root: str, evidence: str) -> bool:
+    p = Path(str(task_root or "")) / "停点台账.jsonl"
+    if not p.is_file():
+        return False
+    ev = str(evidence or "")
+    for rec in read_jsonl(p):
+        if (rec.get("event") == "stop_signed"
+                and str(rec.get("evidence") or "") == ev):
+            return True
+    return False
+
+
 def ledger_path(root: Path) -> Path:
-    p = root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+    """子代理台账锚仓根：任务根在仓内时落仓根 .运行态，仓外夹具仍落任务根下。"""
+    tr = Path(root).resolve()
+    if is_under(tr, ROOT):
+        p = ROOT / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
+    else:
+        p = tr / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl"
     p.parent.mkdir(parents=True, exist_ok=True)
     return p
 

@@ -36,6 +36,19 @@ def main() -> int:
         print(("PASS  " if ok else "FAIL  ") + name + f" 期望 {want}，实际 {rc}")
         if not ok:
             bad += 1
+    # 全阶段：已通过阶段仍拦脚本改文件，收尾提交的 git 单个调用放行
+    mod.active_state = lambda **kw: (None, {"active": True, "phase": "已通过"})
+    late_cases = [
+        ("已通过阶段 python heredoc 写正文", "python3 - <<'EOF'\nopen('x','w').write('a')\nEOF", 2),
+        ("已通过阶段 git commit", "git commit -m \"x\"", 0),
+        ("已通过阶段 git push --force", "git push --force origin master", 2),
+    ]
+    for name, cmd, want in late_cases:
+        rc = mod.bash_write_gate(cmd, Path("/tmp"), "sid")
+        ok = (rc == 0) == (want == 0)
+        print(("PASS  " if ok else "FAIL  ") + name + f" 期望 {want}，实际 {rc}")
+        if not ok:
+            bad += 1
     # A-07 交付文档定位回退：入口文件只有「所写文档」行也能定位
     import tempfile, shutil
     sys.path.insert(0, str(ROOT / "10-运行程序" / "02-脚本底座"))

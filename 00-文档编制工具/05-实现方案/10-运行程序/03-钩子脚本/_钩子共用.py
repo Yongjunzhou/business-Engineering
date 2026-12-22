@@ -8,15 +8,18 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(TOOL_DIR / "10-运行程序" / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
+    ROOT,
     active_state as _active_state,
     is_under,
     marker_at,
@@ -25,6 +28,47 @@ from 脚本底座 import (  # noqa: E402
     run_checks,
     state_at,
 )
+
+PREWRITE_FILE = ROOT / ".ai-agent" / "work" / ".运行态" / "写入前态.json"
+
+
+def _prewrite_load() -> dict:
+    try:
+        if PREWRITE_FILE.is_file():
+            d = json.loads(PREWRITE_FILE.read_text(encoding="utf-8", errors="replace"))
+            return d if isinstance(d, dict) else {}
+    except Exception:
+        pass
+    return {}
+
+
+def remember_prewrite(target: Path, sid: str, tool: str = "") -> None:
+    """写入前查记写前指纹，供写入后查写入事件的 prev_fp。"""
+    try:
+        t = Path(target).resolve()
+        fp = (hashlib.sha256(t.read_bytes()).hexdigest()[:8] if t.is_file() else "")
+        d = _prewrite_load()
+        d[f"{sid}|{t}"] = {"fp": fp, "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                           "tool": tool}
+        PREWRITE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        PREWRITE_FILE.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n",
+                                 encoding="utf-8")
+    except Exception:
+        pass
+
+
+def pop_prewrite(target: Path, sid: str) -> dict | None:
+    try:
+        t = Path(target).resolve()
+        key = f"{sid}|{t}"
+        d = _prewrite_load()
+        rec = d.pop(key, None)
+        PREWRITE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        PREWRITE_FILE.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n",
+                                 encoding="utf-8")
+        return rec if isinstance(rec, dict) else None
+    except Exception:
+        return None
 
 
 def ensure_stdio() -> None:
