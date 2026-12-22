@@ -1544,45 +1544,75 @@ def _q_rule_root(grade="良好", step="2"):
 
 
 def case_rule_review_plan_and_closure() -> tuple[bool, str]:
-    """规则复核方案校验、闭合、单路签字与 T 步错视图被拒。"""
+    """规则核对视图分路不变量（并集等于原全表、两两不相交）、三路方案校验、闭合与 T 步视图。"""
+    expected = {
+        "01": ([f"01-{i:02d}" for i in range(2, 36)] + ["01-40", "01-41", "01-42", "01-43"]),
+        "02": ([f"02-{i:02d}" for i in list(range(2, 6)) + list(range(7, 30))] + ["02-31", "02-32", "02-34"]),
+        "03": ["03-04", "03-17", "03-19", "03-20", "03-21", "03-23", "03-24", "03-26",
+               "03-28", "03-31", "03-33", "03-37"],
+    }
+    inv_errs = []
+    for rid, acts in expected.items():
+        rset = V.parse_rule_set(rid)
+        checks = [v for v in rset["views"].values() if v["role"] == "规则核对者"]
+        union: set[str] = set()
+        for v in checks:
+            s = set(v["action_ids"])
+            if union & s:
+                inv_errs.append(f"{rid} 视图相交 {v['view_id']}")
+            union |= s
+        if union != set(acts):
+            inv_errs.append(f"{rid} 并集差 {len(union ^ set(acts))} 条")
     root, st, sd = _q_rule_root()
     try:
-        r = V.parse_rule_set("03"); view = r["views"]["03-R1"]
-        plan = (f"# 审查拆分方案（步 2，第 1 轮）\n\n"
+        r = V.parse_rule_set("03")
+        va, vb, vc = (r["views"][x] for x in ("03-R1a", "03-R1b", "03-R1c"))
+        rows = (
+            f"| C9 | 规则复核 | R1 | 内涵一页.md:1-40 | 03-R1a；03-04、03-17、03-19 | {len(va['action_ids'])} | 审查回执/C9-R1-审核回执.md |\n"
+            f"| C10 | 规则复核 | R1 | 内涵一页.md:1-40 | 03-R1b；03-23、03-24、03-26 | {len(vb['action_ids'])} | 审查回执/C10-R1-审核回执.md |\n"
+            f"| C11 | 规则复核 | R1 | 内涵一页.md:1-40 | 03-R1c；03-28、03-31、03-37 | {len(vc['action_ids'])} | 审查回执/C11-R1-审核回执.md |\n"
+        )
+        plan = ("# 审查拆分方案（步 2，第 1 轮）\n\n"
                 "| 路次 | 类别 | 轮次 | 输入行段 | 判据 | 检查项数 | 回执路径 |\n"
-                "|---|---|---|---|---|---|---|\n"
-                f"| C3 | 规则复核 | R1 | 内涵一页.md:1-40 | 03-R1；03-04、03-17、03-37 | {len(view['action_ids'])} | 审查回执/C3-R1-审核回执.md |\n\n"
-                "覆盖清单：\n\n| 产出件或章节 | 覆盖路次 |\n|---|---|\n| 内涵一页 | C3 |\n\n"
-                "单路理由（逐条说明七条必拆特征不成立；确认人签字）：\n\n"
-                "| 必拆特征 | 是否成立 | 理由 |\n|---|---|---|\n| 跨两份及以上文档 | 不成立 | 单件 |\n\n"
-                "确认人签字与日期：张三 2026-12-18\n")
+                "|---|---|---|---|---|---|---|\n" + rows + "\n"
+                "覆盖清单：\n\n| 产出件或章节 | 覆盖路次 |\n|---|---|\n| 内涵一页 | C9、C10、C11 |\n")
         _q_write(sd / "审查拆分方案.md", plan)
         e_ok = 模型30.validate_review_plan(st, require_coverage=True)
         e_yx = 模型30.validate_review_plan({**st, "grade": "优秀"}, require_coverage=True)
-        _q_write(sd / "审查拆分方案.md", plan.replace("C3", "C1").replace("03-R1", "01-R1"))
+        _q_write(sd / "审查拆分方案.md", plan.replace("03-R1a", "01-R1a"))
         e_bad = 模型30.validate_review_plan(st, require_coverage=True)
         _q_write(sd / "审查拆分方案.md", plan)
         rec = sd / "审查回执"; rec.mkdir(parents=True, exist_ok=True)
-        _q_write(rec / "C3-R1-执行单回执.md", _q_exec_receipt("03-R1"))
-        _q_write(rec / "C3-R1-审核回执.md", _q_receipt("规则复核", "C3", 1, "12345678", ["03-04", "03-17", "03-37"]))
+        led, revs = [], []
+        for route, view, acts, aid in (
+                ("C9", "03-R1a", ["03-04", "03-17", "03-19"], "a1"),
+                ("C10", "03-R1b", ["03-23", "03-24", "03-26"], "a2"),
+                ("C11", "03-R1c", ["03-28", "03-31", "03-37"], "a3")):
+            _q_write(rec / f"{route}-R1-执行单回执.md", _q_exec_receipt(view))
+            _q_write(rec / f"{route}-R1-审核回执.md",
+                     _q_receipt("规则复核", route, 1, "12345678", acts, agent=aid))
+            led.append({"event": "done", "agent_id": aid, "route": route, "round": 1,
+                        "review_class": "规则复核",
+                        "receipt": str(rec / f"{route}-R1-审核回执.md")})
+            revs.append({"event": "review", "step": "2", "class": "规则复核",
+                         "route": route, "round": 1, "agent_id": aid})
         _q_write(root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl",
-                 json.dumps({"event": "done", "agent_id": "a1", "route": "C3", "round": 1,
-                             "review_class": "规则复核", "receipt": str(rec / "C3-R1-审核回执.md")}, ensure_ascii=False) + "\n")
+                 "\n".join(json.dumps(x, ensure_ascii=False) for x in led) + "\n")
         _q_write(root / "审查台账.jsonl",
-                 json.dumps({"event": "review", "step": "2", "class": "规则复核",
-                             "route": "C3", "round": 1, "agent_id": "a1"}, ensure_ascii=False) + "\n")
+                 "\n".join(json.dumps(x, ensure_ascii=False) for x in revs) + "\n")
         s_ok = 模型30.review_closure(st)
-        (rec / "C3-R1-执行单回执.md").unlink()
+        (rec / "C11-R1-执行单回执.md").unlink()
         s_miss = 模型30.review_closure(st)
-        # T 步错视图被拒
         tmanifest = {"model_version": "3.0", "stage_blocks": {"4": ["4", "T-01"]},
                      "steps": [{"id": "T-01", "stage": "正文编写", "outputs": ["内涵一页"]}]}
         _q_write(root / "manifest.json", json.dumps(tmanifest, ensure_ascii=False))
         tst = {**st, "current_step": "T-01", "step_dir": str(sd)}
         tviews = 模型30.rule_review_views_for_step("T-01", state=tst)
-        ok = (not e_ok and bool(e_yx) and e_bad and s_ok["closed"] and not s_miss["closed"]
-              and tviews == ["01-R1", "03-R1"])
-        return ok, f"plan={bool(e_ok)}/{bool(e_yx)}/{bool(e_bad)} closure={s_ok['closed']}/{s_miss['closed']} tviews={tviews}"
+        expect_views = ["01-R1a", "01-R1b", "01-R1c", "01-R1d", "01-R1e",
+                        "03-R1a", "03-R1b", "03-R1c"]
+        ok = (not inv_errs and not e_ok and bool(e_yx) and e_bad and s_ok["closed"]
+              and not s_miss["closed"] and tviews == expect_views)
+        return ok, f"inv={inv_errs[:2]} plan={bool(e_ok)}/{bool(e_yx)}/{bool(e_bad)} e_ok={e_ok[:3]} closure={s_ok['closed']}/{s_miss['closed']} tviews={tviews}"
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
@@ -1695,7 +1725,7 @@ def case_light_mode_final_review() -> tuple[bool, str]:
 
 
 def case_stop_card_text() -> tuple[bool, str]:
-    """阶段卡停点栏按等级显示停或不停（策略版本 1.1）。"""
+    """阶段卡停点栏按等级显示停或不停（策略版本 1.2）。"""
     import importlib.util as _iu
     bm_p = TOOL / "10-运行程序" / "01-工作脚本" / "02-脚本实现" / "02-批次管理引擎.py"
     spec = _iu.spec_from_file_location("bm_stop", str(bm_p))

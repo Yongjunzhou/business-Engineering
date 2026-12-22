@@ -642,9 +642,9 @@ def check_rule_coverage() -> bool:
                  "--task-root", str(tmp), "--step-dir", str(step)])
     spath = TOOL / "20-判据资料" / "03-规则集" / "01-规则集-文风优化.md"
     sfp = hashlib.sha256(spath.read_bytes()).hexdigest()[:8]
-    style = (f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md | 136 | {sfp} | "
+    style = (f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md | 139 | {sfp} | "
              "r2 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
-             f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md | 263 | {sfp} | "
+             f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md | 266 | {sfp} | "
              "r3 | 本节管词层，要在全篇一次扫净。 |\n")
     d1.write_text(audit + head + guide + review + style, encoding="utf-8")
     r_ok = run([str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"), "承重件核对",

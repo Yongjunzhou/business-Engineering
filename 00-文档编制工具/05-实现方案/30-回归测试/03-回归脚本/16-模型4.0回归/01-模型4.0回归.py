@@ -1046,12 +1046,12 @@ def case_prefill_review_plan_v4() -> tuple[bool, str]:
         mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
         state = {"current_step": "3", "step_dir": str(sd), "task_root": str(root),
                  "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
-                 "quality_policy_version": "1.1", "manifest": str(mp), "rule_views": True}
+                 "quality_policy_version": "1.2", "manifest": str(mp), "rule_views": True}
         ts.write_stage_skeletons(sd, "3", None, state=state, manifest=manifest)
         txt = (sd / "审查拆分方案.md").read_text(encoding="utf-8")
-        ok0 = ("| C1 | 规则复核 |" in txt and "01-R1；" in txt
-               and "| C3 | 规则复核 |" in txt and "03-R1；" in txt
-               and "| 框架与标题 | C1、C3 |" in txt)
+        ok0 = ("| C1 | 规则复核 |" in txt and "01-R1a；" in txt
+               and "| C11 | 规则复核 |" in txt and "03-R1c；" in txt
+               and "| 框架与标题 | C1、C2、C3、C4、C5、C9、C10、C11 |" in txt)
         errs = 模型30.validate_review_plan(state, manifest=manifest)
         ok1 = errs == []
         return ok0 and ok1, f"prefill={ok0} errs={errs[:2]}"
@@ -1072,7 +1072,7 @@ def case_mechanical_render_v4() -> tuple[bool, str]:
             "id": "1", "outputs": ["题旨与依据·题旨链的内涵与道理表", "题旨与依据·术语清单节"]}]}
         state = {"current_step": "1", "step_dir": str(sd), "task_root": str(root),
                  "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
-                 "quality_policy_version": "1.1", "rule_views": True}
+                 "quality_policy_version": "1.2", "rule_views": True}
         ts.write_stage_skeletons(sd, "1", None, state=state, manifest=manifest)
         gen = (sd / "生成说明.md").read_text(encoding="utf-8")
         ok0 = ("| 题旨与依据·题旨链的内涵与道理表 |  |  |  |  |  |" in gen
@@ -1111,7 +1111,7 @@ def case_hege_scope_v4() -> tuple[bool, str]:
         sd.mkdir()
         state = {"current_step": "1", "step_dir": str(sd), "task_root": str(root),
                  "profile": "doc-authoring", "model_version": "4.0", "grade": "合格",
-                 "quality_policy_version": "1.1", "stage_precheck": True}
+                 "quality_policy_version": "1.2", "stage_precheck": True}
         manifest = {"steps": [{"id": "1", "outputs": ["题旨与依据"]}]}
         ts.write_stage_skeletons(sd, "1", None, state=state, manifest=manifest)
         names = sorted(p.name for p in sd.glob("*.md"))
@@ -1213,7 +1213,7 @@ def case_table_structure_v4() -> tuple[bool, str]:
         sd.mkdir()
         state = {"current_step": "2", "step_dir": str(sd), "task_root": str(root),
                  "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
-                 "quality_policy_version": "1.1", "stage_precheck": True, "rule_views": True}
+                 "quality_policy_version": "1.2", "stage_precheck": True, "rule_views": True}
         manifest = {"steps": [{"id": "2", "outputs": ["原料与承重句·点检表", "原料与承重句·承重句表"]}]}
         ts.write_stage_skeletons(sd, "2", None, state=state, manifest=manifest)
         (sd / "原料与承重句.md").write_text(valid, encoding="utf-8")

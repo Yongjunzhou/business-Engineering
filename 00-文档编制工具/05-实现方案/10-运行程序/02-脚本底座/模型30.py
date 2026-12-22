@@ -27,7 +27,7 @@ LEGACY_REVIEW_CLASSES = ("过程符合性审查", "文档质量审查")
 RULE_REVIEW_CLASS = "规则复核"
 PROCESS_REVIEW_CLASS = "过程符合性审查"
 QUALITY_REVIEW_CLASS = "文档质量审查"
-POLICY_VERSION = "1.1"
+POLICY_VERSION = "1.2"
 POLICY_PATH = (ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数"
                / "12-核查规则" / "04-质量等级.json")
 _POLICY_CACHE: dict | None = None
