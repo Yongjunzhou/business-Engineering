@@ -29,6 +29,10 @@ from 脚本底座 import (  # noqa: E402
     run_process, sha8, step_list_dir, step_list_name, step_table_anchor,
 )
 from 段授权模型 import stop_info  # noqa: E402
+from 判据摘录 import (  # noqa: E402
+    EXCERPT_DIR, build_excerpts, resolve_entries as resolve_excerpt_entries,
+    verify_excerpts,
+)
 
 
 GATE_DEFAULT = (
@@ -421,6 +425,8 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str,
         c = str(item.get("clauses") or "").strip()
         if f and c:
             _add_clause_readings(out, f, c, f"第 {sid} 步规则条款")
+    if str(model_version) != "3.0":
+        out = resolve_excerpt_entries(out)
     return out
 
 
@@ -1620,6 +1626,29 @@ def _main_准入() -> int:
     return 1 if findings else 0
 
 
+def _main_生成判据摘录() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true",
+                    help="只校验现有摘录与来源；不符退出码 1，不重写")
+    args = ap.parse_args()
+    if args.check:
+        problems = verify_excerpts()
+        for x in problems:
+            print(f"[FAIL] {x}")
+        print(f"{'FAIL' if problems else 'PASS'}  判据摘录校验"
+              + (f"，有发现 {len(problems)} 处" if problems else "，闭合"))
+        return 1 if problems else 0
+    try:
+        summary = build_excerpts()
+    except ValueError as exc:
+        print(f"判据摘录生成失败：{exc}")
+        return 1
+    print(f"判据摘录已生成：来源 {summary['sources']} 份，摘录 {summary['blocks']} 份")
+    print(f"落点 {EXCERPT_DIR.relative_to(ROOT).as_posix()}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
@@ -1627,8 +1656,10 @@ def main(argv: list[str] | None = None) -> int:
         "合成": (_main_合成, "prefix"),
         "审计": (_main_合成, "prefix"),
         "准入": _main_准入,
+        "生成判据摘录": _main_生成判据摘录,
     }
-    return dispatch_main("用法：01-清单接入.py 解析|合成|审计|准入 [参数...]", table, argv, __file__)
+    return dispatch_main("用法：01-清单接入.py 解析|合成|审计|准入|生成判据摘录 [参数...]",
+                         table, argv, __file__)
 
 
 if __name__ == "__main__":

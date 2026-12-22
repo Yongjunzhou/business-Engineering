@@ -988,7 +988,8 @@
   "命名核对": {
     "SKIP_DIRS": [
       ".git",
-      "__pycache__"
+      "__pycache__",
+      "15-判据摘录"
     ],
     "FIXED_FILES": [],
     "EXEMPT_FILE_PREFIX": [

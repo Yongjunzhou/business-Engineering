@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     ROOT, ensure_utf8, parse_tables, read_text, row_get, sha8,
 )
+from 判据摘录 import resolve_entries as resolve_excerpt_entries  # noqa: E402
 
 TOOL_DIR = ROOT / "00-文档编制工具" / "05-实现方案"
 BIND_DIR = TOOL_DIR / "03-判据参数" / "13-类型绑定"
@@ -652,6 +653,11 @@ def cmd_generate(args) -> int:
             continue
         seen_r.add(key)
         uniq_req.append(e)
+    try:
+        uniq_req = resolve_excerpt_entries(uniq_req)
+    except ValueError as exc:
+        print(f"判据摘录解析失败：{exc}")
+        return 1
     data = {
         "schema_version": "2" if external else "1",
         "binding_id": bid,
