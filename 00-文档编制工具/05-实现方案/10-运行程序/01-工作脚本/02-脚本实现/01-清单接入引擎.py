@@ -9,7 +9,7 @@
     准入  核指南、手册或执行单的八条准入
 
 命令入口为 01-工作脚本/01-命令入口/01-清单接入.py；
-本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
 from __future__ import annotations
@@ -113,7 +113,7 @@ def missing_manual_columns(header: list[str]) -> list[str]:
 
 
 LOAD_BEARING_REG = (Path(__file__).resolve().parents[3]
-                    / "20-判据资料" / "03-判据参数" / "06-承重件类型" / "01-承重件类型.json")
+                    / "20-判据资料" / "01-判据参数" / "06-承重件类型" / "01-承重件类型.json")
 
 
 def load_bearing_types(step_id: str) -> list[str]:
@@ -774,7 +774,7 @@ def _main_解析() -> int:
     return 0
 
 
-STEP_LIST_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "04-步骤清单"
+STEP_LIST_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "02-步骤清单"
 def load_json(path: Path) -> dict:
     return json.loads(read_text(path))
 
@@ -1412,7 +1412,7 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
 
 
 
-BIND_DIR = STEP_LIST_DIR.parent / "03-判据参数" / "13-类型绑定"
+BIND_DIR = STEP_LIST_DIR.parent / "01-判据参数" / "13-类型绑定"
 
 
 def audit_binding(binding_path: Path) -> tuple[str, str]:

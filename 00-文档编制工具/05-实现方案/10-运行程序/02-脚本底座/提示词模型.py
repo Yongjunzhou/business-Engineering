@@ -577,7 +577,7 @@ def check_seven(task_root: Path) -> list[str]:
 
 
 
-BIND_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-判据参数" / "13-类型绑定"
+BIND_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "13-类型绑定"
 
 
 def infer_binding(text: str):

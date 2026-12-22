@@ -6,7 +6,7 @@
 - 批次管理 发卡：按主笔步取视图，写进路由卡；
 - 模型 3.0 审查起手参数：按审查路取视图，贴提示词块；
 - 子代理闸、五查总跑、收工检查：核提示词块原文、指纹与执行单回执；
-- 11-执行单据：视图模式生成与回执核对。
+- 07-执行单据：视图模式生成与回执核对。
 
 原文只存动作总表一处，视图由动作编号筛出，不改写、不摘要、不重排原行序。
 """
@@ -18,7 +18,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-RULE_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "07-规则集"
+RULE_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-规则集"
 RULE_FILES = {
     "01": RULE_DIR / "01-规则集-文风优化.md",
     "02": RULE_DIR / "02-规则集-架构清单.md",
@@ -36,7 +36,7 @@ PROCESS_ROLE = "过程质量审查代理"
 QUALITY_ROLE = "文档质量审查代理"
 RULE_CHECK_ROLE = "规则核对者"
 TOOL_ROLE = "工具与钩子"
-_VIEW_PARAMS_FILE = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-判据参数" / "12-核查规则" / "03-审查抽检.json"
+_VIEW_PARAMS_FILE = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "12-核查规则" / "03-审查抽检.json"
 
 
 def _view_params() -> dict:
@@ -437,7 +437,7 @@ def receipt_table_lines(rule: str | Path, view_id: str) -> list[str]:
     return _receipt_table_lines(r, v)
 
 
-REGISTRY_PATH = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-判据参数" / "09-规则归属" / "01-规则归属.json"
+REGISTRY_PATH = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "09-规则归属" / "01-规则归属.json"
 
 
 def view_info(rule: str | Path, view_id: str) -> dict:

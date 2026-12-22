@@ -3,7 +3,7 @@
 """形式扫描引擎：标题、扫描覆盖、停点、文风量尺、单字、对偶、列名、元信息、目的、主线、单字扫描、概念覆盖、数字名候选、命名核对。
 
 命令入口为 01-工作脚本/01-命令入口/07-形式扫描.py；
-本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from 核查共用 import (  # noqa: E402
     prose_plain_lines, prose_paragraphs,
 )
 
-_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "03-判据参数" / "12-核查规则" / "01-形式扫描.json"
+_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "01-判据参数" / "12-核查规则" / "01-形式扫描.json"
 _RULES = json.loads(read_text(_RULES_FILE))
 
 HAN_标题 = re.compile(r'[\u4e00-\u9fff]')

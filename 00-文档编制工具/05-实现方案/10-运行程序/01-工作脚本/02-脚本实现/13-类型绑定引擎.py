@@ -25,7 +25,7 @@ from 脚本底座 import (  # noqa: E402
 from 判据摘录 import resolve_entries as resolve_excerpt_entries  # noqa: E402
 
 TOOL_DIR = ROOT / "00-文档编制工具" / "05-实现方案"
-BIND_DIR = TOOL_DIR / "20-判据资料" / "03-判据参数" / "13-类型绑定"
+BIND_DIR = TOOL_DIR / "20-判据资料" / "01-判据参数" / "13-类型绑定"
 OVERRIDE_FIELDS = (
     "level_default", "crops", "gates", "reader_points", "extra_processes",
     "commit_and_records", "prohibitions_exemptions", "preflight_checks",
@@ -770,7 +770,7 @@ def validate_binding(path: Path) -> list[str]:
     sld = str(data.get("step_list_dir") or "")
     if not sld:
         errs.append("缺 step_list_dir")
-    elif not (_resolve(sld).exists() or sld.startswith("04-步骤清单/")):
+    elif not (_resolve(sld).exists() or sld.startswith("02-步骤清单/")):
         errs.append(f"step_list_dir 不合：{sld}")
     pl = data.get("placements")
     if not isinstance(pl, list):

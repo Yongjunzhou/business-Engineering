@@ -3,7 +3,7 @@
 """证据核对引擎：基础证据核对各子命令。
 
 命令入口为 01-工作脚本/01-命令入口/05-证据核对.py；
-本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from 核查共用 import (  # noqa: E402
     table_blocks as _table_blocks, table_with as _table_with,
 )
 
-_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "03-判据参数" / "12-核查规则" / "05-证据核对.json"
+_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "01-判据参数" / "12-核查规则" / "05-证据核对.json"
 _RULES = json.loads(read_text(_RULES_FILE))
 
 SKIP = set(_RULES["证据核对"]["SKIP"])
@@ -1002,7 +1002,7 @@ def _main_行号核对() -> int:
         print(f"[FAIL] {f}")
     return 0 if args.report or not fails else 1
 
-RULES = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-判据参数" / "09-规则归属" / "01-规则归属.json"
+RULES = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "09-规则归属" / "01-规则归属.json"
 
 
 def load_rules() -> dict:

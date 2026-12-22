@@ -1,0 +1,320 @@
+{
+  "guide": {
+    "path": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/02-步骤表源.md",
+    "fp": "6af0cc83",
+    "lines": 15,
+    "section_anchor": "9f1b50dd"
+  },
+  "profile": "doc-authoring",
+  "mode": "base",
+  "model_version": "3.0",
+  "confirmed_at": "2026-12-22T12:20:24",
+  "confirmed_by": "用户",
+  "kind": "类型来源清单",
+  "count": 8,
+  "steps": [
+    {
+      "id": "5.4-01",
+      "name": "判据本骨架",
+      "action": "建卷首、本类判据、术语与判例、路径指针骨架",
+      "inputs": [
+        "路由表6-2 本类行",
+        "判据本 1.1"
+      ],
+      "outputs": [
+        "判据本骨架"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 8,
+        "quote": "判据本骨架",
+        "clause": "本手册 1.1",
+        "anchor": "",
+        "refs": [],
+        "anchor_missing": true
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.4-01",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/02-步骤表源.md"
+    },
+    {
+      "id": "5.4-02",
+      "name": "绑定源件",
+      "action": "写绑定身份、七样参数、阶段产出表、逐阶表、覆盖声明、范例与模板绑定六组表",
+      "inputs": [
+        "5.4-01",
+        "判据本 1.2"
+      ],
+      "outputs": [
+        "绑定源件"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 9,
+        "quote": "绑定源件",
+        "clause": "本手册 1.2",
+        "anchor": "",
+        "refs": [],
+        "anchor_missing": true
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.4-02",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/02-步骤表源.md"
+    },
+    {
+      "id": "5.4-03",
+      "name": "本类判据",
+      "action": "写本类版式章法、证据与度量判据与判例，只写本类特有",
+      "inputs": [
+        "5.4-01",
+        "01 号规则集"
+      ],
+      "outputs": [
+        "判据本判据各节"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 10,
+        "quote": "本类判据",
+        "clause": "本手册 1.3",
+        "anchor": "",
+        "refs": [],
+        "anchor_missing": true
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.4-03",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/02-步骤表源.md"
+    },
+    {
+      "id": "5.4-04",
+      "name": "模板件",
+      "action": "写本类模板、特有过程件模板与验收空表",
+      "inputs": [
+        "5.4-01",
+        "判据本 1.2"
+      ],
+      "outputs": [
+        "模板件"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 11,
+        "quote": "模板件",
+        "clause": "本手册 1.2；表1-2",
+        "anchor": "",
+        "refs": [],
+        "anchor_missing": true
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.4-04",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/02-步骤表源.md"
+    },
+    {
+      "id": "5.4-05",
+      "name": "步骤表源件",
+      "action": "有特有步骤的写十列步骤表源件，无的声明空叠加",
+      "inputs": [
+        "5.4-01",
+        "判据本 1.2"
+      ],
+      "outputs": [
+        "步骤表源件或空叠加声明"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 12,
+        "quote": "步骤表源件",
+        "clause": "本手册 1.2",
+        "anchor": "",
+        "refs": [],
+        "anchor_missing": true
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.4-05",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/02-步骤表源.md"
+    },
+    {
+      "id": "5.4-06",
+      "name": "齐备自检",
+      "action": "按表1-2 逐行核齐备判据",
+      "inputs": [
+        "5.4-02 至 5.4-05"
+      ],
+      "outputs": [
+        "齐备核对表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 13,
+        "quote": "齐备自检",
+        "clause": "本手册 1.3；表1-2 逐行有结果",
+        "anchor": "",
+        "refs": [],
+        "anchor_missing": true
+      },
+      "evidence": "工作现场；阶段产出表正文行",
+      "role": "主笔",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.4-06",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/02-步骤表源.md"
+    },
+    {
+      "id": "5.7-01",
+      "name": "绑定核对",
+      "action": "核范例与模板绑定节锚与行段",
+      "inputs": [
+        "5.4-02 至 5.4-06"
+      ],
+      "outputs": [
+        "绑定核对回执"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 14,
+        "quote": "绑定核对",
+        "clause": "本手册 1.2、1.3",
+        "anchor": "",
+        "refs": [
+          "1.3"
+        ],
+        "anchor_missing": true
+      },
+      "evidence": "工作现场；审查台账",
+      "role": "审查代理",
+      "stop": "无",
+      "stop_point": "不停",
+      "stop_type": "",
+      "stop_id": "",
+      "stop_condition": "",
+      "confirm_role": "",
+      "stop_auth": "",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.7-01",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/02-步骤表源.md"
+    },
+    {
+      "id": "5.7-02",
+      "name": "验收与签认",
+      "action": "按表1-2 与验收空表逐项打勾",
+      "inputs": [
+        "5.7-01"
+      ],
+      "outputs": [
+        "验收表"
+      ],
+      "load_bearing": [],
+      "criteria": {
+        "line": 15,
+        "quote": "验收与签认",
+        "clause": "本手册 1.3",
+        "anchor": "",
+        "refs": [],
+        "anchor_missing": true
+      },
+      "evidence": "工作现场；阶段产出表成稿行",
+      "role": "确认人",
+      "stop": "最终验收",
+      "stop_point": "停",
+      "stop_type": "最终验收",
+      "stop_id": "S-5.7-02",
+      "stop_condition": "",
+      "confirm_role": "确认人",
+      "stop_auth": "验收",
+      "forbidden": "别步产出、别路回执",
+      "monitor": "开",
+      "split": "按特征",
+      "work_dir": "5.7-02",
+      "gate": [
+        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+      ],
+      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/02-步骤表源.md"
+    }
+  ]
+}

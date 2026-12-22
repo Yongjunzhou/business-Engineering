@@ -3,7 +3,7 @@
 """批次管理引擎：开工、发卡、拟案、申请、状态审计；工作项管理见 15-工作项引擎.py，确认登记见 16-确认登记引擎.py，提交与并稿见 17-提交文档引擎.py。
 
 命令入口为 01-工作脚本/01-命令入口/02-批次管理.py；
-本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
 from __future__ import annotations
@@ -225,7 +225,7 @@ def _main_开工() -> int:
     if args.route_row and not args.binding and not args.legacy20:
         # 每次编制都配一本规定：「其他」行自动选路由为「其他」的通用规定绑定。
         if args.route_row == "其他":
-            for jp in sorted((TOOL_DIR / "20-判据资料" / "03-判据参数" / "13-类型绑定").glob("*.json")):
+            for jp in sorted((TOOL_DIR / "20-判据资料" / "01-判据参数" / "13-类型绑定").glob("*.json")):
                 try:
                     cand = json.loads(jp.read_text(encoding="utf-8"))
                 except Exception:

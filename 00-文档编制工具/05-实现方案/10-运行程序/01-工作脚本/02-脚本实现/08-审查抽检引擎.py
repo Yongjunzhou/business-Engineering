@@ -3,7 +3,7 @@
 """审查抽检引擎：回执核对、毒样、抽检、读者回执、改题回填、读者提示词、扫描裁定、二遍提示词、空转检出。
 
 命令入口为 01-工作脚本/01-命令入口/08-审查抽检.py；
-本模块由命令分发按 03-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from 核查共用 import (  # noqa: E402
 )
 from 模型30 import parse_receipt_text, receipt_problems  # noqa: E402
 
-_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "03-判据参数" / "12-核查规则" / "03-审查抽检.json"
+_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "01-判据参数" / "12-核查规则" / "03-审查抽检.json"
 _RULES = json.loads(read_text(_RULES_FILE))
 
 REQUIRED_SECTIONS = tuple(_RULES["审查抽检"]["REQUIRED_SECTIONS"])
@@ -1945,7 +1945,7 @@ def _main_读者提示词() -> int:
 
 CLASSES = set(_RULES["审查抽检"]["CLASSES"])
 TOOL_WORDS = tuple(_RULES["审查抽检"]["TOOL_WORDS"])
-CARD_PATH = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "10-形式扫描" / "02-扫描判据卡.md"
+CARD_PATH = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "06-形式扫描" / "02-扫描判据卡.md"
 # 口径一只许配物当施动者；其余类别只许口径二或改写
 BASIS_BY_CLASS = {k: tuple(v) for k, v in _RULES["审查抽检"]["BASIS_BY_CLASS"].items()}
 DEFAULT_BASES = tuple(_RULES["审查抽检"]["DEFAULT_BASES"])

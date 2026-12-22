@@ -14,7 +14,7 @@ TOOL_DIR = Path(__file__).resolve().parents[2]
 
 def _registry_path(profile: dict | None = None) -> Path | None:
     name = str((profile or {}).get("templates_file") or "02-文档模板.json")
-    base = TOOL_DIR / "20-判据资料" / "03-判据参数"
+    base = TOOL_DIR / "20-判据资料" / "01-判据参数"
     hits = [p for p in sorted(base.rglob(f"*{name}")) if p.is_file()]
     return hits[0] if hits else None
 

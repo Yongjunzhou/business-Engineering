@@ -4,7 +4,7 @@
 
 停点议单 D-4-11 由主笔写完放在步目录，文件名「停点议单.md」。
 本模块只读议单、算问题清单、拼停点卡文字，不写台账，不改状态；写盘由调用方负责。
-形式规则取自 03-判据参数/12-核查规则/01-形式扫描.json 的「议单形式」块。
+形式规则取自 01-判据参数/12-核查规则/01-形式扫描.json 的「议单形式」块。
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from pathlib import Path
 from 脚本底座 import parse_tables, row_get
 
 _RULES_FILE = (Path(__file__).resolve().parents[2]
-               / "20-判据资料" / "03-判据参数" / "12-核查规则" / "01-形式扫描.json")
+               / "20-判据资料" / "01-判据参数" / "12-核查规则" / "01-形式扫描.json")
 
 
 def rules() -> dict:
