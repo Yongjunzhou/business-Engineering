@@ -807,6 +807,7 @@ def main() -> int:
                           "--step-dir", str(SAMPLES / "05-范例类型" / "02-负样"),
                           "--strict"], 1),
         ("运行期封闭 正负样", [str(GROUPS / "17-运行期封闭" / "01-运行期封闭回归.py")], 0),
+        ("写入闸 Bash 分档 正负样", [str(GROUPS / "18-写入闸与发布通道" / "01-写入闸与发布通道回归.py")], 0),
     ]
     bad = 0
     for name, args, want in cases:

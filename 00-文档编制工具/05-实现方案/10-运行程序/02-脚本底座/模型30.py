@@ -227,7 +227,12 @@ def deliverable_targets(state: dict) -> list[Path]:
                      tr / "10-入口" / "入口文件.md"):
             if not cand.is_file():
                 continue
-            m = re.search(r"目录位置\s*`?([^`|\s]+\.md)`?", read_text(cand))
+            txt = read_text(cand)
+            m = re.search(r"目录位置\s*`?([^`|\s]+\.md)`?", txt)
+            if not m:
+                row = re.search(r"\|\s*所写文档\s*\|([^\n]+)", txt)
+                if row:
+                    m = re.search(r"([0-9A-Za-z\u4e00-\u9fff_./\-]+\.md)", row.group(1))
             if m:
                 p = Path(m.group(1).strip().strip("`"))
                 if not p.is_absolute():
