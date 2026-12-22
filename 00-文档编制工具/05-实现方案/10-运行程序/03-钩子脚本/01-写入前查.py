@@ -309,8 +309,10 @@ def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
         if is_subagent:
             if fr_phase == "过程末待审查" and Path(target).resolve() == exp_receipt.resolve():
                 return 0
+            if is_under(target, root / "临时"):
+                return 0
             return deny("模型 3.0：过程末待审查阶段审查子代理只许写 "
-                        "过程末审核/F1-R1-审核回执.md；被审件、处置表与台账不可写。")
+                        "过程末审核/F1-R1-审核回执.md 与任务根 临时/ 区；被审件、处置表与台账不可写。")
         if fr_phase == "过程末待修改":
             if is_under(target, root / "临时"):
                 return 0
@@ -324,7 +326,9 @@ def v3_write_gate(target: Path, st: dict, root: Path, state_path: Path | None,
         if phase == "待审查":
             if str(Path(target).resolve()) in _planned_receipt_paths(st):
                 return 0
-            return deny("模型 3.0：待审查阶段审查子代理只许写本路回执；"
+            if is_under(target, root / "临时"):
+                return 0
+            return deny("模型 3.0：待审查阶段审查子代理只许写本路回执与任务根 临时/ 区；"
                         "被审件、生成说明、拆分方案、他路回执与台账不可写。")
         if 模型30.is_review_protected(target):
             if "审查回执" in Path(target).parts:

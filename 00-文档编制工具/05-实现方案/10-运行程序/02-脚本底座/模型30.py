@@ -1886,10 +1886,11 @@ def _route_call_lines(state: dict, target: dict, info: dict, *, round_no: int,
         f"    任务: 工作项 {work_item}",
         "    独立: 是",
         f"    拆分方案: {info.get('path') or ''}",
+        f"    临时区: {task_root / '临时'}",
         "",
         "按拆分方案本路输入行段、判据与检查项起子代理审查；回执只由该子代理写，不改被审件；"
         "回执照 D-5-3 同一模板写全（类别栏区分各类）；被审件指纹栏逐字填上面「被审件指纹」的八个字符，"
-        "不加前缀；agent_id 栏留空由收工钩子回填。",
+        "不加前缀；agent_id 栏留空由收工钩子回填；校验输出与临时文件只写上面「临时区」，不写别处。",
     ]
     if vids:
         for vid in vids:

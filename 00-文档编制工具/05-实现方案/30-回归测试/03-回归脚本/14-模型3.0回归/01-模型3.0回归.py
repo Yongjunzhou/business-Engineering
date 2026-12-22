@@ -1026,7 +1026,12 @@ def case_subagent_review_write_limited() -> tuple[bool, str]:
                    "tool_name": "Write", "tool_input": {"file_path": str(other)}}
         r3 = hook(HOOK01, p_other, root)
         ok3 = r3.returncode == 2
-        return ok1 and ok2 and ok3, f"rc={r1.returncode}/{r2.returncode}/{r3.returncode}"
+        tmp_out = root / "临时" / "校验输出.txt"
+        p_tmp = {"cwd": str(root), "session_id": "test", "agent_id": "a-1",
+                 "tool_name": "Write", "tool_input": {"file_path": str(tmp_out)}}
+        r4 = hook(HOOK01, p_tmp, root)
+        ok4 = r4.returncode == 0
+        return ok1 and ok2 and ok3 and ok4, f"rc={r1.returncode}/{r2.returncode}/{r3.returncode}/{r4.returncode}"
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
@@ -1632,7 +1637,7 @@ def case_final_review_hooks_and_gate() -> tuple[bool, str]:
             return hook(script, {"cwd": str(root), "session_id": "t", **payload}, root)
         ok_sub = h(HOOK01, {"tool_name": "Write", "agent_id": "a1", "tool_input": {"file_path": str(rp)}})
         bad_doc = h(HOOK01, {"tool_name": "Write", "agent_id": "a1", "tool_input": {"file_path": str(root / "out.md")}})
-        bad_manage = h(HOOK01, {"tool_name": "Write", "agent_id": "a1", "tool_input": {"file_path": str(root / "临时" / "x.md")}})
+        ok_manage = h(HOOK01, {"tool_name": "Write", "agent_id": "a1", "tool_input": {"file_path": str(root / "临时" / "x.md")}})
         bad_main = h(HOOK01, {"tool_name": "Write", "tool_input": {"file_path": str(rp)}})
         lock_wait = h(HOOK07, {"tool_name": "Write"})
         st["final_review_phase"] = "过程末待修改"
@@ -1645,11 +1650,11 @@ def case_final_review_hooks_and_gate() -> tuple[bool, str]:
             f"模式: 单件\n类别: 文档质量审查\n轮次: R1\n路次: F1\n任务根: {root}\n目标: {root / 'out.md'}\n回执: {rp}\n任务: 工作项 b-1\n独立: 是\n"}})
         gate_assist = h(HOOK04, {"tool_name": "Agent", "tool_input": {"prompt":
             "模式: 助力\n任务: 工作项 b-1\n产出: 材料\n"}})
-        ok = (ok_sub.returncode == 0 and bad_doc.returncode == 2 and bad_manage.returncode == 2
+        ok = (ok_sub.returncode == 0 and bad_doc.returncode == 2 and ok_manage.returncode == 0
               and bad_main.returncode == 2 and lock_wait.returncode == 2
               and ok_tmp.returncode == 0 and ok_dp.returncode == 0 and bad_manage2.returncode == 2
               and lock_mod.returncode == 0 and gate_fin.returncode == 2 and gate_assist.returncode == 2)
-        return ok, f"sub={ok_sub.returncode} doc={bad_doc.returncode} mg={bad_manage.returncode} main={bad_main.returncode} lock={lock_wait.returncode} tmp={ok_tmp.returncode} dp={ok_dp.returncode} mg2={bad_manage2.returncode} lock2={lock_mod.returncode} gate={gate_fin.returncode} assist={gate_assist.returncode}"
+        return ok, f"sub={ok_sub.returncode} doc={bad_doc.returncode} mg={ok_manage.returncode} main={bad_main.returncode} lock={lock_wait.returncode} tmp={ok_tmp.returncode} dp={ok_dp.returncode} mg2={bad_manage2.returncode} lock2={lock_mod.returncode} gate={gate_fin.returncode} assist={gate_assist.returncode}"
     finally:
         shutil.rmtree(root, ignore_errors=True)
 
