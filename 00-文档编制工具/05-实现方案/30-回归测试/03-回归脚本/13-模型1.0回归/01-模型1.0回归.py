@@ -3,7 +3,7 @@
 """模型 1.0 回归：五项负样（无确认停点、无子代理回执、自填确认、模板复制、主张表套话）。
 
 用法：
-    python 00-文档编制工具/05-实现方案/30-回归试样/03-回归脚本/13-模型1.0回归/01-模型1.0回归.py
+    python 00-文档编制工具/05-实现方案/30-回归测试/03-回归脚本/13-模型1.0回归/01-模型1.0回归.py
 
 退出码：0 全过；1 有不符合。
 """
@@ -38,7 +38,7 @@ def run(args, **kw):
 
 def load_builder():
     spec = importlib.util.spec_from_file_location(
-        "fixture", TOOL / "30-回归试样" / "01-回归入口" / "00-夹具生成.py")
+        "fixture", TOOL / "30-回归测试" / "01-回归入口" / "00-夹具生成.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.build

@@ -3,7 +3,7 @@
 """实现方案回归：正样必过，负样必拦。
 
 用法：
-    python 00-文档编制工具/05-实现方案/30-回归试样/01-回归入口/00-回归试样.py
+    python 00-文档编制工具/05-实现方案/30-回归测试/01-回归入口/00-回归测试.py
 
 退出码：0 全部符合预期；1 有不符合。
 """
@@ -19,7 +19,7 @@ from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
 ROOT30 = BASE.parents[0]
-SAMPLES = ROOT30 / "02-试样文件"
+SAMPLES = ROOT30 / "02-回归样本"
 GROUPS = ROOT30 / "03-回归脚本"
 TOOL = BASE.parents[1]
 # 子进程与 importlib 载入的模块都按 UTF-8 跑，免得 Windows 控制台默认 cp936 误报。

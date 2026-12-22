@@ -270,7 +270,7 @@ def add_grant(grant: dict) -> dict:
     g["prompt_nonce"] = pnonce
     d.setdefault("grants", []).append(g)
     d.setdefault("confirmer", confirmer)
-    d.setdefault("reason", "回归试样豁免")
+    d.setdefault("reason", "回归测试豁免")
     # 顶层过期会让整份豁免作废，按次授予随之失效；试样期把顶层一起续到 2027。
     d["expires"] = "2027-12-31"
     EXEMPT_PATH.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
