@@ -1840,27 +1840,11 @@ def plan_round_problem(state: dict, round_no: int) -> str:
     return ""
 
 
-def next_review_instruction(state: dict, prefix: str = "") -> str:
-    """给出下一路审查子代理的完整 Agent 调用参数。"""
-    lines: list[str] = []
-    if prefix:
-        lines.append(prefix)
-    summary = review_closure(state)
-    if summary["plan_errors"]:
-        lines.append("拆分方案未过：\n- " + "\n- ".join(summary["plan_errors"]))
-        return "\n".join(lines)
-    target = next((s for s in summary["routes"] if s["state"] == "todo"), None)
-    if target is None:
-        if summary["fails"]:
-            lines.append("本轮审查有不合格或必改项：")
-            for s in summary["fails"]:
-                lines.append(f"- {s['route']}（{s['class']}）：{'；'.join(s['problems'])}")
-        return "\n".join(lines)
-    info = parse_review_plan(state)
+def _route_call_lines(state: dict, target: dict, info: dict, *, round_no: int,
+                      work_item: str, step_dir: Path, task_root: Path) -> list[str]:
+    """单路审查子代理的完整 Agent 调用参数。"""
     row = next((x for x in info.get("routes") or []
                 if x["route"] == target["route"] and x["class"] == target["class"]), {})
-    step_dir = Path(str(state.get("step_dir") or ""))
-    task_root = Path(str(state.get("task_root") or ""))
     target_path = step_dir
     rng = str(row.get("ranges") or "")
     m = re.match(r"^\s*([^:：|]+?)\s*(?:[:：|]\s*\d+.*)?$", rng)
@@ -1872,13 +1856,11 @@ def next_review_instruction(state: dict, prefix: str = "") -> str:
                 if cand.exists():
                     target_path = cand
                     break
-    round_no = int(state.get("review_round") or 1)
-    work_item = str(state.get("work_item") or state.get("batch") or "")
     receipt_raw = row.get("receipt") or ""
     receipt = str(resolve_receipt_path(state, receipt_raw) or receipt_raw)
     vids = route_view_ids(row)
     exec_receipt = execution_receipt_path(state, target["route"], round_no)
-    lines += [
+    lines = [
         f"下一路审查调用：轮次 R{round_no}｜路次 {target['route']}｜类别 {target['class']}",
         "Agent 调用参数：",
         f'  description: "审查 {target["route"]} R{round_no}"',
@@ -1919,6 +1901,69 @@ def next_review_instruction(state: dict, prefix: str = "") -> str:
             lines.append(f"---- 执行单提示词块 {vid} 开始 ----")
             lines.extend(("    " + bl if bl else "    ") for bl in block.splitlines())
             lines.append(f"---- 执行单提示词块 {vid} 结束 ----")
+    return lines
+
+
+def _review_started_routes(state: dict, routes: list[dict], round_no: int) -> set[str]:
+    """已起子代理、尚无 done 的路次；路数按拆分方案与台账推导，不写死。"""
+    root = Path(str(state.get("task_root") or ""))
+    started: set[str] = set()
+    done: set[str] = set()
+    for r in subagent_ledger_rows(root):
+        ev = str(r.get("event") or "")
+        route = str(r.get("route") or "").upper()
+        if not route:
+            continue
+        rr = parse_round(r.get("round"))
+        if rr is not None and int(rr) != int(round_no):
+            continue
+        if ev == "start":
+            started.add(route)
+        elif ev == "done":
+            done.add(route)
+    known = {str(s.get("route") or "").upper() for s in routes}
+    return (started - done) & known
+
+
+def next_review_instruction(state: dict, prefix: str = "") -> str:
+    """给出全部待办审查子代理的完整 Agent 调用参数；同批待起各路可同时起子代理。"""
+    lines: list[str] = []
+    if prefix:
+        lines.append(prefix)
+    summary = review_closure(state)
+    if summary["plan_errors"]:
+        lines.append("拆分方案未过：\n- " + "\n- ".join(summary["plan_errors"]))
+        return "\n".join(lines)
+    round_no = int(state.get("review_round") or 1)
+    all_todo = [s for s in summary["routes"] if s["state"] == "todo"]
+    started_routes = _review_started_routes(state, summary["routes"], round_no)
+    targets = [s for s in all_todo
+               if str(s.get("route") or "").upper() not in started_routes]
+    running = [s for s in all_todo
+               if str(s.get("route") or "").upper() in started_routes]
+    if not targets and not running:
+        if summary["fails"]:
+            lines.append("本轮审查有不合格或必改项：")
+            for s in summary["fails"]:
+                lines.append(f"- {s['route']}（{s['class']}）：{'；'.join(s['problems'])}")
+        return "\n".join(lines)
+    if running:
+        lines.append("已起子代理待回执（不重派）："
+                     + "、".join(f"{s['route']}（{s['class']}）" for s in running))
+    if targets:
+        info = parse_review_plan(state)
+        step_dir = Path(str(state.get("step_dir") or ""))
+        task_root = Path(str(state.get("task_root") or ""))
+        work_item = str(state.get("work_item") or state.get("batch") or "")
+        if len(targets) > 1:
+            lines.append(
+                f"同批待起审查 {len(targets)} 路：{'、'.join(str(s['route']) for s in targets)}；"
+                "各路可同时调用 Agent 起子代理，互不共享上下文与中间结论；以下每路一份调用参数。")
+        for idx, target in enumerate(targets):
+            if idx:
+                lines.append("")
+            lines += _route_call_lines(state, target, info, round_no=round_no,
+                                       work_item=work_item, step_dir=step_dir, task_root=task_root)
     return "\n".join(lines)
 
 

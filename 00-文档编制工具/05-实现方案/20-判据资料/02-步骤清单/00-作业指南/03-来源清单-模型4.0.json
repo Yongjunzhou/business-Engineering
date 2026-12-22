@@ -8,7 +8,7 @@
   "profile": "doc-authoring",
   "mode": "base",
   "model_version": "4.0",
-  "confirmed_at": "2026-12-22T16:57:05",
+  "confirmed_at": "2026-12-22T17:02:28",
   "confirmed_by": "用户",
   "kind": "来源清单",
   "count": 7,
@@ -1486,7 +1486,7 @@
   "inputs": [
     {
       "path": "00-文档编制工具/04-概要设计/07-作业指南概要设计.md",
-      "fp": "1a4c4c7c",
+      "fp": "299ad858",
       "lines": 826,
       "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"
     }

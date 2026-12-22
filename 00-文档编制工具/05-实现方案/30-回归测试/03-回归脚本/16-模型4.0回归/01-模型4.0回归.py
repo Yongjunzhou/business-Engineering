@@ -887,7 +887,9 @@ def case_stop_transition_steps345_v4() -> tuple[bool, str]:
                     cwd=str(root))
             st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
             one = (r.returncode == 2 and st.get("phase") == "待审查"
-                   and st.get("review_round") == 1 and "下一路审查调用" in (r.stderr or ""))
+                   and st.get("review_round") == 1 and "下一路审查调用" in (r.stderr or "")
+                   and "同批待起审查 4 路" in (r.stderr or "")
+                   and "路次 P1" in (r.stderr or "") and "路次 Q2" in (r.stderr or ""))
             ok = ok and one
             details.append(f"{step}:{r.returncode}/{st.get('phase')}")
         finally:
