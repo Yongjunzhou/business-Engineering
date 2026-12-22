@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 
 from 脚本底座 import ROOT, find_entry_file, parse_tables, read_text, sha8
+import 判据摘录
 
 FP_RE = re.compile(r"^[0-9a-fA-F]{8}$")
 
@@ -70,9 +71,13 @@ def source_problems(task_root) -> list[str]:
     for r in rows:
         p = Path(str(r["path"]))
         p = p.resolve() if p.is_absolute() else (ROOT / p).resolve()
-        if not p.is_file():
-            continue
-        actual = sha8(p)
+        rec = 判据摘录.source_record(r["path"])
+        if rec is not None:
+            actual = str(rec.get("fp") or "")
+        else:
+            if not p.is_file():
+                continue
+            actual = sha8(p)
         if actual.lower() == str(r["fp"]).lower():
             continue
         if (str(p), actual) in done:

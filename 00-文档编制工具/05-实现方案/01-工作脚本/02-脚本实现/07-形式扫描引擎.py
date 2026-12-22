@@ -1449,6 +1449,7 @@ def _main_数字名候选() -> int:
 SKIP_DIRS = set(_RULES["命名核对"]["SKIP_DIRS"])
 FIXED_FILES: set[str] = set(_RULES["命名核对"]["FIXED_FILES"])
 EXEMPT_FILE_PREFIX = tuple(_RULES["命名核对"]["EXEMPT_FILE_PREFIX"])
+EXEMPT_DIRS = tuple(_RULES["命名核对"].get("EXEMPT_DIRS") or [])
 EXEMPT_MODULE_DIRS = tuple(_RULES["命名核对"]["EXEMPT_MODULE_DIRS"])
 
 
@@ -1462,7 +1463,7 @@ def exempt_file(p: Path, root: Path) -> bool:
     rel = p.relative_to(root)
     if rel.as_posix() in FIXED_FILES:
         return True
-    if len(rel.parts) == 2 and rel.parts[0] == "00-指南手册":
+    if len(rel.parts) == 2 and rel.parts[0] in EXEMPT_DIRS:
         return True
     name = p.name
     return name.startswith(EXEMPT_FILE_PREFIX)

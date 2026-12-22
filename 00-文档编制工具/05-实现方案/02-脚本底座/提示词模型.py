@@ -21,6 +21,7 @@ from 脚本底座 import (  # noqa: E402
     atomic_write_text, find_entry_file, manifest_path_for_binding, parse_tables,
     read_text, run_checks, sha8,
 )
+import 判据摘录  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -118,8 +119,6 @@ APPROVED_LIST = ROOT / ".ai-agent" / "work" / ".运行态" / "批准清单.json"
 MECHANISM_STATE = ROOT / ".ai-agent" / "work" / ".运行态" / "机制启用.json"
 PENDING_TTL = 600
 MECHANISM_TTL = 28800
-
-GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
 
 # 指南名称词到手册文件的映射；编号写法另由目录扫描解析。
 GUIDE_ALIASES = (
@@ -323,36 +322,45 @@ def clean_prompt(prompt: str) -> str:
 
 
 def manual_catalog() -> dict[str, tuple[str, str, Path]]:
-    """扫指南手册目录，按两位编号建表；返回相对路径、显示名与路径。"""
+    """从冻结手册目录按两位编号建表；返回相对路径、显示名与路径，不读设计正本。"""
     cat: dict[str, tuple[str, str, Path]] = {}
-    if not GUIDE_DIR.is_dir():
-        return cat
-    for p in sorted(GUIDE_DIR.glob("*.md")):
-        m = re.match(r"(\d{2})-(.+)\.md$", p.name)
-        if not m:
+    for rec in 判据摘录.manual_catalog_records():
+        num = str(rec.get("num") or "").strip()
+        rel = str(rec.get("path") or "").strip()
+        name = str(rec.get("name") or "").strip()
+        if not num or not rel:
             continue
-        num, title = m.group(1), m.group(2)
-        try:
-            rel = str(p.relative_to(ROOT))
-        except ValueError:
-            rel = str(p)
-        cat[num] = (rel, f"{num} 号《{title}》", p)
+        cat[num] = (rel, name or f"{num} 号《{Path(rel).stem}》", Path(rel))
     return cat
+
+
+def _rel_key(raw) -> str:
+    s = str(raw or "").replace("\\", "/").strip()
+    if not s:
+        return ""
+    p = Path(s)
+    if p.is_absolute():
+        try:
+            return p.resolve().relative_to(ROOT.resolve()).as_posix()
+        except Exception:
+            return s
+    return s.lstrip("./")
 
 
 def resolve_manual(text: str, catalog: dict[str, tuple[str, str, Path]]) -> tuple[str, str] | None:
     """把一句话里的手册引用解析到文件：先看 .md 路径，再看编号，再看别名与关键词。"""
     for m in re.finditer(r"[\w\-./一-鿿]+\.md", text):
         raw = m.group(0)
+        key = _rel_key(raw)
+        for rel, name, _mp in catalog.values():
+            if _rel_key(rel) == key:
+                return rel, name
         p = Path(raw)
         if not p.is_absolute():
             p = ROOT / raw
         if p.is_file():
-            for rel, name, mp in catalog.values():
-                if mp.resolve() == p.resolve():
-                    return rel, name
             try:
-                return str(p.resolve().relative_to(ROOT)), raw
+                return p.resolve().relative_to(ROOT.resolve()).as_posix(), raw
             except ValueError:
                 return str(p.resolve()), raw
     for m in re.finditer(r"(?<!\d)(\d{2})(?!\d)", text):
@@ -376,6 +384,10 @@ def resolve_doc_file(text: str, catalog: dict[str, tuple[str, str, Path]]) -> tu
         return None
     for m in re.finditer(r"[\w\-./一-鿿]+\.md", text):
         raw = m.group(0)
+        key = _rel_key(raw)
+        for rel, _name, mp in catalog.values():
+            if _rel_key(rel) == key:
+                return str((ROOT / mp).resolve()), rel
         p = Path(raw)
         if not p.is_absolute():
             p = ROOT / raw
@@ -671,7 +683,7 @@ def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
     route_row = "其他"
     if got:
         bdata, bp = got
-        guide = "00-文档编制工具/00-指南手册/00-文档编制作业指南.md"
+        guide = 判据摘录.default_guide_rel()
         gname = "00 号《文档编制作业指南》"
         route = bdata.get("route") or {}
         route_row = str(route.get("row") or route.get("type_name") or "")
@@ -685,7 +697,7 @@ def build_proposal(prompt: str, cwd: Path, data: dict) -> dict:
         }
     elif not guide:
         # 类型不明按「其他」行办，配 09 号通用规定；每次编制都配一本规定。
-        guide = "00-文档编制工具/00-指南手册/00-文档编制作业指南.md"
+        guide = 判据摘录.default_guide_rel()
         gname = "00 号《文档编制作业指南》"
         gb = resolve_binding_choice("其他")
         if gb:
@@ -823,12 +835,14 @@ def start_batch(rec: dict, answer: str = "") -> list[str]:
             manifest = cands[0] if cands else None
         if manifest is None and route_row == "其他":
             from 脚本底座 import step_list_dir
-            g00 = ROOT / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md"
-            for name in ("03-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
-                cand = step_list_dir(g00) / name
-                if cand.is_file():
-                    manifest = cand
-                    break
+            g00_rel = 判据摘录.default_guide_rel()
+            g00 = ROOT / g00_rel if g00_rel else None
+            if g00 is not None:
+                for name in ("03-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
+                    cand = step_list_dir(g00) / name
+                    if cand.is_file():
+                        manifest = cand
+                        break
     if manifest is None or not Path(manifest).is_file():
         return ["入口预检：清单未冻结，未开工。先按 00 号 5.2 解析并冻结清单。"]
     if (str(rec.get("level") or "").strip() in ("优秀", "优加")

@@ -24,6 +24,7 @@ from _钩子共用 import read_payload  # noqa: E402
 from 段授权模型 import grade_consistency_problem  # noqa: E402
 from 脚本底座 import ROOT  # noqa: E402
 import 模型30  # noqa: E402
+import 判据摘录  # noqa: E402
 from 提示词模型 import (  # noqa: E402
     AFFIRM, DENY, NON_USER_NOTICE, check_seven, clear_mechanism_state,
     clear_pending, precheck_active, read_approved_list, read_pending,
@@ -135,7 +136,7 @@ def main() -> int:
     guide = Path(str(mk.get("guide") or st.get("guide") or ""))
     if guide and not guide.is_absolute():
         guide = root / guide
-    if guide and not guide.is_file():
+    if guide and not guide.is_file() and 判据摘录.source_record(guide) is None:
         print(f"提示词前置：指南不存在 {guide}，退 2", file=sys.stderr)
         return 2
     tb = mk.get("type_binding") or st.get("type_binding")
@@ -147,7 +148,7 @@ def main() -> int:
             q = Path(raw)
             if not q.is_absolute():
                 q = ROOT / q
-            if not q.is_file():
+            if not q.is_file() and 判据摘录.source_record(q) is None:
                 print(f"提示词前置：{label}不存在 {q}，退 2", file=sys.stderr)
                 return 2
     prof_raw = str(st.get("profile") or "").strip()

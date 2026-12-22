@@ -30,8 +30,8 @@ from 脚本底座 import (  # noqa: E402
 )
 from 段授权模型 import stop_info  # noqa: E402
 from 判据摘录 import (  # noqa: E402
-    EXCERPT_DIR, build_excerpts, resolve_entries as resolve_excerpt_entries,
-    verify_excerpts,
+    CATALOG_FILE, EXCERPT_DIR, INDEX_FILE,
+    resolve_entries as resolve_excerpt_entries, source_record, verify_excerpts,
 )
 
 
@@ -41,6 +41,18 @@ GATE_DEFAULT = (
 )
 MUST_SPLIT = ("代理核对", "代理规程", "派三路", "冷读与对抗")
 GUIDE_07_REL = "00-文档编制工具/00-指南手册/07-作业指南概要设计.md"
+GUIDE_DIR = ROOT / "00-文档编制工具" / "00-指南手册"
+EXCERPT_00_REL = "00-文档编制工具/00-指南手册/00-文档编制作业指南.md"
+EXCERPT_07_REL = "00-文档编制工具/00-指南手册/07-作业指南概要设计.md"
+EXCERPT_00_SECTIONS = ("6.1", "6.2", "6.3", "6.4", "6.5", "6.6", "6.7",
+                       "7.1", "7.2", "7.3", "7.7")
+EXCERPT_TYPE_MANUALS = (
+    "09-通用文档内容规定.md", "10-报告编制手册规定.md", "11-通用研究报告规定.md",
+    "12-产品数据规范规定.md", "13-产品数据范例规定.md", "14-方法与概念解析规定.md",
+    "15-问题与方案报告规定.md", "16-指南及其skill规定.md", "50-书稿编制手册规定.md",
+    "51-通用书稿章节规定.md", "52-架构师各章节规定.md",
+)
+EXCERPT_TYPE_KEYWORDS = ("框架表", "本类判据", "通用底线", "证据与度量", "特例与判例")
 
 
 def split_policy(name: str, action: str) -> str:
@@ -334,8 +346,8 @@ def _parse_inputs(model_version: str) -> list[dict]:
              "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"}]
 
 
-def check_inputs(entry: dict, label: str) -> None:
-    """核来源清单登记的附加解析输入指纹；不符即拒。"""
+def check_inputs(entry: dict, label: str, frozen: bool = False) -> None:
+    """核来源清单登记的附加解析输入指纹；不符即拒。frozen 为真时来源属摘录者按索引所记指纹核。"""
     for inp in entry.get("inputs") or []:
         if not isinstance(inp, dict):
             raise ValueError(f"{label} 输入记录格式不合")
@@ -343,6 +355,12 @@ def check_inputs(entry: dict, label: str) -> None:
         fp = str(inp.get("fp") or "").strip()
         if not rel or not fp:
             raise ValueError(f"{label} 输入记录缺 path 或 fp")
+        if frozen:
+            rec = source_record(rel)
+            if rec is not None:
+                if str(rec.get("fp") or "") != fp:
+                    raise ValueError(f"{label} 输入指纹不符：{rel} 记 {fp}，摘录 {rec.get('fp')}；重跑 清单接入 解析")
+                continue
         p = Path(rel)
         p = p if p.is_absolute() else ROOT / p
         if not p.is_file():
@@ -1533,11 +1551,21 @@ def _main_准入() -> int:
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--checklist", default="")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--frozen", action="store_true",
+                    help="运行期冻结核：来源属判据摘录者按索引所记来源指纹核，不读设计正本")
     args = ap.parse_args()
 
     guide = Path(args.guide)
     manifest_path = Path(args.manifest)
-    if not guide.is_file():
+
+    def _fp(path: Path) -> str:
+        if args.frozen:
+            rec = source_record(path)
+            if rec is not None:
+                return str(rec.get("fp") or "")
+        return sha8(path) if path.is_file() else ""
+
+    if not guide.is_file() and not (args.frozen and source_record(guide) is not None):
         print(f"指南不存在：{guide}")
         return 2
     if not manifest_path.is_file():
@@ -1561,12 +1589,12 @@ def _main_准入() -> int:
                          "detail": "第一条：步子缺动作、产出或判据：" + "、".join(map(str, thin[:5]))})
 
     recorded = str((manifest.get("guide") or {}).get("fp") or "")
-    actual = sha8(guide)
+    actual = _fp(guide)
     if recorded != actual:
         findings.append({"item": 7,
                          "detail": f"第七条：清单记指南指纹 {recorded or '空'}，现行 {actual}"})
     try:
-        check_inputs(manifest, "清单")
+        check_inputs(manifest, "清单", frozen=args.frozen)
     except ValueError as exc:
         findings.append({"item": 7, "detail": f"第七条：{exc}"})
     if isinstance(manifest.get("type_binding"), dict):
@@ -1577,7 +1605,7 @@ def _main_准入() -> int:
             findings.append({"item": 7, "detail": "第七条：类型绑定文件缺失或指纹不符"})
         mp = Path(str(tb.get("manual_path") or ""))
         mp = mp if mp.is_absolute() else ROOT / mp
-        if not mp.is_file() or sha8(mp) != str(tb.get("manual_fp") or ""):
+        if not _fp(mp) or _fp(mp) != str(tb.get("manual_fp") or ""):
             findings.append({"item": 7, "detail": "第七条：类型手册文件缺失或指纹不符"})
     if not str(manifest.get("confirmed_by") or "").strip():
         findings.append({"item": 7, "detail": "第七条：清单没有确认人"})
@@ -1626,6 +1654,193 @@ def _main_准入() -> int:
     return 1 if findings else 0
 
 
+def _excerpt_heading_lines(lines: list[str]) -> list[tuple[int, int, str]]:
+    """标题行（行号, 级别, 题文），跳过代码围栏内的行。"""
+    out: list[tuple[int, int, str]] = []
+    in_fence = False
+    for i, line in enumerate(lines, 1):
+        s = line.lstrip()
+        if s.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        m = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if m:
+            out.append((i, len(m.group(1)), m.group(2)))
+    return out
+
+
+def _excerpt_span_end(lines: list[str], heads: list[tuple[int, int, str]],
+                      i: int, level: int) -> int:
+    end = len(lines)
+    for ln, lv, _ in heads:
+        if ln > i and lv <= level:
+            end = ln - 1
+            break
+    while end > i and not lines[end - 1].strip():
+        end -= 1
+    return end
+
+
+def _excerpt_keyword_span(lines: list[str], keyword: str):
+    heads = _excerpt_heading_lines(lines)
+    for i, level, title in heads:
+        if keyword in title:
+            return {"anchor": title.strip(), "start": i,
+                    "end": _excerpt_span_end(lines, heads, i, level)}
+    return None
+
+
+def _excerpt_block_name(token: str, heading: str, fallback: str) -> str:
+    if token:
+        return token
+    m = re.match(r"^(\d+(?:\.\d+)*)\s+", heading.strip())
+    return m.group(1) if m else fallback
+
+
+def _excerpt_source_blocks() -> list[dict]:
+    """按 00 号判据与附录 D、07 号 3.2、十一本类型规定五段列摘录块。"""
+    items: list[dict] = []
+
+    def add(source_rel: str, start: int, end: int, title: str, name: str):
+        items.append({
+            "source": source_rel, "start": start, "end": end,
+            "title": title, "name": name,
+            "id": f"{Path(source_rel).stem}/{name}",
+        })
+
+    lines00 = read_text(ROOT / EXCERPT_00_REL).splitlines()
+    for sec in EXCERPT_00_SECTIONS:
+        rng = _clause_heading_range(lines00, sec)
+        if not rng:
+            raise ValueError(f"条款锚缺失：{EXCERPT_00_REL} §{sec}")
+        add(EXCERPT_00_REL, rng[0], rng[1],
+            lines00[rng[0] - 1].lstrip("# ").strip(), sec)
+    rng = _clause_heading_range(lines00, "6.1")
+    rng2 = _clause_heading_range(lines00, "6.7")
+    if not rng or not rng2:
+        raise ValueError(f"条款锚缺失：{EXCERPT_00_REL} §6.1 至 §6.7")
+    add(EXCERPT_00_REL, rng[0], rng2[1],
+        "6.1 至 6.7 各阶段判据（追溯锚定用）", "6.1-6.7")
+    rng = _clause_heading_range(lines00, "附录 D")
+    if not rng:
+        raise ValueError(f"条款锚缺失：{EXCERPT_00_REL} 附录 D")
+    add(EXCERPT_00_REL, rng[0], rng[1],
+        lines00[rng[0] - 1].lstrip("# ").strip(), "附录D")
+
+    p07 = ROOT / EXCERPT_07_REL
+    if not p07.is_file():
+        raise ValueError(f"07 号概要设计不存在：{EXCERPT_07_REL}")
+    lines07 = read_text(p07).splitlines()
+    rng = _clause_heading_range(lines07, "3.2")
+    if not rng or "状态与守卫" not in lines07[rng[0] - 1]:
+        raise ValueError(f"条款锚缺失或标题不符：{EXCERPT_07_REL} §3.2")
+    add(EXCERPT_07_REL, rng[0], rng[1],
+        lines07[rng[0] - 1].lstrip("# ").strip(), "3.2")
+
+    for name in EXCERPT_TYPE_MANUALS:
+        rel = "00-文档编制工具/00-指南手册/" + name
+        p = ROOT / rel
+        if not p.is_file():
+            raise ValueError(f"类型规定不存在：{rel}")
+        lines = p.read_text(encoding="utf-8").splitlines()
+        for kw in EXCERPT_TYPE_KEYWORDS:
+            sec = _excerpt_keyword_span(lines, kw)
+            if not sec:
+                raise ValueError(f"类型判据段缺失：{rel} 关键词「{kw}」")
+            heading = lines[sec["start"] - 1].lstrip("# ").strip()
+            add(rel, sec["start"], sec["end"], heading,
+                _excerpt_block_name("", sec["anchor"], kw))
+    return items
+
+
+def _excerpt_write_file(block: dict, source_rel: str, fp: str,
+                        body: list[str], today: str) -> tuple[str, int, int]:
+    header = [
+        f"# 判据摘录：{block['title']}",
+        "",
+        "| 项目 | 内容 |",
+        "|---|---|",
+        f"| 摘录编号 | {block['id']} |",
+        f"| 来源路径 | {source_rel} |",
+        f"| 来源指纹 | {fp} |",
+        f"| 来源行段 | {block['start']}-{block['end']} |",
+        f"| 摘录日期 | {today} |",
+        "",
+        "## 摘录正文",
+        "",
+    ]
+    body_start = len(header) + 1
+    body_end = body_start + len(body) - 1
+    stem, name = block["id"].split("/", 1)
+    out_path = EXCERPT_DIR / stem / (name + ".md")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(("\n".join(header + body) + "\n").encode("utf-8"))
+    return out_path.resolve().relative_to(ROOT.resolve()).as_posix(), body_start, body_end
+
+
+def _write_manual_catalog() -> int:
+    """从 00-指南手册 文件清单重出手册目录，供提示词模型运行期查编号与名称。"""
+    items = []
+    if GUIDE_DIR.is_dir():
+        for p in sorted(GUIDE_DIR.glob("*.md")):
+            m = re.match(r"(\d{2})-(.+)\.md$", p.name)
+            if not m:
+                continue
+            num, title = m.group(1), m.group(2)
+            items.append({"num": num, "title": title,
+                          "path": p.relative_to(ROOT).as_posix(),
+                          "name": f"{num} 号《{title}》"})
+    data = {"schema": 1, "generated_at": datetime.now().isoformat(timespec="seconds"),
+            "manuals": items}
+    CATALOG_FILE.write_bytes((json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    return len(items)
+
+
+def build_excerpts() -> dict:
+    """从设计正本重出全部判据摘录、索引与手册目录；返回摘录份数与来源数。"""
+    from 判据摘录 import _sha8
+    items = _excerpt_source_blocks()
+    today = datetime.now().strftime("%Y-%m-%d")
+    cache: dict[str, dict] = {}
+    written: set[Path] = set()
+    sources: dict[str, dict] = {}
+    for item in items:
+        src_rel = item["source"]
+        if src_rel not in cache:
+            p = ROOT / src_rel
+            lines = p.read_text(encoding="utf-8").splitlines()
+            fp = _sha8(p)
+            cache[src_rel] = {"lines": lines, "fp": fp}
+            sources[src_rel] = {"fp": fp, "lines": len(lines), "blocks": []}
+        src = cache[src_rel]
+        body = src["lines"][item["start"] - 1:item["end"]]
+        path, b_start, b_end = _excerpt_write_file(item, src_rel, src["fp"], body, today)
+        written.add((ROOT / path).resolve())
+        sources[src_rel]["blocks"].append({
+            "id": item["id"], "title": item["title"],
+            "start": item["start"], "end": item["end"],
+            "path": path, "body_start": b_start, "body_end": b_end,
+        })
+    if EXCERPT_DIR.is_dir():
+        for old in sorted(EXCERPT_DIR.rglob("*.md")):
+            if old.resolve() not in written:
+                old.unlink()
+    data = {
+        "schema": 1,
+        "note": ("运行期必读依据的冻结判据摘录；每份摘录记来源路径、来源指纹、来源行段与"
+                 "摘录正文。构建期由 清单接入 生成判据摘录 重出，来源正本改动须先重出；"
+                 "运行期只读本目录。"),
+        "generated_at": datetime.now().isoformat(timespec="seconds"),
+        "sources": sources,
+    }
+    EXCERPT_DIR.mkdir(parents=True, exist_ok=True)
+    INDEX_FILE.write_bytes((json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+    catalogs = _write_manual_catalog()
+    return {"blocks": len(items), "sources": len(sources), "catalog": catalogs}
+
+
 def _main_生成判据摘录() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -1644,7 +1859,8 @@ def _main_生成判据摘录() -> int:
     except ValueError as exc:
         print(f"判据摘录生成失败：{exc}")
         return 1
-    print(f"判据摘录已生成：来源 {summary['sources']} 份，摘录 {summary['blocks']} 份")
+    print(f"判据摘录已生成：来源 {summary['sources']} 份，摘录 {summary['blocks']} 份，"
+          f"手册目录 {summary['catalog']} 条")
     print(f"落点 {EXCERPT_DIR.relative_to(ROOT).as_posix()}")
     return 0
 

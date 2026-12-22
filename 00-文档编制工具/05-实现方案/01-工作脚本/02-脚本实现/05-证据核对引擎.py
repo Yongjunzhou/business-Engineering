@@ -358,7 +358,6 @@ def _main_全库检索核对() -> int:
         print(json.dumps({"hits": hits, "unregistered": unregistered},
                          ensure_ascii=False))
     return 1 if unregistered else 0
-HANDBOOK = ROOT / "00-文档编制工具" / "00-指南手册"
 RANGE_RE = re.compile(r"(\d+)\s*[—\-~－]\s*(\d+)")
 HEX8_RE = re.compile(r"^[0-9a-fA-F]{8}$")
 

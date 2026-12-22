@@ -32,8 +32,9 @@ from 脚本底座 import (  # noqa: E402
     purge_claims, read_claims, read_json_file, read_jsonl, read_progress,
     read_text, red_cards_open, release_documents, required_review_rules,
     required_rules, resolve_location, run_process, session_id, set_progress, sha8,
-    step_by_id, step_table_anchor, stop_event, 文件锁,
+    step_by_id, step_list_name, step_table_anchor, stop_event, 文件锁,
 )
+import 判据摘录  # noqa: E402
 from 工作项状态 import (  # noqa: E402
     close as close_item, complete as complete_item, handoff, issue_segment,
     new_work_item, pause as pause_item, read_state, set_focus, set_segment_status,
@@ -198,12 +199,12 @@ def _main_开工() -> int:
     guide = Path(args.guide)
     if not guide.is_absolute():
         guide = ROOT / guide
-    if not guide.is_file():
+    frozen_guide = 判据摘录.source_record(guide)
+    if not guide.is_file() and frozen_guide is None:
         print(f"指南不存在：{guide}")
         return 2
 
-    guide_is_00 = (guide.resolve()
-                   == (ROOT / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md").resolve())
+    guide_is_00 = step_list_name(guide) == "00-作业指南"
     binding_data = None
     if args.binding:
         bp = Path(args.binding)
@@ -370,7 +371,12 @@ def _main_开工() -> int:
             return 1
         p = Path(str(src.get("path", "")))
         p = p if p.is_absolute() else ROOT / p
-        if not p.is_file() or sha8(p) != str(src.get("fp", "")):
+        frozen_src = 判据摘录.source_record(p)
+        if frozen_src is not None:
+            if str(frozen_src.get("fp") or "") != str(src.get("fp", "")):
+                print(f"合成清单的 {key} 指纹不符；重跑 清单接入 解析 与 清单接入 合成")
+                return 1
+        elif not p.is_file() or sha8(p) != str(src.get("fp", "")):
             print(f"合成清单的 {key} 指纹不符；重跑 清单接入 解析 与 清单接入 合成")
             return 1
     tb = manifest.get("type_binding") if has_type_binding else None
@@ -398,7 +404,7 @@ def _main_开工() -> int:
         tool71 = (ROOT / "00-文档编制工具" / "05-实现方案" / "01-工作脚本"
                   / "01-命令入口" / "01-清单接入.py")
         r71 = run_process(
-            [sys.executable, str(tool71), "准入", "--guide", str(guide),
+            [sys.executable, str(tool71), "准入", "--frozen", "--guide", str(guide),
              "--manifest", str(manifest_path), "--checklist", str(checklist_path)],
             timeout=60,
         )
@@ -1388,7 +1394,10 @@ def _main_拟案() -> int:
         print(str(exc))
         return 2
 
-    guide = "00-文档编制工具/00-指南手册/00-文档编制作业指南.md"
+    guide = 判据摘录.default_guide_rel()
+    if not guide:
+        print("判据摘录索引缺 00 号来源；先跑 清单接入 生成判据摘录")
+        return 2
     gname = "00 号《文档编制作业指南》"
     binding = {}
     route_row = "其他"
