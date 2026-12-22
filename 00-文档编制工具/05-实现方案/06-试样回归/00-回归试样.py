@@ -714,6 +714,7 @@ def main() -> int:
                           "--task-root", str(BASE / "12-范例类型" / "02-负样"),
                           "--step-dir", str(BASE / "12-范例类型" / "02-负样"),
                           "--strict"], 1),
+        ("运行期封闭 正负样", [str(BASE / "23-运行期封闭" / "01-运行期封闭回归.py")], 0),
     ]
     bad = 0
     for name, args, want in cases:
