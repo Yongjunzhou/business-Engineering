@@ -439,8 +439,19 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
                 f"要按次豁免，请确认人答同意、好、OK 或继续。")
 
 
+_NULL_SINKS = ("/dev/null", "/dev/stdout", "/dev/stderr", "nul", "nul:", "nul:/")
+
+
+def is_null_sink(raw) -> bool:
+    """空设备重定向目标：/dev/null、/dev/stdout、/dev/stderr 与 Windows 的 NUL。"""
+    s = str(raw or "").strip().strip("\"'").replace("\\", "/").lower()
+    return s in _NULL_SINKS or s.startswith("nul:") or s.endswith("/dev/null")
+
+
 def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -> int:
     if str(target) in ("/dev/null", "/dev/stdout", "/dev/stderr") or target.name.upper() == "NUL":
+        return 0
+    if is_null_sink(str(target)):
         return 0
     # 豁免文件只认 37 号实名事件；AI 不得直写，也不得借 Bash 旁路写。
     if target == (ROOT / EXEMPT_FILE).resolve():
@@ -542,7 +553,7 @@ def main() -> int:
                         return deny(f"受保护文件不得移动、改名或删除：{name}；这属于改写受保护路径")
         targets = [
             Path(t) if Path(t).is_absolute() else (cwd / t)
-            for t in bash_targets(cmd)
+            for t in bash_targets(cmd) if not is_null_sink(t)
         ]
         for target in targets:
             rc = check_target(target.resolve(), sid, cwd, is_subagent)

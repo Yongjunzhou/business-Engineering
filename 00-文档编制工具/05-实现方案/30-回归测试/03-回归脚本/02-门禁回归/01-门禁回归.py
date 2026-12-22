@@ -390,6 +390,9 @@ def main() -> int:
     root = make_root()
     bad += case("01 豁免-/dev/null", 0, root, HOOK01,
                 bash_payload(root, "echo x >/dev/null"))
+    root = make_root(active=True)
+    bad += case("01 活动-/dev/null 豁免", 0, root, HOOK01,
+                bash_payload(root, "echo x >/dev/null 2>&1"))
     root, old = make_exempt_root()
     try:
         bad += case("03 豁免-任务根", 0, root, HOOK03, stop_payload(root))
