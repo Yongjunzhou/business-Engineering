@@ -319,8 +319,13 @@ def stop_payload(root: Path) -> dict:
             "hook_event_name": "Stop"}
 
 
+_TOTAL = 0
+
+
 def case(name: str, want: int, root: Path, hook: Path, payload: dict,
          check_out: str = "") -> int:
+    global _TOTAL
+    _TOTAL += 1
     try:
         r = run_hook(hook, payload, root)
         ok = r.returncode == want and (not check_out or check_out in (r.stdout or ""))
@@ -355,6 +360,9 @@ def main() -> int:
     root = make_root(active=True)
     bad += case("01 活动-目录外", 2, root, HOOK01,
                 file_payload(root, root / "other.md"))
+    root = make_root(active=True)
+    bad += case("01 活动-记忆目录放行", 0, root, HOOK01,
+                file_payload(root, REPO / ".claude" / "memory" / "x-test.md"))
     root = make_root(active=True)
     bad += case("01 活动-状态文件", 2, root, HOOK01,
                 file_payload(root, root / "批次状态.json"))
@@ -450,7 +458,7 @@ def main() -> int:
         finally:
             restore_exemption(old)
     print("")
-    total = 21
+    total = _TOTAL
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

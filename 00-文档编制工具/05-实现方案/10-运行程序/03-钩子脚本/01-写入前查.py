@@ -375,6 +375,9 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
         return deny("实现方案文件哈希已变：冻结值不符，写入拒；停批等确认人")
     if is_under(target, EXEC_DIR):
         return deny("实现方案文件只读：作者会话不得改检查脚本、钩子或判据参数")
+    # 记忆写回不属于任务产出：工作批次活动期间也放行，待审查阶段另由首动作锁拦。
+    if is_under(target, ROOT / ".claude" / "memory") or "claude-memory" in target.parts:
+        return 0
     rc = segment_integrity(root)
     if rc != 0:
         return rc
