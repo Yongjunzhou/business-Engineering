@@ -1214,7 +1214,7 @@ def case_view_reading_rules() -> tuple[bool, str]:
     rr = reg.get("review_rules") or {}
     want = [{"file": "00-文档编制工具/00-指南手册/00-文档编制作业指南.md",
              "clauses": "7.1、7.2、7.3、7.7"},
-            {"file": "00-文档编制工具/02-规则集合/03-规则集-代理审查.md",
+            {"file": "00-文档编制工具/05-实现方案/07-规则集/03-规则集-代理审查.md",
              "clauses": "§3 至 §6、§11、§12"}]
     oks = []
     for lvl in ("一般", "合格", "良好", "优秀", "优加"):

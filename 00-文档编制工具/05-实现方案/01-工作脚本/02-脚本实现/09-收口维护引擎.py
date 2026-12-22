@@ -1176,7 +1176,7 @@ def _main_提交确认() -> int:
 
 
 DEFAULT_REG = (TOOL_DIR / "03-判据参数" / "08-规则登记" / "01-规则登记.json")
-DEFAULT_GUIDE = (REPO / "00-文档编制工具" / "02-规则集合"
+DEFAULT_GUIDE = (REPO / "00-文档编制工具" / "05-实现方案" / "07-规则集"
                  / "04-规则集-防偷懒.md")
 DEFAULT_TEMPLATE_REG = (TOOL_DIR / "03-判据参数" / "03-文档编制" / "02-文档模板.json")
 DEFAULT_MAIN_GUIDE = (REPO / "00-文档编制工具" / "00-指南手册" / "00-文档编制作业指南.md")

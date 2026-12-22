@@ -1945,7 +1945,7 @@ def _main_读者提示词() -> int:
 
 CLASSES = set(_RULES["审查抽检"]["CLASSES"])
 TOOL_WORDS = tuple(_RULES["审查抽检"]["TOOL_WORDS"])
-CARD_PATH = ROOT / "00-文档编制工具" / "03-形式扫描" / "02-扫描判据卡.md"
+CARD_PATH = ROOT / "00-文档编制工具" / "05-实现方案" / "10-形式扫描" / "02-扫描判据卡.md"
 # 口径一只许配物当施动者；其余类别只许口径二或改写
 BASIS_BY_CLASS = {k: tuple(v) for k, v in _RULES["审查抽检"]["BASIS_BY_CLASS"].items()}
 DEFAULT_BASES = tuple(_RULES["审查抽检"]["DEFAULT_BASES"])
