@@ -479,6 +479,8 @@ def _main_发布正本() -> int:
         "revision": revision,
         "reason": reason,
         "read_basis": basis,
+        "会话号": sid,
+        "session": sid,
         "ts": now,
     }
     Ledger(task_root / "取证事件.jsonl").append({**receipt, "event": "publish", "out": str(out)})

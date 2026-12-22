@@ -277,10 +277,12 @@ def 批次_main() -> int:
         problems.append(("语义审查", "要求语义审查，但没有回执"))
     checker = TOOL_DIR / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
     for rp in receipts:
-        rr = run_process(
-            [sys.executable, str(checker), "回执核对", str(rp), "--task-root", str(root)],
-            timeout=60,
-        )
+        cmd = [sys.executable, str(checker), "回执核对", str(rp), "--task-root", str(root)]
+        pkey = rp.parent / "语义毒样" / "毒样凭证.json"
+        if pkey.is_file():
+            cmd += ["--poison-key", str(pkey), "--poison-dir", str(pkey.parent),
+                    "--require-poison-key"]
+        rr = run_process(cmd, timeout=60)
         if rr.returncode != 0:
             problems.append(("语义审查", f"语义审查回执未过：{rp.relative_to(root)}"))
 

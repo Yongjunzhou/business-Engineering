@@ -1210,6 +1210,99 @@ def case_table_structure_v4() -> tuple[bool, str]:
         return ok0 and ok1, f"正={p0[:1]} 负={p1[:1]}"
 
 
+def case_spot_check_v4() -> tuple[bool, str]:
+    """28 抽点三段：三类声称各抽一处出单，缺类被拒。"""
+    tool = TOOL / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
+    with tempfile.TemporaryDirectory(prefix="m40-spot-") as td:
+        root = Path(td)
+        claims = root / "claims.json"
+        claims.write_text(json.dumps({
+            "findings": [{"location": "a.md:1", "claim": "此处发现一处错误", "source": "C1"}],
+            "bodies": [{"location": "a.md:2", "claim": "本段无问题"}],
+            "readings": [{"location": "b.md:3", "claim": "读数为 12", "source": "cmd"}],
+        }, ensure_ascii=False), encoding="utf-8")
+        out = root / "抽点单.md"
+        r = run([tool, "抽检", "抽点", "--claims", claims, "--out", out, "--seed", "s1"])
+        text = out.read_text(encoding="utf-8") if out.is_file() else ""
+        ok1 = (r.returncode == 0 and "| 1 | 发现 |" in text and "| 2 | 正文 |" in text
+               and "| 3 | 读数 |" in text and "复现了" in text and "确认人判与签" in text)
+        bad = root / "bad.json"
+        bad.write_text(json.dumps({"findings": [{"claim": "x"}], "bodies": [{"claim": "y"}]},
+                                  ensure_ascii=False), encoding="utf-8")
+        r2 = run([tool, "抽检", "抽点", "--claims", bad, "--out", root / "bad.md", "--seed", "s1"])
+        return ok1 and r2.returncode == 2, f"正样 {ok1}，缺类 rc={r2.returncode}"
+
+
+def case_poison_category_v4() -> tuple[bool, str]:
+    """29 毒样出题按类别取目录：改动清单只抽 T6 至 T8，非法类别拒。"""
+    tool = TOOL / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
+    with tempfile.TemporaryDirectory(prefix="m40-pcat-") as td:
+        root = Path(td)
+        clean = root / "D-1-1-clean.md"
+        clean.write_text(
+            "# 件\n\n| 编号 | 项 | 项 | 改法 | 项 | 项 | 回退判据 | 项 |\n"
+            "|---|---|---|---|---|---|---|---|\n"
+            "| B-01 | a | b | c | d | e | f | g |\n"
+            "| B-02 | a | b | c | d | e | f | g |\n"
+            "| B-03 | a | b | c | d | e | f | g |\n", encoding="utf-8")
+        key = root / "key.json"
+        out = root / "out"
+        r = run([tool, "毒样", "出题", "--clean", clean, "--out-dir", out, "--key", key,
+                 "--category", "改动清单", "--seed", "s1"])
+        ok1 = False
+        if r.returncode == 0 and key.is_file():
+            d = json.loads(key.read_text(encoding="utf-8"))
+            types = {x.get("type") for x in (d.get("defects") or [])}
+            ok1 = len(types) == 3 and types <= {"T6_缺块", "T7_改法空", "T8_回退空"}
+        r2 = run([tool, "毒样", "出题", "--clean", clean, "--out-dir", out,
+                  "--key", key, "--category", "不存在", "--seed", "s1"])
+        return ok1 and r2.returncode == 2, f"正样 {ok1}，非法类别 rc={r2.returncode}"
+
+
+def case_poison_credential_v4() -> tuple[bool, str]:
+    """30 模型 4.0 毒样凭证：D-5-3 回执正样过，篡改毒样包被拦。"""
+    tool = TOOL / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
+    with tempfile.TemporaryDirectory(prefix="m40-pcred-") as td:
+        root = Path(td)
+        step = root / "3"
+        pdir = step / "语义毒样"
+        pdir.mkdir(parents=True)
+        clean = root / "clean.md"
+        clean.write_text(
+            "# 稿\n\n苹果，指一种水果。\n\n苹果，可食。\n\n本件共三项：甲、乙、丙。\n\n"
+            "| 编号 | 项 | 引句 |\n|---|---|---|\n"
+            "| 1 | 甲 | 这是一条足够长的引句用于埋点测试。 |\n", encoding="utf-8")
+        key = pdir / "毒样凭证.json"
+        rg = run([tool, "毒样", "语义", "--clean", clean, "--out-dir", pdir, "--key", key])
+        if rg.returncode != 0 or not key.is_file():
+            return False, "语义毒样生成失败"
+        rec = step / "C1-R1-审核回执.md"
+        rec.write_text(
+            "# 审核回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+            "| 类别 | 过程质量审核 |\n| 轮次 | R1 |\n| 路次 | C1 |\n"
+            "| 被审范围与输入行段 | 正文 1-10 |\n| 被审件指纹 | abcd1234 |\n"
+            "| agent_id | reviewer-1 |\n| 审查会话号与父会话号 | s1 / p1 |\n"
+            "| 结论 | 合格 |\n| 毒样报出情况 | 三处全报 |\n| 读迹覆盖 | 1-10 |\n\n"
+            "核对项：\n\n| 编号 | 检查项 | 判据 | 证据 | 结果 |\n|---|---|---|---|---|\n"
+            "| 01-01 | 查 | 判 | 证据 | 通过 |\n\n"
+            "发现清单：\n\n| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n"
+            "|---|---|---|---|---|\n| F1 | 建议 | a.md:1 | 问题 | 建议 |\n", encoding="utf-8")
+        cmd = [tool, "回执核对", rec, "--task-root", root, "--poison-key", key,
+               "--poison-dir", pdir, "--require-poison-key"]
+        r1 = run(cmd)
+        state = {"step_dir": str(step), "task_root": str(root),
+                 "semantic_review_required": True}
+        p0 = 模型30.poison_credential_problems(state, rec)
+        d = json.loads(key.read_text(encoding="utf-8"))
+        pkg = pdir / d["package"]
+        pkg.write_text(pkg.read_text(encoding="utf-8") + "改", encoding="utf-8")
+        r2 = run(cmd)
+        p1 = 模型30.poison_credential_problems(state, rec)
+        ok = (r1.returncode == 0 and r2.returncode != 0
+              and not p0 and bool(p1))
+        return ok, f"正样 rc={r1.returncode}，篡改 rc={r2.returncode}，模型30 {len(p1)} 条"
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -1239,6 +1332,9 @@ def main() -> int:
         ("25 第二关表结构核对：预检按规格跑，正样过，判定理由留空被拦", case_table_structure_v4),
         ("26 议单只列未闭议项：移出写无待议理由，卡议项数 0（无待议），签记 closed_items", case_agenda_unclosed_only),
         ("27 议项数只计未闭项：一项移出、一项待议，卡计数 1，未闭未处置拒签", case_agenda_unclosed_count),
+        ("28 抽点三段：三类声称各抽一处出单，缺类被拒", case_spot_check_v4),
+        ("29 毒样出题按类别取目录：改动清单只抽 T6 至 T8，非法类别拒", case_poison_category_v4),
+        ("30 模型 4.0 毒样凭证：D-5-3 回执正样过，篡改毒样包被拦", case_poison_credential_v4),
     ]
     bad = 0
     for name, fn in cases:

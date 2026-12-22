@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -1677,6 +1678,33 @@ def same_receipt(a, b, task_root) -> bool:
     return str(a).replace("\\", "/").endswith(str(b).replace("\\", "/"))
 
 
+def poison_credential_problems(state: dict, receipt_path: Path) -> list[str]:
+    """模型 4.0 要求语义毒样或凭证在场时，核对毒样凭证与包指纹。"""
+    step_dir = Path(str(state.get("step_dir") or ""))
+    pdir = step_dir / "语义毒样"
+    pkey = pdir / "毒样凭证.json"
+    required = bool(state.get("semantic_review_required"))
+    if not required and not pkey.is_file():
+        return []
+    if not pkey.is_file():
+        return [f"要求语义毒样，但缺毒样凭证：{pkey}"]
+    checker = ROOT / "00-文档编制工具" / "05-执行纪律" / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
+    cmd = [sys.executable, str(checker), "回执核对", str(receipt_path),
+           "--task-root", str(state.get("task_root") or ""),
+           "--poison-key", str(pkey), "--poison-dir", str(pdir),
+           "--require-poison-key"]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=60)
+    except Exception as exc:
+        return [f"毒样凭证核对未能运行：{exc}"]
+    if r.returncode == 0:
+        return []
+    lines = [x.strip()[2:].strip() for x in (r.stdout or "").splitlines()
+             if x.strip().startswith("- ")]
+    return ["毒样凭证核对未过：" + ("；".join(lines[:4]) or (r.stdout or r.stderr or "").strip()[:120])]
+
+
 def review_closure(state: dict, manifest: dict | None = None) -> dict:
     """核当前轮本等级所需审查：拆分方案、每路回执、带 agent_id 的 done 与审查台账。"""
     root = Path(str(state.get("task_root") or ""))
@@ -1711,6 +1739,7 @@ def review_closure(state: dict, manifest: dict | None = None) -> dict:
         text = read_text(rec_path)
         pr = parse_receipt_text(text)
         probs = receipt_problems(pr)
+        probs.extend(poison_credential_problems(state, rec_path))
         if pr["class"] and pr["class"] != r["class"]:
             probs.append(f"回执类别 {pr['class']} 与拆分方案 {r['class']} 不符")
         if pr["round"] and pr["round"] != cur_round:

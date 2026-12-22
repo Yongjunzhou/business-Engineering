@@ -103,6 +103,72 @@ def run_ids_from_ledger(task_root: Path) -> set[str]:
     return ids
 
 
+def _d53_poison_fails(args, step: Path, task_root: Path, fields: dict, pr: dict) -> list[str]:
+    """模型 4.0 D-5-3 回执的毒样凭证核对；凭证与毒样包不合即报。"""
+    fails: list[str] = []
+    if not args.poison_key:
+        return ["要求毒样凭证但没给 --poison-key"]
+    pk = Path(args.poison_key)
+    if not pk.is_file():
+        return [f"毒样凭证不存在：{pk}"]
+    try:
+        d = json.loads(read_text(pk))
+    except json.JSONDecodeError:
+        return [f"毒样凭证不是 JSON：{pk}"]
+    if not isinstance(d, dict) or not d:
+        return ["毒样凭证为空"]
+    ptext = str(pr.get("poison") or fields.get("毒样报出情况") or "").strip()
+    if not ptext or ptext in ("未设", "无", "—", "-"):
+        fails.append("毒样报出情况未填")
+    candidates = []
+    if args.poison_dir:
+        candidates.append(Path(args.poison_dir))
+    candidates += [task_root / "语义毒样", step / "语义毒样", step.parent / "语义毒样"]
+    pdir = next((p for p in candidates if p.is_dir()), candidates[0])
+    if d.get("kind") == "语义":
+        pkg = pdir / str(d.get("package", ""))
+        if not pkg.is_file():
+            fails.append(f"语义毒样包不存在：{pkg}")
+        else:
+            fp = hashlib.sha256(pkg.read_bytes()).hexdigest()[:8]
+            if fp != d.get("package_fp"):
+                fails.append(f"语义毒样包指纹不符：{fp} 对 {d.get('package_fp')}")
+        if len(d.get("defects", [])) != 3:
+            fails.append("语义毒样缺陷不是三处")
+        for i, dft in enumerate(d.get("defects") or [], 1):
+            typ = str(dft.get("type", "")).strip() if isinstance(dft, dict) else ""
+            if typ not in SEM_TYPES:
+                fails.append(f"语义毒样第 {i} 处类型不合：{typ or '空'}")
+            if not isinstance(dft, dict) or not str(dft.get("commit") or "").strip():
+                fails.append(f"语义毒样第 {i} 处缺承诺哈希")
+            if isinstance(dft, dict) and ("original" in dft or "line" in dft):
+                fails.append(f"语义毒样第 {i} 处凭证含原句或行号")
+        issuer = str(d.get("issuer") or "").strip()
+        reviewer = str(fields.get("agent_id") or "").strip().strip("`")
+        if not issuer:
+            fails.append("毒样凭证缺出题会话 issuer")
+        elif re.fullmatch(r"[0-9a-fA-F-]{8,}", reviewer or "") and reviewer == issuer:
+            fails.append("出题者与会话审查者为同一会话")
+    else:
+        for k in ("seed", "candidate_fp", "negative_fp"):
+            if not d.get(k):
+                fails.append(f"毒样凭证缺 {k}")
+        if len(d.get("defects", [])) != 3:
+            fails.append("毒样凭证缺陷不是三处")
+        pos = pdir / str(d.get("positive", ""))
+        if not pos.is_file():
+            fails.append(f"毒样候选件不存在：{pos}")
+        else:
+            fp = hashlib.sha256(pos.read_bytes()).hexdigest()[:8]
+            if fp != d.get("candidate_fp"):
+                fails.append(f"候选件指纹不符：{fp} 对 {d.get('candidate_fp')}")
+        for i, dft in enumerate(d.get("defects") or [], 1):
+            text = str(dft.get("text") or dft.get("name") or "").strip() if isinstance(dft, dict) else str(dft).strip()
+            if not text:
+                fails.append(f"毒样凭证第 {i} 处缺名称")
+    return fails
+
+
 def _main_回执核对() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -163,6 +229,8 @@ def _main_回执核对() -> int:
         # 执行单/拆分：沿用拆分单核。
         if args.require_split and find_split_sheet(step, task_root) is None:
             fails.append("要求拆分但缺审查拆分单")
+        if args.require_poison_key or args.poison_key:
+            fails.extend(_d53_poison_fails(args, step, task_root, fields, pr))
         if args.json:
             print(json.dumps({"receipt": str(receipt), "fails": fails},
                              ensure_ascii=False, indent=1))
@@ -519,6 +587,11 @@ CATALOG = {
 }
 
 LAZY = dict(_RULES["审查抽检"]["LAZY"])
+POISON_CATEGORIES = dict(_RULES["审查抽检"].get("POISON_CATEGORIES") or {
+    "全部": list(CATALOG),
+    "报告过程件": ["T1_四问缺一", "T2_读据空格", "T3_断言超引", "T4_占位未填", "T5_口径相抵"],
+    "改动清单": ["T6_缺块", "T7_改法空", "T8_回退空"],
+})
 
 
 def join(cs: list[str]) -> str:
@@ -611,8 +684,16 @@ APPLY = {"T1_四问缺一": apply_T1, "T2_读据空格": apply_T2, "T3_断言超
          "T6_缺块": apply_T6, "T7_改法空": apply_T7, "T8_回退空": apply_T8}
 
 
-def make(clean: Path, out_dir: Path, key: Path, seed: str) -> int:
+def make(clean: Path, out_dir: Path, key: Path, seed: str,
+         category: str = "全部") -> int:
     seed = seed or secrets.token_hex(8)
+    if category not in POISON_CATEGORIES:
+        print("缺陷类别不在可选范围：" + category + "；可选：" + "、".join(POISON_CATEGORIES))
+        return 2
+    pool = list(POISON_CATEGORIES.get(category) or [])
+    if len(pool) < 3:
+        print(f"类别「{category}」可用缺陷不足三类（{len(pool)}）")
+        return 2
     src_step = clean if clean.is_dir() else None
     src_file = (next(src_step.glob("D-1-1-*.md"), None)
                 if src_step else clean)
@@ -621,7 +702,7 @@ def make(clean: Path, out_dir: Path, key: Path, seed: str) -> int:
         return 1
     text = src_file.read_text(encoding="utf-8")
     rng = random.Random(seed)
-    kinds = rng.sample(list(CATALOG), len(CATALOG))
+    kinds = rng.sample(pool, len(pool))
     lines = text.splitlines()
     defects = []
     for k in kinds:
@@ -713,6 +794,7 @@ def 出题_main() -> int:
     ap.add_argument("--out-dir")
     ap.add_argument("--key", required=True)
     ap.add_argument("--seed", default="")
+    ap.add_argument("--category", default="全部")
     ap.add_argument("--compare", action="store_true")
     ap.add_argument("--receipt")
     ap.add_argument("--allow-key-in-repo", action="store_true")
@@ -731,7 +813,7 @@ def 出题_main() -> int:
     if in_repo and not args.allow_key_in_repo:
         print("答案文件不能写在仓库内；换仓外路径，或加 --allow-key-in-repo")
         return 2
-    return make(Path(args.clean), Path(args.out_dir), key, args.seed)
+    return make(Path(args.clean), Path(args.out_dir), key, args.seed, args.category)
 
 # -------------------------------------------------------- -------- 语义毒样
 
@@ -1362,12 +1444,101 @@ def 毒样核对_main() -> int:
     return 1 if missing else 0
 
 
+def 抽点_main() -> int:
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--claims", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--seed", default="")
+    ap.add_argument("--ledger", default="")
+    args = ap.parse_args()
+    cp = Path(args.claims)
+    if not cp.is_file():
+        print(f"候选文件不存在：{cp}")
+        return 2
+    try:
+        data = json.loads(read_text(cp))
+    except json.JSONDecodeError:
+        print(f"候选文件不是 JSON：{cp}")
+        return 2
+    if not isinstance(data, dict):
+        print("候选文件应为 JSON 对象")
+        return 2
+
+    def _take(key: str, alt: str):
+        arr = data.get(key)
+        if arr is None:
+            arr = data.get(alt)
+        return arr if isinstance(arr, list) and arr else None
+
+    groups = [("发现", _take("findings", "发现")),
+              ("正文", _take("bodies", "正文")),
+              ("读数", _take("readings", "读数"))]
+    missing = [name for name, arr in groups if not arr]
+    if missing:
+        print("缺少候选类别：" + "、".join(missing) + "；发现、正文、读数各至少一条")
+        return 2
+    seed = args.seed or secrets.token_hex(8)
+    rng = random.Random(seed)
+    picked = []
+    for name, arr in groups:
+        item = arr[rng.randrange(len(arr))]
+        if isinstance(item, dict):
+            loc = str(item.get("location") or item.get("位置") or item.get("pos") or "").strip()
+            claim = str(item.get("claim") or item.get("声称") or item.get("text") or "").strip()
+            source = str(item.get("source") or item.get("来源") or "").strip()
+        else:
+            loc, claim, source = "", str(item).strip(), ""
+        if not claim:
+            print(f"类别「{name}」抽中的候选缺声称")
+            return 2
+        picked.append((name, loc, claim, source))
+
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    lines = ["# 抽点单", "",
+             f"抽取时刻 {now}；种子 `{seed}`；候选 发现 {len(groups[0][1])}、"
+             f"正文 {len(groups[1][1])}、读数 {len(groups[2][1])}。"
+             "抽点单只写声称，不写结论；子代理只复现，确认人判与签。", "",
+             "## 一 抽中点", "",
+             "| 序号 | 类别 | 位置 | 声称 | 来源 |", "|---|---|---|---|---|"]
+    for i, (name, loc, claim, source) in enumerate(picked, 1):
+        lines.append(f"| {i} | {name} | {esc(loc)} | {esc(claim)} | {esc(source)} |")
+    lines += ["", "## 二 子代理复现（子代理填写）", "",
+              "| 序号 | 类别 | 复现结论（复现了／没复现／对不上） | 证据位置 | 原文 | 命令 | 退出码 | read_id 对账 |",
+              "|---|---|---|---|---|---|---|---|"]
+    for i, (name, *_rest) in enumerate(picked, 1):
+        lines.append(f"| {i} | {name} |  |  |  |  |  |  |")
+    lines += ["", "## 三 确认人判与签", "",
+              "| 序号 | 类别 | 判（符合／不符合） | 处置 | 签字 | 日期 |",
+              "|---|---|---|---|---|---|"]
+    for i, (name, *_rest) in enumerate(picked, 1):
+        lines.append(f"| {i} | {name} |  |  |  |  |")
+    lines += ["", "复现对不上，按伪造证据开红牌："
+              "`收口维护 红牌 issue --task-root <根> --batch <批次> --trigger 伪造证据 "
+              "--evidence <抽点单与复现回执> --scope <审查路>`。", ""]
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text("\n".join(lines), encoding="utf-8")
+    if args.ledger:
+        lp = Path(args.ledger)
+        lp.parent.mkdir(parents=True, exist_ok=True)
+        rec = {"event": "draw_spot", "at": now, "seed": seed,
+               "picked": [{"kind": n, "location": l, "claim": c} for n, l, c, _ in picked],
+               "out": str(out).replace("\\", "/")}
+        with open(lp, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    print(f"抽点 3 处，种子 {seed}")
+    print(f"抽点单 {out}")
+    return 0
+
+
 子命令_抽检 = {
     "风险": 风险_main,
     "随机": 随机_main,
     "条目": 条目_main,
     "毒样": 毒样_main,
     "毒样核对": 毒样核对_main,
+    "抽点": 抽点_main,
 }
 
 
