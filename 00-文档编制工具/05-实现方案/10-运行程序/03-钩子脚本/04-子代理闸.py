@@ -39,8 +39,13 @@ def _prompt_field(prompt: str, key: str) -> str:
     return ""
 
 
-def _ledger_route_used(task_root: Path, route: str, round_no) -> str:
-    """同一路次同一轮次在子代理台账已有 start 或 done 时返回拒绝说明。"""
+def _ledger_route_used(task_root: Path, route: str, round_no,
+                       receipt: Path | None = None) -> str:
+    """同一步内同一路次同一轮次已有 start 或 done 时返回拒绝说明。
+
+    路次编号按阶段复用（如 C9 至 C11 各阶段都用），台账去重按回执路径区分步；
+    旧记录无回执时仍按同路次同轮次拦。
+    """
     if not route or round_no is None:
         return ""
     for rec in 模型30.subagent_ledger_rows(task_root):
@@ -49,9 +54,18 @@ def _ledger_route_used(task_root: Path, route: str, round_no) -> str:
         if str(rec.get("route") or "").upper() != str(route).upper():
             continue
         rr = 模型30.parse_round(rec.get("round"))
-        if rr is not None and int(rr) == int(round_no):
-            return (f"路次 {route} 第 R{round_no} 轮子代理台账已有 {rec.get('event')} 记录；"
-                    "同一路次同一轮次只起一个审查子代理")
+        if rr is None or int(rr) != int(round_no):
+            continue
+        if receipt is not None:
+            rec_receipt = str(rec.get("receipt") or "").strip()
+            if rec_receipt:
+                try:
+                    if Path(rec_receipt).resolve() != Path(receipt).resolve():
+                        continue
+                except Exception:
+                    continue
+        return (f"路次 {route} 第 R{round_no} 轮子代理台账已有 {rec.get('event')} 记录；"
+                "同一路次同一轮次只起一个审查子代理")
     return ""
 
 
@@ -78,7 +92,8 @@ def v3_gate(header: dict, prompt: str, data: dict, st: dict,
         indep = str(header.get("独立") or "").strip()
         root_raw = str(header.get("任务根") or header.get("审阅根") or "").strip()
         task_root = resolve(root_raw, [cwd, ROOT]) if root_raw else cwd
-        dup = _ledger_route_used(task_root, want_route, want_round)
+        dup = _ledger_route_used(task_root, want_route, want_round,
+                                模型30.final_review_receipt_path({"task_root": str(task_root)}))
         if dup:
             errors.append(dup)
         fp_raw = _prompt_field(prompt, "被审件指纹")
@@ -151,10 +166,6 @@ def v3_gate(header: dict, prompt: str, data: dict, st: dict,
     if not independent_ok(indep):
         errors.append("缺独立声明或声明为否：独立: 是")
     task_root = resolve(root_raw, [cwd, ROOT]) if root_raw else cwd
-    if route and round_no is not None:
-        dup = _ledger_route_used(task_root, route, round_no)
-        if dup:
-            errors.append(dup)
     fp_raw = _prompt_field(prompt, "被审件指纹")
     exp_fp = str(st.get("snapshot_fp") or "").strip().lower()[:8]
     if not fp_raw:
@@ -174,6 +185,10 @@ def v3_gate(header: dict, prompt: str, data: dict, st: dict,
             errors.append(f"回执路径不在本步目录内：{receipt}")
         if ".git" in receipt.parts:
             errors.append("回执不许落在 .git 内")
+    if route and round_no is not None:
+        dup = _ledger_route_used(task_root, route, round_no, receipt)
+        if dup:
+            errors.append(dup)
     sheet_raw = str(header.get("拆分方案") or header.get("拆分单") or "").strip()
     plan_path = None
     if sheet_raw:
