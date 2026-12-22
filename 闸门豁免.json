@@ -144,6 +144,20 @@
       "paths": [
         ".ai-agent/README.md"
       ]
+    },
+    {
+      "target": ".ai-agent/work/01-走路-方法与概念解析报告-20261222",
+      "gate": "写入前查",
+      "reason": "迁移任务根到 12-健康工程/01-研究报告/，便于另一台电脑继续分析",
+      "answer": "同意本次豁免",
+      "confirmer": "用户",
+      "issued_by": "用户",
+      "nonce": "f63f0344",
+      "prompt_nonce": "85f7e99d",
+      "expires": "2026-12-23",
+      "dirs": [
+        ".ai-agent/work/01-走路-方法与概念解析报告-20261222"
+      ]
     }
   ]
 }
