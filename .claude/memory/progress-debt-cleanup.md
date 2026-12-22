@@ -25,3 +25,5 @@ metadata:
 - 工具与试样：08 引擎毒样出题加 `--category`（全部、报告过程件、改动清单）与 `03-审查抽检.json` POISON_CATEGORIES；D-5-3 回执核对加 `--poison-key` 凭证校验；新增 `抽检 抽点` 子命令与 07-人签模板 09-抽点单、10-抽点复现提示词；模型30.review_closure 接毒样凭证核对；09 收口旧回执毒样凭证传参；10 发布回执与事件补 `会话号`/`session`；新增 `04-步骤清单/00-作业指南/04-代码化分类表.md`（46 步分类，优先试点 2-4、4-6、6-2）；22 回归增 28 至 30 共 30/30。
 - 重出：00 号来源清单、11 类执行清单与有效档型、追溯边表（引用 7 产出 46 核 51 证 28）；准入核过；审计 12 现行 0 待办、类型绑定 11/11、全量回归 41/41。
 - 销账：删 pending-general-guide-self-revision、pending-anti-laziness-ruleset、pending-step-table-ownership、pending-guide-rewrite-issues、pending-guide-codeification、pending-guide-poison-code、pending-subagent-spot-check，清对应索引；pending-semantic-poison 改写为批 6 真实批次跑通留凭证；新增 pending-work-item-v11（D-08 暂不立项留待）。D-09 讨论后同意改文档对齐：07 号升 v5.8 改 2.6、5.4 与表7-1 四处，02 号架构清单升 v1.27 改 P-05 一句，守望只报告不回退、恢复由人触发；重出清单后 guide.fp `45efa937`、清单指纹 `c44e37ce`、07 输入 `b99fa33d`，哈希 4.0 `7b3c3a372275abea`、3.0 `aa70264add7c34ea`、2.0 `2950317e05949e31`；全量回归 41/41、审计 12 现行 0 待办、类型绑定 11/11。余 19 份 pending：目录外 17、批 6 语义毒样 1、D-08 留待 1。
+
+2026-12-22 用户定：目录外欠账暂时不做。余 19 份 pending 中目录外 17 份停放，不动 `20-eos-eng/` 或其他项目的文档与记忆；只保留批 6 语义毒样与 D-08 留待两项待后续。
