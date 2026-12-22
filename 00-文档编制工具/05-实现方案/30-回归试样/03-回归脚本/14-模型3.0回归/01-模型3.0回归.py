@@ -3,7 +3,7 @@
 """模型 3.0 回归：覆盖方案 8.1 十条用例与清单必读行段。
 
 用法：
-    python 00-文档编制工具/05-实现方案/30-回归试样/01-试样回归/20-模型3.0回归/01-模型3.0回归.py
+    python 00-文档编制工具/05-实现方案/30-回归试样/03-回归脚本/14-模型3.0回归/01-模型3.0回归.py
 
 退出码：0 全过；1 有不符合。
 """
@@ -35,7 +35,7 @@ import 模型30  # noqa: E402
 import 规则集视图 as V  # noqa: E402
 
 _LF_SPEC = importlib.util.spec_from_file_location(
-    "legacy_fixture", TOOL / "30-回归试样" / "01-试样回归" / "10-锚冻结" / "02-旧版夹具.py")
+    "legacy_fixture", TOOL / "30-回归试样" / "03-回归脚本" / "06-节点锚冻结" / "02-旧版夹具.py")
 legacy_fx = importlib.util.module_from_spec(_LF_SPEC)
 _LF_SPEC.loader.exec_module(legacy_fx)
 
@@ -697,7 +697,7 @@ def case_stop_sets() -> tuple[bool, str]:
 
 def case_model20_unchanged() -> tuple[bool, str]:
     spec = importlib.util.spec_from_file_location(
-        "m10", TOOL / "30-回归试样" / "01-试样回归" / "19-模型1.0回归" / "01-模型1.0回归.py")
+        "m10", TOOL / "30-回归试样" / "03-回归脚本" / "13-模型1.0回归" / "01-模型1.0回归.py")
     m10 = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m10)
     root = m10.make_model20_root("good")

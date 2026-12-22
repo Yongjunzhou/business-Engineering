@@ -3,7 +3,7 @@
 """实现方案回归：正样必过，负样必拦。
 
 用法：
-    python 00-文档编制工具/05-实现方案/30-回归试样/01-试样回归/00-回归试样.py
+    python 00-文档编制工具/05-实现方案/30-回归试样/01-回归入口/00-回归试样.py
 
 退出码：0 全部符合预期；1 有不符合。
 """
@@ -18,6 +18,9 @@ import tempfile
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
+ROOT30 = BASE.parents[0]
+SAMPLES = ROOT30 / "02-试样文件"
+GROUPS = ROOT30 / "03-回归脚本"
 TOOL = BASE.parents[1]
 # 子进程与 importlib 载入的模块都按 UTF-8 跑，免得 Windows 控制台默认 cp936 误报。
 os.environ["PYTHONIOENCODING"] = "utf-8"
@@ -33,7 +36,7 @@ def run(args: list[str]) -> subprocess.CompletedProcess:
 
 
 def check_item_sheet() -> bool:
-    d = BASE / "01-条目抽检"
+    d = SAMPLES / "01-条目抽检"
     tmp = Path(tempfile.mkdtemp(prefix="item-"))
     shutil.copy2(d / "01-样例文档.md", tmp / "01-样例文档.md")
     out = tmp / "02-抽检名单.md"
@@ -61,7 +64,7 @@ def check_item_sheet() -> bool:
 
 
 def check_coverage() -> bool:
-    d = BASE / "04-覆盖核对"
+    d = SAMPLES / "04-覆盖核对"
     tool = str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py")
     pos = run([tool, "覆盖核对", "逐段", "--expect", "2", "--table", str(d / "02-逐段齐全.md")])
     neg = run([tool, "覆盖核对", "判留", "--scan", str(d / "04-扫描-三处.out"),
@@ -73,82 +76,82 @@ def check_coverage() -> bool:
 
 
 def check_subagent() -> bool:
-    r = run([str(BASE / "05-子代理闸" / "01-子代理回归.py")])
+    r = run([str(GROUPS / "01-子代理闸" / "01-子代理回归.py")])
     return r.returncode == 0
 
 
 def check_model_1() -> bool:
-    r = run([str(BASE / "19-模型1.0回归" / "01-模型1.0回归.py")])
+    r = run([str(GROUPS / "13-模型1.0回归" / "01-模型1.0回归.py")])
     return r.returncode == 0
 
 
 def check_direct_commands() -> bool:
-    r = run([str(BASE / "21-命令直调" / "01-命令直调回归.py")])
+    r = run([str(GROUPS / "15-命令直调" / "01-命令直调回归.py")])
     return r.returncode == 0
 
 
 def check_model_3() -> bool:
-    r = run([str(BASE / "20-模型3.0回归" / "01-模型3.0回归.py")])
+    r = run([str(GROUPS / "14-模型3.0回归" / "01-模型3.0回归.py")])
     return r.returncode == 0
 
 
 def check_model_4() -> bool:
-    r = run([str(BASE / "22-模型4.0回归" / "01-模型4.0回归.py")])
+    r = run([str(GROUPS / "16-模型4.0回归" / "01-模型4.0回归.py")])
     return r.returncode == 0
 
 
 def check_gates() -> bool:
-    r = run([str(BASE / "06-门禁回归" / "01-门禁回归.py")])
+    r = run([str(GROUPS / "02-门禁回归" / "01-门禁回归.py")])
     return r.returncode == 0
 
 
 def check_multisession() -> bool:
-    r = run([str(BASE / "07-多会话组" / "01-多会话回归.py")])
+    r = run([str(GROUPS / "03-多会话组" / "01-多会话回归.py")])
     return r.returncode == 0
 
 
 def check_rule_model() -> bool:
-    r = run([str(BASE / "08-规则模型" / "00-规则回归.py")])
+    r = run([str(GROUPS / "04-规则模型" / "00-规则回归.py")])
     return r.returncode == 0
 
 
 def check_trace() -> bool:
-    r = run([str(BASE / "09-追溯" / "00-追溯回归.py")])
+    r = run([str(GROUPS / "05-追溯边表" / "00-追溯回归.py")])
     return r.returncode == 0
 
 
 def check_anchor_freeze() -> bool:
-    r = run([str(BASE / "10-锚冻结" / "00-锚冻结回归.py")])
+    r = run([str(GROUPS / "06-节点锚冻结" / "00-锚冻结回归.py")])
     return r.returncode == 0
 
 
 def check_process() -> bool:
-    r = run([str(BASE / "11-过程件" / "00-过程件回归.py")])
+    r = run([str(GROUPS / "07-过程件机制" / "00-过程件回归.py")])
     return r.returncode == 0
 
 
 def check_continuity() -> bool:
-    r = run([str(BASE / "13-连续性组" / "01-连续性回归.py")])
+    r = run([str(GROUPS / "08-连续性组" / "01-连续性回归.py")])
     return r.returncode == 0
 
 
 def check_leak_plug() -> bool:
-    r = run([str(BASE / "14-堵漏组" / "01-堵漏回归.py")])
+    r = run([str(GROUPS / "09-堵漏回归" / "01-堵漏回归.py")])
     return r.returncode == 0
 
 
 def check_write_precheck() -> bool:
-    r = run([str(BASE / "15-写入前置组" / "01-写入前置回归.py")])
+    r = run([str(GROUPS / "10-写入前置组" / "01-写入前置回归.py")])
     return r.returncode == 0
 
 
 def check_source_finish() -> bool:
-    r = run([str(BASE / "17-依据收尾组" / "01-依据收尾回归.py")])
+    r = run([str(GROUPS / "11-依据收尾组" / "01-依据收尾回归.py")])
     return r.returncode == 0
 
 
 def check_passing_fixture() -> bool:
-    r = run([str(BASE / "18-通过态" / "01-通过态回归.py")])
+    r = run([str(GROUPS / "12-通过态回归" / "01-通过态回归.py")])
     return r.returncode == 0
 
 
@@ -653,7 +656,7 @@ def check_rule_coverage() -> bool:
 def check_read_before_write() -> bool:
     """读前于写：D-1-1 齐时发内容放行；抽掉写作提示词或输入表即拒。"""
     import importlib.util
-    gate_path = BASE / "06-门禁回归" / "01-门禁回归.py"
+    gate_path = GROUPS / "02-门禁回归" / "01-门禁回归.py"
     spec = importlib.util.spec_from_file_location("gate_fixture", gate_path)
     gate = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(gate)
@@ -685,36 +688,36 @@ def check_read_before_write() -> bool:
 def main() -> int:
     cases = [
         ("模板核对 正样", [str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"), "模板核对",
-                          str(BASE / "03-模板核对" / "01-正样文件"),
+                          str(SAMPLES / "03-模板核对" / "01-正样文件"),
                           "--only", "D-5-6", "--allow-missing"], 0),
         ("模板核对 负样", [str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"), "模板核对",
-                          str(BASE / "03-模板核对" / "02-负样文件"),
+                          str(SAMPLES / "03-模板核对" / "02-负样文件"),
                           "--only", "D-5-6", "--allow-missing"], 1),
         ("模板核对 架构列负样", [str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"), "模板核对",
-                          str(BASE / "03-模板核对" / "03-架构表列负样"),
+                          str(SAMPLES / "03-模板核对" / "03-架构表列负样"),
                           "--only", "D-5-6", "--allow-missing"], 1),
         ("审查回执 正样", [str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"), "回执核对",
-                          str(BASE / "02-审查回执" / "01-正样文件"),
-                          "--task-root", str(BASE / "02-审查回执" / "01-正样文件")], 0),
+                          str(SAMPLES / "02-审查回执" / "01-正样文件"),
+                          "--task-root", str(SAMPLES / "02-审查回执" / "01-正样文件")], 0),
         ("审查回执 负样", [str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"), "回执核对",
-                          str(BASE / "02-审查回执" / "02-负样文件"),
-                          "--task-root", str(BASE / "02-审查回执" / "02-负样文件")], 1),
+                          str(SAMPLES / "02-审查回执" / "02-负样文件"),
+                          "--task-root", str(SAMPLES / "02-审查回执" / "02-负样文件")], 1),
         ("审查回执 拆分负样", [str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"), "回执核对",
-                          str(BASE / "02-审查回执" / "03-拆分负样"),
-                          "--task-root", str(BASE / "02-审查回执" / "03-拆分负样")], 1),
+                          str(SAMPLES / "02-审查回执" / "03-拆分负样"),
+                          "--task-root", str(SAMPLES / "02-审查回执" / "03-拆分负样")], 1),
         ("审查回执 无拆分单", [str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"), "回执核对",
-                          str(BASE / "02-审查回执" / "04-无拆分单"),
-                          "--task-root", str(BASE / "02-审查回执" / "04-无拆分单"),
+                          str(SAMPLES / "02-审查回执" / "04-无拆分单"),
+                          "--task-root", str(SAMPLES / "02-审查回执" / "04-无拆分单"),
                           "--require-split"], 1),
         ("范例类型 正样", [str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"), "范例类型核对",
-                          "--task-root", str(BASE / "12-范例类型" / "01-正样"),
-                          "--step-dir", str(BASE / "12-范例类型" / "01-正样"),
+                          "--task-root", str(SAMPLES / "05-范例类型" / "01-正样"),
+                          "--step-dir", str(SAMPLES / "05-范例类型" / "01-正样"),
                           "--strict"], 0),
         ("范例类型 负样", [str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"), "范例类型核对",
-                          "--task-root", str(BASE / "12-范例类型" / "02-负样"),
-                          "--step-dir", str(BASE / "12-范例类型" / "02-负样"),
+                          "--task-root", str(SAMPLES / "05-范例类型" / "02-负样"),
+                          "--step-dir", str(SAMPLES / "05-范例类型" / "02-负样"),
                           "--strict"], 1),
-        ("运行期封闭 正负样", [str(BASE / "23-运行期封闭" / "01-运行期封闭回归.py")], 0),
+        ("运行期封闭 正负样", [str(GROUPS / "17-运行期封闭" / "01-运行期封闭回归.py")], 0),
     ]
     bad = 0
     for name, args, want in cases:

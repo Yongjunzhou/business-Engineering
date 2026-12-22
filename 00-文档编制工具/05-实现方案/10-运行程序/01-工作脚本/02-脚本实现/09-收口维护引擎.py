@@ -1412,7 +1412,7 @@ MANIFEST = _M3
 OUT = TOOL_DIR / "20-判据资料" / "02-步骤清单" / "00-作业指南" / "02-追溯边表.json"
 TYPE_REG = TOOL_DIR / "20-判据资料" / "01-判据参数" / "06-承重件类型" / "01-承重件类型.json"
 RULE_REG = TOOL_DIR / "20-判据资料" / "01-判据参数" / "08-规则登记" / "01-规则登记.json"
-SAMPLE_DIR = TOOL_DIR / "30-回归试样" / "01-试样回归" / "08-规则模型"
+SAMPLE_DIR = TOOL_DIR / "30-回归试样" / "03-回归脚本" / "04-规则模型"
 
 
 def split_outputs(s: str) -> list[str]:
