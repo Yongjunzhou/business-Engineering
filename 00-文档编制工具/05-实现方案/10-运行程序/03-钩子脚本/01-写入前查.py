@@ -511,6 +511,37 @@ def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -
     return 0
 
 
+_OFFICIAL_ENTRY = re.compile(r"01-命令入口/(?:0[1-9]|1[01])-[^\s'\"]+\.py")
+
+
+def bash_write_gate(cmd: str, cwd: Path, sid: str) -> int:
+    """活动批次写作阶段：Bash 只放只读命令与官方命令入口的单个调用。"""
+    _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
+    if not st or not st.get("active"):
+        return 0
+    if str(st.get("phase") or "") not in ("待读依据", "可产出", "待修改"):
+        return 0
+    c = (cmd or "").strip()
+    if not c:
+        return 0
+    if _OFFICIAL_ENTRY.search(c):
+        if not re.search(r"(?:;|&&|\|\||\||`|\$\(|>|<|\n)", c) and not re.search(r"\b(?:python3?|node)\s+(?:-c|-e)\b", c):
+            return 0
+        return deny("Bash 写入闸：官方命令入口调用不得串联其他命令或重定向；分条调用")
+    parts = c.split()
+    first = parts[0].strip("'\"").split("/")[-1] if parts else ""
+    sep = re.search(r"(?:>|\btee\b|\bcp\b|\bmv\b|\brm\b|\bdd\b|\bchmod\b|\btouch\b|\bmkdir\b|\bsed\s+-i|;|&&|\|\||`)", c)
+    if first == "git":
+        sub = parts[1] if len(parts) > 1 else ""
+        if sub in ("status", "log", "diff", "show", "rev-parse", "ls-remote", "branch", "remote", "describe", "grep", "blame") and not sep:
+            return 0
+    if first in ("ls", "cat", "head", "tail", "pwd", "grep", "rg", "find", "wc", "stat", "date", "which", "diff", "file", "du", "tree", "echo", "printf") and not sep:
+        return 0
+    if first == "sed" and not re.search(r"(?:-i|>|;|&&|\|\|)", c):
+        return 0
+    return deny("Bash 写入闸：活动批次写作阶段不许用 Bash 里的任意脚本或写命令改文件；任务根内正式产出用 Write/Edit，前步回写先覆盖登记，整份交付文档用发布代理正本，其他命令只许只读或走官方命令入口")
+
+
 def main() -> int:
     data = read_payload()
     if not data:
@@ -566,6 +597,9 @@ def main() -> int:
             rc = check_target(target.resolve(), sid, cwd, is_subagent)
             if rc != 0:
                 return rc
+        rc = bash_write_gate(cmd, cwd, sid)
+        if rc != 0:
+            return rc
         return 0
     raw = inp.get("file_path") or inp.get("notebook_path")
     if not raw:

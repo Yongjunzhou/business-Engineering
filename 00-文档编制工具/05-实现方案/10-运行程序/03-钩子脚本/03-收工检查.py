@@ -133,6 +133,25 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             return None
         if not any(p.is_file() for p in 模型30.deliverable_targets(st)):
             return block("过程末文档质量审核前缺整份交付文档：先产出交付文档再收工。")
+        prp = Path(str(st.get("task_root") or "")) / "发布回执.jsonl"
+        pubs = []
+        if prp.is_file():
+            for line in prp.read_text(encoding="utf-8", errors="replace").splitlines():
+                try:
+                    r0 = json.loads(line)
+                except Exception:
+                    continue
+                if r0.get("event") == "publish":
+                    pubs.append(r0)
+        import hashlib as _hl
+        for t in 模型30.deliverable_targets(st):
+            tp = Path(t)
+            if not tp.is_file():
+                continue
+            cur = _hl.sha256(tp.read_bytes()).hexdigest()[:8]
+            if not any(Path(str(r0.get("document") or "")).resolve() == tp.resolve()
+                       and str(r0.get("fp") or "") == cur for r0 in pubs):
+                return block("过程末文档质量审核前整份交付文档缺发布回执或指纹不符：先 发布代理 正本 发布再送审。")
         fr_phase = str(st.get("final_review_phase") or "")
         if fr_phase in ("", "未开始", "已闭合"):
             st["final_review_phase"] = "过程末待审查"

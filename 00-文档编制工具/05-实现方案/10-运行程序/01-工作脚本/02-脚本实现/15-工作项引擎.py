@@ -452,16 +452,36 @@ def 收口(args) -> int:
             if cp.returncode != 0:
                 print("收口前状态审计未过：\n" + (cp.stdout or cp.stderr or "").strip())
                 return 1
-        hist = root / "提交历史.jsonl"
-        if hist.is_file():
-            done = any(
-                rec.get("event") == "commit" and rec.get("status") == "done"
-                and str(rec.get("work_item")) == str(args.work_item)
-                for rec in Ledger(hist).load()
-            )
-            if not done:
-                print("收口前没有本工作项的 done 提交；先提交再收口")
+        targets = 模型30.deliverable_targets(_st)
+        if not targets or not any(Path(t).is_file() for t in targets):
+            print("收口前缺整份交付文档；先产出交付文档")
+            return 1
+        prp = root / "发布回执.jsonl"
+        pubs = [r for r in (Ledger(prp).load() if prp.is_file() else [])
+                if r.get("event") == "publish"]
+        for t in targets:
+            tp = Path(t)
+            if not tp.is_file():
+                print(f"收口前整份交付文档不存在：{tp}")
                 return 1
+            cur = sha8(tp)
+            hit = any(
+                str(r.get("document") or "") and Path(str(r.get("document"))).resolve() == tp.resolve()
+                and str(r.get("fp") or "") == cur
+                for r in pubs
+            )
+            if not hit:
+                print(f"收口前整份交付文档未走发布代理正本或指纹不符：{tp}（现行 {cur}）；先 发布代理 正本 发布")
+                return 1
+        hist = root / "提交历史.jsonl"
+        done = hist.is_file() and any(
+            rec.get("event") == "commit" and rec.get("status") == "done"
+            and str(rec.get("work_item")) == str(args.work_item)
+            for rec in Ledger(hist).load()
+        )
+        if not done:
+            print("收口前没有本工作项的 done 提交；先 批次管理 提交 --whole 再收口")
+            return 1
     cproblem = _confirmer_problem(args.confirmer.strip())
     if cproblem:
         print("收口须实名确认人：" + cproblem)
