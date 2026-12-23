@@ -2,6 +2,7 @@
 
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
+- [文档编制工具修订方案与计划 v1.3 定案（三批待开工）](progress-doc-tooling-revision.md) — 2026-12-23 六项定案；两轮审查回执已落；批一 路径登记表、批二 改名与评估表、批三 目录重排+类型概要设计+编号统一重签；开工先读 [[progress-doc-tooling-revision]]
 - [归属与检测修订方案与计划（五批完成）](progress-attribution-detection-revision.md) — 2026-12-23 五批修订全部完成；批一 c468a7c8、批二 799443af、批三 a6c5d57c、批四 4ecbce72、批五 bb8ae096（库化与口径哈希同步，回归 43/60，三集哈希 4.0 0ee3a07d99b641b3）
 - [反馈：过程件不得合装](feedback-process-docs-never-merge.md) — 一步一件一文件；合装按严重偷懒；入口矩阵与分件核对三时点跑
 - [反馈：开工确认卡给用户看见并问是否严格按照指南运行](feedback-confirm-card-visible-question.md) — systemMessage 与 additionalContext 双发；看见提示才回答
@@ -10,8 +11,8 @@
 - [反馈：各阶段结束交专家审核后再进下一阶段](feedback-stage-expert-review.md) — 独立审核子代理只审不写；必改项改完再续阶段
 - [待办：语义毒样真实批次](pending-semantic-poison.md) — RL-8 不再红线；批 6 用 08 语义出题跑通留凭证
 - [挂账：审查回执待裁行被当非法动作编号](pending-review-receipt-pending-row.md) — review_closure 不认「待裁」行导致待审查卡死；子代理闸去重已按回执路径分步修
-- [待决：作业指南配套件改名与依据修订](pending-guide-companion-renaming.md) — 方案 v1.0 在 `00-文档编制工具/01-作业指南配套件修订方案与计划.md`；五件改 4～6 字名、04 依据改挂 07 号与架构清单、12 份准入清单同批改；待确认四项
-- [待决：判据参数目录整理](pending-param-dir-reorg.md) — 方案在 `00-文档编制工具/02-判据参数整理方案与计划.md`；三步：补 README 导览、收路径并重排六组、清旧件；只给方案未动笔
+- [定案衔接：作业指南配套件改名与依据修订](pending-guide-companion-renaming.md) — 已并入 `03-文档编制工具修订方案与计划.md` v1.3（三批，批三落地）；五件改名与 12 份准入签认表同批，04 迁 `40-代码化评估/01-代码化评估表.md`
+- [定案衔接：判据参数目录整理](pending-param-dir-reorg.md) — 已并入 `03-文档编制工具修订方案与计划.md` v1.3（批三落地）；外层改 `01-参数与登记`、六组名与重命名按定案，导览并入批三
 
 - [交接：文档内容规定重构收口](progress-frame-content-rule-refactor.md) — 2026-12-21 四次提交 `3782d21d`/`038b567f`/`5cc50f50`/`c879676a`；第二批、第三批已完成并双推；四份规定更名（08 文档内容规定契约、09 通用文档内容规定、51 通用书稿章节规定、52 架构师各章节规定）已提交 `eb968808` 并双推；余模板 C10 与步骤表源件旧名
 - [修补：写入闸与发布通道（走路试跑收尾后）](progress-write-gate-publish-fix-20261222.md) — 提交 95b571d1/d211528e/e0171a7f/f8804608；发布代理认交付文档、Bash 写入门、收口与过程末核回执、00号6.7条文与十一类清单重签、哈希重算；回归 42/44；待 R-03 至 R-06 端到端样与 07 号指纹重签
