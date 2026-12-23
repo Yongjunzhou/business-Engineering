@@ -47,7 +47,10 @@ def _stage_precheck(st: dict, step_dir: Path, step: str) -> list[str]:
     cfg = (data.get("stages") or {}).get(str(step)) or {}
     problems: list[str] = []
     templates = [str(x) for x in (cfg.get("templates") or []) if str(x).strip()]
-    if str(st.get("grade") or "").strip() == "合格":
+    grade_s = str(st.get("grade") or "").strip()
+    no_plan = grade_s == "合格" or (模型30.uses_quality_policy(st)
+                                   and not 模型30.stage_review_classes(st))
+    if no_plan:
         templates = [t for t in templates if t != "D-5-5"]
     profile = str(st.get("profile") or "doc-authoring")
     if templates:
@@ -462,11 +465,18 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         if r.returncode != 0:
             tail = [x for x in (r.stdout or r.stderr or "").splitlines() if x.strip()][-8:]
             return block("步 %s 五查未过，先改再收工：\n%s" % (step, "\n".join(tail)))
-        if str(st.get("grade") or "").strip() in ("一般", "合格"):
-            if str(st.get("grade") or "").strip() == "合格":
+        grade_now = str(st.get("grade") or "").strip()
+        if new_policy:
+            no_independent = not 模型30.stage_review_classes(st)
+            script_due = 模型30.script_review_required(st)
+        else:
+            no_independent = grade_now in ("一般", "合格")
+            script_due = grade_now == "合格"
+        if no_independent:
+            if script_due:
                 pre = _stage_precheck(st, step_dir, step)
                 if pre:
-                    return block(f"步 {step} 阶段机械预检未过，先改再收工：\n" + "\n".join(pre))
+                    return block(f"步 {step} 基于脚本的规则复核未过，先改再收工：\n" + "\n".join(pre))
             gp = 模型30.reader_gate_problem(st)
             if gp:
                 return block(gp)
@@ -474,7 +484,7 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             if dprob:
                 return block("依赖核对未过（过期或断链）：\n- " + dprob)
             finish_pass()
-            return finish_turn(f"步 {step} 等级{st.get('grade')}不设阶段审核，机械关已过，进入下一阶段。")
+            return finish_turn(f"步 {step} 等级{grade_now}不设阶段独立审查，机械关已过，进入下一阶段。")
         pre = _stage_precheck(st, step_dir, step)
         if pre:
             return block(f"步 {step} 阶段机械预检未过，先改再收工：\n" + "\n".join(pre))

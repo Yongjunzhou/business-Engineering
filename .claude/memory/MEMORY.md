@@ -7,6 +7,7 @@
 - [归属与检测修订方案与计划（五批完成）](progress-attribution-detection-revision.md) — 2026-12-23 五批修订全部完成；批一 c468a7c8、批二 799443af、批三 a6c5d57c、批四 4ecbce72、批五 bb8ae096（库化与口径哈希同步，回归 43/60，三集哈希 4.0 0ee3a07d99b641b3）
 - [规则集修改意见 v2.0 已落地·批二全文压缩完成](progress-ruleset-opinions-v2.md) — 2026-12-23 批一补账已提交 c894b97b；批二五本压到 01 10,191、02 6,868、03 3,497、04 2,150、05 5,798；回归 43/43、审计 0、绑定与契约 11/11、追溯 PASS；批二提交 9ba19c85；哈希 4.0 10838d2f0e82be21
 - [反馈：规则集优化按代码、AI、人类三层分工](feedback-code-ai-human-split.md) — 2026-12-23 用户定；机械归代码、语义归 AI、取舍归人
+- [反馈：质量等级审查四类阶梯](feedback-quality-level-ladder.md) — 2026-12-23 用户定；合格无阶段审、良好脚本复核、优秀加语义、优加加过程与文档质量审核；F1 移到第七阶段末
 - [反馈：过程件不得合装](feedback-process-docs-never-merge.md) — 一步一件一文件；合装按严重偷懒；入口矩阵与分件核对三时点跑
 - [反馈：开工确认卡给用户看见并问是否严格按照指南运行](feedback-confirm-card-visible-question.md) — systemMessage 与 additionalContext 双发；看见提示才回答
 - [反馈：提示词语义归主模型判](feedback-trigger-semantics-ai-judged.md) — 依据、使用、按照作业指南同义；钩子只记原话不判语义，拟案不拿正则拦原话（取代 12-18 收窄口径）
@@ -106,7 +107,7 @@
 - [反馈：写完整句子](feedback-write-full-sentences.md) — 不压缩成短语
 - [反馈：文首四项逐段](feedback-header-metadata-paragraphs.md)
 - [定案：术语判定与定义](feedback-term-determination-and-definition.md) — 三道测试四类
-- [定案：审查轮次上限](feedback-review-round-limit.md) — 现行每类每阶段 1 轮＋五级过程末 1 轮（2026-12-18 重排）
+- [定案：审查轮次上限](feedback-review-round-limit.md) — 每类每阶段 1 轮＋第七阶段末文档质量审核 1 轮（2026-12-23 改阶梯，F1 移阶段 7 末）
 - [定名：检查三原则](feedback-review-three-layers.md)
 - [定案：研究报告布局](feedback-research-report-style.md) — 五章；范例 11 号
 - [本机取网页路径](reference-web-access-from-this-machine.md) — curl＋UA；GAO 403

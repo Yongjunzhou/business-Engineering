@@ -231,8 +231,16 @@ def write_stage_skeletons(step_dir: Path, step_id: str, profile: dict | None = N
     for code, artifact, text in stage_skeletons(step_id, profile):
         if not artifact:
             continue
-        if code == "D-5-5" and grade == "合格":
-            continue
+        if code == "D-5-5":
+            try:
+                import 模型30 as _m30
+                no_plan = (grade == "合格") or (
+                    isinstance(state, dict) and _m30.uses_quality_policy(state)
+                    and not _m30.stage_review_classes(state))
+            except Exception:
+                no_plan = grade == "合格"
+            if no_plan:
+                continue
         if code == "D-5-2" and manifest is not None:
             text = _prefill_generation_note(text, step_id, manifest)
         if code == "D-5-5" and state is not None:

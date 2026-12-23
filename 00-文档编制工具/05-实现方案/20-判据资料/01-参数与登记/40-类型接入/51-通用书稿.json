@@ -701,11 +701,11 @@
       "section_anchor": "A.1 类型卡模板"
     }
   ],
-  "generated_at": "2026-12-23T20:47:38",
+  "generated_at": "2026-12-23T21:54:27",
   "binding_source": {
     "path": "00-文档编制工具/04-概要设计/51-通用书稿概要设计.md",
     "version": "第 6 版",
-    "fp": "0edc3f2f",
+    "fp": "c095e44a",
     "lines": 281
   }
 }

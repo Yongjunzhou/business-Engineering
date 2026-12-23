@@ -149,9 +149,7 @@ def _has_mod_disposition(step_dir: Path) -> bool:
 
 def _model4_step_review_problem(step_dir: Path, state: dict) -> str:
     """模型 4.0 独立审查核：认本类审查回执与必改项的修改处置记录，不要求每步 reviewer 五查。"""
-    grade = str((state or {}).get("grade") or "").strip()
-    gp = 模型30.quality_policy(grade) or {}
-    want = [str(x) for x in (gp.get("stage_classes") or [])]
+    want = [str(x) for x in 模型30.stage_review_classes(state)]
     if not want:
         return ""
     rec_dir = step_dir / "审查回执"

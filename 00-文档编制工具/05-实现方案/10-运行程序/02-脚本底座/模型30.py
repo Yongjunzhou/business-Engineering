@@ -29,7 +29,7 @@ LEGACY_REVIEW_CLASSES = ("过程符合性审查", "文档质量审查")
 RULE_REVIEW_CLASS = "规则复核"
 PROCESS_REVIEW_CLASS = "过程符合性审查"
 QUALITY_REVIEW_CLASS = "文档质量审查"
-POLICY_VERSION = "1.2"
+POLICY_VERSION = "1.3"
 NARROW_REVIEW_CLASS = "必改复核"
 READER_GATE_STEPS = ("3", "4", "7")
 POLICY_PATH = path_of("checks.质量等级")
@@ -91,12 +91,32 @@ def _legacy_stage_classes(grade: str) -> list[str]:
 
 
 def stage_review_classes(state: dict | None) -> list[str]:
-    """本等级各阶段所需审核类别（机器类别串：规则复核／过程符合性审查／文档质量审查）。"""
+    """本等级各阶段所需独立审核类别（机器类别串：规则复核／过程符合性审查／文档质量审查）。
+    策略表可按阶段覆写（stage_classes_by_stage）；规则复核指基于语义的规则复核。"""
     st = state or {}
     grade = str(st.get("grade") or "").strip()
     if uses_quality_policy(st):
-        return list((quality_policy(grade) or {}).get("stage_classes") or [])
+        gp = quality_policy(grade) or {}
+        sid = str(st.get("current_step") or "").strip()
+        anchor = sid if sid in ("1", "2", "3", "4", "5", "6", "7") else ""
+        if not anchor and sid:
+            try:
+                anchor = stage_anchor_for_step(st, sid)
+            except Exception:
+                anchor = ""
+        by = gp.get("stage_classes_by_stage") or {}
+        if isinstance(by, dict) and anchor and str(anchor) in by:
+            return list(by.get(str(anchor)) or [])
+        return list(gp.get("stage_classes") or [])
     return _legacy_stage_classes(grade)
+
+
+def script_review_required(state: dict | None) -> bool:
+    """本等级每阶段末是否做基于脚本的规则复核（主笔运行脚本并记读数，不起独立子代理）。"""
+    st = state or {}
+    if not uses_quality_policy(st):
+        return False
+    return bool((quality_policy(str(st.get("grade") or "").strip()) or {}).get("script_review", False))
 
 
 def class_round_limit(state: dict | None, cls: str) -> int:
@@ -322,7 +342,7 @@ def is_narrow_policy_state(state) -> bool:
 
 
 def final_review_due(state: dict | None) -> bool:
-    """过程末审核时点：模型 4.0 在阶段 1 至 6 全过后、阶段 7 前；旧批在七阶段全过后；一般轻量按原路。"""
+    """文档质量审核时点：模型 4.0 在七阶段全过后（第七阶段末、最终交付确认前）；旧批在七阶段全过后；一般轻量按原路。"""
     st = state or {}
     if not final_review_required(st):
         return False
@@ -338,9 +358,8 @@ def final_review_due(state: dict | None) -> bool:
         steps = (prog.get("steps") or {}) if isinstance(prog, dict) else {}
         ids = [str(s.get("id")) for s in ((manifest or {}).get("steps") or [])
                if s.get("id") not in ("Start", "End")]
-        pre = [i for i in ids if i != "7"]
-        if pre:
-            return all(str((steps.get(i) or {}).get("status")) == "passed" for i in pre)
+        if ids:
+            return all(str((steps.get(i) or {}).get("status")) == "passed" for i in ids)
     return all_steps_passed(st)
 
 
@@ -966,16 +985,22 @@ def review_card_problem(state: dict, card_text: str) -> str:
     text = str(card_text or "")
     if uses_quality_policy(state):
         classes = stage_review_classes(state)
+        script = script_review_required(state)
         if not classes:
-            want = "本阶段产出不设阶段独立审查"
+            want = ("本阶段产出不设阶段独立审查，将接受基于脚本的规则复核" if script
+                    else "本阶段产出不设阶段独立审查")
         elif classes == [RULE_REVIEW_CLASS]:
-            want = "本阶段产出将接受规则复核"
+            want = "本阶段产出将接受基于语义的规则复核"
+        elif classes == [RULE_REVIEW_CLASS, PROCESS_REVIEW_CLASS]:
+            want = "本阶段产出将接受基于语义的规则复核与过程质量审核两类独立审核"
         else:
-            want = "本阶段产出将接受规则复核、过程质量审核与文档质量审核三类独立审核"
+            want = "本阶段产出将接受基于语义的规则复核、过程质量审核与文档质量审核三类独立审核"
         if want not in text:
             return f"路由卡审查栏缺本等级文案「{want}」"
-        if not classes and "过程末将做文档质量审核一轮" not in text:
-            return "路由卡审查栏缺过程末文档质量审核预告"
+        if script and "基于脚本的规则复核" not in text:
+            return "路由卡审查栏缺基于脚本的规则复核预告"
+        if "第七阶段末将做文档质量审核一轮" not in text:
+            return "路由卡审查栏缺第七阶段末文档质量审核预告"
         return ""
     if not any(k in text for k in ("本步产出将接受独立审查", "本步产出不设独立审查",
                                     "本阶段产出将接受独立审查", "本阶段产出不设独立审查")):

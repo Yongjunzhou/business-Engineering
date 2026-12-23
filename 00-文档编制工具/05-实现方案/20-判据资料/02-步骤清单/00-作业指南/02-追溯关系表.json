@@ -2,7 +2,7 @@
   "version": 1,
   "guide": {
     "path": "00-文档编制工具/05-实现方案/20-判据资料/01-参数与登记/50-判据摘录/00-文档编制作业指南/6.1-6.7.md",
-    "fp": "cf318af0"
+    "fp": "7cabc677"
   },
   "manifest": {
     "path": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/00-作业指南/03-通用步骤表.json"
@@ -14,20 +14,20 @@
     "证": 28
   },
   "clauses": {
-    "6.1": "b2914387",
-    "6.2": "065284ad",
-    "6.3": "9cab0f19",
-    "6.4": "7ed1a65c",
-    "6.5": "f774d816",
-    "6.6": "78e209fd",
-    "6.7": "99380794"
+    "6.1": "58fde444",
+    "6.2": "44bdb6e5",
+    "6.3": "da6d2200",
+    "6.4": "547234ea",
+    "6.5": "a8055053",
+    "6.6": "d9a201e5",
+    "6.7": "9237f60a"
   },
   "edges": [
     {
       "type": "引用",
       "from": "clause:6.1",
       "to": "step:1",
-      "anchor": "b2914387",
+      "anchor": "58fde444",
       "source": "清单 criteria"
     },
     {
@@ -142,7 +142,7 @@
       "type": "引用",
       "from": "clause:6.2",
       "to": "step:2",
-      "anchor": "065284ad",
+      "anchor": "44bdb6e5",
       "source": "清单 criteria"
     },
     {
@@ -203,7 +203,7 @@
       "type": "引用",
       "from": "clause:6.3",
       "to": "step:3",
-      "anchor": "9cab0f19",
+      "anchor": "da6d2200",
       "source": "清单 criteria"
     },
     {
@@ -270,7 +270,7 @@
       "type": "引用",
       "from": "clause:6.4",
       "to": "step:4",
-      "anchor": "7ed1a65c",
+      "anchor": "547234ea",
       "source": "清单 criteria"
     },
     {
@@ -361,7 +361,7 @@
       "type": "引用",
       "from": "clause:6.5",
       "to": "step:5",
-      "anchor": "f774d816",
+      "anchor": "a8055053",
       "source": "清单 criteria"
     },
     {
@@ -464,7 +464,7 @@
       "type": "引用",
       "from": "clause:6.6",
       "to": "step:6",
-      "anchor": "78e209fd",
+      "anchor": "d9a201e5",
       "source": "清单 criteria"
     },
     {
@@ -579,7 +579,7 @@
       "type": "引用",
       "from": "clause:6.7",
       "to": "step:7",
-      "anchor": "99380794",
+      "anchor": "9237f60a",
       "source": "清单 criteria"
     },
     {

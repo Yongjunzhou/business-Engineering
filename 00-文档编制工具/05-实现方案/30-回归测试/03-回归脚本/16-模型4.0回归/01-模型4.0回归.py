@@ -306,7 +306,8 @@ def case_gate_model4_review() -> tuple[bool, str]:
             "修改处置表：\n\n| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n"
             "|---|---|---|---|---|\n| Q1 | C3 | 缺项 | 已补 | 产出行 1 |\n",
             encoding="utf-8")
-        st = {"model_version": "4.0", "grade": "良好"}
+        st = {"model_version": "4.0", "grade": "优秀",
+              "quality_policy_version": 模型30.POLICY_VERSION}
         ok0 = m._model4_step_review_problem(sd, st) == ""
         receipt.unlink()
         ok1 = "无规则复核审核回执" in m._model4_step_review_problem(sd, st)
@@ -1067,8 +1068,8 @@ def case_prefill_review_plan_v4() -> tuple[bool, str]:
         manifest = {"model_version": "4.0", "steps": [{"id": "3", "outputs": ["框架与标题"]}]}
         mp.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
         state = {"current_step": "3", "step_dir": str(sd), "task_root": str(root),
-                 "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
-                 "quality_policy_version": "1.2", "manifest": str(mp), "rule_views": True}
+                 "profile": "doc-authoring", "model_version": "4.0", "grade": "优秀",
+                 "quality_policy_version": 模型30.POLICY_VERSION, "manifest": str(mp), "rule_views": True}
         ts.write_stage_skeletons(sd, "3", None, state=state, manifest=manifest)
         txt = (sd / "审查拆分方案.md").read_text(encoding="utf-8")
         ok0 = ("| C1 | 规则复核 |" in txt and "01-R1a；" in txt
@@ -1094,7 +1095,7 @@ def case_mechanical_render_v4() -> tuple[bool, str]:
             "id": "1", "outputs": ["题旨与依据·题旨链的内涵与道理表", "题旨与依据·术语清单节"]}]}
         state = {"current_step": "1", "step_dir": str(sd), "task_root": str(root),
                  "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
-                 "quality_policy_version": "1.2", "rule_views": True}
+                 "quality_policy_version": 模型30.POLICY_VERSION, "rule_views": True}
         ts.write_stage_skeletons(sd, "1", None, state=state, manifest=manifest)
         gen = (sd / "生成说明.md").read_text(encoding="utf-8")
         ok0 = ("| 题旨与依据·题旨链的内涵与道理表 |  |  |  |  |  |" in gen
@@ -1133,7 +1134,7 @@ def case_hege_scope_v4() -> tuple[bool, str]:
         sd.mkdir()
         state = {"current_step": "1", "step_dir": str(sd), "task_root": str(root),
                  "profile": "doc-authoring", "model_version": "4.0", "grade": "合格",
-                 "quality_policy_version": "1.2", "stage_precheck": True}
+                 "quality_policy_version": 模型30.POLICY_VERSION, "stage_precheck": True}
         manifest = {"steps": [{"id": "1", "outputs": ["题旨与依据"]}]}
         ts.write_stage_skeletons(sd, "1", None, state=state, manifest=manifest)
         names = sorted(p.name for p in sd.glob("*.md"))
@@ -1235,7 +1236,7 @@ def case_table_structure_v4() -> tuple[bool, str]:
         sd.mkdir()
         state = {"current_step": "2", "step_dir": str(sd), "task_root": str(root),
                  "profile": "doc-authoring", "model_version": "4.0", "grade": "良好",
-                 "quality_policy_version": "1.2", "stage_precheck": True, "rule_views": True}
+                 "quality_policy_version": 模型30.POLICY_VERSION, "stage_precheck": True, "rule_views": True}
         manifest = {"steps": [{"id": "2", "outputs": ["原料与承重句·点检表", "原料与承重句·承重句表"]}]}
         ts.write_stage_skeletons(sd, "2", None, state=state, manifest=manifest)
         (sd / "原料与承重句.md").write_text(valid, encoding="utf-8")
@@ -1490,13 +1491,18 @@ def _final_f1_receipt_text(fp: str, agent: str) -> str:
 
 def _narrow_fixture(step: str = "5") -> tuple[Path, Path]:
     root, sd = _transition_fixture(step, precheck=False)
+    ep = root / "入口文件.md"
+    ep.write_text(ep.read_text(encoding="utf-8").replace("| 质量等级 | 良好 |", "| 质量等级 | 优秀 |"),
+                  encoding="utf-8")
     (sd / "路由卡.md").write_text(
         f"# 路由卡 {step}\n\n| 栏目 | 内容 |\n|---|---|\n| 步号 | {step} |\n"
-        "| 本阶段产出将接受规则复核 | 规则复核 |\n", encoding="utf-8")
+        "| 本阶段产出将接受基于语义的规则复核 | 本阶段末由主笔运行脚本做基于脚本的规则复核一轮并记读数，"
+        "不起独立子代理；第七阶段末将做文档质量审核一轮（过程末审核/F1-R1-审核回执.md）；"
+        "未闭合不得进最终交付确认或收口。 |\n", encoding="utf-8")
     st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
     st.update({
         "phase": "待复核", "review_round": 1, "recheck_round": 1,
-        "quality_policy_version": 模型30.POLICY_VERSION, "grade": "良好",
+        "quality_policy_version": 模型30.POLICY_VERSION, "grade": "优秀",
         "final_review_phase": "未开始", "nonce": "n1", "issued_at": "2026-12-23 09:00",
         "card_invalid": False,
         "rework_items": [{"route": "C1", "finding_id": "F1", "problem": "缺一处"}],
@@ -2064,7 +2070,7 @@ def case_form_close_and_prefills_v4() -> tuple[bool, str]:
             "| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n|---|---|---|---|---|\n"
             "| F1 | 必改 | 2.1 | 首句与节题重复 | 改写首句 |\n", encoding="utf-8")
         (root / "批次状态.json").write_text(json.dumps({
-            "model_version": "4.0", "quality_policy_version": "1.2", "grade": "良好",
+            "model_version": "4.0", "quality_policy_version": 模型30.POLICY_VERSION, "grade": "优秀",
             "review_round": 1, "step_dir": str(sd6), "task_root": str(root),
             "profile": "doc-authoring"}, ensure_ascii=False), encoding="utf-8")
         r2 = run([struct, "清单回填", "修改处置", "--task-root", root, "--step-dir", sd6])
@@ -2828,7 +2834,7 @@ def _v4_view_ready() -> Path:
     _v4_write(root / "执行清单.json", json.dumps(manifest, ensure_ascii=False))
     state = {
         "active": True, "batch": "b", "work_item": "b-1", "focus": "b-1",
-        "profile": "doc-authoring", "grade": "优秀", "model_version": "4.0",
+        "profile": "doc-authoring", "grade": "优加", "model_version": "4.0",
         "quality_policy_version": 模型30.POLICY_VERSION, "rule_views": True,
         "task_root": str(root), "manifest": str(root / "执行清单.json"),
         "current_step": "2", "step_dir": str(sd), "work_dir": str(sd),
@@ -2986,7 +2992,7 @@ def case_view_plan_and_closure_v4() -> tuple[bool, str]:
         shutil.rmtree(root, ignore_errors=True)
 
 
-def _v4_rule_root(grade: str = "良好", step: str = "2"):
+def _v4_rule_root(grade: str = "优秀", step: str = "2"):
     root = Path(tempfile.mkdtemp(prefix="m40-rule-"))
     sd = root / step
     sd.mkdir(parents=True)

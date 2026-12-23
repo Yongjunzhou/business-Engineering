@@ -89,7 +89,7 @@ def build(root: Path, step: str = "1.1") -> Path:
     hr1 = find_line(glines, "### 7.1 机械核对", startswith=True)
     hr_end = find_line(glines, "## 8 异常与记录", startswith=True)
     g81 = first_body_line(hr1)
-    gproc = find_line(glines, "过程末文档质量审核不是停点，是最终交付确认或收口前的门")
+    gproc = find_line(glines, "第七阶段末文档质量审核不是停点，是最终交付确认或收口前的门")
     h61 = find_line(glines, "### 6.1 目的确立", startswith=True)
     g624 = first_body_line(h61)
     h62 = find_line(glines, "### 6.2 原料选取", startswith=True)

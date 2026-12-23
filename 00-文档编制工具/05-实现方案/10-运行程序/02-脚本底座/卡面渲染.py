@@ -80,7 +80,8 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
         card_state = {"model_version": "3.0", "quality_policy_version": policy_version,
                       "grade": grade_s, "current_step": sid}
         classes = 模型30.stage_review_classes(card_state)
-        names = {"规则复核": "规则复核", "过程符合性审查": "过程质量审核",
+        script = 模型30.script_review_required(card_state)
+        names = {"规则复核": "基于语义的规则复核", "过程符合性审查": "过程质量审核",
                  "文档质量审查": "文档质量审核"}
         class_names = "、".join(names.get(c, c) for c in classes)
         rule_views = 模型30.rule_review_views_for_step(sid, step=step)
@@ -89,27 +90,43 @@ def card_text_v3(step: dict, focus: str, nonce: str, now: str, grade: str,
         round_limit = 1 if classes else 0
         round_desc = "每类每阶段 1 轮" if classes else "无阶段审核"
         round_label = "审查类别与轮次"
-        round_value = f"{round_limit} 轮（{class_names or '无阶段审核'}）"
+        script_txt = "另做基于脚本的规则复核一轮" if script else "不做基于脚本的规则复核"
+        round_value = f"{round_limit} 轮（{class_names or '无独立审查'}；{script_txt}）"
+        final_notice = ("第七阶段末将做文档质量审核一轮（过程末审核/F1-R1-审核回执.md）；"
+                        "未闭合不得进最终交付确认或收口。")
+        script_cell = ("本阶段末由主笔运行脚本做基于脚本的规则复核一轮并记读数，不起独立子代理；"
+                       if script else "")
         if no_review:
-            review_header = "本阶段产出不设阶段独立审查"
-            review_cell = ("本等级不设阶段独立审核；按必读依据与范例先读后写，产出同时交生成说明。"
-                           "过程末将做文档质量审核一轮（过程末审核/F1-R1-审核回执.md）；未闭合不得进下一阶段、交付或收口。")
-            review_notice = ("本等级不设阶段独立子代理审核；机械关与生成说明核对过即进入下一阶段。"
-                             "过程末将做文档质量审核一轮，受审件为整份交付文档；未闭合不得交付或收口。")
+            if script:
+                review_header = "本阶段产出不设阶段独立审查，将接受基于脚本的规则复核"
+                review_cell = ("本等级不设阶段独立审核；" + script_cell
+                               + "按必读依据与范例先读后写，产出同时交生成说明。" + final_notice)
+                review_notice = ("本等级不设阶段独立子代理审核；本阶段末由主笔运行脚本做基于脚本的规则复核一轮并记读数，"
+                                 "机械关与生成说明核对过即进入下一阶段。" + final_notice)
+            else:
+                review_header = "本阶段产出不设阶段独立审查"
+                review_cell = ("本等级不设阶段独立审核；按必读依据与范例先读后写，产出同时交生成说明。"
+                               + final_notice)
+                review_notice = ("本等级不设阶段独立子代理审核；机械关与生成说明核对过即进入下一阶段。"
+                                 + final_notice)
         else:
-            review_header = ("本阶段产出将接受规则复核" if classes == ["规则复核"]
-                             else "本阶段产出将接受规则复核、过程质量审核与文档质量审核三类独立审核")
-            review_cell = (f"本阶段所需审核类别：{class_names}；每类轮次上限 1 轮（每类每阶段固定 1 轮）；"
+            if classes == ["规则复核"]:
+                review_header = "本阶段产出将接受基于语义的规则复核"
+            elif classes == ["规则复核", "过程符合性审查"]:
+                review_header = "本阶段产出将接受基于语义的规则复核与过程质量审核两类独立审核"
+            else:
+                review_header = "本阶段产出将接受基于语义的规则复核、过程质量审核与文档质量审核三类独立审核"
+            review_cell = (script_cell + f"本阶段所需审核类别：{class_names}；每类轮次上限 1 轮（每类每阶段固定 1 轮）；"
                            f"本阶段适用规则复核视图：{views_txt}；审核回执落 阶段目录/审查回执/<路次>-R<轮次>-审核回执.md，"
                            f"执行单回执落 <路次>-R<轮次>-执行单回执.md；本轮出现必改项的写修改处置表并另起一路必改复核（<路次>-R2-复核回执.md），必改清零才过阶段；"
-                           "五级过程末各做一轮文档质量审核（过程末审核/F1-R1-审核回执.md），合格及以上在第六阶段定稿后、第七阶段前做。"
-                           "主笔须按卡列必读规则、模板与范例先读后写，产出同时交生成说明。")
-            review_notice = (f"本阶段产出将接受{class_names}独立审核，每类每阶段固定 1 轮；"
+                           + final_notice
+                           + "主笔须按卡列必读规则、模板与范例先读后写，产出同时交生成说明。")
+            review_notice = (script_cell + f"本阶段产出将接受{class_names}独立审核，每类每阶段固定 1 轮；"
                              f"本阶段适用规则复核视图：{views_txt}；本轮出现必改项时按回执修改并写修改处置表，"
-                             "必改改后另起一路必改复核，只核必改项与改后指纹，清零才过阶段；五级过程末另做一轮文档质量审核，合格及以上在第六阶段定稿后、第七阶段前做，未闭合不得进入第七阶段、最终交付确认或收口。"
-                             "请严格按必读规则、模板与范例先读后写，产出同时写生成说明。")
+                             "必改改后另起一路必改复核，只核必改项与改后指纹，清零才过阶段；" + final_notice
+                             + "请严格按必读规则、模板与范例先读后写，产出同时写生成说明。")
         req_tail = ("本等级所需各类全部合格且必改复核清零才发下一阶段卡；"
-                    "五级过程末文档质量审核各一轮，未闭合不得进入最终交付确认或收口。")
+                    "第七阶段末文档质量审核一轮，未闭合不得进入最终交付确认或收口。")
     else:
         rounds = {}
         if isinstance(profile, dict) and isinstance(profile.get("review_rounds"), dict):
