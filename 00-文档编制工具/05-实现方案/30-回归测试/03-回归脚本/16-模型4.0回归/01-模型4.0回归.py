@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import os
 import re
 import shutil
 import subprocess
@@ -2479,6 +2480,284 @@ def case_attribution_split_v4() -> tuple[bool, str]:
     return not bad, "；".join(bad[:6]) or "9 条动作均已拆出代码与 AI 子项"
 
 
+
+# ---------------------------------------------------------------- 批四：库化（适配层、相似比对、jieba、chardet）
+
+def _adapter_legacy_split(line: str) -> list[str]:
+    s = line.strip()
+    if s.startswith("|"):
+        s = s[1:]
+    if s.endswith("|"):
+        s = s[:-1]
+    return [c.replace("\x00", "|").strip() for c in s.replace("\\|", "\x00").split("|")]
+
+
+def _adapter_legacy_tables(text: str) -> list[dict]:
+    blocks, cur = [], []
+    for ln, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("|"):
+            cur.append((ln, line))
+        elif cur:
+            blocks.append(cur)
+            cur = []
+    if cur:
+        blocks.append(cur)
+    out = []
+    for block in blocks:
+        if len(block) < 2:
+            continue
+        header = _adapter_legacy_split(block[0][1])
+        rows = []
+        for ln, line in block[1:]:
+            cells = _adapter_legacy_split(line)
+            if all(set(c) <= set("-: ") for c in cells):
+                continue
+            rows.append((ln, cells))
+        out.append({"header": header, "rows": rows, "line": block[0][0]})
+    return out
+
+
+def _adapter_legacy_headings(text: str) -> list[tuple]:
+    out = []
+    for i, line in enumerate(text.splitlines(), 1):
+        m = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+        if m:
+            out.append((len(m.group(1)), m.group(2), i))
+    return out
+
+
+def _adapter_legacy_view(lines: list[str]) -> list[dict]:
+    def cells(line):
+        return [c.strip() for c in line.strip().strip("|").split("|")]
+    tables, i = [], 0
+    while i < len(lines):
+        line = lines[i].strip()
+        if line.startswith("|") and i + 1 < len(lines):
+            sep = lines[i + 1].strip()
+            if re.match(r"^\|[\s:\-|]+\|$", sep):
+                header = cells(line)
+                rows, j = [], i + 2
+                while j < len(lines) and lines[j].strip().startswith("|"):
+                    rows.append((j + 1, cells(lines[j])))
+                    j += 1
+                tables.append({"header": header, "rows": rows, "start": i + 1, "end": j})
+                i = j
+                continue
+        i += 1
+    return tables
+
+
+def case_parse_adapter_v4() -> tuple[bool, str]:
+    """57 语法适配层：快照样例一致；指南与五本规则集上与旧行扫解析逐份一致；围栏内不入表。"""
+    import importlib.util as _iu
+    import 语法解析
+    import 表格回填
+    spec = _iu.spec_from_file_location("rv_adapter", str(TOOL / "10-运行程序" / "02-脚本底座" / "规则集视图.py"))
+    rv = _iu.module_from_spec(spec)
+    spec.loader.exec_module(rv)
+    snap_dir = TOOL / "30-回归测试" / "02-回归样本" / "06-语法解析"
+    fx = snap_dir / "01-快照样例.md"
+    text = fx.read_text(encoding="utf-8")
+    lines = text.splitlines()
+    expected = json.loads((snap_dir / "02-快照期望.json").read_text(encoding="utf-8"))
+    got = json.loads(json.dumps({
+        "headings": [[lv, title, ln] for lv, title, ln in 语法解析.headings(text)],
+        "tables": 语法解析.parse_tables(text),
+        "table_blocks": list(语法解析.table_blocks(lines)),
+    }, ensure_ascii=False))
+    ok_snap = got == expected
+    headers = [t["header"] for t in got["tables"]]
+    ok_fence = (["围栏列一", "围栏列二"] not in headers
+                and ["缩进代码", "不算表"] not in headers
+                and all(h != "围栏内标题不算" for _, h, _ in [x for x in 语法解析.headings(text)]))
+    rule_dir = TOOL / "20-判据资料" / "03-规则集"
+    rule_files = [rule_dir / n for n in (
+        "01-规则集-文风与表达.md", "02-规则集-架构清单.md", "03-规则集-过程与依据.md",
+        "04-规则集-内容与边界.md", "05-规则集-检测与组织.md")]
+    docs = [(GUIDE, True)] + [(r, False) for r in rule_files]
+    ok_legacy = True
+    bad_doc = ""
+    for p, is_guide in docs:
+        if not p.is_file():
+            ok_legacy = False
+            bad_doc = p.name
+            break
+        t = p.read_text(encoding="utf-8")
+        if _adapter_legacy_tables(t) != 语法解析.parse_tables(t):
+            ok_legacy = False
+            bad_doc = p.name + " 表"
+            break
+        if is_guide and _adapter_legacy_headings(t) != 语法解析.headings(t):
+            ok_legacy = False
+            bad_doc = p.name + " 标题"
+            break
+        if not is_guide and _adapter_legacy_view(t.splitlines()) != rv._parse_tables_with_lines(t.splitlines()):
+            ok_legacy = False
+            bad_doc = p.name + " 视图表"
+            break
+    tbl = 表格回填.find_table(lines, ["字段", "说明"], section="第一节")
+    ok_wb = (tbl is not None and tbl["header_idx"] == 6 and tbl["sep_idx"] == 7
+             and tbl["rows"] == [(8, ["甲", "含竖线 | 的格", "行号应准确"]),
+                                 (9, ["乙", "普通格", ""])]
+             and 表格回填.heading_map(lines).get(20) == "题三 ###")
+    ok = ok_snap and ok_fence and ok_legacy and ok_wb
+    return ok, f"snap={ok_snap} fence={ok_fence} legacy={ok_legacy}({bad_doc}) wb={ok_wb}"
+
+
+def _shadow_env(root: Path, name: str) -> dict:
+    d = root / f"fake_{name}"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{name}.py").write_text("raise ImportError('模拟缺库')\n", encoding="utf-8")
+    env = dict(os.environ)
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONPATH"] = str(d)
+    return env
+
+
+def case_missing_lib_and_chardet_v4() -> tuple[bool, str]:
+    """58 缺库路径：markdown-it-py、jieba、chardet 缺库退 2 并提示；缺 rapidfuzz 降级；GBK 源件可读。"""
+    CMD = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口"
+    with tempfile.TemporaryDirectory(prefix="m40-dep-") as td:
+        root = Path(td)
+        md = root / "事实句.md"
+        md.write_text("# 事实句\n\n| 路径 | 引句 |\n|---|---|\n| a.md | 一句。 |\n", encoding="utf-8")
+        r1 = run([CMD / "05-证据核对.py", "事实句核对", md],
+                 env=_shadow_env(root, "markdown_it"))
+        o1 = (r1.stdout or "") + (r1.stderr or "")
+        ok1 = r1.returncode == 2 and "markdown-it-py" in o1 and "pip install" in o1
+        qd = root / "候选.md"
+        qd.write_text("# 题\n\n这一条写得清楚。\n", encoding="utf-8")
+        r2 = run([CMD / "07-形式扫描.py", "量词指代候选", qd],
+                 env=_shadow_env(root, "jieba"))
+        o2 = (r2.stdout or "") + (r2.stderr or "")
+        ok2 = r2.returncode == 2 and "jieba" in o2 and "pip install" in o2
+        # GBK 源件：chardet 探测后取引句成功；缺 chardet 退 2
+        gbk_text = "第一行中文。\n走路是一项日常活动，本文说明走路的好处。\n第三行。\n"
+        for name in ("root_gbk", "root_gbk_no", "root_utf8"):
+            (root / name).mkdir()
+        src_gbk = root / "root_gbk" / "源文.txt"
+        src_gbk.write_bytes(gbk_text.encode("gb18030"))
+        r3 = run([CMD / "03-取证发布.py", "取引句", "--step", "1", "--file", str(src_gbk),
+                  "--lines", "2-2", "--for", "测试", "--task-root", str(root / "root_gbk")])
+        ok3 = r3.returncode == 0 and "走路是一项日常活动，本文说明走路的好处。" in (r3.stdout or "")
+        src_gbk2 = root / "root_gbk_no" / "源文.txt"
+        src_gbk2.write_bytes(gbk_text.encode("gb18030"))
+        r4 = run([CMD / "03-取证发布.py", "取引句", "--step", "1", "--file", str(src_gbk2),
+                  "--lines", "2-2", "--for", "测试", "--task-root", str(root / "root_gbk_no")],
+                 env=_shadow_env(root, "chardet"))
+        o4 = (r4.stdout or "") + (r4.stderr or "")
+        ok4 = r4.returncode == 2 and "chardet" in o4 and "pip install" in o4
+        src_u8 = root / "root_utf8" / "源文.txt"
+        src_u8.write_text("第一行中文。\n走路是一项日常活动，本文说明走路的好处。\n", encoding="utf-8")
+        r5 = run([CMD / "03-取证发布.py", "取引句", "--step", "1", "--file", str(src_u8),
+                  "--lines", "2-2", "--for", "测试", "--task-root", str(root / "root_utf8")],
+                 env=_shadow_env(root, "chardet"))
+        ok5 = r5.returncode == 0 and "走路是一项日常活动，本文说明走路的好处。" in (r5.stdout or "")
+        dup = root / "重复句.md"
+        dup.write_text("# 题\n\n走路是一项日常活动，本文说明走路的好处与做法。\n\n"
+                       "另一句完全不同的内容在这里也够长。\n\n"
+                       "走路是一项日常活动，本文说明走路的好处与做法。\n", encoding="utf-8")
+        r6 = run([CMD / "07-形式扫描.py", "重复句候选", dup],
+                 env=_shadow_env(root, "rapidfuzz"))
+        ok6 = r6.returncode == 0 and "完全相同" in (r6.stdout or "")
+        ok = ok1 and ok2 and ok3 and ok4 and ok5 and ok6
+        return ok, f"md={ok1} jieba={ok2} gbk={ok3} nochd={ok4} utf8={ok5} norf={ok6}"
+
+
+def case_quote_shift_duplicate_v4() -> tuple[bool, str]:
+    """59 引句平移定位与重复句候选：正样报行号与相似度，命中行段不报，查无不相干句不误报。"""
+    CMD = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口"
+    with tempfile.TemporaryDirectory(prefix="m40-qs-") as td:
+        root = Path(td)
+        src = root / "源文.md"
+        src.write_text("# 源文\n\n第一行。\n走路是一项日常活动，本文说明走路的好处。\n第五行。\n",
+                       encoding="utf-8")
+        fp = sha8(src)
+        md = root / "读据.md"
+        md.write_text(
+            "# 读据\n\n| 文件路径 | 读到行号 | 指纹前八位 | 原文引句 | read_id |\n"
+            "|---|---|---|---|---|\n"
+            f"| 源文.md | 1-2 | {fp} | 走路是一项日常活动，本文说明走路的好处。 | r1 |\n"
+            f"| 源文.md | 4-4 | {fp} | 走路是一项日常活动，本文说明走路的好处。 | r2 |\n"
+            f"| 源文.md | 1-2 | {fp} | 走路是一项日常活动，本文说明走路的益处。 | r3 |\n"
+            f"| 源文.md | 1-2 | {fp} | 完全不存在的引句内容。 | r4 |\n",
+            encoding="utf-8")
+        r = run([CMD / "05-证据核对.py", "读据核对", md, "--snapshot-dir", root / "空快照",
+                 "--report"])
+        out = r.stdout or ""
+        rows = {}
+        for line in out.splitlines():
+            m = re.match(r"^\[(PASS|FAIL)\] 第 (\d+) 行：(.*)$", line.strip())
+            if m:
+                rows[int(m.group(2))] = (m.group(1), m.group(3))
+        ok0 = (r.returncode == 0 and rows.get(1, ("", ""))[0] == "FAIL"
+               and "平移候选：第 4 行（精确）" in rows.get(1, ("", ""))[1])
+        ok1 = rows.get(2, ("", ""))[0] == "PASS" and "平移候选" not in rows.get(2, ("", ""))[1]
+        ok2 = (rows.get(3, ("", ""))[0] == "FAIL"
+               and "平移候选：第 4 行（相似度" in rows.get(3, ("", ""))[1])
+        ok3 = rows.get(4, ("", ""))[0] == "FAIL" and "平移候选" not in rows.get(4, ("", ""))[1]
+        dup = root / "重复句.md"
+        dup.write_text("# 题\n\n走路是一项日常活动，本文说明走路的好处与做法。\n\n"
+                       "这一段的说法与别处完全不一样。\n\n"
+                       "走路是一项日常活动，本文说明走路的好处与做法。\n\n"
+                       "走路是一项日常活动，本文说明走路的好处与做法！\n", encoding="utf-8")
+        r2 = run([CMD / "07-形式扫描.py", "重复句候选", dup])
+        out2 = r2.stdout or ""
+        ok4 = r2.returncode == 0 and "完全相同" in out2 and "近似" in out2
+        clean = root / "不重复.md"
+        clean.write_text("# 题\n\n第一句话说的是走路与呼吸的关系。\n\n"
+                         "第二句话讨论睡眠与精力的联系。\n\n第三句话讲饮水和身体状态。\n",
+                         encoding="utf-8")
+        r3 = run([CMD / "07-形式扫描.py", "重复句候选", clean])
+        ok5 = r3.returncode == 0 and "候选 0 对" in (r3.stdout or "")
+        ok = ok0 and ok1 and ok2 and ok3 and ok4 and ok5
+        return ok, f"exact={ok0} pass={ok1} fuzzy={ok2} none={ok3} dup={ok4} clean={ok5}"
+
+
+def case_jieba_candidates_v4() -> tuple[bool, str]:
+    """60 jieba 扩量词悬空与指代五型候选：只出候选；新材料写回含 量词/指代 候选行。"""
+    CMD = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口"
+    with tempfile.TemporaryDirectory(prefix="m40-jb-") as td:
+        root = Path(td)
+        sample = root / "候选样例.md"
+        sample.write_text(
+            "# 题\n\n这一条写得清楚，那一份材料齐全。\n\n"
+            "它和它都指向同一个东西。\n\n数据库与数据表都已登记。\n\n"
+            "一份材料与三处缺口都在表里。\n\n工作安排已定，于是没有前件。\n\n"
+            "这些情况都要处理。\n", encoding="utf-8")
+        r = run([CMD / "07-形式扫描.py", "量词指代候选", sample])
+        out = r.stdout or ""
+        kinds = [l for l in out.splitlines() if l.startswith("| ")]
+        ok0 = r.returncode == 0
+        ok1 = any("| 量词 | 这一条 |" in l for l in kinds)
+        ok2 = not any(l.startswith("| ") and "| 量词 |" in l
+                      and "那一份" in (l.split("|")[3] if len(l.split("|")) > 3 else "")
+                      for l in kinds)
+        ok3 = all(x in out for x in (
+            "一词多指：它", "一物多名：数据库／数据表", "一物多量：份／处",
+            "承句缺失：于是", "统称代名：这些"))
+        clean = root / "不悬空.md"
+        clean.write_text("# 题\n\n这一份材料，那一项内容，三处缺口。\n", encoding="utf-8")
+        r2 = run([CMD / "07-形式扫描.py", "量词指代候选", clean])
+        ok4 = r2.returncode == 0 and not any(
+            l.startswith("| ") and "| 量词 |" in l for l in (r2.stdout or "").splitlines())
+        struct = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"
+        tbl = root / "定稿与逐段处理表.md"
+        tbl.write_text(_blank_skeleton("D-5-11"), encoding="utf-8")
+        r3 = run([struct, "清单回填", "数字喻体", "--doc", sample, "--table", tbl])
+        body = tbl.read_text(encoding="utf-8")
+        ok5 = r3.returncode == 0 and "量词：这一条" in body
+        tbl.write_text(_blank_skeleton("D-5-11"), encoding="utf-8")
+        rep = root / "指代样例.md"
+        rep.write_text("# 题\n\n它和它都指向同一个东西。\n", encoding="utf-8")
+        r4 = run([struct, "清单回填", "单字", "--doc", rep, "--table", tbl])
+        body2 = tbl.read_text(encoding="utf-8")
+        ok6 = r4.returncode == 0 and "指代：一词多指" in body2
+        ok = ok0 and ok1 and ok2 and ok3 and ok4 and ok5 and ok6
+        return ok, f"dangling={ok1} noun_ok={ok2} five={ok3} clean={ok4} sm={ok5} dz={ok6}"
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -2537,6 +2816,10 @@ def main() -> int:
         ("54 2-4 料单逐行回查、4-6 读数回填比对与 6-2 喻体量词候选", case_material_reading_v4),
         ("55 回执雷同与空转理由模糊比对先报 WARN 候选", case_fuzzy_receipt_v4),
         ("56 批三拆项：9 条动作各有代码与 AI 子项，落点命令存在", case_attribution_split_v4),
+        ("57 语法适配层：快照样例与旧解析逐份一致，围栏内不入表", case_parse_adapter_v4),
+        ("58 缺库路径与降级：三库缺库退 2 提示，缺 rapidfuzz 降级，GBK 源件可读", case_missing_lib_and_chardet_v4),
+        ("59 引句平移定位与重复句候选：精确与近似报候选，命中与不相干不误报", case_quote_shift_duplicate_v4),
+        ("60 jieba 量词悬空与指代五型候选：只出候选，写回清单带候选行", case_jieba_candidates_v4),
     ]
     bad = 0
     for name, fn in cases:

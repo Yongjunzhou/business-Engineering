@@ -18,7 +18,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from 脚本底座 import TOOL_DIR, parse_tables, read_text, sha8  # noqa: E402
+import 语法解析  # noqa: E402
+import 相似比对  # noqa: E402
 from 核查共用 import han_count, prose_paragraphs  # noqa: E402
+from 依赖守卫 import 依赖缺失  # noqa: E402
 
 REPO = TOOL_DIR.parents[1]
 _CN = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7,
@@ -47,12 +50,11 @@ def _review_module():
 # ---------------------------------------------------------------- 表格定位与写回
 
 def _split(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    return 语法解析.split_cells(line)
 
 
 def _is_sep(line: str) -> bool:
-    cells = _split(line)
-    return bool(cells) and all(c and set(c) <= set("-: ") for c in cells)
+    return 语法解析.is_separator_line(line)
 
 
 def _c(v) -> str:
@@ -68,43 +70,11 @@ def _table_row(line: str) -> bool:
 
 
 def _section_range(lines: list[str], name: str):
-    start = level = None
-    for i, l in enumerate(lines):
-        m = re.match(r"^(#{1,6})\s+(.*?)\s*$", l)
-        if not m:
-            continue
-        if start is None:
-            if name in m.group(2):
-                start, level = i, len(m.group(1))
-        elif len(m.group(1)) <= level:
-            return start, i
-    if start is None:
-        return None
-    return start, len(lines)
+    return 语法解析.section_range_by_name(lines, name)
 
 
 def find_table(lines: list[str], header_has, section: str | None = None):
-    lo, hi = 0, len(lines)
-    if section:
-        r = _section_range(lines, section)
-        if r is None:
-            return None
-        lo, hi = r
-    i = lo
-    while i < hi:
-        if _table_row(lines[i]) and i + 1 < hi and _is_sep(lines[i + 1]):
-            header = _split(lines[i])
-            j = i + 2
-            while j < hi and _table_row(lines[j]):
-                j += 1
-            if all(any(h in hc for hc in header) for h in header_has):
-                rows = [(k, _split(lines[k])) for k in range(i + 2, j)]
-                return {"header": header, "header_idx": i, "sep_idx": i + 1,
-                        "rows": rows, "end": j}
-            i = j
-        else:
-            i += 1
-    return None
+    return 语法解析.find_table_info(lines, header_has, section=section)
 
 
 def table_dicts(tbl: dict) -> list[dict]:
@@ -154,14 +124,7 @@ def _is_fp_dict(d: dict) -> bool:
 
 def heading_map(lines: list[str]) -> dict[int, str]:
     """行号（1 起）→ 最近的上一个标题文字。"""
-    cur = ""
-    out: dict[int, str] = {}
-    for i, l in enumerate(lines, 1):
-        m = re.match(r"^(#{1,6})\s+(.*?)\s*$", l)
-        if m:
-            cur = m.group(2).strip()
-        out[i] = cur
-    return out
+    return 语法解析.heading_map(lines)
 
 
 def _default_framework(table_path: Path) -> Path | None:
@@ -365,7 +328,7 @@ def write_back_单字(doc_path, table_path, framework_path=None) -> dict:
     mod = scanner()
     hits = mod.scan_单字词性(str(doc))
     if hits is None:
-        raise RuntimeError("单字词性需要 jieba：先运行 python3 -m pip install -r 00-文档编制工具/05-实现方案/requirements.txt")
+        raise 依赖缺失("jieba")
     text = read_text(doc)
     hmap = heading_map(text.splitlines())
     fmap = load_framework_map(framework_path or _default_framework(table))
@@ -549,7 +512,7 @@ def _diff_pairs(final_paras: list[str], draft_paras: list[str]):
                 for i in avail:
                     if i in used:
                         continue
-                    r = difflib.SequenceMatcher(None, draft_paras[i], final_paras[j]).ratio()
+                    r = 相似比对.ratio(draft_paras[i], final_paras[j])
                     if r > bs:
                         best, bs = i, r
                 if best is not None and bs >= 0.45:

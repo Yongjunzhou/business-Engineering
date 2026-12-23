@@ -18,14 +18,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
-    ROOT, Table, d3_check_main, dispatch_main, ensure_utf8, find_entry_file,
-    find_process_doc, find_task_root, parse_ranges, parse_tables, read_jsonl,
-    read_text, tables,
+    ROOT, Table, d3_check_main, decode_bytes, dispatch_main, ensure_utf8,
+    find_entry_file, find_process_doc, find_task_root, parse_ranges, parse_tables,
+    read_jsonl, read_text, tables,
 )
 from 核查共用 import (  # noqa: E402
     cell_exact as _cell_exact, cells_escaped as cells,
     table_blocks as _table_blocks, table_with as _table_with,
 )
+import 检测补位  # noqa: E402
 
 _RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "01-判据参数" / "12-核查规则" / "05-证据核对.json"
 _RULES = json.loads(read_text(_RULES_FILE))
@@ -130,7 +131,9 @@ def check_row_事实句(t: Table, row: list[str], md_dir: Path, root: Path):
         seg = "\n".join(lines[a - 1:b])
         if quote in seg or norm(quote) in norm(seg):
             return "PASS", f"命中 {a}—{b}"
-    return "FAIL", f"引句不在 {ranges[0][0]}—{ranges[0][1]}"
+    cand = 检测补位.quote_shift_candidate(quote, lines, ranges)
+    tail = f"；平移候选：{cand}" if cand else ""
+    return "FAIL", f"引句不在 {ranges[0][0]}—{ranges[0][1]}{tail}"
 
 
 def _main_事实句核对() -> int:
@@ -468,7 +471,7 @@ def check_row_读据(row, header, md_dir, snapshot_dir, step_name="", events=Non
         return "FAIL", "行号不可解析（须写一个行号或起止行，不能只写章名）：%s" % spec
 
     raw = path.read_bytes()
-    data = raw.decode("utf-8", errors="replace")
+    data = decode_bytes(raw)
     if fp and HEX8_RE.match(fp):
         actual = hashlib.sha256(raw).hexdigest()[:8]
         if actual.lower() != fp.lower():
@@ -525,7 +528,9 @@ def check_row_读据(row, header, md_dir, snapshot_dir, step_name="", events=Non
             if not whole_sentence(quote, ""):
                 return "FAIL", "引句非整句：%s" % quote[:40]
             return "PASS", "命中 %d—%d（%s，空白已归一）" % (start, end, src)
-    return "FAIL", "引句不在标称行段内：%s" % quote[:40]
+    cand = 检测补位.quote_shift_candidate(quote, lines, ranges)
+    tail = "；平移候选：%s" % cand if cand else ""
+    return "FAIL", "引句不在标称行段内：%s%s" % (quote[:40], tail)
 
 
 def _main_读据核对():

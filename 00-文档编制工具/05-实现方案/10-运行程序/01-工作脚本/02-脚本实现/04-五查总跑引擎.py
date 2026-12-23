@@ -1125,9 +1125,13 @@ def 真查_run(step_dir, ctx: dict) -> list[dict]:
                                    f"指纹不符：记录 {r['fp']}，实际 {actual}",
                                    file=src.name, line=r["line"], severity=FAIL))
 
-        if not _hit(quote, read_text(snap or p).splitlines(), ranges):
+        src_lines = read_text(snap or p).splitlines()
+        if not _hit(quote, src_lines, ranges):
+            import 检测补位
+            cand = 检测补位.quote_shift_candidate(quote, src_lines, ranges)
+            tail = f"；平移候选：{cand}" if cand else ""
             out.append(finding(step, 真查_NAME, "quote_not_in_range",
-                               f"引句不在标称行段：{quote[:36]}",
+                               f"引句不在标称行段：{quote[:36]}{tail}",
                                file=src.name, line=r["line"], severity=FAIL))
 
         if quote and len(quote) >= 6 and not (bigrams(quote) & bigrams(claim)):

@@ -13,6 +13,9 @@ import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from 依赖守卫 import 依赖缺失  # noqa: E402
+
 TOOL_DIR = Path(__file__).resolve().parents[2]
 REGISTRY_REL = "20-判据资料/01-判据参数/11-命令映射/01-命令映射.json"
 
@@ -52,6 +55,9 @@ def _run_impl(tool: Path, impl_rel: str, args: list[str]) -> int:
             req = []
         rc = fn(list(args)) if req else fn()
         return int(rc) if isinstance(rc, int) else 0
+    except 依赖缺失 as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     except SystemExit as exc:
         code = exc.code
         if code is None:

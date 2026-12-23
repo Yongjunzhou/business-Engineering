@@ -15,7 +15,11 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import 语法解析  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
 RULE_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-规则集"
@@ -94,29 +98,11 @@ def _sha8_text(text: str) -> str:
 
 
 def _cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip("|").split("|")]
+    return 语法解析.split_cells(line)
 
 
 def _parse_tables_with_lines(lines: list[str]) -> list[dict]:
-    tables: list[dict] = []
-    i = 0
-    while i < len(lines):
-        line = lines[i].strip()
-        if line.startswith("|") and i + 1 < len(lines):
-            sep = lines[i + 1].strip()
-            if re.match(r"^\|[\s:\-|]+\|$", sep):
-                header = _cells(line)
-                rows: list[tuple[int, list[str]]] = []
-                j = i + 2
-                while j < len(lines) and lines[j].strip().startswith("|"):
-                    rows.append((j + 1, _cells(lines[j])))
-                    j += 1
-                tables.append({"header": header, "rows": rows,
-                               "start": i + 1, "end": j})
-                i = j
-                continue
-        i += 1
-    return tables
+    return 语法解析.parse_tables_with_lines(lines)
 
 
 def _col(header: list[str], *names: str) -> int:
@@ -343,7 +329,8 @@ def parse_rule_set(rule: str | Path, use_cache: bool = True) -> dict:
         if not mf.is_file():
             continue
         data = mf.read_bytes()
-        lines = data.decode("utf-8", errors="replace").splitlines()
+        from 依赖守卫 import decode_bytes
+        lines = decode_bytes(data).splitlines()
         readers.append((mf, data, lines))
     if not readers:
         res["errors"].append(f"规则集不存在：{p}")

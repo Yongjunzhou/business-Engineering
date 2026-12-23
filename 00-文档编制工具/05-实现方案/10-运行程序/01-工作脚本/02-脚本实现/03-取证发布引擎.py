@@ -24,6 +24,8 @@ from 脚本底座 import (  # noqa: E402
     Ledger, ensure_utf8, find_process_doc, find_task_root, new_run_id,
     parse_ranges, publish_stages, read_json_file, read_text, run_process, sha8, session_id,
 )
+from 依赖守卫 import 依赖缺失  # noqa: E402
+
 
 REPO = Path(__file__).resolve().parents[5]
 BROKER = Path(__file__).resolve().parents[1] / "01-命令入口" / "10-发布代理.py"
@@ -46,7 +48,11 @@ def main() -> int:
         print(__doc__)
         return 0 if "--help" in sys.argv else 2
     name = sys.argv.pop(1)
-    return 子命令[name]()
+    try:
+        return 子命令[name]()
+    except 依赖缺失 as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
 
 
 # -------------------------------------------------------- -------- 取引句

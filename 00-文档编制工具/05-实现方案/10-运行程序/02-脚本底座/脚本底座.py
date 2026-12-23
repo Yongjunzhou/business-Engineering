@@ -22,6 +22,10 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import 语法解析  # noqa: E402
+from 依赖守卫 import 依赖缺失, decode_bytes  # noqa: E402
+
 TOOL_DIR = Path(__file__).resolve().parents[2]
 ROOT = TOOL_DIR.parents[1]
 
@@ -100,11 +104,15 @@ def dispatch_main(usage: str, table: dict, argv: list[str] | None = None,
         fn, mode = item
     else:
         fn, mode = item, "rest"
-    if mode == "direct":
-        return fn(list(rest))
-    if mode == "prefix":
-        return run_argv(fn, [sub] + rest, default_argv0)
-    return run_argv(fn, rest, default_argv0)
+    try:
+        if mode == "direct":
+            return fn(list(rest))
+        if mode == "prefix":
+            return run_argv(fn, [sub] + rest, default_argv0)
+        return run_argv(fn, rest, default_argv0)
+    except 依赖缺失 as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
 
 
 def d3_check_main(check, *, missing: str = "文件不存在：{}") -> int:
@@ -175,12 +183,7 @@ def sha8_text(s: str) -> str:
 
 
 def _headings(text: str):
-    out = []
-    for i, line in enumerate(text.splitlines(), 1):
-        m = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
-        if m:
-            out.append((len(m.group(1)), m.group(2), i))
-    return out
+    return 语法解析.headings(text)
 
 
 def clause_sections(text: str) -> dict:
@@ -303,7 +306,8 @@ def execution_discipline_hash(model_version: str | None = None) -> str:
 
 
 def read_text(path) -> str:
-    return Path(path).read_text(encoding="utf-8", errors="replace")
+    text = decode_bytes(Path(path).read_bytes())
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def read_jsonl(path) -> list[dict]:
@@ -459,41 +463,12 @@ def run_checks(step_dir: str, mode: str = "strict",
 
 
 def split_cells(line: str) -> list[str]:
-    s = line.strip()
-    if s.startswith("|"):
-        s = s[1:]
-    if s.endswith("|"):
-        s = s[:-1]
-    parts = s.replace("\\|", "\x00").split("|")
-    return [c.replace("\x00", "|").strip() for c in parts]
+    return 语法解析.split_cells(line)
 
 
 def parse_tables(text: str) -> list[dict]:
     """把 Markdown 表格解析成 header/rows。rows 每行带原始行号。"""
-    blocks: list[list[tuple[int, str]]] = []
-    cur: list[tuple[int, str]] = []
-    for ln, line in enumerate(text.splitlines(), 1):
-        if line.lstrip().startswith("|"):
-            cur.append((ln, line))
-        elif cur:
-            blocks.append(cur)
-            cur = []
-    if cur:
-        blocks.append(cur)
-
-    out = []
-    for block in blocks:
-        if len(block) < 2:
-            continue
-        header = split_cells(block[0][1])
-        rows = []
-        for ln, line in block[1:]:
-            cells = split_cells(line)
-            if all(set(c) <= set("-: ") for c in cells):
-                continue
-            rows.append((ln, cells))
-        out.append({"header": header, "rows": rows, "line": block[0][0]})
-    return out
+    return 语法解析.parse_tables(text)
 
 
 def has_cols(table: dict, *cols: str) -> bool:
@@ -1031,18 +1006,10 @@ class Table:
 
 
 def tables(lines: list[str]) -> list[Table]:
-    """按连续竖线行切表；行号从 1 起。"""
-    out: list[Table] = []
-    block: list[tuple[int, str]] = []
-    for n, line in enumerate(lines, 1):
-        if line.lstrip().startswith("|"):
-            block.append((n, line))
-        elif block:
-            _append(out, block)
-            block = []
-    if block:
-        _append(out, block)
-    return out
+    """按 markdown-it 表与围栏外旧式竖线块切表；行号从 1 起。"""
+    return [Table(header=t["header"], rows=t["rows"],
+                  start=t["start"], end=t["end"])
+            for t in 语法解析.parse_tables_full(lines)]
 
 
 def _append(out: list[Table], block: list[tuple[int, str]]) -> None:
@@ -1060,32 +1027,17 @@ def _append(out: list[Table], block: list[tuple[int, str]]) -> None:
 
 
 def heading_level(line: str) -> int:
-    m = re.match(r"^(#{1,6})\s", line)
-    return len(m.group(1)) if m else 0
+    return 语法解析.heading_level(line)
 
 
 def find_heading(lines: list[str], prefix: str) -> int | None:
     """按行首前缀找标题，返回 0 起的下标。"""
-    prefix = prefix.strip()
-    for i, line in enumerate(lines):
-        if line.strip().startswith(prefix):
-            return i
-    return None
+    return 语法解析.find_heading(lines, prefix)
 
 
 def section_range(lines: list[str], prefix: str) -> tuple[int, int] | None:
     """返回章节的行下标区间 [start, end)，start 为标题行。"""
-    i = find_heading(lines, prefix)
-    if i is None:
-        return None
-    level = heading_level(lines[i])
-    j = i + 1
-    while j < len(lines):
-        lv = heading_level(lines[j])
-        if lv and lv <= level:
-            break
-        j += 1
-    return i, j
+    return 语法解析.section_range(lines, prefix)
 
 
 def tables_in(lines: list[str], prefix: str) -> list[Table]:

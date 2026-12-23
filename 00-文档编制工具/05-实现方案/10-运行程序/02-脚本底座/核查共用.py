@@ -8,6 +8,11 @@
 from __future__ import annotations
 
 import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import 语法解析  # noqa: E402
 
 HAN_RE = re.compile(r"[\u4e00-\u9fff]")
 
@@ -31,16 +36,8 @@ def cells_emphasis(row: str) -> list[str]:
 
 
 def table_blocks(lines):
-    """按连续竖线行切表块，逐块产出原始行列表（含表头与分隔行）。"""
-    block = []
-    for line in lines:
-        if line.lstrip().startswith("|"):
-            block.append(line)
-        elif block:
-            yield block
-            block = []
-    if block:
-        yield block
+    """按连续竖线行切表块，逐块产出原始行列表（含表头与分隔行）；围栏内不算。"""
+    yield from 语法解析.table_blocks(lines)
 
 
 def table_with(tables, *cols):

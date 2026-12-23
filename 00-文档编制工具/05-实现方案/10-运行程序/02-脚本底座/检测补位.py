@@ -8,7 +8,6 @@
 """
 from __future__ import annotations
 
-import difflib
 import json
 import re
 import subprocess
@@ -16,6 +15,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from 脚本底座 import ROOT, parse_tables, read_jsonl, read_text, sha8, split_cells
+import 相似比对
 
 REPO = ROOT
 RULES_DIR = REPO / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-规则集"
@@ -884,6 +884,114 @@ def reading_backfill_problems(doc: Path, table: Path) -> list[str]:
     return problems
 
 
+# ---------------------------------------------------------------- 引句平移定位与重复句候选
+
+def _norm_quote(s: str) -> str:
+    return re.sub(r"\s+", "", str(s or ""))
+
+
+def _whole_sentence(quote: str, source_line: str = "") -> bool:
+    q = str(quote or "").strip()
+    if not q:
+        return True
+    if q.startswith("|") and q.endswith("|"):
+        return True
+    if source_line and _norm_quote(q) == _norm_quote(str(source_line).strip()):
+        return True
+    return bool(re.search(r"[。！？；：]$", q))
+
+
+def quote_shift_candidate(quote: str, lines: list[str], ranges: list[tuple[int, int]],
+                          threshold: float = DEFAULT_FUZZY_THRESHOLD) -> str:
+    """引句不在标称行段时给行号平移候选；精确、空白归一、整句与读据核对同口径。
+
+    返回形如「第 12 行（精确）」的说明；没有候选回空串。只报候选，不改变判定。
+    """
+    q = str(quote or "").strip()
+    if not q or not lines:
+        return ""
+    claimed: set[int] = set()
+    for a, b in ranges or []:
+        for ln in range(max(1, a), min(len(lines), b) + 1):
+            claimed.add(ln)
+    nq = _norm_quote(q)
+    # 1 单行精确与空白归一
+    for ln, text in enumerate(lines, 1):
+        if ln in claimed:
+            continue
+        if q in text and _whole_sentence(q, text):
+            return f"第 {ln} 行（精确）"
+    for ln, text in enumerate(lines, 1):
+        if ln in claimed:
+            continue
+        if nq and nq in _norm_quote(text) and _whole_sentence(q, text):
+            return f"第 {ln} 行（空白归一）"
+    # 2 跨行窗口精确与空白归一（2 至 3 行）
+    for width in (2, 3):
+        for i in range(0, len(lines) - width + 1):
+            if any(ln in claimed for ln in range(i + 1, i + width + 1)):
+                continue
+            seg = "\n".join(lines[i:i + width])
+            if q in seg and _whole_sentence(q, ""):
+                return f"第 {i + 1}—{i + width} 行（精确）"
+            if nq and nq in _norm_quote(seg) and _whole_sentence(q, ""):
+                return f"第 {i + 1}—{i + width} 行（空白归一）"
+    if len(q) < 4:
+        return ""
+    # 3 近似定位：单行部分比、跨行整体比
+    best = (0.0, 0, 0)
+    for ln, text in enumerate(lines, 1):
+        score = 相似比对.partial_ratio(nq, _norm_quote(text))
+        if score > best[0]:
+            best = (score, ln, ln)
+    for width in (2, 3):
+        for i in range(0, len(lines) - width + 1):
+            seg = _norm_quote("\n".join(lines[i:i + width]))
+            score = 相似比对.ratio(nq, seg)
+            if score > best[0]:
+                best = (score, i + 1, i + width)
+    if best[0] >= threshold:
+        a, b = best[1], best[2]
+        where = f"第 {a} 行" if a == b else f"第 {a}—{b} 行"
+        return f"{where}（相似度 {best[0]:.2f}）"
+    return ""
+
+
+def duplicate_sentence_candidates(text_or_path, threshold: float = 0.9,
+                                  min_han: int = 8) -> list[dict]:
+    """重复句候选：散文句两两比对，完全相同或相似度达阈值即报，只报候选不分档。"""
+    s = read_text(text_or_path) if isinstance(text_or_path, Path) and text_or_path.is_file() else (
+        read_text(text_or_path) if isinstance(text_or_path, str) and Path(text_or_path).is_file()
+        else str(text_or_path))
+    sents: list[tuple[int, str]] = []
+    fenced = False
+    for no, line in enumerate(s.splitlines(), 1):
+        t = line.strip()
+        if t.startswith("```") or t.startswith("~~~"):
+            fenced = not fenced
+            continue
+        if fenced or not t or t.startswith(("#", "|", ">", "---")):
+            continue
+        for m in re.finditer(r"[^。！？；!?;]+[。！？；!?;]?", t):
+            sent = m.group(0).strip()
+            han = len(re.findall(r"[\u4e00-\u9fff]", sent))
+            if sent and han >= min_han:
+                sents.append((no, sent))
+    out: list[dict] = []
+    for i in range(len(sents)):
+        for j in range(i + 1, len(sents)):
+            s1, s2 = sents[i][1], sents[j][1]
+            if re.sub(r"\s+", "", s1) == re.sub(r"\s+", "", s2):
+                out.append({"line": sents[i][0], "other_line": sents[j][0],
+                            "sentence": s1, "other": s2, "ratio": 1.0, "kind": "完全相同"})
+                continue
+            r = 相似比对.ratio(s1, s2)
+            if r >= threshold:
+                out.append({"line": sents[i][0], "other_line": sents[j][0],
+                            "sentence": s1, "other": s2, "ratio": r, "kind": "近似"})
+    return out
+
+
 # ---------------------------------------------------------------- 回执雷同与空转理由模糊比对
 
 def fuzzy_clusters(values: list[str], threshold: float = DEFAULT_FUZZY_THRESHOLD) -> list[tuple[str, int, float]]:
@@ -907,7 +1015,7 @@ def fuzzy_clusters(values: list[str], threshold: float = DEFAULT_FUZZY_THRESHOLD
     for i in range(n):
         for j in range(i + 1, n):
             a, b = values[i], values[j]
-            if a == b or difflib.SequenceMatcher(None, a, b).ratio() >= threshold:
+            if a == b or 相似比对.ratio(a, b) >= threshold:
                 union(i, j)
     groups: dict[int, list[int]] = {}
     for i in range(n):
@@ -962,7 +1070,7 @@ def receipt_similarity_candidates(step_dir: Path, threshold: float = DEFAULT_FUZ
             a, b = texts[i][1], texts[j][1]
             if not a or not b:
                 continue
-            ratio = difflib.SequenceMatcher(None, a, b).ratio()
+            ratio = 相似比对.ratio(a, b)
             if ratio >= threshold:
                 out.append(f"回执雷同候选：{texts[i][0]} 与 {texts[j][0]} 相似度 {ratio:.2f}")
     return out

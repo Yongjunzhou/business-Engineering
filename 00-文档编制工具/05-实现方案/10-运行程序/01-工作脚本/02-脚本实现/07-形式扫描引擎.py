@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""形式扫描引擎：标题、扫描覆盖、停点、文风量尺、单字、对偶、列名、元信息、目的、主线、单字扫描、概念覆盖、数字名候选、命名核对。
+"""形式扫描引擎：标题、扫描覆盖、停点、文风量尺、单字、对偶、列名、元信息、目的、主线、单字扫描、概念覆盖、数字名候选、量词指代候选、重复句候选、命名核对。
 
 命令入口为 01-工作脚本/01-命令入口/07-形式扫描.py；
 本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
@@ -22,6 +22,7 @@ from 脚本底座 import (  # noqa: E402
     TOOL_DIR, d3_check_main, dispatch_main, ensure_utf8, file_scan_cli,
     parse_tables, read_text, run_process,
 )
+from 依赖守卫 import 依赖缺失  # noqa: E402
 from 核查共用 import (  # noqa: E402
     cell_exact, cells_plain as cells, han_count, han_count as han,
     prose_plain_lines, prose_paragraphs,
@@ -1616,10 +1617,69 @@ _YUTI_RE = re.compile("|".join(re.escape(x) for x in sorted(_YUTI, key=len, reve
 _LIANG = _RULES.get("量词指代候选", {})
 _PRON_C = tuple(_LIANG.get("PRON") or [])
 _MEASURE_C = str(_LIANG.get("MEASURE") or "")
+_MEASURE_SET = set(_MEASURE_C)
+_CAT_SINGLE = set(_LIANG.get("CATEGORY_SINGLE") or [])
+_CAT_PHRASE = tuple(_LIANG.get("CATEGORY_PHRASE") or [])
+_CONNECT = tuple(_LIANG.get("CONNECT") or [])
+_CAUSE = tuple(_LIANG.get("CAUSE") or [])
 _MEASURE_RE = (re.compile(
     r"(?:这|那|每|哪|某|各|一|二|两|三|四|五|六|七|八|九|十|几|半|多|数|本|该)?"
     r"[0-9一二三四五六七八九十百千万两几]*[" + re.escape(_MEASURE_C) + r"]"
     r"(?=[，。；：、！？）\s]|$)") if _MEASURE_C else None)
+_SENT_RE = re.compile(r"[^。！？；!?;]+[。！？；!?;]?")
+_DEM_RE = re.compile(r"^(?:这|那|哪|哪一|这一|那一|每|某|各|此|该)$")
+_QUANT_PREFIX_RE = re.compile(r"^[0-9一二三四五六七八九十百千万两几半多数本该这那哪每某各]*$")
+
+
+def _require_posseg():
+    pseg = _jieba_posseg()
+    if pseg is None:
+        raise 依赖缺失("jieba")
+    return pseg
+
+
+def _pos_tokens(pseg, line: str) -> list[dict]:
+    out = []
+    pos = 0
+    for w in pseg.cut(line):
+        word = str(getattr(w, "word", "") or "")
+        flag = str(getattr(w, "flag", "") or "")
+        if not word:
+            continue
+        idx = line.find(word, pos)
+        if idx < 0:
+            idx = pos
+        out.append({"word": word, "flag": flag, "start": idx, "end": idx + len(word)})
+        pos = idx + len(word)
+    return out
+
+
+def _sentence_spans(line: str) -> list[tuple[int, int, str]]:
+    out = []
+    for m in _SENT_RE.finditer(line):
+        raw = m.group(0)
+        st = raw.strip()
+        if not st:
+            continue
+        lead = len(raw) - len(raw.lstrip())
+        out.append((m.start() + lead, m.start() + lead + len(st), st))
+    return out
+
+
+def _ctx_at(line: str, start: int, end: int) -> str:
+    return line[max(0, start - 12):min(len(line), end + 12)]
+
+
+def _is_measure_token(tok: dict) -> bool:
+    w = tok["word"]
+    flag = tok["flag"]
+    if not w or len(w) > 4 or w[-1] not in _MEASURE_SET:
+        return False
+    if flag[:1] in ("q", "m"):
+        return bool(_QUANT_PREFIX_RE.fullmatch(w[:-1]))
+    if len(w) == 1:
+        return flag.startswith("n")
+    return False
 
 
 def candidates_喻体(text_or_path) -> list[tuple[int, str, str]]:
@@ -1656,11 +1716,25 @@ def _main_喻体候选() -> int:
 
 
 def candidates_量词指代(text_or_path) -> list[tuple[int, str, str, str]]:
-    """量词悬空与指代候选：返回 [(行号, 类别, 候选, 上下文)]，只报候选。"""
+    """量词悬空、指代五型候选：返回 [(行号, 类别, 候选, 上下文)]，只报候选，判留归 AI。
+
+    旧有代词与量词正则候选保留；另用 jieba 切词与词性补报：量词后面跟的不是名词即判悬空，
+    指代五型按句检出候选（一词多指、一物多名、一物多量、承句缺失、统称代名）。
+    """
+    pseg = _require_posseg()
     s = read_text(text_or_path) if isinstance(text_or_path, Path) and text_or_path.is_file() else (
         read_text(text_or_path) if isinstance(text_or_path, str) and Path(text_or_path).is_file()
         else str(text_or_path))
-    out = []
+    out: list[tuple[int, str, str, str]] = []
+    seen: set[tuple] = set()
+
+    def add(no: int, kind: str, word: str, ctx: str) -> None:
+        key = (no, kind, word, ctx)
+        if key not in seen:
+            seen.add(key)
+            out.append((no, kind, word, ctx))
+
+    prev_sentence = ""
     for no, line in prose_plain_lines(s.splitlines()):
         for p in _PRON_C:
             start = 0
@@ -1668,15 +1742,100 @@ def candidates_量词指代(text_or_path) -> list[tuple[int, str, str, str]]:
                 i = line.find(p, start)
                 if i < 0:
                     break
-                lo = max(0, i - 12)
-                hi = min(len(line), i + len(p) + 12)
-                out.append((no, "指代", p, line[lo:hi]))
+                add(no, "指代", p, _ctx_at(line, i, i + len(p)))
                 start = i + len(p)
         if _MEASURE_RE is not None:
             for m in _MEASURE_RE.finditer(line):
-                lo = max(0, m.start() - 12)
-                hi = min(len(line), m.end() + 12)
-                out.append((no, "量词", m.group(0), line[lo:hi]))
+                add(no, "量词", m.group(0), _ctx_at(line, m.start(), m.end()))
+        tokens = _pos_tokens(pseg, line)
+        # 量词悬空：jieba 认出量词，后面紧跟的 token 不是名词即报候选
+        for idx, tok in enumerate(tokens):
+            if not _is_measure_token(tok):
+                continue
+            start, end, phrase = tok["start"], tok["end"], tok["word"]
+            if idx > 0:
+                prev = tokens[idx - 1]
+                if (prev["end"] == start and _DEM_RE.match(prev["word"])
+                        and not prev["flag"].startswith("n")):
+                    phrase = line[prev["start"]:end]
+                    start = prev["start"]
+            nxt = tokens[idx + 1] if idx + 1 < len(tokens) else None
+            if (nxt is not None and nxt["start"] == end
+                    and (nxt["flag"].startswith("n") or nxt["flag"] in ("nr", "ns", "nt", "nz", "ng", "j"))):
+                continue
+            add(no, "量词", phrase, _ctx_at(line, start, end))
+        # 指代五型：逐句判候选
+        sents = _sentence_spans(line)
+        for si, (a, b, stext) in enumerate(sents):
+            stoks = [t for t in tokens if t["start"] >= a and t["end"] <= b]
+            if not stoks:
+                continue
+            # 一词多指：一句里两个以上代词
+            prons = [t for t in stoks if t["word"] in _PRON_C]
+            if len(prons) >= 2:
+                words = []
+                for t in prons:
+                    if t["word"] not in words:
+                        words.append(t["word"])
+                add(no, "指代", "一词多指：" + "、".join(words),
+                    _ctx_at(line, prons[0]["start"], prons[-1]["end"]))
+            # 一物多名：同句或近处两个名词近形，只报候选
+            nouns = [t for t in stoks if len(t["word"]) >= 2 and t["flag"].startswith("n")]
+            pair_done = False
+            for i in range(len(nouns)):
+                for j in range(i + 1, len(nouns)):
+                    w1, w2 = nouns[i]["word"], nouns[j]["word"]
+                    if w1 == w2:
+                        continue
+                    if (w1 in w2 or w2 in w1 or w1[:2] == w2[:2] or w1[-2:] == w2[-2:]):
+                        add(no, "指代", f"一物多名：{w1}／{w2}",
+                            _ctx_at(line, nouns[i]["start"], nouns[j]["end"]))
+                        pair_done = True
+                        break
+                if pair_done:
+                    break
+            # 一物多量：同句出现两个不同量词
+            mkeys = []
+            for t in stoks:
+                if _is_measure_token(t):
+                    k = t["word"][-1]
+                    if k not in mkeys:
+                        mkeys.append(k)
+            if len(mkeys) >= 2:
+                add(no, "指代", "一物多量：" + "／".join(mkeys[:3]),
+                    _ctx_at(line, stoks[0]["start"], stoks[-1]["end"]))
+            # 承句缺失：句内承接词前无原因词，且前句也无原因词
+            conn, conn_pos = None, -1
+            for c in _CONNECT:
+                i = stext.find(c)
+                if i >= 0 and (conn_pos < 0 or i < conn_pos):
+                    conn, conn_pos = c, i
+            if conn:
+                before = stext[:conn_pos].strip()
+                if before:
+                    has_cause = any(c in before for c in _CAUSE)
+                else:
+                    prev = sents[si - 1][2] if si > 0 else prev_sentence
+                    has_cause = bool(prev and any(c in prev for c in _CAUSE))
+                if not has_cause:
+                    p0 = a + conn_pos
+                    add(no, "指代", f"承句缺失：{conn}", _ctx_at(line, p0, p0 + len(conn)))
+            # 统称代名：类别词或指示类别短语
+            cat_seen: set[str] = set()
+            for t in stoks:
+                if (t["word"] in _CAT_SINGLE and t["flag"][:1] in ("r", "p", "n")
+                        and t["word"] not in cat_seen):
+                    cat_seen.add(t["word"])
+                    add(no, "指代", f"统称代名：{t['word']}",
+                        _ctx_at(line, t["start"], t["end"]))
+            for phrase in _CAT_PHRASE:
+                i = stext.find(phrase)
+                if i >= 0 and phrase not in cat_seen:
+                    cat_seen.add(phrase)
+                    p0 = a + i
+                    add(no, "指代", f"统称代名：{phrase}", _ctx_at(line, p0, p0 + len(phrase)))
+        if sents:
+            prev_sentence = sents[-1][2]
     return out
 
 
@@ -1692,6 +1851,26 @@ def _main_量词指代候选() -> int:
     print("|---|---|---|---|")
     for no, kind, word, ctx in rows:
         print(f"| {no} | {kind} | {word} | {ctx} |")
+    return 0
+
+
+def _main_重复句候选() -> int:
+    """重复句候选：散文句完全相同或近似达阈值即报；只报候选，不作判定。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser(prog="形式扫描 重复句候选")
+    ap.add_argument("file")
+    ap.add_argument("--threshold", type=float, default=0.9)
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    import 检测补位
+    rows = 检测补位.duplicate_sentence_candidates(a.file, a.threshold)
+    print(f"候选 {len(rows)} 对")
+    print("")
+    print("| 行号 | 对照行号 | 类别 | 相似度 | 句子 |")
+    print("|---|---|---|---|---|")
+    for r in rows:
+        sent = str(r["sentence"]).replace("|", "｜")
+        print(f"| {r['line']} | {r['other_line']} | {r['kind']} | {r['ratio']:.2f} | {sent} |")
     return 0
 
 
@@ -1814,6 +1993,7 @@ def main(argv: list[str] | None = None) -> int:
         "命名核对": _main_命名核对,
         "喻体候选": _main_喻体候选,
         "量词指代候选": _main_量词指代候选,
+        "重复句候选": _main_重复句候选,
         "形式关": (_main_形式关, "direct"),
         "题名版本": _main_题名版本,
     }
