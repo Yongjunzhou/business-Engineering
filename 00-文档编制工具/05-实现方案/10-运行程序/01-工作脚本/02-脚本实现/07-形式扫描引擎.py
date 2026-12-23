@@ -893,18 +893,19 @@ def _main_列名形式() -> int:
         flags = []
         if r["exempt"]:
             pass
-        elif r["chars"] > MAX_CHARS:
-            flags.append("超八"); bad += 1
-        elif r["chars"] < MIN_CHARS:
-            flags.append("不足四"); bad += 1
-        if r["paren"]:
-            flags.append("括注"); bad += 1
-        if r["digit"]:
-            flags.append("数字"); bad += 1
-        if r["pronouns"]:
-            flags.append("代词:" + "/".join(r["pronouns"])); bad += 1
-        if r["question"]:
-            flags.append("问句"); bad += 1
+        else:
+            if r["chars"] > MAX_CHARS:
+                flags.append("超八"); bad += 1
+            elif r["chars"] < MIN_CHARS:
+                flags.append("不足四"); bad += 1
+            if r["paren"]:
+                flags.append("括注"); bad += 1
+            if r["digit"]:
+                flags.append("数字"); bad += 1
+            if r["pronouns"]:
+                flags.append("代词:" + "/".join(r["pronouns"])); bad += 1
+            if r["question"]:
+                flags.append("问句"); bad += 1
         tail = ("  <== " + "；".join(flags)) if flags else ""
         print(f"{r['line']:>5} {r['col']:>3} {r['name'][:22]:24s} {r['chars']:>3} "
               f"{'Y' if r['paren'] else '-':4s} {'Y' if r['digit'] else '-':4s} "

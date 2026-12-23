@@ -261,6 +261,7 @@ def parse_rule_set(rule: str | Path, use_cache: bool = True) -> dict:
         i_acts = _col(h, "动作编号")
         i_prompt = _col(h, "提示词段")
         i_rec = _col(h, "回执落点", "回执")
+        i_nj = _col(h, "不判机械子项")
         for ln, cells in vt["rows"]:
             if not any(str(c).strip() for c in cells):
                 continue
@@ -279,7 +280,9 @@ def parse_rule_set(rule: str | Path, use_cache: bool = True) -> dict:
             res["views"][vid] = {
                 "view_id": vid, "role": cell2(i_role), "stage": cell2(i_stage),
                 "action_ids": ids, "prompt_ref": cell2(i_prompt),
-                "receipt_path": cell2(i_rec), "line": ln,
+                "receipt_path": cell2(i_rec),
+                "not_judged": (cell2(i_nj) if i_nj >= 0 else ""),
+                "line": ln,
             }
         res["view_order"] = list(res["views"])
 
@@ -411,6 +414,10 @@ def _view_core(r: dict, view: dict) -> str:
     lines.append("")
     lines.append(r["prompt_template"])
     lines.append("")
+    not_judged = str(view.get("not_judged") or "").strip()
+    if not_judged and not_judged != "—":
+        lines.append("本视图不判以下已由脚本或机械预检判的机械子项，只判语义项：" + not_judged)
+        lines.append("")
     lines.append("## 二、动作表")
     lines.append("")
     lines.extend(_action_table_lines(r, view))

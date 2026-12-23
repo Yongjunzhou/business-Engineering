@@ -781,6 +781,77 @@ def scan_hits(paths: list[Path]) -> int:
     return total
 
 
+_PLACEHOLDER_DISP = ("", "—", "-", "/", "待", "待填", "待定", "TBD", "TODO", "无")
+
+
+def _disp_done(row: dict) -> bool:
+    disp = str(row.get("处置办法") or "").strip()
+    if not disp or disp in _PLACEHOLDER_DISP or any(k in disp for k in ("待填", "待定", "TODO", "TBD")):
+        return False
+    if any(k in disp for k in ("留", "保留", "不改", "原句")):
+        return bool(str(row.get("判留理由") or "").strip()
+                    or str(row.get("词素判定") or "").strip())
+    return bool(str(row.get("改后文字") or "").strip()
+                or str(row.get("词素判定") or "").strip()
+                or str(row.get("判留理由") or "").strip())
+
+
+def _ctx_match(ctx: str, rowtext: str) -> bool:
+    a = re.sub(r"\s+", "", str(ctx or ""))
+    b = re.sub(r"\s+", "", str(rowtext or ""))
+    if not a or not b:
+        return False
+    if a in b or b in a:
+        return True
+    chunks = [a[i:i + 4] for i in range(0, max(0, len(a) - 3))]
+    return any(c and c in b for c in chunks)
+
+
+def single_char_disposition(doc: Path, table: Path) -> tuple[int, list, int, int]:
+    """核单字词性候选处置覆盖率：只核候选有处置，不核候选是否穷尽。"""
+    mod = ruler()
+    hits = mod.scan_单字词性(doc)
+    if hits is None:
+        raise RuntimeError("单字词性需要 jieba：先运行 python3 -m pip install -r 00-文档编制工具/05-实现方案/requirements.txt")
+    rows: list[dict] = []
+    for t in parse_tables(read_text(table)):
+        hdr = [str(h).strip() for h in t["header"]]
+        if any("候选字词" in h for h in hdr) and any("处置办法" in h for h in hdr):
+            for _, cells in t["rows"]:
+                if not any(str(c).strip() for c in cells):
+                    continue
+                rows.append({h: (str(cells[i]).strip() if i < len(cells) else "")
+                             for i, h in enumerate(hdr)})
+            break
+    if not rows:
+        return len(hits), [], 0, len(hits)
+    usable = [r for r in rows if _disp_done(r)]
+    used = [False] * len(usable)
+    handled = 0
+    missing = []
+    for line, word, flag, ctx in hits:
+        best, best_score = -1, -1
+        for i, r in enumerate(usable):
+            if used[i]:
+                continue
+            cand = str(r.get("候选字词") or "")
+            if word not in cand:
+                continue
+            score = 0
+            if _ctx_match(ctx, str(r.get("原句文字") or "")):
+                score += 5
+            if cand.strip() == word or cand.strip().replace("指代：", "") == word:
+                score += 2
+            if score > best_score:
+                best, best_score = i, score
+        if best >= 0:
+            used[best] = True
+            handled += 1
+        else:
+            missing.append((line, word, flag, ctx))
+    return len(hits), missing, handled, len(hits) - handled
+
+
 def read_rows(path: Path) -> list[dict]:
     lines = path.read_text(encoding="utf-8").splitlines()
     i = 0
@@ -872,7 +943,7 @@ def row_check(table: Path, source: Path, report: bool) -> int:
 
 
 def _main_覆盖核对() -> int:
-    if len(sys.argv) < 2 or sys.argv[1] not in ("逐段", "判留", "数字名", "签收", "表行"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("逐段", "判留", "数字名", "签收", "表行", "单字"):
         print(__doc__)
         return 2
     mode = sys.argv.pop(1)
@@ -881,6 +952,7 @@ def _main_覆盖核对() -> int:
     ap.add_argument("--expect", type=int, default=0)
     ap.add_argument("--scan", action="append", default=[])
     ap.add_argument("--file", default="")
+    ap.add_argument("--doc", default="")
     ap.add_argument("--source", default="")
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
@@ -889,6 +961,28 @@ def _main_覆盖核对() -> int:
     if not table.is_file():
         print(f"表不存在：{table}")
         return 2
+    if mode == "单字":
+        if not args.doc:
+            print("覆盖核对 单字要 --doc <正文文件>")
+            return 2
+        doc = Path(args.doc)
+        if not doc.is_file():
+            print(f"正文不存在：{doc}")
+            return 2
+        try:
+            total, missing, handled, undisp = single_char_disposition(doc, table)
+        except RuntimeError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        pct = (handled / total * 100.0) if total else 100.0
+        print(f"单字候选 {total} 处；已处置 {handled} 处；未处置 {undisp} 处；覆盖率 {pct:.1f}%")
+        for line, word, flag, ctx in missing[:30]:
+            print(f"未处置：L{line} {word} [{flag}] {ctx[:36]}")
+        if len(missing) > 30:
+            print(f"未处置另 {len(missing) - 30} 处未列")
+        if args.report:
+            return 0
+        return 0 if not missing else 1
     if mode == "表行":
         if not args.source:
             print("表行要 --source")

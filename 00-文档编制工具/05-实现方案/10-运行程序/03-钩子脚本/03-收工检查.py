@@ -82,23 +82,65 @@ def _stage_precheck(st: dict, step_dir: Path, step: str) -> list[str]:
             problems.append("表结构核对未过（" + spec_name + "）：\n" + detail)
     scans = [str(x) for x in (cfg.get("scans") or []) if str(x).strip()]
     if scans:
-        files = [str(p) for p in 模型30.formal_outputs(step_dir) if p.is_file()]
+        primary = [str(step_dir / str(x)) for x in (cfg.get("scan_files") or [])
+                   if (step_dir / str(x)).is_file()]
+        files = primary or [str(p) for p in 模型30.formal_outputs(step_dir) if p.is_file()]
         if not files:
             problems.append("形式扫描未跑：本步没有正式产出文件")
         else:
             for scan in scans:
-                try:
-                    r = subprocess.run(
-                        [sys.executable, str(PRECHECK_SCAN), scan, *files],
-                        capture_output=True, text=True, encoding="utf-8",
-                        errors="replace", timeout=90)
-                except Exception as exc:
-                    problems.append(f"形式扫描 {scan} 执行出错：{exc}")
-                    continue
-                if r.returncode != 0:
-                    lines = [x.strip() for x in (r.stdout or r.stderr or "").splitlines()
-                             if x.strip()]
-                    problems.append(f"形式扫描 {scan} 未过：\n" + "\n".join(lines[-8:]))
+                batches = [[f] for f in files] if scan == "列名形式" else [files]
+                for batch in batches:
+                    try:
+                        r = subprocess.run(
+                            [sys.executable, str(PRECHECK_SCAN), scan, *batch],
+                            capture_output=True, text=True, encoding="utf-8",
+                            errors="replace", timeout=90)
+                    except Exception as exc:
+                        problems.append(f"形式扫描 {scan} 执行出错：{exc}")
+                        continue
+                    if r.returncode != 0:
+                        lines = [x.strip() for x in (r.stdout or r.stderr or "").splitlines()
+                                 if x.strip()]
+                        problems.append(f"形式扫描 {scan} 未过：\n" + "\n".join(lines[-8:]))
+    for gate in (cfg.get("candidate_gates") or []):
+        gate_name = str(gate.get("scan") if isinstance(gate, dict) else gate)
+        if gate_name != "单字词性":
+            continue
+        formal = [p for p in 模型30.formal_outputs(step_dir) if p.is_file()]
+        table_p = None
+        for p in formal:
+            txt = read_text(p)
+            if "候选字词" in txt and "处置办法" in txt:
+                table_p = p
+                break
+        if table_p is None:
+            problems.append("单字候选处置门未跑：缺定稿与逐段处理表的单字与量词指代清单")
+            continue
+        docs = []
+        try:
+            docs = [Path(x) for x in 模型30.deliverable_targets(st) if Path(x).is_file()]
+        except Exception:
+            docs = []
+        if not docs:
+            cands = [p for p in formal if p != table_p]
+            pref = [p for p in cands if "正文" in p.name or "定稿" in p.name]
+            docs = pref[:1] or cands[:1]
+        if not docs:
+            problems.append("单字候选处置门未跑：缺正文文件")
+            continue
+        try:
+            r = subprocess.run(
+                [sys.executable, str(PRECHECK_STRUCT), "覆盖核对", "单字",
+                 "--doc", str(docs[0]), "--table", str(table_p)],
+                capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=120)
+        except Exception as exc:
+            problems.append(f"单字候选处置门执行出错：{exc}")
+            continue
+        if r.returncode != 0:
+            lines = [x.strip() for x in (r.stdout or r.stderr or "").splitlines() if x.strip()]
+            problems.append("单字候选处置门未过（有候选未处置）：\n" + "\n".join(lines[:8]))
     return problems
 
 

@@ -1620,6 +1620,93 @@ def case_final_recheck_fingerprint_v4() -> tuple[bool, str]:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def case_precheck_expanded_v4() -> tuple[bool, str]:
+    """37 阶段预检扩充：模板骨架新扫描正样过，列名超长与元信息并段负样被拦。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("hook03_px", str(HOOK03))
+    mod = _iu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    st = {"model_version": "4.0", "profile": "doc-authoring",
+          "stage_precheck": True, "current_step": "1"}
+    with tempfile.TemporaryDirectory(prefix="m40-pre2-") as td:
+        sd = Path(td) / "1"
+        sd.mkdir()
+        (sd / "生成说明.md").write_text(_template_skeleton("D-5-2"), encoding="utf-8")
+        (sd / "审查拆分方案.md").write_text(_template_skeleton("D-5-5"), encoding="utf-8")
+        out = _template_skeleton("D-5-6")
+        (sd / "题旨与依据.md").write_text(out, encoding="utf-8")
+        p0 = mod._stage_precheck(st, sd, "1")
+        ok0 = p0 == []
+        bad_col = out + "\n| 这一栏名字特别长不合格 | 测试 |\n|---|---|\n| 值 | 值 |\n"
+        (sd / "题旨与依据.md").write_text(bad_col, encoding="utf-8")
+        p1 = mod._stage_precheck(st, sd, "1")
+        ok1 = any("列名形式" in x for x in p1)
+        bad_meta = out.replace("# 题旨与依据\n\n", "# 题旨与依据\n\n> 第一段说明文字。\n> 第二段说明文字。\n\n", 1)
+        (sd / "题旨与依据.md").write_text(bad_meta, encoding="utf-8")
+        p2 = mod._stage_precheck(st, sd, "1")
+        ok2 = any("元信息形式" in x for x in p2)
+        return ok0 and ok1 and ok2, f"正={p0[:1]} 列名={p1[:1]} 元信息={p2[:1]}"
+
+
+def case_single_char_gate_v4() -> tuple[bool, str]:
+    """38 单字候选处置门：候选逐处有处置则过，缺处置或未填处置被拦并报覆盖率。"""
+    with tempfile.TemporaryDirectory(prefix="m40-dz-") as td:
+        d = Path(td)
+        doc = d / "正文.md"
+        doc.write_text("本报告列出鞋与脚。\n", encoding="utf-8")
+        tbl = d / "定稿与逐段处理表.md"
+        head = ("| 项目编号 | 行号 | 候选字词 | 原句文字 | 词素判定 | 处置办法 | 改后文字 | 判留理由 |\n"
+                "|---|---|---|---|---|---|---|---|\n")
+        row_xie = "| DZ-01 | L1 | 鞋 | 本报告列出鞋与脚。 | 名词 | 保留 | 原句 | 成词名词 |\n"
+        row_jiao = "| DZ-02 | L1 | 脚 | 本报告列出鞋与脚。 | 名词 | 保留 | 原句 | 成词名词 |\n"
+        tbl.write_text(head + row_xie + row_jiao, encoding="utf-8")
+        cmd = [TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py",
+               "覆盖核对", "单字", "--doc", str(doc), "--table", str(tbl)]
+        r0 = run(cmd)
+        ok0 = r0.returncode == 0 and "覆盖率 100.0%" in (r0.stdout or "")
+        tbl.write_text(head + row_xie, encoding="utf-8")
+        r1 = run(cmd)
+        ok1 = r1.returncode == 1 and "未处置 1 处" in (r1.stdout or "") and "覆盖率 50.0%" in (r1.stdout or "")
+        tbl.write_text(head + row_xie + "| DZ-02 | L1 | 脚 | 本报告列出鞋与脚。 | 名词 |  |  |  |\n",
+                       encoding="utf-8")
+        r2 = run(cmd)
+        ok2 = r2.returncode == 1 and "覆盖率 50.0%" in (r2.stdout or "")
+        r3 = run(cmd + ["--report"])
+        ok3 = r3.returncode == 0
+        return ok0 and ok1 and ok2 and ok3, f"rc={r0.returncode}/{r1.returncode}/{r2.returncode}/{r3.returncode}"
+
+
+def case_judge_attribution_v4() -> tuple[bool, str]:
+    """39 判据归属表与视图裁剪：01/02/03 动作逐条有归属，机械子项在视图标明不判。"""
+    sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+    import 规则集视图
+    p = (TOOL / "20-判据资料" / "01-判据参数" / "09-规则归属" / "03-判据归属表.json")
+    if not p.is_file():
+        return False, "缺判据归属表"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rows = {r.get("动作编号"): r for r in d.get("rows") or []}
+    expected = set()
+    for rid in ("01", "02", "03"):
+        expected.update(规则集视图.parse_rule_set(rid).get("action_order") or [])
+    layers = set(d.get("layers") or [])
+    ok_ids = set(rows) == expected
+    ok_layers = layers == {"代码", "AI", "人签"} and all(
+        r.get("层") in layers for r in rows.values())
+    mixed_ok = all(
+        r.get("子项") and all(s.get("层") in layers for s in r["子项"])
+        for r in rows.values() if r.get("子项"))
+    has_mixed = any(r.get("子项") and any(s.get("层") == "代码" for s in r["子项"])
+                    for r in rows.values())
+    trim = d.get("view_trim") or {}
+    ok_trim = all(v in trim for v in ("01-R1a", "01-R1b", "01-R1c", "01-R1d", "01-R1e", "03-R1c"))
+    r01 = 规则集视图.parse_rule_set("01")
+    nj = str((r01.get("views") or {}).get("01-R1b", {}).get("not_judged") or "")
+    block = 规则集视图.render_prompt_block("01", "01-R1b")
+    ok_view = ("01-11" in nj) and ("不判" in block) and ("单字词性" in block)
+    return (ok_ids and ok_layers and mixed_ok and has_mixed and ok_trim and ok_view,
+            f"ids={len(rows)}/{len(expected)} layers={ok_layers} mixed={has_mixed} trim={ok_trim} view={ok_view}")
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -1658,6 +1745,9 @@ def main() -> int:
         ("34 必改未复核不过步：待复核缺 R2 回执被拦，复核已清零后过步", case_narrow_recheck_v4),
         ("35 读者缺口无授权不过步：缺真读者无授权被拦，豁免授权后过步", case_reader_gap_gate_v4),
         ("36 过程末必改复核：缺 R2 不闭合，已清零闭合，复核后改稿指纹不符不闭合", case_final_recheck_fingerprint_v4),
+        ("37 阶段预检扩充：模板骨架新扫描正样过，列名超长与元信息并段被拦", case_precheck_expanded_v4),
+        ("38 单字候选处置门：候选有处置则过，缺处置或未填被拦并报覆盖率", case_single_char_gate_v4),
+        ("39 判据归属表与视图裁剪：01/02/03 动作逐条有归属，机械子项标明不判", case_judge_attribution_v4),
     ]
     bad = 0
     for name, fn in cases:
