@@ -92,7 +92,7 @@
 - [定案：第三章成表](ch2-ch3-tabling-2026-09-18.md) — 图3-1＋表3-1/3-2
 - [挂账：01 相关方需求重建](pending-01-align-to-94.md) — 按 94 §2.1.1
 - [SKILL 第一章三条判据](skill-guide-ch1-writing-criteria.md) — 三问
-- [三形态定案](chain-form-three-tiers-naming.md) — 框架/概要/定义- [反馈：变更记录简洁](feedback-changelog-concise.md) — 一行一条
+- [三形态定案](chain-form-three-tiers-naming.md) — 框架/概要/定义- [反馈：变更记录简洁](feedback-changelog-concise.md) — 一行一条；2026-12-23 定：版本记录只写起止时间与版本号，起止时间含文件名更改，全文档适用
 - [反馈：读据须可复现](feedback-reading-record-verification.md) — 过 09 号脚本
 - [作业指南增补读据与事实句表](general-guide-readlog-amendment.md) — 指纹 `b5dc46dd`
 - [反馈：风格范例不复述规则集](feedback-style-example-no-rule-pointers.md)

@@ -65,7 +65,7 @@ def make_root(active: bool = False) -> Path:
         qline_text = glines[qline - 1]
         qspan = f"{h53}-{h55 - 1}"
         gfp = hashlib.sha256(guide_path.read_bytes()).hexdigest()[:8]
-        wpath = REPO / "00-文档编制工具" / "05-实现方案/20-判据资料/03-规则集" / "01-规则集-文风优化.md"
+        wpath = REPO / "00-文档编制工具" / "05-实现方案/20-判据资料/03-规则集" / "01-规则集-文风与表达.md"
         wfp = hashlib.sha256(wpath.read_bytes()).hexdigest()[:8]
         wlines = wpath.read_text(encoding="utf-8").splitlines()
         w134 = next(i for i, ln in enumerate(wlines, 1)
@@ -74,13 +74,25 @@ def make_root(active: bool = False) -> Path:
                     if "本节管词层，要在全篇一次扫净。" in ln)
         h81 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 7.1 机械核对"))
         h88 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("## 8 异常与记录"))
-        rpath = REPO / "00-文档编制工具" / "05-实现方案/20-判据资料/03-规则集" / "03-规则集-代理审查.md"
+        rpath = REPO / "00-文档编制工具" / "05-实现方案/20-判据资料/03-规则集" / "03-规则集-过程与依据.md"
         rlines = rpath.read_text(encoding="utf-8").splitlines()
         rfp = hashlib.sha256(rpath.read_bytes()).hexdigest()[:8]
         r3 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 3 "))
         rpart2 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 第二部分"))
         q81 = glines[h81 - 1].strip()
         q03 = rlines[r3 - 1].strip()
+        cont_path = REPO / "00-文档编制工具" / "05-实现方案/20-判据资料/03-规则集" / "04-规则集-内容与边界.md"
+        clines = cont_path.read_text(encoding="utf-8").splitlines()
+        cfp = hashlib.sha256(cont_path.read_bytes()).hexdigest()[:8]
+        c5 = next(i for i, ln in enumerate(clines, 1) if ln.startswith("## 5 内容与数字"))
+        c7 = next(i for i, ln in enumerate(clines, 1) if ln.startswith("## 7 发现与记录"))
+        c5body = next(clines[i].strip() for i in range(c5, len(clines)) if clines[i].strip() and not clines[i].lstrip().startswith("#"))
+        det_path = REPO / "00-文档编制工具" / "05-实现方案/20-判据资料/03-规则集" / "05-规则集-检测与组织.md"
+        dlines = det_path.read_text(encoding="utf-8").splitlines()
+        dfp = hashlib.sha256(det_path.read_bytes()).hexdigest()[:8]
+        d11 = next(i for i, ln in enumerate(dlines, 1) if ln.startswith("## 11 审查组织"))
+        d12end = next(i for i, ln in enumerate(dlines, 1) if ln.startswith("## 第二部分"))
+        d11body = next(dlines[i].strip() for i in range(d11, len(dlines)) if dlines[i].strip() and not dlines[i].lstrip().startswith("#"))
         d1.write_text(
             "# 研读记录\n\n> 质量等级：一般\n\n"
             "| 项目编号 | 十一项名称 | 六项分组 | 落实位置 | 齐备情况 |\n"
@@ -123,16 +135,20 @@ def make_root(active: bool = False) -> Path:
             "|---|---|---|---|---|---|---|---|\n"
             f"| Q-01 | 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | {gline} | "
             f"{gfp} | r1 | 10:00 | 10:00 | {gline_text} |\n"
-            f"| Q-02 | 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md | {w134} | {wfp} | "
+            f"| Q-02 | 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风与表达.md | {w134} | {wfp} | "
             "r2 | 10:00 | 10:00 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
-            f"| Q-03 | 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md | {w261} | {wfp} | "
+            f"| Q-03 | 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风与表达.md | {w261} | {wfp} | "
             "r3 | 10:00 | 10:00 | 本节管词层，要在全篇一次扫净。 |\n"
             f"| Q-04 | 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | {qspan} | "
             f"{gfp} | r4 | 10:00 | 10:00 | {qline_text} |\n"
             f"| Q-05 | 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | {h81}-{h88 - 1} | "
             f"{gfp} | r5 | 10:00 | 10:00 | {q81} |\n"
-            f"| Q-06 | 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/03-规则集-代理审查.md | {r3}-{rpart2 - 1} | "
-            f"{rfp} | r6 | 10:00 | 10:00 | {q03} |\n",
+            f"| Q-06 | 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/03-规则集-过程与依据.md | {r3}-{rpart2 - 1} | "
+            f"{rfp} | r6 | 10:00 | 10:00 | {q03} |\n"
+            f"| Q-07 | 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/04-规则集-内容与边界.md | {c5}-{c7 - 1} | "
+            f"{cfp} | r7 | 10:00 | 10:00 | {c5body} |\n"
+            f"| Q-08 | 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/05-规则集-检测与组织.md | {d11}-{d12end - 1} | "
+            f"{dfp} | r8 | 10:00 | 10:00 | {d11body} |\n",
             encoding="utf-8")
         (step / "D-1-2-计划清单-4.4.md").write_text(
             "# 执行计划\n\n"
@@ -191,12 +207,12 @@ def make_root(active: bool = False) -> Path:
              "quote": gline_text,
              "ts": "2026-01-01 09:58:00"},
             {"event": "read", "step": "4.4", "read_id": "r2",
-             "file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md",
+             "file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风与表达.md",
              "lines": str(w134), "intent": "写作前研读", "fp": wfp,
              "quote": "一条一行：左边写原来长什么样，右边写改成什么。",
              "ts": "2026-01-01 09:58:01"},
             {"event": "read", "step": "4.4", "read_id": "r3",
-             "file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md",
+             "file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风与表达.md",
              "lines": str(w261), "intent": "写作前研读", "fp": wfp,
              "quote": "本节管词层，要在全篇一次扫净。",
              "ts": "2026-01-01 09:58:02"},
@@ -210,9 +226,17 @@ def make_root(active: bool = False) -> Path:
              "lines": f"{h81}-{h88 - 1}", "intent": "写作前研读", "fp": gfp,
              "quote": q81, "ts": "2026-01-01 09:58:04"},
             {"event": "read", "step": "4.4", "read_id": "r6",
-             "file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/03-规则集-代理审查.md",
+             "file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/03-规则集-过程与依据.md",
              "lines": f"{r3}-{rpart2 - 1}", "intent": "写作前研读", "fp": rfp,
              "quote": q03, "ts": "2026-01-01 09:58:05"},
+            {"event": "read", "step": "4.4", "read_id": "r7",
+             "file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/04-规则集-内容与边界.md",
+             "lines": f"{c5}-{c7 - 1}", "intent": "写作前研读", "fp": cfp,
+             "quote": c5body, "ts": "2026-01-01 09:58:06"},
+            {"event": "read", "step": "4.4", "read_id": "r8",
+             "file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/05-规则集-检测与组织.md",
+             "lines": f"{d11}-{d12end - 1}", "intent": "写作前研读", "fp": dfp,
+             "quote": d11body, "ts": "2026-01-01 09:58:07"},
         ]
         pubs = [{
             "event": "publish", "step": "4.4", "out": str(step / n),

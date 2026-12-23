@@ -1219,8 +1219,12 @@ def case_view_reading_rules() -> tuple[bool, str]:
     rr = reg.get("review_rules") or {}
     want = [{"file": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
              "clauses": "7.1、7.2、7.3、7.7"},
-            {"file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/03-规则集-代理审查.md",
-             "clauses": "§3 至 §6、§11、§12"}]
+            {"file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/03-规则集-过程与依据.md",
+             "clauses": "§3、§4"},
+            {"file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/04-规则集-内容与边界.md",
+             "clauses": "§5、§6"},
+            {"file": "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/05-规则集-检测与组织.md",
+             "clauses": "§11、§12"}]
     oks = []
     for lvl in ("一般", "合格", "良好", "优秀", "优加"):
         got = (rr.get(lvl) or {}).get("clauses") or []
@@ -1236,7 +1240,7 @@ def case_view_reading_rules() -> tuple[bool, str]:
         for s in steps:
             rs = s.get("required_reading") or []
             paths = [(str(x.get("path")), str(x.get("purpose") or "")) for x in rs]
-            has03 = all(any("03-规则集-代理审查.md" in p and f"§{k}" in z for p, z in paths) for k in ("3", "4", "5", "6", "11", "12"))
+            has03 = all(any(("过程与依据.md" in p and f"§{k}" in z) or ("内容与边界.md" in p and f"§{k}" in z) or ("检测与组织.md" in p and f"§{k}" in z) for p, z in paths) for k in ("3", "4", "5", "6", "11", "12"))
             has00 = all(any(f"15-判据摘录/00-文档编制作业指南/7.{k}.md" in p and f"§7.{k}" in z
                             for p, z in paths) for k in ("1", "2", "3"))
             has00 = has00 and any("15-判据摘录/00-文档编制作业指南/7.7.md" in p

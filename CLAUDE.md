@@ -111,7 +111,7 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 - [架构基础概念与方法 v3.0](20-eos-eng/00-generalspec/07-generalspec-architecture-fundamentals.pdf) — 八章+两附录：系统/架构/架构决策/架构视图的定义与原理、设计链四层决策全景、业务架构实践
 - [EOS 流水线系统设计规范 v2.5](20-eos-eng/20-pl4eos/00-pl4eos-spec/01-pl4eos-spec-sysdev.md) — EOS 产品特有设计规则（平台链/业务链、三层工作层面、端到端业务框架）+ 四种设计模式
 - [元流水线系统设计规范 v1.0（精简版）](20-eos-eng/10-pl4pl/00-pl4pl-spec/01-pl4pl-spec-sysdev.md)
-- [防偷懒规则集 v1.0](00-文档编制工具/05-实现方案/20-判据资料/03-规则集/04-规则集-防偷懒.md) — 四类偷懒、子类映射、检出矩阵、三层要求与失效处置；供指南手册、实现方案与确认人共同遵循
+- [防偷懒规则集 v1.0](00-文档编制工具/05-实现方案/20-判据资料/03-规则集/05-规则集-检测与组织.md) — 四类偷懒、子类映射、检出矩阵、三层要求与失效处置；供指南手册、实现方案与确认人共同遵循
 
 元流水线的操作规程（任务定义）位于 `20-eos-eng/10-pl4pl/10-pl4pl-subpd-sysdev/` 各 Skill 目录下；EOS 流水线的任务定义位于 `20-eos-eng/20-pl4eos/10-pl4eos-subpd-sysdev/` 各 Skill 目录下。
 
@@ -176,6 +176,7 @@ AOS 是一个**业务工程化项目集**：为各类业务建立基于 AI 的�
 - 版本号格式：`v[主版本].[次版本]`
 - 中文为主体语言，术语附英文对照
 - **写作规则适用所有文档**：括号只放指针不放内容、交叉引用不作主干谓语、正文只写"现在是什么"（不写历史与待办）——详见 [00-doc-conventions §8.9~§8.10](20-eos-eng/00-generalspec/00-doc-conventions.md)
+- **版本记录只写起止时间与版本号**：起止时间包括文件名更改；对所有文档有效（2026-12-23 用户定）。
 - **PDF 转换统一使用 [.ai-agent/tools/md2pdf](.ai-agent/tools/md2pdf/md2pdf.js)**：`node .ai-agent/tools/md2pdf/md2pdf.js <md路径> [输出.pdf]`（marked + puppeteer 渲染，支持 Mermaid 图表，默认输出与源文件同名 .pdf；2026-09-03 用户定，后续所有 md→PDF 转换按此方式进行）
 
 ---

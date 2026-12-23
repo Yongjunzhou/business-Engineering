@@ -619,14 +619,14 @@ def check_rule_coverage() -> bool:
              f"{gfp} | r4 | {glines[qline - 1]} |\n")
     hr1 = next(i for i, ln in enumerate(glines, 1) if ln.startswith("### 7.1 机械核对"))
     hr_end = next(i for i, ln in enumerate(glines, 1) if ln.startswith("## 8 异常与记录"))
-    rpath = TOOL / "20-判据资料" / "03-规则集" / "03-规则集-代理审查.md"
+    rpath = TOOL / "20-判据资料" / "03-规则集" / "03-规则集-过程与依据.md"
     rlines = rpath.read_text(encoding="utf-8").splitlines()
     r3 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 3 "))
     rpart2 = next(i for i, ln in enumerate(rlines, 1) if ln.startswith("## 第二部分"))
     rfp = hashlib.sha256(rpath.read_bytes()).hexdigest()[:8]
     review = (f"| 00-文档编制工具/02-系统需求/00-文档编制作业指南.md | {hr1}-{hr_end - 1} | "
               f"{gfp} | r4 | 审查规则 7.1 至 7.3、7.7 读据。 |\n"
-              f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/03-规则集-代理审查.md | {r3}-{rpart2 - 1} | "
+              f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/03-规则集-过程与依据.md | {r3}-{rpart2 - 1} | "
               f"{rfp} | r4 | 审查规则 03 号 §3 至 §6、§11、§12 读据。 |\n")
     d1.write_text(audit + head + guide + review, encoding="utf-8")
     (step / "D-1-2-计划清单-4.4.md").write_text(
@@ -640,13 +640,25 @@ def check_rule_coverage() -> bool:
         "本步判据 | r1 |\n", encoding="utf-8")
     r_bad = run([str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"), "承重件核对",
                  "--task-root", str(tmp), "--step-dir", str(step)])
-    spath = TOOL / "20-判据资料" / "03-规则集" / "01-规则集-文风优化.md"
+    spath = TOOL / "20-判据资料" / "03-规则集" / "01-规则集-文风与表达.md"
     sfp = hashlib.sha256(spath.read_bytes()).hexdigest()[:8]
-    style = (f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md | 139 | {sfp} | "
+    style = (f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风与表达.md | 142 | {sfp} | "
              "r2 | 一条一行：左边写原来长什么样，右边写改成什么。 |\n"
-             f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md | 266 | {sfp} | "
+             f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风与表达.md | 269 | {sfp} | "
              "r3 | 本节管词层，要在全篇一次扫净。 |\n")
-    d1.write_text(audit + head + guide + review + style, encoding="utf-8")
+    cpath = TOOL / "20-判据资料" / "03-规则集" / "04-规则集-内容与边界.md"
+    cl = cpath.read_text(encoding="utf-8").splitlines()
+    cfp = hashlib.sha256(cpath.read_bytes()).hexdigest()[:8]
+    c5 = next(i for i, ln in enumerate(cl, 1) if ln.startswith("## 5 内容与数字"))
+    c7 = next(i for i, ln in enumerate(cl, 1) if ln.startswith("## 7 发现与记录"))
+    dpath = TOOL / "20-判据资料" / "03-规则集" / "05-规则集-检测与组织.md"
+    dl = dpath.read_text(encoding="utf-8").splitlines()
+    dfp = hashlib.sha256(dpath.read_bytes()).hexdigest()[:8]
+    d11 = next(i for i, ln in enumerate(dl, 1) if ln.startswith("## 11 审查组织"))
+    d12 = next(i for i, ln in enumerate(dl, 1) if ln.startswith("## 第二部分"))
+    extra = (f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/04-规则集-内容与边界.md | {c5}-{c7 - 1} | {cfp} | r5 | {cl[c5 - 1]} |\n"
+             f"| 00-文档编制工具/05-实现方案/20-判据资料/03-规则集/05-规则集-检测与组织.md | {d11}-{d12 - 1} | {dfp} | r6 | {dl[d11 - 1]} |\n")
+    d1.write_text(audit + head + guide + review + style + extra, encoding="utf-8")
     r_ok = run([str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"), "承重件核对",
                 "--task-root", str(tmp), "--step-dir", str(step)])
     return (r_bad.returncode == 1 and "规则件未读" in (r_bad.stdout or "")

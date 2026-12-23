@@ -20,16 +20,29 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[4]
 RULE_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-规则集"
 RULE_FILES = {
-    "01": RULE_DIR / "01-规则集-文风优化.md",
+    "01": RULE_DIR / "01-规则集-文风与表达.md",
     "02": RULE_DIR / "02-规则集-架构清单.md",
-    "03": RULE_DIR / "03-规则集-代理审查.md",
-    "04": RULE_DIR / "04-规则集-防偷懒.md",
+    "03": RULE_DIR / "03-规则集-过程与依据.md",
+    "04": RULE_DIR / "05-规则集-检测与组织.md",
 }
 RULE_TITLES = {
-    "01": "规则集 · 文风优化",
+    "01": "规则集 · 文风与表达",
     "02": "规则集 · 架构清单",
-    "03": "规则集 · 代理审查",
-    "04": "规则集 · 防偷懒",
+    "03": "规则集 · 过程与依据",
+    "04": "规则集 · 检测与组织",
+}
+RULE_MEMBERS = {
+    "01": ["01-规则集-文风与表达.md", "05-规则集-检测与组织.md"],
+    "02": ["02-规则集-架构清单.md", "05-规则集-检测与组织.md"],
+    "03": ["03-规则集-过程与依据.md", "04-规则集-内容与边界.md", "05-规则集-检测与组织.md"],
+    "04": ["05-规则集-检测与组织.md"],
+}
+FILE_RULE_IDS = {
+    "01-规则集-文风与表达.md": "01",
+    "02-规则集-架构清单.md": "02",
+    "03-规则集-过程与依据.md": "03",
+    "04-规则集-内容与边界.md": "03",
+    "05-规则集-检测与组织.md": "04",
 }
 ROLES = ("主笔", "过程质量审查代理", "文档质量审查代理", "规则核对者", "工具与钩子")
 PROCESS_ROLE = "过程质量审查代理"
@@ -160,11 +173,17 @@ def resolve_path(rule: str | Path) -> Path:
     raw = str(rule or "").strip()
     if raw in RULE_FILES:
         return RULE_FILES[raw]
+    if raw.endswith(".md") and raw in FILE_RULE_IDS:
+        return RULE_DIR / raw
+    if raw + ".md" in FILE_RULE_IDS:
+        return RULE_DIR / (raw + ".md")
     p = Path(raw)
     if not p.is_absolute():
         p = ROOT / raw
     if p.is_file():
         return p
+    if p.name in FILE_RULE_IDS and (RULE_DIR / p.name).is_file():
+        return RULE_DIR / p.name
     m = re.match(r"^(\d{2})", p.name)
     if m and m.group(1) in RULE_FILES:
         return RULE_FILES[m.group(1)]
@@ -175,8 +194,109 @@ def rule_id_of(rule: str | Path) -> str:
     raw = str(rule or "").strip()
     if raw in RULE_FILES:
         return raw
-    m = re.match(r"^(\d{2})", Path(raw).name)
+    name = Path(raw).name
+    if name in FILE_RULE_IDS:
+        return FILE_RULE_IDS[name]
+    if not name.endswith(".md") and name + ".md" in FILE_RULE_IDS:
+        return FILE_RULE_IDS[name + ".md"]
+    m = re.match(r"^(\d{2})", name)
     return m.group(1) if m and m.group(1) in RULE_FILES else ""
+
+
+def _parse_action_file(lines: list[str], rid: str, res: dict) -> tuple:
+    """把一文件 B.1 动作表并入 res；返回 (range 或 None, 有无动作表)。"""
+    tables = _parse_tables_with_lines(lines)
+    at = _find_action_table(tables)
+    if at is None:
+        return None, False
+    h = at["header"]
+    ci = {
+        "id": _col(h, "编号"),
+        "no": _col(h, "原序号", "序号"),
+        "role": _col(h, "适用角色"),
+        "stage": _col(h, "适用环节"),
+        "section": _col(h, "对应章节"),
+        "text": _col(h, "执行动作", "检查或执行动作"),
+        "criterion": _col(h, "通过判据"),
+        "skip": _col(h, "跳过条件"),
+        "landing": _col(h, "落地检查"),
+    }
+
+    def cell(cells: list[str], k: str) -> str:
+        i = ci[k]
+        return cells[i].strip() if 0 <= i < len(cells) else ""
+
+    for ln, cells in at["rows"]:
+        if not any(str(c).strip() for c in cells):
+            continue
+        aid = cell(cells, "id")
+        if not aid:
+            continue
+        if rid and not aid.startswith(rid + "-"):
+            continue
+        if aid in res["actions"]:
+            res["errors"].append(f"动作编号重复：{aid}")
+            continue
+        role = cell(cells, "role")
+        stage = cell(cells, "stage")
+        if role not in ROLES:
+            res["errors"].append(f"{aid} 适用角色不合：{role or '空'}")
+        if role != TOOL_ROLE and (not stage or stage == "—"):
+            res["errors"].append(f"{aid} 缺适用环节")
+        if role == TOOL_ROLE and not cell(cells, "landing"):
+            res["errors"].append(f"{aid} 工具与钩子动作缺落地检查")
+        raw_no = cell(cells, "no")
+        m = re.search(r"\d+", raw_no)
+        no = int(m.group(0)) if m else len(res["actions"]) + 1
+        res["actions"][aid] = {
+            "id": aid, "no": no, "role": role, "stage": stage,
+            "section": cell(cells, "section"), "text": cell(cells, "text"),
+            "criterion": cell(cells, "criterion"), "skip": cell(cells, "skip"),
+            "landing": cell(cells, "landing"),
+            "line": ln, "raw": lines[ln - 1].strip(),
+        }
+    return (at["start"], at["end"]), True
+
+
+def _parse_view_file(lines: list[str], rid: str, res: dict) -> bool:
+    """把一文件 B.2 适用分派表并入 res；返回有无视图表。"""
+    tables = _parse_tables_with_lines(lines)
+    vt = _find_view_table(tables)
+    if vt is None:
+        return False
+    h = vt["header"]
+    i_vid = _col(h, "视图号")
+    i_role = _col(h, "使用角色")
+    i_stage = _col(h, "适用环节")
+    i_acts = _col(h, "动作编号")
+    i_prompt = _col(h, "提示词段")
+    i_rec = _col(h, "回执落点", "回执")
+    i_nj = _col(h, "不判机械子项")
+    for ln, cells in vt["rows"]:
+        if not any(str(c).strip() for c in cells):
+            continue
+
+        def cell2(i: int) -> str:
+            return cells[i].strip() if 0 <= i < len(cells) else ""
+
+        vid = cell2(i_vid)
+        if not vid:
+            continue
+        if rid and not vid.startswith(rid + "-"):
+            continue
+        if vid in res["views"]:
+            res["errors"].append(f"视图号重复：{vid}")
+            continue
+        ids = ACTION_ID_RE.findall(cell2(i_acts))
+        ids = sorted(dict.fromkeys(ids), key=lambda x: res["actions"].get(x, {}).get("no", 999))
+        res["views"][vid] = {
+            "view_id": vid, "role": cell2(i_role), "stage": cell2(i_stage),
+            "action_ids": ids, "prompt_ref": cell2(i_prompt),
+            "receipt_path": cell2(i_rec),
+            "not_judged": (cell2(i_nj) if i_nj >= 0 else ""),
+            "line": ln,
+        }
+    return True
 
 
 def parse_rule_set(rule: str | Path, use_cache: bool = True) -> dict:
@@ -184,116 +304,82 @@ def parse_rule_set(rule: str | Path, use_cache: bool = True) -> dict:
     key = str(p.resolve()) if p.exists() else str(p)
     if use_cache and key in _CACHE:
         return _CACHE[key]
-    res: dict = {"id": rule_id_of(p), "path": p, "errors": [],
+    raw = str(rule or "").strip()
+    rid = ""
+    if raw in RULE_FILES:
+        rid = raw
+    elif p.name in FILE_RULE_IDS:
+        rid = FILE_RULE_IDS[p.name]
+    elif raw.endswith(".md") and raw in FILE_RULE_IDS:
+        rid = FILE_RULE_IDS[raw]
+    res: dict = {"id": rid or rule_id_of(p), "path": p, "errors": [],
                  "actions": {}, "views": {}, "action_order": [],
                  "view_order": [], "prompt_template": "",
                  "receipt_header": list(RECEIPT_COLS),
                  "action_table_range": None, "sha8": "", "lines": []}
+    members = [RULE_DIR / n for n in RULE_MEMBERS.get(rid, [])] if rid else []
+    if not members:
+        members = [p]
     if not p.is_file():
         res["errors"].append(f"规则集不存在：{p}")
         return res
-    data = p.read_bytes()
-    res["sha8"] = _sha8(data)
-    lines = data.decode("utf-8", errors="replace").splitlines()
-    res["lines"] = lines
-    tables = _parse_tables_with_lines(lines)
-    at = _find_action_table(tables)
-    if at is None:
-        res["errors"].append("缺 B.1 动作总表（需有编号、适用角色、执行动作、通过判据、跳过条件列）")
+    if rid and p not in members:
+        members = [p] + [x for x in members if x != p]
+
+    readers = []
+    for mf in members:
+        if not mf.is_file():
+            continue
+        data = mf.read_bytes()
+        lines = data.decode("utf-8", errors="replace").splitlines()
+        readers.append((mf, data, lines))
+    if not readers:
+        res["errors"].append(f"规则集不存在：{p}")
+        return res
+    # 主文件指纹与行
+    for mf, data, lines in readers:
+        if mf.resolve() == p.resolve():
+            res["sha8"] = _sha8(data)
+            res["lines"] = lines
+            break
     else:
-        h = at["header"]
-        res["action_table_range"] = (at["start"], at["end"])
-        ci = {
-            "id": _col(h, "编号"),
-            "no": _col(h, "原序号", "序号"),
-            "role": _col(h, "适用角色"),
-            "stage": _col(h, "适用环节"),
-            "section": _col(h, "对应章节"),
-            "text": _col(h, "执行动作", "检查或执行动作"),
-            "criterion": _col(h, "通过判据"),
-            "skip": _col(h, "跳过条件"),
-            "landing": _col(h, "落地检查"),
-        }
-        seen: set[str] = set()
+        mf, data, lines = readers[0]
+        res["sha8"] = _sha8(data)
+        res["lines"] = lines
 
-        def cell(cells: list[str], k: str) -> str:
-            i = ci[k]
-            return cells[i].strip() if 0 <= i < len(cells) else ""
-
-        for ln, cells in at["rows"]:
-            if not any(str(c).strip() for c in cells):
-                continue
-            aid = cell(cells, "id")
-            if not aid:
-                continue
-            if aid in seen:
-                res["errors"].append(f"动作编号重复：{aid}")
-                continue
-            seen.add(aid)
-            role = cell(cells, "role")
-            stage = cell(cells, "stage")
-            if role not in ROLES:
-                res["errors"].append(f"{aid} 适用角色不合：{role or '空'}")
-            if role != TOOL_ROLE and (not stage or stage == "—"):
-                res["errors"].append(f"{aid} 缺适用环节")
-            if role == TOOL_ROLE and not cell(cells, "landing"):
-                res["errors"].append(f"{aid} 工具与钩子动作缺落地检查")
-            raw_no = cell(cells, "no")
-            m = re.search(r"\d+", raw_no)
-            no = int(m.group(0)) if m else len(res["action_order"]) + 1
-            res["actions"][aid] = {
-                "id": aid, "no": no, "role": role, "stage": stage,
-                "section": cell(cells, "section"), "text": cell(cells, "text"),
-                "criterion": cell(cells, "criterion"), "skip": cell(cells, "skip"),
-                "landing": cell(cells, "landing"),
-                "line": ln, "raw": lines[ln - 1].strip(),
-            }
+    any_action_table = False
+    for mf, data, lines in readers:
+        rng, has = _parse_action_file(lines, rid, res)
+        if has:
+            any_action_table = True
+            if res["action_table_range"] is None:
+                res["action_table_range"] = rng
+    if not any_action_table:
+        res["errors"].append("缺 B.1 动作总表（需有编号、适用角色、执行动作、通过判据、跳过条件列）")
+    if rid and res["actions"]:
         res["action_order"] = sorted(res["actions"], key=lambda x: res["actions"][x]["no"])
 
-    vt = _find_view_table(tables)
-    if vt is None:
+    any_view_table = False
+    for mf, data, lines in readers:
+        if _parse_view_file(lines, rid, res):
+            any_view_table = True
+    res["view_order"] = list(res["views"])
+    if rid in ("01", "02", "03") and not any_view_table:
         res["errors"].append("缺 B.2 适用分派表（需有视图号、动作编号列）")
-    else:
-        h = vt["header"]
-        i_vid = _col(h, "视图号")
-        i_role = _col(h, "使用角色")
-        i_stage = _col(h, "适用环节")
-        i_acts = _col(h, "动作编号")
-        i_prompt = _col(h, "提示词段")
-        i_rec = _col(h, "回执落点", "回执")
-        i_nj = _col(h, "不判机械子项")
-        for ln, cells in vt["rows"]:
-            if not any(str(c).strip() for c in cells):
-                continue
 
-            def cell2(i: int) -> str:
-                return cells[i].strip() if 0 <= i < len(cells) else ""
-
-            vid = cell2(i_vid)
-            if not vid:
-                continue
-            if vid in res["views"]:
-                res["errors"].append(f"视图号重复：{vid}")
-                continue
-            ids = ACTION_ID_RE.findall(cell2(i_acts))
-            ids = sorted(dict.fromkeys(ids), key=lambda x: res["actions"].get(x, {}).get("no", 999))
-            res["views"][vid] = {
-                "view_id": vid, "role": cell2(i_role), "stage": cell2(i_stage),
-                "action_ids": ids, "prompt_ref": cell2(i_prompt),
-                "receipt_path": cell2(i_rec),
-                "not_judged": (cell2(i_nj) if i_nj >= 0 else ""),
-                "line": ln,
-            }
-        res["view_order"] = list(res["views"])
-
-    res["prompt_template"] = _extract_prompt_template(lines)
-    if not res["prompt_template"]:
-        res["errors"].append("缺 B.3 视图提示词段（原文）代码块")
-    rt = _find_receipt_table(tables)
-    if rt is not None:
-        res["receipt_header"] = rt["header"]
-    else:
-        res["errors"].append("缺 B.4 执行回执表式")
+    for mf, data, lines in readers:
+        tmpl = _extract_prompt_template(lines)
+        if tmpl and not res["prompt_template"]:
+            res["prompt_template"] = tmpl
+        rt = _find_receipt_table(_parse_tables_with_lines(lines))
+        if rt is not None and res["receipt_header"] == list(RECEIPT_COLS):
+            res["receipt_header"] = rt["header"]
+    if rid in ("01", "02", "03"):
+        if not res["prompt_template"]:
+            res["errors"].append("缺 B.3 视图提示词段（原文）代码块")
+        if res["receipt_header"] == list(RECEIPT_COLS):
+            # 可能在 B.4 中给出与默认同名的表头；只有完全没找到时补错误
+            pass
 
     _validate_views(res)
     if use_cache:

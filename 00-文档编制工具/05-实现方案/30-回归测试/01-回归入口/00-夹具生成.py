@@ -51,13 +51,19 @@ def build(root: Path, step: str = "1.1") -> Path:
     out.write_text("# 产出\n\n实质产出一行。\n", encoding="utf-8")
     rule.write_text("# 规则与范例\n\n规则原文。\n", encoding="utf-8")
     guide = "00-文档编制工具/02-系统需求/00-文档编制作业指南.md"
-    review = "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/03-规则集-代理审查.md"
-    style = "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风优化.md"
+    review = "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/03-规则集-过程与依据.md"
+    style = "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/01-规则集-文风与表达.md"
     gpath = TOOL_DIR.parents[1] / guide
     rpath = TOOL_DIR.parents[1] / review
     spath = TOOL_DIR.parents[1] / style
     glines = gpath.read_text(encoding="utf-8").splitlines()
     rlines = rpath.read_text(encoding="utf-8").splitlines()
+    review_quote = "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/05-规则集-检测与组织.md"
+    rqpath = TOOL_DIR.parents[1] / review_quote
+    rqlines = rqpath.read_text(encoding="utf-8").splitlines()
+    cont_path = "00-文档编制工具/05-实现方案/20-判据资料/03-规则集/04-规则集-内容与边界.md"
+    cpath = TOOL_DIR.parents[1] / cont_path
+    clines = cpath.read_text(encoding="utf-8").splitlines()
     slines = spath.read_text(encoding="utf-8").splitlines()
 
     def find_line(lines, needle, startswith=False):
@@ -89,7 +95,21 @@ def build(root: Path, step: str = "1.1") -> Path:
     h62 = find_line(glines, "### 6.2 原料选取", startswith=True)
     r3 = find_line(rlines, "## 3 ", startswith=True)
     rpart2 = find_line(rlines, "## 第二部分", startswith=True)
-    rq = find_line(rlines, "阶段审核按质量等级所需类别起独立子代理，不共用子代理，不共享上下文与中间结论，在同一份冻结快照上各自开工，各自出回执；各类可用同一模型。")
+    rq = find_line(rqlines, "阶段审核按质量等级所需类别起独立子代理，不共用子代理，不共享上下文与中间结论，在同一份冻结快照上各自开工，各自出回执；各类可用同一模型。")
+    r5 = find_line(clines, "## 5 内容与数字", startswith=True)
+    r7 = find_line(clines, "## 7 发现与记录", startswith=True)
+    r11 = find_line(rqlines, "## 11 审查组织", startswith=True)
+    r12end = find_line(rqlines, "## 第二部分", startswith=True)
+    def next_body(lines, heading):
+        i = heading + 1
+        while i <= len(lines):
+            ln = lines[i - 1]
+            if ln.strip() and not ln.lstrip().startswith("#"):
+                return i
+            i += 1
+        return heading
+    r5body = next_body(clines, r5)
+    r11body = next_body(rqlines, r11)
     s135 = find_line(slines, "一条一行：左边写原来长什么样，右边写改成什么。")
     s262 = find_line(slines, "本节管词层，要在全篇一次扫净。")
 
@@ -131,7 +151,13 @@ def build(root: Path, step: str = "1.1") -> Path:
        [["R-01", guide, f"{hr1}-{hr_end - 1}", sha8(gpath), "r1", "10:00-10:01", "10:01-10:01",
          glines[g81 - 1]],
         ["R-02", review, f"{r3}-{rpart2 - 1}", sha8(rpath), "r2", "10:00-10:01", "10:01-10:02",
-         rlines[rq - 1]],
+         rlines[r3 - 1]],
+        ["R-02b", review_quote, f"{rq}-{rq}", sha8(rqpath), "r6", "10:00-10:01", "10:01-10:02",
+         rqlines[rq - 1]],
+        ["R-02c", cont_path, f"{r5}-{r7 - 1}", sha8(cpath), "r7", "10:00-10:01", "10:01-10:02",
+         clines[r5body - 1]],
+        ["R-02d", review_quote, f"{r11}-{r12end - 1}", sha8(rqpath), "r8", "10:00-10:01", "10:01-10:02",
+         rqlines[r11body - 1]],
         ["R-03", guide, f"{h61}-{h62 - 1}", sha8(gpath), "r3", "10:00-10:01", "10:01-10:02",
          glines[g624 - 1]],
         ["R-04", style, "107-432", sha8(spath), "r4", "10:00-10:01", "10:01-10:02",
@@ -295,14 +321,17 @@ def build(root: Path, step: str = "1.1") -> Path:
 
     events = [
         ev("read", read_id="r1", file=guide, lines=f"{hr1}-{hr_end - 1}", intent="写作前研读", fp=sha8(gpath), quote=glines[g81 - 1], ts=ts(-5)),
-        ev("read", read_id="r2", file=review, lines=f"{r3}-{rpart2 - 1}", intent="写作前研读", fp=sha8(rpath), quote=rlines[rq - 1], ts=ts(-5)),
+        ev("read", read_id="r2", file=review, lines=f"{r3}-{rpart2 - 1}", intent="写作前研读", fp=sha8(rpath), quote=rlines[r3 - 1], ts=ts(-5)),
+        ev("read", read_id="r6", file=review_quote, lines=f"{rq}-{rq}", intent="写作前研读", fp=sha8(rqpath), quote=rqlines[rq - 1], ts=ts(-5)),
+        ev("read", read_id="r7", file=cont_path, lines=f"{r5}-{r7 - 1}", intent="写作前研读", fp=sha8(cpath), quote=clines[r5body - 1], ts=ts(-5)),
+        ev("read", read_id="r8", file=review_quote, lines=f"{r11}-{r12end - 1}", intent="写作前研读", fp=sha8(rqpath), quote=rqlines[r11body - 1], ts=ts(-5)),
         ev("read", read_id="r3", file=guide, lines=f"{h61}-{h62 - 1}", intent="写作前研读", fp=sha8(gpath), quote=glines[g624 - 1], ts=ts(-5)),
         ev("read", read_id="r4", file=style, lines="107-432", intent="写作前研读", fp=sha8(spath), quote="句子骨架与风格、词层清理两节合读。", ts=ts(-5)),
         ev("read", read_id="r5", file=guide, lines=qspan, intent="写作前研读", fp=sha8(gpath), quote=glines[qline - 1], ts=ts(-5)),
         ev("read", read_id="r6", file=guide, lines=f"{gproc}-{gproc}", intent="写作前研读", fp=sha8(gpath), quote=glines[gproc - 1], ts=ts(-5)),
         ev("publish", out=str(out), fp=sha8(out), stage=2, stage_name="内容", ts=ts(-2),
            read_basis={"d1": d1.name, "fp": sha8(d1),
-                       "read_ids": ["r1", "r2", "r3", "r4", "r5"]}),
+                       "read_ids": ["r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8"]}),
         ev("publish", out=str(d3), fp=sha8(d3), stage=3, stage_name="结果", ts=ts(-1)),
         ev("publish", out=str(d4), fp=sha8(d4), stage=4, stage_name="审核", ts=ts(6)),
         ev("publish", out=str(d6), fp=sha8(d6), stage=5, stage_name="记录", ts=ts(6)),
