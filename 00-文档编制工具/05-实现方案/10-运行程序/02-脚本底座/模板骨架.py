@@ -233,6 +233,14 @@ def write_stage_skeletons(step_dir: Path, step_id: str, profile: dict | None = N
             text = _prefill_generation_note(text, step_id, manifest)
         if code == "D-5-5" and state is not None:
             text = _prefill_review_plan(text, state, manifest)
+        if code == "D-5-8" and state is not None:
+            try:
+                import 表格回填 as _tb
+                mp = _tb._manual_from_state(state)
+                if mp:
+                    text = _tb.prefill_d5_8_framework(text, mp)
+            except Exception:
+                pass
         p = step_dir / f"{artifact}.md"
         if p.exists() and not force:
             continue

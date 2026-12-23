@@ -467,9 +467,20 @@ def _main_模板骨架() -> int:
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     profile = load_profile(args.profile)
+    state = None
+    manifest = None
+    sp = Path(args.step_dir).parent / "批次状态.json"
+    if sp.is_file():
+        try:
+            state = json.loads(read_text(sp))
+            mp = state.get("manifest")
+            if isinstance(mp, str) and Path(mp).is_file():
+                manifest = json.loads(Path(mp).read_text(encoding="utf-8"))
+        except Exception:
+            state = None
     try:
         written = _ts.write_stage_skeletons(Path(args.step_dir), args.step, profile,
-                                            force=args.force)
+                                            force=args.force, state=state, manifest=manifest)
     except Exception as exc:
         print(f"模板骨架生成失败：{exc}")
         return 2
@@ -942,6 +953,54 @@ def row_check(table: Path, source: Path, report: bool) -> int:
     return 0 if ok else 1
 
 
+def _iter_md_tables(lines: list[str]):
+    i = 0
+    while i < len(lines):
+        if lines[i].strip().startswith("|"):
+            j = i
+            while j < len(lines) and lines[j].strip().startswith("|"):
+                j += 1
+            if j - i >= 2 and SEP.match(lines[i + 1].strip()):
+                hdr = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                rows = [[c.strip() for c in lines[k].strip().strip("|").split("|")]
+                        for k in range(i + 2, j)]
+                yield hdr, rows
+            i = j
+        else:
+            i += 1
+
+
+def _specific_rows(table: Path, mode: str) -> int | None:
+    """按表头找对应清单表数行；跳过稿指纹行。找不到对应表回 None。"""
+    try:
+        lines = table.read_text(encoding="utf-8", errors="replace").splitlines()
+    except Exception:
+        return None
+    for hdr, rows in _iter_md_tables(lines):
+        if mode == "逐段":
+            ok = "段落位置" in hdr and "改动情况" in hdr
+        elif mode == "判留":
+            ok = "量具命中" in hdr and "命中位置" in hdr
+        else:
+            ok = "核对对象" in hdr and "原文摘句" in hdr
+        if not ok:
+            continue
+        n = 0
+        for cs in rows:
+            if not any(cs):
+                continue
+            d = {h: (cs[i] if i < len(cs) else "") for i, h in enumerate(hdr)}
+            if str(d.get("项目编号") or "").strip().endswith("-00"):
+                continue
+            if any(str(d.get(k) or "").strip() == "稿指纹" for k in ("核对对象", "段落位置", "量具命中")):
+                continue
+            if mode == "数字名" and not str(d.get("核对对象") or "").strip().startswith("数字名"):
+                continue
+            n += 1
+        return n
+    return None
+
+
 def _main_覆盖核对() -> int:
     if len(sys.argv) < 2 or sys.argv[1] not in ("逐段", "判留", "数字名", "签收", "表行", "单字"):
         print(__doc__)
@@ -976,13 +1035,23 @@ def _main_覆盖核对() -> int:
             return 2
         pct = (handled / total * 100.0) if total else 100.0
         print(f"单字候选 {total} 处；已处置 {handled} 处；未处置 {undisp} 处；覆盖率 {pct:.1f}%")
+        fp_ok = True
+        ttext = table.read_text(encoding="utf-8", errors="replace")
+        fm = re.search(r"稿指纹[：:]\s*`?([0-9a-f]{8})`?", ttext)
+        cur_fp = hashlib.sha256(doc.read_bytes()).hexdigest()[:8]
+        if fm and fm.group(1) != cur_fp:
+            print(f"FAIL  {table.name}：稿指纹 {fm.group(1)} 对现行 {cur_fp}，表已过期，须重生成")
+            fp_ok = False
+        elif not fm and args.file:
+            print(f"FAIL  {table.name}：表缺稿指纹行")
+            fp_ok = False
         for line, word, flag, ctx in missing[:30]:
             print(f"未处置：L{line} {word} [{flag}] {ctx[:36]}")
         if len(missing) > 30:
             print(f"未处置另 {len(missing) - 30} 处未列")
         if args.report:
             return 0
-        return 0 if not missing else 1
+        return 0 if (not missing and fp_ok) else 1
     if mode == "表行":
         if not args.source:
             print("表行要 --source")
@@ -992,22 +1061,39 @@ def _main_覆盖核对() -> int:
         return sign_check(table, args.report)
     rows = table_rows(table)
     if mode == "数字名":
-        rows = table_rows_with(table, "行号", "候选")
-        if rows == 0:
+        rows = _specific_rows(table, mode)
+        if rows is None:
+            rows = table_rows_with(table, "行号", "候选")
+        if not rows:
+            rows = table_rows(table)
+    elif mode == "逐段":
+        rows = _specific_rows(table, mode)
+        if rows is None:
+            rows = table_rows(table)
+    elif mode == "判留":
+        rows = _specific_rows(table, mode)
+        if rows is None:
             rows = table_rows(table)
 
     if mode in ("逐段", "数字名"):
-        if not args.expect:
-            print(f"{mode}要 --expect <应有多少行>")
-            return 2
-        want = args.expect
         label = "散文段" if mode == "逐段" else "候选"
-    else:
-        if not args.scan:
-            print("判留要 --scan <量具输出>")
+        if args.expect:
+            want = args.expect
+        elif mode == "逐段" and args.doc and Path(args.doc).is_file():
+            want = len(ruler().prose_paragraphs(read_text(Path(args.doc))))
+        else:
+            print(f"{mode}要 --expect <应有多少行>" + ("或 --doc <正文>" if mode == "逐段" else ""))
             return 2
-        want = scan_hits([Path(p) for p in args.scan])
+    else:
         label = "命中"
+        if args.scan:
+            want = scan_hits([Path(p) for p in args.scan])
+        elif args.doc and Path(args.doc).is_file():
+            import 表格回填 as _tb
+            want = _tb.count_量具命中(Path(args.doc))
+        else:
+            print("判留要 --scan <量具输出> 或 --doc <正文>")
+            return 2
 
     fp_ok = True
     if args.file:
@@ -1641,6 +1727,62 @@ def _main_九项核对() -> int:
 
 
 
+def _main_清单回填() -> int:
+    """把候选行、段落行与量具读数写回 D-5-8、D-5-9、D-5-11 与生成说明的节内表。"""
+    ensure_utf8()
+    import 表格回填 as TB
+    ap = argparse.ArgumentParser(prog="结构核对 清单回填")
+    ap.add_argument("kind", choices=["单字", "数字喻体", "逐段", "读数判留", "扫描单", "修改处置"])
+    ap.add_argument("--doc", default="")
+    ap.add_argument("--draft", default="")
+    ap.add_argument("--table", default="")
+    ap.add_argument("--framework", default="")
+    ap.add_argument("--task-root", default="")
+    ap.add_argument("--step-dir", default="")
+    a = ap.parse_args()
+    try:
+        if a.kind == "单字":
+            if not (a.doc and a.table):
+                print("单字回填要 --doc <正文定稿> 与 --table <定稿与逐段处理表>")
+                return 2
+            r = TB.write_back_单字(a.doc, a.table, a.framework or None)
+            print(f"单字与量词指代清单已回填：候选 {r['candidates']} 处，沿用旧行 {r['matched']} 行，稿指纹 {r['fp']}")
+        elif a.kind == "数字喻体":
+            if not (a.doc and a.table):
+                print("数字喻体回填要 --doc <正文定稿> 与 --table <定稿与逐段处理表>")
+                return 2
+            r = TB.write_back_数字喻体(a.doc, a.table, a.framework or None)
+            print(f"数字与喻体清单已回填：候选 {r['candidates']} 处，沿用旧行 {r['matched']} 行，稿指纹 {r['fp']}")
+        elif a.kind == "逐段":
+            if not (a.doc and a.table):
+                print("逐段回填要 --doc <正文定稿> 与 --table <定稿与逐段处理表>")
+                return 2
+            r = TB.write_back_逐段(a.doc, a.table, a.draft or None, a.framework or None)
+            print(f"逐段处理表已回填：段落 {r['paragraphs']} 段，改动候选 {r['changed']} 段，稿指纹 {r['fp']}")
+        elif a.kind == "读数判留":
+            if not (a.doc and a.table):
+                print("读数判留回填要 --doc <正文定稿> 与 --table <定稿与逐段处理表>")
+                return 2
+            r = TB.write_back_读数判留(a.doc, a.table, a.draft or None, a.framework or None)
+            print(f"读数与判留表已回填：读数 {r['readings']} 项，判留命中 {r['hits']} 处，稿指纹 {r['fp']}")
+        elif a.kind == "扫描单":
+            if not (a.doc and a.table):
+                print("扫描单回填要 --doc <正文成稿> 与 --table <正文与工作记录>")
+                return 2
+            r = TB.write_back_扫描单(a.doc, a.table)
+            print(f"扫描单已回填：句 {r['sentences']} 句，行 {r['rows']} 行")
+        else:
+            if not (a.task_root and a.step_dir):
+                print("修改处置回填要 --task-root <任务根> 与 --step-dir <步目录>")
+                return 2
+            r = TB.write_back_修改处置(a.task_root, a.step_dir, a.table or None)
+            print(f"修改处置表已回填：必改项 {r['items']} 条，行 {r['rows']} 行")
+    except Exception as exc:
+        print(f"清单回填失败：{exc}")
+        return 2
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
@@ -1650,6 +1792,7 @@ def main(argv: list[str] | None = None) -> int:
         "模板核对": _main_模板核对,
         "表结构核对": _main_表结构核对,
         "覆盖核对": _main_覆盖核对,
+        "清单回填": _main_清单回填,
         "字段契约": _main_字段契约,
         "跨步对账": _main_跨步对账,
         "节数核对": _main_节数核对,

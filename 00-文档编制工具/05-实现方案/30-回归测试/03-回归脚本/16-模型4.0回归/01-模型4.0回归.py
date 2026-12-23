@@ -777,6 +777,7 @@ def case_stage_precheck_v4() -> tuple[bool, str]:
         gen = _template_skeleton("D-5-2")
         plan = _template_skeleton("D-5-5")
         out = _template_skeleton("D-5-8") + "\n本节按模板列出框架条目、标题理解与标题清单，供下一阶段使用。\n"
+        (sd / "研读记录.md").write_text(_template_skeleton("D-5-1"), encoding="utf-8")
         (sd / "生成说明.md").write_text(gen, encoding="utf-8")
         (sd / "审查拆分方案.md").write_text(plan, encoding="utf-8")
         (sd / "框架与标题.md").write_text(out, encoding="utf-8")
@@ -1632,6 +1633,7 @@ def case_precheck_expanded_v4() -> tuple[bool, str]:
     with tempfile.TemporaryDirectory(prefix="m40-pre2-") as td:
         sd = Path(td) / "1"
         sd.mkdir()
+        (sd / "研读记录.md").write_text(_template_skeleton("D-5-1"), encoding="utf-8")
         (sd / "生成说明.md").write_text(_template_skeleton("D-5-2"), encoding="utf-8")
         (sd / "审查拆分方案.md").write_text(_template_skeleton("D-5-5"), encoding="utf-8")
         out = _template_skeleton("D-5-6")
@@ -1919,6 +1921,145 @@ def case_signed_after_change_whitelist_v4() -> tuple[bool, str]:
                 f"ok0={ok0} white={ok_white} substantive={ok_substantive} resign={ok_resign}")
 
 
+def _blank_skeleton(code: str) -> str:
+    """按登记造空骨架：节名与表头齐，数据行留空，供回填用例用。"""
+    reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    item = next(x for x in reg if x["template"] == code)
+    out = [f"# {item['artifact']}", ""]
+
+    def table(spec):
+        hs = spec["headers"] if isinstance(spec, dict) else spec
+        out.extend(["| " + " | ".join(hs) + " |", "|" + "---|" * len(hs),
+                    "| " + " | ".join([""] * len(hs)) + " |", ""])
+
+    if item.get("sections"):
+        for sec in item["sections"]:
+            out += [f"## {sec['name']}", ""]
+            for tf in sec.get("tables", []):
+                table(tf)
+    else:
+        for tf in item.get("tables", []):
+            table(tf)
+    return "\n".join(out) + "\n"
+
+
+def case_table_fill_v4() -> tuple[bool, str]:
+    """45 清单回填：单字、逐段、数字喻体、读数判留、扫描单写回，带稿指纹与过期拒。"""
+    cmd = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"
+    with tempfile.TemporaryDirectory(prefix="m40-fill-") as td:
+        sd = Path(td) / "6"
+        sd.mkdir()
+        draft = sd / "正文初稿.md"
+        doc = sd / "正文定稿.md"
+        draft.write_text("# 正文\n\n## 摘要\n\n走路是一项日常活动，本文说明走路的好处与做法。\n\n"
+                         "## 第一章 问题\n\n这一章说明走路为什么值得坚持。\n", encoding="utf-8")
+        doc.write_text("# 正文\n\n## 摘要\n\n走路是一项日常活动，本文说明走路的好处与做法，并补充三项要点。\n\n"
+                       "## 第一章 问题\n\n这一章说明走路为什么值得坚持。\n\n"
+                       "走路像一把钥匙，帮助读者理解三组要点。\n", encoding="utf-8")
+        tbl = sd / "定稿与逐段处理表.md"
+        tbl.write_text(_blank_skeleton("D-5-11"), encoding="utf-8")
+        r0 = run([cmd, "清单回填", "单字", "--doc", doc, "--table", tbl])
+        ok0 = r0.returncode == 0 and "稿指纹" in (r0.stdout or "")
+        r1 = run([cmd, "覆盖核对", "单字", "--doc", doc, "--table", tbl, "--file", doc, "--report"])
+        ok1 = (r1.returncode == 0 and "单字候选" in (r1.stdout or "")
+               and "覆盖率" in (r1.stdout or ""))
+        doc.write_text(doc.read_text(encoding="utf-8") + "\n再补一句。\n", encoding="utf-8")
+        r2 = run([cmd, "覆盖核对", "单字", "--doc", doc, "--table", tbl, "--file", doc])
+        ok2 = r2.returncode == 1 and "表已过期" in (r2.stdout or "")
+        r3 = run([cmd, "清单回填", "单字", "--doc", doc, "--table", tbl])
+        fp = sha8(doc)
+        ok3 = (r3.returncode == 0 and fp in tbl.read_text(encoding="utf-8")
+               and "表已过期" not in (run([cmd, "覆盖核对", "单字", "--doc", doc,
+                                           "--table", tbl, "--file", doc, "--report"]).stdout or ""))
+        r4 = run([cmd, "清单回填", "逐段", "--doc", doc, "--table", tbl, "--draft", draft])
+        ok4 = r4.returncode == 0 and "段落 4 段" in (r4.stdout or "")
+        r5 = run([cmd, "覆盖核对", "逐段", "--doc", doc, "--table", tbl, "--file", doc, "--report"])
+        ok5 = r5.returncode == 0 and "PASS" in (r5.stdout or "") and "表行 4" in (r5.stdout or "")
+        text = tbl.read_text(encoding="utf-8")
+        ok6 = ("走路是一项日常活动，本文说明走路的好处与做法。" in text
+               and "| ZD-02 |" in text)
+        r7 = run([cmd, "清单回填", "数字喻体", "--doc", doc, "--table", tbl])
+        text = tbl.read_text(encoding="utf-8")
+        ok7 = r7.returncode == 0 and "数字名：" in text and "喻体：像" in text
+        r8 = run([cmd, "清单回填", "读数判留", "--doc", doc, "--table", tbl, "--draft", draft])
+        text = tbl.read_text(encoding="utf-8")
+        ok8 = r8.returncode == 0 and "句中位" in text and "| JL-00 |" in text
+        r9 = run([cmd, "覆盖核对", "判留", "--doc", doc, "--table", tbl, "--file", doc, "--report"])
+        ok9 = r9.returncode == 0 and "PASS" in (r9.stdout or "")
+        f59 = sd / "正文与工作记录.md"
+        f59.write_text(_blank_skeleton("D-5-9"), encoding="utf-8")
+        r10 = run([cmd, "清单回填", "扫描单", "--doc", doc, "--table", f59])
+        ok10 = r10.returncode == 0 and "S-001" in f59.read_text(encoding="utf-8")
+        return (all([ok0, ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10]),
+                f"fill={ok0} cov={ok1} stale={ok2} refill={ok3} zd={ok4}/{ok5}/{ok6} "
+                f"sm={ok7} jd={ok8}/{ok9} scan={ok10}")
+
+
+def case_form_close_and_prefills_v4() -> tuple[bool, str]:
+    """46 形式关生成器、D-5-8 框架表预填与修改处置表铺骨架。"""
+    scan = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "07-形式扫描.py"
+    struct = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"
+    with tempfile.TemporaryDirectory(prefix="m40-form-") as td:
+        root = Path(td)
+        sd3 = root / "3"
+        sd3.mkdir()
+        fw = sd3 / "框架与标题.md"
+        fw.write_text("# 框架与标题\n\n## 标题清单\n\n"
+                      "| 项目编号 | 标题编号 | 题面文字 | 汉字数量 | 形式关结果 | 所带词语 |\n"
+                      "|---|---|---|---|---|---|\n"
+                      "| BT-01 | 章-1 | 问题与结论 |  |  | 不判 |\n"
+                      "| BT-02 | 节-1.1 | 概念的分析 |  |  | 不判 |\n", encoding="utf-8")
+        r0 = run([scan, "形式关", fw])
+        text = fw.read_text(encoding="utf-8")
+        rec = sd3 / "形式关回执.md"
+        ok0 = (r0.returncode == 0 and "| BT-01 | 章-1 | 问题与结论 | 5 | 勾 |" in text
+               and "| BT-02 | 节-1.1 | 概念的分析 | 5 | 叉：带「的」 |" in text
+               and rec.is_file() and "概念的分析" in rec.read_text(encoding="utf-8")
+               and "叉：" in rec.read_text(encoding="utf-8"))
+        # D-5-8 框架表预填：模板骨架读状态里的类型规定
+        root_b = root / "b"
+        sd3b = root_b / "3"
+        sd3b.mkdir(parents=True)
+        (root_b / "批次状态.json").write_text(json.dumps({
+            "type_binding": {"manual_path": "00-文档编制工具/02-系统需求/14-方法与概念解析规定.md"}
+        }, ensure_ascii=False), encoding="utf-8")
+        r1 = run([struct, "模板骨架", sd3b, "--step", "3", "--profile", "doc-authoring"])
+        fw_file = sd3b / "框架与标题.md"
+        fw2 = fw_file.read_text(encoding="utf-8") if fw_file.is_file() else ""
+        ok1 = (r1.returncode == 0 and "| F-01 | 前置件 |" in fw2
+               and "14-C01、14-C02、14-C03 |" in fw2 and "| F-08 | 附录 |" in fw2)
+        # 修改处置表：从回执必改项铺行，处置与证据位置留空
+        sd6 = root / "6"
+        sd6.mkdir()
+        (sd6 / "生成说明.md").write_text(_blank_skeleton("D-5-2"), encoding="utf-8")
+        (sd6 / "审查拆分方案.md").write_text(
+            "# 审查拆分方案\n\n| 路次 | 类别 | 轮次 | 输入行段 | 判据 | 检查项数 | 回执路径 |\n"
+            "|---|---|---|---|---|---|---|\n"
+            "| C1 | 规则复核 | R1 | 全篇 | 01-R1a | 9 | 审查回执/C1-R1-审核回执.md |\n",
+            encoding="utf-8")
+        recd = sd6 / "审查回执"
+        recd.mkdir()
+        (recd / "C1-R1-审核回执.md").write_text(
+            "# 审核回执\n\n| 栏目 | 内容 |\n|---|---|\n| 类别 | 规则复核 |\n| 轮次 | R1 |\n| 路次 | C1 |\n| 结论 | 不合格 |\n\n"
+            "| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n|---|---|---|---|---|\n"
+            "| F1 | 必改 | 2.1 | 首句与节题重复 | 改写首句 |\n", encoding="utf-8")
+        (root / "批次状态.json").write_text(json.dumps({
+            "model_version": "4.0", "quality_policy_version": "1.2", "grade": "良好",
+            "review_round": 1, "step_dir": str(sd6), "task_root": str(root),
+            "profile": "doc-authoring"}, ensure_ascii=False), encoding="utf-8")
+        r2 = run([struct, "清单回填", "修改处置", "--task-root", root, "--step-dir", sd6])
+        gen = (sd6 / "生成说明.md").read_text(encoding="utf-8")
+        ok2 = (r2.returncode == 0 and "| C1-F1 | C1 | 2.1：首句与节题重复 |  |  |" in gen)
+        # 研读记录纳入阶段预检模板
+        r3 = run([struct, "模板核对", sd6, "--profile", "doc-authoring", "--mode", "strict",
+                  "--only", "D-5-1", "--allow-missing"])
+        pre = json.loads((TOOL / "20-判据资料" / "01-判据参数" / "12-核查规则"
+                          / "07-阶段机械预检.json").read_text(encoding="utf-8"))
+        ok3 = all("D-5-1" in (cfg.get("templates") or []) for cfg in pre["stages"].values())
+        return (all([ok0, ok1, ok2, ok3]),
+                f"form={ok0} frame={ok1} rework={ok2} pre={ok3} r3={r3.returncode}")
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -1965,6 +2106,8 @@ def main() -> int:
         ("42 签后改动：补记白名单放行，实质修改报不符，重签新事件覆盖旧事件", case_signed_after_change_whitelist_v4),
         ("43 AI 视图与代码子项：审查视图不含顶层代码动作，规则核对视图判定型代码子项均已裁剪", case_ai_view_code_subitems_v4),
         ("44 代码子项落点与视图裁剪单源：每条代码层子项有现存落点命令，B.2 裁剪栏与归属表一致", case_code_subitem_landing_v4),
+        ("45 清单回填：单字、逐段、数字喻体、读数判留、扫描单写回带稿指纹，稿改后过期拒", case_table_fill_v4),
+        ("46 形式关生成器、D-5-8 框架表预填、修改处置表铺骨架与研读记录入预检", case_form_close_and_prefills_v4),
     ]
     bad = 0
     for name, fn in cases:

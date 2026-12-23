@@ -1155,6 +1155,29 @@ def table_rows_单字扫描(path: Path):
     return None
 
 
+def candidates_单字扫描(path) -> list[tuple[int, str, str]]:
+    """单字扫描候选：返回 [(行号, 字, 上下文)]，只报候选。"""
+    hits = []
+    for no, line in prose_lines_单字扫描(str(path)):
+        for i, ch in enumerate(line):
+            if ch not in TARGETS:
+                continue
+            prev = line[i - 1] if i > 0 else ""
+            nxt = line[i + 1] if i + 1 < len(line) else ""
+            pair_next = ch + nxt
+            pair_prev = prev + ch
+            trio = line[i:i + 3]
+            if (pair_next in ALLOW.get(ch, ()) or pair_prev in ALLOW.get(ch, ())
+                    or trio in ALLOW3):
+                continue
+            if nxt in PARTICLES and ch == "过":
+                continue
+            lo = max(0, i - 12)
+            hi = min(len(line), i + 13)
+            hits.append((no, ch, line[lo:hi]))
+    return hits
+
+
 def _main_单字扫描() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("file")
@@ -1176,24 +1199,7 @@ def _main_单字扫描() -> int:
         print(f"正文不存在：{body}")
         return 2
 
-    hits = []
-    for no, line in prose_lines_单字扫描(str(body)):
-        for i, ch in enumerate(line):
-            if ch not in TARGETS:
-                continue
-            prev = line[i - 1] if i > 0 else ""
-            nxt = line[i + 1] if i + 1 < len(line) else ""
-            pair_next = ch + nxt
-            pair_prev = prev + ch
-            trio = line[i:i + 3]
-            if (pair_next in ALLOW.get(ch, ()) or pair_prev in ALLOW.get(ch, ())
-                    or trio in ALLOW3):
-                continue
-            if nxt in PARTICLES and ch == "过":
-                continue
-            lo = max(0, i - 12)
-            hi = min(len(line), i + 13)
-            hits.append((no, ch, line[lo:hi]))
+    hits = candidates_单字扫描(body)
 
     print(f"候选 {len(hits)} 处")
     print("")
@@ -1605,6 +1611,169 @@ def _main_命名核对() -> int:
 
 
 
+_YUTI = tuple(_RULES.get("喻体候选", {}).get("MARKERS") or [])
+_YUTI_RE = re.compile("|".join(re.escape(x) for x in sorted(_YUTI, key=len, reverse=True))) if _YUTI else None
+_LIANG = _RULES.get("量词指代候选", {})
+_PRON_C = tuple(_LIANG.get("PRON") or [])
+_MEASURE_C = str(_LIANG.get("MEASURE") or "")
+_MEASURE_RE = (re.compile(
+    r"(?:这|那|每|哪|某|各|一|二|两|三|四|五|六|七|八|九|十|几|半|多|数|本|该)?"
+    r"[0-9一二三四五六七八九十百千万两几]*[" + re.escape(_MEASURE_C) + r"]"
+    r"(?=[，。；：、！？）\s]|$)") if _MEASURE_C else None)
+
+
+def candidates_喻体(text_or_path) -> list[tuple[int, str, str]]:
+    """喻体候选：按喻词表列出疑似比喻用法，只报候选，判留归 AI。"""
+    s = read_text(text_or_path) if isinstance(text_or_path, Path) and text_or_path.is_file() else (
+        read_text(text_or_path) if isinstance(text_or_path, str) and Path(text_or_path).is_file()
+        else str(text_or_path))
+    if _YUTI_RE is None:
+        return []
+    out = []
+    for no, line in prose_plain_lines(s.splitlines()):
+        for m in _YUTI_RE.finditer(line):
+            lo = max(0, m.start() - 12)
+            hi = min(len(line), m.end() + 12)
+            out.append((no, m.group(0), line[lo:hi]))
+    return out
+
+
+def _main_喻体候选() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("file")
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    rows = candidates_喻体(a.file)
+    print(f"候选 {len(rows)} 处")
+    print("")
+    print("| 行号 | 候选 | 上下文 |")
+    print("|---|---|---|")
+    for no, cand, ctx in rows:
+        print(f"| {no} | {cand} | {ctx} |")
+    if a.report:
+        return 0
+    return 0
+
+
+def candidates_量词指代(text_or_path) -> list[tuple[int, str, str, str]]:
+    """量词悬空与指代候选：返回 [(行号, 类别, 候选, 上下文)]，只报候选。"""
+    s = read_text(text_or_path) if isinstance(text_or_path, Path) and text_or_path.is_file() else (
+        read_text(text_or_path) if isinstance(text_or_path, str) and Path(text_or_path).is_file()
+        else str(text_or_path))
+    out = []
+    for no, line in prose_plain_lines(s.splitlines()):
+        for p in _PRON_C:
+            start = 0
+            while True:
+                i = line.find(p, start)
+                if i < 0:
+                    break
+                lo = max(0, i - 12)
+                hi = min(len(line), i + len(p) + 12)
+                out.append((no, "指代", p, line[lo:hi]))
+                start = i + len(p)
+        if _MEASURE_RE is not None:
+            for m in _MEASURE_RE.finditer(line):
+                lo = max(0, m.start() - 12)
+                hi = min(len(line), m.end() + 12)
+                out.append((no, "量词", m.group(0), line[lo:hi]))
+    return out
+
+
+def _main_量词指代候选() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("file")
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    rows = candidates_量词指代(a.file)
+    print(f"候选 {len(rows)} 处")
+    print("")
+    print("| 行号 | 类别 | 候选 | 上下文 |")
+    print("|---|---|---|---|")
+    for no, kind, word, ctx in rows:
+        print(f"| {no} | {kind} | {word} | {ctx} |")
+    return 0
+
+
+def _形式关_flags(title: str) -> list[str]:
+    flat = clean(title)
+    flags = []
+    if "的" in flat:
+        flags.append("带「的」")
+    if re.search(r"[0-9]", flat):
+        flags.append("带数字")
+    if title.count("、") >= 2:
+        flags.append("顿号并列")
+    if "？" in title or "?" in title:
+        flags.append("带问号")
+    if any(p in title for p in PRON):
+        flags.append("带指代")
+    if han(title) > MAX_TITLE_HAN:
+        flags.append("超过十五个汉字")
+    if re.search(r"[≠⊃＝=]|\bvs\b", title):
+        flags.append("带符号")
+    if NUMWORD.search(title):
+        flags.append("汉字数字义")
+    return flags
+
+
+def _main_形式关(argv) -> int:
+    """形式关生成器：读标题清单，写汉字数量与形式关结果列，并出形式关回执。"""
+    import 表格回填 as TB
+    ap = argparse.ArgumentParser(prog="形式扫描 形式关")
+    ap.add_argument("doc")
+    ap.add_argument("--out", default="")
+    ap.add_argument("--no-write", action="store_true")
+    a = ap.parse_args(argv)
+    doc = Path(a.doc)
+    if not doc.is_file():
+        print(f"文件不存在：{doc}")
+        return 2
+    lines = read_text(doc).splitlines()
+    tbl = TB.find_table(lines, ["标题编号", "题面文字"])
+    if tbl is None:
+        print("缺标题清单（表头须有 标题编号、题面文字）")
+        return 1
+    hdr = tbl["header"]
+    idx = {}
+    for name in ("标题编号", "题面文字", "汉字数量", "形式关结果"):
+        pos = next((i for i, h in enumerate(hdr) if name in h), -1)
+        if pos < 0:
+            print(f"标题清单缺列：{name}")
+            return 1
+        idx[name] = pos
+    rows, out_rows = [], []
+    fails = 0
+    for ln, cells in tbl["rows"]:
+        cells = list(cells) + [""] * (len(hdr) - len(cells))
+        title = cells[idx["题面文字"]].strip()
+        if not title:
+            continue
+        flags = _形式关_flags(title)
+        n = han(title)
+        res = "勾" if not flags else "叉：" + "、".join(flags)
+        cells[idx["汉字数量"]] = str(n)
+        cells[idx["形式关结果"]] = res
+        if flags:
+            fails += 1
+        rows.append(cells)
+        basis = "01 号规则集 §4.1 形式关机械项" if not flags else "命中：" + "、".join(flags)
+        out_rows.append([str(len(rows)), cells[idx["标题编号"]].strip(), title, str(n), res, basis])
+    if not a.no_write:
+        TB._replace_rows(lines, tbl, rows)
+        TB._write_lines(doc, lines)
+    out = Path(a.out) if a.out else doc.parent / "形式关回执.md"
+    body = ["# 形式关回执", "",
+            f"输入：{doc.name}。标题 {len(rows)} 条；机械项命中 {fails} 条，通过 {len(rows) - fails} 条。"
+            "工具与读数取 形式扫描 形式关；喻体、户口、显性支撑与同层句式等语义项由主笔与审查判。", "",
+            "| 序号 | 标题编号 | 题面文字 | 汉字数量 | 形式关结果 | 判定依据 |",
+            "|---|---|---|---|---|---|"]
+    body += [TB._row(r) for r in out_rows]
+    out.write_text("\n".join(body) + "\n", encoding="utf-8")
+    print(f"形式关：标题 {len(rows)} 条；机械项命中 {fails} 条；回执：{out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
@@ -1624,6 +1793,9 @@ def main(argv: list[str] | None = None) -> int:
         "概念覆盖": _main_概念覆盖,
         "数字名候选": _main_数字名候选,
         "命名核对": _main_命名核对,
+        "喻体候选": _main_喻体候选,
+        "量词指代候选": _main_量词指代候选,
+        "形式关": (_main_形式关, "direct"),
     }
     return dispatch_main("用法：07-形式扫描.py <子命令> [参数...]", table, argv, __file__)
 
