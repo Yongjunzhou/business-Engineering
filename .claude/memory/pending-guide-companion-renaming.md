@@ -19,3 +19,4 @@ metadata:
 
 **How to apply:** 用户确认后按方案文档批一至批三执行，并对应更新 [[progress-attribution-detection-revision]] 的哈希基线。
 2026-12-23 定案：本方案并入 `00-文档编制工具/03-文档编制工具修订方案与计划.md` v1.3（已确认，三批）；五件新名与十二份准入签认表同批改；04 迁 `05-实现方案/40-代码化评估/01-代码化评估表.md`；类型概要设计编号改沿用系统需求文件号（不取 07-NN），契约与规定提法统一；批三落地。详见 [[progress-doc-tooling-revision]]。
+2026-12-23 已随 v1.3 批二 完成，见 [[progress-doc-tooling-revision]]（提交 76208126）。
