@@ -49,7 +49,7 @@ STOPCH = re.compile(_TITLE["STOPCH"])
 EMPTY = tuple(_TITLE["EMPTY"])
 
 ORDER = tuple(_TITLE["ORDER"])
-# 「的」这一条出自《文风优化规则集》v1.1 题面六条新规，语料多成于该条之前；
+# 「的」这一条出自《01 · 规则集 · 文风与表达》v1.1 题面六条新规，语料多成于该条之前；
 # 报出来供清账，不作门槛，所以单列另报、不计入退出码。
 REPORT_ONLY = tuple(_TITLE["REPORT_ONLY"])
 HARD = tuple(k for k in ORDER if k not in REPORT_ONLY)
@@ -472,8 +472,8 @@ META = list(_RULES["文风量尺"]["META"])
 INTERNAL_REF = [re.compile(p) for p in _RULES["文风量尺"].get("INTERNAL_REF", [])]
 
 # 判据：段只守 200 硬线，段中位与短段占比不设线（2026-11-25 用户裁：「每段不超过 200 就 ok 了，
-# 不需要设定段中位」「也不需要报」）；句中位 ≤24、加粗 ≤6、破折号 ≤10‰ 取《文风优化规则集》§9 表9-1；
-# 段 >150 只记数；段的一意判据见《文风优化规则集》第 5 章。
+# 不需要设定段中位」「也不需要报」）；句中位 ≤24、加粗 ≤6、破折号 ≤10‰ 取《01 · 规则集 · 文风与表达》§9 表9-1；
+# 段 >150 只记数；段的一意判据见《01 · 规则集 · 文风与表达》第 5 章。
 L_SENT_MED = _RULES["文风量尺"]["L_SENT_MED"]
 L_BOLD = _RULES["文风量尺"]["L_BOLD"]
 L_PARA_HARD = _RULES["文风量尺"]["L_PARA_HARD"]
@@ -591,7 +591,7 @@ def _render_文风量尺(path, r):
 
 def _footer_文风量尺(total):
     print("=" * 78)
-    print("红线：段长 200 硬线・句中位 24・加粗 6・破折号 10‰。段落长度只此一条，其余段长读数不报不判（《文风优化规则集》第 5 章）。")
+    print("红线：段长 200 硬线・句中位 24・加粗 6・破折号 10‰。段落长度只此一条，其余段长读数不报不判（《01 · 规则集 · 文风与表达》第 5 章）。")
 
 
 def _main_文风量尺(argv) -> int:
@@ -832,7 +832,7 @@ def _main_对偶形式(argv) -> int:
 
     def footer(total):
         print("=" * 78)
-        print("合计命中 %d 处。判法：命中只说明这一句是那种形，改不改由人按《文风优化规则集》第 2 章总判与第 3 章成串阈值定。" % total)
+        print("合计命中 %d 处。判法：命中只说明这一句是那种形，改不改由人按《01 · 规则集 · 文风与表达》第 2 章总判与第 3 章成串阈值定。" % total)
         if "--json" in argv:
             print(json.dumps(out, ensure_ascii=False, indent=1))
 

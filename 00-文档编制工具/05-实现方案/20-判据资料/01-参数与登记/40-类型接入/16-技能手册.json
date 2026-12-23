@@ -11,7 +11,7 @@
   "manual": {
     "path": "00-文档编制工具/02-系统需求/16-指南及其skill规定.md",
     "version": "第 4 版",
-    "fp": "b1d8e4ce",
+    "fp": "69a79500",
     "lines": 133
   },
   "step_list_dir": "20-判据资料/02-步骤清单/16-技能手册",
@@ -590,7 +590,7 @@
       "section_anchor": "B.15 交付单"
     }
   ],
-  "generated_at": "2026-12-23T16:19:03",
+  "generated_at": "2026-12-23T20:47:37",
   "binding_source": {
     "path": "00-文档编制工具/04-概要设计/16-技能手册概要设计.md",
     "version": "第 4 版",

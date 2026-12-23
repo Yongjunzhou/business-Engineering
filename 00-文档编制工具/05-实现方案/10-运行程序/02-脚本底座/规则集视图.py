@@ -116,7 +116,7 @@ def _col(header: list[str], *names: str) -> int:
 def _find_action_table(tables: list[dict]) -> dict | None:
     for t in tables:
         h = t["header"]
-        if (_col(h, "编号") >= 0 and _col(h, "适用角色") >= 0
+        if (_col(h, "编号") >= 0
                 and _col(h, "执行动作", "检查或执行动作") >= 0
                 and _col(h, "通过判据") >= 0 and _col(h, "跳过条件") >= 0):
             return t
@@ -201,8 +201,12 @@ def rule_id_of(rule: str | Path) -> str:
     return m.group(1) if m and m.group(1) in RULE_FILES else ""
 
 
-def _parse_action_file(lines: list[str], rid: str, res: dict) -> tuple:
-    """把一文件 B.1 动作表并入 res；返回 (range 或 None, 有无动作表)。"""
+def _parse_action_file(lines: list[str], rid: str, res: dict, filename: str = "") -> tuple:
+    """把一文件 B.1 动作表并入 res；返回 (range 或 None, 有无动作表)。
+
+    B.1 只写动作本体五列，或 05 号加落地检查一列。原序号、适用角色、适用环节、
+    落地检查以及 -Q 副本由解析器按表与视图派生。
+    """
     tables = _parse_tables_with_lines(lines)
     at = _find_action_table(tables)
     if at is None:
@@ -224,6 +228,7 @@ def _parse_action_file(lines: list[str], rid: str, res: dict) -> tuple:
         i = ci[k]
         return cells[i].strip() if 0 <= i < len(cells) else ""
 
+    seq = 0
     for ln, cells in at["rows"]:
         if not any(str(c).strip() for c in cells):
             continue
@@ -235,23 +240,21 @@ def _parse_action_file(lines: list[str], rid: str, res: dict) -> tuple:
         if aid in res["actions"]:
             res["errors"].append(f"动作编号重复：{aid}")
             continue
-        role = cell(cells, "role")
-        stage = cell(cells, "stage")
-        if role not in ROLES:
-            res["errors"].append(f"{aid} 适用角色不合：{role or '空'}")
-        if role != TOOL_ROLE and (not stage or stage == "—"):
-            res["errors"].append(f"{aid} 缺适用环节")
-        if role == TOOL_ROLE and not cell(cells, "landing"):
-            res["errors"].append(f"{aid} 工具与钩子动作缺落地检查")
+        seq += 1
         raw_no = cell(cells, "no")
-        m = re.search(r"\d+", raw_no)
-        no = int(m.group(0)) if m else len(res["actions"]) + 1
+        m = re.search(r"\d+", raw_no) if raw_no else None
+        if m:
+            no = int(m.group(0))
+        else:
+            m2 = re.match(r"^\d{2}-(\d+)", aid)
+            no = int(m2.group(1)) if m2 else seq
         res["actions"][aid] = {
-            "id": aid, "no": no, "role": role, "stage": stage,
+            "id": aid, "no": no, "role": cell(cells, "role"), "stage": cell(cells, "stage"),
             "section": cell(cells, "section"), "text": cell(cells, "text"),
             "criterion": cell(cells, "criterion"), "skip": cell(cells, "skip"),
             "landing": cell(cells, "landing"),
             "line": ln, "raw": lines[ln - 1].strip(),
+            "_file": filename,
         }
     return (at["start"], at["end"]), True
 
@@ -349,20 +352,19 @@ def parse_rule_set(rule: str | Path, use_cache: bool = True) -> dict:
 
     any_action_table = False
     for mf, data, lines in readers:
-        rng, has = _parse_action_file(lines, rid, res)
+        rng, has = _parse_action_file(lines, rid, res, mf.name)
         if has:
             any_action_table = True
             if res["action_table_range"] is None:
                 res["action_table_range"] = rng
     if not any_action_table:
-        res["errors"].append("缺 B.1 动作总表（需有编号、适用角色、执行动作、通过判据、跳过条件列）")
-    if rid and res["actions"]:
-        res["action_order"] = sorted(res["actions"], key=lambda x: res["actions"][x]["no"])
+        res["errors"].append("缺 B.1 动作总表（需有编号、执行动作、通过判据、跳过条件列）")
 
     any_view_table = False
     for mf, data, lines in readers:
         if _parse_view_file(lines, rid, res):
             any_view_table = True
+    _derive_actions(res, rid)
     if rid in ("01", "02", "03"):
         trim_map = _load_view_trim()
         for vid, v in res["views"].items():
@@ -389,6 +391,79 @@ def parse_rule_set(rule: str | Path, use_cache: bool = True) -> dict:
     if use_cache:
         _CACHE[key] = res
     return res
+
+
+def _derive_actions(r: dict, rid: str) -> None:
+    """派生 B.1 删去的行与列：-Q 副本、适用角色、适用环节、落地检查与默认跳过条件。"""
+    actions = r.get("actions") or {}
+    views = r.get("views") or {}
+    if not r.get("view_order"):
+        r["view_order"] = list(views)
+
+    def role_for(a: dict) -> str:
+        aid = a["id"]
+        fn = str(a.get("_file") or "")
+        if "05-规则集" in fn:
+            return TOOL_ROLE
+        if "03-规则集" in fn or "04-规则集" in fn:
+            return PROCESS_ROLE
+        if aid.endswith("-Q"):
+            return QUALITY_ROLE
+        return "主笔"
+
+    # -Q 副本：按文档质量审查视图引用的编号，从主行生成
+    for vid in r.get("view_order") or []:
+        v = views.get(vid) or {}
+        for aid in v.get("action_ids") or []:
+            if not aid.endswith("-Q") or aid in actions:
+                continue
+            base = actions.get(aid[:-2])
+            if base is None:
+                r["errors"].append(f"缺主行动作，无法派生 {aid}")
+                continue
+            a = dict(base)
+            a["id"] = aid
+            actions[aid] = a
+    # 兼容视图在 actions 建好后补 action_ids 顺序；先确保 -Q 已建
+    for a in actions.values():
+        aid = a["id"]
+        if not a.get("role"):
+            a["role"] = role_for(a)
+        if a["role"] not in ROLES:
+            r["errors"].append(f"{aid} 适用角色不合：{a['role'] or '空'}")
+        # 适用环节由视图并集派生
+        stages: list[str] = []
+        for vid in r.get("view_order") or []:
+            v = views.get(vid) or {}
+            if aid in (v.get("action_ids") or []):
+                st = str(v.get("stage") or "").strip()
+                if st and st not in stages:
+                    stages.append(st)
+        a["stage"] = "；".join(stages) if stages else ("—" if a["role"] == TOOL_ROLE else "")
+        if a["role"] != TOOL_ROLE and not a["stage"]:
+            r["errors"].append(f"{aid} 缺适用环节")
+        # 落地检查
+        if not str(a.get("landing") or "").strip():
+            if a["role"] == TOOL_ROLE:
+                r["errors"].append(f"{aid} 工具与钩子动作缺落地检查")
+            elif a["role"] == "主笔":
+                a["landing"] = "执行单回执"
+            else:
+                a["landing"] = "执行单回执；D-5-3 审查回执"
+        # 跳过条件默认值
+        if not str(a.get("skip") or "").strip():
+            fn = str(a.get("_file") or "")
+            if "01-规则集" in fn or "02-规则集" in fn:
+                a["skip"] = "每轮都要执行。"
+            elif "03-规则集" in fn or "04-规则集" in fn:
+                a["skip"] = "每轮都要查。"
+    # 视图内动作按原序号升序重排（含派生 -Q 行）
+    for vid in r.get("view_order") or []:
+        v = views.get(vid) or {}
+        ids = v.get("action_ids") or []
+        v["action_ids"] = sorted(ids, key=lambda x: actions.get(x, {}).get("no", 999))
+    if rid and actions:
+        r["action_order"] = sorted(actions, key=lambda x: actions[x]["no"])
 
 
 def _validate_views(r: dict) -> None:
