@@ -95,7 +95,7 @@ def build(root: Path, step: str = "1.1") -> Path:
     h62 = find_line(glines, "### 6.2 原料选取", startswith=True)
     r3 = find_line(rlines, "## 3 ", startswith=True)
     rpart2 = find_line(rlines, "## 第二部分", startswith=True)
-    rq = find_line(rqlines, "阶段审核按质量等级所需类别起独立子代理，不共用子代理，不共享上下文与中间结论，在同一份冻结快照上各自开工，各自出回执；各类可用同一模型。")
+    rq = find_line(rqlines, "阶段审核按等级所需类别起独立子代理")
     r5 = find_line(clines, "## 5 内容与数字", startswith=True)
     r7 = find_line(clines, "## 7 发现与记录", startswith=True)
     r11 = find_line(rqlines, "## 11 审查组织", startswith=True)
