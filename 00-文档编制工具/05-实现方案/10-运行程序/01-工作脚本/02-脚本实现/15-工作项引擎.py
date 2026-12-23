@@ -435,6 +435,10 @@ def 收口(args) -> int:
     if _frp:
         print("收口前过程末文档质量审核未闭合：" + _frp)
         return 1
+    _dep = 模型30.dependency_problems(root)
+    if _dep:
+        print("收口前依赖核对未过（过期或断链）：\n- " + "\n- ".join(_dep[:20]))
+        return 1
     light = bool(_st.get("light_mode"))
     if not light:
         progress = read_progress(root)

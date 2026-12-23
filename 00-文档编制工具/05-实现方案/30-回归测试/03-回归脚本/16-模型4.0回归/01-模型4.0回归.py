@@ -1707,6 +1707,95 @@ def case_judge_attribution_v4() -> tuple[bool, str]:
             f"ids={len(rows)}/{len(expected)} layers={ok_layers} mixed={has_mixed} trim={ok_trim} view={ok_view}")
 
 
+def case_dependency_stale_broken_v4() -> tuple[bool, str]:
+    """40 依赖失效：上游改致下游过期并传递；上游回写 supersede 与断链被拦；收工检查拒过。"""
+    sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+    import 模型30
+    cmd = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"
+    with tempfile.TemporaryDirectory(prefix="m40-dep-") as td:
+        root = Path(td).resolve()
+        up = root / "1.md"
+        up.write_text("上游 v1\n", encoding="utf-8")
+        mid = root / "mid.md"
+        mid.write_text("中转 v1\n", encoding="utf-8")
+        down = root / "down.md"
+        down.write_text("下游 v1\n", encoding="utf-8")
+        r1 = run([cmd, "依赖核对", "登记", "--task-root", str(root), "--output", str(mid),
+                  "--step", "4", "--input", f"上游件|{up}|1-1"])
+        r2 = run([cmd, "依赖核对", "登记", "--task-root", str(root), "--output", str(down),
+                  "--step", "6", "--input", f"上游件|{mid}|1-1"])
+        r3 = run([cmd, "依赖核对", "核对", "--task-root", str(root)])
+        ok_init = r1.returncode == 0 and r2.returncode == 0 and r3.returncode == 0
+        up.write_text("上游 v2\n", encoding="utf-8")
+        r4 = run([cmd, "依赖核对", "核对", "--task-root", str(root)])
+        out4 = (r4.stdout or "")
+        ok_stale = (r4.returncode == 1 and "过期" in out4
+                    and "上游件过期" in out4 and "mid.md" in out4 and "down.md" in out4)
+        up.write_text("上游 v1\n", encoding="utf-8")
+        _jsonl_append(root / "开关台账.jsonl", [{
+            "event": "supersede", "old_step": "1", "path": str(up),
+            "confirmer": "测试", "reason": "回写", "ts": "2099-01-01 00:00:00"}])
+        r5 = run([cmd, "依赖核对", "核对", "--task-root", str(root)])
+        ok_sup = r5.returncode == 1 and "上游件回写" in (r5.stdout or "")
+        up.unlink()
+        r6 = run([cmd, "依赖核对", "核对", "--task-root", str(root)])
+        ok_broken = r6.returncode == 1 and "断链" in (r6.stdout or "")
+        # 收工检查在依赖过期时拒过
+        root2, sd2 = _narrow_fixture("5")
+        try:
+            up2 = root2 / "up.md"
+            up2.write_text("上游 v1\n", encoding="utf-8")
+            out2 = sd2 / "内涵一页.md"
+            模型30.register_dependency(root2, out2, [{"kind": "上游件", "path": str(up2)}], step="5")
+            up2.write_text("上游 v2\n", encoding="utf-8")
+            payload = {"cwd": str(root2), "session_id": "test", "hook_event_name": "Stop"}
+            rh = run([HOOK03], input=json.dumps(payload), cwd=str(root2))
+            ok_hook = rh.returncode == 2 and "依赖核对未过" in (rh.stderr or "")
+            rc = run([TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "02-批次管理.py",
+                      "确认", "--task-root", str(root2), "--step-dir", str(sd2),
+                      "--confirmer", "用户", "--kind", "gate", "--answer", "同意",
+                      "--artifact", "路由卡.md"])
+            ok_sign = rc.returncode == 2 and "依赖核对未过" in (rc.stdout or "")
+        finally:
+            shutil.rmtree(root2, ignore_errors=True)
+        return (ok_init and ok_stale and ok_sup and ok_broken and ok_hook and ok_sign,
+                f"init={ok_init} stale={ok_stale} sup={ok_sup} broken={ok_broken} hook={ok_hook} sign={ok_sign}")
+
+
+def case_f1_change_stales_stage7_v4() -> tuple[bool, str]:
+    """41 F1 改稿：验收单与交付说明过期须重算；只替换指纹被拒，重算登记后闭合。"""
+    sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+    import 模型30
+    with tempfile.TemporaryDirectory(prefix="m40-f1dep-") as td:
+        root = Path(td).resolve()
+        report = root / "report.md"
+        report.write_text("报告 v1\n", encoding="utf-8")
+        模型30.register_dependency(root, report, [], step="6")
+        ys = root / "验收单.md"
+        ys.write_text("验收单 v1\n", encoding="utf-8")
+        jd = root / "交付说明.md"
+        jd.write_text("交付说明 v1\n", encoding="utf-8")
+        ins = [{"kind": "上游件", "path": str(report)}]
+        模型30.register_dependency(root, ys, ins, step="7")
+        模型30.register_dependency(root, jd, ins, step="7")
+        ok0 = not 模型30.dependency_problems(root)
+        report.write_text("报告 v2 F1 改稿\n", encoding="utf-8")
+        probs = 模型30.dependency_problems(root)
+        ok_stale = any("验收单.md" in p for p in probs) and any("交付说明.md" in p for p in probs)
+        reject_patch = False
+        try:
+            模型30.register_dependency(root, ys, ins, step="7")
+        except ValueError as exc:
+            reject_patch = "不许只替换指纹" in str(exc)
+        ys.write_text("验收单 v2\n", encoding="utf-8")
+        jd.write_text("交付说明 v2\n", encoding="utf-8")
+        模型30.register_dependency(root, ys, ins, step="7")
+        模型30.register_dependency(root, jd, ins, step="7")
+        ok_regen = not 模型30.dependency_problems(root)
+        return (ok0 and ok_stale and reject_patch and ok_regen,
+                f"ok0={ok0} stale={ok_stale} patch={reject_patch} regen={ok_regen}")
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -1748,6 +1837,8 @@ def main() -> int:
         ("37 阶段预检扩充：模板骨架新扫描正样过，列名超长与元信息并段被拦", case_precheck_expanded_v4),
         ("38 单字候选处置门：候选有处置则过，缺处置或未填被拦并报覆盖率", case_single_char_gate_v4),
         ("39 判据归属表与视图裁剪：01/02/03 动作逐条有归属，机械子项标明不判", case_judge_attribution_v4),
+        ("40 依赖失效：上游改致下游过期并传递，上游回写与断链被拦，收工检查拒过", case_dependency_stale_broken_v4),
+        ("41 F1 改稿：验收单与交付说明过期须重算，只替换指纹被拒", case_f1_change_stales_stage7_v4),
     ]
     bad = 0
     for name, fn in cases:

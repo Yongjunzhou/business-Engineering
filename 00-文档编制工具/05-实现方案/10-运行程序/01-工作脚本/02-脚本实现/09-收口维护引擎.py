@@ -300,6 +300,10 @@ def 批次_main() -> int:
             fails = [x for x in (rr.stdout or "").splitlines() if "[FAIL]" in x]
             problems.append(("追溯锚", "追溯边表未闭合：" + ("；".join(fails[:5]) or "见 追溯核对 输出")))
 
+    dep_problems = 模型30.dependency_problems(root)
+    if dep_problems:
+        problems.append(("依赖核对", "依赖过期或断链：" + "；".join(dep_problems[:5])))
+
     devs = open_deviations(root)
     kept = []
     for prob in problems:

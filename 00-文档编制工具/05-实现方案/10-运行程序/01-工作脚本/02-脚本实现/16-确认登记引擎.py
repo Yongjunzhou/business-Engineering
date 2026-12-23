@@ -22,6 +22,7 @@ from 脚本底座 import (  # noqa: E402
     prompt_event_ok, read_json_file, session_id, stop_event,
 )
 from 批次共用 import confirmer_problem as _confirmer_problem, write_json as _write_json  # noqa: E402
+import 模型30  # noqa: E402
 import 停点议单  # noqa: E402
 
 
@@ -234,6 +235,10 @@ def _main_确认() -> int:
         if not prompt_event_ok(args.prompt_nonce):
             print("豁免登记缺有效的提示词事件：--prompt-nonce 指不回 06 钩子记下的肯定豁免请求")
             return 2
+    dep = 模型30.dependency_problems(task_root)
+    if dep:
+        print("依赖核对未过，不能签：\n- " + "\n- ".join(dep[:10]))
+        return 2
     with (task_root / "确认事件.jsonl").open("a", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     if stop_close_pending:

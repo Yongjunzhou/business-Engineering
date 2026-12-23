@@ -40,7 +40,7 @@ PROTECTED = {
     "通行证.md", "人工抽检台账.md", "取证事件.jsonl",
     "指南执行.json", "偷懒监视.jsonl", "settings.json",
     "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl", "停点清单.json",
-    "提示词事件.jsonl", "审查台账.jsonl",
+    "提示词事件.jsonl", "审查台账.jsonl", "依赖登记.jsonl",
 }
 EXEC_DIR = (ROOT / "00-文档编制工具" / "05-实现方案").resolve()
 STATE_FILES = {
@@ -49,7 +49,7 @@ STATE_FILES = {
     "偷懒监视.jsonl", "停点快照.json", "红牌台账.jsonl", "取证事件.jsonl",
     "工作项状态.json", "确认事件.jsonl", "停点台账.jsonl", "停点清单.json",
     "提示词事件.jsonl", "审查台账.jsonl", "偏差登记.jsonl", "发布回执.jsonl",
-    "文档登记.jsonl", "提交历史.jsonl", "快照索引.jsonl",
+    "文档登记.jsonl", "提交历史.jsonl", "快照索引.jsonl", "依赖登记.jsonl",
 }
 MANAGE_DIRS = ("临时", "清单", "10-入口", "90-停点清单", "50-监视机制改进", "00-开工")
 MANAGE_NAMES = ("入口文件.md", "00-入口文件.md")

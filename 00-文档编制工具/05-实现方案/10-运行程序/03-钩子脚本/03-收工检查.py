@@ -168,6 +168,22 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     ev_problems = 模型30.evidence_consistency_problems(task_root)
     if ev_problems:
         return block("证据对账不符：\n- " + "\n- ".join(ev_problems[:20]))
+    dep_problems = 模型30.dependency_problems(task_root)
+    if dep_problems:
+        return block("依赖核对未过（过期或断链）：\n- " + "\n- ".join(dep_problems[:20]))
+
+    def pass_dependency_problem() -> str:
+        if not 模型30.is_model_40(st):
+            return ""
+        auto = 模型30.auto_register_step_dependencies(st)
+        probs = list(auto.get("problems") or [])
+        probs.extend(模型30.dependency_problems(task_root))
+        seen, out = set(), []
+        for x in probs:
+            if x not in seen:
+                seen.add(x)
+                out.append(x)
+        return "\n- ".join(out[:20])
 
     def handle_final_review(prefix: str = ""):
         """过程末文档质量审核：未闭合时进入/推进过程末待审查或待修改；闭合返回 None。"""
@@ -442,6 +458,9 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             gp = 模型30.reader_gate_problem(st)
             if gp:
                 return block(gp)
+            dprob = pass_dependency_problem()
+            if dprob:
+                return block("依赖核对未过（过期或断链）：\n- " + dprob)
             finish_pass()
             return finish_turn(f"步 {step} 等级{st.get('grade')}不设阶段审核，机械关已过，进入下一阶段。")
         pre = _stage_precheck(st, step_dir, step)
@@ -566,6 +585,9 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
         gp = 模型30.reader_gate_problem(st)
         if gp:
             return block(gp)
+        dprob = pass_dependency_problem()
+        if dprob:
+            return block("依赖核对未过（过期或断链）：\n- " + dprob)
         finish_pass(receipts=summary["receipts"])
         return finish_turn()
 
@@ -575,6 +597,9 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
             gp = 模型30.reader_gate_problem(st)
             if gp:
                 return block(gp)
+            dprob = pass_dependency_problem()
+            if dprob:
+                return block("依赖核对未过（过期或断链）：\n- " + dprob)
             finish_pass()
             return finish_turn()
         if rc["invalid"]:

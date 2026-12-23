@@ -14,10 +14,11 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from 脚本底座 import approved, load_profile, parse_tables, read_progress, read_text, row_get, sha8  # noqa: E402
+from 脚本底座 import Ledger, approved, load_profile, parse_tables, read_progress, read_text, row_get, sha8  # noqa: E402
 import 规则集视图  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -2620,3 +2621,265 @@ def evidence_consistency_problems(root: Path) -> list[str]:
         if cur != exp:
             problems.append(f"确认事件与现行签署件不符：{art}（签署 {exp}，现行 {cur or '缺'}）")
     return problems
+
+# ---------------------------------------------------------------- 依赖失效机制
+
+DEPENDENCY_FILENAME = "依赖登记.jsonl"
+DEPENDENCY_KINDS = ("上游件", "判据摘录", "模板", "原料行段")
+
+
+def dependency_path(root) -> Path:
+    return Path(str(root or "")) / DEPENDENCY_FILENAME
+
+
+def _dep_abs(raw, root) -> Path:
+    p = Path(str(raw or "").strip())
+    if not p.is_absolute():
+        cand = Path(str(root or "")) / p
+        if cand.exists():
+            p = cand
+        else:
+            alt = ROOT / p
+            p = alt if alt.exists() else cand
+    return p.resolve()
+
+
+def _dep_display(p, root) -> str:
+    try:
+        return Path(str(p)).resolve().relative_to(Path(str(root)).resolve()).as_posix()
+    except Exception:
+        return str(p)
+
+
+def dependency_records(root) -> list[dict]:
+    p = dependency_path(root)
+    if not p.is_file():
+        return []
+    return Ledger(p).load()
+
+
+def latest_dependency_records(root) -> dict[str, dict]:
+    root = Path(str(root or "")).resolve()
+    out: dict[str, dict] = {}
+    for r in dependency_records(root):
+        if str(r.get("event") or "") != "register":
+            continue
+        out[str(_dep_abs(r.get("output"), root))] = r
+    return out
+
+
+def _normalize_dep_inputs(root, inputs) -> list[dict]:
+    out: list[dict] = []
+    for it in inputs or []:
+        kind = str(it.get("kind") or "").strip()
+        if kind not in DEPENDENCY_KINDS:
+            raise ValueError(f"输入类别不合：{kind}；只认 {'、'.join(DEPENDENCY_KINDS)}")
+        p = _dep_abs(it.get("path"), root)
+        if not p.is_file():
+            raise ValueError(f"断链：{kind} 文件不存在：{p}")
+        lines = str(it.get("lines") or "").strip()
+        if lines:
+            m = re.match(r"^(\d+)(?:\s*[-—~]\s*(\d+))?$", lines)
+            if not m:
+                raise ValueError(f"行段写法不合：{lines}")
+            a = int(m.group(1))
+            b = int(m.group(2) or a)
+            n = len(p.read_text(encoding="utf-8", errors="replace").splitlines())
+            if a < 1 or b < a or b > n:
+                raise ValueError(f"行段越界：{p} 行 {a}-{b}，现行 {n} 行")
+            lines = f"{a}-{b}" if b != a else str(a)
+        out.append({"kind": kind, "path": str(p), "lines": lines, "fp": sha8(p)})
+    return out
+
+
+def register_dependency(root, output, inputs, step: str = "") -> dict:
+    """登记产出件的输入清单与指纹；输入变而产出未变时拒登，防只替换指纹。"""
+    root = Path(str(root or "")).resolve()
+    out_p = _dep_abs(output, root)
+    if not out_p.is_file():
+        raise ValueError(f"产出件不存在：{out_p}")
+    norm = _normalize_dep_inputs(root, inputs)
+    out_fp = sha8(out_p)
+    prev = latest_dependency_records(root).get(str(out_p))
+    if prev:
+        pkey = [(x.get("kind"), x.get("path"), x.get("lines") or "", x.get("fp")) for x in prev.get("inputs") or []]
+        ckey = [(x["kind"], x["path"], x.get("lines") or "", x["fp"]) for x in norm]
+        if str(prev.get("output_fp") or "") == out_fp and pkey != ckey:
+            raise ValueError("输入指纹已变但产出未变：不许只替换指纹；先重算产出再登记依赖")
+        if str(prev.get("output_fp") or "") == out_fp and pkey == ckey:
+            return prev
+    rec = {
+        "event": "register",
+        "step": str(step or ""),
+        "output": str(out_p),
+        "output_fp": out_fp,
+        "inputs": norm,
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    return Ledger(dependency_path(root)).append(rec)
+
+
+def dependency_status(root) -> dict:
+    """核依赖登记：断链、过期、上游回写与传递过期。返回 outputs 与 problems。"""
+    root = Path(str(root or "")).resolve()
+    out = {"outputs": {}, "problems": []}
+    p = dependency_path(root)
+    if not p.is_file():
+        return out
+    for ln, kind in Ledger(p).verify():
+        out["problems"].append(f"依赖登记哈希链断：第 {ln} 行（{kind}）；疑似直接改写依赖登记")
+    recs = latest_dependency_records(root)
+    if not recs:
+        return out
+    supersedes: dict[str, str] = {}
+    for r in _jsonl_rows(root / "开关台账.jsonl"):
+        if str(r.get("event") or "") == "supersede" and r.get("path"):
+            supersedes[str(_dep_abs(r.get("path"), root))] = str(r.get("ts") or "")
+    status: dict[str, dict] = {}
+    for o, rec in recs.items():
+        reasons: list[str] = []
+        state = "ok"
+        if not Path(o).is_file():
+            reasons.append(f"产出件不存在：{_dep_display(o, root)}")
+            state = "broken"
+        for it in rec.get("inputs") or []:
+            ip = str(it.get("path") or "")
+            kind = str(it.get("kind") or "")
+            if not ip or not Path(ip).is_file():
+                reasons.append(f"断链：{kind} 不存在 {_dep_display(ip, root)}")
+                state = "broken"
+                continue
+            cur = sha8(Path(ip))
+            if cur != str(it.get("fp") or ""):
+                reasons.append(f"过期：{kind} 指纹变 {_dep_display(ip, root)}（登记 {it.get('fp')}，现行 {cur}）")
+                state = "stale"
+            lines = str(it.get("lines") or "")
+            if lines:
+                m = re.match(r"^(\d+)(?:\s*[-—~]\s*(\d+))?$", lines)
+                if m:
+                    n = len(Path(ip).read_text(encoding="utf-8", errors="replace").splitlines())
+                    if int(m.group(2) or m.group(1)) > n:
+                        reasons.append(f"断链：{kind} 行段越界 {_dep_display(ip, root)} 行 {lines}，现行 {n} 行")
+                        state = "broken"
+            sup = supersedes.get(ip)
+            if sup and sup >= str(rec.get("ts") or ""):
+                reasons.append(f"过期：上游件回写 supersede 未重算 {_dep_display(ip, root)}")
+                state = "stale"
+        status[o] = {"state": state, "reasons": reasons}
+    changed = True
+    while changed:
+        changed = False
+        for o, rec in recs.items():
+            if status[o]["state"] != "ok":
+                continue
+            for it in rec.get("inputs") or []:
+                ip = str(it.get("path") or "")
+                up = status.get(ip)
+                if up and up["state"] != "ok":
+                    status[o] = {"state": "stale",
+                                 "reasons": [f"过期：上游件过期 {_dep_display(ip, root)}"]}
+                    changed = True
+                    break
+    for o in sorted(status):
+        s = status[o]
+        if s["state"] != "ok":
+            disp = _dep_display(o, root)
+            out["outputs"][disp] = s
+            out["problems"].append(f"{disp}：{'；'.join(s['reasons'])}")
+    return out
+
+
+def dependency_problems(root) -> list[str]:
+    return list(dependency_status(root).get("problems") or [])
+
+
+def auto_register_step_dependencies(state: dict) -> dict:
+    """收工时给本步未登记的产出自动登记输入清单与指纹，供过步前依赖核。"""
+    st = state or {}
+    root = Path(str(st.get("task_root") or ""))
+    step_dir = Path(str(st.get("step_dir") or ""))
+    res = {"registered": [], "problems": []}
+    if not root.is_dir() or not step_dir.is_dir():
+        return res
+    outputs = [p for p in formal_outputs(step_dir) if p.is_file()]
+    for t in deliverable_targets(st):
+        if t.is_file() and t not in outputs:
+            outputs.append(t)
+    existing = latest_dependency_records(root)
+    outputs = [o for o in outputs if str(o.resolve()) not in existing]
+    if not outputs:
+        return res
+    inputs: list[dict] = []
+    step_id = str(st.get("current_step") or "")
+    manifest = load_manifest(st)
+    steps = [s for s in (manifest or {}).get("steps") or []
+             if s.get("id") not in ("Start", "End")]
+    ids = [str(s.get("id")) for s in steps]
+    idx = ids.index(step_id) if step_id in ids else len(ids)
+    for s in steps[:idx]:
+        sd = root / str(s.get("work_dir") or s.get("id"))
+        if sd.is_dir():
+            for q in formal_outputs(sd):
+                if q.is_file():
+                    inputs.append({"kind": "上游件", "path": str(q)})
+    out_set = {str(o.resolve()) for o in outputs}
+    for t in deliverable_targets(st):
+        if t.is_file() and str(t.resolve()) not in out_set:
+            inputs.append({"kind": "上游件", "path": str(t)})
+    tpl = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "03-文档编制" / "02-文档模板.json"
+    if tpl.is_file():
+        inputs.append({"kind": "模板", "path": str(tpl)})
+    cur = next((s for s in steps if str(s.get("id")) == step_id), {})
+    got_ext = False
+    for r in cur.get("required_reading") or []:
+        raw = str(r.get("path") if isinstance(r, dict) else r)
+        if "判据摘录" in raw:
+            cand = _dep_abs(raw, root)
+            if cand.is_file():
+                inputs.append({"kind": "判据摘录", "path": str(cand)})
+                got_ext = True
+    if not got_ext:
+        idx_p = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "15-判据摘录" / "索引.json"
+        if idx_p.is_file():
+            inputs.append({"kind": "判据摘录", "path": str(idx_p)})
+    seen: set[tuple] = set()
+    for r in _jsonl_rows(root / "取证事件.jsonl"):
+        if str(r.get("event") or "") != "read" or str(r.get("step") or "") != step_id:
+            continue
+        raw = str(r.get("file") or "").strip()
+        if not raw:
+            continue
+        p = _dep_abs(raw, root)
+        if not p.is_file():
+            continue
+        lines = ""
+        ls = r.get("lines") or r.get("line_range")
+        if isinstance(ls, list) and len(ls) >= 2:
+            try:
+                a, b = int(ls[0]), int(ls[1])
+                lines = f"{a}-{b}" if a != b else str(a)
+            except Exception:
+                lines = ""
+        key = (str(p), lines)
+        if key in seen:
+            continue
+        seen.add(key)
+        inputs.append({"kind": "原料行段", "path": str(p), "lines": lines})
+    uniq: list[dict] = []
+    seen2: set[tuple] = set()
+    for it in inputs:
+        k = (it["kind"], it["path"], it.get("lines") or "")
+        if k in seen2:
+            continue
+        seen2.add(k)
+        uniq.append(it)
+    for o in outputs:
+        outs = str(o.resolve())
+        ins = [it for it in uniq if str(Path(it["path"]).resolve()) != outs]
+        try:
+            register_dependency(root, outs, ins, step=step_id)
+            res["registered"].append(str(o))
+        except Exception as exc:
+            res["problems"].append(f"{_dep_display(str(o), root)}：{exc}")
+    return res
+

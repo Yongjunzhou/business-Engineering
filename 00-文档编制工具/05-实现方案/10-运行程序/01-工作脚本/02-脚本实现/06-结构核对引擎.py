@@ -1644,6 +1644,7 @@ def _main_九项核对() -> int:
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
+        "依赖核对": _main_依赖核对,
         "形式核对": _main_形式核对,
         "模板骨架": _main_模板骨架,
         "模板核对": _main_模板核对,
@@ -1658,6 +1659,77 @@ def main(argv: list[str] | None = None) -> int:
         "九项核对": _main_九项核对,
     }
     return dispatch_main("用法：06-结构核对.py <子命令> [参数...]", table, argv, __file__)
+
+
+
+
+def _parse_dep_input(raw: str) -> dict:
+    s = str(raw or "").strip()
+    if "|" in s:
+        parts = s.split("|")
+        kind = parts[0].strip()
+        path = parts[1].strip() if len(parts) > 1 else ""
+        lines = parts[2].strip() if len(parts) > 2 else ""
+        return {"kind": kind, "path": path, "lines": lines}
+    if "=" in s:
+        kind, rest = s.split("=", 1)
+        if "#" in rest:
+            path, lines = rest.rsplit("#", 1)
+        else:
+            path, lines = rest, ""
+        return {"kind": kind.strip(), "path": path.strip(), "lines": lines.strip()}
+    raise ValueError("输入写法不合；用 类别|路径|行段 或 类别=路径")
+
+
+def _main_依赖核对() -> int:
+    ensure_utf8()
+    import 模型30  # noqa: E402
+    if len(sys.argv) < 2 or sys.argv[1] not in ("登记", "核对"):
+        print("用法：06-结构核对.py 依赖核对 登记|核对 [参数...]")
+        return 2
+    mode = sys.argv.pop(1)
+    if mode == "登记":
+        ap = argparse.ArgumentParser()
+        ap.add_argument("--task-root", required=True)
+        ap.add_argument("--output", required=True)
+        ap.add_argument("--step", default="")
+        ap.add_argument("--input", action="append", default=[],
+                        help="输入清单，可重复：类别|路径|行段；类别取 上游件、判据摘录、模板、原料行段")
+        args = ap.parse_args()
+        root = Path(args.task_root).resolve()
+        if not root.is_dir():
+            print(f"任务根不存在：{root}")
+            return 2
+        try:
+            inputs = [_parse_dep_input(x) for x in args.input]
+            rec = 模型30.register_dependency(root, args.output, inputs, step=args.step)
+        except ValueError as exc:
+            print(f"依赖登记未过：{exc}")
+            return 1
+        print(f"已登记依赖：{rec.get('output')} 输出指纹 {rec.get('output_fp')}，输入 {len(rec.get('inputs') or [])} 条")
+        return 0
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--step", default="")
+    ap.add_argument("--report", action="store_true")
+    args = ap.parse_args()
+    root = Path(args.task_root).resolve()
+    if not root.is_dir():
+        print(f"任务根不存在：{root}")
+        return 2
+    res = 模型30.dependency_status(root)
+    total = len(模型30.latest_dependency_records(root))
+    probs = list(res.get("problems") or [])
+    print(f"依赖登记 {total} 件；不通过 {len(probs)} 条")
+    for x in probs:
+        print(f"[FAIL]  {x}")
+    if probs:
+        print(f"FAIL  依赖核对：{len(probs)} 条断链或过期")
+    else:
+        print("PASS  依赖核对闭合")
+    if args.report:
+        return 0
+    return 0 if not probs else 1
 
 
 if __name__ == "__main__":
