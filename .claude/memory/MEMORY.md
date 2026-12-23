@@ -3,6 +3,7 @@
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
 - [文档编制工具修订方案与计划 v1.3（三批全部完成）](progress-doc-tooling-revision.md) — 2026-12-23 批一 b60c4c64、批二 410fff5b、批三 76208126（目录重排、11 份类型概要设计、编号统一与上承改写重签）；回归 43/43，哈希 4.0 3ccf54ab0cf32691；开工先读 [[progress-doc-tooling-revision]]
+- [待办：文档版本记录收口](pending-version-record-cleanup.md) — 2026-12-23 先记着；按只写起止时间与版本号，清各文档头注长串版本说明（含批三改过的版本行）
 - [归属与检测修订方案与计划（五批完成）](progress-attribution-detection-revision.md) — 2026-12-23 五批修订全部完成；批一 c468a7c8、批二 799443af、批三 a6c5d57c、批四 4ecbce72、批五 bb8ae096（库化与口径哈希同步，回归 43/60，三集哈希 4.0 0ee3a07d99b641b3）
 - [反馈：过程件不得合装](feedback-process-docs-never-merge.md) — 一步一件一文件；合装按严重偷懒；入口矩阵与分件核对三时点跑
 - [反馈：开工确认卡给用户看见并问是否严格按照指南运行](feedback-confirm-card-visible-question.md) — systemMessage 与 additionalContext 双发；看见提示才回答
