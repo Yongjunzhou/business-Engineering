@@ -1352,6 +1352,10 @@ def case_view_plan_and_closure() -> tuple[bool, str]:
         ep.write_text(bak, encoding="utf-8")
         rp = root / "1" / "审查回执" / "P1-R1.md"
         rbak = rp.read_text(encoding="utf-8")
+        pending_row = "| 待裁 | 用户抽查 | 用户抽查可翻转 | 行 1 | 待用户抽裁 |"
+        rp.write_text(rbak.replace("\n\n发现清单：", "\n" + pending_row + "\n\n发现清单：", 1),
+                      encoding="utf-8")
+        s_pending = 模型30.review_closure(st)
         rp.write_text(_view_receipt_text("过程符合性审查", "P1", 1, root, view="03-P1",
                                          blank_check_ev=True), encoding="utf-8")
         s_chk = 模型30.review_closure(st)
@@ -1365,9 +1369,10 @@ def case_view_plan_and_closure() -> tuple[bool, str]:
               and any("不存在" in x or "不在视图" in x for x in e4)
               and any("必查动作未覆盖" in x for x in e5)
               and g1.returncode == 0 and g2.returncode == 2 and g3.returncode == 2 and g4.returncode == 2
-              and s_ok["closed"] and not s_miss["closed"] and not s_ev["closed"]
+              and s_ok["closed"] and s_pending["closed"]
+              and not s_miss["closed"] and not s_ev["closed"]
               and not s_tamper["closed"] and not s_chk["closed"] and not s_res["closed"])
-        return ok, f"plan={bool(e_ok)}/{bool(e1)}/{bool(e2)}/{bool(e3)}/{bool(e4)}/{bool(e5)} gate={g1.returncode}/{g2.returncode}/{g3.returncode}/{g4.returncode} closure={s_ok['closed']}/{s_miss['closed']}/{s_ev['closed']}/{s_tamper['closed']}/{s_chk['closed']}/{s_res['closed']}"
+        return ok, f"plan={bool(e_ok)}/{bool(e1)}/{bool(e2)}/{bool(e3)}/{bool(e4)}/{bool(e5)} gate={g1.returncode}/{g2.returncode}/{g3.returncode}/{g4.returncode} closure={s_ok['closed']}/{s_pending['closed']}/{s_miss['closed']}/{s_ev['closed']}/{s_tamper['closed']}/{s_chk['closed']}/{s_res['closed']}"
     finally:
         shutil.rmtree(root, ignore_errors=True)
 

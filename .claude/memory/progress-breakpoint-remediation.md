@@ -12,4 +12,4 @@ metadata:
 
 **Why:** 五批断点修订全部收口；模型 3.0 已停用，后续按模型 4.0 一条主线运行。
 
-**How to apply:** 到机 `git pull` 确认含删方案后的最新提交；新机装依赖 `python -m pip install -r 00-文档编制工具/05-实现方案/requirements.txt`。相关：[[pending-review-receipt-pending-row]]、[[progress-write-gate-publish-fix-20261222]]。
+**How to apply:** 到机 `git pull` 确认含删方案后的最新提交；新机装依赖 `python -m pip install -r 00-文档编制工具/05-实现方案/requirements.txt`。相关：[[progress-handoff-walk-method-report]]、[[progress-write-gate-publish-fix-20261222]]。
