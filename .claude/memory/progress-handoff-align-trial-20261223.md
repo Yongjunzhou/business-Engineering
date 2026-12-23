@@ -7,7 +7,7 @@ metadata:
 
 # 跨机交接：对齐与走路良好试跑
 
-基线提交 `8e12cb76384aec245e465dd520fa52c9468cee17`，已双推 GitHub 与 Gitee，工作区干净。新机先 `git pull`、`git cat-file -e 8e12cb76384aec245e465dd520fa52c9468cee17`、`node .ai-agent/tools/check-handoff.js` 与 `node .ai-agent/tools/setup-memory.js`，再读本记忆与 [[feedback-quality-level-ladder]]。
+交接基线提交 `a0e36c69476d86cbe672aae594678a035705d6a3`（工作代码基线 `8e12cb76`，随后两次记忆提交 `c39f4926`、`a0e36c69`），已双推 GitHub 与 Gitee，工作区干净。新机先 `git pull --ff-only`、`git rev-parse HEAD`、`git cat-file -e a0e36c69476d86cbe672aae594678a035705d6a3`、`node .ai-agent/tools/check-handoff.js --require .claude/memory/progress-handoff-align-trial-20261223.md` 与 `node .ai-agent/tools/setup-memory.js`，再读本记忆与 [[feedback-quality-level-ladder]]。
 
 ## 待办
 
