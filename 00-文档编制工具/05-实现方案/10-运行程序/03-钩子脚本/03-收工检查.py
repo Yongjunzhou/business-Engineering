@@ -171,6 +171,17 @@ def v3_closeout(st: dict, state_path: Path, data: dict) -> int:
     dep_problems = 模型30.dependency_problems(task_root)
     if dep_problems:
         return block("依赖核对未过（过期或断链）：\n- " + "\n- ".join(dep_problems[:20]))
+    if 模型30.is_model_40(st):
+        try:
+            import 检测补位
+            hook_probs: list[str] = []
+            hook_probs.extend("时序：" + x for x in 检测补位.timing_problems(task_root, step))
+            hook_probs.extend(检测补位.temp_display_problems(task_root, step_dir))
+            hook_probs.extend(检测补位.agent_write_problems(task_root, step_dir))
+            if hook_probs:
+                return block("检测补位未过：\n- " + "\n- ".join(hook_probs[:20]))
+        except Exception as exc:
+            return block(f"检测补位执行出错：{exc}")
 
     def pass_dependency_problem() -> str:
         if not 模型30.is_model_40(st):

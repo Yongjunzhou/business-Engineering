@@ -803,6 +803,22 @@ def _main_时间核对() -> int:
         print("--now 解析不了")
         return 2
 
+    # 模型 4.0 时序核对：无 D-1-3 过程件，改核取证事件时序
+    try:
+        st40 = json.loads((task_root / "批次状态.json").read_text(encoding="utf-8"))
+    except Exception:
+        st40 = {}
+    if (str(st40.get("model_version") or "") == "4.0"
+            and not find_process_doc(step_dir, "D-1-3", step).is_file()):
+        import 检测补位
+        probs = 检测补位.timing_problems(task_root, step, now=now)
+        for line in probs:
+            print(f"[FAIL] {line}")
+        if probs:
+            return 1
+        print(f"[PASS] 4.0 时序核对通过：{step}")
+        return 0
+
     out: list[str] = []
     result = find_process_doc(step_dir, "D-1-3", step)
     if not result.is_file():
@@ -1779,6 +1795,47 @@ def _main_收尾核对() -> int:
 
 
 
+def _main_件数核对() -> int:
+    """件数与关口三处对账：入口登记、交付回执与停点清单（03-25）。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    root = Path(a.task_root).resolve()
+    if not root.is_dir():
+        print(f"任务根不存在：{root}")
+        return 2
+    import 检测补位
+    probs = 检测补位.count_gate_problems(root)
+    if not probs:
+        print(f"[PASS] 件数与关口三处一致：{root.name}")
+    for x in probs:
+        print(f"[FAIL] {x}")
+    return 0 if (a.report or not probs) else 1
+
+
+def _main_正本核对() -> int:
+    """正本提前改动与确认前提交推送核对（03-29）。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--repo", default=str(REPO))
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    root = Path(a.task_root).resolve()
+    if not root.is_dir():
+        print(f"任务根不存在：{root}")
+        return 2
+    import 检测补位
+    probs = 检测补位.commit_early_problems(root, Path(a.repo))
+    if not probs:
+        print(f"[PASS] 正本未提前改动，确认前无提交推送：{root.name}")
+    for x in probs:
+        print(f"[FAIL] {x}")
+    return 0 if (a.report or not probs) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
@@ -1793,6 +1850,8 @@ def main(argv: list[str] | None = None) -> int:
         "清理": _main_收口清理,
         "收尾核对": _main_收尾核对,
         "门禁": (_main_门禁红牌, "prefix"),
+        "件数核对": _main_件数核对,
+        "正本核对": _main_正本核对,
     }
     return dispatch_main("用法：09-收口维护.py <子命令> [参数...]", table, argv, __file__)
 

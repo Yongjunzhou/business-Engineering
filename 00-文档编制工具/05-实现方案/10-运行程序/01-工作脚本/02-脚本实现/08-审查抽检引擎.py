@@ -2258,6 +2258,17 @@ def check_cross(step: Path) -> list[str]:
     return []
 
 
+def _reason_column_values(path: Path, column: str) -> list[str]:
+    for t in parse_tables(read_text(path)):
+        h = t["header"]
+        if column not in h:
+            continue
+        i = h.index(column)
+        return [row[i].strip() for _, row in t["rows"]
+                if i < len(row) and row[i].strip()]
+    return []
+
+
 def _main_空转检出() -> int:
     ensure_utf8()
     ap = argparse.ArgumentParser()
@@ -2268,6 +2279,9 @@ def _main_空转检出() -> int:
     if not step.is_dir():
         print(f"步目录不存在：{step}")
         return 2
+    import 检测补位
+    threshold = float(_RULES["审查抽检"].get("FUZZY_THRESHOLD") or 0.85)
+    mode = str(_RULES["审查抽检"].get("FUZZY_MODE") or "WARN")
     fails = 0
     for name, col in WHITELIST.items():
         p = step / name
@@ -2280,11 +2294,63 @@ def _main_空转检出() -> int:
         print(f"[{mark}] {name}「{col}」{n} 行；最高「{top}」{ratio:.1%}")
         if ratio > LIMIT:
             fails += 1
+        # 模糊比对：先以 WARN 报候选，规则写明阈值后再转 FAIL
+        vals = [检测补位._normalize_reason(v) for v in _reason_column_values(p, col)]
+        if len(vals) >= MIN_ROWS:
+            clusters = 检测补位.fuzzy_clusters(vals, threshold)
+            if clusters and clusters[0][2] > LIMIT:
+                sev = "FAIL" if mode == "FAIL" else "WARN"
+                print(f"[{sev}] {name}「{col}」模糊雷同候选 {clusters[0][1]}/{len(vals)}"
+                      f"（{clusters[0][2]:.1%}，阈值 {threshold}）：{clusters[0][0][:40]}")
+                if sev == "FAIL":
+                    fails += 1
     for x in check_cross(step):
         print(f"[FAIL] {x}")
         fails += 1
     print(f"{'FAIL' if fails else 'PASS'}  空转比例与跨步断点")
     return 0 if (args.report or not fails) else 1
+
+
+def _main_雷同检出() -> int:
+    """回执雷同候选：同一批审核回执发现文字模糊比对，先以 WARN 报候选。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step_dir")
+    ap.add_argument("--report", action="store_true")
+    args = ap.parse_args()
+    step = Path(args.step_dir).resolve()
+    if not step.is_dir():
+        print(f"步目录不存在：{step}")
+        return 2
+    import 检测补位
+    threshold = float(_RULES["审查抽检"].get("FUZZY_THRESHOLD") or 0.85)
+    mode = str(_RULES["审查抽检"].get("FUZZY_MODE") or "WARN")
+    cands = 检测补位.receipt_similarity_candidates(step, threshold)
+    for x in cands:
+        print(f"[{'FAIL' if mode == 'FAIL' else 'WARN'}] {x}")
+    if not cands:
+        print(f"[PASS] 未见回执雷同候选：{step.name}")
+    print(f"雷同候选 {len(cands)} 条（阈值 {threshold}，模式 {mode}）")
+    if mode == "FAIL" and cands and not args.report:
+        return 1
+    return 0
+
+
+def _main_台账核对() -> int:
+    """回执发现入审查台账、必改入修改处置表或挂账（03-30）。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--step-dir", required=True)
+    ap.add_argument("--report", action="store_true")
+    args = ap.parse_args()
+    import 检测补位
+    probs = 检测补位.ledger_findings_problems(Path(args.task_root), Path(args.step_dir))
+    if not probs:
+        print(f"[PASS] 回执发现已入台账：{Path(args.step_dir).name}")
+    for x in probs:
+        print(f"[FAIL] {x}")
+    return 0 if (args.report or not probs) else 1
 
 
 
@@ -2302,6 +2368,8 @@ def main(argv: list[str] | None = None) -> int:
         "扫描裁定": _main_扫描裁定,
         "二遍提示词": _main_二遍提示词,
         "空转检出": _main_空转检出,
+        "雷同检出": _main_雷同检出,
+        "台账核对": _main_台账核对,
     }
     return dispatch_main("用法：08-审查抽检.py <子命令> [参数...]", table, argv, __file__)
 

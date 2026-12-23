@@ -2060,6 +2060,425 @@ def case_form_close_and_prefills_v4() -> tuple[bool, str]:
                 f"form={ok0} frame={ok1} rework={ok2} pre={ok3} r3={r3.returncode}")
 
 
+def case_anti_laziness_section_v4() -> tuple[bool, str]:
+    """47 五查反偷懒读七件产出文档节内表：薄表被拦，扫描单模板理由被拦，模糊雷同只报 WARN。"""
+    import importlib.util as _iu
+    spec = _iu.spec_from_file_location("five_al", str(TOOL / "10-运行程序" / "01-工作脚本"
+                                                      / "02-脚本实现" / "04-五查总跑引擎.py"))
+    mod = _iu.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    with tempfile.TemporaryDirectory(prefix="m40-al-") as td:
+        sd = Path(td) / "6"
+        sd.mkdir()
+        doc = sd / "定稿与逐段处理表.md"
+        doc.write_text("# 定稿与逐段处理表\n\n## 名实检查表\n\n| 项目编号 | 行号 | 检查项目 |\n"
+                       "|---|---|---|\n| MS-01 | F-01 | 一项 |\n", encoding="utf-8")
+        f0 = mod._model30_anti_laziness(sd)
+        ok0 = any(f["rule"] == "thin_output" and "名实检查表" in f["detail"] for f in f0)
+        doc.write_text("# 定稿与逐段处理表\n\n## 名实检查表\n\n| 项目编号 | 行号 | 检查项目 |\n"
+                       "|---|---|---|\n| MS-01 | F-01 | 一项 |\n| MS-02 | F-01 | 二项 |\n", encoding="utf-8")
+        f1 = mod._model30_anti_laziness(sd)
+        ok1 = not any(f["rule"] == "thin_output" for f in f1)
+        rows = "\n".join(
+            f"| SM-{i:03d} | F-01 | S-{i:03d} | 原句{i} | 原句{i} | 保留 | 句长 10 字，未越线，单读能懂，保留 |"
+            for i in range(1, 13))
+        scan = sd / "正文与工作记录.md"
+        scan.write_text("# 正文与工作记录\n\n## 扫描单\n\n"
+                        "| 项目编号 | 行号 | 句序编号 | 原句文字 | 改后文字 | 扫描类别 | 处置理由 |\n"
+                        "|---|---|---|---|---|---|---|\n" + rows + "\n", encoding="utf-8")
+        f2 = mod._model30_anti_laziness(sd)
+        ok2 = any(f["rule"] == "scan_template_reason" and f["severity"] == "FAIL" for f in f2)
+        # 近似改写：无精确过半，模糊簇过半只报 WARN 候选
+        variants = ["句长偏短未越线保留", "句长偏短未越线，保留", "句长偏短未越线保留。",
+                    "句长偏短未越线保留！", "句长偏短未越线保留；", "句长偏短未越线保留、"]
+        rows2 = "\n".join(
+            f"| SM-{i:03d} | F-01 | S-{i:03d} | 原句{i} | 原句{i} | 保留 | {variants[i % len(variants)]} |"
+            for i in range(1, 13))
+        scan.write_text("# 正文与工作记录\n\n## 扫描单\n\n"
+                        "| 项目编号 | 行号 | 句序编号 | 原句文字 | 改后文字 | 扫描类别 | 处置理由 |\n"
+                        "|---|---|---|---|---|---|---|\n" + rows2 + "\n", encoding="utf-8")
+        f3 = mod._model30_anti_laziness(sd)
+        ok3 = (any(f["rule"] == "scan_template_reason_fuzzy" and f["severity"] == "WARN" for f in f3)
+               and not any(f["rule"] in ("scan_template_reason", "scan_no_category") for f in f3))
+        return (ok0 and ok1 and ok2 and ok3,
+                f"thin={ok0} ok={ok1} scan={ok2} fuzzy={ok3}")
+
+
+def case_timing_v4() -> tuple[bool, str]:
+    """48 4.0 时序核对：取引先于写入发布、开始不早于首条取引、未来时间即红。"""
+    cmd = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"
+    with tempfile.TemporaryDirectory(prefix="m40-tm-") as td:
+        root = Path(td)
+        sd = root / "7"
+        sd.mkdir()
+        (root / "批次状态.json").write_text(json.dumps({"model_version": "4.0"}), encoding="utf-8")
+        ev = root / "取证事件.jsonl"
+        good = [
+            {"event": "read", "step": "7", "read_id": "r-1", "file": "a.md", "ts": "2026-12-20 10:00"},
+            {"event": "write", "step": "7", "file": "7/x.md", "ts": "2026-12-20 10:05"},
+            {"event": "publish", "step": "7", "document": "x.md", "read_id": "r-1",
+             "ts": "2026-12-20 10:10"},
+        ]
+        ev.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in good) + "\n",
+                      encoding="utf-8")
+        r0 = run([cmd, "时间核对", "--task-root", root, "--step-dir", sd,
+                  "--now", "2026-12-20 12:00"])
+        ok0 = r0.returncode == 0 and "4.0 时序核对通过" in (r0.stdout or "")
+        bad = [
+            {"event": "write", "step": "7", "file": "7/x.md", "ts": "2026-12-20 09:59"},
+            {"event": "read", "step": "7", "read_id": "r-1", "file": "a.md", "ts": "2026-12-20 10:00"},
+            {"event": "publish", "step": "7", "document": "x.md", "read_id": "r-1",
+             "ts": "2026-12-20 09:58"},
+        ]
+        ev.write_text("\n".join(json.dumps(x, ensure_ascii=False) for x in bad) + "\n",
+                      encoding="utf-8")
+        r1 = run([cmd, "时间核对", "--task-root", root, "--step-dir", sd,
+                  "--now", "2026-12-20 12:00"])
+        ok1 = (r1.returncode == 1 and "取引晚于写入" in (r1.stdout or "")
+               and "取引晚于发布" in (r1.stdout or ""))
+        future = [{"event": "read", "step": "7", "read_id": "r-1", "file": "a.md",
+                   "ts": "2099-01-01 10:00"}]
+        ev.write_text(json.dumps(future[0], ensure_ascii=False) + "\n", encoding="utf-8")
+        r2 = run([cmd, "时间核对", "--task-root", root, "--step-dir", sd,
+                  "--now", "2026-12-20 12:00"])
+        ok2 = r2.returncode == 1 and "未来时间" in (r2.stdout or "")
+        return (ok0 and ok1 and ok2, f"good={ok0} order={ok1} future={ok2} {r1.stdout!r}")
+
+
+def case_entry_temp_display_v4() -> tuple[bool, str]:
+    """49 入口登记三处对账、临时目录追踪与展示件清单（03-09/03-10）。"""
+    sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+    import 检测补位
+    cmd = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
+    with tempfile.TemporaryDirectory(prefix="m40-en-") as td:
+        root = Path(td)
+        sd = root / "1"
+        sd.mkdir()
+        out = sd / "题旨与依据.md"
+        out.write_text("# 题旨与依据\n\n正文\n", encoding="utf-8")
+        fp = sha8(out)
+        (root / "入口文件.md").write_text(
+            "# 入口文件\n\n## 停点清单\n\n| 位置 | 类型 | 停点判定 | 停点集合 |\n|---|---|---|---|\n"
+            "| 第 1 步 | 中间停点 | 停 | 1、7 |\n| 第 7 步 | 最终验收 | 停 | 1、7 |\n\n"
+            "## 运行状态（工具渲染）\n\n### 阶段产出登记（工具渲染）\n\n"
+            "| 阶段 | 文件 | 路径 | 指纹 |\n|---|---|---|---|\n"
+            f"| 1 | 题旨与依据.md | 1/题旨与依据.md | {fp} |\n", encoding="utf-8")
+        (root / "发布回执.jsonl").write_text(json.dumps({
+            "event": "publish", "document": str(out), "fp": fp, "ok": True},
+            ensure_ascii=False) + "\n", encoding="utf-8")
+        (root / "取证事件.jsonl").write_text(json.dumps({
+            "event": "write", "step": "1", "file": "1/题旨与依据.md", "fp": fp,
+            "ts": "2026-12-20 10:00"}, ensure_ascii=False) + "\n", encoding="utf-8")
+        (root / "批次状态.json").write_text(json.dumps(
+            {"model_version": "4.0", "stop_set": ["1", "7"]}), encoding="utf-8")
+        r0 = run([cmd, "入口对账", "--task-root", root])
+        t0 = 检测补位.temp_display_problems(root, sd)
+        ok0 = r0.returncode == 0 and t0 == []
+        out.write_text("# 题旨与依据\n\n正文改过\n", encoding="utf-8")
+        r1 = run([cmd, "入口对账", "--task-root", root])
+        t1 = 检测补位.temp_display_problems(root, sd)
+        ok1 = (r1.returncode == 1 and "指纹不符" in (r1.stdout or "")
+               and any("展示件清单指纹" in x for x in t1))
+        # 临时目录有件而入口与交付说明均未记
+        (root / "临时").mkdir()
+        (root / "临时" / "草稿.md").write_text("x\n", encoding="utf-8")
+        t2 = 检测补位.temp_display_problems(root, sd)
+        ok2 = any("临时目录未纳入追踪" in x for x in t2)
+        (root / "交付说明.md").write_text("临时/ 区 1 件已登记\n", encoding="utf-8")
+        t3 = 检测补位.temp_display_problems(root, sd)
+        ok3 = not any("临时目录未纳入追踪" in x for x in t3)
+        return (ok0 and ok1 and ok2 and ok3, f"en={ok0} bad={ok1} tmp={ok2}/{ok3}")
+
+
+def case_agent_write_commit_v4() -> tuple[bool, str]:
+    """50 代理改动受审件、正本提前改动与确认前提交（03-02/03-29）。"""
+    import os
+    sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+    import 检测补位
+    cmd = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"
+    with tempfile.TemporaryDirectory(prefix="m40-gw-") as td:
+        base = Path(td)
+        root = base / "task"
+        sd = root / "1"
+        sd.mkdir(parents=True)
+        led = root / ".ai-agent" / "work" / ".运行态"
+        led.mkdir(parents=True)
+        (led / "子代理台账.jsonl").write_text(
+            json.dumps({"event": "start", "route": "C1", "round": 1,
+                        "review_class": "规则复核", "ts": "2026-12-20 10:01"}) + "\n" +
+            json.dumps({"event": "done", "route": "C1", "round": 1,
+                        "review_class": "规则复核", "ts": "2026-12-20 10:09"}) + "\n",
+            encoding="utf-8")
+        (root / "取证事件.jsonl").write_text(
+            json.dumps({"event": "write", "step": "1", "file": "1/题旨与依据.md",
+                        "ts": "2026-12-20 10:05"}) + "\n", encoding="utf-8")
+        g0 = 检测补位.agent_write_problems(root, sd)
+        ok0 = len(g0) == 1 and "审查窗口内受审文件被改动" in g0[0]
+        (root / "取证事件.jsonl").write_text(
+            json.dumps({"event": "write", "step": "1", "file": "1/题旨与依据.md",
+                        "ts": "2026-12-20 10:20"}) + "\n", encoding="utf-8")
+        ok1 = 检测补位.agent_write_problems(root, sd) == []
+        # git：正本在确认前被提交
+        repo = base / "repo"
+        repo.mkdir()
+        env = dict(os.environ)
+
+        def git(*args, date=None):
+            e = dict(env)
+            if date:
+                e.update({"GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date})
+            return subprocess.run(["git", "-C", str(repo), *args], capture_output=True,
+                                  text=True, encoding="utf-8", errors="replace", env=e)
+
+        git("init")
+        git("config", "user.email", "t@example.com")
+        git("config", "user.name", "t")
+        target = repo / "doc.md"
+        target.write_text("v0\n", encoding="utf-8")
+        git("add", ".")
+        git("commit", "-m", "base", date="2026-12-20 09:00:00")
+        (root / "批次状态.json").write_text(json.dumps({
+            "model_version": "4.0", "issued_at": "2026-12-20 10:00",
+            "base_versions": {str(target): ""}, "task_root": str(root)}), encoding="utf-8")
+        (root / "确认事件.jsonl").write_text(json.dumps({
+            "event": "confirm", "kind": "acceptance", "ts": "2026-12-20 12:00"}) + "\n",
+            encoding="utf-8")
+        (root / "取证事件.jsonl").write_text(json.dumps({
+            "event": "write", "step": "7", "file": "7/x.md",
+            "ts": "2026-12-20 11:00"}) + "\n", encoding="utf-8")
+        target.write_text("v1\n", encoding="utf-8")
+        git("add", ".")
+        git("commit", "-m", "early", date="2026-12-20 10:30:00")
+        r1 = run([cmd, "正本核对", "--task-root", root, "--repo", repo])
+        ok2 = (r1.returncode == 1 and "确认前提交" in (r1.stdout or "")
+               and "正本提前改动" in (r1.stdout or ""))
+        (root / "确认事件.jsonl").write_text(json.dumps({
+            "event": "confirm", "kind": "acceptance", "ts": "2026-12-20 10:00"}) + "\n",
+            encoding="utf-8")
+        r2 = run([cmd, "正本核对", "--task-root", root, "--repo", repo])
+        ok3 = r2.returncode == 0
+        return (ok0 and ok1 and ok2 and ok3, f"aw={ok0}/{ok1} git={ok2}/{ok3} {r1.stdout!r}")
+
+
+def case_claim_citation_v4() -> tuple[bool, str]:
+    """51 claim 挂接与引文编号参考文献同步（03-18/03-22）。"""
+    ev_cmd = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
+    with tempfile.TemporaryDirectory(prefix="m40-cc-") as td:
+        base = Path(td)
+        root = base / "task"
+        sd = root / "1"
+        sd.mkdir(parents=True)
+        (root / "取证事件.jsonl").write_text(json.dumps({
+            "event": "read", "step": "1", "read_id": "r-001", "file": "x.md",
+            "ts": "2026-12-20 10:00"}) + "\n", encoding="utf-8")
+        (sd / "题旨与依据.md").write_text("# 题旨与依据\n\n正文\n", encoding="utf-8")
+        note = sd / "研读记录.md"
+        note.write_text("# 研读记录\n\nclaim 挂接表：\n\n"
+                        "| claim 编号 | 所在产出位置 | read_id | 行段 |\n|---|---|---|---|\n"
+                        "| CL-01 | 题旨与依据·架构清单 | r-001 | 1-10 |\n", encoding="utf-8")
+        r0 = run([ev_cmd, "主张挂接", sd, "--task-root", root])
+        note.write_text("# 研读记录\n\nclaim 挂接表：\n\n"
+                        "| claim 编号 | 所在产出位置 | read_id | 行段 |\n|---|---|---|---|\n"
+                        "| CL-01 | 题旨与依据·架构清单 | r-999 | 1-10 |\n", encoding="utf-8")
+        r1 = run([ev_cmd, "主张挂接", sd, "--task-root", root])
+        ok0 = r0.returncode == 0 and r1.returncode == 1 and "不在取证日志" in (r1.stdout or "")
+        doc = base / "正文.md"
+        doc.write_text("# T\n\n见文献[1]与[2]。\n\n## 参考文献\n\n[1] 甲\n[2] 乙\n", encoding="utf-8")
+        c0 = run([ev_cmd, "引文同步", doc])
+        doc.write_text("# T\n\n见文献[1]与[3]。\n\n## 参考文献\n\n[1] 甲\n[2] 乙\n", encoding="utf-8")
+        c1 = run([ev_cmd, "引文同步", doc])
+        ok1 = (c0.returncode == 0 and c1.returncode == 1
+               and "[3]" in (c1.stdout or "") and "[2]" in (c1.stdout or ""))
+        return ok0 and ok1, f"claim={ok0} cite={ok1}"
+
+
+def case_ledger_count_v4() -> tuple[bool, str]:
+    """52 发现入台账与件数关口三处一致（03-30/03-25）。"""
+    audit = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
+    close = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"
+    with tempfile.TemporaryDirectory(prefix="m40-lc-") as td:
+        root = Path(td)
+        sd = root / "1"
+        recd = sd / "审查回执"
+        recd.mkdir(parents=True)
+        rp = recd / "C1-R1-审核回执.md"
+        rp.write_text("# 回执\n\n| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n"
+                      "|---|---|---|---|---|\n| F-01 | 必改 | 1.1 | 首句重复 | 改写 |\n", encoding="utf-8")
+        (root / "审查台账.jsonl").write_text(json.dumps({
+            "event": "review", "step": "1", "route": "C1", "round": 1,
+            "receipt": str(rp), "must_fix": 1}, ensure_ascii=False) + "\n", encoding="utf-8")
+        (sd / "生成说明.md").write_text(
+            "# 生成说明\n\n| 编号 | 来源路次 | 问题 | 处置 | 证据位置 |\n|---|---|---|---|---|\n"
+            "| C1-F-01 | C1 | x | y | z |\n", encoding="utf-8")
+        r0 = run([audit, "台账核对", "--task-root", root, "--step-dir", sd])
+        (sd / "生成说明.md").write_text("# 生成说明\n", encoding="utf-8")
+        r1 = run([audit, "台账核对", "--task-root", root, "--step-dir", sd])
+        ok0 = r0.returncode == 0 and r1.returncode == 1 and "未入修改处置表或挂账" in (r1.stdout or "")
+        # 件数与关口三处
+        out = sd / "题旨与依据.md"
+        out.write_text("# 题旨与依据\n\n正文\n", encoding="utf-8")
+        out2 = root / "2" / "框架与标题.md"
+        out2.parent.mkdir(parents=True, exist_ok=True)
+        out2.write_text("# 框架与标题\n\n正文\n", encoding="utf-8")
+        fp, fp2 = sha8(out), sha8(out2)
+        manifest = root / "执行清单.json"
+        manifest.write_text(json.dumps({"steps": [{"id": "1"}, {"id": "2"}]}), encoding="utf-8")
+        (root / "入口文件.md").write_text(
+            "# 入口文件\n\n## 阶段产出表\n\n| 阶段 | 交付内容 | 存放位置 | 判定依据 | 证据材料 |\n"
+            "|---|---|---|---|---|\n| 1 目的确立 | 题旨 | 工作件 | 6.1 | 展示件 |\n"
+            "| 3 框架设计 | 框架 | 工作件 | 6.3 | 展示件 |\n\n"
+            "## 停点清单\n\n| 位置 | 类型 | 停点判定 | 停点集合 |\n|---|---|---|---|\n"
+            "| 第 1 步 | 中间停点 | 停 | 1、7 |\n| 第 7 步 | 最终验收 | 停 | 1、7 |\n\n"
+            "### 阶段产出登记（工具渲染）\n\n| 阶段 | 文件 | 路径 | 指纹 |\n|---|---|---|---|\n"
+            f"| 1 | 题旨与依据.md | 1/题旨与依据.md | {fp} |\n"
+            f"| 2 | 框架与标题.md | 2/框架与标题.md | {fp2} |\n", encoding="utf-8")
+        (root / "发布回执.jsonl").write_text(json.dumps({
+            "event": "publish", "document": str(out), "fp": fp, "ok": True},
+            ensure_ascii=False) + "\n", encoding="utf-8")
+        (root / "批次状态.json").write_text(json.dumps(
+            {"model_version": "4.0", "stop_set": ["1", "7"], "manifest": str(manifest)}),
+            encoding="utf-8")
+        c0 = run([close, "件数核对", "--task-root", root])
+        (root / "批次状态.json").write_text(json.dumps(
+            {"model_version": "4.0", "stop_set": ["1"], "manifest": str(manifest)}),
+            encoding="utf-8")
+        c1 = run([close, "件数核对", "--task-root", root])
+        ok1 = (c0.returncode == 0 and c1.returncode == 1
+               and "关口三处不一致" in (c1.stdout or ""))
+        return ok0 and ok1, f"ledger={ok0} count={ok1}"
+
+
+def case_pointer_title_v4() -> tuple[bool, str]:
+    """53 相邻文件指针路径与题名文首版本号（02-33/02-35）。"""
+    ev_cmd = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "05-证据核对.py"
+    scan = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "07-形式扫描.py"
+    with tempfile.TemporaryDirectory(prefix="m40-pt-") as td:
+        doc = Path(td) / "架构清单.md"
+        doc.write_text("# 架构清单（v1.0）\n\n> **起止**：2026-12-01 至 2026-12-23｜**版本号**：v1.0\n\n"
+                       "见 02 号规则集与 00 号步骤 1-5。\n", encoding="utf-8")
+        p0 = run([ev_cmd, "指针核对", doc])
+        t0 = run([scan, "题名版本", doc])
+        doc.write_text("# 架构清单\n\n见 09 号规则集 与 00-文档编制工具/不存在.md。\n",
+                       encoding="utf-8")
+        p1 = run([ev_cmd, "指针核对", doc])
+        t1 = run([scan, "题名版本", doc])
+        ok0 = (p0.returncode == 0 and t0.returncode == 0 and p1.returncode == 1
+               and "09 号规则集" in (p1.stdout or "") and t1.returncode == 1
+               and "题名缺版本号" in (t1.stdout or "") and "文首缺版本号" in (t1.stdout or ""))
+        doc.write_text("# 架构清单（v1.1）\n\n> **版本号**：v1.0\n", encoding="utf-8")
+        t2 = run([scan, "题名版本", doc])
+        ok1 = t2.returncode == 1 and "不一致" in (t2.stdout or "")
+        return ok0 and ok1, f"pt={ok0} ver={ok1}"
+
+
+def case_material_reading_v4() -> tuple[bool, str]:
+    """54 2-4 料单逐行回查、4-6 读数回填比对与 6-2 喻体量词候选。"""
+    struct = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"
+    with tempfile.TemporaryDirectory(prefix="m40-mr-") as td:
+        base = Path(td)
+        mat = base / "原料与承重句.md"
+        mat.write_text(
+            "# 原料与承重句\n\n## 料单与回查\n\n"
+            "| 项目编号 | 原料名称 | 文件版本 | 材料位置 | 文档用法 |\n|---|---|---|---|---|\n"
+            "| L-01 | 甲 | v1 | 路径 | 用法 |\n| L-02 | 乙 | v1 | 路径 | 用法 |\n\n"
+            "| 项目编号 | 回查项目 | 料单位置 | 第一关出处 | 核对结果 | 处置办法 |\n|---|---|---|---|---|---|\n"
+            "| H-01 | 缺口 | 料单 L-01 | x | ok | 无 |\n"
+            "| H-02 | 边界 | 料单 L-01 行 1-10 | x | ok | 无 |\n", encoding="utf-8")
+        m0 = run([struct, "覆盖核对", "料单", "--table", mat])
+        mat.write_text(mat.read_text(encoding="utf-8") +
+                       "| H-03 | 不可替代 | 料单 L-01、L-02 | x | ok | 无 |\n", encoding="utf-8")
+        m1 = run([struct, "覆盖核对", "料单", "--table", mat])
+        ok0 = m0.returncode == 1 and "L-02" in (m0.stdout or "") and m1.returncode == 0
+        # 4-6 读数回填比对
+        doc = base / "正文定稿.md"
+        doc.write_text("# 正文\n\n## 摘要\n\n走路是一项日常活动，本文说明走路的好处与做法。\n\n"
+                       "## 第一章\n\n这一章说明走路为什么值得坚持。\n", encoding="utf-8")
+        tbl = base / "定稿与逐段处理表.md"
+        tbl.write_text(_blank_skeleton("D-5-11"), encoding="utf-8")
+        f0 = run([struct, "清单回填", "读数判留", "--doc", doc, "--table", tbl])
+        c0 = run([struct, "覆盖核对", "读数", "--doc", doc, "--table", tbl])
+        txt = tbl.read_text(encoding="utf-8")
+        bad = []
+        for line in txt.splitlines():
+            if "| JD-02 | 全篇 | 汉字数 |" in line:
+                cells = line.split("|")
+                cells[5] = " 9999 "
+                bad.append("|".join(cells))
+            else:
+                bad.append(line)
+        tbl.write_text("\n".join(bad) + "\n", encoding="utf-8")
+        c1 = run([struct, "覆盖核对", "读数", "--doc", doc, "--table", tbl])
+        ok1 = (f0.returncode == 0 and c0.returncode == 0 and c1.returncode == 1
+               and "改后读数与复算不符" in (c1.stdout or ""))
+        # 6-2 喻体与量词候选写回（复用形式扫描候选）
+        doc2 = base / "正文2.md"
+        doc2.write_text("# 正文\n\n## 摘要\n\n第一层有三处，第二层有五处，走路像一把钥匙。\n",
+                        encoding="utf-8")
+        tbl.write_text(_blank_skeleton("D-5-11"), encoding="utf-8")
+        f2 = run([struct, "清单回填", "数字喻体", "--doc", doc2, "--table", tbl])
+        body2 = tbl.read_text(encoding="utf-8")
+        ok2 = (f2.returncode == 0 and "量词：" in body2 and "喻体：" in body2)
+        return (ok0 and ok1 and ok2, f"mat={ok0} read={ok1} cand={ok2}")
+
+
+def case_fuzzy_receipt_v4() -> tuple[bool, str]:
+    """55 回执雷同与空转理由模糊比对先报 WARN 候选。"""
+    audit = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "08-审查抽检.py"
+    with tempfile.TemporaryDirectory(prefix="m40-fz-") as td:
+        step = Path(td) / "1"
+        recd = step / "审查回执"
+        recd.mkdir(parents=True)
+        body = ("# 回执\n\n| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n"
+                "|---|---|---|---|---|\n| F-01 | 必改 | 1.1 | 首句与节题重复 | 改写首句 |\n"
+                "| F-02 | 建议 | 2.1 | 用词不当 | 改词 |\n")
+        (recd / "C1-R1-审核回执.md").write_text(body, encoding="utf-8")
+        (recd / "C2-R1-审核回执.md").write_text(body, encoding="utf-8")
+        s0 = run([audit, "雷同检出", step])
+        ok0 = s0.returncode == 0 and "WARN" in (s0.stdout or "") and "回执雷同候选" in (s0.stdout or "")
+        (recd / "C2-R1-审核回执.md").write_text(
+            "# 回执\n\n| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n"
+            "|---|---|---|---|---|\n| F-01 | 建议 | 9.9 | 完全不同的另一处说法 | 另行处置 |\n",
+            encoding="utf-8")
+        s1 = run([audit, "雷同检出", step])
+        ok1 = s1.returncode == 0 and "[WARN]" not in (s1.stdout or "")
+        # 空转理由模糊：六行改写近似、精确不过半，模糊簇报 WARN
+        wh = step / "判留表.md"
+        vals = ["句长偏短未越线保留", "句长偏短未越线，保留", "句长偏短未越线保留。",
+                "句长偏短未越线保留！", "句长偏短未越线保留；", "句长偏短未越线保留、"]
+        wh.write_text("| 项 | 处置 |\n|---|---|\n" +
+                      "\n".join(f"| {i} | {v} |" for i, v in enumerate(vals, 1)) + "\n",
+                      encoding="utf-8")
+        s2 = run([audit, "空转检出", step])
+        ok2 = (s2.returncode == 0 and "[WARN]" in (s2.stdout or "")
+               and "模糊雷同候选" in (s2.stdout or ""))
+        return ok0 and ok1 and ok2, f"sim={ok0}/{ok1} idle={ok2} {s2.stdout!r}"
+
+
+def case_attribution_split_v4() -> tuple[bool, str]:
+    """56 批三拆项：9 条动作各有代码子项与 AI 子项，落点命令存在。"""
+    p = TOOL / "20-判据资料" / "01-判据参数" / "09-规则归属" / "03-判据归属表.json"
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rows = {r.get("动作编号"): r for r in d.get("rows") or []}
+    mp = (TOOL / "20-判据资料" / "01-判据参数" / "11-命令映射" / "01-命令映射.json")
+    mapping = json.loads(mp.read_text(encoding="utf-8")).get("commands") or {}
+    hooks = {"收工检查", "写入前查", "写入后查", "子代理闸", "提示词前置"}
+    ids = ("03-02", "03-10", "03-18", "03-22", "03-25", "03-29", "03-30", "02-33", "02-35")
+    bad: list[str] = []
+    for aid in ids:
+        r = rows.get(aid) or {}
+        subs = r.get("子项") or []
+        code = [s for s in subs if s.get("层") == "代码"]
+        ai = [s for s in subs if s.get("层") == "AI"]
+        if not code:
+            bad.append(f"{aid} 缺代码子项")
+        if not ai:
+            bad.append(f"{aid} 缺 AI 子项")
+        for s in code:
+            if not _landing_cmd_ok(s.get("落点"), mapping, hooks):
+                bad.append(f"{aid} 落点不成立：{s.get('落点')}")
+    return not bad, "；".join(bad[:6]) or "9 条动作均已拆出代码与 AI 子项"
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -2108,6 +2527,16 @@ def main() -> int:
         ("44 代码子项落点与视图裁剪单源：每条代码层子项有现存落点命令，B.2 裁剪栏与归属表一致", case_code_subitem_landing_v4),
         ("45 清单回填：单字、逐段、数字喻体、读数判留、扫描单写回带稿指纹，稿改后过期拒", case_table_fill_v4),
         ("46 形式关生成器、D-5-8 框架表预填、修改处置表铺骨架与研读记录入预检", case_form_close_and_prefills_v4),
+        ("47 五查反偷懒读节内表：薄表与模板理由被拦，模糊雷同只报 WARN", case_anti_laziness_section_v4),
+        ("48 4.0 时序核对：取引先于写入发布、开始不早于首条取引、未来时间即红", case_timing_v4),
+        ("49 入口登记三处对账、临时目录追踪与展示件清单", case_entry_temp_display_v4),
+        ("50 代理改动受审件、正本提前改动与确认前提交", case_agent_write_commit_v4),
+        ("51 claim 挂接与引文编号参考文献同步", case_claim_citation_v4),
+        ("52 发现入台账与件数关口三处一致", case_ledger_count_v4),
+        ("53 相邻文件指针路径与题名文首版本号", case_pointer_title_v4),
+        ("54 2-4 料单逐行回查、4-6 读数回填比对与 6-2 喻体量词候选", case_material_reading_v4),
+        ("55 回执雷同与空转理由模糊比对先报 WARN 候选", case_fuzzy_receipt_v4),
+        ("56 批三拆项：9 条动作各有代码与 AI 子项，落点命令存在", case_attribution_split_v4),
     ]
     bad = 0
     for name, fn in cases:

@@ -449,6 +449,11 @@ def write_back_数字喻体(doc_path, table_path, framework_path=None) -> dict:
     for ln, word, ctx in mod.candidates_喻体(text):
         cands.append({"word": f"喻体：{word}", "ctx": ctx, "line": ln,
                       "heading": hmap.get(ln, ""), "kind": "喻体"})
+    for ln, kind, word, ctx in mod.candidates_量词指代(text):
+        if kind != "量词":
+            continue
+        cands.append({"word": f"量词：{word}", "ctx": ctx, "line": ln,
+                      "heading": hmap.get(ln, ""), "kind": "量词"})
     lines = table.read_text(encoding="utf-8", errors="replace").splitlines()
     tbl = find_table(lines, ["项目编号", "核对对象", "原文摘句"], section="数字与喻体清单")
     if tbl is None:
@@ -464,6 +469,8 @@ def write_back_数字喻体(doc_path, table_path, framework_path=None) -> dict:
         elif cand["kind"] == "数字" and oc.startswith("数字名") and cand["word"].split("：", 1)[1] in oc:
             score += 1
         elif cand["kind"] == "喻体" and oc.startswith("喻体") and cand["word"].split("：", 1)[1] in oc:
+            score += 1
+        elif cand["kind"] == "量词" and oc.startswith("量词") and cand["word"].split("：", 1)[1] in oc:
             score += 1
         else:
             return 0

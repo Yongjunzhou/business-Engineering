@@ -1002,7 +1002,7 @@ def _specific_rows(table: Path, mode: str) -> int | None:
 
 
 def _main_覆盖核对() -> int:
-    if len(sys.argv) < 2 or sys.argv[1] not in ("逐段", "判留", "数字名", "签收", "表行", "单字"):
+    if len(sys.argv) < 2 or sys.argv[1] not in ("逐段", "判留", "数字名", "签收", "表行", "单字", "料单", "读数"):
         print(__doc__)
         return 2
     mode = sys.argv.pop(1)
@@ -1020,6 +1020,29 @@ def _main_覆盖核对() -> int:
     if not table.is_file():
         print(f"表不存在：{table}")
         return 2
+    if mode == "料单":
+        import 检测补位
+        probs = 检测补位.material_recheck_problems(table)
+        if not probs:
+            print(f"[PASS] 料单逐行回查齐：{table.name}")
+        for x in probs:
+            print(f"[FAIL] {x}")
+        return 0 if (args.report or not probs) else 1
+    if mode == "读数":
+        if not args.doc:
+            print("覆盖核对 读数要 --doc <正文定稿>")
+            return 2
+        doc = Path(args.doc)
+        if not doc.is_file():
+            print(f"正文不存在：{doc}")
+            return 2
+        import 检测补位
+        probs = 检测补位.reading_backfill_problems(doc, table)
+        if not probs:
+            print(f"[PASS] 读数回填与复算一致：{doc.name}")
+        for x in probs:
+            print(f"[FAIL] {x}")
+        return 0 if (args.report or not probs) else 1
     if mode == "单字":
         if not args.doc:
             print("覆盖核对 单字要 --doc <正文文件>")

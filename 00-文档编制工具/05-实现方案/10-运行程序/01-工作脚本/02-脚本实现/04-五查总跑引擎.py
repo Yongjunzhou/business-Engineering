@@ -343,7 +343,10 @@ def _md_data_rows(path: Path) -> list[list[str]]:
 
 
 def _model30_anti_laziness(step_dir: Path) -> list[dict]:
-    """模型 3.0 反偷懒硬检查：扫描空转、模板理由、未派发代理、骨架产出。"""
+    """模型 3.0/4.0 反偷懒硬检查：扫描空转、模板理由、未派发代理、骨架产出。
+
+    4.0 的产出节表写在七件产出文档的节内，检查同时读独立文件与节内表。
+    """
     out: list[dict] = []
     step = step_dir.name
     scan = step_dir / "扫描单.md"
@@ -374,7 +377,9 @@ def _model30_anti_laziness(step_dir: Path) -> list[dict]:
                 out.append(finding(step, 咬查_NAME, "scan_no_category",
                                    "扫描单类别全为空或全『六类均无』，未见逐句六类判读",
                                    file=scan.name, severity=FAIL))
-    for p in sorted(step_dir.glob("*.md")):
+    for p in sorted(step_dir.rglob("*.md")):
+        if "临时" in p.parts:
+            continue
         txt = read_text(p)
         m = re.search(r"未派发|未报|待派代理|挂账", txt)
         if m and ("代理报告" in p.name or "未派发" in txt):
@@ -388,6 +393,137 @@ def _model30_anti_laziness(step_dir: Path) -> list[dict]:
                 out.append(finding(step, 齐查_NAME, "thin_output",
                                    f"{p.name} 数据行 {len(rows)} 行，少于实做下限 {_THIN_MIN_ROWS[stem]} 行；骨架产出不作数",
                                    file=p.name, severity=FAIL))
+        out.extend(_section_table_checks(step, p))
+    return out
+
+
+# 七件产出文档节内表：按 D-5-6 至 D-5-12 节名与表头识别，沿用 _THIN_MIN_ROWS 下限。
+_SECTION_ALIAS = {
+    "读数表": ("读数与判留表", lambda hdr: any("读数项目" in h for h in hdr)),
+    "判留表": ("读数与判留表", lambda hdr: any("量具命中" in h for h in hdr)),
+    "术语分级表": ("术语分级与同词同义", lambda hdr: any("审查结果" in h for h in hdr)),
+    "同词同义表": ("术语分级与同词同义", lambda hdr: any("当前用法" in h for h in hdr)),
+    "权威定义汇编": ("权威定义与判据汇编", lambda hdr: True),
+    "概念一致性清单": ("概念一致性清单", lambda hdr: True),
+}
+_SECTION_SCAN_REASONS = re.compile(r"「[^」]*」")
+
+
+def _iter_section_tables(text: str):
+    """逐个产出（最近标题, 表头, 数据行）；跳过围栏代码块。"""
+    lines = text.splitlines()
+    cur = ""
+    i = 0
+    fenced = False
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith("```"):
+            fenced = not fenced
+            i += 1
+            continue
+        if fenced:
+            i += 1
+            continue
+        m = re.match(r"^(#{1,6})\s+(.*?)\s*$", s)
+        if m:
+            cur = m.group(2).strip()
+            i += 1
+            continue
+        if s.startswith("|") and i + 1 < len(lines) and re.match(r"^\|?\s*:?-{2,}", lines[i + 1].strip()):
+            header = [x.strip() for x in s.strip("|").split("|")]
+            rows = []
+            j = i + 2
+            while j < len(lines) and lines[j].strip().startswith("|"):
+                cells = [x.strip() for x in lines[j].strip().strip("|").split("|")]
+                if any(cells) and not all(x in ("", "-", "—", "无") for x in cells):
+                    rows.append(cells)
+                j += 1
+            yield cur, header, rows
+            i = j
+            continue
+        i += 1
+
+
+def _section_key(section: str, header: list[str]) -> str | None:
+    for key in _THIN_MIN_ROWS:
+        if key in section:
+            return key
+    for key, (sec_name, pred) in _SECTION_ALIAS.items():
+        if sec_name in section and pred(header):
+            return key
+    return None
+
+
+def _fuzzy_cfg() -> tuple[float, str]:
+    cfg = _RULES["五查总跑"].get("模糊比对") or {}
+    return float(cfg.get("相似阈值") or 0.85), str(cfg.get("模式") or "WARN")
+
+
+def _section_table_checks(step: str, p: Path) -> list[dict]:
+    out: list[dict] = []
+    if p.name == "扫描单.md":
+        return out
+    for section, header, rows in _iter_section_tables(read_text(p)):
+        if "扫描单" in section:
+            out.extend(_scan_section_checks(step, p, header, rows))
+            continue
+        key = _section_key(section, header)
+        if key and len(rows) < _THIN_MIN_ROWS[key]:
+            out.append(finding(step, 齐查_NAME, "thin_output",
+                               f"{p.name} 节「{section}」数据行 {len(rows)} 行，少于实做下限 {_THIN_MIN_ROWS[key]} 行；骨架产出不作数",
+                               file=p.name, severity=FAIL))
+    return out
+
+
+def _scan_section_checks(step: str, p: Path, header: list[str], rows: list[list[str]]) -> list[dict]:
+    """4.0 扫描单节内表：模板理由、空类别与模糊雷同候选。"""
+    out: list[dict] = []
+    if len(rows) < 10:
+        return out
+
+    def col_of(*names):
+        for i, h in enumerate(header):
+            if any(n in h for n in names):
+                return i
+        return -1
+
+    i_reason = col_of("处置理由", "理由")
+    i_cat = col_of("扫描类别", "类别")
+    i_after = col_of("改后文字")
+    i_before = col_of("原句文字", "原句")
+    reasons = []
+    for r in rows:
+        val = r[i_reason].strip() if 0 <= i_reason < len(r) else ""
+        reasons.append(_SECTION_SCAN_REASONS.sub("", val).strip())
+    base = Counter(x for x in reasons if x)
+    if base and base.most_common(1)[0][1] * 2 > len(rows):
+        out.append(finding(step, 咬查_NAME, "scan_template_reason",
+                           f"{p.name} 扫描单节处置理由重复过五成（最高 {base.most_common(1)[0][1]}/{len(rows)}）；按空转退回",
+                           file=p.name, severity=FAIL))
+    if len(rows) >= 20 and len(base) <= 8:
+        out.append(finding(step, 咬查_NAME, "scan_template_reason",
+                           f"{p.name} 扫描单节 {len(rows)} 行只有 {len(base)} 种理由，属模板批量生成；按空转退回",
+                           file=p.name, severity=FAIL))
+    if 0 <= i_cat < len(header):
+        cats = {r[i_cat].strip() if i_cat < len(r) else "" for r in rows}
+        if len(cats) == 1 and next(iter(cats)) in ("六类均无", "无", ""):
+            out.append(finding(step, 咬查_NAME, "scan_no_category",
+                               f"{p.name} 扫描单节类别全为空或全『六类均无』，未见逐句六类判读",
+                               file=p.name, severity=FAIL))
+    # 模糊比对：只报 WARN 候选，规则写明阈值后再转 FAIL
+    threshold, mode = _fuzzy_cfg()
+    vals = [x for x in reasons if x]
+    if len(vals) >= 10:
+        try:
+            import 检测补位
+            clusters = 检测补位.fuzzy_clusters(vals, threshold)
+        except Exception:
+            clusters = []
+        if clusters and clusters[0][1] * 2 > len(vals):
+            detail = (f"{p.name} 扫描单节处置理由模糊雷同候选：最高簇 {clusters[0][1]}/{len(vals)}，"
+                      f"阈值 {threshold}，代表「{clusters[0][0][:30]}」")
+            out.append(finding(step, 咬查_NAME, "scan_template_reason_fuzzy", detail,
+                               file=p.name, severity=WARN if mode != "FAIL" else FAIL))
     return out
 
 

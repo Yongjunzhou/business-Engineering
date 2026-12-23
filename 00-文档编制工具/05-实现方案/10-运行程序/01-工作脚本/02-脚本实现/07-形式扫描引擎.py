@@ -1774,6 +1774,25 @@ def _main_形式关(argv) -> int:
     return 0
 
 
+def _main_题名版本() -> int:
+    """版本号在题名与文首且一致（02-35）。"""
+    import 检测补位
+    ap = argparse.ArgumentParser(prog="形式扫描 题名版本")
+    ap.add_argument("doc")
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    p = Path(a.doc)
+    if not p.is_file():
+        print(f"文件不存在：{p}")
+        return 2
+    probs = 检测补位.title_version_problems(p)
+    if not probs:
+        print(f"[PASS] 版本号在题名与文首一致：{p.name}")
+    for x in probs:
+        print(f"[FAIL] {x}")
+    return 0 if (a.report or not probs) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
@@ -1796,6 +1815,7 @@ def main(argv: list[str] | None = None) -> int:
         "喻体候选": _main_喻体候选,
         "量词指代候选": _main_量词指代候选,
         "形式关": (_main_形式关, "direct"),
+        "题名版本": _main_题名版本,
     }
     return dispatch_main("用法：07-形式扫描.py <子命令> [参数...]", table, argv, __file__)
 

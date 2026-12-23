@@ -1445,6 +1445,84 @@ def _main_主张表套话() -> int:
 
 
 
+def _main_入口对账() -> int:
+    """入口登记、发布回执、取证事件三处对账（03-09）。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--task-root", required=True)
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    import 检测补位
+    probs = 检测补位.entry_three_place_problems(Path(a.task_root))
+    if not probs:
+        print(f"[PASS] 入口登记三处对账一致：{a.task_root}")
+    for x in probs:
+        print(f"[FAIL] {x}")
+    return 0 if (a.report or not probs) else 1
+
+
+def _main_引文同步() -> int:
+    """引文编号与篇末参考文献清单同步（03-22）。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("doc")
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    p = Path(a.doc)
+    if not p.is_file():
+        print(f"文件不存在：{p}")
+        return 2
+    import 检测补位
+    probs = 检测补位.citation_sync_problems(p)
+    if not probs:
+        print(f"[PASS] 引文编号与参考文献同步：{p.name}")
+    for x in probs:
+        print(f"[FAIL] {x}")
+    return 0 if (a.report or not probs) else 1
+
+
+def _main_指针核对() -> int:
+    """相邻文件指针路径核对（02-33）。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("doc")
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    p = Path(a.doc)
+    if not p.is_file():
+        print(f"文件不存在：{p}")
+        return 2
+    import 检测补位
+    probs = 检测补位.pointer_path_problems(p)
+    if not probs:
+        print(f"[PASS] 相邻文件指针路径可开：{p.name}")
+    for x in probs:
+        print(f"[FAIL] {x}")
+    return 0 if (a.report or not probs) else 1
+
+
+def _main_主张挂接() -> int:
+    """研读记录 claim 标记与 read_id 挂接核对（03-18）。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("step_dir")
+    ap.add_argument("--task-root", default="")
+    ap.add_argument("--report", action="store_true")
+    a = ap.parse_args()
+    sd = Path(a.step_dir)
+    if not sd.is_dir():
+        print(f"步目录不存在：{sd}")
+        return 2
+    root = Path(a.task_root) if a.task_root else find_task_root(sd)
+    import 检测补位
+    probs = 检测补位.claim_hang_problems(sd, root)
+    if not probs:
+        print(f"[PASS] claim 挂接齐：{sd.name}")
+    for x in probs:
+        print(f"[FAIL] {x}")
+    return 0 if (a.report or not probs) else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
@@ -1459,6 +1537,10 @@ def main(argv: list[str] | None = None) -> int:
         "路径核对": _main_路径核对,
         "外部证据核对": _main_外部证据核对,
         "主张表套话": _main_主张表套话,
+        "入口对账": _main_入口对账,
+        "引文同步": _main_引文同步,
+        "指针核对": _main_指针核对,
+        "主张挂接": _main_主张挂接,
     }
     return dispatch_main("用法：05-证据核对.py <子命令> [参数...]", table, argv, __file__)
 
