@@ -971,11 +971,7 @@ def main() -> int:
     else:
         print("FAIL  模型 1.0 回归  期望全过，实际不符")
         bad += 1
-    if check_model_3():
-        print("PASS  模型 3.0 回归  期望全过，实际全过")
-    else:
-        print("FAIL  模型 3.0 回归  期望全过，实际不符")
-        bad += 1
+    # 模型 3.0 已停用：14-模型3.0回归 脚本留档，不计入全量回归。
     if check_direct_commands():
         print("PASS  十一命令直调  期望全过，实际全过")
     else:
@@ -992,7 +988,7 @@ def main() -> int:
         print("FAIL  开工备料  期望 正样生成、占位报缺、已有不覆盖、坏输入拒")
         bad += 1
     print("")
-    total = len(cases) + 33
+    total = len(cases) + 32
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 

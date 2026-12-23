@@ -2599,9 +2599,16 @@ def evidence_consistency_problems(root: Path) -> list[str]:
                 superseded[str(fit(Path(str(rec["path"]))))] = str(rec.get("ts") or "")
             except Exception:
                 pass
+    latest_confirm: dict[tuple[str, str], dict] = {}
     for rec in _jsonl_rows(root / "确认事件.jsonl"):
         if rec.get("event") != "confirm" or str(rec.get("kind") or "") == "exemption":
             continue
+        art = str(rec.get("artifact") or "").strip()
+        if not art:
+            continue
+        key = (str(rec.get("step") or "").strip(), art)
+        latest_confirm[key] = rec
+    for rec in latest_confirm.values():
         art = str(rec.get("artifact") or "").strip()
         exp = str(rec.get("artifact_fp") or "").strip()
         if not art or not exp:
@@ -2619,7 +2626,10 @@ def evidence_consistency_problems(root: Path) -> list[str]:
             continue
         cur = sha8(p) if p.is_file() else ""
         if cur != exp:
-            problems.append(f"确认事件与现行签署件不符：{art}（签署 {exp}，现行 {cur or '缺'}）")
+            wfp_exp = str(rec.get("artifact_wfp") or "").strip()
+            if wfp_exp and p.is_file() and signed_artifact_whitelist_fp(p) == wfp_exp:
+                continue
+            problems.append(f"确认事件与现行签署件不符：{art}（签署 {exp}，现行 {cur or '缺'}；非白名单改动须重签）")
     return problems
 
 # ---------------------------------------------------------------- 依赖失效机制
@@ -2882,4 +2892,45 @@ def auto_register_step_dependencies(state: dict) -> dict:
         except Exception as exc:
             res["problems"].append(f"{_dep_display(str(o), root)}：{exc}")
     return res
+
+# ---------------------------------------------------------------- 签后改动白名单
+
+SIGNED_WHITELIST_KEYS = (
+    "提交号", "提交哈希", "提交记录", "本文档状态", "文档状态",
+    "入口状态", "当前关口", "下一件入口", "下一件", "状态",
+)
+
+
+def signed_artifact_whitelist_text(text: str) -> str:
+    """签后补记白名单归一：只把补记行改了值视为同等，其余字句原样比较。"""
+    out: list[str] = []
+    for line in str(text or "").splitlines():
+        s = line.strip()
+        if s.startswith("|"):
+            cells = [c.strip() for c in s.strip("|").split("|")]
+            if cells and any(k in cells[0] for k in SIGNED_WHITELIST_KEYS):
+                continue
+        else:
+            skip = False
+            for sep in (":", "："):
+                if sep in s:
+                    head = s.split(sep, 1)[0].strip()
+                    if any(k in head for k in SIGNED_WHITELIST_KEYS):
+                        skip = True
+                    break
+            if skip:
+                continue
+        out.append(line)
+    res = "\n".join(out)
+    if str(text or "").endswith("\n"):
+        res += "\n"
+    return res
+
+
+def signed_artifact_whitelist_fp(path) -> str:
+    try:
+        txt = read_text(path)
+    except Exception:
+        return ""
+    return hashlib.sha256(signed_artifact_whitelist_text(txt).encode("utf-8")).hexdigest()[:8]
 

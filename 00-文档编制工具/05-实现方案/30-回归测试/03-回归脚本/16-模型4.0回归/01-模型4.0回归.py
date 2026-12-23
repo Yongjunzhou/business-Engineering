@@ -1796,6 +1796,36 @@ def case_f1_change_stales_stage7_v4() -> tuple[bool, str]:
                 f"ok0={ok0} stale={ok_stale} patch={reject_patch} regen={ok_regen}")
 
 
+def case_signed_after_change_whitelist_v4() -> tuple[bool, str]:
+    """42 签后改动：补记行改值不按签后改动；实质修改报不符，重签后新事件覆盖旧事件。"""
+    sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+    import 模型30
+    with tempfile.TemporaryDirectory(prefix="m40-sign-") as td:
+        root = Path(td).resolve()
+        art = root / "入口文件.md"
+        base = ("# 入口文件\n\n| 栏目 | 填写内容 |\n|---|---|\n"
+                "| 状态 | 当前关口：进行中 |\n| 所写文档 | 报告.md |\n")
+        art.write_text(base, encoding="utf-8")
+        rec = {"event": "confirm", "kind": "gate", "step": "7", "artifact": "入口文件.md",
+               "artifact_fp": sha8(art), "artifact_wfp": 模型30.signed_artifact_whitelist_fp(art),
+               "confirmer": "用户", "answer": "同意", "ts": "2026-12-23 09:00:00"}
+        _jsonl_append(root / "确认事件.jsonl", [rec])
+        ok0 = not 模型30.evidence_consistency_problems(root)
+        art.write_text(base.replace("当前关口：进行中", "当前关口：已交稿")
+                       + "| 提交号 | abc12345 |\n", encoding="utf-8")
+        ok_white = not 模型30.evidence_consistency_problems(root)
+        art.write_text(base.replace("报告.md", "改稿.md"), encoding="utf-8")
+        probs = 模型30.evidence_consistency_problems(root)
+        ok_substantive = any("确认事件与现行签署件不符" in p for p in probs)
+        rec2 = dict(rec, artifact_fp=sha8(art),
+                    artifact_wfp=模型30.signed_artifact_whitelist_fp(art),
+                    ts="2026-12-23 09:10:00", nonce="n2")
+        _jsonl_append(root / "确认事件.jsonl", [rec2])
+        ok_resign = not 模型30.evidence_consistency_problems(root)
+        return (ok0 and ok_white and ok_substantive and ok_resign,
+                f"ok0={ok0} white={ok_white} substantive={ok_substantive} resign={ok_resign}")
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -1839,6 +1869,7 @@ def main() -> int:
         ("39 判据归属表与视图裁剪：01/02/03 动作逐条有归属，机械子项标明不判", case_judge_attribution_v4),
         ("40 依赖失效：上游改致下游过期并传递，上游回写与断链被拦，收工检查拒过", case_dependency_stale_broken_v4),
         ("41 F1 改稿：验收单与交付说明过期须重算，只替换指纹被拒", case_f1_change_stales_stage7_v4),
+        ("42 签后改动：补记白名单放行，实质修改报不符，重签新事件覆盖旧事件", case_signed_after_change_whitelist_v4),
     ]
     bad = 0
     for name, fn in cases:

@@ -200,6 +200,7 @@ def _main_确认() -> int:
         "step": step,
         "artifact": d3.name,
         "artifact_fp": fp,
+        "artifact_wfp": 模型30.signed_artifact_whitelist_fp(d3),
         "confirmer": args.confirmer.strip(),
         "answer": args.answer.strip(),
         "source": args.source.strip(),
