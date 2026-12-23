@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""命令分发：十一个现行命令按 01-判据参数/11-命令映射 的子命令表调实现模块。
+"""命令分发：十一个现行命令按命令映射（路径登记表 mapping.commands）的子命令表调实现模块。
 
 命令入口只认子命令与参数；核法在 02-脚本实现 的实现模块里。
 """
@@ -15,9 +15,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from 依赖守卫 import 依赖缺失  # noqa: E402
+from 路径登记 import tool_rel  # noqa: E402
 
 TOOL_DIR = Path(__file__).resolve().parents[2]
-REGISTRY_REL = "20-判据资料/01-判据参数/11-命令映射/01-命令映射.json"
+REGISTRY_REL = tool_rel("mapping.commands")
 
 
 def load_registry(tool_dir: Path | None = None) -> dict:

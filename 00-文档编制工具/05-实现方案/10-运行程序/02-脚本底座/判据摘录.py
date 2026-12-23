@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""判据摘录运行期接口：读 01-判据参数/15-判据摘录/索引.json，把来源路径与行段映到摘录。
+"""判据摘录运行期接口：读判据摘录索引（路径登记表 excerpts.index），把来源路径与行段映到摘录。
 
 摘录与索引由构建期命令 `清单接入 生成判据摘录` 从设计正本重出；运行期只查索引
 与读摘录文件，不打开设计正本。每份摘录记来源路径、来源指纹、来源行段与摘录正文。
@@ -9,13 +9,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from 路径登记 import path_of  # noqa: E402
 
 TOOL_DIR = Path(__file__).resolve().parents[2]
 ROOT = TOOL_DIR.parents[1]
-EXCERPT_DIR = TOOL_DIR / "20-判据资料" / "01-判据参数" / "15-判据摘录"
-INDEX_FILE = EXCERPT_DIR / "索引.json"
-CATALOG_FILE = EXCERPT_DIR / "手册目录.json"
+EXCERPT_DIR = path_of("excerpts.dir")
+INDEX_FILE = path_of("excerpts.index")
+CATALOG_FILE = path_of("excerpts.catalog")
 INTERNAL_PREFIX = "00-文档编制工具/05-实现方案/"
 
 

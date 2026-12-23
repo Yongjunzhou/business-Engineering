@@ -23,6 +23,7 @@ TOOL = BASE.parents[2]
 REPO = TOOL.parents[1]
 sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
 import 判据摘录  # noqa: E402
+from 路径登记 import path_of  # noqa: E402
 
 DESIGN_LAYERS = ("01-相关方需求", "02-系统需求", "03-系统架构", "04-概要设计")
 FORBIDDEN = ("00-指南手册",) + DESIGN_LAYERS
@@ -31,9 +32,9 @@ GUIDE = REPO / "00-文档编制工具" / "02-系统需求" / "00-文档编制作
 CMD = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口"
 ENGINE = TOOL / "10-运行程序" / "01-工作脚本" / "02-脚本实现"
 EXEC_ROOT = TOOL / "20-判据资料" / "02-步骤清单"
-BIND = TOOL / "20-判据资料" / "01-判据参数" / "13-类型绑定" / "01-研究报告.json"
+BIND = path_of("binding.研究报告")
 EXEC_MANIFEST = EXEC_ROOT / "11-研究报告" / "03-执行清单.json"
-SRC4 = EXEC_ROOT / "00-作业指南" / "03-来源清单-模型4.0.json"
+SRC4 = path_of("steplist.general")
 
 RUNTIME_ENGINES = [
     "02-批次管理引擎.py", "03-取证发布引擎.py", "04-五查总跑引擎.py",

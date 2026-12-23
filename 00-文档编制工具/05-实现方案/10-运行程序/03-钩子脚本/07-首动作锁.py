@@ -15,12 +15,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "02-脚本底座"))
 from _钩子共用 import active_state, deny_pre_tool as deny, read_payload  # noqa: E402
 from 脚本底座 import ROOT  # noqa: E402
+from 路径登记 import path_of  # noqa: E402
 import json  # noqa: E402
 import 模型30  # noqa: E402
 from 提示词模型 import mechanism_enabled  # noqa: E402
 
-_READ_SCOPE_FILE = (ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料"
-                    / "01-判据参数" / "12-核查规则" / "10-读件范围.json")
+_READ_SCOPE_FILE = path_of("checks.读件范围")
 
 
 def _read_scope_violation(data: dict, cwd: Path, sid: str) -> str:

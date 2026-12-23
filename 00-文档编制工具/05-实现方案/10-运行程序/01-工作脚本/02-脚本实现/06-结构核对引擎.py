@@ -3,7 +3,7 @@
 """结构核对引擎：形式核对、模板核对、表结构核对、覆盖核对、字段契约、跨步对账、节数核对、段数核对、框架题核对、通读清单、九项核对。
 
 命令入口为 01-工作脚本/01-命令入口/06-结构核对.py；
-本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按命令映射（路径登记表 mapping.commands）调入。
 """
 
 from __future__ import annotations
@@ -19,6 +19,7 @@ from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     TOOL_DIR, Table, d3_check_main, dispatch_main, ensure_utf8, find_heading,
     find_process_doc, find_task_root, load_profile, parse_tables, read_jsonl,
@@ -29,7 +30,7 @@ from 核查共用 import (  # noqa: E402
     table_blocks as _table_blocks, table_with as _table_with,
 )
 
-_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "01-判据参数" / "12-核查规则" / "02-结构核对.json"
+_RULES_FILE = path_of("checks.结构核对")
 _RULES = json.loads(_RULES_FILE.read_text(encoding="utf-8"))
 
 
@@ -273,7 +274,7 @@ def _main_形式核对() -> int:
 
 
 
-PROFILE_DIR = TOOL_DIR / "20-判据资料" / "01-判据参数"
+PROFILE_DIR = path_of("params.root")
 SKIP_PREFIX = tuple(_RULES["结构核对"]["SKIP_PREFIX"])
 
 

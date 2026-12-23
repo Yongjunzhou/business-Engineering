@@ -3,7 +3,7 @@
 """承重核对引擎：承重件核对与承重句签收。
 
 命令入口为 01-工作脚本/01-命令入口/05-证据核对.py；
-本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按命令映射（路径登记表 mapping.commands）调入。
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     RULE_REGISTRY_PATH, dispatch_main, ensure_utf8, example_for,
     find_process_doc, load_profile, load_rule_registry, parse_tables,
@@ -24,11 +25,11 @@ from 核查共用 import (  # noqa: E402
     cell_exact as _cell_exact, cells_emphasis as cells, col_index as _col_index,
 )
 
-_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "01-判据参数" / "12-核查规则" / "06-承重核对.json"
+_RULES_FILE = path_of("checks.承重核对")
 _RULES = json.loads(read_text(_RULES_FILE))
 
 REPO = Path(__file__).resolve().parents[5]
-REG = REPO / "00-文档编制工具/05-实现方案/20-判据资料/01-判据参数/06-承重件类型/01-承重件类型.json"
+REG = path_of("types.registry")
 RULES = RULE_REGISTRY_PATH
 
 

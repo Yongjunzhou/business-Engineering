@@ -15,6 +15,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     ROOT, TOOL_DIR, atomic_write_text, dispatch_main, document_conflict, ensure_utf8,
     find_entry_file, manifest_path_for_binding, parse_tables, read_text, session_id, sha8,
@@ -25,7 +26,7 @@ from 提示词模型 import (  # noqa: E402
     SEVEN_PARAMS, check_seven, read_analysis_pending, resolve_binding_choice,
 )
 
-TEMPLATE_FILE = (TOOL_DIR / "20-判据资料" / "01-判据参数" / "03-文档编制" / "03-入口文件模板.md")
+TEMPLATE_FILE = path_of("templates.entry")
 STATE_FILES = (
     "批次状态.json", "指南执行.json", "工作项状态.json", "步骤进度.json",
     "开关台账.jsonl", "取证事件.jsonl", "五查运行台账.jsonl", "停点台账.jsonl",
@@ -181,7 +182,7 @@ def _source_rows(manifest: dict, bdata: dict, manifest_path: Path) -> list[list]
 
     def add(r):
         s = str(r or "").strip().strip("`")
-        if not s or "/15-判据摘录/" in s or s in rels:
+        if not s or ("/" + Path(tool_rel("excerpts.dir")).name + "/") in s or s in rels:
             return
         rels.append(s)
 

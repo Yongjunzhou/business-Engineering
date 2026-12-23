@@ -3,7 +3,7 @@
 """批次管理引擎：开工、发卡、拟案、申请、状态审计；工作项管理见 15-工作项引擎.py，确认登记见 16-确认登记引擎.py，提交与并稿见 17-提交文档引擎.py。
 
 命令入口为 01-工作脚本/01-命令入口/02-批次管理.py；
-本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按命令映射（路径登记表 mapping.commands）调入。
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     EXEMPT_FILE, ROOT, TOOL_DIR, Ledger, active_states, approved,
     archived_step_table_anchor, artifact, atomic_write_text, claim_document,
@@ -251,7 +252,7 @@ def _main_开工() -> int:
     if args.route_row and not args.binding and not args.legacy20:
         # 每次编制都配一本规定：「其他」行自动选路由为「其他」的通用规定绑定。
         if args.route_row == "其他":
-            for jp in sorted((TOOL_DIR / "20-判据资料" / "01-判据参数" / "13-类型绑定").glob("*.json")):
+            for jp in sorted(path_of("binding.dir").glob("*.json")):
                 try:
                     cand = json.loads(jp.read_text(encoding="utf-8"))
                 except Exception:
@@ -357,7 +358,7 @@ def _main_开工() -> int:
         print("模型 2.0 已冻结：不再新开批次；旧批只收口，维护或回归须显式加 --legacy20")
         return 2
 
-    checklist_path = manifest_path.parent / "准入清单.json"
+    checklist_path = manifest_path.parent / path_of("steplist.checklist").name
     admission_needed = bool(profile.get("admission_required") or checklist_path.is_file())
     mguide = manifest.get("guide") or {}
     section_anchor = str(mguide.get("section_anchor") or "").strip()

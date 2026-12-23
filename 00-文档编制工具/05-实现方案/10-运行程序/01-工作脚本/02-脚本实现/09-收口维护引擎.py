@@ -3,7 +3,7 @@
 """收口维护引擎：时间核对、收口五问、提交确认、规则对账、追溯核对、守望核对、门禁红牌、收口清理、收尾核对。
 
 命令入口为 01-工作脚本/01-命令入口/09-收口维护.py；
-本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按命令映射（路径登记表 mapping.commands）调入。
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     ROOT, TOOL_DIR, Ledger, atomic_write_text, clause_anchor, dispatch_main,
     ensure_utf8, find_process_doc, find_task_root, load_profile, new_run_id,
@@ -1195,12 +1196,11 @@ def _main_提交确认() -> int:
 
 
 
-DEFAULT_REG = (TOOL_DIR / "20-判据资料" / "01-判据参数" / "08-规则登记" / "01-规则登记.json")
+DEFAULT_REG = path_of("rules.redline")
 DEFAULT_GUIDE = (REPO / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-规则集"
                  / "05-规则集-检测与组织.md")
-DEFAULT_TEMPLATE_REG = (TOOL_DIR / "20-判据资料" / "01-判据参数" / "03-文档编制" / "02-文档模板.json")
-DEFAULT_MAIN_GUIDE = (TOOL_DIR / "20-判据资料" / "01-判据参数" / "15-判据摘录"
-                      / "00-文档编制作业指南" / "附录D.md")
+DEFAULT_TEMPLATE_REG = path_of("templates.registry")
+DEFAULT_MAIN_GUIDE = path_of("excerpts.guide_appendix_d")
 STATUS = ("已覆盖", "未覆盖", "停用")
 
 
@@ -1423,15 +1423,14 @@ def _main_规则对账() -> int:
 
 
 
-GUIDE = (TOOL_DIR / "20-判据资料" / "01-判据参数" / "15-判据摘录"
-         / "00-文档编制作业指南" / "6.1-6.7.md")
-_M3 = TOOL_DIR / "20-判据资料" / "02-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
+GUIDE = path_of("excerpts.guide_6_1_6_7")
+_M3 = path_of("steplist.general")
 if not _M3.is_file():
-    _M3 = TOOL_DIR / "20-判据资料" / "02-步骤清单" / "00-作业指南" / "01-来源清单-模型3.0.json"
+    _M3 = path_of("steplist.legacy_source")
 MANIFEST = _M3
-OUT = TOOL_DIR / "20-判据资料" / "02-步骤清单" / "00-作业指南" / "02-追溯边表.json"
-TYPE_REG = TOOL_DIR / "20-判据资料" / "01-判据参数" / "06-承重件类型" / "01-承重件类型.json"
-RULE_REG = TOOL_DIR / "20-判据资料" / "01-判据参数" / "08-规则登记" / "01-规则登记.json"
+OUT = path_of("steplist.trace")
+TYPE_REG = path_of("types.registry")
+RULE_REG = path_of("rules.redline")
 SAMPLE_DIR = TOOL_DIR / "30-回归测试" / "03-回归脚本" / "04-规则模型"
 
 

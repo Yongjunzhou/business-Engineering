@@ -20,23 +20,24 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[2]
 REPO = TOOL.parents[1]
+sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 PARSE13 = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "01-清单接入.py"
 BIND11 = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "11-类型绑定.py"
 GUIDE = REPO / "00-文档编制工具" / "02-系统需求" / "00-文档编制作业指南.md"
-SRC4 = TOOL / "20-判据资料" / "02-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
-SRC3 = TOOL / "20-判据资料" / "02-步骤清单" / "00-作业指南" / "01-来源清单-模型3.0.json"
+SRC4 = path_of("steplist.general")
+SRC3 = path_of("steplist.legacy_source")
 SRC2 = TOOL / "20-判据资料" / "02-步骤清单" / "00-通用清单.json"
-BIND_DIR = TOOL / "20-判据资料" / "01-判据参数" / "13-类型绑定"
+BIND_DIR = path_of("binding.dir")
 EXEC_ROOT = TOOL / "20-判据资料" / "02-步骤清单"
 EXPECTED_PER = [9, 4, 5, 7, 8, 9, 4]
 SIX_TYPES = ["内容生成", "过程审查", "文档审查", "规则复核", "决策确认", "机械核对"]
 ROLE_ALLOWED = {"主笔", "主笔派助力代理", "读者", "工具与钩子", "独立审查会话"}
-SRC4_REL = "20-判据资料/02-步骤清单/00-作业指南/03-来源清单-模型4.0.json"
-SRC3_REL = "20-判据资料/02-步骤清单/00-作业指南/01-来源清单-模型3.0.json"
+SRC4_REL = tool_rel("steplist.general")
+SRC3_REL = tool_rel("steplist.legacy_source")
 SRC3_FP = "5022317b"
 SRC2_FP = "5be6e258"
 
-sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
 from 脚本底座 import (  # noqa: E402
     execution_hash_files, manifest_path_for, parse_tables, sha8,
 )
@@ -166,7 +167,7 @@ def case_old_lists_kept() -> tuple[bool, str]:
           and "10-运行程序/02-脚本底座/legacy20.py" in f2
           and "10-运行程序/02-脚本底座/legacy20.py" not in f3
           and "10-运行程序/02-脚本底座/legacy20.py" not in f4
-          and manifest_path_for(GUIDE).name == "03-来源清单-模型4.0.json"
+          and manifest_path_for(GUIDE).name == path_of("steplist.general").name
           and 模型30.is_v3({"model_version": "3.0"})
           and 模型30.is_v3({"model_version": "4.0"})
           and not 模型30.is_v3({"model_version": "2.0"}))
@@ -261,11 +262,11 @@ def case_negatives() -> tuple[bool, str]:
         out2 = tmp / "old4.json"
         r2 = run([PARSE13, "解析", "--guide", old, "--profile", "doc-authoring", "--out", out2])
         ok2 = r2.returncode != 0 and not out2.exists()
-        tampered = tmp / "03-来源清单-模型4.0.json"
+        tampered = tmp / path_of("steplist.general").name
         d = _src4()
         d["guide"]["fp"] = "deadbeef"
         tampered.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
-        cl = SRC4.parent / "准入清单.json"
+        cl = SRC4.parent / path_of("steplist.checklist").name
         r3 = run([PARSE13, "准入", "--guide", GUIDE, "--manifest", tampered, "--checklist", cl])
         ok3 = r3.returncode != 0 and "第七条" in ((r3.stdout or "") + (r3.stderr or ""))
         return ok1 and ok2 and ok3, f"bad={r1.returncode} old4={r2.returncode} tamper={r3.returncode}"
@@ -572,7 +573,7 @@ def _open_fixture(grade: str = "良好", *, drop_risk: bool = False,
 def _open_cmd(root: Path, *extra, confirmer: str | None = "用户"):
     cmd = [TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "02-批次管理.py", "开工",
            "--guide", GUIDE, "--route-row", "研究报告",
-           "--binding", BIND_DIR / "01-研究报告.json", "--profile", "doc-authoring",
+           "--binding", path_of("binding.研究报告"), "--profile", "doc-authoring",
            "--batch", "v4open", "--task-root", root,
            "--output", root / "产出文档.md",
            "--manifest", EXEC_ROOT / "11-研究报告" / "03-执行清单.json"]
@@ -638,7 +639,7 @@ def case_open_gates_v4() -> tuple[bool, str]:
                "batch": "v4hook", "level": "优秀", "kind": "编制",
                "route_row": "研究报告", "profile": "doc-authoring",
                "binding": {"binding_path":
-                           "00-文档编制工具/05-实现方案/20-判据资料/01-判据参数/13-类型绑定/01-研究报告.json"}}
+                           rel_path("binding.研究报告")}}
         lines = PM.start_batch(rec, "是")
         ev = r7 / "确认事件.jsonl"
         ok7 = (any("开工成功" in x for x in lines) and ev.is_file()
@@ -669,7 +670,7 @@ def case_rule_fixes_v4() -> tuple[bool, str]:
         roots.append(r)
         cmd = [TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "02-批次管理.py", "开工",
                "--guide", GUIDE, "--route-row", "其他",
-               "--binding", BIND_DIR / "01-研究报告.json", "--profile", "doc-authoring",
+               "--binding", path_of("binding.研究报告"), "--profile", "doc-authoring",
                "--batch", "v4rule", "--task-root", r, "--output", r / "产出文档.md",
                "--manifest", EXEC_ROOT / "11-研究报告" / "03-执行清单.json",
                "--confirmer", "用户", "--force"]
@@ -725,7 +726,7 @@ def case_rule_fixes_v4() -> tuple[bool, str]:
             shutil.rmtree(root, ignore_errors=True)
 
 
-REGISTRY = TOOL / "20-判据资料" / "01-判据参数" / "03-文档编制" / "02-文档模板.json"
+REGISTRY = path_of("templates.registry")
 HOOK03 = TOOL / "10-运行程序" / "03-钩子脚本" / "03-收工检查.py"
 
 
@@ -1684,7 +1685,7 @@ def case_judge_attribution_v4() -> tuple[bool, str]:
     """39 判据归属表与视图裁剪：01/02/03 动作逐条有归属，机械子项在视图标明不判。"""
     sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
     import 规则集视图
-    p = (TOOL / "20-判据资料" / "01-判据参数" / "09-规则归属" / "03-判据归属表.json")
+    p = path_of("rules.attribution")
     if not p.is_file():
         return False, "缺判据归属表"
     d = json.loads(p.read_text(encoding="utf-8"))
@@ -1715,7 +1716,7 @@ def case_ai_view_code_subitems_v4() -> tuple[bool, str]:
     """43 AI 视图不得含代码层子项：审查视图不含顶层代码动作，规则核对视图判定型代码子项均列裁剪。"""
     sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
     import 规则集视图
-    p = (TOOL / "20-判据资料" / "01-判据参数" / "09-规则归属" / "03-判据归属表.json")
+    p = path_of("rules.attribution")
     d = json.loads(p.read_text(encoding="utf-8"))
     rows = {r.get("动作编号"): r for r in d.get("rows") or []}
     trim = d.get("view_trim") or {}
@@ -1772,11 +1773,11 @@ def case_code_subitem_landing_v4() -> tuple[bool, str]:
     """44 代码子项落点与视图裁剪单源：每条代码层子项有现存落点命令，B.2 裁剪栏与归属表一致。"""
     sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
     import 规则集视图
-    p = (TOOL / "20-判据资料" / "01-判据参数" / "09-规则归属" / "03-判据归属表.json")
+    p = path_of("rules.attribution")
     d = json.loads(p.read_text(encoding="utf-8"))
     rows = {r.get("动作编号"): r for r in d.get("rows") or []}
     trim = d.get("view_trim") or {}
-    mp = (TOOL / "20-判据资料" / "01-判据参数" / "11-命令映射" / "01-命令映射.json")
+    mp = path_of("mapping.commands")
     mapping = json.loads(mp.read_text(encoding="utf-8")).get("commands") or {}
     hooks = {"收工检查", "写入前查", "写入后查", "子代理闸", "提示词前置"}
     bad: list[str] = []
@@ -2054,8 +2055,7 @@ def case_form_close_and_prefills_v4() -> tuple[bool, str]:
         # 研读记录纳入阶段预检模板
         r3 = run([struct, "模板核对", sd6, "--profile", "doc-authoring", "--mode", "strict",
                   "--only", "D-5-1", "--allow-missing"])
-        pre = json.loads((TOOL / "20-判据资料" / "01-判据参数" / "12-核查规则"
-                          / "07-阶段机械预检.json").read_text(encoding="utf-8"))
+        pre = json.loads(path_of("checks.阶段机械预检").read_text(encoding="utf-8"))
         ok3 = all("D-5-1" in (cfg.get("templates") or []) for cfg in pre["stages"].values())
         return (all([ok0, ok1, ok2, ok3]),
                 f"form={ok0} frame={ok1} rework={ok2} pre={ok3} r3={r3.returncode}")
@@ -2457,10 +2457,10 @@ def case_fuzzy_receipt_v4() -> tuple[bool, str]:
 
 def case_attribution_split_v4() -> tuple[bool, str]:
     """56 批三拆项：9 条动作各有代码子项与 AI 子项，落点命令存在。"""
-    p = TOOL / "20-判据资料" / "01-判据参数" / "09-规则归属" / "03-判据归属表.json"
+    p = path_of("rules.attribution")
     d = json.loads(p.read_text(encoding="utf-8"))
     rows = {r.get("动作编号"): r for r in d.get("rows") or []}
-    mp = (TOOL / "20-判据资料" / "01-判据参数" / "11-命令映射" / "01-命令映射.json")
+    mp = path_of("mapping.commands")
     mapping = json.loads(mp.read_text(encoding="utf-8")).get("commands") or {}
     hooks = {"收工检查", "写入前查", "写入后查", "子代理闸", "提示词前置"}
     ids = ("03-02", "03-10", "03-18", "03-22", "03-25", "03-29", "03-30", "02-33", "02-35")

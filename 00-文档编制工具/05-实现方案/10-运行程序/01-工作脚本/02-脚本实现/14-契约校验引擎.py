@@ -16,10 +16,11 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import ROOT, ensure_utf8, parse_tables, read_text, sha8  # noqa: E402
 
 TOOL_DIR = ROOT / "00-文档编制工具" / "05-实现方案"
-BIND_DIR = TOOL_DIR / "20-判据资料" / "01-判据参数" / "13-类型绑定"
+BIND_DIR = path_of("binding.dir")
 GEN_FILE = ROOT / "00-文档编制工具" / "02-系统需求" / "09-通用文档内容规定.md"
 H2_EXPECT = ["1 成品形态", "2 内容判据", "3 证据与度量", "4 特例与判例", "5 配套件指针"]
 C_HEADER = ["判据号", "名称", "判法", "证据", "处置", "类别"]

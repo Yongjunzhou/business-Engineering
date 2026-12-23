@@ -21,6 +21,7 @@ from 脚本底座 import (  # noqa: E402
     exempted, execution_discipline_hash, first_unpassed, new_run_id, read_progress,
     read_text, set_progress,
 )
+from 路径登记 import path_of  # noqa: E402
 from 段授权模型 import grade_consistency_problem  # noqa: E402
 import 模型30  # noqa: E402
 import 入口渲染 as _入口渲染  # noqa: E402
@@ -28,7 +29,7 @@ from 批次共用 import (  # noqa: E402
     auto_continue_next, grade_stop_gate, planned_outputs, save, task_root_from,
 )
 
-PRECHECK_FILE = TOOL_DIR / "20-判据资料" / "01-判据参数" / "12-核查规则" / "07-阶段机械预检.json"
+PRECHECK_FILE = path_of("checks.阶段机械预检")
 PRECHECK_STRUCT = TOOL_DIR / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "06-结构核对.py"
 PRECHECK_SCAN = TOOL_DIR / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "07-形式扫描.py"
 
@@ -65,7 +66,7 @@ def _stage_precheck(st: dict, step_dir: Path, step: str) -> list[str]:
             problems.append("模板核对未过（" + "、".join(templates) + "）：\n" + detail)
     specs = [str(x) for x in (cfg.get("table_specs") or []) if str(x).strip()]
     for spec_name in specs:
-        spec_p = TOOL_DIR / "20-判据资料" / "01-判据参数" / "12-核查规则" / spec_name
+        spec_p = path_of("checks.dir") / spec_name
         try:
             r = subprocess.run(
                 [sys.executable, str(PRECHECK_STRUCT), "表结构核对",

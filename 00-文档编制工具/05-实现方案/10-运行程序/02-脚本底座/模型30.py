@@ -20,6 +20,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from 脚本底座 import Ledger, approved, load_profile, parse_tables, read_progress, read_text, row_get, sha8  # noqa: E402
 import 规则集视图  # noqa: E402
+from 路径登记 import path_of  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -31,8 +32,7 @@ QUALITY_REVIEW_CLASS = "文档质量审查"
 POLICY_VERSION = "1.2"
 NARROW_REVIEW_CLASS = "必改复核"
 READER_GATE_STEPS = ("3", "4", "7")
-POLICY_PATH = (ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数"
-               / "12-核查规则" / "04-质量等级.json")
+POLICY_PATH = path_of("checks.质量等级")
 _POLICY_CACHE: dict | None = None
 
 
@@ -2836,7 +2836,7 @@ def auto_register_step_dependencies(state: dict) -> dict:
     for t in deliverable_targets(st):
         if t.is_file() and str(t.resolve()) not in out_set:
             inputs.append({"kind": "上游件", "path": str(t)})
-    tpl = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "03-文档编制" / "02-文档模板.json"
+    tpl = path_of("templates.registry")
     if tpl.is_file():
         inputs.append({"kind": "模板", "path": str(tpl)})
     cur = next((s for s in steps if str(s.get("id")) == step_id), {})
@@ -2849,7 +2849,7 @@ def auto_register_step_dependencies(state: dict) -> dict:
                 inputs.append({"kind": "判据摘录", "path": str(cand)})
                 got_ext = True
     if not got_ext:
-        idx_p = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "15-判据摘录" / "索引.json"
+        idx_p = path_of("excerpts.index")
         if idx_p.is_file():
             inputs.append({"kind": "判据摘录", "path": str(idx_p)})
     seen: set[tuple] = set()

@@ -25,6 +25,8 @@ TOOL = BASE.parents[1]
 # 子进程与 importlib 载入的模块都按 UTF-8 跑，免得 Windows 控制台默认 cp936 误报。
 os.environ["PYTHONIOENCODING"] = "utf-8"
 CHILD_ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
+sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess:
@@ -742,7 +744,7 @@ def check_kit_prep() -> bool:
         "prep_engine", TOOL / "10-运行程序" / "01-工作脚本" / "02-脚本实现" / "18-开工备料.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    bpath = TOOL / "20-判据资料" / "01-判据参数" / "13-类型绑定" / "03-问题方案报告.json"
+    bpath = path_of("binding.问题方案报告")
     bdata = json.loads(bpath.read_text(encoding="utf-8"))
     mpath = TOOL / "20-判据资料" / "02-步骤清单" / "15-问题方案报告" / "03-执行清单.json"
     man = json.loads(mpath.read_text(encoding="utf-8"))
@@ -759,9 +761,9 @@ def check_kit_prep() -> bool:
     # 取引句批读：按执行清单本步 required_reading 一次取全并记读事件
     rd = Path(tempfile.mkdtemp(prefix="prep-read-"))
     man_read = {"steps": [{"id": "1", "required_reading": [
-        {"path": "00-文档编制工具/05-实现方案/20-判据资料/01-判据参数/15-判据摘录/00-文档编制作业指南/6.1.md",
+        {"path": rel_path("excerpts.guide_6_1"),
          "start": 13, "end": 129, "purpose": "第 1 阶段判据"},
-        {"path": "00-文档编制工具/05-实现方案/20-判据资料/01-判据参数/15-判据摘录/07-作业指南概要设计/3.2.md",
+        {"path": rel_path("excerpts.overview_3_2"),
          "start": 13, "end": 34, "purpose": "每步五阶段"}]}]}
     mp_read = rd / "m.json"
     mp_read.write_text(json.dumps(man_read, ensure_ascii=False), encoding="utf-8")

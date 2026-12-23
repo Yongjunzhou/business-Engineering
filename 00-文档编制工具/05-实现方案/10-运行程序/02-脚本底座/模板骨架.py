@@ -7,14 +7,18 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from 路径登记 import path_of  # noqa: E402
 
 TOOL_DIR = Path(__file__).resolve().parents[2]
 
 
 def _registry_path(profile: dict | None = None) -> Path | None:
     name = str((profile or {}).get("templates_file") or "02-文档模板.json")
-    base = TOOL_DIR / "20-判据资料" / "01-判据参数"
+    base = path_of("params.root")
     hits = [p for p in sorted(base.rglob(f"*{name}")) if p.is_file()]
     return hits[0] if hits else None
 

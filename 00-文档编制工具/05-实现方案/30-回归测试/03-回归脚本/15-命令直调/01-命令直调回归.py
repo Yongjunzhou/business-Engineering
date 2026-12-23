@@ -17,10 +17,12 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 TOOL = BASE.parents[2]
 REPO = TOOL.parents[1]
+sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+from 路径登记 import path_of  # noqa: E402
 CMD_DIR = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口"
 BROKER = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "10-发布代理.py"
 DOC = TOOL / "00-说明文档.md"
-MAPPING = TOOL / "20-判据资料" / "01-判据参数" / "11-命令映射" / "01-命令映射.json"
+MAPPING = path_of("mapping.commands")
 
 COMMANDS = [
     "01-清单接入.py", "02-批次管理.py", "03-取证发布.py", "04-五查总跑.py",

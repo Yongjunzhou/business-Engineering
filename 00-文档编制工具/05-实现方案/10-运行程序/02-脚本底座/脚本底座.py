@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import 语法解析  # noqa: E402
 from 依赖守卫 import 依赖缺失, decode_bytes  # noqa: E402
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 
 TOOL_DIR = Path(__file__).resolve().parents[2]
 ROOT = TOOL_DIR.parents[1]
@@ -34,7 +35,7 @@ WARN = "WARN"
 
 
 def publish_stages() -> dict:
-    """发布阶段表：只认 01-判据参数/10-发布次序 这一份，缺文件才用内置后备。"""
+    """发布阶段表：只认路径登记表 publish.order 这一份，缺文件才用内置后备。"""
     fallback = {
         "stages": {
             "D-1-2": {"stage": 0, "name": "计划"},
@@ -48,7 +49,7 @@ def publish_stages() -> dict:
         "order": ["D-1-2", "D-1-1", "content", "D-1-3", "D-1-4", "D-1-6", "D-1-5"],
         "order_text": "计划 0、源 1、内容 2、结果 3、审核 4、记录 5、展示 6",
     }
-    p = TOOL_DIR / "20-判据资料" / "01-判据参数" / "10-发布次序" / "01-发布次序.json"
+    p = path_of("publish.order")
     if p.is_file():
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
@@ -251,7 +252,7 @@ def sha8(path) -> str:
 EXECUTION_DISCIPLINE_DIR = TOOL_DIR
 EXECUTION_HASH_DIRS = (
     "10-运行程序/01-工作脚本", "10-运行程序/02-脚本底座",
-    "20-判据资料/01-判据参数", "20-判据资料/02-步骤清单",
+    tool_rel("params.root"), tool_rel("steplist.dir"),
     "10-运行程序/03-钩子脚本",
 )
 EXECUTION_HASH_MANIFEST = "10-运行程序/02-脚本底座/执行冻结集.json"
@@ -361,8 +362,8 @@ def find_entry_file(task_root) -> Path | None:
     return None
 
 
-RULE_REGISTRY_PATH = TOOL_DIR / "20-判据资料" / "01-判据参数" / "09-规则归属" / "01-规则归属.json"
-RULE_REGISTRY_LEGACY_PATH = TOOL_DIR / "20-判据资料" / "01-判据参数" / "09-规则归属" / "02-旧49步规则归属.json"
+RULE_REGISTRY_PATH = path_of("rules.step_registry")
+RULE_REGISTRY_LEGACY_PATH = path_of("rules.legacy_registry")
 
 
 def load_rule_registry() -> dict:
@@ -542,7 +543,7 @@ def artifact(step_dir, n: int):
     return None
 
 
-PROFILE_DIR = TOOL_DIR / "20-判据资料" / "01-判据参数"
+PROFILE_DIR = path_of("params.root")
 
 ALIAS = {
     "doc-authoring": "文档编制",
@@ -552,7 +553,7 @@ ALIAS = {
 
 
 def find_profile(key: str):
-    """按名在 01-判据参数 的族目录里找档型；带指南号的旧名也认。"""
+    """按名在参数目录的族目录里找档型；带指南号的旧名也认。"""
     m = re.match(r"^\d{2}-", key)
     names = [key] + ([key[m.end():]] if m else [])
     names = [ALIAS.get(n, n) for n in names]
@@ -588,8 +589,8 @@ def resolve_tool_rel(raw: str) -> Path:
     p = Path(str(raw or "").strip())
     if p.is_absolute():
         return p
-    if ((TOOL_DIR / p).exists() or str(p).startswith("20-判据资料/02-步骤清单")
-            or str(p).startswith("20-判据资料/01-判据参数")):
+    if ((TOOL_DIR / p).exists() or str(p).startswith(tool_rel("steplist.dir"))
+            or str(p).startswith(tool_rel("params.root"))):
         return (TOOL_DIR / p).resolve()
     return (ROOT / p).resolve()
 
@@ -606,9 +607,9 @@ def manifest_path_for_binding(binding: dict | str | Path, tool_dir: Path | None 
     p = Path(d)
     if p.is_absolute():
         base = p
-    elif d.startswith("20-判据资料/02-步骤清单") and tool_dir is not None:
+    elif d.startswith(tool_rel("steplist.dir")) and tool_dir is not None:
         base = Path(tool_dir) / p
-    elif d.startswith("20-判据资料/02-步骤清单"):
+    elif d.startswith(tool_rel("steplist.dir")):
         base = TOOL_DIR / p
     else:
         base = ROOT / p
@@ -1115,7 +1116,7 @@ def step_list_name(guide: Path) -> str:
 
 
 def step_list_dir(guide: Path, tool_dir: Path | None = None) -> Path:
-    return (tool_dir or TOOL_DIR) / "20-判据资料" / "02-步骤清单" / step_list_name(guide)
+    return (tool_dir or TOOL_DIR) / tool_rel("steplist.dir") / step_list_name(guide)
 
 
 def manifest_path_for(guide: Path, tool_dir: Path | None = None) -> Path:
@@ -1124,8 +1125,8 @@ def manifest_path_for(guide: Path, tool_dir: Path | None = None) -> Path:
     composed = d / "03-执行清单.json"
     if composed.is_file():
         return composed
-    for name in ("03-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
-        cand = d / name
+    for lname in ("steplist.general", "steplist.legacy_source"):
+        cand = d / path_of(lname).name
         if cand.is_file():
             return cand
     return d / "03-执行清单.json"

@@ -22,6 +22,7 @@ from 脚本底座 import (  # noqa: E402
     read_text, run_checks, sha8,
 )
 import 判据摘录  # noqa: E402
+from 路径登记 import path_of  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -574,11 +575,11 @@ def check_seven(task_root: Path) -> list[str]:
 
 
 
-BIND_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "13-类型绑定"
+BIND_DIR = path_of("binding.dir")
 
 
 def infer_binding(text: str):
-    """按 13-类型绑定/ 索引找类型绑定；支持「类型为 X」与类型名/路由行包含匹配。
+    """按类型绑定目录索引找类型绑定；支持「类型为 X」与类型名/路由行包含匹配。
 
     用户口语里常把类型说成「问题与方案类报告」，把修饰词「类」「报告」「文档」「手册」「指南」去掉后
     与路由行、类型名比对，免得因为多一个「类」字落到「其他」。
@@ -834,7 +835,7 @@ def start_batch(rec: dict, answer: str = "") -> list[str]:
             g00_rel = 判据摘录.default_guide_rel()
             g00 = ROOT / g00_rel if g00_rel else None
             if g00 is not None:
-                for name in ("03-来源清单-模型4.0.json", "01-来源清单-模型3.0.json"):
+                for name in (path_of("steplist.general").name, path_of("steplist.legacy_source").name):
                     cand = step_list_dir(g00) / name
                     if cand.is_file():
                         manifest = cand

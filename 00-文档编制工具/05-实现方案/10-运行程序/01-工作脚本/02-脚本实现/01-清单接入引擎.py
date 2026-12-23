@@ -9,7 +9,7 @@
     准入  核指南、手册或执行单的八条准入
 
 命令入口为 01-工作脚本/01-命令入口/01-清单接入.py；
-本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按命令映射（路径登记表 mapping.commands）调入。
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     ROOT, clause_anchor, dispatch_main, ensure_utf8, find_profile, load_profile,
     load_rule_registry, parse_tables, read_text, resolve_tool_rel, row_get,
@@ -40,11 +41,11 @@ GATE_DEFAULT = (
     "总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
 )
 MUST_SPLIT = ("代理核对", "代理规程", "派三路", "冷读与对抗")
-GUIDE_07_REL = "00-文档编制工具/04-概要设计/07-作业指南概要设计.md"
+GUIDE_07_REL = rel_path("design.overview")
 DESIGN_ROOT = ROOT / "00-文档编制工具"
 DESIGN_DIRS = ("01-相关方需求", "02-系统需求", "03-系统架构", "04-概要设计")
-EXCERPT_00_REL = "00-文档编制工具/02-系统需求/00-文档编制作业指南.md"
-EXCERPT_07_REL = "00-文档编制工具/04-概要设计/07-作业指南概要设计.md"
+EXCERPT_00_REL = rel_path("design.guide")
+EXCERPT_07_REL = rel_path("design.overview")
 EXCERPT_00_SECTIONS = ("6.1", "6.2", "6.3", "6.4", "6.5", "6.6", "6.7",
                        "7.1", "7.2", "7.3", "7.7")
 EXCERPT_TYPE_MANUALS = (
@@ -112,8 +113,7 @@ def missing_manual_columns(header: list[str]) -> list[str]:
             if not any(n in h for h in header for n in names)]
 
 
-LOAD_BEARING_REG = (Path(__file__).resolve().parents[3]
-                    / "20-判据资料" / "01-判据参数" / "06-承重件类型" / "01-承重件类型.json")
+LOAD_BEARING_REG = path_of("types.registry")
 
 
 def load_bearing_types(step_id: str) -> list[str]:
@@ -765,7 +765,7 @@ def _main_解析() -> int:
     elif args.source_manual:
         out = step_list_dir(guide) / "01-来源清单.json"
     else:
-        out = (step_list_dir(guide) / ("03-来源清单-模型4.0.json" if str(manifest.get("model_version")) == "4.0" else "01-来源清单-模型3.0.json")
+        out = (step_list_dir(guide) / (path_of("steplist.general").name if str(manifest.get("model_version")) == "4.0" else path_of("steplist.legacy_source").name)
                if args.model_version in ("3.0", "4.0")
                else step_list_dir(guide) / "01-来源清单.json")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -774,7 +774,7 @@ def _main_解析() -> int:
     return 0
 
 
-STEP_LIST_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "02-步骤清单"
+STEP_LIST_DIR = path_of("steplist.dir")
 def load_json(path: Path) -> dict:
     return json.loads(read_text(path))
 
@@ -1320,9 +1320,9 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
     d = check_dir / stem
     composed = d / "03-执行清单.json"
     source = d / "01-来源清单.json"
-    source3 = d / "03-来源清单-模型4.0.json"
+    source3 = d / path_of("steplist.general").name
     if not source3.is_file():
-        source3 = d / "01-来源清单-模型3.0.json"
+        source3 = d / path_of("steplist.legacy_source").name
     if not d.is_dir():
         composed = check_dir / f"{stem}-执行清单.json"
         source = check_dir / f"{stem}.json"
@@ -1412,7 +1412,7 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
 
 
 
-BIND_DIR = STEP_LIST_DIR.parent / "01-判据参数" / "13-类型绑定"
+BIND_DIR = path_of("binding.dir")
 
 
 def audit_binding(binding_path: Path) -> tuple[str, str]:
@@ -1616,7 +1616,7 @@ def _main_准入() -> int:
         findings.append({"item": 7, "detail": "第七条：清单没有确认人"})
 
     checklist_path = (Path(args.checklist) if args.checklist
-                      else manifest_path.parent / "准入清单.json")
+                      else manifest_path.parent / path_of("steplist.checklist").name)
     items: dict[int, dict] = {}
     if not checklist_path.is_file():
         findings.append({"item": 0,

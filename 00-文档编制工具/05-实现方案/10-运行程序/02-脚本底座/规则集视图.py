@@ -20,6 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import 语法解析  # noqa: E402
+from 路径登记 import path_of  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
 RULE_DIR = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-规则集"
@@ -53,8 +54,8 @@ PROCESS_ROLE = "过程质量审查代理"
 QUALITY_ROLE = "文档质量审查代理"
 RULE_CHECK_ROLE = "规则核对者"
 TOOL_ROLE = "工具与钩子"
-_VIEW_PARAMS_FILE = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "12-核查规则" / "03-审查抽检.json"
-ATTRIBUTION_FILE = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "09-规则归属" / "03-判据归属表.json"
+_VIEW_PARAMS_FILE = path_of("checks.审查抽检")
+ATTRIBUTION_FILE = path_of("rules.attribution")
 
 
 def _load_view_trim() -> dict:
@@ -533,7 +534,7 @@ def receipt_table_lines(rule: str | Path, view_id: str) -> list[str]:
     return _receipt_table_lines(r, v)
 
 
-REGISTRY_PATH = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "09-规则归属" / "01-规则归属.json"
+REGISTRY_PATH = path_of("rules.step_registry")
 
 
 def view_info(rule: str | Path, view_id: str) -> dict:

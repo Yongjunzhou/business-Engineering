@@ -15,18 +15,18 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from 脚本底座 import ROOT, parse_tables, read_jsonl, read_text, sha8, split_cells
+from 路径登记 import path_of
 import 相似比对
 
 REPO = ROOT
 RULES_DIR = REPO / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-规则集"
-GUIDE = (REPO / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数"
-         / "15-判据摘录" / "00-文档编制作业指南" / "6.1.md")
+GUIDE = path_of("excerpts.guide_6_1")
 
 # 指向前文件：00 号指南与 05、07 号设计件按文件名在实现方案外查存在，不写正本路径字面
 _DOC_TARGETS = {
-    "00": "00-文档编制作业指南.md",
-    "05": "05-文档编制通用模型.md",
-    "07": "07-作业指南概要设计.md",
+    "00": path_of("design.guide").name,
+    "05": path_of("design.model").name,
+    "07": path_of("design.overview").name,
 }
 
 

@@ -3,7 +3,7 @@
 """五查总跑引擎：总跑、齐查、真查、咬查、异查、落查与生成说明核对。
 
 命令入口为 01-工作脚本/01-命令入口/04-五查总跑.py；
-本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按命令映射（路径登记表 mapping.commands）调入。
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     FAIL, ROOT, SEC_RE, SKIP_WORDS, TOOL_DIR, WARN, Ledger, bigrams, col,
     dispatch_main, ensure_utf8, finding, find_table, find_task_root, load_profile, mtime_dt,
@@ -27,7 +28,7 @@ from 脚本底座 import (  # noqa: E402
 import 模型30  # noqa: E402
 import 规则集视图  # noqa: E402
 
-_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "01-判据参数" / "12-核查规则" / "04-五查总跑.json"
+_RULES_FILE = path_of("checks.五查总跑")
 _RULES = json.loads(read_text(_RULES_FILE))
 
 

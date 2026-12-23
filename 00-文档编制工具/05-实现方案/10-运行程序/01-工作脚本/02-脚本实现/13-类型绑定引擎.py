@@ -19,13 +19,14 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     ROOT, ensure_utf8, parse_tables, read_text, row_get, sha8,
 )
 from 判据摘录 import resolve_entries as resolve_excerpt_entries  # noqa: E402
 
 TOOL_DIR = ROOT / "00-文档编制工具" / "05-实现方案"
-BIND_DIR = TOOL_DIR / "20-判据资料" / "01-判据参数" / "13-类型绑定"
+BIND_DIR = path_of("binding.dir")
 OVERRIDE_FIELDS = (
     "level_default", "crops", "gates", "reader_points", "extra_processes",
     "commit_and_records", "prohibitions_exemptions", "preflight_checks",

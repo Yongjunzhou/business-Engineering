@@ -3,7 +3,7 @@
 """审查抽检引擎：回执核对、毒样、抽检、读者回执、改题回填、读者提示词、扫描裁定、二遍提示词、空转检出。
 
 命令入口为 01-工作脚本/01-命令入口/08-审查抽检.py；
-本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按命令映射（路径登记表 mapping.commands）调入。
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     FAIL, ROOT, TOOL_DIR, count_checks, dispatch_main, ensure_utf8,
     find_process_doc, find_task_root, normalize, parse_tables,
@@ -33,7 +34,7 @@ from 核查共用 import (  # noqa: E402
 )
 from 模型30 import parse_receipt_text, receipt_problems  # noqa: E402
 
-_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "01-判据参数" / "12-核查规则" / "03-审查抽检.json"
+_RULES_FILE = path_of("checks.审查抽检")
 _RULES = json.loads(read_text(_RULES_FILE))
 
 REQUIRED_SECTIONS = tuple(_RULES["审查抽检"]["REQUIRED_SECTIONS"])

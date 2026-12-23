@@ -31,6 +31,7 @@ PARSE13 = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "01
 GUIDE = REPO / "00-文档编制工具" / "02-系统需求" / "00-文档编制作业指南.md"
 
 sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 import 模型30  # noqa: E402
 import 规则集视图 as V  # noqa: E402
 
@@ -887,9 +888,9 @@ def case_s3_hash_sets() -> tuple[bool, str]:
     f3 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("3.0")}
     f2 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("2.0")}
     f4 = {p.relative_to(TOOL).as_posix() for p in 脚本底座.execution_hash_files("4.0")}
-    src4 = "20-判据资料/02-步骤清单/00-作业指南/03-来源清单-模型4.0.json"
-    src3 = "20-判据资料/02-步骤清单/00-作业指南/01-来源清单-模型3.0.json"
-    old_profiles = ("20-判据资料/01-判据参数/01-通用指南", "20-判据资料/01-判据参数/02-报告手册", "20-判据资料/01-判据参数/05-规格数据")
+    src4 = tool_rel("steplist.general")
+    src3 = tool_rel("steplist.legacy_source")
+    old_profiles = tuple(tool_rel("params.root") + "/" + x for x in ("01-通用指南", "02-报告手册", "05-规格数据"))
     ok = ("10-运行程序/02-脚本底座/模型30.py" in f3 and "10-运行程序/02-脚本底座/模型30.py" in f2
           and "10-运行程序/02-脚本底座/模型30.py" in f4
           and "10-运行程序/02-脚本底座/规则集视图.py" in f3 and "10-运行程序/02-脚本底座/规则集视图.py" in f2
@@ -899,17 +900,17 @@ def case_s3_hash_sets() -> tuple[bool, str]:
           and src3 in f3 and src3 not in f2 and src3 not in f4
           and src4 in f4 and src4 not in f3 and src4 not in f2
           and "20-判据资料/02-步骤清单/00-作业指南/01-来源清单.json" not in f3 | f2 | f4
-          and "20-判据资料/01-判据参数/09-规则归属/02-旧49步规则归属.json" not in f3
-          and "20-判据资料/01-判据参数/09-规则归属/02-旧49步规则归属.json" in f2
-          and "20-判据资料/01-判据参数/09-规则归属/02-旧49步规则归属.json" not in f4
+          and tool_rel("rules.legacy_registry") not in f3
+          and tool_rel("rules.legacy_registry") in f2
+          and tool_rel("rules.legacy_registry") not in f4
           and not any(x.startswith(old_profiles) for x in f3 | f2 | f4)
           and not any((TOOL / x).exists() for x in old_profiles + (
               "20-判据资料/02-步骤清单/00-作业指南/01-来源清单.json",))
           and "20-判据资料/02-步骤清单/10-报告手册/03-执行清单.json" not in f2
           and "20-判据资料/02-步骤清单/10-报告手册/03-执行清单.json" not in f3
-          and not any(x.startswith("20-判据资料/01-判据参数/13-类型绑定") for x in f3 | f2 | f4)
-          and "20-判据资料/02-步骤清单/00-作业指南/02-追溯边表.json" in f3
-          and "20-判据资料/02-步骤清单/00-作业指南/02-追溯边表.json" not in f2)
+          and not any(x.startswith(tool_rel("binding.dir")) for x in f3 | f2 | f4)
+          and tool_rel("steplist.trace") in f3
+          and tool_rel("steplist.trace") not in f2)
     return ok, f"3.0={len(f3)} 2.0={len(f2)} 4.0={len(f4)}"
 
 
@@ -950,7 +951,7 @@ def case_s3_default_start() -> tuple[bool, str]:
     """manifest_path_for 对 00 号默认解析到 4.0 清单；其他行不带 --manifest 可开工。"""
     import 脚本底座  # noqa: E402
     mp = 脚本底座.manifest_path_for(GUIDE)
-    if mp.name != "03-来源清单-模型4.0.json":
+    if mp.name != path_of("steplist.general").name:
         return False, f"默认清单={mp.name}"
     root_tmp = Path(tempfile.mkdtemp(prefix="s3-start-")).resolve()
     try:
@@ -1261,7 +1262,7 @@ def case_view_card_blocks() -> tuple[bool, str]:
     spec = _iu.spec_from_file_location("bm30", str(bm_p))
     bm = _iu.module_from_spec(spec)
     spec.loader.exec_module(bm)
-    mp = TOOL / "20-判据资料" / "02-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
+    mp = path_of("steplist.general")
     if not mp.is_file():
         return False, "缺来源清单"
     man = json.loads(mp.read_text(encoding="utf-8"))
@@ -1377,7 +1378,7 @@ def case_view_receipt_write_and_five_check() -> tuple[bool, str]:
     try:
         sd = root / "1"
         ready_step(root, phase="可产出")
-        mp = TOOL / "20-判据资料" / "02-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
+        mp = path_of("steplist.general")
         man = json.loads(mp.read_text(encoding="utf-8"))
         step1 = next(s for s in man["steps"] if str(s.get("id")) == "1")
         import importlib.util as _iu
@@ -1438,8 +1439,8 @@ def case_manifest_audit_and_admission() -> tuple[bool, str]:
     audit_ok = r1.returncode == 0 and "待办 0" in (r1.stdout or "")
     if not audit_ok:
         return False, f"审计 rc={r1.returncode} {(r1.stdout or r1.stderr)[-120:]}"
-    src = TOOL / "20-判据资料" / "02-步骤清单" / "00-作业指南" / "03-来源清单-模型4.0.json"
-    chk = TOOL / "20-判据资料" / "02-步骤清单" / "00-作业指南" / "准入清单.json"
+    src = path_of("steplist.general")
+    chk = path_of("steplist.checklist")
     r2 = run([str(PARSE13), "准入", "--guide", str(GUIDE), "--manifest", str(src),
               "--checklist", str(chk), "--json"])
     return (r2.returncode == 0, f"准入 rc={r2.returncode} {(r2.stdout or r2.stderr)[-120:]}")

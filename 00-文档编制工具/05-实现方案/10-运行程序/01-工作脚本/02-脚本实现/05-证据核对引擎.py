@@ -3,7 +3,7 @@
 """证据核对引擎：基础证据核对各子命令。
 
 命令入口为 01-工作脚本/01-命令入口/05-证据核对.py；
-本模块由命令分发按 01-判据参数/11-命令映射/01-命令映射.json 调入。
+本模块由命令分发按命令映射（路径登记表 mapping.commands）调入。
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "02-脚本底座"))
+from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     ROOT, Table, d3_check_main, decode_bytes, dispatch_main, ensure_utf8,
     find_entry_file, find_process_doc, find_task_root, parse_ranges, parse_tables,
@@ -28,7 +29,7 @@ from 核查共用 import (  # noqa: E402
 )
 import 检测补位  # noqa: E402
 
-_RULES_FILE = Path(__file__).resolve().parents[3] / "20-判据资料" / "01-判据参数" / "12-核查规则" / "05-证据核对.json"
+_RULES_FILE = path_of("checks.证据核对")
 _RULES = json.loads(read_text(_RULES_FILE))
 
 SKIP = set(_RULES["证据核对"]["SKIP"])
@@ -1007,7 +1008,7 @@ def _main_行号核对() -> int:
         print(f"[FAIL] {f}")
     return 0 if args.report or not fails else 1
 
-RULES = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "09-规则归属" / "01-规则归属.json"
+RULES = path_of("rules.step_registry")
 
 
 def load_rules() -> dict:
