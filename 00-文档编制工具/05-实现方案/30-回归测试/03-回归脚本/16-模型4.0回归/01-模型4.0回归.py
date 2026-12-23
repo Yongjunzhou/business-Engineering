@@ -42,6 +42,7 @@ from 脚本底座 import (  # noqa: E402
     execution_hash_files, manifest_path_for, parse_tables, sha8,
 )
 import 模型30  # noqa: E402
+import 规则集视图 as V  # noqa: E402
 
 
 def run(args, **kw):
@@ -739,6 +740,12 @@ def case_rule_fixes_v4() -> tuple[bool, str]:
 
 REGISTRY = path_of("templates.registry")
 HOOK03 = TOOL / "10-运行程序" / "03-钩子脚本" / "03-收工检查.py"
+HOOK04 = TOOL / "10-运行程序" / "03-钩子脚本" / "04-子代理闸.py"
+HOOK05 = TOOL / "10-运行程序" / "03-钩子脚本" / "05-子代理收工.py"
+
+
+def _hook(script: Path, payload: dict, cwd: Path):
+    return run([script], input=json.dumps(payload, ensure_ascii=False), cwd=str(cwd))
 
 
 def _template_skeleton(code: str) -> str:
@@ -2769,6 +2776,339 @@ def case_jieba_candidates_v4() -> tuple[bool, str]:
         return ok, f"dangling={ok1} noun_ok={ok2} five={ok3} clean={ok4} sm={ok5} dz={ok6}"
 
 
+# ---------------------------------------------------------------- 审查闭合（4.0 优秀与良好）
+
+def _v4_write(p: Path, text: str) -> None:
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+
+
+def _v4_view_plan_text(drop_view_from: str = "", bad_view: str = "",
+                       bad_action: bool = False, wrong_checks: bool = False,
+                       drop_route: str = "") -> str:
+    r = V.parse_rule_set("03")
+    routes = []
+    for vid in ("03-P1", "03-P2", "03-P3", "03-P4"):
+        route = vid.replace("03-", "")
+        if route == drop_route:
+            continue
+        v = r["views"][vid]
+        aids = v["action_ids"][:3]
+        if bad_action:
+            aids = [aids[0], "03-99", aids[2]]
+        crit = f"{bad_view or vid}；{'、'.join(aids)}；00 号 7.2"
+        if vid == drop_view_from:
+            crit = f"{'、'.join(aids)}；00 号 7.2"
+        checks = len(v["action_ids"]) + (1 if wrong_checks else 0)
+        routes.append(f"| {route} | 过程符合性审查 | R1 | 内涵一页.md:1-40 | {crit} | {checks} | "
+                      f"审查回执/{route}-R1-审核回执.md |")
+    for rid in ("Q1", "Q2"):
+        routes.append(f"| {rid} | 文档质量审查 | R1 | 内涵一页.md:1-40 | 本路判据 | 3 | "
+                      f"审查回执/{rid}-R1-审核回执.md |")
+    for vid in ("03-R1a", "03-R1b", "03-R1c"):
+        v = r["views"][vid]
+        route = 模型30.rule_review_route_for_view(vid)
+        aids = v["action_ids"][:3]
+        routes.append(f"| {route} | 规则复核 | R1 | 内涵一页.md:1-40 | {vid}；{'、'.join(aids)} | "
+                      f"{len(v['action_ids'])} | 审查回执/{route}-R1-审核回执.md |")
+    return ("# 审查拆分方案（步 2，第 1 轮）\n\n"
+            "| 路次 | 类别 | 轮次 | 输入行段 | 判据 | 检查项数 | 回执路径 |\n|---|---|---|---|---|---|---|\n"
+            + "\n".join(routes) + "\n\n覆盖清单：\n\n"
+            "| 产出件或章节 | 覆盖路次 |\n|---|---|\n"
+            "| 内涵一页 | P1、P2、P3、P4、Q1、Q2、C9、C10、C11 |\n")
+
+
+def _v4_view_ready() -> Path:
+    root = Path(tempfile.mkdtemp(prefix="m40-view-")).resolve()
+    sd = root / "2"
+    sd.mkdir(parents=True)
+    _v4_write(sd / "内涵一页.md", "# 内涵一页\n\n正文。\n")
+    manifest = {"model_version": "4.0", "steps": [
+        {"id": "2", "name": "原料选取", "outputs": ["内涵一页"], "substeps": []}]}
+    _v4_write(root / "执行清单.json", json.dumps(manifest, ensure_ascii=False))
+    state = {
+        "active": True, "batch": "b", "work_item": "b-1", "focus": "b-1",
+        "profile": "doc-authoring", "grade": "优秀", "model_version": "4.0",
+        "quality_policy_version": 模型30.POLICY_VERSION, "rule_views": True,
+        "task_root": str(root), "manifest": str(root / "执行清单.json"),
+        "current_step": "2", "step_dir": str(sd), "work_dir": str(sd),
+        "phase": "待审查", "review_round": 1, "passed": False, "stop_attempts": 0,
+        "issued_at": "2026-12-16 09:00",
+    }
+    _v4_write(sd / "审查拆分方案.md", _v4_view_plan_text())
+    state["snapshot_fp"] = 模型30.compute_snapshot_fp(state)
+    _v4_write(root / "批次状态.json", json.dumps(state, ensure_ascii=False, indent=2))
+    return root
+
+
+def _v4_view_receipt_text(cls: str, route: str, round_no: int, root: Path,
+                          view: str | None = None, blank_check_ev: bool = False,
+                          blank_check_result: bool = False) -> str:
+    fp = "12345678"
+    sp = root / "批次状态.json"
+    if sp.is_file():
+        try:
+            fp = str(json.loads(sp.read_text(encoding="utf-8")).get("snapshot_fp") or fp)
+        except Exception:
+            pass
+    finding = "| F1 | 建议 | 内涵一页 行 3 | 可更具体 | 酌改 |\n"
+    if view:
+        r = V.parse_rule_set("03")
+        acts = r["views"][view]["action_ids"][:3]
+        rows = []
+        for i, a in enumerate(acts):
+            ev = " " if (blank_check_ev and i == 0) else f"行 {i + 1}"
+            res = " " if (blank_check_result and i == 0) else "通过"
+            rows.append(f"| {a} | 检查项 {i + 1} | 判据 {i + 1} | {ev} | {res} |")
+        rows_s = "\n".join(rows)
+    else:
+        rows_s = "\n".join(f"| {route}-0{i} | 检查项{i} | 判据{i} | 行 {i} | 通过 |" for i in (1, 2, 3))
+    return (f"# 回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+            f"| 类别 | {cls} |\n| 轮次 | R{round_no} |\n| 路次 | {route} |\n"
+            "| 被审范围与输入行段 | 内涵一页.md 1-40 |\n"
+            f"| 被审件指纹 | {fp} |\n| agent_id |  |\n"
+            f"| 审查会话号与父会话号 | S-{route}-R{round_no} / S-MAIN |\n"
+            f"| 结论 | 合格 |\n| 毒样报出情况 | 三处全报 |\n| 读迹覆盖 | 内涵一页.md 1-40 |\n\n"
+            "核对项：\n\n| 编号 | 检查项 | 判据 | 证据 | 结果 |\n|---|---|---|---|---|\n"
+            f"{rows_s}\n\n发现清单：\n\n"
+            "| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n|---|---|---|---|---|\n"
+            f"{finding}")
+
+
+def _v4_exec_receipt_text(view: str, blank_ev: bool = False,
+                          tamper_text: bool = False) -> str:
+    txt = V.make_execution_receipt_text(str(view)[:2], view)
+    out = []
+    for line in txt.splitlines():
+        if line.startswith("| ") and line.split("|")[1].strip().isdigit():
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            if tamper_text:
+                c[1] = str(c[1]) + "改"
+            c[2] = "适用"
+            c[3] = " " if blank_ev else "受审文件 行 1"
+            c[5] = "无"
+            line = "| " + " | ".join(c) + " |"
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def _v4_finish_view(root: Path, route: str, cls: str, view: str | None,
+                    round_no: int, agent_id: str) -> int:
+    sd = root / "2"
+    rec_dir = sd / "审查回执"
+    rec_dir.mkdir(parents=True, exist_ok=True)
+    receipt = rec_dir / f"{route}-R{round_no}-审核回执.md"
+    receipt.write_text(_v4_view_receipt_text(cls, route, round_no, root, view=view),
+                       encoding="utf-8")
+    if view:
+        ep = rec_dir / f"{route}-R{round_no}-执行单回执.md"
+        ep.write_text(_v4_exec_receipt_text(view), encoding="utf-8")
+    prompt = (f"模式: 单件\n类别: {cls}\n轮次: R{round_no}\n路次: {route}\n"
+              f"任务根: {root}\n目标: {sd}\n回执: {receipt}\n"
+              f"任务: 工作项 b-1\n独立: 是\n")
+    payload = {"cwd": str(root), "session_id": "test", "agent_id": agent_id,
+               "agent_transcript_path": "", "last_assistant_message": prompt}
+    return _hook(HOOK05, payload, root).returncode
+
+
+def _v4_fill_review_all(root: Path) -> None:
+    for i, vid in enumerate(("03-P1", "03-P2", "03-P3", "03-P4")):
+        route = vid.replace("03-", "")
+        _v4_finish_view(root, route, "过程符合性审查", vid, 1, f"a-{i+1}")
+    for i, rid in enumerate(("Q1", "Q2")):
+        _v4_finish_view(root, rid, "文档质量审查", None, 1, f"a-q{i+1}")
+    for i, vid in enumerate(("03-R1a", "03-R1b", "03-R1c")):
+        route = 模型30.rule_review_route_for_view(vid)
+        _v4_finish_view(root, route, "规则复核", vid, 1, f"a-c{i+1}")
+
+
+def case_view_plan_and_closure_v4() -> tuple[bool, str]:
+    """61 审查拆分方案视图五项核、审查起手、双回执闭合与待裁行放行。"""
+    root = _v4_view_ready()
+    try:
+        st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        plan_p = root / "2" / "审查拆分方案.md"
+        base_plan = plan_p.read_text(encoding="utf-8")
+        e_ok = 模型30.validate_review_plan(st)
+        plan_p.write_text(_v4_view_plan_text(drop_view_from="03-P1"), encoding="utf-8")
+        e1 = 模型30.validate_review_plan(st)
+        plan_p.write_text(_v4_view_plan_text(wrong_checks=True), encoding="utf-8")
+        e2 = 模型30.validate_review_plan(st)
+        plan_p.write_text(_v4_view_plan_text(bad_view="03-P9"), encoding="utf-8")
+        e3 = 模型30.validate_review_plan(st)
+        plan_p.write_text(_v4_view_plan_text(bad_action=True), encoding="utf-8")
+        e4 = 模型30.validate_review_plan(st)
+        plan_p.write_text(_v4_view_plan_text(drop_route="P4"), encoding="utf-8")
+        e5 = 模型30.validate_review_plan(st)
+        plan_p.write_text(base_plan, encoding="utf-8")
+        st = json.loads((root / "批次状态.json").read_text(encoding="utf-8"))
+        prompt = 模型30.next_review_instruction(st)
+        prompt_ok = "执行单" in prompt and "执行单回执" in prompt and "P1" in prompt
+        _v4_fill_review_all(root)
+        s_ok = 模型30.review_closure(st)
+        ep = root / "2" / "审查回执" / "P1-R1-执行单回执.md"
+        bak = ep.read_text(encoding="utf-8")
+        ep.unlink()
+        s_miss = 模型30.review_closure(st)
+        ep.write_text(_v4_exec_receipt_text("03-P1", blank_ev=True), encoding="utf-8")
+        s_ev = 模型30.review_closure(st)
+        ep.write_text(_v4_exec_receipt_text("03-P1", tamper_text=True), encoding="utf-8")
+        s_tamper = 模型30.review_closure(st)
+        ep.write_text(bak, encoding="utf-8")
+        rp = root / "2" / "审查回执" / "P1-R1-审核回执.md"
+        rbak = rp.read_text(encoding="utf-8")
+        pending_row = "| 待裁 | 用户抽查 | 用户抽查可翻转 | 行 1 | 待用户抽裁 |"
+        rp.write_text(rbak.replace("\n\n发现清单：", "\n" + pending_row + "\n\n发现清单：", 1),
+                      encoding="utf-8")
+        s_pending = 模型30.review_closure(st)
+        rp.write_text(rbak.replace("| 检查项 1 | 判据 1 | 行 1 | 通过 |",
+                                   "| 检查项 1 | 判据 1 |  | 通过 |", 1), encoding="utf-8")
+        s_chk = 模型30.review_closure(st)
+        rp.write_text(rbak.replace("| 检查项 1 | 判据 1 | 行 1 | 通过 |",
+                                   "| 检查项 1 | 判据 1 | 行 1 |  |", 1), encoding="utf-8")
+        s_res = 模型30.review_closure(st)
+        rp.write_text(rbak, encoding="utf-8")
+        ok = (not e_ok
+              and any("缺视图号" in x for x in e1)
+              and any("不符" in x for x in e2)
+              and any("不存在" in x for x in e3)
+              and any("不存在" in x or "不在视图" in x for x in e4)
+              and any("必查动作未覆盖" in x for x in e5)
+              and prompt_ok
+              and s_ok["closed"] and s_pending["closed"]
+              and not s_miss["closed"] and not s_ev["closed"]
+              and not s_tamper["closed"] and not s_chk["closed"] and not s_res["closed"])
+        return ok, (f"plan={bool(e_ok)}/{bool(e1)}/{bool(e2)}/{bool(e3)}/{bool(e4)}/{bool(e5)} "
+                    f"prompt={prompt_ok} closure={s_ok['closed']}/{s_pending['closed']}/"
+                    f"{s_miss['closed']}/{s_ev['closed']}/{s_tamper['closed']}/"
+                    f"{s_chk['closed']}/{s_res['closed']}")
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def _v4_rule_root(grade: str = "良好", step: str = "2"):
+    root = Path(tempfile.mkdtemp(prefix="m40-rule-"))
+    sd = root / step
+    sd.mkdir(parents=True)
+    _v4_write(root / "out.md", "交付正文\n")
+    manifest = {"model_version": "4.0", "steps": [
+        {"id": str(i), "name": f"步{i}", "outputs": ["内涵一页"], "substeps": []} for i in range(1, 8)]}
+    _v4_write(root / "manifest.json", json.dumps(manifest, ensure_ascii=False))
+    st = {"active": True, "model_version": "4.0", "quality_policy_version": 模型30.POLICY_VERSION,
+          "grade": grade, "current_step": step, "step_dir": str(sd), "task_root": str(root),
+          "manifest": str(root / "manifest.json"), "batch": "b", "work_item": "b-1",
+          "rule_views": True, "review_round": 1, "snapshot_fp": "12345678",
+          "allowed_outputs": [str(root / "out.md")], "final_review_phase": "未开始",
+          "final_review_round": 0, "final_review_plan": {}, "phase": "待审查"}
+    _v4_write(root / "批次状态.json", json.dumps(st, ensure_ascii=False))
+    _v4_write(root / "确认事件.jsonl", json.dumps({
+        "event": "confirm", "kind": "single_route", "step": step,
+        "artifact": "审查拆分方案.md", "confirmer": "张三", "answer": "同意单路复核",
+        "nonce": "sr000001"}, ensure_ascii=False) + "\n")
+    return root, st, sd
+
+
+def _v4_rule_receipt(cls: str, route: str, rnd: int, fp: str, acts,
+                     agent: str = "a1") -> str:
+    rows = "\n".join(f"| {a} | 检查项 | 判据 | 行 1 | 通过 |" for a in acts)
+    return (f"# {cls}回执\n\n| 栏目 | 内容 |\n|---|---|\n"
+            f"| 类别 | {cls} |\n| 轮次 | R{rnd} |\n| 路次 | {route} |\n"
+            f"| 被审范围与输入行段 | 内涵一页.md 1-40 |\n| 被审件指纹 | {fp} |\n"
+            f"| agent_id | {agent} |\n| 审查会话号与父会话号 | S-{route}-R{rnd} / S-MAIN |\n"
+            f"| 结论 | 合格 |\n| 毒样报出情况 | 未设 |\n| 读迹覆盖 | 内涵一页.md 1-40 |\n\n"
+            "核对项：\n\n| 编号 | 检查项 | 判据 | 证据 | 结果 |\n|---|---|---|---|---|\n"
+            f"{rows}\n\n发现清单：\n\n| 编号 | 档位（必改 / 建议） | 位置 | 问题 | 处置建议 |\n"
+            "|---|---|---|---|---|\n| F1 | 建议 | 内涵一页 行 3 | 可更具体 | 酌改 |\n")
+
+
+def _v4_rule_exec_receipt(view: str) -> str:
+    txt = V.make_execution_receipt_text(str(view)[:2], view)
+    out = []
+    for line in txt.splitlines():
+        if line.startswith("| ") and line.split("|")[1].strip().isdigit():
+            c = [x.strip() for x in line.strip().strip("|").split("|")]
+            c[2] = "适用"
+            c[3] = "受审文件 行 1"
+            c[5] = "无"
+            line = "| " + " | ".join(c) + " |"
+        out.append(line)
+    return "\n".join(out) + "\n"
+
+
+def case_rule_review_plan_and_closure_v4() -> tuple[bool, str]:
+    """62 规则复核视图分路不变量、三路方案校验与闭合、T 步视图。"""
+    expected = {
+        "01": ([f"01-{i:02d}" for i in range(2, 36)] + ["01-40", "01-41", "01-42", "01-43"]),
+        "02": ([f"02-{i:02d}" for i in list(range(2, 6)) + list(range(7, 30))] + ["02-31", "02-32", "02-34"]),
+        "03": ["03-04", "03-17", "03-19", "03-20", "03-21", "03-23", "03-24", "03-26",
+               "03-28", "03-31", "03-33", "03-37"],
+    }
+    inv_errs = []
+    for rid, acts in expected.items():
+        rset = V.parse_rule_set(rid)
+        checks = [v for v in rset["views"].values() if v["role"] == "规则核对者"]
+        union: set[str] = set()
+        for v in checks:
+            s = set(v["action_ids"])
+            if union & s:
+                inv_errs.append(f"{rid} 视图相交 {v['view_id']}")
+            union |= s
+        if union != set(acts):
+            inv_errs.append(f"{rid} 并集差 {len(union ^ set(acts))} 条")
+    root, st, sd = _v4_rule_root()
+    try:
+        r = V.parse_rule_set("03")
+        va, vb, vc = (r["views"][x] for x in ("03-R1a", "03-R1b", "03-R1c"))
+        rows = (
+            f"| C9 | 规则复核 | R1 | 内涵一页.md:1-40 | 03-R1a；03-04、03-17、03-19 | {len(va['action_ids'])} | 审查回执/C9-R1-审核回执.md |\n"
+            f"| C10 | 规则复核 | R1 | 内涵一页.md:1-40 | 03-R1b；03-23、03-24、03-26 | {len(vb['action_ids'])} | 审查回执/C10-R1-审核回执.md |\n"
+            f"| C11 | 规则复核 | R1 | 内涵一页.md:1-40 | 03-R1c；03-28、03-31、03-37 | {len(vc['action_ids'])} | 审查回执/C11-R1-审核回执.md |\n"
+        )
+        plan = ("# 审查拆分方案（步 2，第 1 轮）\n\n"
+                "| 路次 | 类别 | 轮次 | 输入行段 | 判据 | 检查项数 | 回执路径 |\n"
+                "|---|---|---|---|---|---|---|\n" + rows + "\n"
+                "覆盖清单：\n\n| 产出件或章节 | 覆盖路次 |\n|---|---|\n| 内涵一页 | C9、C10、C11 |\n")
+        _v4_write(sd / "审查拆分方案.md", plan)
+        e_ok = 模型30.validate_review_plan(st, require_coverage=True)
+        _v4_write(sd / "审查拆分方案.md", plan.replace("03-R1a", "01-R1a"))
+        e_bad = 模型30.validate_review_plan(st, require_coverage=True)
+        _v4_write(sd / "审查拆分方案.md", plan)
+        rec = sd / "审查回执"
+        rec.mkdir(parents=True, exist_ok=True)
+        led, revs = [], []
+        for route, view, acts, aid in (
+                ("C9", "03-R1a", ["03-04", "03-17", "03-19"], "a1"),
+                ("C10", "03-R1b", ["03-23", "03-24", "03-26"], "a2"),
+                ("C11", "03-R1c", ["03-28", "03-31", "03-37"], "a3")):
+            _v4_write(rec / f"{route}-R1-执行单回执.md", _v4_rule_exec_receipt(view))
+            _v4_write(rec / f"{route}-R1-审核回执.md",
+                      _v4_rule_receipt("规则复核", route, 1, "12345678", acts, agent=aid))
+            led.append({"event": "done", "agent_id": aid, "route": route, "round": 1,
+                        "review_class": "规则复核",
+                        "receipt": str(rec / f"{route}-R1-审核回执.md")})
+            revs.append({"event": "review", "step": "2", "class": "规则复核",
+                         "route": route, "round": 1, "agent_id": aid})
+        _v4_write(root / ".ai-agent" / "work" / ".运行态" / "子代理台账.jsonl",
+                  "\n".join(json.dumps(x, ensure_ascii=False) for x in led) + "\n")
+        _v4_write(root / "审查台账.jsonl",
+                  "\n".join(json.dumps(x, ensure_ascii=False) for x in revs) + "\n")
+        s_ok = 模型30.review_closure(st)
+        (rec / "C11-R1-执行单回执.md").unlink()
+        s_miss = 模型30.review_closure(st)
+        tmanifest = {"model_version": "4.0", "stage_blocks": {"4": ["4", "T-01"]},
+                     "steps": [{"id": "T-01", "stage": "正文编写", "outputs": ["内涵一页"]}]}
+        _v4_write(root / "manifest.json", json.dumps(tmanifest, ensure_ascii=False))
+        tst = {**st, "current_step": "T-01", "step_dir": str(sd)}
+        tviews = 模型30.rule_review_views_for_step("T-01", state=tst)
+        expect_views = ["01-R1a", "01-R1b", "01-R1c", "01-R1d", "01-R1e",
+                        "03-R1a", "03-R1b", "03-R1c"]
+        ok = (not inv_errs and not e_ok and bool(e_bad) and s_ok["closed"]
+              and not s_miss["closed"] and tviews == expect_views)
+        return ok, f"inv={inv_errs[:2]} plan={bool(e_ok)}/{bool(e_bad)} closure={s_ok['closed']}/{s_miss['closed']} tviews={tviews}"
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 def main() -> int:
     cases = [
         ("1 来源清单 7 阶段 46 步 22 检查点、字段与一步一产出", case_source_list_47),
@@ -2831,6 +3171,8 @@ def main() -> int:
         ("58 缺库路径与降级：三库缺库退 2 提示，缺 rapidfuzz 降级，GBK 源件可读", case_missing_lib_and_chardet_v4),
         ("59 引句平移定位与重复句候选：精确与近似报候选，命中与不相干不误报", case_quote_shift_duplicate_v4),
         ("60 jieba 量词悬空与指代五型候选：只出候选，写回清单带候选行", case_jieba_candidates_v4),
+        ("61 审查拆分方案视图五项核、审查起手、双回执闭合与待裁行放行", case_view_plan_and_closure_v4),
+        ("62 规则复核视图分路不变量、三路方案校验与闭合、T 步视图", case_rule_review_plan_and_closure_v4),
     ]
     bad = 0
     for name, fn in cases:

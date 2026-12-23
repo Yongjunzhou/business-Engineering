@@ -92,11 +92,6 @@ def check_direct_commands() -> bool:
     return r.returncode == 0
 
 
-def check_model_3() -> bool:
-    r = run([str(GROUPS / "14-模型3.0回归" / "01-模型3.0回归.py")])
-    return r.returncode == 0
-
-
 def check_model_4() -> bool:
     r = run([str(GROUPS / "16-模型4.0回归" / "01-模型4.0回归.py")])
     return r.returncode == 0
@@ -985,7 +980,6 @@ def main() -> int:
     else:
         print("FAIL  模型 1.0 回归  期望全过，实际不符")
         bad += 1
-    # 模型 3.0 已停用：14-模型3.0回归 脚本留档，不计入全量回归。
     if check_direct_commands():
         print("PASS  十一命令直调  期望全过，实际全过")
     else:
