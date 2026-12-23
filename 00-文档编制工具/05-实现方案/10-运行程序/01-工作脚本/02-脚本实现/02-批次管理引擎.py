@@ -426,7 +426,7 @@ def _main_开工() -> int:
 
     if admission_needed:
         if not checklist_path.is_file():
-            print(f"档型要求准入清单，{checklist_path.name} 不在；第二至六条与第八条按未查，拒开工")
+            print(f"档型要求准入签认表，{checklist_path.name} 不在；第二至六条与第八条按未查，拒开工")
             return 1
         tool71 = (ROOT / "00-文档编制工具" / "05-实现方案" / "10-运行程序" / "01-工作脚本"
                   / "01-命令入口" / "01-清单接入.py")

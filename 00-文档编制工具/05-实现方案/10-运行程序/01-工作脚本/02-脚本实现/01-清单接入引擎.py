@@ -1620,12 +1620,12 @@ def _main_准入() -> int:
     items: dict[int, dict] = {}
     if not checklist_path.is_file():
         findings.append({"item": 0,
-                         "detail": f"准入清单不在：{checklist_path.name}；第二至六条与第八条按未查"})
+                         "detail": f"准入签认表不在：{checklist_path.name}；第二至六条与第八条按未查"})
     else:
         try:
             data = json.loads(checklist_path.read_text(encoding="utf-8", errors="replace"))
         except Exception:
-            print("准入清单不是合法 JSON")
+            print("准入签认表不是合法 JSON")
             return 2
         for row in data.get("items") or []:
             try:

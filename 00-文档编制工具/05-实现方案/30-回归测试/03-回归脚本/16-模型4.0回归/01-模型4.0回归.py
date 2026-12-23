@@ -80,7 +80,7 @@ def _bad_new_guide_text() -> str:
 def case_source_list_47() -> tuple[bool, str]:
     """1 来源清单：7 阶段 46 步 22 检查点，字段齐，一步一产出，非待读依据步骤。"""
     if not SRC4.is_file():
-        return False, "缺 03-来源清单-模型4.0.json"
+        return False, f"缺 {path_of('steplist.general').name}"
     d = _src4()
     steps = d.get("steps") or []
     subs = _subs(d)
