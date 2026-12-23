@@ -121,7 +121,7 @@ def _validate(manifest_path: Path, bdata: dict, bp: Path) -> tuple[dict | None, 
         return None, "类型手册指纹与清单不符；先重出绑定与清单"
     bs = tb.get("binding_source_path") or ""
     if bs and _fp(bs) != str(tb.get("binding_source_fp") or ""):
-        return None, "绑定源件指纹与清单不符；先重出绑定与清单"
+        return None, "类型概要设计指纹与清单不符；先重出绑定与清单"
     eff = manifest.get("effective_profile") or {}
     ep = str(eff.get("path") or "")
     if not ep or _fp(ep) != str(eff.get("fp") or ""):
@@ -280,7 +280,7 @@ def _render(manifest: dict, bdata: dict, bp: Path, manifest_path: Path, *, doc: 
         ["所配规定", tb.get("manual_path") or (bdata.get("manual") or {}).get("path") or "待填"],
         ["step_list_dir", bdata.get("step_list_dir") or "待填"],
         ["绑定指纹", sha8(bp)],
-        ["绑定源件", f"{tb.get('binding_source_path') or bs.get('path') or ''}"
+        ["类型概要设计", f"{tb.get('binding_source_path') or bs.get('path') or ''}"
                      f"（{tb.get('binding_source_fp') or bs.get('fp') or ''}）"],
     ])
     grade_rows = _rows([["质量等级", level], ["依据", "待填"], ["确认人", "待填"]])

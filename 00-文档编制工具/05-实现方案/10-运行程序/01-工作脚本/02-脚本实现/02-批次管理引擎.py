@@ -872,7 +872,7 @@ def _main_发卡() -> int:
             print("依据锁未过：\n" + "\n".join(probs))
             return 2
 
-    # 模型 4.0 停点未签：不发下一张阶段卡；待处置时核本轮处置后重发停点卡（07 号 3.2）。
+    # 模型 4.0 停点未签：不发下一张阶段卡；待处置时核本轮处置后重发停点卡（《作业指南概要设计》§3.2）。
     stop_state = str(old_state.get("stop_state") or "")
     if (str(old_state.get("model_version") or "") == "4.0"
             and str(old_state.get("card_kind") or "") == "停点卡"

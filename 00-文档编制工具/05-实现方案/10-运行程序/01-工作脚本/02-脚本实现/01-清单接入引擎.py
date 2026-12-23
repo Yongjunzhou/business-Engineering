@@ -41,11 +41,11 @@ GATE_DEFAULT = (
     "总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
 )
 MUST_SPLIT = ("代理核对", "代理规程", "派三路", "冷读与对抗")
-GUIDE_07_REL = rel_path("design.overview")
+GUIDE_OVERVIEW_REL = rel_path("design.overview")
 DESIGN_ROOT = ROOT / "00-文档编制工具"
 DESIGN_DIRS = ("01-相关方需求", "02-系统需求", "03-系统架构", "04-概要设计")
 EXCERPT_00_REL = rel_path("design.guide")
-EXCERPT_07_REL = rel_path("design.overview")
+EXCERPT_OVERVIEW_REL = rel_path("design.overview")
 EXCERPT_00_SECTIONS = ("6.1", "6.2", "6.3", "6.4", "6.5", "6.6", "6.7",
                        "7.1", "7.2", "7.3", "7.7")
 EXCERPT_TYPE_MANUALS = (
@@ -336,13 +336,13 @@ def _anchor_section(lines: list[str], num: str, title: str, label: str):
 
 
 def _parse_inputs(model_version: str) -> list[dict]:
-    """模型 4.0 来源清单的附加解析输入：07 号 3.2 状态与守卫。"""
+    """模型 4.0 来源清单的附加解析输入：《作业指南概要设计》§3.2 状态与守卫。"""
     if str(model_version) != "4.0":
         return []
-    p = ROOT / GUIDE_07_REL
+    p = ROOT / GUIDE_OVERVIEW_REL
     if not p.is_file():
-        raise ValueError(f"07 号概要设计不存在：{GUIDE_07_REL}")
-    return [{"path": GUIDE_07_REL, "fp": sha8(p),
+        raise ValueError(f"《作业指南概要设计》不存在：{GUIDE_OVERVIEW_REL}")
+    return [{"path": GUIDE_OVERVIEW_REL, "fp": sha8(p),
              "lines": len(read_text(p).splitlines()),
              "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"}]
 
@@ -383,7 +383,7 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str,
     """每步必读依据：本步判据、每步闭环、过步条件、审查规则、按步规则条款与模板。
 
     模型 3.0 读旧 00 号节号（7.x、5.8、8.7），保留旧夹具行为；
-    模型 4.0 读新 00 号 6.x 与 7.7，过步条件改读 07 号 3.2。
+    模型 4.0 读新 00 号 6.x 与 7.7，过步条件改读《作业指南概要设计》§3.2。
     """
     lines = guide_text.splitlines()
     out: list[dict] = []
@@ -404,11 +404,11 @@ def v3_required_reading(guide_text: str, sid: str, source_label: str,
         r_stage = _anchor_section(lines, f"6.{sid}", stage_name, source_label)
         out.append({"kind": "规则", "path": source_label, "start": r_stage[0], "end": r_stage[1],
                     "purpose": f"第 {sid} 阶段判据（§6.{sid}）"})
-        p07 = ROOT / GUIDE_07_REL
+        p07 = ROOT / GUIDE_OVERVIEW_REL
         if not p07.is_file():
-            raise ValueError(f"07 号概要设计不存在：{GUIDE_07_REL}")
-        r07 = _anchor_section(read_text(p07).splitlines(), "3.2", "状态与守卫", GUIDE_07_REL)
-        out.append({"kind": "规则", "path": GUIDE_07_REL, "start": r07[0], "end": r07[1],
+            raise ValueError(f"《作业指南概要设计》不存在：{GUIDE_OVERVIEW_REL}")
+        r07 = _anchor_section(read_text(p07).splitlines(), "3.2", "状态与守卫", GUIDE_OVERVIEW_REL)
+        out.append({"kind": "规则", "path": GUIDE_OVERVIEW_REL, "start": r07[0], "end": r07[1],
                     "purpose": "每步五阶段与过步条件"})
         r77 = _anchor_section(lines, "7.7", "按等级的三类审查与过程末文档质量审核", source_label)
         out.append({"kind": "规则", "path": source_label, "start": r77[0], "end": r77[1],
@@ -1024,7 +1024,7 @@ def compose_binding(base: dict, binding: dict, owner: dict | None,
         if not bsp.is_file():
             raise ValueError(f"binding.binding_source 文件不存在：{bsrc_rec.get('path')}")
         if str(bsrc_rec.get("fp") or "") != sha8(bsp):
-            raise ValueError("binding.binding_source.fp 与现行绑定源件指纹不符")
+            raise ValueError("binding.binding_source.fp 与现行类型概要设计指纹不符")
     source_info = binding.get("source_list")
     placements = binding.get("placements")
     if not isinstance(placements, list):
@@ -1430,9 +1430,9 @@ def audit_binding(binding_path: Path) -> tuple[str, str]:
     if isinstance(bsrc, dict) and bsrc:
         bp = resolve_tool_rel(str(bsrc.get("path") or ""))
         if not bp.is_file():
-            return "绑定源件不在", str(bp)
+            return "类型概要设计不在", str(bp)
         if sha8(bp) != str(bsrc.get("fp") or ""):
-            return "绑定源件指纹过期", str(bp)
+            return "类型概要设计指纹过期", str(bp)
     sld = str(b.get("step_list_dir") or "")
     if not sld:
         return "缺 step_list_dir", str(binding_path)
@@ -1705,7 +1705,7 @@ def _excerpt_block_name(token: str, heading: str, fallback: str) -> str:
 
 
 def _excerpt_source_blocks() -> list[dict]:
-    """按 00 号判据与附录 D、07 号 3.2、十一本类型规定五段列摘录块。"""
+    """按 00 号判据与附录 D、《作业指南概要设计》§3.2、十一本类型规定五段与类型概要设计分册列摘录块。"""
     items: list[dict] = []
 
     def add(source_rel: str, start: int, end: int, title: str, name: str):
@@ -1734,14 +1734,14 @@ def _excerpt_source_blocks() -> list[dict]:
     add(EXCERPT_00_REL, rng[0], rng[1],
         lines00[rng[0] - 1].lstrip("# ").strip(), "附录D")
 
-    p07 = ROOT / EXCERPT_07_REL
+    p07 = ROOT / EXCERPT_OVERVIEW_REL
     if not p07.is_file():
-        raise ValueError(f"07 号概要设计不存在：{EXCERPT_07_REL}")
+        raise ValueError(f"《作业指南概要设计》不存在：{EXCERPT_OVERVIEW_REL}")
     lines07 = read_text(p07).splitlines()
     rng = _clause_heading_range(lines07, "3.2")
     if not rng or "状态与守卫" not in lines07[rng[0] - 1]:
-        raise ValueError(f"条款锚缺失或标题不符：{EXCERPT_07_REL} §3.2")
-    add(EXCERPT_07_REL, rng[0], rng[1],
+        raise ValueError(f"条款锚缺失或标题不符：{EXCERPT_OVERVIEW_REL} §3.2")
+    add(EXCERPT_OVERVIEW_REL, rng[0], rng[1],
         lines07[rng[0] - 1].lstrip("# ").strip(), "3.2")
 
     for name in EXCERPT_TYPE_MANUALS:
@@ -1757,6 +1757,21 @@ def _excerpt_source_blocks() -> list[dict]:
             heading = lines[sec["start"] - 1].lstrip("# ").strip()
             add(rel, sec["start"], sec["end"], heading,
                 _excerpt_block_name("", sec["anchor"], kw))
+
+    # 类型概要设计分册：取每份分册的「类型绑定」节整节作一块，供覆盖项与模板节锚落摘录
+    for p in sorted(path_of("design.types_dir").glob("*.md")):
+        if not re.match(r"^\d{2}-", p.name):
+            continue
+        rel = p.relative_to(ROOT).as_posix()
+        if rel in (EXCERPT_00_REL, EXCERPT_OVERVIEW_REL):
+            continue
+        lines_t = read_text(p).splitlines()
+        heads = _excerpt_heading_lines(lines_t)
+        for i, level, title in heads:
+            if level == 2 and "类型绑定" in title:
+                end = _excerpt_span_end(lines_t, heads, i, level)
+                add(rel, i, end, title.strip(), "类型绑定")
+                break
     return items
 
 
@@ -1797,7 +1812,7 @@ def _write_manual_catalog() -> int:
             if not m:
                 continue
             num, title = m.group(1), m.group(2)
-            items.append({"num": num, "title": title,
+            items.append({"num": num, "title": title, "layer": layer,
                           "path": p.relative_to(ROOT).as_posix(),
                           "name": f"{num} 号《{title}》"})
     data = {"schema": 1, "generated_at": datetime.now().isoformat(timespec="seconds"),

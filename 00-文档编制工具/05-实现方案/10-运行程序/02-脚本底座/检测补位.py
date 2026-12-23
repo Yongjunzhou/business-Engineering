@@ -22,11 +22,10 @@ REPO = ROOT
 RULES_DIR = REPO / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-规则集"
 GUIDE = path_of("excerpts.guide_6_1")
 
-# 指向前文件：00 号指南与 05、07 号设计件按文件名在实现方案外查存在，不写正本路径字面
+# 指向前文件：00 号指南与 05 号模型按文件名在实现方案外查存在，不写正本路径字面
 _DOC_TARGETS = {
     "00": path_of("design.guide").name,
     "05": path_of("design.model").name,
-    "07": path_of("design.overview").name,
 }
 
 
@@ -38,6 +37,15 @@ def _doc_target_path(nn: str) -> Path | None:
     if not base.is_dir():
         return None
     hits = sorted(base.rglob(name))
+    return hits[0] if hits else None
+
+
+def _design_target_path(nn: str) -> Path | None:
+    """概要设计指针：总纲 00 号与各类型分册均按文件号在类型概要设计目录下查存在。"""
+    base = path_of("design.types_dir")
+    if not base.is_dir():
+        return None
+    hits = sorted(base.glob(f"{nn}-*概要设计.md"))
     return hits[0] if hits else None
 _RULE_NUM_RE = re.compile(r"(?<![0-9\-])(\d{2})\s*号(规则集|规则|步骤|作业指南|概要设计|模型|手册)?")
 _PATH_RE = re.compile(r"(?:00-文档编制工具|20-判据资料|10-运行程序|30-回归测试)/[^\s`）)]+")
@@ -555,9 +563,13 @@ def pointer_path_problems(doc: Path) -> list[str]:
             if _doc_target_path("00") is None:
                 problems.append(f"指南指针无正本：{nn} 号{suffix}")
             continue
-        if suffix in ("概要设计", "模型"):
+        if suffix == "概要设计":
+            if _design_target_path(nn) is None:
+                problems.append(f"设计件指针无正本：{nn} 号概要设计")
+            continue
+        if suffix == "模型":
             if _doc_target_path(nn) is None:
-                problems.append(f"设计件指针无正本：{nn} 号{suffix}")
+                problems.append(f"设计件指针无正本：{nn} 号模型")
             continue
         if nn in ("01", "02", "03", "04", "05"):
             found = list(RULES_DIR.glob(f"{nn}-规则集-*.md")) if RULES_DIR.is_dir() else []

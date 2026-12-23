@@ -557,7 +557,7 @@ def view_info(rule: str | Path, view_id: str) -> dict:
 
 
 def step_views(step_id: str) -> list[dict]:
-    """按 01-规则归属.json 的 step_views 表取该步主笔写作视图信息。"""
+    """按 01-步骤规则表.json 的 step_views 表取该步主笔写作视图信息。"""
     try:
         reg = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     except Exception:

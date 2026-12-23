@@ -193,18 +193,29 @@ def case_bindings_and_drift() -> tuple[bool, str]:
     r = run([BIND11, "校验", "--all"])
     out = r.stdout or ""
     ok = r.returncode == 0 and out.count("[通过]") == 11
-    b09 = BIND_DIR / "09-报告手册.json"
+    b09 = BIND_DIR / "10-报告手册.json"
     d09 = json.loads(b09.read_text(encoding="utf-8")) if b09.is_file() else {}
     ok = ok and str((d09.get("source_list") or {}).get("model_version")) == "3.0"
     tmp = Path(tempfile.mkdtemp(prefix="m40-bind-"))
     try:
-        bad = tmp / "09-报告手册.json"
+        bad = tmp / "10-报告手册.json"
         d = json.loads(b09.read_text(encoding="utf-8"))
         d["source_list"]["model_version"] = "4.0"
         bad.write_text(json.dumps(d, ensure_ascii=False, indent=2), encoding="utf-8")
         rb = run([BIND11, "校验", "--binding", bad])
         ok = ok and rb.returncode != 0 and "model_version" in ((rb.stdout or "") + (rb.stderr or ""))
-        return ok, f"all={r.returncode} passed={out.count('[通过]')} drift={rb.returncode}"
+        import 提示词模型 as PM  # noqa: E402
+        guides, fascicles = PM.manual_catalog()
+        got00 = PM.resolve_manual("依据 00 号", guides, fascicles) or ("", "")
+        got09 = PM.resolve_manual("依据 09 号", guides, fascicles) or ("", "")
+        gotgs = PM.resolve_manual("依据概要设计", guides, fascicles) or ("", "")
+        got09gs = PM.resolve_manual("依据 09 号概要设计", guides, fascicles) or ("", "")
+        res_ok = (got00[0].endswith("/02-系统需求/00-文档编制作业指南.md")
+                  and got09[0].endswith("/02-系统需求/09-通用文档内容规定.md")
+                  and gotgs[0].endswith("/04-概要设计/00-作业指南概要设计.md")
+                  and got09gs[0].endswith("/04-概要设计/09-通用文档内容概要设计.md"))
+        ok = ok and res_ok
+        return ok, f"all={r.returncode} passed={out.count('[通过]')} drift={rb.returncode} guide_res={res_ok}"
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
@@ -731,7 +742,7 @@ HOOK03 = TOOL / "10-运行程序" / "03-钩子脚本" / "03-收工检查.py"
 
 
 def _template_skeleton(code: str) -> str:
-    """按 02-文档模板.json 造一份表头齐、转换声明齐的最小正样，供预检正样用。"""
+    """按模板登记 造一份表头齐、转换声明齐的最小正样，供预检正样用。"""
     reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
     item = next(x for x in reg if x["template"] == code)
     decl = next(x for x in reg if x["template"] == "D-0-1")

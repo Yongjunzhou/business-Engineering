@@ -499,7 +499,7 @@ def cmd_generate(args) -> int:
     if external:
         binding_src = _resolve(src_arg)
         if not binding_src.is_file():
-            print(f"绑定源件不存在：{binding_src}")
+            print(f"类型概要设计不存在：{binding_src}")
             return 2
         src_text = read_text(binding_src)
     else:
@@ -508,7 +508,7 @@ def cmd_generate(args) -> int:
     src_lines = src_text.splitlines()
     sec = _find_binding_section(src_lines)
     if not sec:
-        print("未找到绑定章：须有含「类型绑定」且含绑定身份表的节" + ("（绑定源件）" if external else ""))
+        print("未找到绑定章：须有含「类型绑定」且含绑定身份表的节" + ("（类型概要设计）" if external else ""))
         return 1
     start, end = sec
     section_lines = src_lines[start - 1:end]
@@ -891,7 +891,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("生成")
     g.add_argument("--manual", required=True)
-    g.add_argument("--binding-source", default="", help="绑定源件路径；缺省则从手册绑定章读取")
+    g.add_argument("--binding-source", default="", help="类型概要设计路径；缺省则从手册绑定章读取")
     g.add_argument("--out", default="")
     g.add_argument("--binding-id", default="")
     g.add_argument("--patch", default="")

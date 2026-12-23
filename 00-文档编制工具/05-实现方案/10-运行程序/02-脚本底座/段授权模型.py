@@ -520,7 +520,7 @@ def final_accept_step(manifest: dict) -> str:
 
 
 def grade_stop_set(manifest: dict, grade: str) -> list[str]:
-    """按 00 号表5-3 与 04-质量等级.json 生成某等级的停点步集合；中间停点取策略表，加最终确认。"""
+    """按 00 号表5-3 与 05-质量等级.json 生成某等级的停点步集合；中间停点取策略表，加最终确认。"""
     grade = str(grade or "").strip()
     final = final_accept_step(manifest)
     mv = str((manifest or {}).get("model_version") or "").strip()

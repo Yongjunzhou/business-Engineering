@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""模板骨架：按 02-文档模板.json 把阶段应交件的表头、节名与转换声明铺成骨架。
+"""模板骨架：按模板登记 把阶段应交件的表头、节名与转换声明铺成骨架。
 
 作者只填语义列；机械表头由骨架锁死。发卡与 结构核对 模板骨架 共用本模块。
 """
@@ -17,7 +17,7 @@ TOOL_DIR = Path(__file__).resolve().parents[2]
 
 
 def _registry_path(profile: dict | None = None) -> Path | None:
-    name = str((profile or {}).get("templates_file") or "02-文档模板.json")
+    name = str((profile or {}).get("templates_file") or path_of("templates.registry").name)
     base = path_of("params.root")
     hits = [p for p in sorted(base.rglob(f"*{name}")) if p.is_file()]
     return hits[0] if hits else None
@@ -200,7 +200,7 @@ def _prefill_review_plan(text: str, state: dict, manifest: dict | None) -> str:
 
 
 def agenda_skeleton(profile: dict | None = None) -> str:
-    """按 02-文档模板.json 的 D-4-11 铺停点议单骨架；模板不在返回空串。"""
+    """按模板登记 的 D-4-11 铺停点议单骨架；模板不在返回空串。"""
     registry = load_registry(profile)
     item = next((x for x in registry if x.get("template") == "D-4-11"), None)
     return build_skeleton(item, registry) if item else ""

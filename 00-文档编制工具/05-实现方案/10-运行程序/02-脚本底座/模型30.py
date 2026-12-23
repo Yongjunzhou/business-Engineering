@@ -37,7 +37,7 @@ _POLICY_CACHE: dict | None = None
 
 
 def load_quality_policy(use_cache: bool = True) -> dict:
-    """读质量等级单一策略源 04-质量等级.json。"""
+    """读质量等级单一策略源 05-质量等级.json。"""
     global _POLICY_CACHE
     if use_cache and _POLICY_CACHE is not None:
         return _POLICY_CACHE

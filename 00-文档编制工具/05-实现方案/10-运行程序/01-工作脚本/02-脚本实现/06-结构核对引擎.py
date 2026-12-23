@@ -279,7 +279,7 @@ SKIP_PREFIX = tuple(_RULES["结构核对"]["SKIP_PREFIX"])
 
 
 def load_templates(profile: dict) -> list[dict]:
-    name = profile.get("templates_file", "文档模板.json")
+    name = profile.get("templates_file") or path_of("templates.registry").name
     p = next((x for x in sorted(PROFILE_DIR.rglob(f"*{name}")) if x.is_file()), None)
     if p is None:
         raise FileNotFoundError(f"模板登记不存在：{name}")
@@ -458,7 +458,7 @@ def resolve_mode(arg: str, step: Path) -> str:
 
 
 def _main_模板骨架() -> int:
-    """按 02-文档模板.json 把本阶段应交件的表头、节名与转换声明铺成骨架。"""
+    """按模板登记 把本阶段应交件的表头、节名与转换声明铺成骨架。"""
     import 模板骨架 as _ts
     ensure_utf8()
     ap = argparse.ArgumentParser()

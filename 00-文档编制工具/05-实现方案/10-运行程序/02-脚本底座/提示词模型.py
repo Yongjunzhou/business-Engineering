@@ -22,7 +22,7 @@ from 脚本底座 import (  # noqa: E402
     read_text, run_checks, sha8,
 )
 import 判据摘录  # noqa: E402
-from 路径登记 import path_of  # noqa: E402
+from 路径登记 import path_of, rel_path  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -121,12 +121,13 @@ MECHANISM_STATE = ROOT / ".ai-agent" / "work" / ".运行态" / "机制启用.jso
 
 # 指南名称词到手册文件的映射；编号写法另由目录扫描解析。
 GUIDE_ALIASES = (
-    (re.compile(r"作业指南|文档编制作业指南|00\s*号"), "00"),
-    (re.compile(r"路由说明|路由"), "01"),
-    (re.compile(r"通用模型|文档编制通用模型"), "05"),
-    (re.compile(r"概要设计"), "07"),
-    (re.compile(r"分层与调用接口"), "04"),
+    (re.compile(r"作业指南(?!概要设计)|文档编制作业指南|00\s*号"), "00", "guide"),
+    (re.compile(r"路由说明|路由"), "01", "guide"),
+    (re.compile(r"通用模型|文档编制通用模型"), "05", "guide"),
+    (re.compile(r"概要设计"), "00", "fascicle"),
+    (re.compile(r"分层与调用接口"), "04", "guide"),
 )
+FASCICLE_REF = re.compile(r"(?<!\d)(\d{2})\s*号\s*概要设计")
 
 AFFIRM = re.compile(r"^(是|好|好的|可以|同意|开工|确认|行|开始|开始改|ok|OK)[。！!，,\s]*$")
 DENY = re.compile(r"^(不是|不|取消|不开工|暂不|先不|否)[。！!，,\s]*$")
@@ -311,17 +312,26 @@ def clean_prompt(prompt: str) -> str:
     return CONTEXT_BLOCK.sub("", prompt).strip()
 
 
-def manual_catalog() -> dict[str, tuple[str, str, Path]]:
-    """从冻结手册目录按两位编号建表；返回相对路径、显示名与路径，不读设计正本。"""
-    cat: dict[str, tuple[str, str, Path]] = {}
+def manual_catalog() -> tuple[dict[str, tuple[str, str, Path]], dict[str, tuple[str, str, Path]]]:
+    """从冻结手册目录按两位编号建两张表：规定表收分册层以外各层，分册表收分册层。
+
+    返回 (规定表, 分册表)，每项为相对路径、显示名与路径，不读设计正本。
+    """
+    guides: dict[str, tuple[str, str, Path]] = {}
+    fascicles: dict[str, tuple[str, str, Path]] = {}
     for rec in 判据摘录.manual_catalog_records():
         num = str(rec.get("num") or "").strip()
         rel = str(rec.get("path") or "").strip()
         name = str(rec.get("name") or "").strip()
+        layer = str(rec.get("layer") or "").strip()
         if not num or not rel:
             continue
-        cat[num] = (rel, name or f"{num} 号《{Path(rel).stem}》", Path(rel))
-    return cat
+        types_layer = Path(rel_path("design.types_dir")).name
+        if not layer and ("/" + types_layer + "/") in ("/" + rel.replace("\\", "/")):
+            layer = types_layer
+        target = fascicles if layer == types_layer else guides
+        target[num] = (rel, name or f"{num} 号《{Path(rel).stem}》", Path(rel))
+    return guides, fascicles
 
 
 def _rel_key(raw) -> str:
@@ -337,14 +347,19 @@ def _rel_key(raw) -> str:
     return s.lstrip("./")
 
 
-def resolve_manual(text: str, catalog: dict[str, tuple[str, str, Path]]) -> tuple[str, str] | None:
-    """把一句话里的手册引用解析到文件：先看 .md 路径，再看编号，再看别名与关键词。"""
+def resolve_manual(text: str,
+                   guides: dict[str, tuple[str, str, Path]],
+                   fascicles: dict[str, tuple[str, str, Path]] | None = None
+                   ) -> tuple[str, str] | None:
+    """把一句话里的手册引用解析到文件：先看 .md 路径与「NN 号概要设计」，再看编号、题名与别名。"""
+    fascicles = fascicles or {}
     for m in re.finditer(r"[\w\-./一-鿿]+\.md", text):
         raw = m.group(0)
         key = _rel_key(raw)
-        for rel, name, _mp in catalog.values():
-            if _rel_key(rel) == key:
-                return rel, name
+        for table in (guides, fascicles):
+            for rel, name, _mp in table.values():
+                if _rel_key(rel) == key:
+                    return rel, name
         p = Path(raw)
         if not p.is_absolute():
             p = ROOT / raw
@@ -353,58 +368,76 @@ def resolve_manual(text: str, catalog: dict[str, tuple[str, str, Path]]) -> tupl
                 return p.resolve().relative_to(ROOT.resolve()).as_posix(), raw
             except ValueError:
                 return str(p.resolve()), raw
+    m = FASCICLE_REF.search(text)
+    if m and m.group(1) in fascicles:
+        return fascicles[m.group(1)][0], fascicles[m.group(1)][1]
     for m in re.finditer(r"(?<!\d)(\d{2})(?!\d)", text):
         num = m.group(1)
-        if num in catalog:
-            return catalog[num][0], catalog[num][1]
-    for rel, name, mp in catalog.values():
-        title = mp.stem.split("-", 1)[1] if "-" in mp.stem else mp.stem
-        if title and title in text:
-            return rel, name
-    for pat, num in GUIDE_ALIASES:
-        if pat.search(text) and num in catalog:
-            return catalog[num][0], catalog[num][1]
+        if num in guides:
+            return guides[num][0], guides[num][1]
+    for table in (guides, fascicles):
+        for rel, name, mp in table.values():
+            title = mp.stem.split("-", 1)[1] if "-" in mp.stem else mp.stem
+            if title and title in text:
+                return rel, name
+    for pat, num, kind in GUIDE_ALIASES:
+        if pat.search(text):
+            table = fascicles if kind == "fascicle" else guides
+            if num in table:
+                return table[num][0], table[num][1]
     return None
 
 
-def resolve_doc_file(text: str, catalog: dict[str, tuple[str, str, Path]]) -> tuple[str, str] | None:
+def resolve_doc_file(text: str,
+                     guides: dict[str, tuple[str, str, Path]],
+                     fascicles: dict[str, tuple[str, str, Path]] | None = None
+                     ) -> tuple[str, str] | None:
     """把文档指称解析成已有手册文件；只认手册名或编号，不把报告类型当文件。"""
+    fascicles = fascicles or {}
     if ("手册" not in text and "指南" not in text
             and not re.search(r"(?<!\d)\d{2}\s*号", text)):
         return None
     for m in re.finditer(r"[\w\-./一-鿿]+\.md", text):
         raw = m.group(0)
         key = _rel_key(raw)
-        for rel, _name, mp in catalog.values():
-            if _rel_key(rel) == key:
-                return str((ROOT / mp).resolve()), rel
+        for table in (guides, fascicles):
+            for rel, _name, mp in table.values():
+                if _rel_key(rel) == key:
+                    return str((ROOT / mp).resolve()), rel
         p = Path(raw)
         if not p.is_absolute():
             p = ROOT / raw
         if p.is_file():
             return str(p.resolve()), raw
+    m = FASCICLE_REF.search(text)
+    if m and m.group(1) in fascicles:
+        rel, _name, p = fascicles[m.group(1)]
+        return str(p.resolve()), rel
     for m in re.finditer(r"(?<!\d)(\d{2})(?!\d)", text):
         num = m.group(1)
-        if num in catalog:
-            rel, _name, p = catalog[num]
+        if num in guides:
+            rel, _name, p = guides[num]
             return str(p.resolve()), rel
-    for rel, _name, mp in catalog.values():
-        title = mp.stem.split("-", 1)[1] if "-" in mp.stem else mp.stem
-        if title and title in text:
-            return str(mp.resolve()), rel
-    for pat, num in GUIDE_ALIASES:
-        if pat.search(text) and num in catalog:
-            rel, _name, p = catalog[num]
-            return str(p.resolve()), rel
+    for table in (guides, fascicles):
+        for rel, _name, mp in table.values():
+            title = mp.stem.split("-", 1)[1] if "-" in mp.stem else mp.stem
+            if title and title in text:
+                return str(mp.resolve()), rel
+    for pat, num, kind in GUIDE_ALIASES:
+        if pat.search(text):
+            table = fascicles if kind == "fascicle" else guides
+            if num in table:
+                rel, _name, p = table[num]
+                return str(p.resolve()), rel
     return None
 
 
 def infer_guide(prompt: str) -> tuple[str, str]:
     text = clean_prompt(prompt)
-    catalog = manual_catalog()
+    guides, fascicles = manual_catalog()
     m = REF_GUIDE_SPAN.search(text)
     if m:
-        got = resolve_manual(m.group(1), catalog)
+        got = resolve_manual(m.group(1), guides, fascicles)
         if got:
             return got
         raw = m.group(1).strip()
@@ -414,9 +447,9 @@ def infer_guide(prompt: str) -> tuple[str, str]:
     # 免得把「重写 14 号手册」里的 14 当成指南。
     fallback = text
     dm = DOC_SPAN.search(text)
-    if dm and resolve_doc_file(dm.group(1), catalog):
+    if dm and resolve_doc_file(dm.group(1), guides, fascicles):
         fallback = text[:dm.start(1)] + " " + text[dm.end(1):]
-    got = resolve_manual(fallback, catalog)
+    got = resolve_manual(fallback, guides, fascicles)
     if got:
         return got
     return "", "未定"
@@ -424,9 +457,9 @@ def infer_guide(prompt: str) -> tuple[str, str]:
 
 def infer_doc(prompt: str, cwd: Path) -> tuple[str, str]:
     text = clean_prompt(prompt)
-    catalog = manual_catalog()
+    guides, fascicles = manual_catalog()
     for m in DOC_SPAN.finditer(text):
-        got = resolve_doc_file(m.group(1), catalog)
+        got = resolve_doc_file(m.group(1), guides, fascicles)
         if got:
             return got
     for m in DOC_SPAN.finditer(text):

@@ -117,14 +117,14 @@
   },
   "name": "doc-authoring",
   "mode": "base",
-  "description": "文档编制族共用与模型 3.0 档型；阶段审核类别、每类轮次与停点见 04-质量等级.json；模型 2.0 专属字段在 legacy_2_0 子段。",
-  "templates_file": "02-文档模板.json",
+  "description": "文档编制族共用与模型 3.0 档型；阶段审核类别、每类轮次与停点见 05-质量等级.json；模型 2.0 专属字段在 legacy_2_0 子段。",
+  "templates_file": "02-模板登记.json",
   "schema": 2,
   "segment_auth_required": false,
   "write_precheck": true,
   "read_before_write": true,
   "source_lock": true,
-  "_field_note": "共用与 3.0 字段；阶段审核类别、每类轮次与中间停点见 20-判据资料/01-判据参数/12-核查规则/04-质量等级.json（唯一策略源），本档型不再内联 review_rounds；其余阈值来源按 01 号与 04 号规则集，不另立值；2.0 专属在 legacy_2_0。",
+  "_field_note": "共用与 3.0 字段；阶段审核类别、每类轮次与中间停点见 20-判据资料/01-参数与登记/20-判定规则/04-核查参数/05-质量等级.json（唯一策略源），本档型不再内联 review_rounds；其余阈值来源按 01 号与 04 号规则集，不另立值；2.0 专属在 legacy_2_0。",
   "legacy_2_0": {
     "_timing_note": "AI 作业几秒完成一步，min_step_seconds 取 0；人工作业可另立档型取 60。mtime_tolerance_minutes 保留 10。",
     "timing": {
@@ -229,9 +229,9 @@
       "min_random": 3
     }
   },
-  "quality_policy_file": "20-判据资料/01-判据参数/12-核查规则/04-质量等级.json",
+  "quality_policy_file": "20-判据资料/01-参数与登记/20-判定规则/04-核查参数/05-质量等级.json",
   "admission_required": true,
   "base_profile": "doc-authoring",
-  "base_profile_fp": "14771fa1",
-  "binding_fp": "b8d4b67f"
+  "base_profile_fp": "05fd44e8",
+  "binding_fp": "3ba88087"
 }

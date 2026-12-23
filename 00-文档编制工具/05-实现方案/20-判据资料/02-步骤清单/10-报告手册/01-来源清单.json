@@ -1,14 +1,14 @@
 {
   "guide": {
     "path": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/02-步骤表源.md",
-    "fp": "6af0cc83",
+    "fp": "b60c42de",
     "lines": 15,
-    "section_anchor": "9f1b50dd"
+    "section_anchor": "daceae3b"
   },
   "profile": "doc-authoring",
   "mode": "base",
   "model_version": "3.0",
-  "confirmed_at": "2026-12-22T12:20:24",
+  "confirmed_at": "2026-12-23T16:08:34",
   "confirmed_by": "用户",
   "kind": "类型来源清单",
   "count": 8,
@@ -53,19 +53,19 @@
     },
     {
       "id": "5.4-02",
-      "name": "绑定源件",
+      "name": "类型概要设计",
       "action": "写绑定身份、七样参数、阶段产出表、逐阶表、覆盖声明、范例与模板绑定六组表",
       "inputs": [
         "5.4-01",
         "判据本 1.2"
       ],
       "outputs": [
-        "绑定源件"
+        "类型概要设计"
       ],
       "load_bearing": [],
       "criteria": {
         "line": 9,
-        "quote": "绑定源件",
+        "quote": "类型概要设计",
         "clause": "本手册 1.2",
         "anchor": "",
         "refs": [],

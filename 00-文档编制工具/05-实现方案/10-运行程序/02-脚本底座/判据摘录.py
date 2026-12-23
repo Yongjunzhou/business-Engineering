@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from 路径登记 import path_of  # noqa: E402
+from 路径登记 import path_of, rel_path  # noqa: E402
 
 TOOL_DIR = Path(__file__).resolve().parents[2]
 ROOT = TOOL_DIR.parents[1]
@@ -74,11 +74,8 @@ def frozen_fp(path) -> str:
 
 
 def default_guide_rel() -> str:
-    """摘录索引里 00 号指南的来源路径；索引缺时回空串。"""
-    for src in (load_index().get("sources") or {}):
-        if Path(str(src)).name.startswith("00-"):
-            return str(src)
-    return ""
+    """默认指南来源路径固定为 00 号作业指南，不靠索引首条 00- 取名。"""
+    return rel_path("design.guide")
 
 
 def manual_catalog_records() -> list[dict]:

@@ -568,8 +568,11 @@ def find_profile(key: str):
             raw = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
-        if str(raw.get("name") or "") in names:
-            return p
+        if isinstance(raw, dict):
+            nm = str(raw.get("name") or "")
+            cands = set(names) | {key}
+            if nm and (nm in cands or ALIAS.get(nm, nm) in cands):
+                return p
     return None
 
 

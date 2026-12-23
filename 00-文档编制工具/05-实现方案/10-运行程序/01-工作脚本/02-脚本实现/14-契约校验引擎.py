@@ -212,16 +212,16 @@ def check_manual(path: Path) -> list[str]:
             if not (ROOT / p).exists():
                 errs.append(f"J-08 指针路径不存在：{p}")
 
-    # J-09 绑定源件引用
+    # J-09 类型概要设计引用
     if bdata is not None:
         bs = bdata.get("binding_source") or {}
         bp = ROOT / str(bs.get("path") or "")
         if not str(bs.get("path") or "").strip() or not bp.is_file():
-            errs.append("J-09 缺绑定源件")
+            errs.append("J-09 缺类型概要设计")
         else:
             btxt = read_text(bp)
             if re.search(r"本规定第[一二三四五六七八九十0-9]+[章节]", btxt) or re.search(r"本手册第[一二三四五六七八九十0-9]+[章节]", btxt):
-                errs.append("J-09 绑定源件含本规定第几章或第几节式引用")
+                errs.append("J-09 类型概要设计含本规定第几章或第几节式引用")
 
     # J-10 版本、指纹、行数一致
     if bdata is None:
@@ -236,10 +236,13 @@ def check_manual(path: Path) -> list[str]:
             if bp.is_file():
                 blines = len(read_text(bp).splitlines())
                 if str(bs.get("fp") or "") != sha8(bp) or int(bs.get("lines") or 0) != blines:
-                    errs.append("J-10 绑定源件指纹或行数不符")
-        # J-11 required_reading 覆盖
+                    errs.append("J-10 类型概要设计指纹或行数不符")
+        # J-11 required_reading 覆盖：按摘录路径归属与 kind 匹配
+        exc_prefix = rel_path("excerpts.dir") + "/" + Path(rel).stem + "/"
         anchors = [str(r.get("section_anchor") or "") for r in (bdata.get("required_reading") or [])
-                   if str(r.get("path") or "") == rel]
+                   if (str(r.get("path") or "") == rel
+                       or str(r.get("path") or "").startswith(exc_prefix))
+                   and str(r.get("kind") or "") in ("", "类型判据", "通用底线")]
         for key in SEC_KEYS:
             if not any(key in a for a in anchors):
                 errs.append(f"J-11 required_reading 未覆盖：{key}")

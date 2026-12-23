@@ -1242,9 +1242,9 @@ def case_view_reading_rules() -> tuple[bool, str]:
             rs = s.get("required_reading") or []
             paths = [(str(x.get("path")), str(x.get("purpose") or "")) for x in rs]
             has03 = all(any(("过程与依据.md" in p and f"§{k}" in z) or ("内容与边界.md" in p and f"§{k}" in z) or ("检测与组织.md" in p and f"§{k}" in z) for p, z in paths) for k in ("3", "4", "5", "6", "11", "12"))
-            has00 = all(any(f"15-判据摘录/00-文档编制作业指南/7.{k}.md" in p and f"§7.{k}" in z
+            has00 = all(any(f"50-判据摘录/00-文档编制作业指南/7.{k}.md" in p and f"§7.{k}" in z
                             for p, z in paths) for k in ("1", "2", "3"))
-            has00 = has00 and any("15-判据摘录/00-文档编制作业指南/7.7.md" in p
+            has00 = has00 and any("50-判据摘录/00-文档编制作业指南/7.7.md" in p
                                   and ("§7.7" in z or "按等级三类审查" in z) for p, z in paths)
             has00 = has00 and all("00-指南手册" not in p and "02-系统需求" not in p for p, _ in paths)
             if has03 and has00:

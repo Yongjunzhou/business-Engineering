@@ -705,7 +705,7 @@ def check_kit_prep() -> bool:
     import importlib.util
     tool = str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "02-批次管理.py")
     root = Path(tempfile.mkdtemp(prefix="prep-ok-"))
-    base = [tool, "备料", "--type", "03-问题方案报告", "--level", "良好",
+    base = [tool, "备料", "--type", "15-问题方案报告", "--level", "良好",
             "--doc", "12-健康工程/01-研究报告/回归备料-试.md", "--task-root", str(root),
             "--prompt", "测试原话"]
     r = run(base)
@@ -734,7 +734,7 @@ def check_kit_prep() -> bool:
     ok = ok and r4.returncode == 1 and "已有批次" in (r4.stdout or "") \
         and not (root_batch / "入口文件.md").exists()
     # 错等级与坏类型
-    r5 = run([tool, "备料", "--type", "03-问题方案报告", "--level", "草稿",
+    r5 = run([tool, "备料", "--type", "15-问题方案报告", "--level", "草稿",
               "--doc", "12-健康工程/01-研究报告/回归备料-试.md", "--task-root", str(root)])
     r6 = run([tool, "备料", "--type", "不存在的类型", "--level", "良好",
               "--doc", "12-健康工程/01-研究报告/回归备料-试.md", "--task-root", str(root)])

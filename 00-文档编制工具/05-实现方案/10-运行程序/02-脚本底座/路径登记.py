@@ -14,7 +14,7 @@ from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parents[2]
 ROOT = TOOL_DIR.parents[1]
-TABLE_FILE = TOOL_DIR / "20-判据资料" / "01-判据参数" / "00-路径登记表.json"
+TABLE_FILE = TOOL_DIR / "20-判据资料" / "01-参数与登记" / "00-路径登记表.json"
 _TABLE: dict | None = None
 
 
