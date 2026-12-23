@@ -50,6 +50,17 @@ QUALITY_ROLE = "文档质量审查代理"
 RULE_CHECK_ROLE = "规则核对者"
 TOOL_ROLE = "工具与钩子"
 _VIEW_PARAMS_FILE = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "12-核查规则" / "03-审查抽检.json"
+ATTRIBUTION_FILE = ROOT / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "01-判据参数" / "09-规则归属" / "03-判据归属表.json"
+
+
+def _load_view_trim() -> dict:
+    """视图裁剪项只读归属表 view_trim；规则集 B.2 栏是副本，由回归核与表一致。"""
+    try:
+        d = json.loads(ATTRIBUTION_FILE.read_text(encoding="utf-8"))
+        t = d.get("view_trim")
+        return t if isinstance(t, dict) else {}
+    except Exception:
+        return {}
 
 
 def _view_params() -> dict:
@@ -294,6 +305,7 @@ def _parse_view_file(lines: list[str], rid: str, res: dict) -> bool:
             "action_ids": ids, "prompt_ref": cell2(i_prompt),
             "receipt_path": cell2(i_rec),
             "not_judged": (cell2(i_nj) if i_nj >= 0 else ""),
+            "trim_cell": (cell2(i_nj) if i_nj >= 0 else None),
             "line": ln,
         }
     return True
@@ -363,6 +375,10 @@ def parse_rule_set(rule: str | Path, use_cache: bool = True) -> dict:
     for mf, data, lines in readers:
         if _parse_view_file(lines, rid, res):
             any_view_table = True
+    if rid in ("01", "02", "03"):
+        trim_map = _load_view_trim()
+        for vid, v in res["views"].items():
+            v["not_judged"] = str(trim_map.get(vid, "—") or "—").strip()
     res["view_order"] = list(res["views"])
     if rid in ("01", "02", "03") and not any_view_table:
         res["errors"].append("缺 B.2 适用分派表（需有视图号、动作编号列）")

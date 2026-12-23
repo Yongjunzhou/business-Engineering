@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import hashlib
+import re
 import shutil
 import subprocess
 import sys
@@ -1707,6 +1708,98 @@ def case_judge_attribution_v4() -> tuple[bool, str]:
             f"ids={len(rows)}/{len(expected)} layers={ok_layers} mixed={has_mixed} trim={ok_trim} view={ok_view}")
 
 
+def case_ai_view_code_subitems_v4() -> tuple[bool, str]:
+    """43 AI 视图不得含代码层子项：审查视图不含顶层代码动作，规则核对视图判定型代码子项均列裁剪。"""
+    sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+    import 规则集视图
+    p = (TOOL / "20-判据资料" / "01-判据参数" / "09-规则归属" / "03-判据归属表.json")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rows = {r.get("动作编号"): r for r in d.get("rows") or []}
+    trim = d.get("view_trim") or {}
+    bad: list[str] = []
+    review_roles = ("过程质量审查代理", "文档质量审查代理", "规则核对者")
+    for rid in ("01", "02", "03"):
+        r = 规则集视图.parse_rule_set(rid)
+        for vid, v in (r.get("views") or {}).items():
+            if v.get("role") not in review_roles:
+                continue
+            for aid in v.get("action_ids") or []:
+                if (rows.get(aid) or {}).get("层") == "代码":
+                    bad.append(f"{vid} 含顶层代码动作 {aid}")
+            if v.get("role") != "规则核对者":
+                continue
+            t = str(trim.get(vid) or "")
+            for aid in v.get("action_ids") or []:
+                subs = [s for s in (rows.get(aid) or {}).get("子项") or []
+                        if s.get("层") == "代码" and "候选" not in str(s.get("落点") or "")]
+                if subs and aid not in t:
+                    bad.append(f"{vid} 未裁剪 {aid}")
+            for aid in 规则集视图.extract_action_ids(t):
+                if aid not in (v.get("action_ids") or []):
+                    bad.append(f"{vid} 裁剪项列了视图外动作 {aid}")
+                elif not any(s.get("层") == "代码"
+                             for s in (rows.get(aid) or {}).get("子项") or []):
+                    bad.append(f"{vid} 裁剪项动作无代码子项 {aid}")
+    return not bad, "；".join(bad[:6]) or "审查视图无代码动作，规则核对视图裁剪齐"
+
+
+def _landing_cmd_ok(landing, mapping: dict, hooks: set[str]) -> bool:
+    s = re.sub(r"（[^）]*）", "", str(landing or "")).strip()
+    if not s:
+        return False
+    for seg in s.split("；"):
+        toks = seg.strip().split()
+        if not toks:
+            continue
+        cmd = toks[0]
+        if cmd in hooks:
+            continue
+        info = mapping.get(cmd)
+        if info is None:
+            return False
+        if len(toks) > 1:
+            subs = info.get("subcommands") or {}
+            names = [x.strip() for x in re.split(r"[、,，]", toks[1]) if x.strip()]
+            if any(n not in subs for n in names):
+                return False
+    return True
+
+
+def case_code_subitem_landing_v4() -> tuple[bool, str]:
+    """44 代码子项落点与视图裁剪单源：每条代码层子项有现存落点命令，B.2 裁剪栏与归属表一致。"""
+    sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
+    import 规则集视图
+    p = (TOOL / "20-判据资料" / "01-判据参数" / "09-规则归属" / "03-判据归属表.json")
+    d = json.loads(p.read_text(encoding="utf-8"))
+    rows = {r.get("动作编号"): r for r in d.get("rows") or []}
+    trim = d.get("view_trim") or {}
+    mp = (TOOL / "20-判据资料" / "01-判据参数" / "11-命令映射" / "01-命令映射.json")
+    mapping = json.loads(mp.read_text(encoding="utf-8")).get("commands") or {}
+    hooks = {"收工检查", "写入前查", "写入后查", "子代理闸", "提示词前置"}
+    bad: list[str] = []
+    n = 0
+    for aid, r in rows.items():
+        for s in r.get("子项") or []:
+            if s.get("层") != "代码":
+                continue
+            n += 1
+            if not _landing_cmd_ok(s.get("落点"), mapping, hooks):
+                bad.append(f"{aid} 落点不成立：{s.get('落点')}")
+    for rid in ("01", "02", "03"):
+        r = 规则集视图.parse_rule_set(rid)
+        for vid, v in (r.get("views") or {}).items():
+            want = str(trim.get(vid, "—") or "—").strip()
+            cell = v.get("trim_cell")
+            if cell is None:
+                bad.append(f"{vid} B.2 缺裁剪栏")
+                continue
+            if str(cell).strip() != want:
+                bad.append(f"{vid} B.2 裁剪栏与归属表不符")
+            if str(v.get("not_judged") or "").strip() != want:
+                bad.append(f"{vid} 视图裁剪未取自归属表")
+    return not bad, "；".join(bad[:6]) or f"代码子项 {n} 条落点成立，裁剪栏一致"
+
+
 def case_dependency_stale_broken_v4() -> tuple[bool, str]:
     """40 依赖失效：上游改致下游过期并传递；上游回写 supersede 与断链被拦；收工检查拒过。"""
     sys.path.insert(0, str(TOOL / "10-运行程序" / "02-脚本底座"))
@@ -1870,6 +1963,8 @@ def main() -> int:
         ("40 依赖失效：上游改致下游过期并传递，上游回写与断链被拦，收工检查拒过", case_dependency_stale_broken_v4),
         ("41 F1 改稿：验收单与交付说明过期须重算，只替换指纹被拒", case_f1_change_stales_stage7_v4),
         ("42 签后改动：补记白名单放行，实质修改报不符，重签新事件覆盖旧事件", case_signed_after_change_whitelist_v4),
+        ("43 AI 视图与代码子项：审查视图不含顶层代码动作，规则核对视图判定型代码子项均已裁剪", case_ai_view_code_subitems_v4),
+        ("44 代码子项落点与视图裁剪单源：每条代码层子项有现存落点命令，B.2 裁剪栏与归属表一致", case_code_subitem_landing_v4),
     ]
     bad = 0
     for name, fn in cases:
