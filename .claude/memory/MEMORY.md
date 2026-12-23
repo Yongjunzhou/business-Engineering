@@ -2,7 +2,7 @@
 
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
-- [归属与检测修订方案与计划（待确认）](progress-attribution-detection-revision.md) — 2026-12-23 五批修订；前置规则集拆分 fea28575；下一步批一归属与视图统一
+- [归属与检测修订方案与计划（批一完成）](progress-attribution-detection-revision.md) — 2026-12-23 五批修订；批一完成 c468a7c8（归属表 v1.1、裁剪单源、回归 43/44）；下一步批二主笔机械抄写交脚本
 - [反馈：过程件不得合装](feedback-process-docs-never-merge.md) — 一步一件一文件；合装按严重偷懒；入口矩阵与分件核对三时点跑
 - [反馈：开工确认卡给用户看见并问是否严格按照指南运行](feedback-confirm-card-visible-question.md) — systemMessage 与 additionalContext 双发；看见提示才回答
 - [反馈：提示词语义归主模型判](feedback-trigger-semantics-ai-judged.md) — 依据、使用、按照作业指南同义；钩子只记原话不判语义，拟案不拿正则拦原话（取代 12-18 收窄口径）
