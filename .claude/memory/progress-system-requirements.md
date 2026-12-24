@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 1fffd89f-c39a-4d8a-8331-2db16b666c7f
-  modified: 2026-12-24T13:11:00.096Z
+  modified: 2026-12-24T13:11:18.085Z
 ---
 
 2026-12-24 系统需求编制方案已写入 `00-文档编制工具-pro/03-系统需求/00-系统需求编制方案.md`，经三轮专家评审修订至 v0.5。方案记三类需求的编制口径、功能性需求去重与功能树、功能点分解、生命周期概念补业务场景与系统用例性能指标、系统用例异常与业务场景异常转系统需求、质量特性需求与易实现性需求直接由相关方需求转换，以及文档改动与分批安排。
@@ -16,4 +16,4 @@ metadata:
 
 方案 v0.5 要点：三类需求八项要素；表3-1 编号规则（FD/FG/SF/SR-F/SR-Q/SR-E、指标 M-…、异常 EP-序号-X## 与 EP-序号-S##、IX/RO/OB）；承接矩阵表4-1 五值来源类别、约束影响矩阵表4-2；§3.5 表3-2 新增术语定义；批零点名 EP-03 用例1、STR-15、STR-39；批一改 00 号 v0.11 与 01 号 v1.12。
 
-当前只改方案文件与记忆，未改任何产品数据文件。方案 v0.5 与记忆已提交 `7004d3ef7b49ac4e28d785b7d2ec7b8e81d04efc` 并双推 GitHub 与 Gitee，两端哈希一致。下一步按表9-1 进批零样条。先前提交 `dcaf7d219a277fdcae449fdab42185467b29f6d4` 为方案初稿与接续记忆。
+当前只改方案文件与记忆，未改任何产品数据文件。方案 v0.5 与记忆已提交 `7004d3ef7b49ac4e28d785b7d2ec7b8e81d04efc` 并双推 GitHub 与 Gitee。跨机交接基线 `fb8dc650ff5b3125855ea34f582874db469b247f`（记忆提交），新机先 `git pull --ff-only`、`git rev-parse HEAD`、`git cat-file -e fb8dc650ff5b3125855ea34f582874db469b247f`、`node .ai-agent/tools/check-handoff.js --require 00-文档编制工具-pro/03-系统需求/00-系统需求编制方案.md` 与 `node .ai-agent/tools/setup-memory.js`，再读本记忆与方案，按表9-1 从批零样条开始。先前提交 `dcaf7d219a277fdcae449fdab42185467b29f6d4` 为方案初稿与接续记忆。
