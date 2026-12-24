@@ -31,7 +31,7 @@ PROCESS_REVIEW_CLASS = "过程符合性审查"
 QUALITY_REVIEW_CLASS = "文档质量审查"
 POLICY_VERSION = "1.3"
 NARROW_REVIEW_CLASS = "必改复核"
-READER_GATE_STEPS = ("3", "4", "7")
+READER_GATE_STEPS = ("1", "3", "4", "7")
 POLICY_PATH = path_of("checks.质量等级")
 _POLICY_CACHE: dict | None = None
 

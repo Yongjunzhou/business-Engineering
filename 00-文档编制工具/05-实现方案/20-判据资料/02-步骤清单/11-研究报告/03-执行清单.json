@@ -4,22 +4,22 @@
   "model_version": "4.0",
   "guide": {
     "path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
-    "fp": "b996c022",
+    "fp": "a81bf16e",
     "lines": 1892,
     "section_anchor": ""
   },
   "inputs": [
     {
       "path": "00-文档编制工具/04-概要设计/00-作业指南概要设计.md",
-      "fp": "767e862a",
-      "lines": 832,
+      "fp": "ca3f1e9d",
+      "lines": 829,
       "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"
     }
   ],
   "profile": "doc-authoring",
   "type_binding": {
     "binding_path": "00-文档编制工具/05-实现方案/20-判据资料/01-参数与登记/40-类型接入/11-研究报告.json",
-    "binding_fp": "3e4f4c01",
+    "binding_fp": "a72dbcce",
     "manual_path": "00-文档编制工具/02-系统需求/11-通用研究报告规定.md",
     "manual_fp": "9f7fbc2d",
     "binding_source_path": "00-文档编制工具/04-概要设计/11-研究报告概要设计.md",
@@ -29,7 +29,7 @@
   "binding": {
     "base": {
       "path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
-      "fp": "b996c022",
+      "fp": "a81bf16e",
       "steps": 7,
       "section_anchor": ""
     },
@@ -92,7 +92,7 @@
   },
   "effective_profile": {
     "path": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/11-研究报告/04-有效档型.json",
-    "fp": "0086c8ef"
+    "fp": "c6538a01"
   },
   "stage_blocks": {
     "1": [
@@ -127,7 +127,7 @@
     "7": "7"
   },
   "count": 7,
-  "confirmed_at": "2026-12-23T21:54:49",
+  "confirmed_at": "2026-12-24T07:50:25",
   "confirmed_by": "用户",
   "steps": [
     {

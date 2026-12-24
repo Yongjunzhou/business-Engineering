@@ -1,14 +1,14 @@
 {
   "guide": {
     "path": "00-文档编制工具/02-系统需求/00-文档编制作业指南.md",
-    "fp": "b996c022",
+    "fp": "a81bf16e",
     "lines": 1892,
     "section_anchor": ""
   },
   "profile": "doc-authoring",
   "mode": "base",
   "model_version": "4.0",
-  "confirmed_at": "2026-12-23T21:54:45",
+  "confirmed_at": "2026-12-24T07:50:22",
   "confirmed_by": "用户",
   "kind": "来源清单",
   "count": 7,
@@ -1535,8 +1535,8 @@
   "inputs": [
     {
       "path": "00-文档编制工具/04-概要设计/00-作业指南概要设计.md",
-      "fp": "767e862a",
-      "lines": 832,
+      "fp": "ca3f1e9d",
+      "lines": 829,
       "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"
     }
   ]
