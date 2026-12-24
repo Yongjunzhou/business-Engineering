@@ -11,7 +11,7 @@
   "inputs": [
     {
       "path": "00-文档编制工具/04-概要设计/00-作业指南概要设计.md",
-      "fp": "ca3f1e9d",
+      "fp": "8a059b99",
       "lines": 829,
       "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"
     }
@@ -19,11 +19,11 @@
   "profile": "doc-authoring",
   "type_binding": {
     "binding_path": "00-文档编制工具/05-实现方案/20-判据资料/01-参数与登记/40-类型接入/10-报告手册.json",
-    "binding_fp": "2cc11fe0",
+    "binding_fp": "a2fd6c1f",
     "manual_path": "00-文档编制工具/02-系统需求/10-报告编制手册规定.md",
     "manual_fp": "6ef1f523",
     "binding_source_path": "00-文档编制工具/04-概要设计/10-报告手册概要设计.md",
-    "binding_source_fp": "1f252bc5",
+    "binding_source_fp": "419d7175",
     "step_list_dir": "20-判据资料/02-步骤清单/10-报告手册"
   },
   "binding": {
@@ -92,7 +92,7 @@
   },
   "effective_profile": {
     "path": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/10-报告手册/04-有效档型.json",
-    "fp": "09d8ad48"
+    "fp": "f9f73ee3"
   },
   "stage_blocks": {
     "1": [
@@ -127,7 +127,7 @@
     "7": "7"
   },
   "count": 7,
-  "confirmed_at": "2026-12-24T07:50:24",
+  "confirmed_at": "2026-12-24T08:05:07",
   "confirmed_by": "用户",
   "steps": [
     {

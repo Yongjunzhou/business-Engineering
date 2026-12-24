@@ -781,11 +781,11 @@
       "section_anchor": "阈值出处"
     }
   ],
-  "generated_at": "2026-12-24T07:50:24",
+  "generated_at": "2026-12-24T08:05:06",
   "binding_source": {
     "path": "00-文档编制工具/04-概要设计/52-架构师书稿概要设计.md",
     "version": "第 6 版",
-    "fp": "069e40d4",
+    "fp": "6889aa53",
     "lines": 292
   }
 }
