@@ -2,7 +2,7 @@
 
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
 
-- [系统架构层：架构清单编制说明 v0.1（已提交，待补目标与准则）](progress-system-architecture.md) — 2026-12-25 新增《系统架构清单编制说明》v0.1 提交 52f35aa4；49 号研究素材提交 a28c8904；待办见本件
+- [系统架构层：架构清单编制说明 v0.2（已同步条目认定，未提交）](progress-system-architecture.md) — 2026-12-25 新增 v0.1 提交 52f35aa4；v0.2 同步 49 号 v1.3 条目认定与类别边界判据，未提交；待补目标与准则，待办见本件
 - [反馈：架构清单管的是工具系统](feedback-architecture-checklist-entity.md) — 2026-12-24 用户定；作业指南是工具的系统需求、编制工具才是系统；概要设计落实、实现方案承接
 - [反馈：全量回归只针对实现方案](feedback-run-full-regression-each-change.md) — 2026-12-24 用户定；只由实现方案的改动触发，改系统需求或概要设计本身不触发
 - [挂账：系统需求正本质量三条](pending-system-requirements-quality.md) — 2026-12-24 记；v1.3 未再送审，功能点分解偏模板、异常指标四句式统一、质量与易实现验收详略不均，待后续返工
