@@ -154,3 +154,4 @@
 - [挂账：or01 重写欠账](pending-or01-chain-followups.md) — 余三项
 - [挂账：abr/abp/cr 表达两处](pending-biz-pilots-expression-flags.md)
 - [仓库拆分](repo-split-business-engineering.md)
+- [需求构成三段式与指标三段式](requirement-definition-authoritative.md) — 2026-12-26 用户重申；需求由需求名称、需求说明与性能指标构成，性能指标由指标名称、指标说明与指标值域构成
