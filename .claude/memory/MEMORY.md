@@ -96,17 +96,20 @@
 - [定案：反馈通道单轨](channel-single-track-ruling.md) — 线下标注退役
 - [挂账：or 链同步缺口·批 2](pending-or-chain-batch2-migration.md) — 已推
 - [挂账：biz01abr 第七八轮](pending-biz01abr-ch5.md) — 删净 Y 侧退回
-- [biz01abr 只以自身为据](feedback-abr-only-scope.md) — 不参考其他文档- [反馈：修订前先深挖](feedback-…
+- [biz01abr 只以自身为据](feedback-abr-only-scope.md) — 不参考其他文档
+- [反馈：修订前先深挖](feedback-deepen-before-fix.md) — 修订前对每条发现再深挖，先试自己证伪
 - [定案：缺口归第五章](skill-guide-ch4-ch5-boundary.md) — 缺口三分
 - [定案：治理内容去掉](biz-chain-governance-removed.md) — 治理不经流水线
 - [定案：第四章规则块与表行分家](skill-guide-ch4-rule-ownership-rulings.md) — 类型判据归意义表
 - [定案：SKILL 第四章每步](skill-guide-ch4-process-and-rules.md) — 过程 vs 规则
-- [定案：SKILL 第三四章分家](skill-guide-ch3-ch4-split.md) — 静态来历 vs 动态判定- [定案：第二章只立结构](ch2…
+- [定案：SKILL 第三四章分家](skill-guide-ch3-ch4-split.md) — 静态来历 vs 动态判定
+- [定案：第二章只立结构](ch2-structure-only-verify-in-ch5.md) — 检一律归第五章，判据是主语是谁
 - [定案：第三章三条收法](ch3-y-tree-tables-and-rules.md) — 级语义表反向收
 - [定案：第三章成表](ch2-ch3-tabling-2026-09-18.md) — 图3-1＋表3-1/3-2
 - [挂账：01 相关方需求重建](pending-01-align-to-94.md) — 按 94 §2.1.1
 - [SKILL 第一章三条判据](skill-guide-ch1-writing-criteria.md) — 三问
-- [三形态定案](chain-form-three-tiers-naming.md) — 框架/概要/定义- [反馈：变更记录简洁](feedback…
+- [三形态定案](chain-form-three-tiers-naming.md) — 框架/概要/定义
+- [反馈：变更记录简洁](feedback-changelog-concise.md) — 一行一条摘要，不写论证，来历归 Git
 - [反馈：读据须可复现](feedback-reading-record-verification.md) — 过 09 号脚本
 - [作业指南增补读据与事实句表](general-guide-readlog-amendment.md) — 指纹 `b5dc46dd`
 - [反馈：风格范例不复述规则集](feedback-style-example-no-rule-pointers.md)
