@@ -17,3 +17,6 @@ metadata:
 2026-12-28 第三批追加两事：其一，GJ-04 路径登记表 `sign.templates_dir` 仍指旧人签模板目录，新模板已在 GJ-19 目录，切换时一并改指 GJ-19；GJ-04 已因清退误收十份人签模板升 v2.0（见 [[progress-component-generation-batch3]]）。其二，`.claude/settings.json` 六条钩子挂接仍指旧 `03-钩子脚本/`，新九只钩子已在 GJ-18 目录，GJ-18 挂接说明附新目录配置块，切换留集成或部署阶段（GJ-36 公共底座与 GJ-20 台账未生成前切过去会话启动钩子会报错）。关联 [[progress-component-generation-batch1]]、[[pending-retire-old-models]]。
 
 2026-12-28 第四批追加：GJ-22 新命令「证据查询」与 GJ-21 发布代理新增子命令（发布打包、发布记录、公开仓库扫描、提交号补记、推送核对、流程核对、发布链）在 GJ-04 命令映射尚无登记，切换时一并登记；GJ-20 的 `批次状态.py`、`工作项状态.py` 与 GJ-21 的 `17-提交文档引擎.py` 按 GJ-08 导入与路由固定名已对齐（见 [[progress-component-generation-batch4]]）。
+
+
+2026-12-28 第五批追加：GJ-27 退役归档、GJ-28 授权管理、GJ-29 敏感材料、GJ-33 集成核对、GJ-34 已有回归入口外新增全量回归子命令、GJ-35 交付流程与 GJ-25 新命令「部署升级」在 GJ-04 命令映射尚无登记，切换时一并登记；GJ-36 十六模块与门面读 GJ-04 路径登记表与 GJ-03 规则集正本，路径值仍按挂账不动；GJ-24 validate_binding 供 GJ-16 契约校验按 IF-38 已接好。见 [[progress-component-generation-batch5]]。
