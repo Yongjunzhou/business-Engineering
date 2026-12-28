@@ -1,6 +1,6 @@
 ---
 name: pending-component-development-concept
-description: 构件开发缺口：2026-12-28 批三完成后改称构件生成并完成重构，遗留 02 表9-2 OPEN-03 未同步，见 progress-production-layer-removal
+description: 构件开发缺口：2026-12-28 批三完成后改称构件生成并完成重构，02 正本 v1.24 已回写 OPEN-03，见 progress-production-layer-removal
 metadata:
   node_type: memory
   type: project
@@ -18,4 +18,4 @@ metadata:
 
 2026-12-27 08-构件实现 层已承接定稿：《构件开发方案编制说明》v0.1、《文档编制工具构件开发方案》v1.0、构件清单 v1.0，02 正本表9-2 OPEN-03 回写为已定并升 v1.22；详见 [[progress-component-development]]。
 
-2026-12-28 重构批三收口（见 [[progress-production-layer-removal]]）：08-构件实现 已改名 08-构件生成，三件改名为《构件生成方案编制说明》v0.2、《文档编制工具构件生成方案》v1.2、《构件生成方案编制方案》v0.4，构件清单 v1.1 共 35 行（DE-02 至 DE-39 与 DE-41，DE-40 不列入）；09-实现之工艺 已撤销，10 至 16 顺移为 09 至 15；02 表9-2 OPEN-03 仍写 34 个末级元素并引清单 v1.0 与方案 v1.1，属遗留待委托方决定是否后续批同步；提交 b337a623。
+2026-12-28 重构批三收口（见 [[progress-production-layer-removal]]）：08-构件实现 已改名 08-构件生成，三件改名为《构件生成方案编制说明》v0.2、《文档编制工具构件生成方案》v1.2、《构件生成方案编制方案》v0.4，构件清单 v1.1 共 35 行（DE-02 至 DE-39 与 DE-41，DE-40 不列入）；09-实现之工艺 已撤销，10 至 16 顺移为 09 至 15；提交 b337a623。批三尾项 0a3c7dd4：02 正本升 v1.24，表9-2 OPEN-03 回写为 35 个末级元素并引清单 v1.1 与方案 v1.2 第 4 章，下游引用 v1.23 属已消费版本。
