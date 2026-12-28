@@ -1,0 +1,31 @@
+{
+  "monitor_required": true,
+  "laziness_types": [
+    "过程造假",
+    "空转",
+    "漏做",
+    "事后补"
+  ],
+  "poison_kind": "步骤",
+  "poison_count": 3,
+  "review_role": "审查代理",
+  "allowed_agent_ids": [
+    "审",
+    "R-"
+  ],
+  "name": "doc-authoring",
+  "mode": "base",
+  "description": "文档编制族共用档型；阶段审核类别、每类轮次与停点见 05-质量等级.json。",
+  "templates_file": "02-模板登记.json",
+  "schema": 2,
+  "segment_auth_required": false,
+  "write_precheck": true,
+  "read_before_write": true,
+  "source_lock": true,
+  "_field_note": "共用字段；阶段审核类别、每类轮次与中间停点见 20-判据资料/01-参数与登记/20-判定规则/04-核查参数/05-质量等级.json（唯一策略源），本档型不再内联 review_rounds；其余阈值来源按 01 号与 04 号规则集，不另立值。",
+  "quality_policy_file": "20-判据资料/01-参数与登记/20-判定规则/04-核查参数/05-质量等级.json",
+  "admission_required": true,
+  "base_profile": "doc-authoring",
+  "base_profile_fp": "85ceb586",
+  "binding_fp": "2756e762"
+}
