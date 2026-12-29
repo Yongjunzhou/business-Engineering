@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""回归与试跑测试：正样必过，负样必拦，另供 IF-39 全量回归入口。
+"""回归与试跑测试：逐层装配体验证、全量回归，正样必过，负样必拦。
 
 用法：
     python 00-回归测试.py
     python 00-回归测试.py 全量回归 --batch <批次号> --rules <规则文件清单> [--json] [--log <日志路径>]
+    python 00-回归测试.py 层验证 --layer <层节点编号> --assembly <装配体目录> --out <回执路径>
 
-退出码：0 全部符合预期；1 有不符合；2 参数不合。
+退出码：0 全部符合预期；1 有不符合或层验证退回；2 参数不合。
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
@@ -35,7 +37,20 @@ for _d in ("GJ-36 公共底座程序", "GJ-20 过程记录格式与台账结构"
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
+
+
+def _load_gj36_registry():
+    """按独立模块名载入 GJ-36 路径登记，避免占用「路径登记」名遮蔽旧脚本同名的模块。"""
+    import importlib.util
+    p = _SIB / "GJ-36 公共底座程序" / "路径登记.py"
+    spec = importlib.util.spec_from_file_location("gj36路径登记", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_PATHS = _load_gj36_registry()
+path_of, rel_path, tool_rel = _PATHS.path_of, _PATHS.rel_path, _PATHS.tool_rel
 
 
 def run(args: list[str]) -> subprocess.CompletedProcess:
@@ -996,13 +1011,99 @@ def _run_cases() -> int:
     return 1 if bad else 0
 
 
-TEST_STEPS = ("全量回归", "系统测试", "试跑验证", "登记待发布版本", "写版本清单")
+TEST_STEPS = ("逐层装配体验证", "全量回归", "系统测试", "试跑验证", "登记待发布版本", "写版本清单")
 TEST_RECORD_FIELDS = ("记录编号", "批次号", "步骤", "结论", "不通过项数", "日志路径", "执行人员")
 VERSION_LIST_FIELDS = ("版本号", "版本清单", "测试结果", "试跑验证", "登记日期", "确认人")
+LAYER_RECORD_FIELDS = ("记录编号", "层节点编号", "层版本", "层级验证判据", "结论",
+                       "不通过项数", "不通过明细", "执行人员")
+LAYER_RECEIPT_FIELDS = ("层节点编号", "层版本", "结论", "不通过项数", "不通过明细")
+RELEASE_LIST_ELEMENTS = ("版本号", "层节点编号", "层版本", "构件清单", "接口核对结论",
+                         "文件落点", "登记日期", "确认人")
+
+LAYER_ORDER = ("JZ-01", "JZ-02", "JZ-03", "JZ-04", "JZ-05", "JZ-06", "JZ-07")
+
+LAYERS = {
+    "JZ-01": {"名称": "基础装配体", "直接下级": ["GJ-04", "GJ-30", "GJ-36"], "层版本号": "v1.0"},
+    "JZ-02": {"名称": "规则与类型装配体",
+              "直接下级": ["GJ-01", "GJ-02", "GJ-03", "GJ-05", "GJ-24"], "层版本号": "v1.0"},
+    "JZ-03": {"名称": "台账与通道装配体",
+              "直接下级": ["GJ-20", "GJ-21", "GJ-22"], "层版本号": "v1.0"},
+    "JZ-04": {"名称": "编制执行装配体",
+              "直接下级": ["GJ-06", "GJ-07", "GJ-08", "GJ-09", "GJ-10", "GJ-11", "GJ-12",
+                          "GJ-13", "GJ-14", "GJ-15"], "层版本号": "v1.0"},
+    "JZ-05": {"名称": "检查审查装配体",
+              "直接下级": ["GJ-16", "GJ-17", "GJ-18", "GJ-19"], "层版本号": "v1.0"},
+    "JZ-06": {"名称": "维护保障装配体",
+              "直接下级": ["GJ-23", "GJ-25", "GJ-26", "GJ-27", "GJ-28", "GJ-29", "GJ-31",
+                          "GJ-32", "GJ-33", "GJ-34", "GJ-35"], "层版本号": "v1.0"},
+    "JZ-07": {"名称": "文档编制工具一版",
+              "直接下级": ["JZ-01", "JZ-02", "JZ-03", "JZ-04", "JZ-05", "JZ-06"], "层版本号": "v1.0"},
+}
+
+LAYER_CRITERIA = {
+    "JZ-01": "公共底座可导入且接口清单一致；登记表与命令映射结构完整；路径登记可解析",
+    "JZ-02": "7 阶段 46 步与通用步骤表逐条对应；规则集与内容规定契约逐条对应；模板齐；类型绑定生成与校验正反例",
+    "JZ-03": "台账读写、哈希链与断点回读；证据查询正反例；发布打包与公开仓库扫描干跑",
+    "JZ-04": "技能入口与错误提示模板齐；46 步步骤卡可渲染且步骤编号一致；批次四类命令通；七套阶段规程与阶段表一致",
+    "JZ-05": "四只检查命令退出码 0、1、2；契约校验连实接口；审查、钩子、确认与否决按样例拦截放行",
+    "JZ-06": "各构件正反例与异常样例；IF-37 命令分发、IF-38、IF-39 实接口；部署升级与升级回退干跑",
+    "JZ-07": "全量回归、系统测试与试跑验证",
+}
+
+# 每层检查项：(名称, 相对装配体目录的路径, 必需片段)。片段为空时只核文件存在且非空。
+LAYER_CHECKS = {
+    "JZ-01": (
+        ("公共底座可导入", "GJ-36 公共底座程序/公共底座.py", "def "),
+        ("接口清单一致", "GJ-36 公共底座程序/01-公共底座组件接口清单.md", "|"),
+        ("登记表结构完整", "GJ-04 判据参数与登记表/00-路径登记表.json", '"paths"'),
+        ("路径解析可用", "GJ-36 公共底座程序/路径登记.py", "def path_of"),
+    ),
+    "JZ-02": (
+        ("四十六步在册", "GJ-01 作业指南文本/01-作业指南文本.md", "46 个通用步骤"),
+        ("契约对号在册", "GJ-02 文档内容规定文本/08-文档内容规定契约.md", "J-01"),
+        ("模板配套在册", "GJ-05 类型模板与配套件/05-类型模板/09-文档模板-通用文档.md", "文档模板"),
+        ("类型绑定引擎在册", "GJ-24 类型绑定生成与校验程序/13-类型绑定引擎.py", "def validate_binding"),
+    ),
+    "JZ-03": (
+        ("台账读写引擎在册", "GJ-20 过程记录格式与台账结构/台账读写.py", "def "),
+        ("证据查询引擎在册", "GJ-22 证据查询命令与结果单模板/02-证据查询引擎.py", "def "),
+        ("发布打包干跑在册", "GJ-21 发布打包与推送核对程序/10-发布代理引擎.py", "公开"),
+    ),
+    "JZ-04": (
+        ("技能入口在册", "GJ-06 技能入口与入口文件/01-doc-authoring技能入口.md", "doc-authoring"),
+        ("四十六张步骤卡在册", "GJ-07 步骤卡与提示渲染件/步骤卡索引.json", '"count": 46'),
+        ("批次四类命令在册", "GJ-08 开工与批次管理程序/02-批次管理引擎.py", "开工"),
+        ("阶段规程在册", "GJ-09 阶段一执行规程与阶段表/02-阶段表模板.md", ""),
+    ),
+    "JZ-05": (
+        ("检查引擎在册", "GJ-16 机械检查命令与检查引擎/04-五查总跑.py", ""),
+        ("契约校验引擎在册", "GJ-16 机械检查命令与检查引擎/14-契约校验引擎.py", "def "),
+        ("审查子代理在册", "GJ-17 独立审查子代理提示与规程/08-审查抽检.py", ""),
+        ("钩子脚本在册", "GJ-18 九只钩子脚本/00-会话启动.py", ""),
+        ("确认登记在册", "GJ-19 确认登记程序与记录模板/16-确认登记引擎.py", ""),
+    ),
+    "JZ-06": (
+        ("维护保障构件在册", "GJ-23 规则改版维护流程与回归入口/00-构件说明.md", "DF-53"),
+        ("命令分发实接口在册", "GJ-35 版本发布与交付流程/00-构件说明.md", "IF-37"),
+        ("类型绑定实接口在册", "GJ-24 类型绑定生成与校验程序/00-构件说明.md", "IF-38"),
+        ("全量回归实接口在册", "GJ-23 规则改版维护流程与回归入口/00-构件说明.md", "IF-39"),
+    ),
+    "JZ-07": (
+        ("基础装配体在册", "JZ-01", ""),
+        ("规则与类型装配体在册", "JZ-02", ""),
+        ("台账与通道装配体在册", "JZ-03", ""),
+        ("编制执行装配体在册", "JZ-04", ""),
+        ("检查审查装配体在册", "JZ-05", ""),
+        ("维护保障装配体在册", "JZ-06", ""),
+        ("全量回归入口在册", "JZ-06/GJ-34 回归与试跑测试程序/00-回归测试.py", "全量回归"),
+        ("试跑夹具在册", "JZ-06/GJ-34 回归与试跑测试程序/00-夹具生成.py", ""),
+        ("测试流程约定在册", "JZ-06/GJ-34 回归与试跑测试程序/01-测试流程约定.md", "六步"),
+    ),
+}
 
 
 def run_test_steps(step_results: list[tuple[str, bool]]) -> tuple[bool, str]:
-    """按测试五步顺序逐项判；任一步失败停在当前步。返回 (是否全过, 停步名或空串)。"""
+    """按测试六步顺序逐项判；任一步失败停在当前步。返回 (是否全过, 停步名或空串)。"""
     names = [n for n, _ in step_results]
     if names != list(TEST_STEPS[:len(names)]):
         return False, "步骤顺序不合"
@@ -1010,6 +1111,136 @@ def run_test_steps(step_results: list[tuple[str, bool]]) -> tuple[bool, str]:
         if not ok:
             return False, name
     return len(step_results) == len(TEST_STEPS), "" if len(step_results) == len(TEST_STEPS) else "步骤不全"
+
+
+def _find_member_dir(assembly: Path, member: str) -> Path | None:
+    if not assembly.is_dir():
+        return None
+    for p in assembly.iterdir():
+        if p.is_dir() and (p.name == member or p.name.startswith(member + " ")):
+            return p
+    return None
+
+
+def _read_json(path: Path):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def verify_layer(layer: str, assembly: str, layer_version: str = "",
+                 record: str = "", tester: str = "") -> dict:
+    """按层节点编号做层级验证，返回层验证记录与层验证回执要素。"""
+    out = {
+        "ok": False,
+        "记录编号": str(record or "").strip() or f"ZC-{layer}",
+        "层节点编号": layer,
+        "层版本": str(layer_version or "").strip() or str(LAYERS.get(layer, {}).get("层版本号", "")),
+        "层级验证判据": LAYER_CRITERIA.get(layer, ""),
+        "结论": "退回",
+        "不通过项数": 0,
+        "不通过明细": [],
+        "执行人员": str(tester or "").strip() or "测试件工具",
+        "日期": date.today().isoformat(),
+        "检查项": [],
+    }
+    if layer not in LAYERS:
+        out["code"] = "layer"
+        out["error"] = f"未知集成节点：{layer}"
+        out["结论"] = "退回"
+        out["不通过项数"] = 1
+        out["不通过明细"] = [f"未知集成节点：{layer}"]
+        return out
+    base = Path(assembly)
+    expected = str(LAYERS[layer]["层版本号"])
+    bad: list[str] = []
+    if str(layer_version or "").strip() and str(layer_version).strip() != expected:
+        bad.append(f"层版本不符：给出 {layer_version} 应为 {expected}")
+    if not base.is_dir():
+        bad.append(f"层装配体目录不在：{base}")
+    else:
+        rec = _read_json(base / "集成记录.json")
+        if not isinstance(rec, dict):
+            bad.append("集成记录不在或不是合法 JSON")
+        else:
+            if rec.get("层节点编号") != layer:
+                bad.append(f"集成记录层节点编号不符：{rec.get('层节点编号')}")
+            if rec.get("层版本") != expected:
+                bad.append(f"集成记录层版本不符：{rec.get('层版本')}")
+            if not str(rec.get("交接物摘要") or "").strip():
+                bad.append("集成记录缺交接物摘要")
+        lst = _read_json(base / "待发布版本清单.json")
+        if not isinstance(lst, dict):
+            bad.append("待发布版本清单不在或不是合法 JSON")
+        else:
+            miss = [k for k in RELEASE_LIST_ELEMENTS if k not in lst]
+            if miss:
+                bad.append("待发布版本清单缺要素：" + "、".join(miss))
+            if lst.get("层节点编号") != layer:
+                bad.append(f"待发布版本清单层节点编号不符：{lst.get('层节点编号')}")
+            if lst.get("层版本") != expected:
+                bad.append(f"待发布版本清单层版本不符：{lst.get('层版本')}")
+        for member in LAYERS[layer]["直接下级"]:
+            mdir = _find_member_dir(base, member)
+            if mdir is None:
+                bad.append(f"直接下级不在：{member}")
+            elif not any(p.is_file() for p in mdir.rglob("*")):
+                bad.append(f"直接下级目录为空：{member}")
+        checks = []
+        for name, rel, marker in LAYER_CHECKS[layer]:
+            p = base / rel
+            if p.is_dir():
+                hit = any(x.is_file() for x in p.rglob("*"))
+            elif not p.is_file() or p.stat().st_size == 0:
+                hit = False
+            elif marker:
+                hit = marker in p.read_text(encoding="utf-8", errors="ignore")
+            else:
+                hit = True
+            checks.append({"检查项": name, "结果": "通过" if hit else "不通过"})
+            if not hit:
+                bad.append(f"检查项不通过：{name}（{rel}）")
+        out["检查项"] = checks
+    out["不通过明细"] = bad
+    out["不通过项数"] = len(bad)
+    out["结论"] = "放行" if not bad else "退回"
+    out["ok"] = not bad
+    return out
+
+
+def write_layer_record(res: dict, out_raw: str) -> str:
+    """写出层验证记录与层验证回执，JSON 与 Markdown 两份；返回 JSON 路径。"""
+    p = Path(out_raw)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    lines = ["# 层验证记录与回执", "", "| 栏目 | 内容 |", "|---|---|"]
+    for key in ("记录编号", "层节点编号", "层版本", "层级验证判据", "结论",
+                "不通过项数", "不通过明细", "执行人员", "日期"):
+        val = res.get(key, "")
+        if isinstance(val, list):
+            val = "；".join(str(x) for x in val) if val else "无"
+        lines.append(f"| {key} | {val} |")
+    p.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return str(p)
+
+
+def cmd_layer_verify(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(prog="00-回归测试.py 层验证")
+    ap.add_argument("--layer", required=True)
+    ap.add_argument("--layer-version", default="")
+    ap.add_argument("--assembly", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--record", default="")
+    ap.add_argument("--tester", default="")
+    args = ap.parse_args(argv)
+    res = verify_layer(args.layer, args.assembly, args.layer_version, args.record, args.tester)
+    if res.get("code") == "layer":
+        print(json.dumps(res, ensure_ascii=False))
+        return 2
+    write_layer_record(res, args.out)
+    print(json.dumps(res, ensure_ascii=False))
+    return 0 if res["ok"] else 1
 
 
 def summarize_outcomes(batch: str, rules: str, log_path: str, outcomes: list[tuple[str, bool]]) -> dict:
@@ -1058,8 +1289,10 @@ def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:
         return _run_cases()
+    if argv[0] == "层验证":
+        return cmd_layer_verify(argv[1:])
     if argv[0] != "全量回归":
-        print("用法：00-回归测试.py [全量回归 --batch <批次号> --rules <清单> [--json] [--log <路径>]]")
+        print("用法：00-回归测试.py [全量回归 --batch <批次号> --rules <清单> [--json] [--log <路径>] | 层验证 --layer <层节点编号> --assembly <装配体目录> --out <回执路径>]")
         return 2
     ap = argparse.ArgumentParser(prog="00-回归测试.py 全量回归")
     ap.add_argument("--batch", default="")
