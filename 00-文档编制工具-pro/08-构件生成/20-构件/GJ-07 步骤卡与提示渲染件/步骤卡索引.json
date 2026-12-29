@@ -8,7 +8,7 @@
     },
     "step_table": {
       "path": "GJ-05 类型模板与配套件/02-步骤清单/00-作业指南/03-通用步骤表.json",
-      "sha256": "64c3712918bb40be59f2defb9afcce8c68ad64234beb43a8898296a99365f690"
+      "sha256": "b683a1f999c6d5c57f64af6cfe5dfbedf06d4cac026985f9bf1ff2d49a8dff65"
     },
     "excerpts_dir": "GJ-04 判据参数与登记表/50-判据摘录/00-文档编制作业指南"
   },
@@ -24,7 +24,7 @@
       "criteria_ref": "6.1·1-1",
       "stop": "按等级停点",
       "card": "步骤卡/1-1.md",
-      "card_sha256": "3be86b61018d7f31f96dcae112d59e90774625adc2fe0942236590529ab5ec98"
+      "card_sha256": "d47bb4a719fd94fd0acc250c2b79d6ded4269c2d81ed66004c3783d1f800c5d5"
     },
     {
       "id": "1-2",
@@ -36,7 +36,7 @@
       "criteria_ref": "6.1·1-2",
       "stop": "按等级停点",
       "card": "步骤卡/1-2.md",
-      "card_sha256": "71feda31ce1e8ad463084eb73ebb84b2e193e782f26a6b8aafe091ad05d09b60"
+      "card_sha256": "14fdeab84071af0f4a42006c5590559600c247d943d2aeb44663755eb5b7b684"
     },
     {
       "id": "1-3",
@@ -48,7 +48,7 @@
       "criteria_ref": "6.1·1-3",
       "stop": "按等级停点",
       "card": "步骤卡/1-3.md",
-      "card_sha256": "43b9a0ba9b1ab5ef84b48842d6d654816d3219dcfa3a557d94bec383febe0000"
+      "card_sha256": "d1b32829e5f9455d1a46750b39b3213794fc089f7598aaf235dd7e94691a233a"
     },
     {
       "id": "1-4",
@@ -60,7 +60,7 @@
       "criteria_ref": "6.1·1-4",
       "stop": "按等级停点",
       "card": "步骤卡/1-4.md",
-      "card_sha256": "c3f29d9190e97009404d762b0445c09a8ef2875c18ab7c003c277c3a6d80032e"
+      "card_sha256": "b4aed4776777b13640b78ff19b6136b24efd7559f4c6da20bf5157a3bfda5049"
     },
     {
       "id": "1-5",
@@ -72,7 +72,7 @@
       "criteria_ref": "6.1·1-5",
       "stop": "按等级停点",
       "card": "步骤卡/1-5.md",
-      "card_sha256": "1dcdbbc561ede98bc1f1eadb8424feecfce2aa2fa7a1082ed8eb0a2e3ff5af99"
+      "card_sha256": "a6f6b987826380abebd6f9529e925ffa45acdf9d75156452e96b6e86fc6cf24e"
     },
     {
       "id": "1-6",
@@ -84,7 +84,7 @@
       "criteria_ref": "6.1·1-6",
       "stop": "按等级停点",
       "card": "步骤卡/1-6.md",
-      "card_sha256": "70300d927ab2273f2d1085ad1ff7640e244804585524268b21832f7a4ba9d7ed"
+      "card_sha256": "d61374e18965b9fbfd816a4c65eb5a48a2e0857f17128aca4fec880fe71efeab"
     },
     {
       "id": "1-7",
@@ -96,7 +96,7 @@
       "criteria_ref": "6.1·1-7",
       "stop": "按等级停点",
       "card": "步骤卡/1-7.md",
-      "card_sha256": "a7c0007d16528f3481c86019e155eda5b104c96d848b4b8f48f8bfe16d7cc0c9"
+      "card_sha256": "2bd6141fdb6ae5ff920b0b2bbafe9e216e79cf14b0f21ecb0660c828d1205ec2"
     },
     {
       "id": "1-8",
@@ -108,7 +108,7 @@
       "criteria_ref": "6.1·1-8",
       "stop": "按等级停点",
       "card": "步骤卡/1-8.md",
-      "card_sha256": "2229585ffb6dd54cede58db7c81c42c7fd3726008b61eacc657dd9d8743f5755"
+      "card_sha256": "484ff3ca4d8cd474e7d90a087e5ac454be74f61e3a6d9948c6f975e3ac4c5989"
     },
     {
       "id": "1-9",
@@ -120,7 +120,7 @@
       "criteria_ref": "6.1·1-9",
       "stop": "按等级停点",
       "card": "步骤卡/1-9.md",
-      "card_sha256": "84f5694b1077eceaf87d387af6a8e2a732c4610a3b16a0e9dd5a38c3f7c2ca2c"
+      "card_sha256": "83301b88c27416f6f2e3aa10319320cbe7f34850a50933dd5e047604453a8525"
     },
     {
       "id": "2-1",
@@ -132,7 +132,7 @@
       "criteria_ref": "6.2·2-1",
       "stop": "按等级停点",
       "card": "步骤卡/2-1.md",
-      "card_sha256": "663f4b4874959da6821bbffa30a0a58173cacc09b0ad55aecc14ab428a71c120"
+      "card_sha256": "21ebea8262118b61bb1885b04b6061c51c54e9d9c97fc285bd0a3ede6ed44e10"
     },
     {
       "id": "2-2",
@@ -144,7 +144,7 @@
       "criteria_ref": "6.2·2-2",
       "stop": "按等级停点",
       "card": "步骤卡/2-2.md",
-      "card_sha256": "4453a82fcf5fb2b5c5ce31b47512cedc544141916121491c2ff98784de8b6774"
+      "card_sha256": "118ff3b00601d83ef64cf51977ea7a6efe69cfaa7541c8c290bbcb4f15b9cac8"
     },
     {
       "id": "2-3",
@@ -156,7 +156,7 @@
       "criteria_ref": "6.2·2-3",
       "stop": "按等级停点",
       "card": "步骤卡/2-3.md",
-      "card_sha256": "b15e69c6da99862a31aa2e79dbba55d2873ee17a6f2b327b97f7a389120abf71"
+      "card_sha256": "9c2649af991e1db4a508bd211e9622ce9927ba40513506d8140c2cc677082b67"
     },
     {
       "id": "2-4",
@@ -168,7 +168,7 @@
       "criteria_ref": "6.2·2-4",
       "stop": "按等级停点",
       "card": "步骤卡/2-4.md",
-      "card_sha256": "fbf0f915e52943b76b4fbe11e134281ae4e834106acc22d90647d703e9d801d0"
+      "card_sha256": "4296f3218ea02190a6ef07ee684951f003fe33a4abfe0b0da937f11275912331"
     },
     {
       "id": "3-1",
@@ -180,7 +180,7 @@
       "criteria_ref": "6.3·3-1",
       "stop": "按等级停点",
       "card": "步骤卡/3-1.md",
-      "card_sha256": "8702062b967dd0aafbcb905a163947b91dfe5de8650b76873da3bb42fd44dd14"
+      "card_sha256": "0b998593ec4211d81dd4aae71b4f36cbbdbda9d7ef019782e91cf8c57a4424d8"
     },
     {
       "id": "3-2",
@@ -192,7 +192,7 @@
       "criteria_ref": "6.3·3-2",
       "stop": "按等级停点",
       "card": "步骤卡/3-2.md",
-      "card_sha256": "6a93c0d43a24e2a3d25e505f9c4010d55dee7b108f3a40e857c926d3c31f8a10"
+      "card_sha256": "8601dff9e7f423c3ad48bed986b5ccd3597de3792add06520704825ef6d2f871"
     },
     {
       "id": "3-3",
@@ -204,7 +204,7 @@
       "criteria_ref": "6.3·3-3",
       "stop": "按等级停点",
       "card": "步骤卡/3-3.md",
-      "card_sha256": "f4c91b38221954ae2b2b1a4a9e5e3b970554b2f4606ac93c49ca9711388df287"
+      "card_sha256": "1ab66ade19e89a31de94f9c4f77faf2182ea34cc017a475cadf583437ab3dad3"
     },
     {
       "id": "3-4",
@@ -216,7 +216,7 @@
       "criteria_ref": "6.3·3-4",
       "stop": "按等级停点",
       "card": "步骤卡/3-4.md",
-      "card_sha256": "25e0256820892a5aee6c5bbc2af963b8e63c6d535fc13564e52ff6c07119fc2b"
+      "card_sha256": "c07a1069cd20c0684d9997fd502725470e454a9848c5a4f912f71de0244f4722"
     },
     {
       "id": "3-5",
@@ -228,7 +228,7 @@
       "criteria_ref": "6.3·3-5",
       "stop": "按等级停点",
       "card": "步骤卡/3-5.md",
-      "card_sha256": "dcca892f07a128fabe042b9c6b7a3866cc457f1659ae6770752d7646a956ea61"
+      "card_sha256": "689621bbeaeed69ec7114c8b838e0de9c268f389d29c1c28bc00598d552e3c08"
     },
     {
       "id": "4-1",
@@ -240,7 +240,7 @@
       "criteria_ref": "6.4·4-1",
       "stop": "按等级停点",
       "card": "步骤卡/4-1.md",
-      "card_sha256": "65cb720819fe4303fe4f94d18db7d4550b815090577ae110b0f353e360a56656"
+      "card_sha256": "45ebd2086b34da8e694649ddff2181420490ce790e17e1e72025ed6d83db7234"
     },
     {
       "id": "4-2",
@@ -252,7 +252,7 @@
       "criteria_ref": "6.4·4-2",
       "stop": "按等级停点",
       "card": "步骤卡/4-2.md",
-      "card_sha256": "1ac448b82fa807986c2f5df4e6309f8066d027cb364afce7fd97f940b7566326"
+      "card_sha256": "ed1ce61df6d71dc186051216a7239f767e2fd3977a5fd090d480498b311ecf53"
     },
     {
       "id": "4-3",
@@ -264,7 +264,7 @@
       "criteria_ref": "6.4·4-3",
       "stop": "按等级停点",
       "card": "步骤卡/4-3.md",
-      "card_sha256": "c1d3040ce5ae594d789ab5f75da4f4fe40571a5ff9946a8c0ffe02426b42a168"
+      "card_sha256": "2893d54364f087ce0d22856bd3c2fbc4bf63a126673c8aac1cce1182aedeee72"
     },
     {
       "id": "4-4",
@@ -276,7 +276,7 @@
       "criteria_ref": "6.4·4-4",
       "stop": "按等级停点",
       "card": "步骤卡/4-4.md",
-      "card_sha256": "4f3e10a42df7d92ee634aa178c67b1759f9a6c7cce565abb418ef4dfb0612de5"
+      "card_sha256": "b3a5c9db3fc5a137f5eacda5e9774ca0b2eff97b7c90b0f209562f2f48356ecb"
     },
     {
       "id": "4-5",
@@ -288,7 +288,7 @@
       "criteria_ref": "6.4·4-5",
       "stop": "按等级停点",
       "card": "步骤卡/4-5.md",
-      "card_sha256": "7d0808913a514fac896098dd8858397395f5991ebfb66e94dbc65227d1b3cb22"
+      "card_sha256": "c5e26337ddcd0d2c93011da231494df255eede51e63af717575be30dff1dba30"
     },
     {
       "id": "4-6",
@@ -300,7 +300,7 @@
       "criteria_ref": "6.4·4-6",
       "stop": "按等级停点",
       "card": "步骤卡/4-6.md",
-      "card_sha256": "ddbcb322bb1e72e564ad0eb49badac21767fd76d5f4fb0b3b31bd6579c90ef35"
+      "card_sha256": "a799a67c4c9e2d0be04e308f82bafb62b0aec169163ed187bb13de89477565eb"
     },
     {
       "id": "4-7",
@@ -312,7 +312,7 @@
       "criteria_ref": "6.4·4-7",
       "stop": "按等级停点",
       "card": "步骤卡/4-7.md",
-      "card_sha256": "9b8938160fa233b0c96b0df62ed1de0160b44a66d848a3f57807521f9a0ec08b"
+      "card_sha256": "0c5ff3c51f8bf129c2a143cdc1bb3e86f321ba2813699c0354f41d8a9a6a8c0c"
     },
     {
       "id": "5-1",
@@ -324,7 +324,7 @@
       "criteria_ref": "6.5·5-1",
       "stop": "按等级停点",
       "card": "步骤卡/5-1.md",
-      "card_sha256": "57b78a60cb8cd6625fe757fe50995ad8b7f84b6276a81670657bcfbdd7875d3a"
+      "card_sha256": "1b5cb38b19b000db17dddd3381cbec8a3cdb5002bf6cebd612ff21cc949535eb"
     },
     {
       "id": "5-2",
@@ -336,7 +336,7 @@
       "criteria_ref": "6.5·5-2",
       "stop": "按等级停点",
       "card": "步骤卡/5-2.md",
-      "card_sha256": "618aca7f081ec95ad64b4e620e867a5a09dab372b4acd705bdd75f325a783271"
+      "card_sha256": "5a3c8733f95acffc8c572cb9be820fc5fb0bbdd1ad5775bc63b492396f24fe0c"
     },
     {
       "id": "5-3",
@@ -348,7 +348,7 @@
       "criteria_ref": "6.5·5-3",
       "stop": "按等级停点",
       "card": "步骤卡/5-3.md",
-      "card_sha256": "bf27a7d7d2fc76bfd2eca2a87a74e92255ef188f7fb8f5e365f42387882f57b8"
+      "card_sha256": "f3a5635b5888728f2874174ba38eeec91e236dab7fe9aaa5770778dbbe522a7f"
     },
     {
       "id": "5-4",
@@ -360,7 +360,7 @@
       "criteria_ref": "6.5·5-4",
       "stop": "按等级停点",
       "card": "步骤卡/5-4.md",
-      "card_sha256": "deaddd8cb2abc6fca12307cb846154de878a620fe17a62d8f2afdb2054347ded"
+      "card_sha256": "b4bc979459f239f387568c9d9a6bec81a256a34fbabf60ca51b20e091cc0209b"
     },
     {
       "id": "5-5",
@@ -372,7 +372,7 @@
       "criteria_ref": "6.5·5-5",
       "stop": "按等级停点",
       "card": "步骤卡/5-5.md",
-      "card_sha256": "99480a89ff4ca208bf6b744fd531a842bb5c88fef190add43092a561421b878a"
+      "card_sha256": "3ac9446bcf0d7b95ca4978f5223257b3ee8a51ef756be846cbcd654bac0d7f38"
     },
     {
       "id": "5-6",
@@ -384,7 +384,7 @@
       "criteria_ref": "6.5·5-6",
       "stop": "按等级停点",
       "card": "步骤卡/5-6.md",
-      "card_sha256": "3b16fce727aa1513d0565aebc0749ceaa40437a6312db961506771ac1ff4ae75"
+      "card_sha256": "6990682564656aae895c4b8f411638f84778c6c64e906233ec62af59e0c4f66e"
     },
     {
       "id": "5-7",
@@ -396,7 +396,7 @@
       "criteria_ref": "6.5·5-7",
       "stop": "按等级停点",
       "card": "步骤卡/5-7.md",
-      "card_sha256": "257d69e3d729c71f2817836493ab8cd51b77b3ca12c4702925c8109fca9c0098"
+      "card_sha256": "d6de97468cd0277e9a0d31f36b651ae5c5e7ffba01da3f7a0e1df6166e77e02d"
     },
     {
       "id": "5-8",
@@ -408,7 +408,7 @@
       "criteria_ref": "6.5·5-8",
       "stop": "按等级停点",
       "card": "步骤卡/5-8.md",
-      "card_sha256": "941ddfc18dab5a2434707024264906c29416201142f0c1f573e9cbf519ae600a"
+      "card_sha256": "d5e4af437e51f7aa667f2c9088e71cd3228e5555fb38c264f30c7e5badd811ac"
     },
     {
       "id": "6-1",
@@ -420,7 +420,7 @@
       "criteria_ref": "6.6·6-1",
       "stop": "按等级停点",
       "card": "步骤卡/6-1.md",
-      "card_sha256": "ce399fff7e0fb671a55136ebf1d96360ba057c6420f39eb0196b4f9ec4a9f1ca"
+      "card_sha256": "7a4fb93cef7b40e86887018f59021044431f71afd8f67fcbf1628e41c0161436"
     },
     {
       "id": "6-2",
@@ -432,7 +432,7 @@
       "criteria_ref": "6.6·6-2",
       "stop": "按等级停点",
       "card": "步骤卡/6-2.md",
-      "card_sha256": "a14a74c578532e6f07f42ed73e89c6d51d19995c6e31e215c5cf5b01029e48fc"
+      "card_sha256": "4c5f46662be1a565a4672ada8af4d15b314cbb45108222346b631f6355a350fe"
     },
     {
       "id": "6-3",
@@ -444,7 +444,7 @@
       "criteria_ref": "6.6·6-3",
       "stop": "按等级停点",
       "card": "步骤卡/6-3.md",
-      "card_sha256": "2b376cc86d4493d4d00dfbe536dc3489481a36dcf3f48f72082e711753d56bb9"
+      "card_sha256": "1f0f05814c0b5d7ffd41d8ffc61577237be1192bd49aeb899879bcb51b162636"
     },
     {
       "id": "6-4",
@@ -456,7 +456,7 @@
       "criteria_ref": "6.6·6-4",
       "stop": "按等级停点",
       "card": "步骤卡/6-4.md",
-      "card_sha256": "c91ec21e42af958ca47aa1b9936c6c9af3c77d87638fa8d50948126d1bc80a75"
+      "card_sha256": "1c6c7553d013dca032cafd75af95ff68f9be6a142c94c9e7a0efcbb4ec2a29f0"
     },
     {
       "id": "6-5",
@@ -468,7 +468,7 @@
       "criteria_ref": "6.6·6-5",
       "stop": "按等级停点",
       "card": "步骤卡/6-5.md",
-      "card_sha256": "8084d2f34cd391fca8eccf746a41bb97267af7901f7718818817ee848d1327fc"
+      "card_sha256": "d75a618d590013998b13c41ab0ffc5ca977dc50a8d1bbdb8674a51541ea3ba19"
     },
     {
       "id": "6-6",
@@ -480,7 +480,7 @@
       "criteria_ref": "6.6·6-6",
       "stop": "按等级停点",
       "card": "步骤卡/6-6.md",
-      "card_sha256": "085ccd622eeca2c9e67989178091678055b828e5786395fc23cbff4e94ee91d1"
+      "card_sha256": "5c26109891570d17761012c6e96e7c36817dad9c97d45c95ad0211d970b5c09e"
     },
     {
       "id": "6-7",
@@ -492,7 +492,7 @@
       "criteria_ref": "6.6·6-7",
       "stop": "按等级停点",
       "card": "步骤卡/6-7.md",
-      "card_sha256": "a6edf745778d9ecca7f7a4609da9fe2e1547b62d69fba30d29555fe9aac4ec67"
+      "card_sha256": "70a6d497b7b287d32f7eea2d27a53335c8914d93ba52715c47454cf0635ac9b6"
     },
     {
       "id": "6-8",
@@ -504,7 +504,7 @@
       "criteria_ref": "6.6·6-8",
       "stop": "按等级停点",
       "card": "步骤卡/6-8.md",
-      "card_sha256": "1e439d28eb916f345ce3835bc943060d99a0537b88d3210781be79379d72bd52"
+      "card_sha256": "2b4830d68cf94f916070ff5b3e1fbf2e2c4dd036759738038362c555bd410935"
     },
     {
       "id": "6-9",
@@ -516,7 +516,7 @@
       "criteria_ref": "6.6·6-9",
       "stop": "按等级停点",
       "card": "步骤卡/6-9.md",
-      "card_sha256": "6c4c21095392c7849f68d5a1871401fa3251005bbfc2e82f17d0d141a3bd9e22"
+      "card_sha256": "65bcc63ac26551e9ad48381d56f28719d3b3bf0e4c04d1ca0861691f272f034a"
     },
     {
       "id": "7-1",
@@ -528,7 +528,7 @@
       "criteria_ref": "6.7·7-1",
       "stop": "按等级停点",
       "card": "步骤卡/7-1.md",
-      "card_sha256": "c79baa3002cdb9479c72945c17f66f00f6c8be56e702f71c8bd40b67c5439a71"
+      "card_sha256": "1ab463eccc6feb311f8e47467c9781fcf204057781714b143c9fbcded6ea4fa6"
     },
     {
       "id": "7-2",
@@ -540,7 +540,7 @@
       "criteria_ref": "6.7·7-2",
       "stop": "按等级停点",
       "card": "步骤卡/7-2.md",
-      "card_sha256": "9922f6057664f76cf634776dd142cd4105f5e95dc38e981cb4d52f74ecb705a4"
+      "card_sha256": "2b85e722e079271148e9c1e4719d1bdec00d0f7b83bb969282251c6c4c1f7aa6"
     },
     {
       "id": "7-3",
@@ -552,7 +552,7 @@
       "criteria_ref": "6.7·7-3",
       "stop": "按等级停点",
       "card": "步骤卡/7-3.md",
-      "card_sha256": "7f04f77c675a08990fcf012e16c900bca86bdf3eb26060f378428a4c05c32b30"
+      "card_sha256": "728a5e0450b6991714f9bce9caf69846b0e82eaaaed64621c099830ad528e0da"
     },
     {
       "id": "7-4",
@@ -564,7 +564,7 @@
       "criteria_ref": "6.7·7-4",
       "stop": "按等级停点",
       "card": "步骤卡/7-4.md",
-      "card_sha256": "e5eaa2cdbde46dc55826eb86c7ad2a3e3c570e8717bab18daaaeea77731f97a4"
+      "card_sha256": "c2d5d94e5f05939620611fb08134318972ad3d016596fc43615e03501c83a104"
     }
   ]
 }

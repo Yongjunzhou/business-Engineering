@@ -21,6 +21,13 @@ EXCERPT_DIR = path_of("excerpts.dir")
 INDEX_FILE = path_of("excerpts.index")
 CATALOG_FILE = path_of("excerpts.catalog")
 INTERNAL_PREFIX = "00-文档编制工具/05-实现方案/"
+NEW_COMPONENT_PREFIX = "00-文档编制工具-pro/08-构件生成/20-构件/"
+EXCERPTED_PREFIXES = (
+    "00-文档编制工具/02-系统需求/",
+    "00-文档编制工具/04-概要设计/",
+    NEW_COMPONENT_PREFIX + "GJ-01 作业指南文本/",
+    NEW_COMPONENT_PREFIX + "GJ-02 文档内容规定文本/",
+)
 
 
 def _sha8(path: Path) -> str:
@@ -108,7 +115,9 @@ def lookup_block(source_rel: str, start: int, end: int,
 
 
 def _is_internal(rel: str) -> bool:
-    return rel.startswith(INTERNAL_PREFIX)
+    if rel.startswith(EXCERPTED_PREFIXES):
+        return False
+    return rel.startswith((INTERNAL_PREFIX, NEW_COMPONENT_PREFIX, "20-判据资料/"))
 
 
 def resolve_entry(entry: dict, index: dict | None = None) -> dict:

@@ -1,6 +1,6 @@
 {
   "guide": {
-    "path": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md",
+    "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md",
     "fp": "9c6aae88",
     "lines": 188,
     "section_anchor": "b9a86e4e"
@@ -8,7 +8,7 @@
   "profile": "doc-authoring",
   "mode": "base",
   "model_version": "4.0",
-  "confirmed_at": "2026-12-22T12:20:25",
+  "confirmed_at": "2026-12-29T21:42:54",
   "confirmed_by": "用户",
   "kind": "类型来源清单",
   "count": 13,
@@ -48,9 +48,9 @@
       "split": "按特征",
       "work_dir": "步1-1",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步1-3",
@@ -87,9 +87,9 @@
       "split": "按特征",
       "work_dir": "步1-3",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步1-5",
@@ -126,9 +126,9 @@
       "split": "按特征",
       "work_dir": "步1-5",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步1-6",
@@ -163,9 +163,9 @@
       "split": "按特征",
       "work_dir": "步1-6",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步2-2",
@@ -202,9 +202,9 @@
       "split": "按特征",
       "work_dir": "步2-2",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步2-5",
@@ -242,9 +242,9 @@
       "split": "按特征",
       "work_dir": "步2-5",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步3-1",
@@ -281,9 +281,9 @@
       "split": "按特征",
       "work_dir": "步3-1",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步4-4",
@@ -323,9 +323,9 @@
       "split": "按特征",
       "work_dir": "步4-4",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步5-1",
@@ -363,9 +363,9 @@
       "split": "按特征",
       "work_dir": "步5-1",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步5-3",
@@ -404,9 +404,9 @@
       "split": "按特征",
       "work_dir": "步5-3",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步6-1",
@@ -444,9 +444,9 @@
       "split": "按特征",
       "work_dir": "步6-1",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步6-9",
@@ -484,9 +484,9 @@
       "split": "按特征",
       "work_dir": "步6-9",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
     },
     {
       "id": "步7-3",
@@ -524,9 +524,17 @@
       "split": "按特征",
       "work_dir": "步7-3",
       "gate": [
-        "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
+        "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
       ],
-      "source": "00-文档编制工具/05-实现方案/20-判据资料/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/14-方法概念解析/02-步骤表源.md"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "00-文档编制工具/04-概要设计/00-作业指南概要设计.md",
+      "fp": "ce02e243",
+      "lines": 825,
+      "purpose": "运行模型（模型 4.0）每步五阶段与过步条件（§3.2）"
     }
   ]
 }

@@ -15,16 +15,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from 依赖守卫 import 依赖缺失  # noqa: E402
-from 路径登记 import tool_rel  # noqa: E402
+from 路径登记 import path_of, tool_rel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
 TOOL_DIR = ROOT / "00-文档编制工具" / "05-实现方案"
-REGISTRY_REL = tool_rel("mapping.commands")
+REGISTRY_REL = path_of("mapping.commands")
 
 
 def load_registry(tool_dir: Path | None = None) -> dict:
-    tool = Path(tool_dir) if tool_dir else TOOL_DIR
-    p = tool / REGISTRY_REL
+    p = Path(tool_dir) / REGISTRY_REL if tool_dir and not Path(REGISTRY_REL).is_absolute() else Path(REGISTRY_REL)
     return json.loads(p.read_text(encoding="utf-8"))
 
 
@@ -37,8 +36,19 @@ def _usage(reg: dict, command: str) -> str:
             f"用法：{files.get(command, command)} <子命令> [参数...]")
 
 
+def _impl_path(tool: Path, impl_rel: str) -> Path:
+    p = Path(impl_rel)
+    if p.is_absolute():
+        return p
+    for base in (ROOT, tool, TOOL_DIR):
+        cand = base / p
+        if cand.is_file():
+            return cand
+    return ROOT / p
+
+
 def _run_impl(tool: Path, impl_rel: str, args: list[str]) -> int:
-    p = tool / impl_rel
+    p = _impl_path(tool, impl_rel)
     if not p.is_file():
         print(f"实现模块不存在：{p}", file=sys.stderr)
         return 2
@@ -72,6 +82,8 @@ def _run_impl(tool: Path, impl_rel: str, args: list[str]) -> int:
 def _resolve_tool(tool_dir: Path | None) -> Path:
     tool = Path(tool_dir) if tool_dir else TOOL_DIR
     try:
+        if Path(REGISTRY_REL).is_file():
+            return tool
         if (tool / REGISTRY_REL).is_file():
             return tool
     except Exception:

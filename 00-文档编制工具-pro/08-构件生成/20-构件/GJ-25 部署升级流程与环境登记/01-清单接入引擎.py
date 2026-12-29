@@ -41,7 +41,7 @@ from 判据摘录 import (  # noqa: E402
 
 
 GATE_DEFAULT = (
-    "python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/04-五查总跑.py "
+    "python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py "
     "总跑 {step_dir} --mode strict --profile {profile} --batch {batch}"
 )
 MUST_SPLIT = ("代理核对", "代理规程", "派三路", "冷读与对抗")
@@ -59,6 +59,9 @@ EXCERPT_TYPE_MANUALS = (
     "51-通用书稿章节规定.md", "52-架构师各章节规定.md",
 )
 EXCERPT_TYPE_KEYWORDS = ("框架表", "本类判据", "通用底线", "证据与度量", "特例与判例")
+NEW_COMPONENT_DIR = "00-文档编制工具-pro/08-构件生成/20-构件/"
+TYPE_MANUAL_DIR = NEW_COMPONENT_DIR + "GJ-02 文档内容规定文本/"
+GUIDE_TEXT_REL = NEW_COMPONENT_DIR + "GJ-01 作业指南文本/01-作业指南文本.md"
 
 
 def split_policy(name: str, action: str) -> str:
@@ -1610,10 +1613,12 @@ def _excerpt_source_blocks() -> list[dict]:
     items: list[dict] = []
 
     def add(source_rel: str, start: int, end: int, title: str, name: str):
+        stem = ("00-文档编制作业指南" if source_rel == EXCERPT_00_REL
+                else Path(source_rel).stem)
         items.append({
             "source": source_rel, "start": start, "end": end,
             "title": title, "name": name,
-            "id": f"{Path(source_rel).stem}/{name}",
+            "id": f"{stem}/{name}",
         })
 
     lines00 = read_text(ROOT / EXCERPT_00_REL).splitlines()
@@ -1646,7 +1651,7 @@ def _excerpt_source_blocks() -> list[dict]:
         lines07[rng[0] - 1].lstrip("# ").strip(), "3.2")
 
     for name in EXCERPT_TYPE_MANUALS:
-        rel = "00-文档编制工具/02-系统需求/" + name
+        rel = TYPE_MANUAL_DIR + name
         p = ROOT / rel
         if not p.is_file():
             raise ValueError(f"类型规定不存在：{rel}")
@@ -1713,8 +1718,12 @@ def _write_manual_catalog() -> int:
             if not m:
                 continue
             num, title = m.group(1), m.group(2)
+            rel_path = p.relative_to(ROOT).as_posix()
+            if layer == "02-系统需求":
+                rel_path = (GUIDE_TEXT_REL if p.name == "00-文档编制作业指南.md"
+                            else TYPE_MANUAL_DIR + p.name)
             items.append({"num": num, "title": title, "layer": layer,
-                          "path": p.relative_to(ROOT).as_posix(),
+                          "path": rel_path,
                           "name": f"{num} 号《{title}》"})
     data = {"schema": 1, "generated_at": datetime.now().isoformat(timespec="seconds"),
             "manuals": items}

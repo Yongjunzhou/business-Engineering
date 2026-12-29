@@ -26,7 +26,7 @@ for _d in ("GJ-36 公共底座程序",):
         sys.path.insert(0, str(_p))
 from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    ROOT, ensure_utf8, parse_tables, read_text, row_get, sha8,
+    ROOT, ensure_utf8, map_legacy_path, parse_tables, read_text, row_get, sha8,
 )
 from 判据摘录 import resolve_entries as resolve_excerpt_entries  # noqa: E402
 
@@ -50,7 +50,7 @@ def _rel(p: Path) -> str:
 
 
 def _resolve(raw: str) -> Path:
-    p = Path(str(raw or "").strip())
+    p = Path(map_legacy_path(str(raw or "").strip()))
     if p.is_absolute():
         return p
     if (ROOT / p).exists():
@@ -431,7 +431,7 @@ def _new_format_reading(manual_lines: list[str], manual_rel: str) -> list[dict]:
 
 def _general_bottom_reading():
     """通用规定的通用底线节；文件未落盘时返回 None。"""
-    p = ROOT / "00-文档编制工具" / "02-系统需求" / "09-通用文档内容规定.md"
+    p = ROOT / "00-文档编制工具-pro" / "08-构件生成" / "20-构件" / "GJ-02 文档内容规定文本" / "09-通用文档内容规定.md"
     if not p.is_file():
         return None
     lines = read_text(p).splitlines()

@@ -580,15 +580,67 @@ PROFILE_DEFAULTS = {
 PROFILE_FIELDS = tuple(PROFILE_DEFAULTS)
 
 
+LEGACY_REL_PREFIXES = (
+    ("20-判据资料/02-步骤清单", "steplist.dir"),
+    ("20-判据资料/01-参数与登记", "params.root"),
+    ("20-判据资料/03-规则集", "rules.rule_set_dir"),
+    ("20-判据资料/04-风格范例", "examples.dir"),
+    ("20-判据资料/05-类型模板", "templates.dir"),
+)
+
+
+def map_legacy_path(raw: str) -> str:
+    """把旧实现目录或 05-实现方案 相对前缀映射成现行构件仓库相对路径；无对应返回原值。"""
+    s = str(raw or "").strip().replace("\\", "/").lstrip("./")
+    pre = "00-文档编制工具/05-实现方案/20-判据资料/"
+    pairs = ((pre + "02-步骤清单", "steplist.dir"),
+             (pre + "01-参数与登记", "params.root"),
+             (pre + "03-规则集", "rules.rule_set_dir"),
+             (pre + "04-风格范例", "examples.dir"),
+             (pre + "05-类型模板", "templates.dir"))
+    for legacy, name in pairs:
+        if s == legacy or s.startswith(legacy + "/"):
+            tail = s[len(legacy):].lstrip("/")
+            try:
+                p = path_of(name)
+            except KeyError:
+                break
+            out = p.relative_to(ROOT).as_posix()
+            return f"{out}/{tail}" if tail else out
+    if s == "00-文档编制工具/02-系统需求/00-文档编制作业指南.md":
+        return rel_path("design.guide")
+    if s.startswith("00-文档编制工具/02-系统需求/"):
+        try:
+            base = path_of("design.manuals_dir").relative_to(ROOT).as_posix()
+        except KeyError:
+            return raw
+        return base + "/" + s[len("00-文档编制工具/02-系统需求/"):]
+    if s == "00-文档编制工具/01-相关方需求/01-文档编制路由说明.md":
+        try:
+            return rel_path("design.routing")
+        except KeyError:
+            return raw
+    return raw
+
+
 def resolve_tool_rel(raw: str) -> Path:
-    """把 05-实现方案 下的相对路径或仓库相对路径解析成绝对路径。"""
-    p = Path(str(raw or "").strip())
+    """把 05-实现方案 下的相对路径、旧相对前缀或仓库相对路径解析成绝对路径。"""
+    mapped = map_legacy_path(str(raw or ""))
+    p = Path(mapped)
     if p.is_absolute():
         return p
-    if ((TOOL_DIR / p).exists() or str(p).startswith(tool_rel("steplist.dir"))
-            or str(p).startswith(tool_rel("params.root"))):
-        return (TOOL_DIR / p).resolve()
-    return (ROOT / p).resolve()
+    s = str(p).replace("\\", "/").lstrip("./")
+    for legacy, name in LEGACY_REL_PREFIXES:
+        if s == legacy or s.startswith(legacy + "/"):
+            tail = s[len(legacy):].lstrip("/")
+            try:
+                base = path_of(name)
+            except KeyError:
+                break
+            return (base / tail).resolve() if tail else base.resolve()
+    if (ROOT / p).exists():
+        return (ROOT / p).resolve()
+    return (TOOL_DIR / p).resolve()
 
 
 def manifest_path_for_binding(binding: dict | str | Path, tool_dir: Path | None = None) -> Path:
@@ -600,15 +652,7 @@ def manifest_path_for_binding(binding: dict | str | Path, tool_dir: Path | None 
     d = str((data or {}).get("step_list_dir") or "").strip()
     if not d:
         raise ValueError("绑定缺 step_list_dir")
-    p = Path(d)
-    if p.is_absolute():
-        base = p
-    elif d.startswith(tool_rel("steplist.dir")) and tool_dir is not None:
-        base = Path(tool_dir) / p
-    elif d.startswith(tool_rel("steplist.dir")):
-        base = TOOL_DIR / p
-    else:
-        base = ROOT / p
+    base = resolve_tool_rel(d)
     return base / "03-执行清单.json"
 
 
@@ -1090,6 +1134,7 @@ def first_unpassed(steps: list[dict], progress: dict) -> dict | None:
 
 STEP_LIST_ALIASES = {
     "00-文档编制作业指南": "00-作业指南",
+    "01-作业指南文本": "00-作业指南",
     "10-报告编制手册规定": "10-报告手册",
     "11-通用研究报告规定": "11-研究报告",
     "12-产品数据规范规定": "12-产品数据规范",
@@ -1109,7 +1154,10 @@ def step_list_name(guide: Path) -> str:
 
 
 def step_list_dir(guide: Path, tool_dir: Path | None = None) -> Path:
-    return (tool_dir or TOOL_DIR) / tool_rel("steplist.dir") / step_list_name(guide)
+    base = path_of("steplist.dir")
+    if tool_dir is not None and not str(base).startswith(str(ROOT / "00-文档编制工具-pro")):
+        base = Path(tool_dir) / tool_rel("steplist.dir")
+    return base / step_list_name(guide)
 
 
 def manifest_path_for(guide: Path, tool_dir: Path | None = None) -> Path:
