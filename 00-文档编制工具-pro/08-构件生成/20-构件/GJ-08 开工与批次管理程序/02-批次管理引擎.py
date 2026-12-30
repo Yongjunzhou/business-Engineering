@@ -638,12 +638,15 @@ def _main_开工() -> int:
         print(f"步骤执行清单模型版本为 {model_version}；只办模型 4.0 现行清单")
         return 1
     step_views_info = 规则集视图.step_views(str(step["id"]))
+    readings = 公共底座.required_readings(
+        {"current_step": str(step["id"]), "task_root": str(task_root)}, manifest)
     card_text = render_step_card(
         step, f"{args.batch}-{step['id']}", nonce, now, read_grade(task_root),
         args.batch, args.work_dir or step.get("work_dir") or step["id"],
         args.agent or "主笔", args.output, "", step["id"], profile=profile,
         views=step_views_info,
-        policy_version=(公共底座.POLICY_VERSION))
+        policy_version=(公共底座.POLICY_VERSION),
+        readings=readings)
     work_item_id = f"{args.batch}-{step['id']}"
 
     segment_required = bool(profile.get("segment_auth_required"))
@@ -821,14 +824,15 @@ def card_header(args, step: dict, focus: str, nonce: str, now: str,
                 segment: dict, stop: dict, grade: str,
                 task_root: Path, model_version: str = "",
                 profile: dict | None = None,
-                policy_version: str = "") -> str:
+                policy_version: str = "",
+                readings: list | None = None) -> str:
     return render_step_card(
         step, focus, nonce, now, grade, args.batch,
         args.work_dir or step.get("work_dir") or args.step,
         args.agent or "主笔", args.output,
         getattr(args, "criteria", ""), args.step, profile=profile,
         views=规则集视图.step_views(str(args.step)),
-        policy_version=policy_version)
+        policy_version=policy_version, readings=readings)
 
 
 def _main_发卡() -> int:
@@ -1113,11 +1117,14 @@ def _main_发卡() -> int:
     card = step_dir / "路由卡.md"
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     step = step_by_id(manifest, args.step) or cursor or {}
+    readings = 公共底座.required_readings(
+        {"current_step": str(args.step), "task_root": str(task_root)}, manifest)
     card_text = card_header(args, step, focus, nonce, now, segment,
                             stop_info(step), str(old_state.get("grade") or ""),
                             task_root, str(old_state.get("model_version") or ""),
                             profile=prof,
-                            policy_version=str(old_state.get("quality_policy_version") or ""))
+                            policy_version=str(old_state.get("quality_policy_version") or ""),
+                            readings=readings)
 
     outs = concrete_outputs(args.output, task_root)
     for doc in outs:

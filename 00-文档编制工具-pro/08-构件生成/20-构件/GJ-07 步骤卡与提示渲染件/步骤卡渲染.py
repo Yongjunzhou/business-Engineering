@@ -85,6 +85,35 @@ def check_fields(text: str) -> list[str]:
     return [f for f in REQUIRED_FIELDS if f"| {f} |" not in text]
 
 
+def review_notice_text(grade: str = "", policy_version: str = "", step_id: str = "") -> str:
+    """按质量等级渲染路由卡审查预告：本阶段是否独立审查、脚本复核与第七阶段末质量审核。"""
+    try:
+        import 公共底座
+        pv = str(policy_version or "").strip()
+        st = {"model_version": "4.0", "quality_policy_version": pv,
+              "grade": str(grade or "").strip(), "current_step": str(step_id or "").strip()}
+        if pv and pv != 公共底座.POLICY_VERSION:
+            return "本阶段产出不设独立审查，按等级停点与审查办理。"
+        classes = 公共底座.stage_review_classes(st) if pv else []
+        script = 公共底座.script_review_required(st) if pv else False
+    except Exception:
+        return "本阶段产出不设独立审查，按等级停点与审查办理。"
+    if not classes:
+        head = ("本阶段产出不设阶段独立审查，将接受基于脚本的规则复核" if script
+                else "本阶段产出不设阶段独立审查")
+    elif classes == ["规则复核"]:
+        head = "本阶段产出将接受基于语义的规则复核"
+    elif classes == ["规则复核", "过程符合性审查"]:
+        head = "本阶段产出将接受基于语义的规则复核与过程质量审核两类独立审核"
+    else:
+        head = "本阶段产出将接受基于语义的规则复核、过程质量审核与文档质量审核三类独立审核"
+    parts = [head]
+    if script and "基于脚本的规则复核" not in head:
+        parts.append("另由主笔做基于脚本的规则复核")
+    parts.append("第七阶段末将做文档质量审核一轮")
+    return "；".join(parts)
+
+
 def render_step_card(step=None, focus: str = "", nonce: str = "", now: str = "",
                      grade: str = "", batch: str = "", work_dir: str = "",
                      agent: str = "主笔", output: str = "", criteria: str = "",
@@ -92,6 +121,7 @@ def render_step_card(step=None, focus: str = "", nonce: str = "", now: str = "",
                      views: list | None = None, policy_version: str = "",
                      entry: str = "", task_root: str = "", **kwargs) -> str:
     """按步骤编号渲染单张步骤卡；入口、档型与参数无匹配时停在入口并写运行台账。"""
+    readings = kwargs.pop("readings", None)
     if kwargs:
         bad = "、".join(sorted(kwargs))
         msg = (f"接口参数不符：{bad}；停在当前步骤；"
@@ -145,6 +175,32 @@ def render_step_card(step=None, focus: str = "", nonce: str = "", now: str = "",
         f"| 发卡时间 | {now or datetime.now().strftime('%Y-%m-%d %H:%M')} |",
         "",
     ]
+    lines += ["## 审查预告", "", review_notice_text(grade, policy_version, sid), ""]
+    if readings:
+        lines += ["## 必读依据清单", ""]
+        for r in readings:
+            s, e = r.get("start"), r.get("end")
+            rng = f" 行 {s}-{e}" if s is not None and e is not None else ""
+            purpose = f"：{r.get('purpose')}" if r.get("purpose") else ""
+            lines.append(f"- {r.get('kind', '依据')} `{r.get('path', '')}`{rng}{purpose}")
+        lines.append("")
+    vids: list[str] = []
+    for v in views or []:
+        vid = str(v.get("view_id") or v.get("id") or "").strip() if isinstance(v, dict) else str(v or "").strip()
+        if vid:
+            vids.append(vid)
+    if vids:
+        lines += ["## 本阶段执行单提示词（原文）", "",
+                  f"本阶段适用视图：{'、'.join(vids)}。", "",
+                  "主笔按各提示词块逐条做并填写执行单回执，落 执行单回执/<视图号>-回执.md。", ""]
+        try:
+            import 规则集视图
+            for vid in vids:
+                lines.append(规则集视图.render_prompt_block(str(vid)[:2], vid).rstrip())
+                lines.append("")
+        except Exception as exc:
+            lines.append(f"（提示词块渲染失败：{exc}）")
+            lines.append("")
     return "\n".join(lines)
 
 

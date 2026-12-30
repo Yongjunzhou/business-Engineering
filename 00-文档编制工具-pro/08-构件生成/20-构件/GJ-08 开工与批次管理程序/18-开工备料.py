@@ -461,8 +461,7 @@ def _main_备料() -> int:
             print("  - " + x)
     else:
         print("待填清单：无")
-    cmd = (ROOT / "00-文档编制工具" / "05-实现方案" / "10-运行程序" / "01-工作脚本"
-           / "01-命令入口" / "02-批次管理.py")
+    cmd = Path(__file__).resolve().parent / "02-批次管理.py"
     print("下一步：补齐待填项后运行")
     print(f"  python {_rel(cmd)} 拟案 --type {binding_id} --level {level} --doc {doc} "
           f"--task-root {_rel(root)} --batch {batch}")
