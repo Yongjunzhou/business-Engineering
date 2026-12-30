@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -30,8 +31,9 @@ from _钩子共用 import (  # noqa: E402
     active_state, deny_stderr as deny, is_under, marker_state,
     owner_session, read_payload, remember_prewrite, state_at,
 )
+from 路径登记 import path_of  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    EXEMPT_FILE, ROOT, atomic_write_text, exempted, execution_discipline_hash,
+    EXEMPT_FILE, ROOT, Ledger, atomic_write_text, exempted, execution_discipline_hash,
     find_process_doc, find_table, parse_tables, read_json_file,
     read_progress, read_text, red_cards_open as open_red_cards,
     resolve_location, row_get,
@@ -391,45 +393,65 @@ def write_gate_check(target: Path, st: dict, root: Path, state_path: Path | None
     return 0
 
 
+def _record_block(root: Path, target: Path, msg: str) -> int:
+    """拦截时把越界事件写入任务根运行台账，返回拒绝退出码 2。"""
+    try:
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        Ledger(Path(root) / "五查运行台账.jsonl").append({
+            "event": "write_blocked",
+            "role": "hook",
+            "target": str(target),
+            "reason": str(msg).splitlines()[0][:200] if str(msg).strip() else "",
+            "ts": now,
+            "ts_full": now,
+        })
+    except Exception:
+        pass
+    return deny(msg)
+
+
 def lock_check(target: Path, st: dict, state_path: Path | None = None,
                is_subagent: bool = False) -> int:
     root = Path(st["task_root"]).resolve()
+
+    def block(msg: str) -> int:
+        return _record_block(root, target, msg)
     step_dir = Path(st["step_dir"]).resolve()
     if open_red_cards(root):
-        return deny("有未闭合红牌；写入拒")
+        return block("有未闭合红牌；写入拒")
     if st.get("exec_hash") and execution_discipline_hash(st.get("model_version")) != str(st.get("exec_hash")):
-        return deny("实现方案文件哈希已变：冻结值不符，写入拒；停批等确认人")
+        return block("实现方案文件哈希已变：冻结值不符，写入拒；停批等确认人")
     if is_under(target, EXEC_DIR):
-        return deny("实现方案文件只读：作者会话不得改检查脚本、钩子或判据参数")
+        return block("实现方案文件只读：作者会话不得改检查脚本、钩子或判据参数")
     # 记忆写回不属于任务产出：工作批次活动期间也放行，待审查阶段另由首动作锁拦。
     if is_under(target, ROOT / ".claude" / "memory") or "claude-memory" in target.parts:
         return 0
     card_problem = 公共底座.early_write_card_problem(st, target)
     if card_problem:
-        return deny(card_problem)
+        return block(card_problem)
     rc = segment_integrity(root)
     if rc != 0:
         return rc
     ws = read_json_file(root / "工作项状态.json")
     if ws.get("work_items") and not ws.get("focus"):
-        return deny("没有焦点工作项；先聚焦或交接")
+        return block("没有焦点工作项；先聚焦或交接")
     if ws.get("focus"):
         rec = (ws.get("work_items") or {}).get(ws.get("focus")) or {}
         if rec.get("status") and rec.get("status") != "active":
-            return deny(f"工作项状态是 {rec.get('status')}；不能写")
+            return block(f"工作项状态是 {rec.get('status')}；不能写")
         if (rec.get("mode") == "审阅型"
                 and not (target.name.endswith("回执.md") or "回执" in target.parts)):
-            return deny("审阅型只读；只许写回执")
+            return block("审阅型只读；只许写回执")
         for d in root.iterdir():
             if (d.is_dir() and d.resolve() != step_dir
                     and (d / "路由卡.md").is_file() and is_under(target, d)):
                 if superseded(root, d.name, target):
                     continue
-                return deny(f"非焦点工作项：{d.name}；焦点是 {ws.get('focus')}")
+                return block(f"非焦点工作项：{d.name}；焦点是 {ws.get('focus')}")
     if target.name in PROTECTED:
-        return deny(f"受保护文件，不许直写：{target.name}")
+        return block(f"受保护文件，不许直写：{target.name}")
     if str(target) in allowed_outputs(st, root):
-        return deny("产出只许用 发布代理 正本 写：先写暂存稿，再发布。")
+        return block("产出只许用 发布代理 正本 写：先写暂存稿，再发布。")
     if exempted(target):
         rc = write_gate_check(target, st, root, state_path, step_dir, is_subagent)
         if rc != 0:
@@ -466,7 +488,7 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
     for d in root.iterdir():
         if d.is_dir() and is_under(target, d) and superseded(root, d.name, target):
             return 0
-    return deny(f"路径锁：当前步 {st.get('current_step')}，"
+    return block(f"路径锁：当前步 {st.get('current_step')}，"
                 f"只许写 {step_dir}、临时/ 与管理目录；"
                 f"要按次豁免，请确认人答同意、好、OK 或继续。")
 
@@ -539,6 +561,20 @@ def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -
 _OFFICIAL_ENTRY = re.compile(r"01-命令入口/(?:0[1-9]|1[01])-[^\s'\"]+\.py")
 
 
+def _official_entry(cmd: str) -> bool:
+    """官方命令入口：旧入口路径或 GJ-04 命令映射登记的命令入口文件。"""
+    if _OFFICIAL_ENTRY.search(cmd):
+        return True
+    try:
+        m = json.loads(read_text(path_of("mapping.commands")))
+        files = [str(v.get("file") or "").replace("\\", "/")
+                 for v in (m.get("commands") or {}).values()]
+    except Exception:
+        files = []
+    c = cmd.replace("\\", "/")
+    return any(f and f in c for f in files)
+
+
 def bash_write_gate(cmd: str, cwd: Path, sid: str) -> int:
     """活动批次全阶段：Bash 只放只读命令、官方命令入口与收尾提交的单个调用。"""
     _, st = active_state(anchor=cwd, session_id=sid, fallback_single=True)
@@ -552,7 +588,7 @@ def bash_write_gate(cmd: str, cwd: Path, sid: str) -> int:
     c = re.sub(r"\s*\d?>&\d+", "", c).strip()
     if not c:
         return 0
-    if _OFFICIAL_ENTRY.search(c):
+    if _official_entry(c):
         if not re.search(r"(?:;|&&|\|\||\||`|\$\(|>|<|\n)", c) and not re.search(r"\b(?:python3?|node)\s+(?:-c|-e)\b", c):
             return 0
         return deny("Bash 写入闸：官方命令入口调用不得串联其他命令或重定向；分条调用")

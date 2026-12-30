@@ -14,11 +14,16 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+import sys as _sys
 HERE = Path(__file__).resolve().parent
 SIB = HERE.parent
-GUIDE = SIB / "GJ-01 作业指南文本" / "01-作业指南文本.md"
-STEP_TABLE = SIB / "GJ-05 类型模板与配套件" / "02-步骤清单" / "00-作业指南" / "03-通用步骤表.json"
-EXCERPT_DIR = SIB / "GJ-04 判据参数与登记表" / "50-判据摘录" / "00-文档编制作业指南"
+_BASE = SIB / "GJ-36 公共底座程序"
+if str(_BASE) not in _sys.path:
+    _sys.path.insert(0, str(_BASE))
+from 路径登记 import path_of  # noqa: E402
+GUIDE = Path(path_of("design.guide"))
+STEP_TABLE = Path(path_of("steplist.general"))
+EXCERPT_DIR = Path(path_of("excerpts.dir")) / "00-文档编制作业指南"
 CN = {"1": "一", "2": "二", "3": "三", "4": "四", "5": "五", "6": "六", "7": "七"}
 CARD_DIR = HERE / "步骤卡"
 INDEX = HERE / "步骤卡索引.json"

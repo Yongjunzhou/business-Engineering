@@ -83,55 +83,9 @@ def grade_stop_gate(st: dict, data: dict) -> str:
                        exception="无", reason="停点已有实名确认", release="放行",
                        next_action="推下一步", evidence=ev)
         return ""
-    if str(st.get("model_version") or "") == "4.0":
-        return _grade_stop_gate_v4(st, data, manifest, cur)
-    step_dir = Path(str(st.get("step_dir") or ""))
-    step_dir.mkdir(parents=True, exist_ok=True)
-    nonce = str(st.get("stop_card_nonce") or uuid.uuid4().hex[:8])
-    now = datetime.now().strftime("%Y-%m-%d %H:%M")
-    is_final = cur == final_accept_step(manifest)
-    typ = "最终验收" if is_final else "中间停点"
-    sid = f"S-{cur}"
-    card = step_dir / "停点卡.md"
-    card.write_text(f"""# 停点卡 {sid}
-
-| 栏目 | 内容 |
-|---|---|
-| 停点号 | {sid} |
-| 位置 | 步 {cur} |
-| 类型 | {typ} |
-| 等级 | {st.get('grade', '')} |
-| 停点判定 | 停 |
-| 触发条件 | 本步产出齐并过关 |
-| 确认角色 | 确认人 |
-| 展示内容 | 本步产出与证据；结果件指纹 |
-| 记录落点 | 入口文件、确认事件、停点台账 |
-| 授权事件 | {"验收" if is_final else "关口"} |
-| nonce | {nonce} |
-| 发卡时间 | {now} |
-
-本卡只展示，不推进。确认人答后，用 02-批次管理.py 确认 登记：
-```bash
-python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/02-批次管理.py 确认 \\
-  --task-root {st.get("task_root", "")} --step-dir {step_dir} --confirmer <姓名> \\
-  --kind {"acceptance" if is_final else "gate"} --stop-id {sid} --nonce {nonce} \\
-  --artifact <结果件> --answer <原话>
-```
-""", encoding="utf-8")
-    st["card_kind"] = "停点卡"
-    st["stop_card_nonce"] = nonce
-    st["stop_waiting"] = True
-    stop_event(st["task_root"], "stop_card", work_item=st.get("work_item", ""),
-               session=str(data.get("session_id") or ""),
-               turn=int(st.get("turn_seq", 0)),
-               segment=str((st.get("segment") or {}).get("id") or ""),
-               start_step="", end_step=cur, cursor=cur, stop_judge="停",
-               exception="无", reason=f"{st.get('grade', '')}级停点，等确认人签",
-               release="阻断", next_action=f"等签 {sid}",
-               evidence=nonce)
-    return (f"步 {cur} 是{st.get('grade', '')}级{typ}，已发停点卡 {card}；"
-            f"等确认人签，未签不发下一卡。登记命令已写入停点卡。")
-
+    if str(st.get("model_version") or "") != "4.0":
+        return ""
+    return _grade_stop_gate_v4(st, data, manifest, cur)
 
 def _grade_stop_gate_v4(st: dict, data: dict, manifest: dict, cur: str) -> str:
     """模型 4.0 停点卡：带停点议单指针、议项数、轮次与停点状态，区分待答复、待处置与待签。"""

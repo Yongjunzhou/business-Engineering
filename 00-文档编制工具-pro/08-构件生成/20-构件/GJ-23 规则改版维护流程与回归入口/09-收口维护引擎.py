@@ -33,6 +33,7 @@ from 脚本底座 import (  # noqa: E402
 )
 from 核查共用 import cells_plain as _cells_plain, col_index as _col_index  # noqa: E402
 import 公共底座  # noqa: E402  # 经 IF-37 取 GJ-36 公共底座程序
+import 台账读写  # noqa: E402  # 过程记录与台账取 GJ-20 过程记录格式与台账结构
 
 REPO = Path(__file__).resolve().parents[4]
 
@@ -1199,8 +1200,7 @@ def _main_提交确认() -> int:
 
 
 DEFAULT_REG = path_of("rules.redline")
-DEFAULT_GUIDE = (REPO / "00-文档编制工具" / "05-实现方案" / "20-判据资料" / "03-规则集"
-                 / "05-规则集-检测与组织.md")
+DEFAULT_GUIDE = Path(path_of("rules.rule_set_dir")) / "05-规则集-检测与组织.md"
 DEFAULT_TEMPLATE_REG = path_of("templates.registry")
 DEFAULT_MAIN_GUIDE = path_of("excerpts.guide_appendix_d")
 STATUS = ("已覆盖", "未覆盖", "停用")
@@ -1867,10 +1867,18 @@ def step_rederive(args, out_dir: Path) -> tuple[bool, str]:
     return True, "派生件已重出"
 
 
-def step_fingerprints(args, out_dir: Path) -> tuple[bool, str]:
-    """第 2 步 指纹重算：逐件按 SHA-256 全值重算派生件指纹并落盘。"""
+def _file_sha256(p: Path) -> str:
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def step_fingerprints(args, out_dir: Path) -> tuple[bool, object]:
+    """第 2 步 指纹重算：逐件重算派生件指纹；已有指纹登记或规则改写的比对不符即列明细停步。"""
     raw_dir = str(getattr(args, "derive_dir", "") or "").strip()
-    d = Path(raw_dir) if raw_dir else (Path(__file__).resolve().parent.parent / "GJ-04 判据参数与登记表" / "50-判据摘录")
+    d = Path(raw_dir) if raw_dir else Path(path_of("excerpts.dir"))
     if not d.is_absolute():
         d = ROOT / d
     if not d.is_dir():
@@ -1880,17 +1888,43 @@ def step_fingerprints(args, out_dir: Path) -> tuple[bool, str]:
         return False, "派生件目录为空，指纹重算齐全率 0"
     out = {}
     for p in files:
-        h = hashlib.sha256()
-        with open(p, "rb") as fh:
-            for chunk in iter(lambda: fh.read(65536), b""):
-                h.update(chunk)
-        rel = p.relative_to(d).as_posix()
-        out[rel] = h.hexdigest()
-    (out_dir / "派生件指纹.json").write_text(
-        json.dumps({"目录": str(d), "件数": len(out), "指纹": out}, ensure_ascii=False, indent=2) + "\n",
-        encoding="utf-8")
+        out[p.relative_to(d).as_posix()] = _file_sha256(p)
+    rules = _改版_规则清单(getattr(args, "rules", "") or "")
+    rule_fps = {}
+    for r in rules:
+        rp = Path(r) if Path(r).is_absolute() else ROOT / r
+        if rp.is_file():
+            rule_fps[rp.name] = _file_sha256(rp)
+    fp_path = out_dir / "派生件指纹.json"
+    missing: list[str] = []
+    mismatch: list[str] = []
+    if fp_path.is_file():
+        try:
+            ex = json.loads(fp_path.read_text(encoding="utf-8"))
+        except Exception:
+            ex = {}
+        exf = ex.get("指纹") or {}
+        for k in sorted(exf):
+            if k not in out:
+                missing.append(f"派生件缺 {k}")
+            elif str(exf[k]) != out[k]:
+                mismatch.append(f"派生件 {k} 指纹不符：登记 {str(exf[k])[:8]} 现算 {out[k][:8]}")
+        for k in sorted(out):
+            if k not in exf:
+                mismatch.append(f"派生件新增未登记 {k}")
+        exr = ex.get("规则指纹") or {}
+        for k in sorted(exr):
+            if k not in rule_fps:
+                missing.append(f"规则清单缺 {k}")
+            elif str(exr[k]) != rule_fps[k]:
+                mismatch.append(f"规则 {k} 指纹不符：登记 {str(exr[k])[:8]} 现算 {rule_fps[k][:8]}")
+    if missing or mismatch:
+        return False, {"缺项清单": missing, "不一致明细": mismatch,
+                       "处置": "变异样例按未通过处理；停在 2 指纹重算，列出缺项或不一致明细"}
+    fp_path.write_text(
+        json.dumps({"目录": str(d), "件数": len(out), "指纹": out, "规则指纹": rule_fps},
+                   ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return True, f"重算 {len(out)} 件"
-
 
 def step_regression(batch: str, rules: list[str], args) -> tuple[bool, dict]:
     """第 3 步 全量回归：经 IF-39 调 GJ-34 回归入口，取项数、明细与日志路径。"""
@@ -1979,6 +2013,18 @@ def run_revision(args) -> int:
         ("4 登记更新", lambda: step_register(batch, out_dir)),
         ("5 交接交付物", lambda: step_handoff(batch, out_dir, record)),
     ]
+    ledger_path = out_dir / "运行台账.jsonl"
+
+    def log_step(name: str, ok: bool, detail_s: str) -> None:
+        try:
+            Ledger(ledger_path).append({
+                "event": "revision_step", "批次号": batch, "步骤": name,
+                "状态": "通过" if ok else "未通过", "明细": detail_s[:400],
+                "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            })
+        except Exception:
+            pass
+
     for name, fn in steps:
         ok, detail = fn()
         if isinstance(detail, dict):
@@ -1986,6 +2032,7 @@ def run_revision(args) -> int:
         else:
             detail_s = str(detail)
         record["步骤"].append({"步骤": name, "状态": "通过" if ok else "未通过", "明细": detail_s})
+        log_step(name, ok, detail_s)
         if not ok:
             record["状态"] = "停在 " + name
             save()
@@ -2027,6 +2074,41 @@ def _main_回归() -> int:
     return 0 if ok else 1
 
 
+def _route_command(script: Path, drop_first: str = "", extra_prefix: str = "") -> int:
+    """路由外壳：只转调目标构件命令入口，不重写实现。"""
+    if not script.is_file():
+        print(f"路由目标入口不在：{script}")
+        return 2
+    args = list(sys.argv[1:])
+    if drop_first and args and args[0] == drop_first:
+        args = args[1:]
+    if extra_prefix:
+        args = [extra_prefix] + args
+    r = run_process([sys.executable, str(script), *args], timeout=600)
+    out = (r.stdout or "")
+    if out:
+        print(out.rstrip())
+    err = (r.stderr or "").strip()
+    if err:
+        print(err, file=sys.stderr)
+    return int(r.returncode)
+
+
+def _main_收口批次() -> int:
+    """收口维护 批次：路由外壳，实际调用 GJ-08 开工与批次管理程序 02-批次管理.py。"""
+    return _route_command(_SIB / "GJ-08 开工与批次管理程序" / "02-批次管理.py", drop_first="批次")
+
+
+def _main_收口提交() -> int:
+    """收口维护 提交：路由外壳，实际调用 GJ-21 发布打包与推送核对程序 17-提交文档引擎.py。"""
+    return _route_command(_SIB / "GJ-21 发布打包与推送核对程序" / "17-提交文档引擎.py", extra_prefix="提交")
+
+
+def _main_收口证据查询() -> int:
+    """收口维护 证据查询：路由外壳，实际调用 GJ-22 证据查询命令与结果单模板 02-证据查询引擎.py。"""
+    return _route_command(_SIB / "GJ-22 证据查询命令与结果单模板" / "02-证据查询引擎.py")
+
+
 def main(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
@@ -2036,7 +2118,9 @@ def main(argv: list[str] | None = None) -> int:
         "规则对账": _main_规则对账,
         "追溯核对": _main_追溯核对,
         "守望核对": _main_守望核对,
-        "批次": (_main_门禁红牌, "prefix"),
+        "批次": _main_收口批次,
+        "提交": _main_收口提交,
+        "证据查询": _main_收口证据查询,
         "红牌": (_main_门禁红牌, "prefix"),
         "清理": _main_收口清理,
         "收尾核对": _main_收尾核对,

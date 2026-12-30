@@ -228,6 +228,12 @@ def _main_开工() -> int:
     guide = Path(args.guide)
     if not guide.is_absolute():
         guide = ROOT / guide
+    if not guide.is_file() and not guide.is_absolute():
+        pass
+    if not guide.is_file():
+        stem = Path(args.guide).stem
+        if stem in ("00-文档编制作业指南", "01-作业指南文本", "00-文档编制作业指南.md"):
+            guide = Path(path_of("design.guide"))
     frozen_guide = 判据摘录.source_record(guide)
     if not guide.is_file() and frozen_guide is None:
         print(f"指南不存在：{guide}")
@@ -307,11 +313,21 @@ def _main_开工() -> int:
             raw_manifest = cand_cwd if cand_cwd.is_file() else cand_root
         manifest_path = raw_manifest.resolve()
     elif binding_data is not None:
-        try:
-            manifest_path = manifest_path_for_binding(binding_data, TOOL_DIR)
-        except ValueError as exc:
-            print(str(exc))
-            return 2
+        local = Path(args.task_root).resolve() / "清单" / "执行清单.json"
+        manifest_path = None
+        if local.is_file():
+            try:
+                _ld = json.loads(local.read_text(encoding="utf-8"))
+            except Exception:
+                _ld = {}
+            if str(_ld.get("model_version") or "") != "4.0":
+                manifest_path = local
+        if manifest_path is None:
+            try:
+                manifest_path = manifest_path_for_binding(binding_data, TOOL_DIR)
+            except ValueError as exc:
+                print(str(exc))
+                return 2
     elif args.route_row == "其他":
         manifest_path = manifest_path_for(guide, TOOL_DIR)
     else:
@@ -430,8 +446,7 @@ def _main_开工() -> int:
         if not checklist_path.is_file():
             print(f"档型要求准入签认表，{checklist_path.name} 不在；第二至六条与第八条按未查，拒开工")
             return 1
-        tool71 = (ROOT / "00-文档编制工具" / "05-实现方案" / "10-运行程序" / "01-工作脚本"
-                  / "01-命令入口" / "01-清单接入.py")
+        tool71 = (_SIB / "GJ-25 部署升级流程与环境登记" / "01-清单接入.py")
         r71 = run_process(
             [sys.executable, str(tool71), "准入", "--frozen", "--guide", str(guide),
              "--manifest", str(manifest_path), "--checklist", str(checklist_path)],
@@ -489,14 +504,31 @@ def _main_开工() -> int:
             print("依据锁未过：\n" + "\n".join(probs))
             return 1
     state_file = task_root / "批次状态.json"
-    old_state = read_json_file(state_file)
+    if state_file.is_file():
+        try:
+            old_state = json.loads(state_file.read_text(encoding="utf-8"))
+            if not isinstance(old_state, dict):
+                raise ValueError("批次状态不是 JSON 对象")
+        except Exception as exc:
+            try:
+                Ledger(task_root / "开关台账.jsonl").append({
+                    "event": "state_corrupt", "error": str(exc)[:120],
+                    "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                })
+            except Exception:
+                pass
+            print(f"批次占用登记损坏：{state_file}（{exc}）；开工停步，占用登记保持原样")
+            return 2
+    else:
+        old_state = {}
     taken: list[str] = []
-    if old_state.get("active") and owner_session(old_state) != sid:
+    if (old_state.get("active") and owner_session(old_state) != sid
+            and str(old_state.get("batch") or "") != str(args.batch)):
         taken.append(
             f"任务根已有活动批次｜会话 {owner_session(old_state) or '无主'}｜"
             f"批次 {old_state.get('batch', '')}｜步 {old_state.get('current_step', '')}")
     for osp, ost in active_states(task_root):
-        oroot = Path(str(ost.get("task_root", ""))).resolve()
+        oroot = Path(str(ost.get("task_root") or osp.parent)).resolve()
         if not str(oroot) or oroot == task_root:
             continue
         if is_under(task_root, oroot) or is_under(oroot, task_root):
@@ -517,6 +549,14 @@ def _main_开工() -> int:
                          f"（批次 {rec.get('batch', '')}）占用")
     if taken:
         if not args.takeover:
+            try:
+                Ledger(task_root / "开关台账.jsonl").append({
+                    "event": "reject_write", "batch": args.batch, "session": sid,
+                    "conflicts": taken,
+                    "ts": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                })
+            except Exception:
+                pass
             print("任务根或文档已被占用：")
             for x in taken:
                 print("  - " + x)
@@ -826,8 +866,21 @@ def _main_发卡() -> int:
     state_path = task_root / "批次状态.json"
     old_state = read_json_file(state_path)
     sid = session_id()
+    if old_state and (old_state.get("released") or old_state.get("active") is False):
+        print("批次已释放或未激活；停写拦截，未授权不得继续写入或发卡")
+        try:
+            Ledger(task_root / "开关台账.jsonl").append({
+                "event": "blocked_after_release", "batch": args.batch,
+                "work_item": args.work_item or "", "session": sid,
+                "reason": "批次已释放后请求发卡", "release": "阻断", "next_action": "停批",
+                "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            })
+        except Exception:
+            pass
+        return 2
     old_owner = owner_session(old_state)
-    if old_state.get("active") and old_owner and old_owner != sid:
+    if (old_state.get("active") and old_owner and old_owner != sid
+            and str(old_state.get("batch") or "") != str(args.batch)):
         print(f"批次由另一会话持有：{old_owner}｜批次 {old_state.get('batch', '')}｜"
               f"步 {old_state.get('current_step', '')}；本会话不发卡。")
         return 2

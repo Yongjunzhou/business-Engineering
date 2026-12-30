@@ -55,6 +55,183 @@ def find_file(base: Path, name: str) -> Path:
     return hits[0] if hits else p
 
 
+def collect_receipts(base: Path) -> list[Path]:
+    """目录入参下探全部审查回执：先认审查回执子目录与带路次轮次的回执名。"""
+    d = Path(base)
+    if not d.is_dir():
+        return [d] if d.is_file() else []
+    hits: list[Path] = []
+    for p in sorted(d.rglob("*.md")):
+        if p.name.endswith(("审查回执.md", "审核回执.md")):
+            hits.append(p)
+    return hits
+
+
+def _receipt_elements(text: str) -> dict:
+    """回执五要素核对：审查范围、路次、发现项、必改项、审查结论与缺项清单。"""
+    pr = parse_receipt_text(text)
+    fields = pr.get("fields") or {}
+    missing: list[str] = []
+    if not str(fields.get("被审范围与输入行段") or "").strip():
+        missing.append("审查范围")
+    if not str(fields.get("路次") or "").strip():
+        missing.append("路次")
+    if "档位" not in text:
+        missing.append("发现项")
+    if "档位" not in text:
+        missing.append("必改项")
+    if not str(fields.get("结论") or "").strip():
+        missing.append("审查结论")
+    return {"fields": fields, "pr": pr, "missing": missing}
+
+
+def _find_doc_near(base: Path, stems: tuple[str, ...]) -> Path | None:
+    for d in [base, base.parent, base.parent.parent]:
+        if not d or not d.is_dir():
+            continue
+        for stem in stems:
+            for p in sorted(d.glob(f"{stem}*.md")):
+                return p
+    return None
+
+
+def _table_rows(path: Path) -> tuple[list[str], list[list[str]]]:
+    for t in parse_tables(read_text(path)):
+        hdr = [str(h).strip() for h in t["header"]]
+        rows = [[str(c).strip() for c in cells] for _, cells in t["rows"]]
+        if rows:
+            return hdr, rows
+    return [], []
+
+
+def _cell(hdr: list[str], cells: list[str], *names: str) -> str:
+    for name in names:
+        for i, h in enumerate(hdr):
+            if name in h:
+                return cells[i] if i < len(cells) else ""
+    return ""
+
+
+def _resolve_task_receipt(raw: str, base: Path, root: Path | None = None) -> Path | None:
+    p = Path(raw)
+    if p.is_absolute() and p.is_file():
+        return p
+    cands = [base / raw, base.parent / raw]
+    if root is not None:
+        cands.append(root / raw)
+    for c in cands:
+        if c.is_file():
+            return c
+    return None
+
+
+def verify_receipt(base: Path, task_root: str = "") -> dict:
+    """目录入参的汇总核对：回执齐全率、五要素缺项、必改闭环、套话与违规处置。"""
+    root = Path(task_root) if task_root else None
+    task_doc = _find_doc_near(base, ("审查任务记录",))
+    submitted: list[tuple[str, Path]] = []
+    pending_tasks: list[str] = []
+    if task_doc is not None:
+        hdr, trows = _table_rows(task_doc)
+        for r in trows:
+            tid = _cell(hdr, r, "任务编号", "编号")
+            status = _cell(hdr, r, "状态")
+            rpath = _cell(hdr, r, "回执路径")
+            if not tid:
+                continue
+            if "待重派" in status or "未交" in status:
+                pending_tasks.append(tid)
+                continue
+            if "已交" in status or "已交回" in status or not status:
+                rp = _resolve_task_receipt(rpath, base, root) if rpath else None
+                if rp is None:
+                    pending_tasks.append(tid)
+                else:
+                    submitted.append((tid, rp))
+    rows: list[dict] = []
+    missing_total = 0
+    cliché = 0
+    if submitted:
+        use_receipts = [rp for _, rp in submitted]
+    else:
+        use_receipts = collect_receipts(base)
+    for rp in use_receipts:
+        text = read_text(rp)
+        miss = _receipt_elements(text)["missing"]
+        missing_total += len(miss)
+        for t in parse_tables(text):
+            hdr = [str(h).strip() for h in t["header"]]
+            if not any("档位" in h for h in hdr):
+                continue
+            for _, cells in t["rows"]:
+                if not any(str(c).strip() for c in cells):
+                    continue
+                pcol = next((h for h in hdr if "问题" in h), "")
+                if pcol:
+                    pi = hdr.index(pcol)
+                    problem = cells[pi].strip() if pi < len(cells) else ""
+                else:
+                    problem = ""
+                if problem in ("合格", "表述欠佳", "无", "") or ("合格" in problem and len(problem) <= 4):
+                    cliché += 1
+        rows.append({"回执": rp.name, "缺项": "、".join(miss) or "无"})
+    n = len(use_receipts)
+    complete = sum(1 for r in rows if r["缺项"] == "无")
+    rate = round(complete * 100.0 / n, 1) if n else 100.0
+    # 必改项闭环率：读必改项登记表；无表时按必改行数判。
+    must_total = 0
+    closure = None
+    must_doc = _find_doc_near(base, ("必改项登记",))
+    if must_doc is not None:
+        mhdr, mrows = _table_rows(must_doc)
+        must_rows = [r for r in mrows if _cell(mhdr, r, "编号")]
+        must_total = len(must_rows)
+        closed = sum(1 for r in must_rows if "已清零" in _cell(mhdr, r, "状态") or "已闭" in _cell(mhdr, r, "状态"))
+        closure = round(closed * 100.0 / must_total, 1) if must_total else 100.0
+    else:
+        for rp in use_receipts:
+            pr = _receipt_elements(read_text(rp))["pr"]
+            must_total += int(pr.get("must_fix", 0) or 0)
+        closure = 100.0 if must_total == 0 else 0.0
+    # 违规事件平均处置时长：读违规事件台账表。
+    avg_dur = "违规事件 0 条，平均处置时长 不适用，≤1 个工作日成立"
+    dur_ok = True
+    vio_doc = _find_doc_near(base, ("违规事件台账",))
+    if vio_doc is not None:
+        vhdr, vrows = _table_rows(vio_doc)
+        mins: list[float] = []
+        for r in vrows:
+            raw = _cell(vhdr, r, "处置时长")
+            m = re.search(r"\d+(?:\.\d+)?", raw)
+            if m:
+                mins.append(float(m.group(0)))
+        if mins:
+            av = sum(mins) / len(mins)
+            dur_ok = av <= 480.0
+            avg_dur = (f"违规事件 {len(mins)} 条，平均处置时长 {av:.0f} 分钟"
+                       f"（{av / 60:.1f} 小时，≤1 个工作日 480 分钟{'成立' if dur_ok else '不成立'}）")
+    print("表1：审查回执汇总核对")
+    print("")
+    print("| 项目 | 内容 |")
+    print("|---|---|")
+    print(f"| 回执数 | {n} |")
+    if pending_tasks:
+        print(f"| 未交任务 | {len(pending_tasks)} 项（{'、'.join(pending_tasks)}，按未交处理） |")
+    print(f"| 回执要素 | 审查范围、路次、发现项、必改项、审查结论 5 项 |")
+    print(f"| 回执缺项数 | {missing_total} 项 |")
+    print(f"| 内容实质必改项闭环率 | {closure:.0f}%（必改项 {must_total} 项） |")
+    print(f"| 套话或复制段落数 | {cliché} 段 |")
+    print(f"| 审查回执齐全率 | {rate:.1f}% |")
+    print(f"| 违规事件平均处置时长 | {avg_dur} |")
+    for r in rows:
+        print(f"- {r['回执']}：缺项 {r['缺项']}")
+    ok = (missing_total == 0 and rate >= 100.0 and cliché == 0
+          and closure >= 100.0 and dur_ok)
+    return {"receipts": [str(r) for _, r in submitted] or [str(r) for r in use_receipts],
+            "missing": missing_total, "rate": rate, "closure": closure,
+            "cliche": cliché, "ok": ok}
+
+
 def find_dir(base: Path, name: str) -> Path:
     p = base / name
     if p.is_dir():
@@ -192,9 +369,18 @@ def _main_回执核对() -> int:
 
     target = Path(args.target)
     if target.is_dir():
-        receipt = find_file(target, "语义审查回执.md")
-        if not receipt.is_file():
-            receipt = find_file(target, "审查回执.md")
+        receipts = collect_receipts(target)
+        if len(receipts) != 1:
+            if not receipts:
+                print(f"回执不存在：{target / '审查回执'}")
+                return 1
+            res = verify_receipt(target, args.task_root)
+            if args.json:
+                print(json.dumps(res, ensure_ascii=False, indent=1))
+            if args.report:
+                return 0
+            return 0 if res.get("ok") else 1
+        receipt = receipts[0]
     else:
         receipt = target
     if not receipt.is_file():
@@ -2351,9 +2537,27 @@ def _main_台账核对() -> int:
     ap.add_argument("--report", action="store_true")
     args = ap.parse_args()
     import 检测补位
-    probs = 检测补位.ledger_findings_problems(Path(args.task_root), Path(args.step_dir))
+    root = Path(args.task_root)
+    step_dir = Path(args.step_dir)
+    probs = list(检测补位.ledger_findings_problems(root, step_dir))
+    missing_events: list[tuple[str, list[str]]] = []
+    for rp in collect_receipts(step_dir):
+        miss = _receipt_elements(read_text(rp))["missing"]
+        if miss:
+            missing_events.append((rp.name, miss))
+            probs.append(f"回执缺项按未交处理并重派：{rp.name} 缺 {'、'.join(miss)}")
+    for name, miss in missing_events:
+        try:
+            from 脚本底座 import Ledger
+            Ledger(root / "审查台账.jsonl").append({
+                "event": "receipt_missing", "step": step_dir.name, "receipt": name,
+                "missing": miss, "disposition": "按未交处理并重派",
+                "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            })
+        except Exception:
+            pass
     if not probs:
-        print(f"[PASS] 回执发现已入台账：{Path(args.step_dir).name}")
+        print(f"[PASS] 回执发现已入台账：{step_dir.name}")
     for x in probs:
         print(f"[FAIL] {x}")
     return 0 if (args.report or not probs) else 1

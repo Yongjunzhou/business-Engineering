@@ -11,11 +11,15 @@
     接收        按层核对构件与接口约定齐全，缺件写出清单退 1
     集成        按层把直接下级装成层装配体并写出集成记录
     核对        核对接口、文件落点与层间交接物一致，不通过项数 0 方过
-    待发布清单  写出本层待发布版本清单（八要素）
+    待发布清单  读层装配体的集成记录与层交接物，只取集成并核对通过的装配体，
+                写出本层待发布版本清单（八要素）；带确认或问题登记时按 IF-23 核验
     回执        接收层验证回执，放行退 0，退回或不合退 1
     逐层        按层顺序逐层办理四步到目标层，凭回执推进
 
-命令入口为 02-集成核对.py；新命令未入 GJ-04 命令映射，按挂账留集成或部署阶段登记。
+异常一律停步拦截并留集成记录与层记录：在层目录 集成记录.json 追加 异常记录，
+在 层交接物.json 写不通过项数、不通过明细与异常记录。
+命令入口为 02-集成核对.py；命令「集成核对」经 IF-37 由 GJ-04 02-命令映射.json 分发，
+六子命令为 接收、集成、核对、待发布清单、回执、逐层。
 """
 
 from __future__ import annotations
@@ -101,6 +105,11 @@ RECORD_NAMES = {
 LIST_ELEMENTS = ("版本号", "层节点编号", "层版本", "构件清单", "接口核对结论",
                  "文件落点", "登记日期", "确认人")
 RECEIPT_FIELDS = ("层节点编号", "层版本", "结论", "不通过项数", "不通过明细")
+EXCEPTION_KEY = "异常记录"
+DEFAULT_DST_DIR = "装配体"
+RECEIPT_STEP = "交测与回执"
+CONFIRM_FIELDS = ("确认人实名", "时刻", "确认标识", "答复", "结果件指纹")
+PROBLEM_FIELDS = ("受理编号", "处置原因", "处置结果")
 
 
 def _now() -> str:
@@ -110,6 +119,87 @@ def _now() -> str:
 def _p(raw: str) -> Path:
     p = Path(raw)
     return p if p.is_absolute() else ROOT / p
+
+
+def _resolve_dst(raw_manifest: str, dst_raw: str) -> Path | None:
+    """层目录的上级目录：给 --dst 用 --dst，未给取构件清单同目录下「装配体」。"""
+    if str(dst_raw or "").strip():
+        return _p(dst_raw)
+    raw_manifest = str(raw_manifest or "").strip()
+    if raw_manifest:
+        return _p(raw_manifest).parent / DEFAULT_DST_DIR
+    return None
+
+
+def _read_json(path: Path) -> dict:
+    if not path.is_file():
+        return {}
+    try:
+        d = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def _valid_record(rec) -> bool:
+    return (isinstance(rec, dict) and isinstance(rec.get("构件落点"), list)
+            and bool(rec.get("构件落点")))
+
+
+def _record_exception(dst: Path, layer: str, step: str, code: str, reason: str,
+                      detail: dict, handoff_fields: dict | None = None) -> tuple[str, str]:
+    """异常一律停步拦截并留集成记录与层记录。
+
+    在 dst/layer 的 集成记录.json 追加 异常记录 一条（无记录文件时建只含异常记录的记录），
+    在 层交接物.json 写不通过项数、不通过明细与异常记录。返回两文件路径。
+    """
+    layer_name = str(layer or "").strip() or "未知层"
+    layer_dir = dst / layer_name
+    lv = _layer_version(layer) if layer in LAYERS else ""
+    detail = detail if isinstance(detail, dict) else {"说明": detail}
+    detail_list: list[str] = []
+    for key in ("不通过明细", "缺件", "接口问题", "缺项清单"):
+        val = detail.get(key)
+        if isinstance(val, list):
+            detail_list.extend(str(x) for x in val if str(x).strip())
+    if not detail_list:
+        detail_list = [str(reason)]
+    entry = {
+        "时刻": _now(),
+        "步骤": step,
+        "错误码": code,
+        "层节点编号": layer,
+        "层版本": lv,
+        "停步层": layer,
+        "原因": str(reason),
+        "明细": detail,
+    }
+    try:
+        layer_dir.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        return "", ""
+    rec_path = layer_dir / RECORD_FILE
+    rec = _read_json(rec_path)
+    rec.setdefault("层节点编号", layer)
+    rec.setdefault("层版本", lv)
+    hist = rec.get(EXCEPTION_KEY)
+    rec[EXCEPTION_KEY] = (hist if isinstance(hist, list) else []) + [entry]
+    rec_path.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    handoff_path = layer_dir / HANDOFF_FILE
+    handoff = _read_json(handoff_path)
+    handoff.setdefault("层节点编号", layer)
+    handoff.setdefault("层版本", lv)
+    handoff.setdefault("交接物摘要", str(rec.get("交接物摘要") or ""))
+    if isinstance(handoff_fields, dict):
+        handoff.update(handoff_fields)
+    handoff.setdefault("层间交接物一致", False)
+    handoff["不通过项数"] = len(detail_list)
+    handoff["不通过明细"] = detail_list
+    h_hist = handoff.get(EXCEPTION_KEY)
+    handoff[EXCEPTION_KEY] = (h_hist if isinstance(h_hist, list) else []) + [entry]
+    handoff["时刻"] = _now()
+    handoff_path.write_text(json.dumps(handoff, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return str(rec_path), str(handoff_path)
 
 
 def _sha256(p: Path) -> str:
@@ -249,11 +339,22 @@ def _fail(code: str, error: str, layer: str = "") -> tuple[bool, dict, int]:
 
 
 def do_receive(raw_manifest: str, layer: str, dst: str = "") -> tuple[bool, dict, int]:
+    dstp = _resolve_dst(raw_manifest, dst)
     if layer not in LAYERS:
-        return _fail("layer", f"未知集成节点：{layer}")
+        out = {"ok": False, "code": "layer", "error": f"未知集成节点：{layer}",
+               "层节点编号": layer, "停步层": layer}
+        if dstp is not None:
+            rp, hp = _record_exception(dstp, layer, INTEGRATION_STEPS[0], "layer",
+                                       f"未知集成节点：{layer}", {"error": f"未知集成节点：{layer}"})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 2
     d, err = _load_manifest(raw_manifest)
     if d is None:
-        return _fail("manifest", err, layer)
+        out = {"ok": False, "code": "manifest", "error": err, "层节点编号": layer, "停步层": layer}
+        if dstp is not None:
+            rp, hp = _record_exception(dstp, layer, INTEGRATION_STEPS[0], "manifest", err, {"error": err})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 2
     base = _p(raw_manifest).parent
     comps = _resolve_components(d, base)
     missing: list[str] = []
@@ -269,9 +370,14 @@ def do_receive(raw_manifest: str, layer: str, dst: str = "") -> tuple[bool, dict
                 missing.extend(_missing_component_files(c))
     probs = _interfaces_problem(d, comps, layer)
     if missing or probs:
+        detail = {"缺件": missing, "接口问题": probs, "不通过明细": missing + probs}
         out = {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
                "步骤": INTEGRATION_STEPS[0], "停步层": layer,
                "缺件": missing, "接口问题": probs}
+        if dstp is not None:
+            rp, hp = _record_exception(dstp, layer, INTEGRATION_STEPS[0], "receive",
+                                       "接收构件与接口约定不通过：缺件或接口约定问题", detail)
+            out["集成记录"], out["层记录"] = rp, hp
         return False, out, 1
     out = {"ok": True, "层节点编号": layer, "层版本": _layer_version(layer),
            "步骤": INTEGRATION_STEPS[0], "构件数": len(_layer_members(layer)),
@@ -280,20 +386,34 @@ def do_receive(raw_manifest: str, layer: str, dst: str = "") -> tuple[bool, dict
 
 
 def do_assemble(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict, int]:
+    dst = _p(dst_raw) if str(dst_raw or "").strip() else None
     if layer not in LAYERS:
-        return _fail("layer", f"未知集成节点：{layer}")
+        out = {"ok": False, "code": "layer", "error": f"未知集成节点：{layer}",
+               "层节点编号": layer, "停步层": layer}
+        if dst is not None:
+            rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[0], "layer",
+                                       f"未知集成节点：{layer}", {"error": f"未知集成节点：{layer}"})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 2
     d, err = _load_manifest(raw_manifest)
     if d is None:
-        return _fail("manifest", err, layer)
+        out = {"ok": False, "code": "manifest", "error": err, "层节点编号": layer, "停步层": layer}
+        if dst is not None:
+            rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[1], "manifest", err, {"error": err})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 2
     base = _p(raw_manifest).parent
-    dst = _p(dst_raw)
     comps = _resolve_components(d, base)
     members = _layer_members(layer)
     if layer == "JZ-07":
         missing = _layer_dir_problems(dst, layer)
         if missing:
-            return False, {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
-                           "步骤": INTEGRATION_STEPS[0], "停步层": layer, "缺件": missing}, 1
+            out = {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
+                   "步骤": INTEGRATION_STEPS[0], "停步层": layer, "缺件": missing}
+            rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[0], "assemble",
+                                       "集成一版工具不通过：下层装配体缺失", {"缺件": missing, "不通过明细": missing})
+            out["集成记录"], out["层记录"] = rp, hp
+            return False, out, 1
         layer_dir = dst / layer
         placed: list[dict] = []
         try:
@@ -307,9 +427,12 @@ def do_assemble(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict
                 n = sum(1 for p in target.rglob("*") if p.is_file())
                 placed.append({"构件编号": sub, "落点": f"{sub}/", "文件数": n})
         except Exception as exc:
-            return False, {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
-                           "步骤": INTEGRATION_STEPS[1], "停步层": layer,
-                           "error": f"集成失败：{exc}"}, 1
+            out = {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
+                   "步骤": INTEGRATION_STEPS[1], "停步层": layer, "error": f"集成失败：{exc}"}
+            rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[1], "assemble",
+                                       "集成一版工具失败：复制失败", {"error": f"集成失败：{exc}"})
+            out["集成记录"], out["层记录"] = rp, hp
+            return False, out, 1
         digest, nfiles = _digest_roots([layer_dir / sub for sub in members])
     else:
         missing = []
@@ -320,8 +443,12 @@ def do_assemble(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict
             else:
                 missing.extend(_missing_component_files(c))
         if missing:
-            return False, {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
-                           "步骤": INTEGRATION_STEPS[0], "停步层": layer, "缺件": missing}, 1
+            out = {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
+                   "步骤": INTEGRATION_STEPS[0], "停步层": layer, "缺件": missing}
+            rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[0], "assemble",
+                                       "集成一版工具不通过：构件缺失", {"缺件": missing, "不通过明细": missing})
+            out["集成记录"], out["层记录"] = rp, hp
+            return False, out, 1
         layer_dir = dst / layer
         placed = []
         try:
@@ -335,10 +462,16 @@ def do_assemble(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict
                 n = sum(1 for p in target.rglob("*") if p.is_file())
                 placed.append({"构件编号": mid, "落点": f"{src.name}/", "文件数": n})
         except Exception as exc:
-            return False, {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
-                           "步骤": INTEGRATION_STEPS[1], "停步层": layer,
-                           "error": f"集成失败：{exc}"}, 1
+            out = {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
+                   "步骤": INTEGRATION_STEPS[1], "停步层": layer, "error": f"集成失败：{exc}"}
+            rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[1], "assemble",
+                                       "集成一版工具失败：复制失败", {"error": f"集成失败：{exc}"})
+            out["集成记录"], out["层记录"] = rp, hp
+            return False, out, 1
         digest, nfiles = _digest_roots([layer_dir / item["落点"].rstrip("/") for item in placed])
+    rec_path = layer_dir / RECORD_FILE
+    old = _read_json(rec_path)
+    old_hist = old.get(EXCEPTION_KEY) if isinstance(old.get(EXCEPTION_KEY), list) else []
     rec = {
         "层节点编号": layer,
         "层版本": _layer_version(layer),
@@ -349,7 +482,9 @@ def do_assemble(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict
         "文件数": nfiles,
         "交接物摘要": digest,
     }
-    (layer_dir / RECORD_FILE).write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if old_hist:
+        rec[EXCEPTION_KEY] = old_hist
+    rec_path.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     out = {"ok": True, "层节点编号": layer, "层版本": _layer_version(layer),
            "步骤": INTEGRATION_STEPS[1], "构件数": len(placed), "落点": str(layer_dir),
            "交接物摘要": digest}
@@ -357,13 +492,25 @@ def do_assemble(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict
 
 
 def do_verify(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict, int]:
+    dst = _p(dst_raw) if str(dst_raw or "").strip() else _resolve_dst(raw_manifest, "")
     if layer not in LAYERS:
-        return _fail("layer", f"未知集成节点：{layer}")
+        out = {"ok": False, "code": "layer", "error": f"未知集成节点：{layer}",
+               "层节点编号": layer, "停步层": layer}
+        if dst is not None:
+            rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[2], "layer",
+                                       f"未知集成节点：{layer}", {"error": f"未知集成节点：{layer}"})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 2
     d, err = _load_manifest(raw_manifest)
     if d is None:
-        return _fail("manifest", err, layer)
+        out = {"ok": False, "code": "manifest", "error": err, "层节点编号": layer, "停步层": layer}
+        if dst is not None:
+            rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[2], "manifest", err, {"error": err})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 2
+    if dst is None:
+        dst = ROOT / DEFAULT_DST_DIR
     base = _p(raw_manifest).parent
-    dst = _p(dst_raw)
     comps = _resolve_components(d, base)
     probs: list[str] = []
     layer_dir = dst / layer
@@ -374,10 +521,15 @@ def do_verify(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict, 
     elif not rec_path.is_file():
         probs.append(f"层 {layer}：集成记录不在：{rec_path}")
     else:
+        cand = None
         try:
-            rec = json.loads(rec_path.read_text(encoding="utf-8"))
+            cand = json.loads(rec_path.read_text(encoding="utf-8"))
         except Exception as exc:
             probs.append(f"层 {layer}：集成记录不是合法 JSON：{exc}")
+        if isinstance(cand, dict) and _valid_record(cand):
+            rec = cand
+        elif cand is not None and not probs:
+            probs.append(f"层 {layer}：集成记录不在：{rec_path}（无构件落点）")
     if rec is not None:
         if rec.get("层节点编号") != layer:
             probs.append(f"层 {layer}：集成记录层节点编号不符：{rec.get('层节点编号')}")
@@ -393,8 +545,11 @@ def do_verify(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict, 
             rel = str(item.get("落点") or "").rstrip("/")
             if rel and not (layer_dir / rel).is_dir():
                 probs.append(f"层 {layer}：构件落点不在：{item.get('构件编号')} {rel}/")
-        roots = [layer_dir / str(item.get("落点") or "").rstrip("/") for item in placed if isinstance(item, dict)]
-        digest, _ = _digest_roots(roots)
+        roots = [layer_dir / str(item.get("落点") or "").rstrip("/") for item in placed
+                 if isinstance(item, dict) and str(item.get("落点") or "").strip()]
+        roots = [p for p in roots if p.is_dir()]
+        if roots:
+            digest, _ = _digest_roots(roots)
         recorded = str((rec or {}).get("交接物摘要") or "")
         if not recorded:
             probs.append(f"层 {layer}：集成记录缺交接物摘要")
@@ -406,35 +561,141 @@ def do_verify(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict, 
         probs.append(f"层 {layer}：集成记录缺构件落点")
     iprobs = _interfaces_problem(d, comps, layer)
     probs.extend(iprobs)
-    if layer_dir.is_dir() and rec is not None:
+    ok = not probs
+    handoff_path = layer_dir / HANDOFF_FILE
+    rp = hp = ""
+    if ok:
         handoff = {
             "层节点编号": layer,
             "层版本": _layer_version(layer),
             "交接物摘要": digest,
             "层间交接物一致": same,
             "接口核对不通过项数": len(iprobs),
+            "不通过项数": 0,
+            "不通过明细": [],
             "时刻": _now(),
         }
-        (layer_dir / HANDOFF_FILE).write_text(json.dumps(handoff, ensure_ascii=False, indent=2) + "\n",
-                                             encoding="utf-8")
-    ok = not probs
+        layer_dir.mkdir(parents=True, exist_ok=True)
+        handoff_path.write_text(json.dumps(handoff, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    else:
+        detail = {"不通过明细": probs, "层间交接物一致": same, "接口核对不通过项数": len(iprobs)}
+        rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[2], "verify",
+                                   "核对接口与文件落点不通过", detail,
+                                   handoff_fields={"交接物摘要": digest, "层间交接物一致": same,
+                                                   "接口核对不通过项数": len(iprobs)})
     out = {"ok": ok, "层节点编号": layer, "层版本": _layer_version(layer),
            "步骤": INTEGRATION_STEPS[2], "不通过项数": len(probs),
            "不通过明细": probs, "层间交接物一致": same}
     if not ok:
         out["停步层"] = layer
+        if rp:
+            out["集成记录"], out["层记录"] = rp, hp
     return ok, out, 0 if ok else 1
 
 
+def _validate_confirm(confirmer: str, confirm_record: str, answer: str,
+                      confirm_id: str, result_fp: str) -> tuple[dict | None, list[str]]:
+    """IF-23 确认登记：给确认记录文件或确认字段时核五项字段并返回登记值。"""
+    problems: list[str] = []
+    cli_given = any(str(x or "").strip() for x in (answer, confirm_id, result_fp))
+    if not str(confirm_record or "").strip() and not cli_given:
+        return None, problems
+    vals = {"确认人实名": str(confirmer or "").strip(), "时刻": _now(), "确认标识": "",
+            "答复": "", "结果件指纹": ""}
+    if str(confirm_record or "").strip():
+        p = _p(confirm_record)
+        if not p.is_file():
+            problems.append(f"确认记录不在：{p}")
+            return None, problems
+        try:
+            cr = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as exc:
+            problems.append(f"确认记录不是合法 JSON：{exc}")
+            return None, problems
+        if not isinstance(cr, dict):
+            problems.append("确认记录不是对象")
+            return None, problems
+        name = str(cr.get("确认人实名") or cr.get("确认人姓名") or "").strip()
+        vals = {
+            "确认人实名": name,
+            "时刻": str(cr.get("时刻") or "").strip(),
+            "确认标识": str(cr.get("确认标识") or "").strip(),
+            "答复": str(cr.get("答复") or cr.get("答复登记") or "").strip(),
+            "结果件指纹": str(cr.get("结果件指纹") or "").strip(),
+        }
+        if str(confirmer or "").strip() and str(confirmer).strip() != name:
+            problems.append(f"确认人不一致：参数 {str(confirmer).strip()} 与确认记录 {name or '空'}")
+    else:
+        vals["确认标识"] = str(confirm_id or "").strip()
+        vals["答复"] = str(answer or "").strip()
+        vals["结果件指纹"] = str(result_fp or "").strip()
+    missing = [k for k in CONFIRM_FIELDS if not vals.get(k)]
+    if missing:
+        problems.append("确认记录缺项：" + "、".join(missing))
+    return vals, problems
+
+
+def _validate_problems(problem_record: str) -> tuple[list[dict] | None, list[str]]:
+    """IF-23 问题登记：核受理编号、处置原因与处置结果三项。"""
+    problems: list[str] = []
+    if not str(problem_record or "").strip():
+        return None, problems
+    p = _p(problem_record)
+    if not p.is_file():
+        problems.append(f"问题登记不在：{p}")
+        return None, problems
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as exc:
+        problems.append(f"问题登记不是合法 JSON：{exc}")
+        return None, problems
+    rows = data if isinstance(data, list) else [data]
+    out: list[dict] = []
+    for i, row in enumerate(rows, 1):
+        if not isinstance(row, dict):
+            problems.append(f"问题登记第 {i} 条不是对象")
+            continue
+        miss = [k for k in PROBLEM_FIELDS if not str(row.get(k) or "").strip()]
+        if miss:
+            problems.append(f"问题登记第 {i} 条缺项：" + "、".join(miss))
+            continue
+        out.append({
+            "受理编号": str(row.get("受理编号")).strip(),
+            "受理时刻": str(row.get("受理时刻") or "").strip(),
+            "来源": str(row.get("来源") or "").strip(),
+            "现象": str(row.get("现象") or "").strip(),
+            "影响": str(row.get("影响") or "").strip(),
+            "状态": str(row.get("状态") or "").strip(),
+            "处置原因": str(row.get("处置原因")).strip(),
+            "处置结果": str(row.get("处置结果")).strip(),
+            "登记时刻": _now(),
+        })
+    return out, problems
+
+
 def do_version_list(raw_manifest: str, layer: str, version: str, out_raw: str,
-                    confirmer: str = "", dst_raw: str = "") -> tuple[bool, dict, int]:
+                    confirmer: str = "", dst_raw: str = "", confirm_record: str = "",
+                    answer: str = "", confirm_id: str = "", result_fp: str = "",
+                    problem_record: str = "") -> tuple[bool, dict, int]:
+    dst = _resolve_dst(raw_manifest, dst_raw)
     if layer not in LAYERS:
-        return _fail("layer", f"未知集成节点：{layer}")
+        out = {"ok": False, "code": "layer", "error": f"未知集成节点：{layer}",
+               "层节点编号": layer, "停步层": layer}
+        if dst is not None:
+            rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[3], "layer",
+                                       f"未知集成节点：{layer}", {"error": f"未知集成节点：{layer}"})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 2
     if not str(version or "").strip():
-        return False, {"ok": False, "code": "version", "error": "待发布清单须 --version"}, 2
+        out = {"ok": False, "code": "version", "error": "待发布清单须 --version", "层节点编号": layer}
+        return False, out, 2
     d, err = _load_manifest(raw_manifest)
     if d is None:
-        return _fail("manifest", err, layer)
+        out = {"ok": False, "code": "manifest", "error": err, "层节点编号": layer, "停步层": layer}
+        if dst is not None:
+            rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[3], "manifest", err, {"error": err})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 2
     base = _p(raw_manifest).parent
     comps = _resolve_components(d, base)
     problems: list[str] = []
@@ -446,27 +707,73 @@ def do_version_list(raw_manifest: str, layer: str, version: str, out_raw: str,
             else:
                 problems.extend(_missing_component_files(c))
     problems.extend(_interfaces_problem(d, comps, layer))
+    layer_dir = dst / layer
+    rec: dict | None = None
+    rec_path = layer_dir / RECORD_FILE
+    if not rec_path.is_file():
+        problems.append(f"层 {layer}：集成记录不在：{rec_path}")
+    else:
+        cand = None
+        try:
+            cand = json.loads(rec_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            problems.append(f"层 {layer}：集成记录读不了：{exc}")
+        if isinstance(cand, dict) and _valid_record(cand):
+            rec = cand
+        elif cand is not None and not any("集成记录读不了" in x for x in problems):
+            problems.append(f"层 {layer}：集成记录不在：{rec_path}（无构件落点）")
     items: list[dict] = []
     digest = ""
-    if layer == "JZ-07" and dst_raw:
-        rec_path = _p(dst_raw) / layer / RECORD_FILE
-        if rec_path.is_file():
-            try:
-                rec = json.loads(rec_path.read_text(encoding="utf-8"))
-                digest = str(rec.get("交接物摘要") or "")
-                for item in rec.get("构件落点") or []:
-                    items.append({"构件编号": item.get("构件编号", ""),
-                                  "文件落点": item.get("落点", ""), "说明指纹": ""})
-            except Exception as exc:
-                problems.append(f"集成记录读不了：{exc}")
+    if rec is not None:
+        if rec.get("层节点编号") != layer:
+            problems.append(f"层 {layer}：集成记录层节点编号不符：{rec.get('层节点编号')}")
+        if rec.get("层版本") != _layer_version(layer):
+            problems.append(f"层 {layer}：集成记录层版本不符：{rec.get('层版本')}")
+        roots: list[Path] = []
+        for it in rec.get("构件落点") or []:
+            if not isinstance(it, dict):
+                continue
+            rel = str(it.get("落点") or "").rstrip("/")
+            p = layer_dir / rel
+            if not rel or not p.is_dir():
+                problems.append(f"层 {layer}：构件落点不在：{it.get('构件编号')} {rel}/")
+                continue
+            roots.append(p)
+            desc = p / "00-构件说明.md"
+            fp = _sha256(desc)[:16] if desc.is_file() else ""
+            items.append({"构件编号": str(it.get("构件编号") or ""), "文件落点": f"{rel}/",
+                          "文件数": it.get("文件数", 0), "说明指纹": fp})
+        recomputed, _ = _digest_roots(roots)
+        recorded = str(rec.get("交接物摘要") or "")
+        if not recorded:
+            problems.append(f"层 {layer}：集成记录缺交接物摘要")
+        elif recomputed != recorded:
+            problems.append(f"层 {layer}：层间交接物不一致：重算 {recomputed[:16]}，记录 {recorded[:16]}")
         else:
-            problems.append("集成记录不在")
-    else:
-        for mid in _layer_members(layer):
-            c = comps.get(mid)
-            desc = (c["_dir"] / "00-构件说明.md") if c else None
-            fp = _sha256(desc)[:16] if desc is not None and desc.is_file() else ""
-            items.append({"构件编号": mid, "文件落点": f"{mid}/", "说明指纹": fp})
+            digest = recorded
+        hp = layer_dir / HANDOFF_FILE
+        if not hp.is_file():
+            problems.append(f"层 {layer}：层交接物不在（装配体未核对）：{hp}")
+        else:
+            ho = None
+            try:
+                ho = json.loads(hp.read_text(encoding="utf-8"))
+            except Exception as exc:
+                problems.append(f"层 {layer}：层交接物不是合法 JSON：{exc}")
+            if isinstance(ho, dict):
+                if ho.get("层间交接物一致") is not True:
+                    problems.append(f"层 {layer}：装配体核对未通过：层间交接物一致不为 true")
+                try:
+                    n_if = int(ho.get("接口核对不通过项数", 1))
+                except Exception:
+                    n_if = 1
+                if n_if != 0:
+                    problems.append(f"层 {layer}：装配体核对未通过：接口核对不通过项数 {n_if}")
+    conf_vals, conf_probs = _validate_confirm(confirmer, confirm_record, answer, confirm_id, result_fp)
+    problems.extend(conf_probs)
+    prob_rows, prob_probs = _validate_problems(problem_record)
+    problems.extend(prob_probs)
+    confirmer_display = (conf_vals or {}).get("确认人实名") or str(confirmer or "").strip()
     rec_out = {
         "版本号": str(version).strip(),
         "层节点编号": layer,
@@ -474,12 +781,17 @@ def do_version_list(raw_manifest: str, layer: str, version: str, out_raw: str,
         "构件清单": items,
         "接口核对结论": "通过；不通过项数 0" if not problems else f"不通过；不通过项数 {len(problems)}",
         "接口核对不通过项数": len(problems),
+        "不通过明细": problems,
         "文件落点": f"{layer}/",
         "交接物摘要": digest,
         "登记日期": date.today().isoformat(),
-        "确认人": str(confirmer or "").strip(),
+        "确认人": confirmer_display,
         "时刻": _now(),
     }
+    if conf_vals is not None:
+        rec_out["确认登记"] = conf_vals
+    if prob_rows is not None:
+        rec_out["问题处置记录"] = prob_rows
     outp = _p(out_raw)
     outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(json.dumps(rec_out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -491,33 +803,70 @@ def do_version_list(raw_manifest: str, layer: str, version: str, out_raw: str,
         lines.append(f"| {key} | {val} |")
     outp.with_suffix(".md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     ok = not problems
+    if ok and conf_vals is not None:
+        (outp.parent / "确认登记.json").write_text(
+            json.dumps({**conf_vals, "登记时刻": _now()}, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8")
+    if ok and prob_rows is not None:
+        (outp.parent / "问题处置记录.json").write_text(
+            json.dumps(prob_rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    rp = hp = ""
+    if not ok and dst is not None:
+        rp, hp = _record_exception(dst, layer, INTEGRATION_STEPS[3], "version_list",
+                                   "登记待发布版本清单不通过", {"不通过明细": problems})
     out = {"ok": ok, "层节点编号": layer, "层版本": _layer_version(layer),
            "步骤": INTEGRATION_STEPS[3], "清单": str(outp), "不通过项数": len(problems),
            "不通过明细": problems}
+    if conf_vals is not None:
+        out["确认登记"] = conf_vals
+    if prob_rows is not None:
+        out["问题处置记录"] = prob_rows
     if not ok:
         out["停步层"] = layer
+        if rp:
+            out["集成记录"], out["层记录"] = rp, hp
     return ok, out, 0 if ok else 1
 
 
 def do_receipt(layer: str, receipt_raw: str, layer_version: str = "", dst_raw: str = "") -> tuple[bool, dict, int]:
+    dst = _p(dst_raw) if str(dst_raw or "").strip() else None
     if layer not in LAYERS:
-        return _fail("layer", f"未知集成节点：{layer}")
+        out = {"ok": False, "code": "layer", "error": f"未知集成节点：{layer}",
+               "层节点编号": layer, "停步层": layer}
+        if dst is not None:
+            rp, hp = _record_exception(dst, layer, RECEIPT_STEP, "layer",
+                                       f"未知集成节点：{layer}", {"error": f"未知集成节点：{layer}"})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 2
     if not receipt_raw:
         return False, {"ok": False, "code": "receipt", "error": "缺 --receipt", "层节点编号": layer}, 2
     p = _p(receipt_raw)
     if not p.is_file():
-        return False, {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
-                       "结论": "退回", "不通过项数": 1, "不通过明细": [f"层验证回执不在：{p}"],
-                       "放行": False, "停步层": layer}, 1
+        detail = [f"层验证回执不在：{p}"]
+        out = {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
+               "结论": "退回", "不通过项数": 1, "不通过明细": detail,
+               "放行": False, "停步层": layer}
+        if dst is not None:
+            rp, hp = _record_exception(dst, layer, RECEIPT_STEP, "receipt", "层验证回执不在",
+                                       {"不通过明细": detail})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 1
+    err = ""
+    rec = None
     try:
         rec = json.loads(p.read_text(encoding="utf-8"))
     except Exception as exc:
-        rec = None
         err = str(exc)
     if not isinstance(rec, dict):
-        return False, {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
-                       "结论": "退回", "不通过项数": 1, "不通过明细": [f"层验证回执不是合法 JSON：{err}"],
-                       "放行": False, "停步层": layer}, 1
+        detail = [f"层验证回执不是合法 JSON：{err}"]
+        out = {"ok": False, "层节点编号": layer, "层版本": _layer_version(layer),
+               "结论": "退回", "不通过项数": 1, "不通过明细": detail,
+               "放行": False, "停步层": layer}
+        if dst is not None:
+            rp, hp = _record_exception(dst, layer, RECEIPT_STEP, "receipt", "层验证回执不是合法 JSON",
+                                       {"不通过明细": detail})
+            out["集成记录"], out["层记录"] = rp, hp
+        return False, out, 1
     missing = [k for k in RECEIPT_FIELDS if k not in rec]
     detail: list[str] = []
     if missing:
@@ -540,8 +889,7 @@ def do_receipt(layer: str, receipt_raw: str, layer_version: str = "", dst_raw: s
     pass_layer = verdict == "放行" and nbad == 0 and not detail
     if not pass_layer and not detail:
         detail.extend(str(x) for x in (rec.get("不通过明细") or ["层验证退回"]))
-    if dst_raw:
-        dst = _p(dst_raw)
+    if dst is not None:
         layer_dir = dst / layer
         layer_dir.mkdir(parents=True, exist_ok=True)
         target = layer_dir / RECEIPT_FILE
@@ -556,6 +904,10 @@ def do_receipt(layer: str, receipt_raw: str, layer_version: str = "", dst_raw: s
            "放行": pass_layer}
     if not pass_layer:
         out["停步层"] = layer
+        if dst is not None:
+            rp, hp = _record_exception(dst, layer, RECEIPT_STEP, "receipt", "层验证回执未放行",
+                                       {"不通过明细": detail, "结论": verdict or "退回"})
+            out["集成记录"], out["层记录"] = rp, hp
     return pass_layer, out, 0 if pass_layer else 1
 
 
@@ -590,6 +942,8 @@ def do_layerwise(raw_manifest: str, dst_raw: str, target: str, version: str = ""
         if idx > 0:
             prev = plan[idx - 1]
             if not _receipt_pass(dst, prev):
+                detail = {"不通过明细": [f"层 {prev}：待层验证回执"], "原因": "待层验证回执"}
+                _record_exception(dst, prev, "逐层", "receipt", "待层验证回执", detail)
                 return False, {"ok": False, "层节点编号": prev, "停步层": prev,
                                "原因": "待层验证回执", "已完成层": done}, 1
         if _receipt_pass(dst, layer):
@@ -637,6 +991,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True)
     p.add_argument("--confirmer", default="")
     p.add_argument("--dst", default="")
+    p.add_argument("--confirm-record", default="")
+    p.add_argument("--answer", default="")
+    p.add_argument("--confirm-id", default="")
+    p.add_argument("--result-fp", default="")
+    p.add_argument("--problem-record", default="")
     p = sub.add_parser("回执")
     p.add_argument("--layer", required=True)
     p.add_argument("--receipt", required=True)
@@ -657,7 +1016,9 @@ def main(argv: list[str] | None = None) -> int:
         _, out, code = do_verify(args.manifest, args.layer, args.dst)
     elif args.cmd == "待发布清单":
         _, out, code = do_version_list(args.manifest, args.layer, args.version, args.out,
-                                       args.confirmer, args.dst)
+                                       args.confirmer, args.dst, args.confirm_record,
+                                       args.answer, args.confirm_id, args.result_fp,
+                                       args.problem_record)
     elif args.cmd == "回执":
         _, out, code = do_receipt(args.layer, args.receipt, args.layer_version, args.dst)
     else:

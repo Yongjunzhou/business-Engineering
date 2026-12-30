@@ -424,6 +424,15 @@ def _publish(payload: dict) -> int:
 
     if revision and not reason:
         return fail("revision_reason", "重发已有产出须写 --reason，记明修订缘由")
+    # 入账前先核发布回执与取证事件两账可写；不可写时保留待提交记录并报维护者，不写正本。
+    for _ledger in ("取证事件.jsonl", "发布回执.jsonl"):
+        _lp = task_root / _ledger
+        if _lp.exists() and not _writable(_lp):
+            _pending = {
+                "document": str(out), "version": sha8(src), "fp": sha8(src), "版本号": version_no,
+                "发布人": publisher, "发布时刻": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            }
+            return _record_pending_publish(task_root, _pending, f"{_ledger} 不可写")
     text = src.read_text(encoding="utf-8", errors="replace")
     if out.is_file():
         try:
@@ -478,10 +487,52 @@ def _publish(payload: dict) -> int:
         "session": sid,
         "ts": now,
     }
-    Ledger(task_root / "取证事件.jsonl").append({**receipt, "event": "publish", "out": str(out)})
-    Ledger(task_root / "发布回执.jsonl").append(receipt)
+    try:
+        Ledger(task_root / "取证事件.jsonl").append({**receipt, "event": "publish", "out": str(out)})
+        Ledger(task_root / "发布回执.jsonl").append(receipt)
+    except Exception as exc:
+        # 入账失败：两账回滚到写前，保留待提交记录并报维护者（IF-15 失败处置）。
+        return _record_pending_publish(task_root, receipt, f"{type(exc).__name__}: {exc}")
     print(json.dumps(receipt, ensure_ascii=False))
     return 0
+
+
+def _writable(path: Path) -> bool:
+    """能否追加写入：只读或权限不足即不可写。"""
+    if path.exists():
+        try:
+            with open(path, "a", encoding="utf-8"):
+                pass
+        except OSError:
+            return False
+    return True
+
+
+def _record_pending_publish(task_root: Path, receipt: dict, error: str) -> int:
+    """入账失败时保留待提交记录并报维护者，退 1。"""
+    pending = {
+        "event": "pending_publish",
+        "document": receipt.get("document", ""),
+        "version": receipt.get("version", ""),
+        "fp": receipt.get("fp", ""),
+        "版本号": receipt.get("版本号", ""),
+        "发布人": receipt.get("发布人", ""),
+        "发布时刻": receipt.get("发布时刻", ""),
+        "error": error,
+        "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "处置": "入账失败，保留待提交记录；请工具维护者修复后重试",
+        "receipt": {k: v for k, v in receipt.items() if k not in ("ok",)},
+    }
+    p = task_root / "待提交记录.jsonl"
+    try:
+        Ledger(p).append(pending)
+    except Exception:
+        try:
+            p.write_text(json.dumps(pending, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+        except Exception:
+            pass
+    print(f"入账失败：{error}；已保留待提交记录 {p}；请工具维护者修复后重试", file=sys.stderr)
+    return 1
 
 
 def _main_发布正本() -> int:

@@ -521,18 +521,6 @@ def grade_stop_set(manifest: dict, grade: str) -> list[str]:
                 return [x for x in out if x]
     except Exception:
         pass
-    if grade in ("合格", "良好"):
-        return [final] if final else []
-    if grade == "优秀":
-        out = [_stop_anchor_step(manifest, "1"), _stop_anchor_step(manifest, "3")]
-        if final:
-            out.append(final)
-        return [x for x in out if x]
-    if grade == "优加":
-        out = [_stop_anchor_step(manifest, str(i)) for i in range(1, 7)]
-        if final:
-            out.append(final)
-        return [x for x in out if x]
     return []
 
 

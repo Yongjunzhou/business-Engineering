@@ -59,9 +59,8 @@ EXCERPT_TYPE_MANUALS = (
     "51-通用书稿章节规定.md", "52-架构师各章节规定.md",
 )
 EXCERPT_TYPE_KEYWORDS = ("框架表", "本类判据", "通用底线", "证据与度量", "特例与判例")
-NEW_COMPONENT_DIR = "00-文档编制工具-pro/08-构件生成/20-构件/"
-TYPE_MANUAL_DIR = NEW_COMPONENT_DIR + "GJ-02 文档内容规定文本/"
-GUIDE_TEXT_REL = NEW_COMPONENT_DIR + "GJ-01 作业指南文本/01-作业指南文本.md"
+TYPE_MANUAL_DIR = rel_path("design.manuals_dir").rstrip("/") + "/"
+GUIDE_TEXT_REL = rel_path("design.guide")
 
 
 def split_policy(name: str, action: str) -> str:

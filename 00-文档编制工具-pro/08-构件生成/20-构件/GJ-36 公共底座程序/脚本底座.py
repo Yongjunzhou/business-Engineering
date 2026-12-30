@@ -262,19 +262,19 @@ def execution_hash_files(model_version: str | None = None) -> list[Path]:
     """按模型版本取实现方案冻结集的文件列表；无冻结集清单时退回旧口径六目录全量。"""
     mv = str(model_version or "4.0").strip() or "4.0"
     manifest = EXECUTION_DISCIPLINE_DIR / EXECUTION_HASH_MANIFEST
-    dirs = list(EXECUTION_HASH_DIRS)
+    dirs: list[str] = []
     excludes: list[str] = []
+    if mv != "4.0":
+        return []
     if manifest.is_file():
         try:
             raw = json.loads(manifest.read_text(encoding="utf-8"))
         except Exception:
             raw = {}
         sets = raw.get("sets") if isinstance(raw, dict) else None
-        chosen = (sets or {}).get(mv)
-        if not isinstance(chosen, dict):
-            chosen = (sets or {}).get("4.0") if isinstance(sets, dict) else None
+        chosen = (sets or {}).get("4.0") if isinstance(sets, dict) else None
         if isinstance(chosen, dict):
-            dirs = list(chosen.get("dirs") or dirs)
+            dirs = list(chosen.get("dirs") or [])
             excludes = list(raw.get("exclude") or []) + list(chosen.get("exclude") or [])
     out: list[Path] = []
     for sub in dirs:
@@ -1572,7 +1572,12 @@ def is_under(path, base) -> bool:
 
 
 def owner_session(st: dict) -> str:
-    return str((st.get("owner") or {}).get("session_id", "")).strip()
+    own = (st or {}).get("owner") if isinstance(st, dict) else None
+    if isinstance(own, dict):
+        return str(own.get("session_id", "") or "").strip()
+    if isinstance(own, str):
+        return own.strip()
+    return str((st or {}).get("session_id", "") or "").strip()
 
 
 def state_at(path):

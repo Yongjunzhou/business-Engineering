@@ -35,16 +35,18 @@ import 公共底座  # noqa: E402  # 经 IF-37 取 GJ-36 公共底座程序
 import 规则集视图  # noqa: E402
 
 _RULES_FILE = path_of("checks.五查总跑")
-_RULES = json.loads(read_text(_RULES_FILE))
+_RULES_MISSING = ""
+try:
+    _RULES = json.loads(read_text(_RULES_FILE))
+    if not isinstance(_RULES, dict) or not isinstance(_RULES.get("五查总跑"), dict):
+        raise ValueError("缺 五查总跑 节或版本不符")
+except Exception as _exc:  # 判据参数缺失或版本不符：停在当前步骤，报登记缺项，按未通过退 2
+    _RULES = {}
+    _RULES_MISSING = f"{type(_exc).__name__}：{_exc}"
 
-
-
-
-
-
-
-SKIP_DISCOVER = set(_RULES["五查总跑"]["SKIP_DISCOVER"])
-_VIEW_RULES = _RULES["五查总跑"].get("规则集视图") or {}
+_SECTION = _RULES.get("五查总跑") or {}
+SKIP_DISCOVER = set(_SECTION.get("SKIP_DISCOVER") or [])
+_VIEW_RULES = _SECTION.get("规则集视图") or {}
 CARD_VIEW_SECTION = str(_VIEW_RULES.get("CARD_SECTION") or "本步执行单提示词（原文）")
 VIEW_RECEIPT_DIR = str(_VIEW_RULES.get("MAIN_RECEIPT_DIR") or "执行单回执")
 
@@ -75,6 +77,62 @@ def discover_current(root: Path) -> list[Path]:
             if re.fullmatch(r"(?:[1-7]|T-\d{2})", p.parent.name):
                 out.add(p.parent)
     return sorted(out)
+
+
+MODEL20_PLACEHOLDER_RE = re.compile(
+    r"(待生成|待填|待复算|TBD|TODO|占位|试跑正文|此处省略|此处略|样例文本|示例文本)")
+MODEL20_SELF_PASS_RE = re.compile(
+    r"(?:五查|自查|自检|自评|检查|审核|审查|核对)(?:结果|结论)?\s*[：:]?\s*"
+    r"(?:全部)?(?:通过|合格|无误|无缺陷)\s*[。！!]?\s*$"
+    r"|(?:本步|本稿|本件|本文)(?:产出)?\s*(?:已)?(?:通过|合格|无误)\s*[。！!]?\s*$")
+MODEL20_EVIDENCE_RE = re.compile(
+    r"(read_id|指纹|确认人|确认事件|取证事件|回执|审查会话|nonce|37-|第\s*\d+\s*轮)")
+MODEL20_MIN_CJK = int(_SECTION.get("MODEL20_MIN_CJK") or 20)
+MODEL20_MIN_CHARS = int(_SECTION.get("MODEL20_MIN_CHARS") or 40)
+
+# 反偷懒：看产出有没有实际做，不只看文件在不在。
+_THIN_MIN_ROWS = {
+    "名实检查表": 2, "数字与喻体清单": 2, "全库引用清单": 2, "表达边界表": 2,
+    "功能句表": 2, "逐段处理表": 3, "未动段清单": 1, "单字与量词指代清单": 1,
+    "断点清单": 1, "冷读记录": 1, "对抗复核记录": 1, "读数表": 3, "判留表": 2,
+    "概念清单": 6, "权威定义汇编": 4, "不一致清单": 2, "术语分级表": 4,
+    "同词同义表": 3, "概念一致性清单": 2, "交付说明": 1, "提交记录": 1,
+}
+
+
+def _model20_body_lines(text: str) -> list[str]:
+    """去掉代码块、标题、表格分隔行，留正文行。"""
+    out: list[str] = []
+    in_code = False
+    for raw in text.splitlines():
+        s = raw.strip()
+        if s.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or not s or s.startswith("#"):
+            continue
+        if re.fullmatch(r"\|?[\s\-:|]+\|?", s):
+            continue
+        s = re.sub(r"^[>\-*+\d.、\s]+", "", s)
+        if s:
+            out.append(s)
+    return out
+
+
+def _model20_substantive(text: str) -> tuple[bool, str]:
+    """正文有实质产出：不是占位短文，不自说通过而无外部证据。"""
+    body = "\n".join(_model20_body_lines(text))
+    cjk = len(re.findall(r"[一-鿿]", body))
+    alnum = len(re.findall(r"[A-Za-z0-9]", body))
+    if cjk < MODEL20_MIN_CJK or cjk + alnum < MODEL20_MIN_CHARS:
+        return False, f"正文实质产出不足（汉字 {cjk}、字母数字 {alnum}）；占位短文不作数"
+    m = MODEL20_PLACEHOLDER_RE.search(body)
+    if m:
+        return False, f"正文含占位或试跑文字：{m.group(1)}"
+    for ln in body.splitlines():
+        if MODEL20_SELF_PASS_RE.search(ln) and not MODEL20_EVIDENCE_RE.search(ln):
+            return False, f"正文自说通过而无外部证据：{ln.strip()[:40]}"
+    return True, ""
 
 
 def _md_data_rows(path: Path) -> list[list[str]]:
@@ -211,7 +269,7 @@ def _section_key(section: str, header: list[str]) -> str | None:
 
 
 def _fuzzy_cfg() -> tuple[float, str]:
-    cfg = _RULES["五查总跑"].get("模糊比对") or {}
+    cfg = _SECTION.get("模糊比对") or {}
     return float(cfg.get("相似阈值") or 0.85), str(cfg.get("模式") or "WARN")
 
 
@@ -594,10 +652,10 @@ def _main_五查总跑() -> int:
 # -------------------------------------------------------- -------- 齐查
 
 齐查_NAME = "齐查"
-PLACEHOLDERS = set(_RULES["五查总跑"]["PLACEHOLDERS"])
-ROLES = tuple(_RULES["五查总跑"]["ROLES"])
-CARD_FIELDS = tuple(_RULES["五查总跑"]["CARD_FIELDS"])
-GENERATED_ROLES = tuple(_RULES["五查总跑"]["GENERATED_ROLES"])
+PLACEHOLDERS = set(_SECTION.get("PLACEHOLDERS") or [])
+ROLES = tuple(_SECTION.get("ROLES") or [])
+CARD_FIELDS = tuple(_SECTION.get("CARD_FIELDS") or [])
+GENERATED_ROLES = tuple(_SECTION.get("GENERATED_ROLES") or [])
 
 
 def publish_events(task_root: Path | None) -> list[dict]:
@@ -721,7 +779,7 @@ def 齐查_run(step_dir, ctx: dict) -> list[dict]:
 
     p_result = role_path(step_dir, profile, "result")
     task_root = ctx.get("task_root") or find_task_root(Path(step_dir))
-    for key, command_file, subcommand in _RULES["五查总跑"]["PROFILE_CHECKS"]:
+    for key, command_file, subcommand in (_SECTION.get("PROFILE_CHECKS") or []):
         if not profile.get(key) or not p_result:
             continue
         r = run_process(
@@ -1469,6 +1527,10 @@ def _main_生成说明核对() -> int:
 
 def _main_impl(argv: list[str] | None = None) -> int:
     ensure_utf8()
+    if _RULES_MISSING:
+        print(f"判据参数缺失或版本不符：{_RULES_FILE}（{_RULES_MISSING}）；"
+              "登记缺项；停在当前步骤，按未通过处理", file=sys.stderr)
+        return 2
     table = {
         "总跑": _main_五查总跑,
         "齐查": (_main_五查总跑, "prefix"),

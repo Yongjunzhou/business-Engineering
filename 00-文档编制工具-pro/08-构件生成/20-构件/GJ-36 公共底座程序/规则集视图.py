@@ -23,7 +23,7 @@ import 语法解析  # noqa: E402
 from 路径登记 import path_of  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
-RULE_DIR = Path(__file__).resolve().parent.parent / "GJ-03 五本规则集文本"
+RULE_DIR = Path(path_of("rules.rule_set_dir"))
 RULE_FILES = {
     "01": RULE_DIR / "01-规则集-文风与表达.md",
     "02": RULE_DIR / "02-规则集-架构清单.md",

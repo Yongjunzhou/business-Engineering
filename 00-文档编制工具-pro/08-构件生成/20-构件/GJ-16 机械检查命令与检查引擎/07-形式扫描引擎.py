@@ -1548,6 +1548,31 @@ def exempt_module(p: Path) -> bool:
     return any(x in p.parts for x in EXEMPT_MODULE_DIRS)
 
 
+def _naming_actions() -> list[str]:
+    """从判据归属表取承担命名核对的判据动作编号，一处回查。"""
+    try:
+        p = path_of("rules.attribution")
+        data = json.loads(read_text(p))
+    except Exception:
+        return ["03-16"]
+    out: list[str] = []
+    for row in data.get("rows") or []:
+        no = str(row.get("动作编号") or "").strip()
+        if not no:
+            continue
+        hit = False
+        subs = row.get("子项") or []
+        if isinstance(subs, list):
+            for sub in subs:
+                if isinstance(sub, dict) and "命名核对" in str(sub.get("落点") or ""):
+                    hit = True
+        if "命名核对" in str(row.get("落点") or "") or "命名核对" in str(row.get("执行动作") or ""):
+            hit = True
+        if hit and no not in out:
+            out.append(no)
+    return out or ["03-16"]
+
+
 def _main_命名核对() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="00-文档编制工具")
@@ -1561,6 +1586,8 @@ def _main_命名核对() -> int:
     problems: list[str] = []
     missing: list[str] = []
     free: list[str] = []
+    action_nos = _naming_actions()
+    tag = "、".join(action_nos) if action_nos else "03-16"
     for d in sorted([root] + [p for p in root.rglob("*") if p.is_dir()]):
         if any(x in SKIP_DIRS for x in d.parts):
             continue
@@ -1589,23 +1616,24 @@ def _main_命名核对() -> int:
                     continue
                 n = han_count(core)
                 if not (4 <= n <= 6):
-                    problems.append(f"{p.relative_to(root)} | 汉字 {n} | {core}")
+                    problems.append(f"[{tag}] {p.relative_to(root)} | 汉字 {n} | {core}")
         for num, names in dir_nums.items():
             if len(names) > 1:
-                problems.append(f"{d.relative_to(root)} | 目录重号 {num:02d} | {'、'.join(names)}")
+                problems.append(f"[{tag}] {d.relative_to(root)} | 目录重号 {num:02d} | {'、'.join(names)}")
         for num, names in file_nums.items():
             if len(names) < 2 or num == 0:
                 continue
             if all(re.match(r"^\d+-文档", x) for x in names):
                 continue
-            problems.append(f"{d.relative_to(root)} | 文件重号 {num:02d} | {'、'.join(names)}")
+            problems.append(f"[{tag}] {d.relative_to(root)} | 文件重号 {num:02d} | {'、'.join(names)}")
 
     print(f"命名核对：{root}")
+    print(f"判据动作编号：{tag}；按动作编号回查 02-判据归属表.json")
     print(f"违规 {len(problems)} 项；缺号 {len(missing)} 项；免号 {len(free)} 项")
     for x in problems:
         print("  违规 | " + x)
     for x in missing:
-        print("  缺号 | " + x)
+        print(f"  缺号 | [{tag}] " + x)
     for x in free:
         print("  免号 | " + x)
     if problems and not args.report:

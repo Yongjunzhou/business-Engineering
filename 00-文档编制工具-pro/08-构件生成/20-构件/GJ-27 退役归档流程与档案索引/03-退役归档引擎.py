@@ -226,8 +226,49 @@ def cmd_disable(args) -> int:
     src_dir = arch / "归档数据" if (arch / "归档数据").is_dir() else data_dir
     rows = _index_rows(src_dir)
     _write(arch / "档案索引.json", {"字段": list(INDEX_FIELDS), "条目": rows})
-    record["状态"] = "完成"
     steps.append({"步骤": DISABLE_STEPS[4], "状态": "通过", "明细": f"档案索引 {len(rows)} 条"})
+    # IF-23 确认登记：提供确认参数时核五项字段并登记；缺项或不一致即停步列明细。
+    conf_vals = {
+        "确认人实名": str(getattr(args, "confirmer", "") or "").strip(),
+        "时刻": _now(),
+        "确认标识": str(getattr(args, "confirm_id", "") or "").strip(),
+        "答复": str(getattr(args, "answer", "") or "").strip(),
+        "结果件指纹": str(getattr(args, "result_fp", "") or "").strip(),
+    }
+    if any(conf_vals[k] for k in ("确认人实名", "确认标识", "答复", "结果件指纹")):
+        need = ("确认人实名", "确认标识", "答复", "结果件指纹")
+        missing = [k for k in need if not conf_vals[k]]
+        if missing:
+            record["状态"] = "停在确认登记"
+            steps.append({"步骤": "确认登记", "状态": "未通过", "明细": "缺项：" + "、".join(missing)})
+            _write(rec_path, record)
+            print(json.dumps({"ok": False, "缺项清单": missing,
+                              "处置": "缺项按未通过处理；停在当前步骤，补全后重做"}, ensure_ascii=False))
+            return 1
+        old_conf_path = arch / "确认登记.json"
+        mismatch = []
+        if old_conf_path.is_file():
+            try:
+                old_conf = json.loads(old_conf_path.read_text(encoding="utf-8"))
+            except Exception:
+                old_conf = {}
+            for k in ("确认人实名", "时刻", "确认标识", "答复", "结果件指纹"):
+                if k not in old_conf:
+                    missing.append(k)
+            if str(old_conf.get("确认标识") or "") and old_conf.get("确认标识") != conf_vals["确认标识"]:
+                mismatch.append(f"确认标识：登记 {old_conf.get('确认标识')} 与参数 {conf_vals['确认标识']} 不一致")
+            if str(old_conf.get("结果件指纹") or "") and old_conf.get("结果件指纹") != conf_vals["结果件指纹"]:
+                mismatch.append(f"结果件指纹：登记 {old_conf.get('结果件指纹')} 与参数 {conf_vals['结果件指纹']} 不一致")
+        if missing or mismatch:
+            record["状态"] = "停在确认登记"
+            steps.append({"步骤": "确认登记", "状态": "未通过", "明细": "缺项或不一致"})
+            _write(rec_path, record)
+            print(json.dumps({"ok": False, "缺项清单": missing, "不一致明细": mismatch,
+                              "处置": "变异样例按未通过处理；停在当前步骤，修正后重做"}, ensure_ascii=False))
+            return 1
+        _write(arch / "确认登记.json", conf_vals)
+        steps.append({"步骤": "确认登记", "状态": "通过", "明细": "确认登记五项齐全"})
+    record["状态"] = "完成"
     _write(rec_path, record)
     print(json.dumps({"ok": True, "索引条数": len(rows), "步骤": DISABLE_STEPS}, ensure_ascii=False))
     return 0
@@ -252,7 +293,47 @@ def cmd_query(args) -> int:
     if not idx.is_file():
         print(f"档案索引不存在：{idx}")
         return 2
-    data = json.loads(idx.read_text(encoding="utf-8"))
+    try:
+        data = json.loads(idx.read_text(encoding="utf-8"))
+    except Exception as exc:
+        print(json.dumps({"ok": False, "不一致明细": [f"档案索引不是合法 JSON：{exc}"]}, ensure_ascii=False))
+        return 1
+    missing: list[str] = []
+    mismatch: list[str] = []
+    fields = [str(x) for x in (data.get("字段") or [])]
+    for k in INDEX_FIELDS:
+        if k not in fields:
+            missing.append(f"档案索引字段缺 {k}")
+    for i, r in enumerate(data.get("条目") or [], 1):
+        for k in INDEX_FIELDS:
+            if not str(r.get(k) or "").strip():
+                missing.append(f"档案索引第 {i} 条缺 {k}")
+    mark_path = arch / "停用标记.json"
+    if mark_path.is_file():
+        try:
+            mark = json.loads(mark_path.read_text(encoding="utf-8"))
+        except Exception:
+            mark = {}
+        for k in ("停用时刻", "入口", "停用"):
+            if k not in mark:
+                missing.append(f"停用标记缺 {k}")
+        if "停用" in mark and mark.get("停用") is not True:
+            mismatch.append(f"停用标记状态不是已停用：{mark.get('停用')}")
+    else:
+        missing.append("停用标记.json 不在")
+    conf_path = arch / "确认登记.json"
+    if conf_path.is_file():
+        try:
+            conf = json.loads(conf_path.read_text(encoding="utf-8"))
+        except Exception:
+            conf = {}
+        for k in ("确认人实名", "时刻", "确认标识", "答复", "结果件指纹"):
+            if not str(conf.get(k) or "").strip():
+                missing.append(f"确认登记缺 {k}")
+    if missing or mismatch:
+        print(json.dumps({"ok": False, "缺项清单": missing, "不一致明细": mismatch,
+                          "处置": "变异样例按未通过处理；列出缺项或不一致明细"}, ensure_ascii=False))
+        return 1
     kw = str(args.keyword or "").strip()
     rows = [r for r in (data.get("条目") or []) if not kw or any(kw in str(v) for v in r.values())]
     print(json.dumps({"命中": len(rows), "条目": rows}, ensure_ascii=False))
@@ -273,6 +354,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--work-root", default="")
     p.add_argument("--data-dir", default="")
     p.add_argument("--entry", default="")
+    p.add_argument("--confirmer", default="")
+    p.add_argument("--answer", default="")
+    p.add_argument("--confirm-id", default="")
+    p.add_argument("--result-fp", default="")
     p = sub.add_parser("断链核对")
     p.add_argument("--names", required=True)
     p.add_argument("--scan-root", default="")

@@ -431,7 +431,7 @@ def _new_format_reading(manual_lines: list[str], manual_rel: str) -> list[dict]:
 
 def _general_bottom_reading():
     """通用规定的通用底线节；文件未落盘时返回 None。"""
-    p = ROOT / "00-文档编制工具-pro" / "08-构件生成" / "20-构件" / "GJ-02 文档内容规定文本" / "09-通用文档内容规定.md"
+    p = Path(path_of("design.manuals_dir")) / "09-通用文档内容规定.md"
     if not p.is_file():
         return None
     lines = read_text(p).splitlines()

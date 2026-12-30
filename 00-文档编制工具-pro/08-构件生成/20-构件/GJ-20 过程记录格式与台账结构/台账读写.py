@@ -58,9 +58,17 @@ REQUIRED_FIELDS = {
 }
 
 
+PROCESS_CLASS_FILES = {
+    "确认事件": "确认事件.jsonl",
+}
+
+
 def files_of(cls: str) -> list[str]:
+    """类别名到承载文件的映射：九类台账名、过程记录类名与带后缀文件名。"""
     if cls in LEDGER_CLASSES:
         return list(LEDGER_CLASSES[cls])
+    if cls in PROCESS_CLASS_FILES:
+        return [PROCESS_CLASS_FILES[cls]]
     if cls in REQUIRED_FIELDS:
         return [cls]
     raise KeyError(f"未知台账类别：{cls}")
@@ -98,8 +106,10 @@ def read_class(task_root, cls: str) -> list[dict]:
 
 
 def append_record(task_root, cls: str, record: dict, file_name: str = "") -> dict:
-    """按类追加一条记录。文件按类别首件或 file_name；缺必备字段即拒。"""
+    """按类追加一条记录。文件按类别首件或 file_name；缺必备字段即拒；任务根不存在即拒。"""
     root = Path(task_root)
+    if not root.is_dir():
+        raise FileNotFoundError(f"写入失败：任务根不存在：{root}")
     name = file_name or files_of(cls)[0]
     need = REQUIRED_FIELDS.get(name, ("event",))
     missing = [k for k in need if not str(record.get(k) or "").strip()]

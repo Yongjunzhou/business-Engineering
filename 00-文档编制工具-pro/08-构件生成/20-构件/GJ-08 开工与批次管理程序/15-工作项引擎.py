@@ -62,21 +62,23 @@ def 查看(args) -> int:
     actives = active_states(root)
     purge_claims(root)
     docs = read_claims(root).get("documents") or {}
-    print("| 任务根 | 批次 | 当前步 | 会话 |")
-    print("|---|---|---|---|")
+    print("| 任务根 | 批次 | 当前步 | 工作项 | 放行状态 | 会话 |")
+    print("|---|---|---|---|---|---|")
     for _, st in actives:
+        release = "放行" if st.get("active") and not st.get("released") else "未放行"
         print(f"| {st.get('task_root', '')} | {st.get('batch', '')} | "
-              f"{st.get('current_step', '')} | {owner_session(st) or '无主'} |")
+              f"{st.get('current_step', '')} | {st.get('work_item', '')} | "
+              f"{release} | {owner_session(st) or '无主'} |")
     if not actives:
-        print("| （无活动批次） | | | |")
+        print("| （无活动批次） | | | | | |")
     print("")
-    print("| 文档 | 批次 | 会话 | 任务根 |")
-    print("|---|---|---|---|")
+    print("| 文档 | 批次 | 工作项 | 会话 | 任务根 |")
+    print("|---|---|---|---|---|")
     for doc, rec in sorted(docs.items()):
-        print(f"| {doc} | {rec.get('batch', '')} | "
+        print(f"| {doc} | {rec.get('batch', '')} | {rec.get('batch', '')} | "
               f"{rec.get('session_id') or '无主'} | {rec.get('task_root', '')} |")
     if not docs:
-        print("| （无文档占用） | | | |")
+        print("| （无文档占用） | | | | |")
     return 0
 
 
@@ -91,6 +93,28 @@ def 释放(args) -> int:
     if problem:
         print("释放须 --confirmer 与 --reason；" + problem)
         return 2
+    hist = root / "提交历史.jsonl"
+    if hist.is_file():
+        pending_ops: dict[str, dict] = {}
+        for line in hist.read_text(encoding="utf-8", errors="replace").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+            except Exception:
+                continue
+            op = str(rec.get("op_id") or "")
+            if rec.get("event") == "commit_begin" and rec.get("status") == "pending":
+                pending_ops[op] = rec
+            elif rec.get("event") == "commit" and rec.get("status") == "done":
+                pending_ops.pop(op, None)
+            elif rec.get("event") in ("commit_void", "commit_fail"):
+                pending_ops.pop(op, None)
+        if pending_ops:
+            first = next(iter(pending_ops.values()))
+            print(f"提交未完成，批次保持占用；等待原因：工作项 {first.get('work_item', '')} "
+                  f"的提交（{first.get('document', '')}）未完成，先跑 批次管理 提交 --whole 再释放")
+            return 1
     if not st.get("active"):
         marker = root / "指南执行.json"
         if marker.is_file():

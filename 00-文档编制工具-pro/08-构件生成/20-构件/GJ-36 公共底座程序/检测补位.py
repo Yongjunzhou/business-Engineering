@@ -386,7 +386,7 @@ def ledger_findings_problems(root: Path, step_dir: Path) -> list[str]:
     recd = step_dir / "审查回执"
     if not recd.is_dir():
         return []
-    receipts = sorted(p for p in recd.glob("*-审核回执.md"))
+    receipts = sorted({p for pat in ("*-审核回执.md", "*-审查回执.md") for p in recd.glob(pat)})
     if not receipts:
         return []
     step = step_dir.name
@@ -1066,7 +1066,7 @@ def receipt_similarity_candidates(step_dir: Path, threshold: float = DEFAULT_FUZ
     if not recd.is_dir():
         return []
     texts: list[tuple[str, str]] = []
-    for p in sorted(recd.glob("*-审核回执.md")):
+    for p in sorted({q for pat in ("*-审核回执.md", "*-审查回执.md") for q in recd.glob(pat)}):
         txt = read_text(p)
         rows = _receipt_rows(txt)
         if rows:

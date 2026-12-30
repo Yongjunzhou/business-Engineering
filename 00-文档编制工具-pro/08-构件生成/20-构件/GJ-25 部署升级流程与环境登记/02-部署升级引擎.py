@@ -117,6 +117,8 @@ def _write_env(dst: Path, args=None) -> dict:
     rec.setdefault("Node 版本", str(getattr(args, "node", "") or "") if args else "")
     if args is not None and str(getattr(args, "os_name", "") or "").strip():
         rec["平台"] = str(args.os_name).strip()
+    if args is not None and str(getattr(args, "node", "") or "").strip():
+        rec["Node 版本"] = str(args.node).strip()
     rec["维护者"] = str(getattr(args, "owner", "") or rec.get("维护者") or "工具维护者") if args else rec.get("维护者", "工具维护者")
     rec["更新时间"] = _now()
     rec["跨工程配置项"] = ["环境登记.json"]
@@ -210,14 +212,35 @@ def cmd_env(args) -> int:
     p = Path(raw)
     if not p.is_absolute():
         p = ROOT / p
-    p = p.parent if p.suffix == "" else p
-    p.mkdir(parents=True, exist_ok=True)
-    rec = _write_env(p.parent if p.name == "环境登记.json" else p, args)
-    if p.name != "环境登记.json":
-        target = p / "环境登记.json"
-        target.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        p = target
-    print(json.dumps({"ok": True, "env_file": str(p), "平台": rec.get("平台")}, ensure_ascii=False))
+    target = p if p.suffix == ".json" else p / "环境登记.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_file():
+        try:
+            old = json.loads(target.read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(json.dumps({"ok": False, "缺项清单": [f"环境登记不是合法 JSON：{exc}"]}, ensure_ascii=False))
+            return 1
+        if not isinstance(old, dict):
+            old = {}
+        need = ("平台", "Python 版本", "Node 版本", "维护者", "更新时间", "跨工程配置项")
+        missing = [k for k in need if k not in old]
+        if missing:
+            print(json.dumps({"ok": False, "缺项清单": missing,
+                              "处置": "变异样例按未通过处理；停在当前步骤，补全后重做"}, ensure_ascii=False))
+            return 1
+        mismatch = []
+        cur_py = platform.python_version()
+        if str(old.get("Python 版本")) != cur_py:
+            mismatch.append(f"Python 版本：登记 {old.get('Python 版本')} 与现行 {cur_py} 不一致")
+        os_name = str(getattr(args, "os_name", "") or "").strip()
+        if os_name and str(old.get("平台")) != os_name:
+            mismatch.append(f"平台：登记 {old.get('平台')} 与参数 {os_name} 不一致")
+        if mismatch:
+            print(json.dumps({"ok": False, "不一致明细": mismatch,
+                              "处置": "变异样例按未通过处理；停在当前步骤，修正后重做"}, ensure_ascii=False))
+            return 1
+    rec = _write_env(target.parent, args)
+    print(json.dumps({"ok": True, "env_file": str(target), "平台": rec.get("平台")}, ensure_ascii=False))
     return 0
 
 
