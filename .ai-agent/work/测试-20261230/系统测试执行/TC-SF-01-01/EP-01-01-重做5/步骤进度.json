@@ -25,10 +25,26 @@
       "outputs": []
     },
     "4": {
-      "status": "current",
-      "at": "2026-12-30T20:33:12",
+      "status": "passed",
+      "at": "2026-12-30T21:06:55",
       "batch": "EP0101R5",
-      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/4"
+      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/4",
+      "run_id": "20261230T210655-679615",
+      "outputs": []
+    },
+    "5": {
+      "status": "passed",
+      "at": "2026-12-30T21:18:09",
+      "batch": "EP0101R5",
+      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/5",
+      "run_id": "20261230T211809-becff1",
+      "outputs": []
+    },
+    "6": {
+      "status": "current",
+      "at": "2026-12-30T21:18:10",
+      "batch": "EP0101R5",
+      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/6"
     }
   }
 }

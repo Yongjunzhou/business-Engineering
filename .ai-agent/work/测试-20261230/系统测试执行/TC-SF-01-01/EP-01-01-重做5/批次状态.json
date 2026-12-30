@@ -1,13 +1,13 @@
 {
   "active": false,
   "owner": {
-    "session_id": "00781f55-7c01-408d-80bb-fdf4626f66e0",
-    "pid": 7313,
-    "started_at": "2026-12-30 20:32"
+    "session_id": "87e8ef63-654b-4baf-bd98-c4718e096b19",
+    "pid": 15535,
+    "started_at": "2026-12-30 21:09"
   },
   "batch": "EP0101R5",
-  "work_item": "EP0101R5-3",
-  "focus": "EP0101R5-3",
+  "work_item": "EP0101R5-5",
+  "focus": "EP0101R5-5",
   "mode": "编制型",
   "profile": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/09-通用文档内容规定/04-有效档型.json",
   "guide": "/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-01 作业指南文本/01-作业指南文本.md",
@@ -29,10 +29,10 @@
   },
   "budget": "可用时间：本轮会话；可验证步数：七阶段办理；质量上限：良好",
   "judgment_class": "判断件",
-  "judgment_class_step": "4",
+  "judgment_class_step": "6",
   "manifest": "/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/09-通用文档内容规定/03-执行清单.json",
   "task_root": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5",
-  "current_step": "4",
+  "current_step": "6",
   "draft_step": "4.4",
   "monitor": "开",
   "monitor_mode": "strict",
@@ -50,16 +50,16 @@
     "审",
     "R-"
   ],
-  "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/4",
-  "work_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/4",
-  "work_dir_rel": "4",
+  "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/6",
+  "work_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/6",
+  "work_dir_rel": "6",
   "split": "按特征",
   "split_sheet": "",
   "routes": [],
   "rework_range": [],
   "manifest_kind": "执行清单",
-  "nonce": "e825071d",
-  "token_expires": "2026-12-31 04:33:12",
+  "nonce": "707b550e",
+  "token_expires": "2026-12-31 05:18:10",
   "segment": {},
   "segment_required": false,
   "write_precheck": true,
@@ -76,7 +76,7 @@
   "early_stop_streak": 0,
   "early_stop_cursor": "",
   "allowed_outputs": [
-    "正文与工作记录·底本核对表"
+    "定稿与逐段处理表·名实检查表"
   ],
   "base_versions": {
     "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md": ""
@@ -90,27 +90,51 @@
   "step_views": [
     {
       "rule": "01",
-      "view_id": "01-M4A",
+      "view_id": "01-M6A",
       "role": "主笔",
-      "stage": "主笔写作·第 4 步 4A 至 4C 段落、句子与词层",
+      "stage": "主笔写作·第 6 步 6A 名实与边界",
       "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/01-规则集-文风与表达.md",
       "source_range": "B.1 第 471-514 行",
       "rule_fp": "a88bef0e",
-      "view_fp": "b1b24dcf",
+      "view_fp": "c62e3f9c",
       "receipt": "",
-      "blocks": 21
+      "blocks": 14
     },
     {
       "rule": "01",
-      "view_id": "01-M4B",
+      "view_id": "01-M6B",
       "role": "主笔",
-      "stage": "主笔写作·第 4 步 4C 至 4D 表内文字、读数与扫描",
+      "stage": "主笔写作·第 6 步 6B 功能句与逐段",
       "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/01-规则集-文风与表达.md",
       "source_range": "B.1 第 471-514 行",
       "rule_fp": "a88bef0e",
-      "view_fp": "b7a7cea3",
+      "view_fp": "d970c166",
       "receipt": "",
       "blocks": 20
+    },
+    {
+      "rule": "01",
+      "view_id": "01-M6C",
+      "role": "主笔",
+      "stage": "主笔写作·第 6 步 6C 通读与代理规程",
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/01-规则集-文风与表达.md",
+      "source_range": "B.1 第 471-514 行",
+      "rule_fp": "a88bef0e",
+      "view_fp": "d4542243",
+      "receipt": "",
+      "blocks": 15
+    },
+    {
+      "rule": "01",
+      "view_id": "01-M6D",
+      "role": "主笔",
+      "stage": "主笔写作·第 6 步 6D 对表读数",
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/01-规则集-文风与表达.md",
+      "source_range": "B.1 第 471-514 行",
+      "rule_fp": "a88bef0e",
+      "view_fp": "445386cc",
+      "receipt": "",
+      "blocks": 12
     }
   ],
   "phase": "待读依据",
@@ -135,13 +159,13 @@
   "independent_review_required": false,
   "pilot": false,
   "passed": false,
-  "issued_at": "2026-12-30 20:33",
+  "issued_at": "2026-12-30 21:18",
   "card_kind": "步骤卡",
   "card_invalid": false,
   "released": {
     "by": "试行确认人",
-    "reason": "阶段三已通过并自动发阶段四路由卡，停在阶段四待用户示下",
-    "at": "2026-12-30 20:33:15",
-    "session": "00781f55-7c01-408d-80bb-fdf4626f66e0"
+    "reason": "阶段五已通过并自动发阶段六路由卡，停在阶段六待用户示下",
+    "at": "2026-12-30 21:18:12",
+    "session": "87e8ef63-654b-4baf-bd98-c4718e096b19"
   }
 }

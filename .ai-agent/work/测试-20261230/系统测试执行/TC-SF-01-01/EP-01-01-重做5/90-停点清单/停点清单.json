@@ -1,7 +1,7 @@
 {
-  "frozen_at": "2026-12-30 20:32:41",
+  "frozen_at": "2026-12-30 21:09:32",
   "source": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/入口文件.md",
-  "source_fp": "beed08c7",
+  "source_fp": "4822708f",
   "grade": "良好",
   "rows": [
     {
@@ -15,7 +15,7 @@
       "授权事件": "关口",
       "实名记录": "停点时签",
       "结果件指纹": "停点时算",
-      "line": 116,
+      "line": 117,
       "step_id": "1",
       "stop_id": "",
       "error": ""
@@ -31,7 +31,7 @@
       "授权事件": "验收",
       "实名记录": "停点时签",
       "结果件指纹": "停点时算",
-      "line": 117,
+      "line": 118,
       "step_id": "7",
       "stop_id": "",
       "error": ""
