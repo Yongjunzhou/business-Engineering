@@ -384,7 +384,7 @@
   "card_invalid": false,
   "stop_card_nonce": "c453bedd",
   "stop_waiting": true,
-  "stop_state": "待答复",
+  "stop_state": "已签",
   "stop_round": 1,
   "stop_type": "中间停点",
   "stop_agenda_fp": "a1f41772",
@@ -393,5 +393,6 @@
     "reason": "阶段一已通过并发停点卡 S-1 待答复；跨机接续前释放批次",
     "at": "2026-12-30 18:19:58",
     "session": "aa8b500f-3827-41d2-a662-c82689863b38"
-  }
+  },
+  "stop_signed_nonce": "c453bedd"
 }
