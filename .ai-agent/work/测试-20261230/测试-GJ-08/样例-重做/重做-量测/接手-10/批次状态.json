@@ -16,8 +16,8 @@
   "budget": "可用时间：本轮测试会话；可验证步数：7 步；质量上限：良好",
   "judgment_class": "判断件",
   "judgment_class_step": "1",
-  "manifest": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\接手-10\\清单\\执行清单.json",
-  "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\接手-10",
+  "manifest": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/接手-10/清单/执行清单.json",
+  "task_root": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/接手-10",
   "current_step": "1",
   "draft_step": "4.4",
   "monitor": "开",
@@ -36,16 +36,16 @@
     "审",
     "R-"
   ],
-  "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\接手-10\\1",
-  "work_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\接手-10\\1",
+  "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/接手-10/1",
+  "work_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/接手-10/1",
   "work_dir_rel": "1",
   "split": "按特征",
   "split_sheet": "",
   "routes": [],
   "rework_range": [],
   "manifest_kind": "执行清单",
-  "nonce": "cb378f23",
-  "token_expires": "2026-12-31 00:42:23",
+  "nonce": "40c5917a",
+  "token_expires": "2026-12-31 04:39:03",
   "segment": {},
   "segment_required": false,
   "write_precheck": true,
@@ -57,7 +57,7 @@
     "1",
     "7"
   ],
-  "stop_list": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\接手-10\\90-停点清单\\停点清单.json",
+  "stop_list": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/接手-10/90-停点清单/停点清单.json",
   "turn_seq": 0,
   "early_stop_streak": 0,
   "early_stop_cursor": "",
@@ -131,13 +131,13 @@
   "independent_review_required": false,
   "pilot": false,
   "passed": false,
-  "issued_at": "2026-12-30 16:42",
+  "issued_at": "2026-12-30 20:39",
   "card_kind": "步骤卡",
   "card_invalid": false,
   "released": {
     "by": "用户",
     "reason": "清理临时夹具",
-    "at": "2026-12-30 16:42:23",
-    "session": "79fc663b-2b3d-499d-b8bc-5f0872699f30"
+    "at": "2026-12-30 20:39:03",
+    "session": "00781f55-7c01-408d-80bb-fdf4626f66e0"
   }
 }

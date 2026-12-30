@@ -1,0 +1,195 @@
+{
+ "steps": [
+  {
+   "step": "归档重做7 读数、夹具与旧 GC",
+   "ts": "2026-12-30 20:40:36"
+  },
+  {
+   "step": "准备夹具-重做.py",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/准备夹具-重做.py"
+   ],
+   "ts": "2026-12-30 20:40:36",
+   "rc": 0,
+   "elapsed": 0.1223,
+   "stdout_len": 1000,
+   "stderr": ""
+  },
+  {
+   "step": "写基线-重做8.py",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/写基线-重做8.py"
+   ],
+   "ts": "2026-12-30 20:40:37",
+   "rc": 0,
+   "elapsed": 0.0447,
+   "stdout_len": 32,
+   "stderr": ""
+  },
+  {
+   "step": "核对对象.py",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/核对对象.py"
+   ],
+   "ts": "2026-12-30 20:40:37",
+   "rc": 0,
+   "elapsed": 1.1597,
+   "stdout_len": 1064,
+   "stderr": ""
+  },
+  {
+   "step": "核对接口清单-改动调用点样例",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/核对接口清单.py",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/样例-重做/接口清单改动样例/01-公共底座组件接口清单-改动调用点.md"
+   ],
+   "ts": "2026-12-30 20:40:38",
+   "rc": 1,
+   "elapsed": 1.1619,
+   "stdout_len": 362,
+   "stderr": ""
+  },
+  {
+   "step": "核对接口清单-删接口样例",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/核对接口清单.py",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/样例-重做/接口清单改动样例/01-公共底座组件接口清单-删接口.md"
+   ],
+   "ts": "2026-12-30 20:40:39",
+   "rc": 1,
+   "elapsed": 1.1613,
+   "stdout_len": 332,
+   "stderr": ""
+  },
+  {
+   "step": "核对接口清单-源清单",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/核对接口清单.py",
+    "00-文档编制工具-pro/08-构件生成/20-构件/GJ-36 公共底座程序/01-公共底座组件接口清单.md"
+   ],
+   "ts": "2026-12-30 20:40:40",
+   "rc": 0,
+   "elapsed": 1.1815,
+   "stdout_len": 179,
+   "stderr": ""
+  },
+  {
+   "step": "汇总核对.py",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/汇总核对.py"
+   ],
+   "ts": "2026-12-30 20:40:41",
+   "rc": 0,
+   "elapsed": 1.1636,
+   "stdout_len": 334,
+   "stderr": ""
+  },
+  {
+   "step": "调用被删接口.py",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/调用被删接口.py"
+   ],
+   "ts": "2026-12-30 20:40:42",
+   "rc": 1,
+   "elapsed": 0.0723,
+   "stdout_len": 412,
+   "stderr": ""
+  },
+  {
+   "step": "调用参数不符.py",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/调用参数不符.py"
+   ],
+   "ts": "2026-12-30 20:40:42",
+   "rc": 1,
+   "elapsed": 0.0432,
+   "stdout_len": 257,
+   "stderr": ""
+  },
+  {
+   "step": "计时注入.py",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/计时注入.py"
+   ],
+   "ts": "2026-12-30 20:40:43",
+   "rc": 0,
+   "elapsed": 0.1771,
+   "stdout_len": 195,
+   "stderr": ""
+  },
+  {
+   "step": "替换回归 source",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/替换回归.py",
+    "source"
+   ],
+   "ts": "2026-12-30 20:40:43",
+   "rc": 0,
+   "elapsed": 0.1584,
+   "stdout_len": 219,
+   "stderr": ""
+  },
+  {
+   "step": "替换回归 stub",
+   "cmd": [
+    "/usr/local/bin/python3",
+    "-B",
+    "-X",
+    "utf8",
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/替换回归.py",
+    "stub"
+   ],
+   "ts": "2026-12-30 20:40:43",
+   "rc": 0,
+   "elapsed": 0.204,
+   "stdout_len": 236,
+   "stderr": ""
+  }
+ ],
+ "fixture_at": "2026-12-30 20:40:36",
+ "baseline_at": "2026-12-30 20:40:37"
+}

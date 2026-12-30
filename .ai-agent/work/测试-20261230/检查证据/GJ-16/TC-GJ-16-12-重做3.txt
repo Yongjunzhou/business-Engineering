@@ -1,0 +1,9 @@
+用例编号：TC-GJ-16-12
+命令：/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py 外部证据核对 --task-root /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16
+退出码：0
+读数：{
+ "读据核对退出码": 0,
+ "外部证据核对退出码": 0,
+ "stdout": "外部证据核对：发现 0 项\n"
+}
+判定：通过

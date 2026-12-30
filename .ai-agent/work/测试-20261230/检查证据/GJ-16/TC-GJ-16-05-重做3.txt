@@ -1,0 +1,7 @@
+用例编号：TC-GJ-16-05
+命令：/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py 读据核对 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/读据不符.md
+退出码：1
+读数：{
+ "stdout": "—— 表 1 ——\n[FAIL] 第 1 行：引句不在标称行段内：这是读据核对的取样源文，供引句出处核对使用。；平移候选：第 3 行（精确）\n\n合计：1 表，1 行，失败 1 行。\n"
+}
+判定：通过

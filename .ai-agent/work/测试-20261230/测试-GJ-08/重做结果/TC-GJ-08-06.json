@@ -2,8 +2,8 @@
   "用例编号": "TC-GJ-08-06",
   "命令": "python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 发卡 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中 --batch B-02 --work-item B-02-1",
   "raw_cmd": [
-    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
-    "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-08 开工与批次管理程序\\02-批次管理.py",
+    "/usr/local/bin/python3",
+    "/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py",
     "发卡",
     "--task-root",
     ".ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中",
@@ -15,7 +15,7 @@
   "退出码": 2,
   "stdout": "批次由另一会话持有：会话甲｜批次 B-99｜步 1；本会话不发卡。\n",
   "stderr": "",
-  "耗时s": 0.157,
+  "耗时s": 0.05,
   "读数": {
     "退出码": 2,
     "STDOUT": "批次由另一会话持有：会话甲｜批次 B-99｜步 1；本会话不发卡。",

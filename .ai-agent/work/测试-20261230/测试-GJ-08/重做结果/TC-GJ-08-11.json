@@ -2,8 +2,8 @@
   "用例编号": "TC-GJ-08-11",
   "命令": "python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-06 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/缺入口文件 --output 产出文档.md",
   "raw_cmd": [
-    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
-    "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-08 开工与批次管理程序\\02-批次管理.py",
+    "/usr/local/bin/python3",
+    "/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py",
     "开工",
     "--guide",
     "00-文档编制作业指南",
@@ -21,7 +21,7 @@
   "退出码": 1,
   "stdout": "不开工：表A-1 缺「预算与范围」栏；按 4.7 补可用时间、可验证步数、质量上限再开工\n",
   "stderr": "",
-  "耗时s": 0.384,
+  "耗时s": 0.126,
   "读数": {
     "退出码": 1,
     "STDOUT": "不开工：表A-1 缺「预算与范围」栏；按 4.7 补可用时间、可验证步数、质量上限再开工",

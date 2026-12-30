@@ -8,10 +8,10 @@
  "bad_cell_rows": [],
  "module_bad": [],
  "module_missing": [],
- "actual_pairs": 209,
- "listed_equals_actual": true,
- "unlisted_pairs": 0,
+ "actual_pairs": 210,
+ "listed_equals_actual": false,
+ "unlisted_pairs": 1,
  "listed_not_actual": 0,
- "coverage_pair_pct": 100.0,
+ "coverage_pair_pct": 99.52,
  "cap_rows": 17
 }

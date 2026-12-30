@@ -1,0 +1,8 @@
+用例编号：TC-GJ-16-22
+命令：改错引擎名后调用 07-形式扫描.py
+退出码：2
+读数：{
+ "stderr": "实现模块不存在：/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/07-形式扫描引擎.py\n",
+ "已还原": true
+}
+判定：通过

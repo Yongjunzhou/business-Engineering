@@ -1,0 +1,7 @@
+用例编号：TC-GJ-16-18
+命令：/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/任务根/步骤-命中 --mode strict
+退出码：1
+读数：{
+ "stdout": "== 五查总跑 ==\n步 步骤-命中  未过  FAIL 3 / WARN 0\n  [FAIL] 齐查 empty_output：本步正式产出为空：产出文档.md\n  [FAIL] 异查 missing_read_events：取证事件.jsonl 本步无读事件；读迹与 read_id 不可核\n  [FAIL] 齐查 missing_review_notice：路由卡缺审查栏（5.8）（5.8）\n批次合计：1 步，FAIL 3，WARN 0\n"
+}
+判定：通过

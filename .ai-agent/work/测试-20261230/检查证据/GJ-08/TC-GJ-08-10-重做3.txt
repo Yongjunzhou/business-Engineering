@@ -1,0 +1,12 @@
+用例编号：TC-GJ-08-10
+命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-05 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/旧版清单 --output 产出文档.md
+退出码：2
+---STDOUT---
+步骤执行清单模型版本不是 4.0；只办模型 4.0 现行清单
+
+---STDERR---
+
+人工核对与读数：
+- 命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-05 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/旧版清单 --output 产出文档.md
+- 退出码 2；STDOUT：步骤执行清单模型版本不是 4.0；只办模型 4.0 现行清单
+- 夹具 清单/执行清单.json model_version=3.0（不是 4.0）；开工优先读本任务根清单并退 2，未开工（批次状态未改，active=True）

@@ -2,15 +2,15 @@
   "active": false,
   "owner": {
     "session_id": "会话乙",
-    "pid": 26884,
-    "started_at": "2026-12-30 16:42"
+    "pid": 8917,
+    "started_at": "2026-12-30 20:39"
   },
   "batch": "B-04",
   "work_item": "B-04-2",
   "focus": "B-04-2",
   "mode": "编制型",
   "profile": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/09-通用文档内容规定/04-有效档型.json",
-  "guide": "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-01 作业指南文本\\01-作业指南文本.md",
+  "guide": "/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-01 作业指南文本/01-作业指南文本.md",
   "type_binding": {
     "binding_path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/40-类型接入/09-通用规定.json",
     "binding_fp": "d15882af",
@@ -30,8 +30,8 @@
   "budget": "可用时间：本轮测试会话；可验证步数：7 步；质量上限：良好",
   "judgment_class": "判断件",
   "judgment_class_step": "2",
-  "manifest": "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-05 类型模板与配套件\\02-步骤清单\\09-通用文档内容规定\\03-执行清单.json",
-  "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\换机-08",
+  "manifest": "/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/09-通用文档内容规定/03-执行清单.json",
+  "task_root": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/换机-08",
   "current_step": "2",
   "draft_step": "4.4",
   "monitor": "开",
@@ -50,16 +50,16 @@
     "审",
     "R-"
   ],
-  "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\换机-08\\2",
-  "work_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\换机-08\\2",
+  "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/换机-08/2",
+  "work_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/换机-08/2",
   "work_dir_rel": "2",
   "split": "按特征",
   "split_sheet": "",
   "routes": [],
   "rework_range": [],
   "manifest_kind": "执行清单",
-  "nonce": "1c0308fa",
-  "token_expires": "2026-12-31 00:42:33",
+  "nonce": "bebcb571",
+  "token_expires": "2026-12-31 04:39:06",
   "segment": null,
   "segment_required": false,
   "write_precheck": true,
@@ -71,7 +71,7 @@
     "1",
     "7"
   ],
-  "stop_list": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\换机-08\\90-停点清单\\停点清单.json",
+  "stop_list": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/换机-08/90-停点清单/停点清单.json",
   "turn_seq": 0,
   "early_stop_streak": 0,
   "early_stop_cursor": "",
@@ -79,7 +79,7 @@
     "产出文档.md"
   ],
   "base_versions": {
-    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\换机-08\\产出文档.md": ""
+    "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/换机-08/产出文档.md": ""
   },
   "target_files": [],
   "stop_attempts": 0,
@@ -110,11 +110,11 @@
   "independent_review_required": false,
   "pilot": false,
   "passed": false,
-  "issued_at": "2026-12-30 16:42",
+  "issued_at": "2026-12-30 20:39",
   "released": {
     "by": "用户",
     "reason": "清理临时夹具",
-    "at": "2026-12-30 16:42:34",
-    "session": "79fc663b-2b3d-499d-b8bc-5f0872699f30"
+    "at": "2026-12-30 20:39:06",
+    "session": "00781f55-7c01-408d-80bb-fdf4626f66e0"
   }
 }

@@ -1,0 +1,14 @@
+用例编号：TC-GJ-08-03
+命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-03 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/状态损坏 --output 产出文档.md
+退出码：2
+---STDOUT---
+批次占用登记损坏：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/状态损坏/批次状态.json（Expecting ',' delimiter: line 1 column 203 (char 202)）；开工停步，占用登记保持原样
+
+---STDERR---
+
+人工核对与读数：
+- 命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-03 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/状态损坏 --output 产出文档.md
+- 退出码 2；STDOUT：批次占用登记损坏：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/状态损坏/批次状态.json（Expecting ',' delimiter: line 1 column 203 (char 202)）；开工停步，占用登记保持原样
+- 批次状态.json SHA-256 前=0a171501154662e9 后=0a171501154662e9 字节一致=True
+- 开关台账 state_corrupt 记录 1 条：[{"error": "Expecting ',' delimiter: line 1 column 203 (char 202)", "event": "state_corrupt", "hash": "4d9f5b4367081c35", "prev": "genesis", "run_id": "20261230T203840-e02454", "ts": "2026-12-30 20:38"}]
+- 占用.json 该任务根条目 1 条（写者会话 会话甲 批次 B-03），未新增本会话写者，串档 0 处

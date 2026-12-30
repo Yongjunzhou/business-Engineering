@@ -1,0 +1,12 @@
+用例编号：TC-GJ-08-15
+命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次 --confirmer "" --reason ""
+退出码：2
+---STDOUT---
+释放须 --confirmer 与 --reason；缺 --reason
+
+---STDERR---
+
+人工核对与读数：
+- 命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次 --confirmer "" --reason ""
+- 退出码 2；STDOUT：释放须 --confirmer 与 --reason；缺 --reason
+- 释放被拒前 批次状态.json SHA-256 5682a2c41963484a；释放被拒后 5682a2c41963484a（未改动=True）；active=True，released 键=False，开关台账存在=False

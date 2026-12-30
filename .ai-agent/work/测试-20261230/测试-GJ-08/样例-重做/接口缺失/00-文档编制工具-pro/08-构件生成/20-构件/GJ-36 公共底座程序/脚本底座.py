@@ -435,14 +435,28 @@ def example_for(task_root) -> str:
     return str(style[0].get("file") or "") if style else ""
 
 
+def _five_checks_entry() -> Path:
+    """五查总跑命令入口：先按命令映射取，缺登记时按同批构件目录定位 GJ-16。"""
+    try:
+        mapping = read_json_file(path_of("mapping.commands"))
+        rel = str(((mapping.get("commands") or {}).get("五查总跑") or {}).get("file") or "").strip()
+        if rel:
+            p = ROOT / rel
+            if p.is_file():
+                return p
+    except Exception:
+        pass
+    return Path(__file__).resolve().parents[1] / "GJ-16 机械检查命令与检查引擎" / "04-五查总跑.py"
+
+
 def run_checks(step_dir: str, mode: str = "strict",
                ledger: bool = False, role: str = "writer",
                batch: str = "", profile: str = "doc-authoring",
                timeout: float = 60) -> subprocess.CompletedProcess:
-    """运行五查总跑子进程；钩子与提示词模型共用。"""
+    """运行五查总跑子进程（GJ-16 现行引擎）；钩子与提示词模型共用。"""
     cmd = [
         sys.executable,
-        str(TOOL_DIR / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "04-五查总跑.py"),
+        str(_five_checks_entry()),
         "总跑", step_dir, "--mode", mode, "--role", role, "--profile", profile,
     ]
     if not ledger:

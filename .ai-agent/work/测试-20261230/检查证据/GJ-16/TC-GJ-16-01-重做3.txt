@@ -1,0 +1,7 @@
+用例编号：TC-GJ-16-01
+命令：/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/07-形式扫描.py 命名核对 --root /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/通过态
+退出码：0
+读数：{
+ "stdout": "命名核对：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/通过态\n判据动作编号：03-16；按动作编号回查 02-判据归属表.json\n违规 0 项；缺号 0 项；免号 0 项\n"
+}
+判定：通过

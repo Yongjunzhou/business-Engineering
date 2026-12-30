@@ -124,6 +124,15 @@ def _step_of_event(rec: dict) -> str:
 
 # ---------------------------------------------------------------- 时序核对（4.0）
 
+_MGMT_FILES = ("入口文件.md", "00-入口文件.md")
+
+
+def _is_mgmt_event(e: dict) -> bool:
+    """入口文件属管理件，随批次开关与刷新改写，不计入本步开始与发布时序。"""
+    name = str(e.get("file") or e.get("document") or "").replace("\\", "/").rsplit("/", 1)[-1]
+    return name in _MGMT_FILES
+
+
 def timing_problems(root: Path, step: str, now: datetime | None = None,
                     tolerance_seconds: int = 60) -> list[str]:
     """模型 4.0 时序：取引先于写入与发布；开始不早于首条取引；未来时间即红。"""
@@ -131,7 +140,8 @@ def timing_problems(root: Path, step: str, now: datetime | None = None,
     step = str(step)
     now = now or datetime.now()
     problems: list[str] = []
-    evs = [e for e in _events(root) if _step_of_event(e) == step and e.get("ts")]
+    evs = [e for e in _events(root) if _step_of_event(e) == step and e.get("ts")
+           and not _is_mgmt_event(e)]
     timed: list[tuple[datetime, dict]] = []
     for e in evs:
         t = _dt(e.get("ts"))

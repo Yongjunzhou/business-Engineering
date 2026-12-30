@@ -1,0 +1,234 @@
+[
+ {
+  "用例编号": "TC-GJ-16-01",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/07-形式扫描.py 命名核对 --root /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/通过态",
+  "退出码": 0,
+  "读数": {
+   "stdout": "命名核对：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/通过态\n判据动作编号：03-16；按动作编号回查 02-判据归属表.json\n违规 0 项；缺号 0 项；免号 0 项\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-02",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/07-形式扫描.py 命名核对 --root /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/命中态",
+  "退出码": 1,
+  "读数": {
+   "stdout": "命名核对：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/命中态\n判据动作编号：03-16；按动作编号回查 02-判据归属表.json\n违规 1 项；缺号 0 项；免号 0 项\n  违规 | [03-16] 01-短名.md | 汉字 2 | 短名\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-03",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/任务根/步骤 --mode loose",
+  "退出码": 2,
+  "读数": {
+   "stderr": "-json-out JSON_OUT]\n                    [--profile PROFILE] [--no-ledger] [--no-09]\n                    [step_dir]\n04-五查总跑引擎.py: error: argument --mode: invalid choice: 'loose' (choose from 'strict')\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-04",
+  "命令": "/usr/local/bin/python3 -c 命令映射计数",
+  "退出码": 0,
+  "读数": {
+   "命令入口数": 18,
+   "构件入口文件数": 4
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-05",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py 读据核对 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/读据不符.md",
+  "退出码": 1,
+  "读数": {
+   "stdout": "—— 表 1 ——\n[FAIL] 第 1 行：引句不在标称行段内：这是读据核对的取样源文，供引句出处核对使用。；平移候选：第 3 行（精确）\n\n合计：1 表，1 行，失败 1 行。\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-06",
+  "命令": "人工核对",
+  "退出码": 0,
+  "读数": {
+   "手工填写处数": 0,
+   "代码判语义处数": 0,
+   "说明": "引擎与入口脚本静态核对无手工判据与语义判据"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-07",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/任务根/步骤-判据缺项 --mode strict",
+  "退出码": 2,
+  "读数": {
+   "stdout": "",
+   "stderr": "FileNotFoundError：[Errno 2] No such file or directory: '/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/20-判定规则/04-核查参数/04-五查总跑.json'）；登记缺项；停在当前步骤，按未通过处理\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-08",
+  "命令": "计时 10 次",
+  "退出码": 0,
+  "读数": {
+   "平均秒": 0.056,
+   "最大秒": 0.058,
+   "非零退出": 0
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-09",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py 读据核对 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/读据相符.md",
+  "退出码": 0,
+  "读数": {
+   "stdout": "—— 表 1 ——\n[PASS] 第 1 行：命中 3—3（现行件）\n\n合计：1 表，1 行，失败 0 行。\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-10",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py 读据核对 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/读据不符.md",
+  "退出码": 1,
+  "读数": {
+   "stdout": "—— 表 1 ——\n[FAIL] 第 1 行：引句不在标称行段内：这是读据核对的取样源文，供引句出处核对使用。；平移候选：第 3 行（精确）\n\n合计：1 表，1 行，失败 1 行。\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-11",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py 读据核对 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/读据损坏.md",
+  "退出码": 2,
+  "读数": {
+   "stdout": "—— 表 1 ——\n",
+   "stderr": "检查报错（证据核对 读据核对）：ValueError：行号损坏：数字串过长，读据表结构损坏\n报错证据已写：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/检查证据/证据核对-读据核对-20261230-204511-1.json\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-12",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py 外部证据核对 --task-root /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16",
+  "退出码": 0,
+  "读数": {
+   "读据核对退出码": 0,
+   "外部证据核对退出码": 0,
+   "stdout": "外部证据核对：发现 0 项\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-13",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py 读据核对 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/读据损坏.md",
+  "退出码": 2,
+  "读数": {
+   "stdout": "—— 表 1 ——\n",
+   "stderr": "检查报错（证据核对 读据核对）：ValueError：行号损坏：数字串过长，读据表结构损坏\n报错证据已写：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/检查证据/证据核对-读据核对-20261230-204512-1.json\n",
+   "证据数": 3
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-14",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/07-形式扫描.py 命名核对 --root /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/命中态",
+  "退出码": 1,
+  "读数": {
+   "新增证据数": 0
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-15",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py 读据核对 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/读据损坏.md",
+  "退出码": 2,
+  "读数": {
+   "默认证据新增": 0
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-16",
+  "命令": "计时 20 次",
+  "退出码": 0,
+  "读数": {
+   "报错拦截到位": "10/10",
+   "通过样例": "5/5",
+   "命中样例": "5/5"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-17",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/任务根/步骤 --mode strict --role writer",
+  "退出码": 0,
+  "读数": {
+   "stdout": "== 五查总跑 ==\n步 步骤  通过  FAIL 0 / WARN 0\n批次合计：1 步，FAIL 0，WARN 0\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-18",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/任务根/步骤-命中 --mode strict",
+  "退出码": 1,
+  "读数": {
+   "stdout": "== 五查总跑 ==\n步 步骤-命中  未过  FAIL 3 / WARN 0\n  [FAIL] 齐查 empty_output：本步正式产出为空：产出文档.md\n  [FAIL] 异查 missing_read_events：取证事件.jsonl 本步无读事件；读迹与 read_id 不可核\n  [FAIL] 齐查 missing_review_notice：路由卡缺审查栏（5.8）（5.8）\n批次合计：1 步，FAIL 3，WARN 0\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-19",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/07-形式扫描.py 命名核对 --root /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/通过态",
+  "退出码": 0,
+  "读数": {
+   "stdout": "命名核对：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/通过态\n判据动作编号：03-16；按动作编号回查 02-判据归属表.json\n违规 0 项；缺号 0 项；免号 0 项\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-20",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/任务根/步骤-判据缺项 --mode strict",
+  "退出码": 2,
+  "读数": {
+   "stdout": "",
+   "stderr": "FileNotFoundError：[Errno 2] No such file or directory: '/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/20-判定规则/04-核查参数/04-五查总跑.json'）；登记缺项；停在当前步骤，按未通过处理\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-21",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/07-形式扫描.py -h",
+  "退出码": 0,
+  "读数": {
+   "stdout": "命令「形式扫描」子命令：标题形式、扫描覆盖、停点形式、文风量尺、单字形式、单字词性、对偶形式、列名形式、元信息形式、目的核对、主线核对、单字扫描、概念覆盖、数字名候选、命名核对、议单形式、喻体候选、量词指代候选、重复句候选、形式关、题名版本\n用法：07-形式扫描.py <子命令> [参数...]\n"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-22",
+  "命令": "改错引擎名后调用 07-形式扫描.py",
+  "退出码": 2,
+  "读数": {
+   "stderr": "实现模块不存在：/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/07-形式扫描引擎.py\n",
+   "已还原": true
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-23",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-24 类型绑定生成与校验程序/11-类型绑定.py 契约 --all",
+  "退出码": 0,
+  "读数": {
+   "stdout": "[通过] 09-通用文档内容规定.md（J-01 至 J-12）\n[通过] 10-报告编制手册规定.md（J-01 至 J-12）\n[通过] 11-通用研究报告规定.md（J-01 至 J-12）\n[通过] 12-产品数据规范规定.md（J-01 至 J-12）\n[通过] 13-产品数据范例规定.md（J-01 至 J-12）\n[通过] 14-方法与概念解析规定.md（J-01 至 J-12）\n[通过] 15-问题与方案报告规定.md（J-01 至 J-12）\n[通过] 16-指南及其skill规定.md（J-01 至 J-12）\n[通过] 50-书稿编制手册规定.md（J-01 至 J-12"
+  },
+  "判定": "通过"
+ },
+ {
+  "用例编号": "TC-GJ-16-24",
+  "命令": "/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-24 类型绑定生成与校验程序/11-类型绑定.py 契约 --all",
+  "退出码": 1,
+  "读数": {
+   "stdout": "[不合] 11-通用研究报告规定.md\n  - 00-文档编制工具-pro/08-构件生成/20-构件/GJ-02 文档内容规定文本/11-通用研究报告规定.md:1-1 J-12 绑定校验未过：缺顶层字段：placements\n[通过] 09-通用文档内容规定.md（J-01 至 J-12）\n[通过] 10-报告编制手册规定.md（J-01 至 J-12）\n[通过] 12-产品数据规范规定.md（J-01 至 J-12）\n[通过] 13-产品数据范例规定.md（J-01 至 J-12）\n[通过] 14-方法与概念解析规定.md（J-01 至 J-12）\n[通过] 15-问题与方案报告规定.m",
+   "已删临时绑定": true
+  },
+  "判定": "通过"
+ }
+]

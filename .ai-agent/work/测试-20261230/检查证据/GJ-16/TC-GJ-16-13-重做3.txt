@@ -1,0 +1,9 @@
+用例编号：TC-GJ-16-13
+命令：/usr/local/bin/python3 /Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py 读据核对 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/读据损坏.md
+退出码：2
+读数：{
+ "stdout": "—— 表 1 ——\n",
+ "stderr": "检查报错（证据核对 读据核对）：ValueError：行号损坏：数字串过长，读据表结构损坏\n报错证据已写：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-16/检查证据/证据核对-读据核对-20261230-204512-1.json\n",
+ "证据数": 3
+}
+判定：通过

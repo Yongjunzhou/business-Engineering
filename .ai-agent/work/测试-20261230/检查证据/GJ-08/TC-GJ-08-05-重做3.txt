@@ -1,0 +1,416 @@
+用例编号：TC-GJ-08-05
+命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 查看 --root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/批次状态
+退出码：0
+---STDOUT---
+| 任务根 | 批次 | 当前步 | 工作项 | 放行状态 | 会话 |
+|---|---|---|---|---|---|
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中 | B-99 | 1 | B-99-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/并发占用 | B-99 | 1 | B-99-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/恢复演练 | B-01 | 1 | B-01-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/批次状态/占用中 | B-C2 | 1 | B-C2-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/批次状态/已接管 | B-C4 | 1 | B-C4-1 | 放行 | 会话乙 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/提交完成 | B-06 | 1 | B-06-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/提交未完成 | B-07 | 1 | B-07-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/断点 | B-04 | 2 | B-04-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/旧版清单 | B-05 | 1 | B-05-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次-释放 | B-97 | 1 | B-97-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次 | B-98 | 1 | B-98-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 | B-T100 | 1 | B-T100-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跨会话接手 | B-08 | 1 | B-08-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-01 | B-R01 | 1 | B-R01-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-02 | B-R02 | 1 | B-R02-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-03 | B-R03 | 1 | B-R03-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-04 | B-R04 | 1 | B-R04-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-05 | B-R05 | 1 | B-R05-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-06 | B-R06 | 1 | B-R06-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-07 | B-R07 | 1 | B-R07-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-08 | B-R08 | 1 | B-R08-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-09 | B-R09 | 1 | B-R09-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-10 | B-R10 | 1 | B-R10-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\占用中 | B-99 | 1 | B-99-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\恢复演练 | B-01 | 1 | B-01-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\批次状态\占用中 | B-C2 | 1 | B-C2-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\批次状态\已接管 | B-C4 | 1 | B-C4-1 | 放行 | 会话乙 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\提交未完成 | B-07 | 1 | B-07-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\断点 | B-04 | 2 | B-04-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\旧版清单 | B-05 | 1 | B-05-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\活动批次 | B-98 | 1 | B-98-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-停点未签 | B-GJ18-停点未签 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-冻结失效 | B-GJ18-冻结失效 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-段授权对不上-B | B-GJ18-段授权对不上-B | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-段授权对不上-C | B-GJ18-段授权对不上-C | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-段授权对不上 | B-GJ18-段授权对不上 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-活动批次 | B-GJ18-活动批次 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-红牌未闭 | B-GJ18-红牌未闭 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-缺清单 | B-GJ18-缺清单 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-停点未签 | B-GJ18-停点未签 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-冻结失效 | B-GJ18-冻结失效 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-段授权对不上-B | B-GJ18-段授权对不上-B | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-段授权对不上-C | B-GJ18-段授权对不上-C | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-段授权对不上 | B-GJ18-段授权对不上 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-活动批次 | B-GJ18-活动批次 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-红牌未闭 | B-GJ18-红牌未闭 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-缺清单 | B-GJ18-缺清单 | 1 |  | 放行 | test-gj18-owner |
+|  | B-GJ20-02 | 4.2 | WI-002 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-02 | 4.2 | WI-002 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  |  |  |  | 放行 | 会话甲 |
+|  |  |  |  | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-34\夹具 | 夹具 | 1.1 | 夹具-1.1 | 放行 | fixture |
+
+| 文档 | 批次 | 工作项 | 会话 | 任务根 |
+|---|---|---|---|---|
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中/产出文档.md | B-99 | B-99 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/并发占用/产出文档.md | B-99 | B-99 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/并发占用 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-001.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-002.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-003.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-004.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-005.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-006.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-007.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-008.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-009.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-010.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-011.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-012.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-013.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-014.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-015.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-016.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-017.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-018.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-019.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-020.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-021.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-022.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-023.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-024.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-025.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-026.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-027.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-028.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-029.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-030.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-031.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-032.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-033.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-034.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-035.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-036.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-037.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-038.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-039.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-040.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-041.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-042.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-043.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-044.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-045.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-046.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-047.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-048.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-049.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-050.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-051.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-052.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-053.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-054.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-055.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-056.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-057.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-058.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-059.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-060.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-061.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-062.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-063.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-064.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-065.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-066.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-067.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-068.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-069.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-070.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-071.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-072.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-073.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-074.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-075.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-076.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-077.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-078.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-079.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-080.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-081.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-082.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-083.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-084.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-085.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-086.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-087.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-088.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-089.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-090.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-091.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-092.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-093.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-094.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-095.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-096.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-097.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-098.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-099.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-100.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+
+---STDERR---
+
+人工核对与读数：
+- 命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 查看 --root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/批次状态
+- 退出码 0；查看输出（样例-重做/批次状态 下）：
+| 任务根 | 批次 | 当前步 | 工作项 | 放行状态 | 会话 |
+|---|---|---|---|---|---|
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中 | B-99 | 1 | B-99-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/并发占用 | B-99 | 1 | B-99-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/恢复演练 | B-01 | 1 | B-01-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/批次状态/占用中 | B-C2 | 1 | B-C2-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/批次状态/已接管 | B-C4 | 1 | B-C4-1 | 放行 | 会话乙 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/提交完成 | B-06 | 1 | B-06-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/提交未完成 | B-07 | 1 | B-07-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/断点 | B-04 | 2 | B-04-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/旧版清单 | B-05 | 1 | B-05-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次-释放 | B-97 | 1 | B-97-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次 | B-98 | 1 | B-98-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 | B-T100 | 1 | B-T100-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跨会话接手 | B-08 | 1 | B-08-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-01 | B-R01 | 1 | B-R01-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-02 | B-R02 | 1 | B-R02-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-03 | B-R03 | 1 | B-R03-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-04 | B-R04 | 1 | B-R04-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-05 | B-R05 | 1 | B-R05-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-06 | B-R06 | 1 | B-R06-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-07 | B-R07 | 1 | B-R07-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-08 | B-R08 | 1 | B-R08-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-09 | B-R09 | 1 | B-R09-1 | 放行 | 会话甲 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-10 | B-R10 | 1 | B-R10-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\占用中 | B-99 | 1 | B-99-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\恢复演练 | B-01 | 1 | B-01-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\批次状态\占用中 | B-C2 | 1 | B-C2-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\批次状态\已接管 | B-C4 | 1 | B-C4-1 | 放行 | 会话乙 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\提交未完成 | B-07 | 1 | B-07-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\断点 | B-04 | 2 | B-04-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\旧版清单 | B-05 | 1 | B-05-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\活动批次 | B-98 | 1 | B-98-1 | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-停点未签 | B-GJ18-停点未签 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-冻结失效 | B-GJ18-冻结失效 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-段授权对不上-B | B-GJ18-段授权对不上-B | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-段授权对不上-C | B-GJ18-段授权对不上-C | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-段授权对不上 | B-GJ18-段授权对不上 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-活动批次 | B-GJ18-活动批次 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-红牌未闭 | B-GJ18-红牌未闭 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-缺清单 | B-GJ18-缺清单 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-停点未签 | B-GJ18-停点未签 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-冻结失效 | B-GJ18-冻结失效 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-段授权对不上-B | B-GJ18-段授权对不上-B | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-段授权对不上-C | B-GJ18-段授权对不上-C | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-段授权对不上 | B-GJ18-段授权对不上 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-活动批次 | B-GJ18-活动批次 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-红牌未闭 | B-GJ18-红牌未闭 | 1 |  | 放行 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-缺清单 | B-GJ18-缺清单 | 1 |  | 放行 | test-gj18-owner |
+|  | B-GJ20-02 | 4.2 | WI-002 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-02 | 4.2 | WI-002 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-GJ20-01 | 4.2 | WI-001 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  | B-01 | 4.2 | W-01 | 放行 | 无主 |
+|  |  |  |  | 放行 | 会话甲 |
+|  |  |  |  | 放行 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-34\夹具 | 夹具 | 1.1 | 夹具-1.1 | 放行 | fixture |
+
+| 文档 | 批次 | 工作项 | 会话 | 任务根 |
+|---|---|---|---|---|
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中/产出文档.md | B-99 | B-99 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/并发占用/产出文档.md | B-99 | B-99 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/并发占用 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-001.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-002.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-003.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-004.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-005.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-006.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-007.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-008.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-009.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-010.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-011.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-012.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-013.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-014.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-015.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-016.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-017.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-018.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-019.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-020.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-021.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-022.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-023.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-024.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-025.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-026.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-027.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-028.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-029.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-030.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-031.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-032.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-033.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-034.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-035.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-036.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-037.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-038.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-039.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-040.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-041.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-042.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-043.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-044.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-045.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-046.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-047.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-048.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-049.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-050.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-051.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-052.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-053.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-054.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-055.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-056.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-057.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-058.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-059.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-060.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-061.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-062.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-063.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-064.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-065.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-066.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-067.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-068.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-069.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-070.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-071.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-072.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-073.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-074.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-075.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-076.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-077.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-078.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-079.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-080.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-081.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-082.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-083.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-084.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-085.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-086.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-087.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-088.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-089.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-090.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-091.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-092.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-093.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-094.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-095.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-096.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-097.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-098.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-099.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+| /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100/文档-100.md | B-T100 | B-T100 | 会话甲 | /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/跟踪文档100 |
+- 批次状态.json 状态取值人工核对：{"未占用": "无批次状态.json（未占用）", "占用中": {"active": true, "released": false, "owner": "会话甲", "batch": "B-C2", "状态归类": "占用中"}, "已释放": {"active": false, "released": true, "owner": "会话甲", "batch": "B-C3", "状态归类": "已释放"}, "已接管": {"active": true, "released": false, "owner": "会话乙", "batch": "B-C4", "状态归类": "已接管"}}
+- 四态齐：未占用（无批次状态.json）、占用中（active=true 无 released）、已释放（active=false 有 released）、已接管（active=true owner=会话乙 且有 takeover 台账）

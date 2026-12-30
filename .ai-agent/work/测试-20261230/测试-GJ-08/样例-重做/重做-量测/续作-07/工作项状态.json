@@ -27,18 +27,18 @@
       "mode": "编制型",
       "batch": "B-04",
       "status": "released",
-      "author_session": "79fc663b-2b3d-499d-b8bc-5f0872699f30",
-      "source_session": "79fc663b-2b3d-499d-b8bc-5f0872699f30",
-      "execution_session": "79fc663b-2b3d-499d-b8bc-5f0872699f30",
+      "author_session": "00781f55-7c01-408d-80bb-fdf4626f66e0",
+      "source_session": "00781f55-7c01-408d-80bb-fdf4626f66e0",
+      "execution_session": "00781f55-7c01-408d-80bb-fdf4626f66e0",
       "focus": false,
-      "created_at": "2026-12-30 16:42:11",
+      "created_at": "2026-12-30 20:38:59",
       "segment_auth": null,
       "events": [
         {
           "event": "open",
           "mode": "编制型",
-          "session": "79fc663b-2b3d-499d-b8bc-5f0872699f30",
-          "ts": "2026-12-30 16:42:11"
+          "session": "00781f55-7c01-408d-80bb-fdf4626f66e0",
+          "ts": "2026-12-30 20:38:59"
         }
       ]
     }

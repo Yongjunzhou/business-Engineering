@@ -1,0 +1,16 @@
+用例编号：TC-GJ-08-02
+命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-02 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中 --output 产出文档.md
+退出码：2
+---STDOUT---
+任务根或文档已被占用：
+  - 任务根已有活动批次｜会话 会话甲｜批次 B-99｜步 1
+  - 文档 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中/产出文档.md 已由会话 会话甲（批次 B-99）占用
+要接管，加 --takeover --confirmer <名> --reason <由>；先跑 批次管理 查看。
+
+---STDERR---
+
+人工核对与读数：
+- 命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-02 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中 --output 产出文档.md
+- 退出码 2；STDOUT：任务根或文档已被占用： |   - 任务根已有活动批次｜会话 会话甲｜批次 B-99｜步 1 |   - 文档 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中/产出文档.md 已由会话 会话甲（批次 B-99）占用 | 要接管，加 --takeover --confirmer <名> --reason <由>；先跑 批次管理 查看。
+- 开关台账 reject_write 记录 1 条（batch=B-02，conflicts=["任务根已有活动批次｜会话 会话甲｜批次 B-99｜步 1", "文档 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中/产出文档.md 已由会话 会话甲（批次 B-99）占用"]）
+- 占用中 批次状态未变=True（active=True owner=会话甲 batch=B-99）；文档活写者 1 个（会话 会话甲 批次 B-99）
