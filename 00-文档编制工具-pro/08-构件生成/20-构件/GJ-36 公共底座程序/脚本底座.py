@@ -259,7 +259,7 @@ EXECUTION_HASH_MANIFEST = "10-运行程序/02-脚本底座/执行冻结集.json"
 
 
 def execution_hash_files(model_version: str | None = None) -> list[Path]:
-    """按模型版本取实现方案冻结集的文件列表；无冻结集清单时退回旧口径六目录全量。"""
+    """按模型版本取实现方案冻结集的文件列表；清单不在或版本非 4.0 时返回空列表。"""
     mv = str(model_version or "4.0").strip() or "4.0"
     manifest = EXECUTION_DISCIPLINE_DIR / EXECUTION_HASH_MANIFEST
     dirs: list[str] = []

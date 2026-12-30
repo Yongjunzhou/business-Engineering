@@ -149,4 +149,4 @@
 - [挂账：abr/abp/cr 表达两处](pending-biz-pilots-expression-flags.md)
 - [仓库拆分](repo-split-business-engineering.md)
 - [需求构成三段式与指标三段式](requirement-definition-authoritative.md) — 2026-12-26 用户重申；需求由需求名称、需求说明与性…
-- [测试-20261230 系统需求 v3.1 已改（575 条需求定值、指标表 593 条，示例值清零），裁定见 `定值/裁定-20261230.md`；测试方案、规程、工具方案、样板与十一册用例待同步](progress-test-jz02-redo.md)
+- [测试-20261230 测试侧五件与十一册 1198 条用例已按系统需求 v3.1 同步（规程 v1.3、工具方案 v3.7、系统测试方案 v1.4、样板 v1.1、覆盖表 v1.2、用例 v1.3；24 路专家 24 份回执）；观察项整改与全库旧上游指针同步（119 份文档）、GJ-17/21/36 v1.2 修正、七层重出集成（CY-23 至 CY-29，根摘要 3a78a1ef…）、系统测试接收核对重做3；未提交未推送](progress-test-jz02-redo.md)

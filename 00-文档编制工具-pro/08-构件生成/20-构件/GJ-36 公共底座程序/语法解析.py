@@ -181,7 +181,7 @@ def headings_from_lines(lines: list[str]) -> list[tuple[int, int, str]]:
 
 
 def find_heading(lines: list[str], prefix: str) -> int | None:
-    """按行首前缀找标题（围栏外），返回 0 起下标；与旧口径一样只看行首文本。"""
+    """按行首前缀找标题（围栏外），返回 0 起下标；只看行首文本。"""
     prefix = str(prefix or "").strip()
     info = _scan(lines)
     fenced = info["fenced"]

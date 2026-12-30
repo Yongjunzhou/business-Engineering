@@ -433,65 +433,95 @@ def _publish(payload: dict) -> int:
                 "发布人": publisher, "发布时刻": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             }
             return _record_pending_publish(task_root, _pending, f"{_ledger} 不可写")
-    text = src.read_text(encoding="utf-8", errors="replace")
-    if out.is_file():
-        try:
-            out.chmod(0o644)
-        except OSError:
-            pass
-        # 覆盖前存旧件：守望发现未登记改动时，靠这份快照回退。
-        snap_dir = task_root / "快照"
-        snap_dir.mkdir(exist_ok=True)
-        old_fp = sha8(out)
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-        snap = snap_dir / f"{out.stem}-{old_fp}-{stamp}{out.suffix}"
-        snap.write_bytes(out.read_bytes())
-        Ledger(task_root / "快照索引.jsonl").append({
-            "event": "snapshot", "document": str(out), "fp": old_fp,
-            "snapshot": str(snap), "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        })
-    atomic_write_text(out, text)
-    # 发布后只读：步目录产出只许 broker 再写，挡住直写与误改。
-    try:
-        out.chmod(0o444)
-    except OSError:
-        pass
-    fp = sha8(out)
-    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    package_hash = str(payload.get("package_hash") or "").strip()
-    if not package_hash:
-        package_hash = hashlib.sha256(out.read_bytes()).hexdigest()
-    basis = (read_basis(step, step_dir_of(task_root, step))
-             if stage == 2 else {})
+    snap_index = task_root / "快照索引.jsonl"
+    tracked = [out, snap_index, task_root / "取证事件.jsonl", task_root / "发布回执.jsonl"]
+    prior = {p: (p.read_bytes() if p.exists() else None) for p in tracked}
+    old_mode = (out.stat().st_mode & 0o777) if out.exists() else None
+    created_snap = None
     receipt = {
-        "ok": True,
-        "event": "publish",
-        "step": step,
-        "document": str(out),
-        "work_item": focus,
-        "mode": rec.get("mode", ""),
-        "base": base,
-        "version": fp,
-        "read_id": read_id,
-        "fp": fp,
-        "版本号": version_no,
-        "发布包哈希": package_hash,
-        "发布人": publisher,
-        "发布时刻": now,
-        "stage": stage,
-        "stage_name": sname,
-        "revision": revision,
-        "reason": reason,
-        "read_basis": basis,
-        "会话号": sid,
-        "session": sid,
-        "ts": now,
+        "document": str(out), "version": sha8(src), "fp": sha8(src),
+        "版本号": version_no, "发布人": publisher,
+        "发布时刻": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
     try:
+        text = src.read_text(encoding="utf-8", errors="replace")
+        if out.is_file():
+            try:
+                out.chmod(0o644)
+            except OSError:
+                pass
+            # 覆盖前存旧件：守望发现未登记改动时，靠这份快照回退。
+            snap_dir = task_root / "快照"
+            snap_dir.mkdir(exist_ok=True)
+            old_fp = sha8(out)
+            stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+            snap = snap_dir / f"{out.stem}-{old_fp}-{stamp}{out.suffix}"
+            snap.write_bytes(out.read_bytes())
+            created_snap = snap
+            Ledger(snap_index).append({
+                "event": "snapshot", "document": str(out), "fp": old_fp,
+                "snapshot": str(snap), "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            })
+        atomic_write_text(out, text)
+        # 发布后只读：步目录产出只许 broker 再写，挡住直写与误改。
+        try:
+            out.chmod(0o444)
+        except OSError:
+            pass
+        fp = sha8(out)
+        now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        package_hash = str(payload.get("package_hash") or "").strip()
+        if not package_hash:
+            package_hash = hashlib.sha256(out.read_bytes()).hexdigest()
+        basis = (read_basis(step, step_dir_of(task_root, step))
+                 if stage == 2 else {})
+        receipt = {
+            "ok": True,
+            "event": "publish",
+            "step": step,
+            "document": str(out),
+            "work_item": focus,
+            "mode": rec.get("mode", ""),
+            "base": base,
+            "version": fp,
+            "read_id": read_id,
+            "fp": fp,
+            "版本号": version_no,
+            "发布包哈希": package_hash,
+            "发布人": publisher,
+            "发布时刻": now,
+            "stage": stage,
+            "stage_name": sname,
+            "revision": revision,
+            "reason": reason,
+            "read_basis": basis,
+            "会话号": sid,
+            "session": sid,
+            "ts": now,
+        }
         Ledger(task_root / "取证事件.jsonl").append({**receipt, "event": "publish", "out": str(out)})
         Ledger(task_root / "发布回执.jsonl").append(receipt)
     except Exception as exc:
-        # 入账失败：两账回滚到写前，保留待提交记录并报维护者（IF-15 失败处置）。
+        # 入账失败：正本与两账回滚到写前，保留待提交记录并报维护者（IF-15 失败处置）。
+        for path, raw in prior.items():
+            try:
+                if raw is None:
+                    if path.exists():
+                        path.unlink()
+                else:
+                    path.write_bytes(raw)
+            except OSError:
+                pass
+        if out.exists() and old_mode is not None:
+            try:
+                out.chmod(old_mode)
+            except OSError:
+                pass
+        if created_snap is not None and created_snap.exists():
+            try:
+                created_snap.unlink()
+            except OSError:
+                pass
         return _record_pending_publish(task_root, receipt, f"{type(exc).__name__}: {exc}")
     print(json.dumps(receipt, ensure_ascii=False))
     return 0
