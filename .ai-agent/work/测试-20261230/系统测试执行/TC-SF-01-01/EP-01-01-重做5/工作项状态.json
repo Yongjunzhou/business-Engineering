@@ -104,6 +104,48 @@
           "ts": "2026-12-30 21:09:32"
         }
       ]
+    },
+    "EP0101R5-6": {
+      "work_item": "EP0101R5-6",
+      "document": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md",
+      "mode": "编制型",
+      "batch": "EP0101R5",
+      "status": "released",
+      "author_session": "87e8ef63-654b-4baf-bd98-c4718e096b19",
+      "source_session": "87e8ef63-654b-4baf-bd98-c4718e096b19",
+      "execution_session": "87e8ef63-654b-4baf-bd98-c4718e096b19",
+      "focus": false,
+      "created_at": "2026-12-30 21:29:46",
+      "segment_auth": null,
+      "events": [
+        {
+          "event": "open",
+          "mode": "编制型",
+          "session": "87e8ef63-654b-4baf-bd98-c4718e096b19",
+          "ts": "2026-12-30 21:29:46"
+        }
+      ]
+    },
+    "EP0101R5-7": {
+      "work_item": "EP0101R5-7",
+      "document": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md",
+      "mode": "编制型",
+      "batch": "EP0101R5",
+      "status": "released",
+      "author_session": "08333f7d-016a-4fe7-b45f-fea96dc9cb0c",
+      "source_session": "08333f7d-016a-4fe7-b45f-fea96dc9cb0c",
+      "execution_session": "08333f7d-016a-4fe7-b45f-fea96dc9cb0c",
+      "focus": false,
+      "created_at": "2026-12-30 21:48:04",
+      "segment_auth": null,
+      "events": [
+        {
+          "event": "open",
+          "mode": "编制型",
+          "session": "08333f7d-016a-4fe7-b45f-fea96dc9cb0c",
+          "ts": "2026-12-30 21:48:04"
+        }
+      ]
     }
   },
   "focus": ""
