@@ -1,0 +1,8 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/04-子代理闸.py
+退出码：2
+---STDOUT---
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "拆分模式缺头：路次。写成：模式: 拆分 ／ 拆分单: <路径> ／ 路次: <N> ／ 回执: <路径> ／ 任务: <工作项/批次/用户指令>"}}
+
+---STDERR---
+
+

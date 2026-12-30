@@ -1,0 +1,2 @@
+{"batch": "B-04", "confirmer": "用户", "documents_removed": 1, "event": "release", "hash": "866c3ff50eceb63c", "prev": "genesis", "reason": "清理临时夹具", "run_id": "20261230T164203-980943", "session": "79fc663b-2b3d-499d-b8bc-5f0872699f30", "ts": "2026-12-30 16:42:03"}
+{"batch": "B-04", "confirmer": "用户", "documents_removed": 1, "event": "release", "hash": "8084c29889e5694b", "prev": "866c3ff50eceb63c", "reason": "清理临时夹具", "run_id": "20261230T164232-09216d", "session": "79fc663b-2b3d-499d-b8bc-5f0872699f30", "ts": "2026-12-30 16:42:32"}

@@ -1,0 +1,20 @@
+{
+ "facade_total": 68,
+ "facade_exact": 68,
+ "facade_bad": [],
+ "module_rows": 208,
+ "actual_pairs": 208,
+ "listed_equals_actual": true,
+ "module_extra": [],
+ "module_missing": [],
+ "unlisted_pairs": 0,
+ "listed_not_actual": 0,
+ "coverage_pair_pct": 100.0,
+ "internal_rows": [
+  "语法解析.py",
+  "相似比对.py",
+  "模板骨架.py",
+  "表格回填.py"
+ ],
+ "cap_rows": 17
+}

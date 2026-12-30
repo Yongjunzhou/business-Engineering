@@ -1,0 +1,47 @@
+用例：TC-GJ-07-08（IF-01，反例，入口档型无匹配停入口）
+测试输入：样例根/入口无匹配/请求记录.md，两条以不存在的入口名（/nonexistent-skill）或档型（no-such-profile）请求取卡的请求。
+核对对象：GJ-07 四份脚本（步骤卡渲染.py、步骤卡生成.py、入口渲染.py、提示词模型.py）对入口名/档型请求的处理与运行台账记录。
+
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件/步骤卡渲染.py 1-1 --profile no-such-profile
+退出码：2
+---STDOUT---
+
+---STDERR---
+usage: 步骤卡渲染.py [-h] [--grade GRADE] [--batch BATCH] [--work-dir WORK_DIR]
+                [--output OUTPUT]
+                [step_id]
+步骤卡渲染.py: error: unrecognized arguments: --profile no-such-profile
+
+
+命令2：python -B -c import sys; sys.path.insert(0, r'00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件'); import 步骤卡渲染 as r; t=r.render_step_card(step_id='1-1', profile={'name':'no-such-profile'}); print('RENDERED_LEN', len(t)); print('档型行含 no-such-profile:', '| 档型 | no-such-profile |' in t)
+退出码：0
+---STDOUT---
+RENDERED_LEN 1495
+档型行含 no-such-profile: True
+
+---STDERR---
+
+
+命令3：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件/步骤卡渲染.py
+退出码：2
+---STDOUT---
+用法：python 步骤卡渲染.py <步骤编号> [--grade <等级>] [--batch <批次>]
+
+---STDERR---
+
+
+人工核对读数：
+逐脚本检索 GJ-07 四份脚本：
+  - 步骤卡渲染.py：入口名/可用入口字样 1 处；档型校验字样 0 处；运行台账/调用记录写入 0 处
+  - 步骤卡生成.py：入口名/可用入口字样 0 处；档型校验字样 0 处；运行台账/调用记录写入 0 处
+  - 入口渲染.py：入口名/可用入口字样 0 处；档型校验字样 0 处；运行台账/调用记录写入 0 处
+  - 提示词模型.py：入口名/可用入口字样 0 处；档型校验字样 0 处；运行台账/调用记录写入 0 处（第34、64 行 _prompt_ledger 仅登记含豁免字样的提示词事件，不写运行台账）
+执行读数（见上方命令）：
+  - 命令1 以不存在的档型 no-such-profile 请求：步骤卡渲染.py 无 --profile 参数，argparse 报 unrecognized arguments，退出码 2；未列出可用档型/入口。
+  - 命令2 直接调用 render_step_card(step_id='1-1', profile={'name':'no-such-profile'})：退出码 0，正常输出渲染文本（1495 字符），运行信息「档型」行原样写 no-such-profile，不停入口、不校验、不列可用入口。
+  - 命令3 无步骤编号请求：退出码 2，仅打印用法一行；未列可用入口。
+  - 以不存在入口名 /nonexistent-skill 请求：GJ-07 四份脚本无接受入口名的参数或函数（检索入口名相关仅 步骤卡渲染.py 第47行错误文案「按 IF-01 停在入口并列出可用入口」，代码未实际列出可用入口）。
+  - 调用前后样例根/入口无匹配/ 目录文件清单：['请求记录.md']；新增运行台账或调用记录文件 0 个。
+
+差异：期望「入口或档型无匹配时停在入口并列出可用入口，写运行台账」；实际步骤卡渲染对不存在的档型不校验不停步直接渲染，对缺步骤编号仅打印用法，未列出可用入口，且不写运行台账（新增文件 0 个）。
+结论：不通过（不符合项 1 项）：停在 TC-GJ-07-08。

@@ -1,0 +1,67 @@
+用例：TC-GJ-19-13（正例；依据 IF-37）
+测试输入：`<构件根>/16-确认登记引擎.py`、GJ-36 公共底座程序与组件接口清单
+
+命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-19 确认登记程序与记录模板/16-确认登记引擎.py" 确认 --help
+退出码：0
+---STDOUT---
+usage: 16-确认登记引擎.py [-h] --task-root TASK_ROOT --step-dir STEP_DIR
+                    --confirmer CONFIRMER
+                    [--kind {gate,reader,sampling,red_card,after_fact,exemption,acceptance,grade_basis,delete_merge,single_route,reader_gap}]
+                    [--template TEMPLATE] [--answer ANSWER] [--source SOURCE]
+                    [--note NOTE] [--nonce NONCE] [--stop-id STOP_ID]
+                    [--segment SEGMENT] [--artifact ARTIFACT]
+                    [--exemption-target EXEMPTION_TARGET]
+                    [--exemption-expires EXEMPTION_EXPIRES] [--exemption-dir]
+                    [--prompt-nonce PROMPT_NONCE]
+                    [--review-opinion REVIEW_OPINION]
+                    [--padding-count PADDING_COUNT]
+
+options:
+  -h, --help            show this help message and exit
+  --task-root TASK_ROOT
+  --step-dir STEP_DIR
+  --confirmer CONFIRMER
+  --kind {gate,reader,sampling,red_card,after_fact,exemption,acceptance,grade_basis,delete_merge,single_route,reader_gap}
+  --template TEMPLATE
+  --answer ANSWER
+  --source SOURCE
+  --note NOTE
+  --nonce NONCE
+  --stop-id STOP_ID     停点号，如 S-7.4；停点签署时与 nonce 一起绑定
+  --segment SEGMENT     段号；停点签署时可选
+  --artifact ARTIFACT   结果件；非步类事件可指入口文件或其他确认件
+  --exemption-target EXEMPTION_TARGET
+                        豁免对象；--kind exemption 时必填，路径相对仓根
+  --exemption-expires EXEMPTION_EXPIRES
+                        豁免到期日；--kind exemption 时必填，形如 2026-12-20
+  --exemption-dir       豁免对象是目录，写入 grants.dirs；缺省写入 grants.paths
+  --prompt-nonce PROMPT_NONCE
+                        豁免请求的提示词事件号；--kind exemption 时必填，由 06 提示词前置钩子写入
+  --review-opinion REVIEW_OPINION
+                        确认人复查意见；记入确认记录 review_opinion 字段
+  --padding-count PADDING_COUNT
+                        确认人复查凑数处数；记入确认记录 padding_count 字段，默认 0 处
+---STDERR---
+
+
+人工核对：
+一、16-确认登记引擎.py 经 IF-37 取公共底座与停点议单能力：
+  import 公共底座：1 处；第 29 行：import 公共底座  # noqa: E402  # 经 IF-37 取 GJ-36 公共底座程序
+  import 停点议单：1 处；第 30 行：import 停点议单  # noqa: E402
+  公共底座.signed_artifact_whitelist_fp：1 处；第 232 行："artifact_wfp": 公共底座.signed_artifact_whitelist_fp(d3),
+  公共底座.dependency_problems：1 处；第 286 行：dep = 公共底座.dependency_problems(task_root)
+  停点议单.agenda_path：1 处；第 218 行：agenda = 停点议单.parse_agenda(停点议单.agenda_path(step_dir))
+  停点议单.parse_agenda：1 处；第 218 行：agenda = 停点议单.parse_agenda(停点议单.agenda_path(step_dir))
+  停点议单.closure_problems：1 处；第 219 行：probs = 停点议单.closure_problems(agenda)
+  停点议单.unclosed_items：1 处；第 298 行：open_items = [it["项号"] for it in 停点议单.unclosed_items(agenda)]
+二、GJ-36 公共底座组件接口清单（01-公共底座组件接口清单.md）登记调用方：
+  dependency_problems：1 处命中调用方含 GJ-19/16-确认登记引擎.py；第 52 行：| `dependency_problems(root) -> 'list[str]'` | 公共底座 | 见函数名 | 按 IF-37：接口缺失、参数不符、调用报错或退出码非 0 按未通过处理，停在当前步骤 | GJ-08/15-工作项引擎.py；GJ-18/03-收工检查.py；G
+  signed_artifact_whitelist_fp：1 处命中调用方含 GJ-19/16-确认登记引擎.py；第 102 行：| `signed_artifact_whitelist_fp(path) -> 'str'` | 公共底座 | 见函数名 | 按 IF-37：接口缺失、参数不符、调用报错或退出码非 0 按未通过处理，停在当前步骤 | GJ-19/16-确认登记引擎.py | v1.0 |
+  agenda_path：1 处命中调用方含 GJ-19/16-确认登记引擎.py；第 141 行：| `agenda_path(step_dir) -> 'Path'` | `停点议单.py` | 议单路径：步目录下的固定文件名。 | 按 IF-37：接口缺失、参数不符、调用报错或退出码非 0 按未通过处理，停在当前步骤 | GJ-08/02-批次管理引擎.py；GJ-19/16
+  closure_problems：1 处命中调用方含 GJ-19/16-确认登记引擎.py；第 142 行：| `closure_problems(agenda: 'dict') -> 'list[str]'` | `停点议单.py` | 停点签署前的议项闭合检查；空表表示可签。 | 按 IF-37：接口缺失、参数不符、调用报错或退出码非 0 按未通过处理，停在当前步骤 | GJ-19/1
+  parse_agenda：1 处命中调用方含 GJ-19/16-确认登记引擎.py；第 145 行：| `parse_agenda(path) -> 'dict'` | `停点议单.py` | 读一份停点议单，返回议项、讨论记录与结构问题清单。 | 按 IF-37：接口缺失、参数不符、调用报错或退出码非 0 按未通过处理，停在当前步骤 | GJ-08/02-批次管理引擎.py；GJ
+  unclosed_items：1 处命中调用方含 GJ-19/16-确认登记引擎.py；第 147 行：| `unclosed_items(agenda: 'dict') -> 'list[dict]'` | `停点议单.py` | 尚未闭合的议项：状态不为已闭的行。 | 按 IF-37：接口缺失、参数不符、调用报错或退出码非 0 按未通过处理，停在当前步骤 | GJ-19/16-确认
+三、GJ-36 00-构件说明.md 约定事项：
+  第 39 行：- 约定事项：组件接口清单逐项登记并与各构件调用点一致；清单升版本时调用方先按新版本核对再接线；命令分发在命令入口脚本运行开始时触发一次；公共底座不判语义、不代确认；只用既有工具链与许可清单内依赖；公共能力由代码承担并给可判结果与退出码。
+
+结论：通过。退出码 0；输出确认子命令用法；经 IF-37 取公共底座 dependency_problems、signed_artifact_whitelist_fp 与停点议单 parse_agenda/agenda_path/closure_problems/unclosed_items 能力；公共底座约定不判语义、不代确认，只做形式与公共能力并留记录（确认事件与停点台账落盘）；与期望结果相符，无差异。

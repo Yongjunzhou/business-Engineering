@@ -1,0 +1,38 @@
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; e=t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例/任务根-篡改', '确认事件'); print(e)
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; e=t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例/任务根-篡改', '确认事件'); print(e)
+                                                                                                                                    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构\台账读写.py", line 117, in verify
+    for name in files_of(cls):
+                ~~~~~~~~^^^^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构\台账读写.py", line 66, in files_of
+    raise KeyError(f"未知台账类别：{cls}")
+KeyError: '未知台账类别：确认事件'
+
+
+命令2：python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对.py tc06
+退出码：0
+---STDOUT---
+verify(任务根-篡改, 授权事件台账)： [('确认事件.jsonl', 2, 'hash')]
+verify(任务根-篡改, 审查台账)： []
+
+---STDERR---
+
+
+命令3：python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例/任务根-篡改
+退出码：0
+---STDOUT---
+任务根：任务根-篡改（02-台账结构.md 第 3 节必备字段核对）
+字段核对完毕
+
+---STDERR---
+
+
+
+【判定记录】
+用例命令 verify('任务根-篡改', '确认事件') 抛出 KeyError: '未知台账类别：确认事件'（台账读写.py 第 117 行调 files_of，第 66 行抛 KeyError），退出码 1，未返回文件、行号与错型清单。夹具实际为：确认事件.jsonl 第 2 行 answer 改值不改 hash。补充核对：verify(任务根-篡改, '授权事件台账') 返回 [('确认事件.jsonl', 2, 'hash')]，能检出链断；字段必备项核对无缺字段。差异：类别名「确认事件」不被 files_of 接受，命令失败，期望返回清单未得；判不通过。

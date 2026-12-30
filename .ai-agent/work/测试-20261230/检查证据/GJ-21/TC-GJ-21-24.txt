@@ -1,0 +1,26 @@
+人工核对对象：样例根 任务根-回执只读/（发布回执.jsonl 置只读权限 0o444；另备 产出/终稿.md、取证事件.jsonl 读事件、批次状态白名单 产出/终稿.md 与 产出/终稿-2.md）
+实测动作（入账失败复现）：
+命令：python "<构件根>/10-发布代理引擎.py" 发布记录 --task-root "<样例根>/任务根-回执只读" --step 4.2 --from "<样例根>/暂存稿.md" --out "<样例根>/任务根-回执只读/产出/终稿-2.md" --publisher 林明 --version-no v1.0
+退出码：1
+标准错误末段：
+Traceback (most recent call last):
+  ...
+  File ".../GJ-21 发布打包与推送核对程序/10-发布代理引擎.py", line 482, in _publish
+    Ledger(task_root / "发布回执.jsonl").append(receipt)
+  File ".../GJ-36 公共底座程序/脚本底座.py", line 977, in append
+    with open(self.path, "a", encoding="utf-8") as fh:
+PermissionError: [Errno 13] Permission denied: '.../任务根-回执只读/发布回执.jsonl'
+核对读数：
+- 发布回执.jsonl 字节未变（只读，入账失败）：True
+- 取证事件.jsonl 已被追加 publish 行（事件序列 read, publish）：True
+- 发布正本 产出/终稿-2.md 已写出：True
+- 目录新增文件：无（无待提交记录文件，无处置记录/报告文件）
+- 批次状态.json 无变化；提交历史.jsonl 未生成
+- 设计定义 IF-15 失败处置：入账失败时保留待提交记录并报维护者（05-设计定义/01-文档编制工具设计定义.md:2241）
+- 构件 01-发布流程约定.md 第 6 节与 00-构件说明.md 第 4 节只写 IF-15 输入输出与「按 GJ-20 台账结构入账」，未写入账失败处置句；引擎 _publish 写发布回执无异常处置分支
+判定：
+- 记录写入按文档与版本号入账：有（回执/取证事件带 document 与 version）——符合
+- 入账失败时保留待提交记录：无任何待提交记录留存——不符合
+- 入账失败时报维护者：仅未捕获异常 traceback，无报告维护者的处置输出/记录——不符合
+- 附加差异：取证事件.jsonl 先落 publish 行而发布回执.jsonl 未落，两账不一致（半记）
+结论：不通过；不符「入账失败时保留待提交记录并报维护者」

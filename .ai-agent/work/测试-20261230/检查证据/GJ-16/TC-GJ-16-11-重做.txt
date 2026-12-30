@@ -1,0 +1,10 @@
+测试输入：<样例根>/读据损坏.md（读据表行号栏为 5000 位数字串，触发整数转换上限运行报错）
+实际命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/05-证据核对.py" 读据核对 ".ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/读据损坏.md"
+退出码：2
+---STDOUT---
+—— 表 1 ——
+---STDERR---
+检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit
+报错证据已写：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-16\检查证据\证据核对-读据核对-20261230-093143-1.json
+读数：报错按未通过处理，退出码 2，此次报错不放行。
+结论：通过。与期望相符。

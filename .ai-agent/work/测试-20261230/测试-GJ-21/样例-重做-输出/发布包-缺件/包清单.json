@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "work_item": "W-01",
+  "machine_id": "PC-01",
+  "publisher": "林明",
+  "created_at": "2026-12-30 15:30:09",
+  "body": "当前正文.md",
+  "hash": "d4e961fd",
+  "files": [
+    {
+      "path": "当前正文.md",
+      "hash": "d4e961fd"
+    },
+    {
+      "path": "工作项状态.json",
+      "hash": "2300e39d"
+    },
+    {
+      "path": "批次状态.json",
+      "hash": "1358e557"
+    },
+    {
+      "path": "取证事件.jsonl",
+      "hash": "5e6c5eb0"
+    },
+    {
+      "path": "发布回执.jsonl",
+      "hash": "941e45b7"
+    }
+  ],
+  "dirs": []
+}

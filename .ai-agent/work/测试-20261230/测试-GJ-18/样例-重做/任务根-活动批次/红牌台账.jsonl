@@ -1,0 +1,2 @@
+{"event": "issue", "card_id": "C-ACT-1", "rule": "暂停", "reason": "测试夹具用已闭合红牌", "evidence": "", "ts": "2026-12-30 09:00:00"}
+{"event": "close", "card_id": "C-ACT-1", "ts": "2026-12-30 09:01:00"}

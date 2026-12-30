@@ -1,0 +1,19 @@
+用例编号：TC-GJ-34-02
+依据编号：DF-113
+用例类别：反例
+用例名称：乱序跳步判顺序不合
+测试输入：`E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-34\样例-重做\步骤乱序/`，六步记录乱序或跳步
+
+【实际命令与读数】
+命令：python -X utf8 -c 载入 <构件根>/00-回归测试.py，读 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-34\样例-重做\步骤乱序 三份记录调 run_test_steps
+- 步骤记录-乱序.json 顺序：[('全量回归', True), ('逐层装配体验证', True), ('系统测试', True), ('试跑验证', True), ('登记待发布版本', True), ('写版本清单', True)]
+  run_test_steps 返回：(False, '步骤顺序不合')
+- 步骤记录-跳步.json 顺序：[('逐层装配体验证', True), ('全量回归', True), ('试跑验证', True), ('登记待发布版本', True), ('写版本清单', True)]
+  run_test_steps 返回：(False, '步骤顺序不合')
+- 步骤记录-失败.json：[('逐层装配体验证', True), ('全量回归', True), ('系统测试', False), ('试跑验证', False), ('登记待发布版本', False), ('写版本清单', False)]
+  run_test_steps 返回：(False, '系统测试')；失败后三步结果：['未执行', '未执行', '未执行']
+- 代码查 run_test_steps：先判 names != TEST_STEPS 前缀返回「步骤顺序不合」，再逐项遇到 not ok 立即返回当前步名，无跳步分支。
+
+【判定记录】
+乱序、跳步均返回「步骤顺序不合」；任一步失败停在当前步（系统测试）；失败跳步 0 次。与期望相符。
+结论：通过

@@ -1,0 +1,11 @@
+命令1：python ".ai-agent/work/测试-20261230/装配体/JZ-05/GJ-16 机械检查命令与检查引擎/04-五查总跑.py" 总跑 ".ai-agent/work/测试-20261230/测试-GJ-16/样例/步骤-命中" --mode strict
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "E:\mywork\business-engineering\.ai-agent\work\测试-20261230\装配体\JZ-05\GJ-16 机械检查命令与检查引擎\04-五查总跑.py", line 20, in <module>
+    from 命令分发 import run_command  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '命令分发'
+

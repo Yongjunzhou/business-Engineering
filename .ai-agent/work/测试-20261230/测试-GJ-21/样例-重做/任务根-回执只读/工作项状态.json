@@ -1,0 +1,17 @@
+{
+  "work_items": {
+    "W-01": {
+      "work_item": "W-01",
+      "document": "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-回执只读/产出/终稿.md",
+      "mode": "编制型",
+      "batch": "B-01",
+      "status": "active",
+      "execution_session": "",
+      "author_session": "",
+      "source_session": "",
+      "focus": true,
+      "created_at": "2026-12-30 09:00:00"
+    }
+  },
+  "focus": "W-01"
+}

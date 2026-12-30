@@ -1,0 +1,2 @@
+{"batch": "B-R03", "confirmer": "张工", "documents_removed": 0, "event": "release", "hash": "1c8d3566a4980a95", "prev": "genesis", "reason": "释放第3次", "run_id": "20261230T085210-73b5ff", "session": "会话甲", "ts": "2026-12-30 08:52:10"}
+{"batch": "B-R03", "confirmer": "张工", "documents_removed": 1, "event": "release", "hash": "984e5bd336b7095a", "prev": "1c8d3566a4980a95", "reason": "夹具收尾清理", "run_id": "20261230T085322-33b0cf", "session": "会话甲", "ts": "2026-12-30 08:53:22"}

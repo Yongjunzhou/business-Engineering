@@ -1,0 +1,6 @@
+{"event": "dispose", "code": "apply_incomplete", "detail": "申请材料不全：授权范围", "ts": "2026-12-30T09:43:28"}
+{"event": "dispose", "code": "refused", "detail": "确认人拒绝：SQ-A2", "ts": "2026-12-30T09:43:29"}
+{"event": "dispose", "code": "expired", "detail": "授权过期：SQ-A3 期限 2026-01-01", "ts": "2026-12-30T09:43:30"}
+{"event": "dispose", "code": "expired", "detail": "授权过期，受控操作拦截", "ts": "2026-12-30T09:43:30"}
+{"event": "dispose", "code": "unauthorized", "detail": "未经实名授权或越权写入：归档", "ts": "2026-12-30T09:43:30"}
+{"event": "dispose", "code": "unauthorized", "detail": "未经实名授权或越权写入：删除", "ts": "2026-12-30T09:43:31"}

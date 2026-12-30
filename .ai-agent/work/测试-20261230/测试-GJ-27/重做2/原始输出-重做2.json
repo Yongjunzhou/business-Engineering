@@ -1,0 +1,530 @@
+{
+  "TC-GJ-27-01": {
+    "label": "TC-GJ-27-01",
+    "args": [
+      "退役",
+      "--files",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案",
+      "--active-list",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\在役正本.txt",
+      "--scan-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+    ],
+    "exit": 0,
+    "seconds": 0.2655,
+    "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-02": {
+    "label": "TC-GJ-27-02",
+    "args": [
+      "退役",
+      "--files",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\在役\\在役正本.md",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-在役",
+      "--active-list",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\在役正本.txt",
+      "--scan-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\在役"
+    ],
+    "exit": 1,
+    "seconds": 0.2001,
+    "stdout": "{\"ok\": false, \"step\": \"清退归档\", \"detail\": \"误删在役正本：在役正本.md；拒清退\"}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-03": {
+    "label": "TC-GJ-27-03",
+    "args": [
+      "退役",
+      "--files",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\断链\\旧件.md",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-断链",
+      "--scan-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\断链"
+    ],
+    "exit": 1,
+    "seconds": 0.2064,
+    "stdout": "{\"ok\": false, \"step\": \"断链核对\", \"detail\": \"断链命中：引用方.md 引 旧件.md\"}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-04": [
+    {
+      "label": "TC-GJ-27-04-第01次",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-计时",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+      ],
+      "exit": 0,
+      "seconds": 0.1908,
+      "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "TC-GJ-27-04-第02次",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-计时",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+      ],
+      "exit": 0,
+      "seconds": 0.2128,
+      "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "TC-GJ-27-04-第03次",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-计时",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+      ],
+      "exit": 0,
+      "seconds": 0.1898,
+      "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "TC-GJ-27-04-第04次",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-计时",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+      ],
+      "exit": 0,
+      "seconds": 0.2021,
+      "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "TC-GJ-27-04-第05次",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-计时",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+      ],
+      "exit": 0,
+      "seconds": 0.1758,
+      "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "TC-GJ-27-04-第06次",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-计时",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+      ],
+      "exit": 0,
+      "seconds": 0.1755,
+      "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "TC-GJ-27-04-第07次",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-计时",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+      ],
+      "exit": 0,
+      "seconds": 0.1875,
+      "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "TC-GJ-27-04-第08次",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-计时",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+      ],
+      "exit": 0,
+      "seconds": 0.1775,
+      "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "TC-GJ-27-04-第09次",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-计时",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+      ],
+      "exit": 0,
+      "seconds": 0.1862,
+      "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "TC-GJ-27-04-第10次",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件甲.md,e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役\\旧件乙.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-计时",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+      ],
+      "exit": 0,
+      "seconds": 0.1827,
+      "stdout": "{\"ok\": true, \"archived\": 2, \"步骤\": [\"清退归档\", \"断链核对\", \"交接交付物\"]}\r\n",
+      "stderr": ""
+    }
+  ],
+  "TC-GJ-27-05": {
+    "label": "TC-GJ-27-05",
+    "args": [
+      "停用",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案",
+      "--work-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\任务根-空",
+      "--data-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\数据",
+      "--entry",
+      "e:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-27 退役归档流程与档案索引\\02-退役归档.py"
+    ],
+    "exit": 0,
+    "seconds": 0.2027,
+    "stdout": "{\"ok\": true, \"索引条数\": 1, \"步骤\": [\"核对在编\", \"处置批次\", \"归档数据\", \"停用入口\", \"保留查询\"]}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-06": {
+    "label": "TC-GJ-27-06",
+    "args": [
+      "停用",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案-在编",
+      "--work-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\任务根-在编",
+      "--data-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\数据"
+    ],
+    "exit": 1,
+    "seconds": 0.1633,
+    "stdout": "{\"ok\": false, \"step\": \"核对在编\", \"detail\": \"在编批次数 1，不得停用\"}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-07": {
+    "label": "TC-GJ-27-07",
+    "args": [
+      "查询",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\无索引档案",
+      "--keyword",
+      "文档"
+    ],
+    "exit": 2,
+    "seconds": 0.1769,
+    "stdout": "档案索引不存在：e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\无索引档案\\档案索引.json\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-08a": {
+    "label": "TC-GJ-27-08a",
+    "args": [
+      "查询",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案",
+      "--keyword",
+      "文档"
+    ],
+    "exit": 0,
+    "seconds": 0.1964,
+    "stdout": "{\"命中\": 1, \"条目\": [{\"文档名\": \"文档\", \"阶段\": \"未标\", \"步骤\": \"未标\", \"文件名\": \"文档.md\", \"路径\": \"归档数据/文档.md\"}]}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-08b": {
+    "label": "TC-GJ-27-08b",
+    "args": [
+      "查询",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案",
+      "--keyword",
+      "无此关键词"
+    ],
+    "exit": 1,
+    "seconds": 0.1702,
+    "stdout": "{\"命中\": 0, \"条目\": []}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-13": {
+    "缺参数": {
+      "label": "TC-GJ-27-13-缺参数",
+      "args": [
+        "退役",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\异常-缺参数"
+      ],
+      "exit": 2,
+      "seconds": 0.1546,
+      "stdout": "",
+      "stderr": "usage: 02-退役归档.py 退役 [-h] --files FILES --archive-dir ARCHIVE_DIR\r\n                     [--active-list ACTIVE_LIST] [--scan-root SCAN_ROOT]\r\n02-退役归档.py 退役: error: the following arguments are required: --files\r\n"
+    },
+    "待退役文件不在": {
+      "label": "TC-GJ-27-13-待退役文件不在",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\缺失\\旧件无.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-缺失",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\缺失"
+      ],
+      "exit": 1,
+      "seconds": 0.1638,
+      "stdout": "{\"ok\": false, \"step\": \"清退归档\", \"detail\": \"清退文件不在：e:\\\\mywork\\\\business-engineering\\\\.ai-agent\\\\work\\\\测试-20261230\\\\测试-GJ-27\\\\样例-重做2\\\\缺失\\\\旧件无.md\"}\r\n",
+      "stderr": ""
+    },
+    "命中在役正本": {
+      "label": "TC-GJ-27-13-命中在役正本",
+      "args": [
+        "退役",
+        "--files",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\在役\\在役正本.md",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-在役",
+        "--active-list",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\在役正本.txt",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\在役"
+      ],
+      "exit": 1,
+      "seconds": 0.1515,
+      "stdout": "{\"ok\": false, \"step\": \"清退归档\", \"detail\": \"误删在役正本：在役正本.md；拒清退\"}\r\n",
+      "stderr": ""
+    },
+    "断链命中": {
+      "label": "TC-GJ-27-13-断链命中",
+      "args": [
+        "断链核对",
+        "--names",
+        "旧件.md",
+        "--scan-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\断链"
+      ],
+      "exit": 1,
+      "seconds": 0.1544,
+      "stdout": "{\"ok\": false, \"命中\": [\"引用方.md 引 旧件.md\"]}\r\n",
+      "stderr": ""
+    },
+    "在编非零": {
+      "label": "TC-GJ-27-13-在编非零",
+      "args": [
+        "停用",
+        "--archive-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案-在编",
+        "--work-root",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\任务根-在编",
+        "--data-dir",
+        "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\数据"
+      ],
+      "exit": 1,
+      "seconds": 0.1361,
+      "stdout": "{\"ok\": false, \"step\": \"核对在编\", \"detail\": \"在编批次数 1，不得停用\"}\r\n",
+      "stderr": ""
+    }
+  },
+  "TC-GJ-27-14": {
+    "label": "TC-GJ-27-14",
+    "args": [
+      "停用",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案-反例",
+      "--work-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\任务根-在编",
+      "--data-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\数据"
+    ],
+    "exit": 1,
+    "seconds": 0.1447,
+    "stdout": "{\"ok\": false, \"step\": \"核对在编\", \"detail\": \"在编批次数 1，不得停用\"}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-15": {
+    "label": "TC-GJ-27-15",
+    "args": [
+      "退役",
+      "--files",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\缺失\\旧件无.md",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\档案-缺失",
+      "--scan-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\缺失"
+    ],
+    "exit": 1,
+    "seconds": 0.1418,
+    "stdout": "{\"ok\": false, \"step\": \"清退归档\", \"detail\": \"清退文件不在：e:\\\\mywork\\\\business-engineering\\\\.ai-agent\\\\work\\\\测试-20261230\\\\测试-GJ-27\\\\样例-重做2\\\\缺失\\\\旧件无.md\"}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-20": {
+    "label": "TC-GJ-27-20",
+    "args": [
+      "停用",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案-未结",
+      "--work-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\任务根-在编",
+      "--data-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\数据"
+    ],
+    "exit": 1,
+    "seconds": 0.1405,
+    "stdout": "{\"ok\": false, \"step\": \"核对在编\", \"detail\": \"在编批次数 1，不得停用\"}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-21": {
+    "label": "TC-GJ-27-21",
+    "args": [
+      "-h"
+    ],
+    "exit": 0,
+    "seconds": 0.1417,
+    "stdout": "usage: 02-退役归档.py [-h] {退役,停用,断链核对,查询} ...\r\n\r\npositional arguments:\r\n  {退役,停用,断链核对,查询}\r\n\r\noptions:\r\n  -h, --help       show this help message and exit\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-22": {
+    "label": "TC-GJ-27-22",
+    "args": [
+      "断链核对",
+      "--scan-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\退役"
+    ],
+    "exit": 2,
+    "seconds": 0.1379,
+    "stdout": "",
+    "stderr": "usage: 02-退役归档.py 断链核对 [-h] --names NAMES [--scan-root SCAN_ROOT]\r\n02-退役归档.py 断链核对: error: the following arguments are required: --names\r\n"
+  },
+  "TC-GJ-27-18-run": {
+    "label": "TC-GJ-27-18-停用",
+    "args": [
+      "停用",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案-确认登记",
+      "--work-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\任务根-空",
+      "--data-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\数据",
+      "--entry",
+      "e:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-27 退役归档流程与档案索引\\02-退役归档.py",
+      "--confirmer",
+      "林明",
+      "--answer",
+      "同意停用",
+      "--confirm-id",
+      "CF-27-01",
+      "--result-fp",
+      "95e6c83ca516590fff981ab0f7c8e30c2a6ab81435ef60a9749ee3bc0f0c5557"
+    ],
+    "exit": 0,
+    "seconds": 0.1544,
+    "stdout": "{\"ok\": true, \"索引条数\": 1, \"步骤\": [\"核对在编\", \"处置批次\", \"归档数据\", \"停用入口\", \"保留查询\"]}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-18-query": {
+    "label": "TC-GJ-27-18-查询",
+    "args": [
+      "查询",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案-确认登记",
+      "--keyword",
+      "文档"
+    ],
+    "exit": 0,
+    "seconds": 0.1746,
+    "stdout": "{\"命中\": 1, \"条目\": [{\"文档名\": \"文档\", \"阶段\": \"未标\", \"步骤\": \"未标\", \"文件名\": \"文档.md\", \"路径\": \"归档数据/文档.md\"}]}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-24-缺项": {
+    "label": "TC-GJ-27-24-缺项停用",
+    "args": [
+      "停用",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案-确认登记-变异-缺项",
+      "--work-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\任务根-空",
+      "--data-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\数据",
+      "--entry",
+      "e:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-27 退役归档流程与档案索引\\02-退役归档.py",
+      "--confirmer",
+      "林明",
+      "--answer",
+      "同意停用",
+      "--confirm-id",
+      "CF-27-01"
+    ],
+    "exit": 1,
+    "seconds": 0.1541,
+    "stdout": "{\"ok\": false, \"缺项清单\": [\"结果件指纹\"], \"处置\": \"缺项按未通过处理；停在当前步骤，补全后重做\"}\r\n",
+    "stderr": ""
+  },
+  "TC-GJ-27-24-不一致": {
+    "label": "TC-GJ-27-24-不一致停用",
+    "args": [
+      "停用",
+      "--archive-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\重做2\\停用档案-确认登记-变异-不一致",
+      "--work-root",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\任务根-空",
+      "--data-dir",
+      "e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\数据",
+      "--entry",
+      "e:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-27 退役归档流程与档案索引\\02-退役归档.py",
+      "--confirmer",
+      "林明",
+      "--answer",
+      "同意停用",
+      "--confirm-id",
+      "CF-27-99",
+      "--result-fp",
+      "95e6c83ca516590fff981ab0f7c8e30c2a6ab81435ef60a9749ee3bc0f0c5557"
+    ],
+    "exit": 1,
+    "seconds": 0.1644,
+    "stdout": "{\"ok\": false, \"缺项清单\": [], \"不一致明细\": [\"确认标识：登记 CF-27-01 与参数 CF-27-99 不一致\"], \"处置\": \"变异样例按未通过处理；停在当前步骤，修正后重做\"}\r\n",
+    "stderr": ""
+  }
+}

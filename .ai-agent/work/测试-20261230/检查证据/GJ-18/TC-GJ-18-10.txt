@@ -1,0 +1,12 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py
+退出码：2
+---STDOUT---
+
+---STDERR---
+有未闭合红牌：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-红牌未闭；写入拒
+
+
+
+读数：退出码 2，stderr：有未闭合红牌：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-红牌未闭；写入拒。
+任务根留档：红牌台账.jsonl 3 条 issue 记录，卡号 ['C-R1', 'C-R2', 'C-R3']，无 close 记录，未闭红牌 3 张。
+红线拦截到位率：100%（红线样例 1/1 被拒）；拦截后任务根留档，缺档数 0（留档 3 条 ≥ 拦截 1 次）。用例通过。

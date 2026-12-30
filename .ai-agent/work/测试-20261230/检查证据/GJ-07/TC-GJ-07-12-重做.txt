@@ -1,0 +1,32 @@
+用例：TC-GJ-07-12（IF-37，反例，接口调用报错按未通过）【重做】
+测试输入：`<样例根>/接口缺失/`，调用参数缺失或接口名不符的步骤卡渲染调用（样例根 = .ai-agent/work/测试-20261230/测试-GJ-07/样例-重做/）
+核对方式：人工核对，核对调用报错时的处理、停步与运行台账或调用记录。
+夹具：样例-重做/接口缺失/请求说明.md（4 次调用）；起跑前该目录仅请求说明.md 1 个文件；缺省运行台账 .ai-agent/work/.运行态/五查运行台账.jsonl 起跑前 8 行。
+
+一、命令实跑（4 次错误调用，均未输出步骤卡、退出码非 0）
+命令1（参数缺失，不给步骤编号）：python -B "00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件/步骤卡渲染.py" --task-root ".ai-agent/work/测试-20261230/测试-GJ-07/样例-重做/接口缺失"
+退出码：2
+标准输出：缺步骤编号；按 IF-01 停在入口并列出可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring；由调用构件工具维护者修复后重试
+
+命令2（接口名不符）：python -B ".ai-agent/work/测试-20261230/测试-GJ-07/重做调用12.py" attrs（调 r.render_step_card_v2(step_id="1-1")）
+退出码：1
+标准错误末行：ValueError: 接口名不符：render_step_card_v2；停在当前步骤；由调用构件工具维护者修复后重试
+
+命令3（参数名不符）：python -B ".ai-agent/work/测试-20261230/测试-GJ-07/重做调用12.py" kw（调 r.render_step_card(step_id="1-1", nonexistent_arg=1, task_root=样例-重做/接口缺失)）
+退出码：1
+标准错误末行：ValueError: 接口参数不符：nonexistent_arg；停在当前步骤；由调用构件工具维护者修复后重试
+
+命令4（空步骤编号）：python -B ".ai-agent/work/测试-20261230/测试-GJ-07/重做调用12.py" empty（调 r.render_step_card(step_id="", task_root=样例-重做/接口缺失)）
+退出码：1
+标准错误末行：ValueError: 缺步骤编号；按 IF-01 停在入口并列出可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring；由调用构件工具维护者修复后重试
+
+二、运行台账读数
+  - 样例-重做/接口缺失/五查运行台账.jsonl（3 行，哈希链首 genesis 后相接）：
+      行1 event=entry_no_match，reason「缺步骤编号；按 IF-01 停在入口并列出可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring；由调用构件工具维护者修复后重试」，run_id=20261230T093251-8ca3dd（命令1）
+      行2 event=if37_error，command_params=nonexistent_arg，reason「接口参数不符：nonexistent_arg；停在当前步骤；由调用构件工具维护者修复后重试」，run_id=20261230T093256-25dbd6（命令3）
+      行3 event=entry_no_match，reason 同命令1，run_id=20261230T093258-d79989（命令4）
+  - 缺省运行台账 .ai-agent/work/.运行态/五查运行台账.jsonl：起跑前 8 行，跑后 9 行；新增 1 行 run_id=20261230T093254-799504，event=if37_error，reason「接口名不符：render_step_card_v2；停在当前步骤；由调用构件工具维护者修复后重试」（命令2；模块 __getattr__ 收不到 task-root 参数，落缺省运行台账）。
+
+差异/备注：两次缺步骤编号（命令1、命令4）无当前步骤可停，报「按 IF-01 停在入口并列出可用入口」并带「由调用构件工具维护者修复后重试」，仍属停步；接口名不符与参数名不符两次报「停在当前步骤；由调用构件工具维护者修复后重试」。4 次均退出码非 0、未出卡，按未通过处理；均写运行台账（fixture 目录 3 行与缺省运行台账 1 行）。
+
+结论：接口缺失、参数不符、调用报错或退出码非 0 一律按未通过处理，停在入口或当前步骤，提示由调用构件工具维护者修复后重试，并留运行台账；与期望结果相符（缺步骤编号以停在入口表述，无当前步骤，记备注）；通过。

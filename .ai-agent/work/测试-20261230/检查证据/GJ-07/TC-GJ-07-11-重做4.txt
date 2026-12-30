@@ -1,0 +1,25 @@
+用例：TC-GJ-07-11（IF-37，正例，渲染件经公共底座调用）【重做4，v1.2 源】
+测试输入：`<构件根>/` 的脚本文件与 GJ-36 公共底座组件接口清单
+核对方式：人工核对（重做读数.py 11、核对接口清单.py 与逐行对照），读 步骤卡渲染.py、步骤卡生成.py、入口渲染.py 与 提示词模型.py 的导入处与调用处，对照 GJ-36 公共底座组件接口清单（01-公共底座组件接口清单.md，v1.1，2026-12-30 09:44 更新版）。
+
+一、构件四脚本导入与调用读数（源构件 v1.2）
+1. 步骤卡渲染.py（244 行）：L22 from 路径登记 import path_of；L38 path_of("params.root")；L57 from 脚本底座 import Ledger，L66 Ledger(...).append(rec)；v1.2 新增：L91 import 公共底座，L95 公共底座.POLICY_VERSION，L97 公共底座.stage_review_classes(st)，L98 公共底座.script_review_required(st)；L197 import 规则集视图，L199 规则集视图.render_prompt_block(str(vid)[:2], vid)。
+2. 步骤卡生成.py（215 行）：L23 from 路径登记 import path_of；L24-26 path_of("design.guide"/"steplist.general"/"excerpts.dir")。
+3. 入口渲染.py（119 行）：L20 from 脚本底座 import read_progress, read_text, sha8；调用处 sha8 L52、read_progress L61、read_text L69/L109。
+4. 提示词模型.py（979 行）：L24-27 from 脚本底座 import atomic_write_text, find_entry_file, manifest_path_for_binding, parse_tables, read_text, run_checks, sha8；L28 import 判据摘录；L29 from 路径登记 import path_of, rel_path；L871 延迟 from 脚本底座 import step_list_dir；调用处同 v1.1。
+5. 四模块 importlib 导入实测均成功。GJ-07 无命令入口脚本，命令分发（run_command）0 处。
+
+二、与 GJ-36 接口清单（v1.1）逐项对照
+- 原 14 行（Ledger、atomic_write_text、parse_tables、find_entry_file、manifest_path_for_binding、run_checks、read_progress、read_text、sha8、path_of、rel_path、default_guide_rel、manual_catalog_records、step_list_dir）对四脚本调用点与清单一致；清单 L221 path_of 行已列 GJ-07/步骤卡渲染.py、GJ-07/步骤卡生成.py、GJ-07/提示词模型.py。
+- 不一致 4 项：
+  (a) 清单第 3 节 L43 POLICY_VERSION 调用点列「GJ-08/02-批次管理引擎.py；GJ-20/批次状态.py」，未列 GJ-07/步骤卡渲染.py（L95）。
+  (b) 清单第 3 节 L101 script_review_required 调用点列「GJ-18/03-收工检查.py」，未列 GJ-07/步骤卡渲染.py（L98）。
+  (c) 清单第 3 节 L103 stage_review_classes 调用点列「GJ-18/03-收工检查.py；GJ-18/04-子代理闸.py；GJ-23/09-收口维护引擎.py」，未列 GJ-07/步骤卡渲染.py（L97）。
+  (d) 清单第 4 节（十六模块对外接口）无规则集视图.render_prompt_block 行，该接口与调用点 GJ-07/步骤卡渲染.py（L199）未登记。
+- 核对脚本读数：python -B ".ai-agent/work/测试-20261230/测试-GJ-36/核对接口清单.py" "00-文档编制工具-pro/08-构件生成/20-构件/GJ-36 公共底座程序/01-公共底座组件接口清单.md"：第 2 节 17 行、第 3 节 68 条、第 4 节 212 行；问题数 5，其中属本件 4 项如上；另 1 项「各构件实际调用 公共底座.required_readings，但门面清单未登记」为 GJ-08/02-批次管理引擎.py（L641、L1120）调用，不属 GJ-07。
+
+判定：期望「公共底座按组件接口清单提供能力；命令分发在命令入口脚本运行开始时触发一次，按命令映射把子命令调入对应实现模块并返回其退出码；构件调用点与清单一致」。实际：四脚本导入成功、原 14 行一致、无命令入口脚本；v1.2 源新增 4 处公共底座调用点与 1 个接口（规则集视图.render_prompt_block）未入清单，构件调用点与清单不一致。
+
+差异：GJ-36 01-公共底座组件接口清单.md 第 3 节 POLICY_VERSION、script_review_required、stage_review_classes 三行未列 GJ-07/步骤卡渲染.py；第 4 节缺 render_prompt_block 行。
+
+结论：构件调用点与清单不一致；不通过。

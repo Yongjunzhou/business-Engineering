@@ -1,0 +1,2 @@
+{"confirmer": "张工", "event": "handoff", "hash": "d484766a17b0d6df", "new_session": "会话乙", "prev": "genesis", "reason": "换手接手", "run_id": "20261230T164222-6b2865", "ts": "2026-12-30 16:42:22", "work_item": "B-08-1"}
+{"batch": "B-08", "confirmer": "用户", "documents_removed": 0, "event": "release", "hash": "cb31f9dfeaa6fb4c", "prev": "d484766a17b0d6df", "reason": "清理临时夹具", "run_id": "20261230T164223-c0636c", "session": "79fc663b-2b3d-499d-b8bc-5f0872699f30", "ts": "2026-12-30 16:42:23"}

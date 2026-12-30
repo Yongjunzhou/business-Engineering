@@ -1,0 +1,59 @@
+=== 装配目录程序入口诊断（测试-20261230）
+--- GJ-24（JZ-02）13-类型绑定引擎.py 校验 --all
+  File "e:\mywork\business-engineering\.ai-agent\work\测试-20261230\装配体\JZ-02\GJ-24 类型绑定生成与校验程序\13-类型绑定引擎.py", line 27, in <module>
+    from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '路径登记'
+rc=1
+--- GJ-16（JZ-05）07-形式扫描.py -h
+  File "e:\mywork\business-engineering\.ai-agent\work\测试-20261230\装配体\JZ-05\GJ-16 机械检查命令与检查引擎\07-形式扫描.py", line 20, in <module>
+    from 命令分发 import run_command  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '命令分发'
+rc=1
+--- GJ-22（JZ-03）02-证据查询引擎.py --help
+    from 脚本底座 import (  # noqa: E402
+    ...<2 lines>...
+    )
+ModuleNotFoundError: No module named '脚本底座'
+rc=1
+--- GJ-08（JZ-04）02-批次管理.py -h
+  File "e:\mywork\business-engineering\.ai-agent\work\测试-20261230\装配体\JZ-04\GJ-08 开工与批次管理程序\02-批次管理.py", line 19, in <module>
+    from 命令分发 import run_command  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '命令分发'
+rc=1
+--- GJ-23（JZ-06）09-收口维护.py -h
+  File "e:\mywork\business-engineering\.ai-agent\work\测试-20261230\装配体\JZ-06\GJ-23 规则改版维护流程与回归入口\09-收口维护.py", line 17, in <module>
+    from 命令分发 import run_command  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '命令分发'
+rc=1
+--- GJ-34（JZ-06）00-回归测试.py -h
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\装配体\\JZ-06\\GJ-36 公共底座程序\\路径登记.py'
+rc=1
+--- GJ-36（JZ-01）装配副本 path_of(params.root)
+E:\mywork\business-engineering\.ai-agent\work\00-文档编制工具-pro\08-构件生成\20-构件\GJ-04 判据参数与登记表
+exists: False
+--- 源构件目录同类入口
+--- GJ-24 源 校验 --all
+[通过] 16-技能手册.json
+[通过] 50-书稿手册.json
+[通过] 51-通用书稿.json
+[通过] 52-架构师书稿.json
+rc=0
+--- GJ-16 源 -h
+命令「形式扫描」子命令：标题形式、扫描覆盖、停点形式、文风量尺、单字形式、单字词性、对偶形式、列名形式、元信息形式、目的核对、主线核对、单字扫描、概念覆盖、数字名候选、命名核对、议单形式、喻体候选、量词指代候选、重复句候选、形式关、题名版本
+用法：07-形式扫描.py <子命令> [参数...]
+rc=0
+--- GJ-08 源 -h
+命令「批次管理」子命令：备料、开工、发卡、刷新入口、查看、释放、聚焦、交接、关闭、收口、暂停、设置、例外、重开、偏差、覆盖、快照、依据、提交、并稿、确认、审计、拟案、申请、答复
+用法：02-批次管理.py <子命令> [参数...]
+rc=0
+--- GJ-23 源 -h
+命令「收口维护」子命令：时间核对、收口五问、提交确认、规则对账、追溯核对、守望核对、批次、红牌、清理、收尾核对、门禁、件数核对、正本核对、改版、回归
+用法：09-收口维护.py <子命令> [参数...]
+rc=0

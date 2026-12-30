@@ -1,0 +1,31 @@
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('文件指纹登记'); print(a, b)
+退出码：0
+---STDOUT---
+['文档登记.jsonl', '提交历史.jsonl'] ['发布回执.jsonl']
+
+---STDERR---
+
+
+命令2：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 文件指纹登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例/变异-发布','文件指纹登记')); print('verify 文档登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例/变异-发布','文档登记'))
+退出码：0
+---STDOUT---
+verify 文件指纹登记: [('发布回执.jsonl', 1, 'hash')]
+verify 文档登记: [('文档登记.jsonl', 1, 'hash')]
+
+---STDERR---
+
+
+命令3：python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例/变异-发布
+退出码：0
+---STDOUT---
+任务根：变异-发布（02-台账结构.md 第 3 节必备字段核对）
+文档登记.jsonl 行 1：缺必备字段 version
+发布回执.jsonl 行 1：缺必备字段 发布人
+字段核对完毕
+
+---STDERR---
+
+
+
+【判定记录】
+命令（原输入）退出码 0，输出 ['文档登记.jsonl', '提交历史.jsonl'] ['发布回执.jsonl']，发布回执.jsonl 归文件指纹登记、文档登记.jsonl 归文档登记。变异样例 变异-发布 缺项或不一致明细核对：verify(变异-发布,'文件指纹登记') 返回 [('发布回执.jsonl', 1, 'hash')]，verify(变异-发布,'文档登记') 返回 [('文档登记.jsonl', 1, 'hash')]；字段核对列出 发布回执.jsonl 行 1 缺必备字段 发布人、文档登记.jsonl 行 1 缺必备字段 version。变异样例按未通过处理并列出缺项（发布人、version）与不一致（哈希不符）明细。与期望一致。

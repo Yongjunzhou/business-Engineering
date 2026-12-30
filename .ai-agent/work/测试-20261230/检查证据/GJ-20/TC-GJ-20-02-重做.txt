@@ -1,0 +1,30 @@
+用例编号：TC-GJ-20-02
+依据编号：DF-45
+用例类别：反例
+用例名称：追加缺必备字段被拒
+测试输入：向 `.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-缺字段/` 的 `确认事件.jsonl` 追加缺 `confirmer`、`nonce`、`answer`、`artifact_fp` 的记录
+
+【实际命令与退出码】
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-缺字段', '确认事件', {'event': 'confirm', 'ts': '2026-12-29 10:00:00'})
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-缺字段', '确认事件', {'event': 'confirm', 'ts': '2026-12-29 10:00:00'})
+                                                                                                                                  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构\台账读写.py", line 117, in append_record
+    raise ValueError(f"{name} 缺必备字段：" + "、".join(missing))
+ValueError: 确认事件.jsonl 缺必备字段：confirmer、nonce、answer、artifact_fp
+
+命令2：python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc02
+退出码：0
+---STDOUT---
+追加后 sha8： eca83385 行数： 1
+---STDERR---
+
+
+【判定记录】
+命令1退出码 1，抛 ValueError：确认事件.jsonl 缺必备字段：confirmer、nonce、answer、artifact_fp（台账读写.py 第 117 行 append_record），报缺必备字段，四项缺项齐全；命令2 读数：追加后 任务根-缺字段/确认事件.jsonl sha8 eca83385、行数 1，与执行前读数（sha8 eca83385、行数 1）一致，记录未被写入。每步四项齐全（缺项数 0）与按文档、阶段、步骤、条目索引由 任务根-完整 读数覆盖（本作业根 TC-GJ-20-04 缺项数 0、TC-GJ-20-09 与 TC-GJ-20-14 索引命中）。与期望一致，判定通过。
+结论：通过

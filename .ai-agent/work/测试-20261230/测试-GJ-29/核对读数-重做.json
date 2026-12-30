@@ -1,0 +1,401 @@
+{
+  "01": {
+    "rc": 0,
+    "stdout": "{\"ok\": true, \"材料编号\": \"CL-01\", \"受控存放\": true}",
+    "fields": [
+      "材料编号",
+      "材料名称",
+      "存放位置",
+      "授权范围",
+      "访问记录"
+    ],
+    "field_ok": true,
+    "loc_in_ctl": true
+  },
+  "02": {
+    "rc": 1,
+    "stdout": "{\"ok\": false, \"code\": \"uncontrolled_location\", \"error\": \"存放位置不在受控根内\"}",
+    "CL-02_in_reg": false,
+    "disp_uncontrolled": [
+      {
+        "event": "dispose",
+        "code": "uncontrolled_location",
+        "detail": "非受控位置：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-29\\样例-重做\\公开\\材料乙.txt",
+        "ts": "2026-12-30T09:44:37"
+      }
+    ],
+    "all_in_ctl_rate": "11/11"
+  },
+  "03": {
+    "rc": 2,
+    "stdout": "{\"ok\": false, \"code\": \"missing_field\", \"error\": \"登记字段缺：授权范围\"}",
+    "CL-03_in_reg": false,
+    "disp_missing": [
+      {
+        "event": "dispose",
+        "code": "missing_field",
+        "detail": "登记字段缺：授权范围",
+        "ts": "2026-12-30T09:44:37"
+      }
+    ]
+  },
+  "04": {
+    "register_rcs": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "registered_10": true,
+    "show_rc": 0,
+    "show_stdout": "{\"条数\": 11, \"缺字段\": [], \"材料\": [\"CL-01\", \"CL-11\", \"CL-12\", \"CL-13\", \"CL-14\", \"CL-15\", \"CL-16\", \"CL-17\", \"CL-18\", \"CL-19\", \"CL-20\"]}",
+    "items_total": 11,
+    "all_5_fields": true,
+    "in_ctl": 11,
+    "rate": "11/11",
+    "sample_locs_in_ctl": true,
+    "sample_fields_ok": true
+  },
+  "05": {
+    "rc": 0,
+    "stdout": "{\"ok\": true, \"材料编号\": \"CL-01\", \"授权引证\": \"SQ-01\"}",
+    "registry_access_rec": [
+      {
+        "访问人": "张三",
+        "时刻": "2026-12-30T09:44:40",
+        "授权引证": "SQ-01"
+      }
+    ],
+    "ledger_rows": [
+      {
+        "event": "access",
+        "材料编号": "CL-01",
+        "访问人": "张三",
+        "时刻": "2026-12-30T09:44:40",
+        "授权引证": "SQ-01"
+      }
+    ],
+    "trace_rate": "1/1",
+    "both_recorded": true
+  },
+  "06": {
+    "rc": 1,
+    "stdout": "{\"ok\": false, \"code\": \"unauthorized_access\", \"error\": \"无有效授权，拒访问\"}",
+    "disp_unauth": [
+      {
+        "event": "dispose",
+        "code": "unauthorized_access",
+        "detail": "无有效授权访问：李四 取 CL-01",
+        "ts": "2026-12-30T09:44:40"
+      }
+    ],
+    "access_records_after": 1,
+    "ledger_rows_after": 1,
+    "leak_events": 0
+  },
+  "07": {
+    "rc": 1,
+    "stdout": "{\"ok\": false, \"code\": \"public_repo_hit\", \"命中\": [\"发布文档-含甲.md 命中 材料甲\"]}",
+    "disp_hit": [
+      {
+        "event": "dispose",
+        "code": "public_repo_hit",
+        "detail": "发布文档-含甲.md 命中 材料甲",
+        "ts": "2026-12-30T09:44:40"
+      }
+    ],
+    "hit_file_still_exists": true,
+    "residual_after_intercept": 0
+  },
+  "08": {
+    "rc": 0,
+    "stdout": "{\"ok\": true, \"残留\": 0, \"检查条数\": 11}",
+    "ledger_rows": 1,
+    "ledger_row": [
+      {
+        "event": "access",
+        "材料编号": "CL-01",
+        "访问人": "张三",
+        "时刻": "2026-12-30T09:44:40",
+        "授权引证": "SQ-01"
+      }
+    ],
+    "registry_access_rec": 1,
+    "trace_rate": "1/1=100%",
+    "leak_events": 0,
+    "residual": 0
+  },
+  "13": {
+    "runs": [
+      {
+        "label": "异常1 缺字段",
+        "rc": 2,
+        "stdout": "{\"ok\": false, \"code\": \"missing_field\", \"error\": \"登记字段缺：授权范围\"}"
+      },
+      {
+        "label": "异常2 位置不可达",
+        "rc": 1,
+        "stdout": "{\"ok\": false, \"code\": \"location_unreachable\", \"error\": \"存放位置不可达：E:\\\\mywork\\\\business-engineering\\\\.ai-agent\\\\work\\\\测试-20261230\\\\测试-GJ-29\\\\样例-重做\\\\不存在\\\\材料丁.txt\"}"
+      },
+      {
+        "label": "异常3 非受控位置",
+        "rc": 1,
+        "stdout": "{\"ok\": false, \"code\": \"uncontrolled_location\", \"error\": \"存放位置不在受控根内\"}"
+      },
+      {
+        "label": "setup 登记 CL-01",
+        "rc": 0,
+        "stdout": "{\"ok\": true, \"材料编号\": \"CL-01\", \"受控存放\": true}"
+      },
+      {
+        "label": "异常4 无授权访问",
+        "rc": 1,
+        "stdout": "{\"ok\": false, \"code\": \"unauthorized_access\", \"error\": \"无有效授权，拒访问\"}"
+      },
+      {
+        "label": "异常5 公开仓库命中",
+        "rc": 1,
+        "stdout": "{\"ok\": false, \"code\": \"public_repo_hit\", \"命中\": [\"发布文档-含甲.md 命中 材料甲\"]}"
+      },
+      {
+        "label": "异常6 登记单为空",
+        "rc": 1,
+        "stdout": "{\"ok\": false, \"code\": \"empty_registry\", \"error\": \"登记单为空，拒判无残留\"}"
+      }
+    ],
+    "abnormal_rcs": [
+      2,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "all_blocked": true,
+    "codes": [
+      "missing_field",
+      "location_unreachable",
+      "uncontrolled_location",
+      "unauthorized_access",
+      "public_repo_hit",
+      "empty_registry"
+    ],
+    "details": [
+      "登记字段缺：授权范围",
+      "存放位置不可达：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-29\\样例-重做\\不存在\\材料丁.txt",
+      "非受控位置：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-29\\样例-重做\\公开\\材料乙.txt",
+      "无有效授权访问：李四 取 CL-01",
+      "发布文档-含甲.md 命中 材料甲",
+      "敏感材料登记单为空，公开仓库核对不可判"
+    ],
+    "complete": true,
+    "default_pass": 0
+  },
+  "14": {
+    "rc": 1,
+    "stdout": "{\"ok\": false, \"code\": \"empty_registry\", \"error\": \"登记单为空，拒判无残留\"}",
+    "disp_empty": [
+      {
+        "event": "dispose",
+        "code": "empty_registry",
+        "detail": "敏感材料登记单为空，公开仓库核对不可判",
+        "ts": "2026-12-30T09:44:43"
+      }
+    ],
+    "raw_registry": "{\n  \"items\": []\n}"
+  },
+  "15": {
+    "rc": 1,
+    "stdout": "{\"ok\": false, \"code\": \"location_unreachable\", \"error\": \"存放位置不可达：E:\\\\mywork\\\\business-engineering\\\\.ai-agent\\\\work\\\\测试-20261230\\\\测试-GJ-29\\\\样例-重做\\\\不存在\\\\材料丁.txt\"}",
+    "CL-04_in_reg": false,
+    "disp_unreach": [
+      {
+        "event": "dispose",
+        "code": "location_unreachable",
+        "detail": "存放位置不可达：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-29\\样例-重做\\不存在\\材料丁.txt",
+        "ts": "2026-12-30T09:44:43"
+      }
+    ]
+  },
+  "16": {
+    "total_records_at_tc16": 12,
+    "by_ledger": {
+      "登记": 5,
+      "登记-异常": 6,
+      "空登记": 1
+    },
+    "code_counts": {
+      "missing_field": 2,
+      "location_unreachable": 2,
+      "uncontrolled_location": 2,
+      "unauthorized_access": 2,
+      "public_repo_hit": 2,
+      "empty_registry": 2
+    },
+    "complete": true,
+    "deltas_seconds": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max_delta_seconds": 0.0,
+    "intercept_rate": "12/12=100%",
+    "default_pass": 0,
+    "abnormal_runs_count": 12
+  },
+  "21": {
+    "rc": 0,
+    "stdout": "usage: 02-敏感材料.py [-h] {登记,访问,核对,查看} ...\n\npositional arguments:\n  {登记,访问,核对,查看}\n\noptions:\n  -h, --help     show this help message and exit",
+    "subcommands_listed": true,
+    "if37_in_comp_doc": true,
+    "list_has_8_fields": true,
+    "gj29_callpoints": [
+      "| `ensure_utf8() -> 'None'` | `脚本底座.py` | 见函数名 | 按 IF-37：接口缺失、参数不符、调用报错或退出码非 0 按未通过处理，停在当前步骤 | GJ-16/14-契约校验引擎.py；GJ-25/02-部署升级引擎.py；GJ-27/03-退役归档引擎.py；GJ-28/03-授权引擎.py；GJ-29/03-敏感材料引擎.py；GJ-33/03-集成核对引擎.py；GJ-34/00-夹具生成.py | v1.0 |"
+    ]
+  },
+  "22": {
+    "rc": 2,
+    "stderr": "usage: 02-敏感材料.py 核对 [-h] --registry REGISTRY --repo REPO\n02-敏感材料.py 核对: error: the following arguments are required: --repo",
+    "stdout": ""
+  },
+  "23": {
+    "runs": [
+      {
+        "label": "访问·台账缺确认人 SQ-03",
+        "rc": 1,
+        "stdout": "{\"ok\": false, \"code\": \"unauthorized_access\", \"error\": \"无有效授权，拒访问\"}"
+      },
+      {
+        "label": "访问·台账授权范围改 CL-99 SQ-04",
+        "rc": 1,
+        "stdout": "{\"ok\": false, \"code\": \"unauthorized_access\", \"error\": \"无有效授权，拒访问\"}"
+      }
+    ],
+    "disp_new": [
+      {
+        "event": "dispose",
+        "code": "unauthorized_access",
+        "detail": "无有效授权访问：张三 取 CL-01",
+        "ts": "2026-12-30T09:44:44"
+      },
+      {
+        "event": "dispose",
+        "code": "unauthorized_access",
+        "detail": "无有效授权访问：张三 取 CL-01",
+        "ts": "2026-12-30T09:44:44"
+      }
+    ],
+    "mut_missing_field": true,
+    "mut_scope_value": "CL-99",
+    "comp_if29": true
+  },
+  "24": {
+    "runs": [
+      {
+        "label": "查看·登记单删去访问记录字段",
+        "rc": 1,
+        "stdout": "{\"条数\": 11, \"缺字段\": [\"CL-01\"], \"材料\": [\"CL-01\", \"CL-11\", \"CL-12\", \"CL-13\", \"CL-14\", \"CL-15\", \"CL-16\", \"CL-17\", \"CL-18\", \"CL-19\", \"CL-20\"]}"
+      },
+      {
+        "label": "查看·原登记单（对照）",
+        "rc": 0,
+        "stdout": "{\"条数\": 11, \"缺字段\": [], \"材料\": [\"CL-01\", \"CL-11\", \"CL-12\", \"CL-13\", \"CL-14\", \"CL-15\", \"CL-16\", \"CL-17\", \"CL-18\", \"CL-19\", \"CL-20\"]}"
+      }
+    ],
+    "mut_registry_cl01_keys": [
+      "材料编号",
+      "材料名称",
+      "存放位置",
+      "授权范围"
+    ],
+    "orig_registry_cl01_keys": [
+      "材料编号",
+      "材料名称",
+      "存放位置",
+      "授权范围",
+      "访问记录"
+    ],
+    "mut_ledger_row": {
+      "event": "access",
+      "材料编号": "CL-01",
+      "访问人": "张三",
+      "时刻": "2026-12-30T09:44:40"
+    },
+    "orig_ledger_row": {
+      "event": "access",
+      "材料编号": "CL-01",
+      "访问人": "张三",
+      "时刻": "2026-12-30T09:44:40",
+      "授权引证": "SQ-01"
+    },
+    "comp_if20_if21": true
+  },
+  "25": {
+    "run": {
+      "label": "查看·登记单（对照）",
+      "rc": 0,
+      "stdout": "{\"条数\": 11, \"缺字段\": [], \"材料\": [\"CL-01\", \"CL-11\", \"CL-12\", \"CL-13\", \"CL-14\", \"CL-15\", \"CL-16\", \"CL-17\", \"CL-18\", \"CL-19\", \"CL-20\"]}"
+    },
+    "orig_ledger_row": {
+      "event": "access",
+      "材料编号": "CL-01",
+      "访问人": "张三",
+      "时刻": "2026-12-30T09:44:40",
+      "授权引证": "SQ-01"
+    },
+    "orig_registry_access_rec": [
+      {
+        "访问人": "张三",
+        "时刻": "2026-12-30T09:44:40",
+        "授权引证": "SQ-01"
+      }
+    ],
+    "mut_a_missing_authref": {
+      "event": "access",
+      "材料编号": "CL-01",
+      "访问人": "张三",
+      "时刻": "2026-12-30T09:44:40"
+    },
+    "mut_b_changed_requester": {
+      "event": "access",
+      "材料编号": "CL-01",
+      "访问人": "王五",
+      "时刻": "2026-12-30T09:44:40",
+      "授权引证": "SQ-01"
+    },
+    "comp_if20_if21": true
+  },
+  "26": {
+    "rc": 1,
+    "stdout": "{\"ok\": false, \"code\": \"public_repo_hit\", \"命中\": [\"附带-引用.md 命中 材料甲\"]}",
+    "disp_hit": [
+      {
+        "event": "dispose",
+        "code": "public_repo_hit",
+        "detail": "附带-引用.md 命中 材料甲",
+        "ts": "2026-12-30T09:44:45"
+      }
+    ],
+    "comp_if27": true,
+    "clean_repo_rerun": {
+      "rc": 0,
+      "stdout": "{\"ok\": true, \"残留\": 0, \"检查条数\": 11}"
+    },
+    "variant_file_still_exists": true
+  }
+}

@@ -1,0 +1,86 @@
+用例：TC-GJ-25-26 部署取运行环境登记反例（IF-26，反例）
+被测对象：GJ-25 部署升级流程与环境登记 v1.1（重做 2026-12-30）
+测试输入：`<作业根>/目标工程/` 已部署；环境登记参数平台、Node 版本与维护者 的缺项或不一致变异样例（删去 1 项或改写 1 处约定字段）
+核对方式：正常输入与两份变异样例（删去 维护者；Python 版本 改为 0.0.0）各运行一次环境登记命令，核对退出码、环境登记.json 与缺项/不一致明细。
+一、正常输入命令：python C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\python.exe "00-文档编制工具-pro/08-构件生成/20-构件/GJ-25 部署升级流程与环境登记/02-部署升级引擎.py" 环境登记 --env-file .ai-agent/work/测试-20261230/测试-GJ-25/目标工程/环境登记.json --os-name Windows --node 18 --owner 林明
+退出码：1
+标准错误：Traceback (most recent call last):
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级引擎.py", line 454, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级引擎.py", line 445, in main
+    return cmd_env(args)
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级引擎.py", line 214, in cmd_env
+    p.mkdir(parents=True, exist_ok=True)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+FileExistsError: [WinError 183] 当文件已存在时，无法创建该文件。: 'E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-25\\目标工程\\环境登记.json'
+目标工程 环境登记.json（未变）：
+{
+  "平台": "Windows",
+  "Python 版本": "3.14.4",
+  "Node 版本": "",
+  "维护者": "工具维护者",
+  "更新时间": "2026-12-30T09:47:28",
+  "跨工程配置项": [
+    "环境登记.json"
+  ]
+}
+二、删项变异（样例 环境登记变异-删项.json，缺 维护者）复制到 样例-重做-输出/变异-删项/环境登记.json：
+命令：python C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\python.exe "00-文档编制工具-pro/08-构件生成/20-构件/GJ-25 部署升级流程与环境登记/02-部署升级引擎.py" 环境登记 --env-file .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做-输出/变异-删项/环境登记.json --os-name Windows --node 18 --owner 林明
+退出码：1
+标准错误：Traceback (most recent call last):
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级引擎.py", line 454, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级引擎.py", line 445, in main
+    return cmd_env(args)
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级引擎.py", line 214, in cmd_env
+    p.mkdir(parents=True, exist_ok=True)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+FileExistsError: [WinError 183] 当文件已存在时，无法创建该文件。: 'E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-25\\样例-重做-输出\\变异-删项\\环境登记.json'
+变异文件运行后内容：
+{
+  "平台": "Windows",
+  "Python 版本": "3.11.0",
+  "Node 版本": "18",
+  "更新时间": "2026-12-28T10:00:00",
+  "跨工程配置项": [
+    "环境登记.json"
+  ]
+}
+三、改字段变异（样例 环境登记变异-改字段.json，Python 版本 0.0.0）复制到 样例-重做-输出/变异-改字段/环境登记.json：
+命令：python C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\python.exe "00-文档编制工具-pro/08-构件生成/20-构件/GJ-25 部署升级流程与环境登记/02-部署升级引擎.py" 环境登记 --env-file .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做-输出/变异-改字段/环境登记.json --os-name Windows --node 18 --owner 林明
+退出码：1
+标准错误：Traceback (most recent call last):
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级引擎.py", line 454, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级引擎.py", line 445, in main
+    return cmd_env(args)
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级引擎.py", line 214, in cmd_env
+    p.mkdir(parents=True, exist_ok=True)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+FileExistsError: [WinError 183] 当文件已存在时，无法创建该文件。: 'E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-25\\样例-重做-输出\\变异-改字段\\环境登记.json'
+变异文件运行后内容：
+{
+  "平台": "Windows",
+  "Python 版本": "0.0.0",
+  "Node 版本": "18",
+  "维护者": "林明",
+  "更新时间": "2026-12-28T10:00:00",
+  "跨工程配置项": [
+    "环境登记.json"
+  ]
+}
+人工核对：三例均在同一处崩溃——02-部署升级引擎.py 第 213-214 行把带 .json 后缀的 --env-file 路径当目录 mkdir，FileExistsError（目标/变异文件已存在）退 1；未写出平台/Python 版本/Node 版本/维护者/更新时间，也未见「缺项或不一致明细」输出或记录。正常输入退 0 与字段写入、变异样例按未通过处理并列明细四项均不成立。
+
+结论：不通过。正常输入退 1 未写登记字段，变异样例亦退 1 且无缺项/不一致明细，与期望不符。

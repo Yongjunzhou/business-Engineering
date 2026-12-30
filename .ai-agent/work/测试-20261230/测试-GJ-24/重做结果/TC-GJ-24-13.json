@@ -1,0 +1,5 @@
+{
+  "用例编号": "TC-GJ-24-13",
+  "actual": "命令退出码 1；输出「[不合] 坏-非JSON.json」与原因「不是合法 JSON：Expecting property name enclosed in double quotes: line 1 column 3 (char 2)」；拦截 1/1，默认放行 0 次；相符",
+  "pass": true
+}

@@ -1,0 +1,160 @@
+{
+  "err_runs": [
+    {
+      "i": 1,
+      "rc": 2,
+      "new": [
+        "证据核对-读据核对-20261230-093328-1.json"
+      ],
+      "three": true,
+      "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-093328-1.json"
+    },
+    {
+      "i": 2,
+      "rc": 2,
+      "new": [
+        "证据核对-读据核对-20261230-093329-1.json"
+      ],
+      "three": true,
+      "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-093329-1.json"
+    },
+    {
+      "i": 3,
+      "rc": 2,
+      "new": [
+        "证据核对-读据核对-20261230-093330-1.json"
+      ],
+      "three": true,
+      "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-093330-1.json"
+    },
+    {
+      "i": 4,
+      "rc": 2,
+      "new": [
+        "证据核对-读据核对-20261230-093331-1.json"
+      ],
+      "three": true,
+      "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-093331-1.json"
+    },
+    {
+      "i": 5,
+      "rc": 2,
+      "new": [
+        "证据核对-读据核对-20261230-093332-1.json"
+      ],
+      "three": true,
+      "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-093332-1.json"
+    },
+    {
+      "i": 6,
+      "rc": 2,
+      "new": [
+        "证据核对-读据核对-20261230-093333-1.json"
+      ],
+      "three": true,
+      "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-093333-1.json"
+    },
+    {
+      "i": 7,
+      "rc": 2,
+      "new": [
+        "证据核对-读据核对-20261230-093333-2.json"
+      ],
+      "three": true,
+      "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-093333-2.json"
+    },
+    {
+      "i": 8,
+      "rc": 2,
+      "new": [
+        "证据核对-读据核对-20261230-093334-1.json"
+      ],
+      "three": true,
+      "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-093334-1.json"
+    },
+    {
+      "i": 9,
+      "rc": 2,
+      "new": [
+        "证据核对-读据核对-20261230-093335-1.json"
+      ],
+      "three": true,
+      "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-093335-1.json"
+    },
+    {
+      "i": 10,
+      "rc": 2,
+      "new": [
+        "证据核对-读据核对-20261230-093336-1.json"
+      ],
+      "three": true,
+      "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-093336-1.json"
+    }
+  ],
+  "pass_runs": [
+    {
+      "i": 1,
+      "rc": 0,
+      "new_evidence": []
+    },
+    {
+      "i": 2,
+      "rc": 0,
+      "new_evidence": []
+    },
+    {
+      "i": 3,
+      "rc": 0,
+      "new_evidence": []
+    },
+    {
+      "i": 4,
+      "rc": 0,
+      "new_evidence": []
+    },
+    {
+      "i": 5,
+      "rc": 0,
+      "new_evidence": []
+    }
+  ],
+  "hit_runs": [
+    {
+      "i": 1,
+      "rc": 1,
+      "new_evidence": []
+    },
+    {
+      "i": 2,
+      "rc": 1,
+      "new_evidence": []
+    },
+    {
+      "i": 3,
+      "rc": 1,
+      "new_evidence": []
+    },
+    {
+      "i": 4,
+      "rc": 1,
+      "new_evidence": []
+    },
+    {
+      "i": 5,
+      "rc": 1,
+      "new_evidence": []
+    }
+  ],
+  "all_err_new": [
+    "证据核对-读据核对-20261230-093328-1.json",
+    "证据核对-读据核对-20261230-093329-1.json",
+    "证据核对-读据核对-20261230-093330-1.json",
+    "证据核对-读据核对-20261230-093331-1.json",
+    "证据核对-读据核对-20261230-093332-1.json",
+    "证据核对-读据核对-20261230-093333-1.json",
+    "证据核对-读据核对-20261230-093333-2.json",
+    "证据核对-读据核对-20261230-093334-1.json",
+    "证据核对-读据核对-20261230-093335-1.json",
+    "证据核对-读据核对-20261230-093336-1.json"
+  ]
+}

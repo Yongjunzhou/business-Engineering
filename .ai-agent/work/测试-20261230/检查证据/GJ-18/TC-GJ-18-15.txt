@@ -1,0 +1,13 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/04-子代理闸.py
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+
+读数：
+  退出码 0 放行。
+  子代理台账实际路径：E:\mywork\business-engineering\.ai-agent\work\.运行态\子代理台账.jsonl（按 批次共用.ledger_path，任务根在仓内时落仓根 .运行态；示例输入栏写 <作业根>/子代理台账.jsonl）。
+  台账行数：173 → 174（新增 1 条）；末条记录：event=start mode=拆分 route=1 task=用户指令 GJ-18 构件用例 TC-GJ-18-15 receipt=E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\子代理任务根\回执-路1.md task_root=E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\子代理任务根。
+  子代理台账记录一条；缺路或回执不全按未派处置见 TC-GJ-18-16。用例通过。

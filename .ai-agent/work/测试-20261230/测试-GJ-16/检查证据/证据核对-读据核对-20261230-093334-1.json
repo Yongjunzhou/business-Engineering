@@ -1,0 +1,27 @@
+{
+  "命令": "证据核对",
+  "子命令": "读据核对",
+  "时刻": "2026-12-30 09:33:34",
+  "输入": {
+    "参数": [
+      "读据核对",
+      ".ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/读据损坏.md"
+    ],
+    "被查路径": [
+      ".ai-agent\\work\\测试-20261230\\测试-GJ-16\\样例-重做\\读据损坏.md"
+    ],
+    "任务根": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16"
+  },
+  "报错消息": {
+    "类型": "ValueError",
+    "消息": "Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit",
+    "堆栈": "Traceback (most recent call last):\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\检查报错共用.py\", line 197, in guard\n    rc = fn()\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\05-证据核对引擎.py\", line 1561, in <lambda>\n    return _检查报错.guard(\"证据核对\", lambda: _main_impl(argv), argv)\n                                               ~~~~~~~~~~^^^^^^\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\05-证据核对引擎.py\", line 1557, in _main_impl\n    return dispatch_main(\"用法：05-证据核对.py <子命令> [参数...]\", table, argv, __file__)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-36 公共底座程序\\脚本底座.py\", line 113, in dispatch_main\n    return run_argv(fn, rest, default_argv0)\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-36 公共底座程序\\脚本底座.py\", line 83, in run_argv\n    return fn()\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\05-证据核对引擎.py\", line 590, in _main_读据核对\n    status, detail = check_row_读据(row, header, md.parent, snapshot_dir,\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n                               md.parent.name, events, args.require_read_id)\n                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\05-证据核对引擎.py\", line 475, in check_row_读据\n    n = int(m.group(1))\nValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n"
+  },
+  "检查输出": {
+    "标准输出": "—— 表 1 ——\n",
+    "标准错误": ""
+  },
+  "退出码": 2,
+  "证据落点": "任务根",
+  "处理去向": "停在当前步，修复后重试"
+}

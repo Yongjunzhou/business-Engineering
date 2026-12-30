@@ -1,0 +1,50 @@
+{
+  "用例编号": "TC-GJ-08-20",
+  "命令": "python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/提交未完成 --confirmer 张工 --reason 提交未完成时核对释放",
+  "raw_cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-08 开工与批次管理程序\\02-批次管理.py",
+    "释放",
+    "--task-root",
+    ".ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/提交未完成",
+    "--confirmer",
+    "张工",
+    "--reason",
+    "提交未完成时核对释放"
+  ],
+  "退出码": 1,
+  "stdout": "提交未完成，批次保持占用；等待原因：工作项 B-07-1 的提交（产出文档.md）未完成，先跑 批次管理 提交 --whole 再释放\n",
+  "stderr": "",
+  "耗时s": 0.164,
+  "读数": {
+    "退出码": 1,
+    "STDOUT": "提交未完成，批次保持占用；等待原因：工作项 B-07-1 的提交（产出文档.md）未完成，先跑 批次管理 提交 --whole 再释放",
+    "提交历史": [
+      {
+        "event": "commit_begin",
+        "status": "pending",
+        "work_item": "B-07-1",
+        "document": "产出文档.md",
+        "base": "aaaaaaaa",
+        "kind": "whole",
+        "ts": "2026-12-30 09:10:00"
+      }
+    ],
+    "提交未完成": true,
+    "提示提交未完成": true,
+    "输出等待原因": true,
+    "释放前active": true,
+    "释放后active": true,
+    "释放后released键存在": false,
+    "批次保持占用": true
+  },
+  "人工核对": [
+    "命令原文：python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/提交未完成 --confirmer 张工 --reason 提交未完成时核对释放",
+    "退出码 1；STDOUT：提交未完成，批次保持占用；等待原因：工作项 B-07-1 的提交（产出文档.md）未完成，先跑 批次管理 提交 --whole 再释放",
+    "提交历史：[{\"event\": \"commit_begin\", \"status\": \"pending\", \"work_item\": \"B-07-1\", \"document\": \"产出文档.md\", \"base\": \"aaaaaaaa\", \"kind\": \"whole\", \"ts\": \"2026-12-30 09:10:00\"}]（commit_begin status=pending，无 done 提交）",
+    "提交未完成时调用释放：退出码 1，输出「提交未完成，批次保持占用；等待原因：工作项 B-07-1 的提交（产出文档.md）未完成，先跑 批次管理 提交 --whole 再释放」；释放前 active=True，释放后 active=True，released 键=False",
+    "读数：提交未完成时批次保持占用并输出等待原因（拒绝释放，未改状态）"
+  ],
+  "判定": "通过",
+  "备注": ""
+}

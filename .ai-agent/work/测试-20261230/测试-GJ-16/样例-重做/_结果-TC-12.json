@@ -1,0 +1,170 @@
+{
+  "external_material_rows": 10,
+  "version_marked": 10,
+  "mark_rate": "10/10",
+  "sample20_rows": 20,
+  "sample20_ok": 20,
+  "sample20_rate": "20/20",
+  "checks": [
+    {
+      "no": "1",
+      "mat": "外部材料样例01（2026 年版）",
+      "loc": "外部材料引用-正文.md §1",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "2",
+      "mat": "外部材料样例02（2026 年版）",
+      "loc": "外部材料引用-正文.md §2",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "3",
+      "mat": "外部材料样例03（2026 年版）",
+      "loc": "外部材料引用-正文.md §3",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "4",
+      "mat": "外部材料样例04（2026 年版）",
+      "loc": "外部材料引用-正文.md §4",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "5",
+      "mat": "外部材料样例05（2026 年版）",
+      "loc": "外部材料引用-正文.md §5",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "6",
+      "mat": "外部材料样例06（2026 年版）",
+      "loc": "外部材料引用-正文.md §6",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "7",
+      "mat": "外部材料样例07（2026 年版）",
+      "loc": "外部材料引用-正文.md §7",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "8",
+      "mat": "外部材料样例08（2026 年版）",
+      "loc": "外部材料引用-正文.md §8",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "9",
+      "mat": "外部材料样例09（2026 年版）",
+      "loc": "外部材料引用-正文.md §9",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "10",
+      "mat": "外部材料样例10（2026 年版）",
+      "loc": "外部材料引用-正文.md §10",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "11",
+      "mat": "外部材料样例11（2026 年版）",
+      "loc": "外部材料引用-正文.md §11",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "12",
+      "mat": "外部材料样例12（2026 年版）",
+      "loc": "外部材料引用-正文.md §12",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "13",
+      "mat": "外部材料样例13（2026 年版）",
+      "loc": "外部材料引用-正文.md §13",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "14",
+      "mat": "外部材料样例14（2026 年版）",
+      "loc": "外部材料引用-正文.md §14",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "15",
+      "mat": "外部材料样例15（2026 年版）",
+      "loc": "外部材料引用-正文.md §15",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "16",
+      "mat": "外部材料样例16（2026 年版）",
+      "loc": "外部材料引用-正文.md §16",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "17",
+      "mat": "外部材料样例17（2026 年版）",
+      "loc": "外部材料引用-正文.md §17",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "18",
+      "mat": "外部材料样例18（2026 年版）",
+      "loc": "外部材料引用-正文.md §18",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "19",
+      "mat": "外部材料样例19（2026 年版）",
+      "loc": "外部材料引用-正文.md §19",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    },
+    {
+      "no": "20",
+      "mat": "外部材料样例20（2026 年版）",
+      "loc": "外部材料引用-正文.md §20",
+      "sec_ok": true,
+      "ver_ok": true,
+      "good": true
+    }
+  ]
+}

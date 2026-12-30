@@ -1,0 +1,11 @@
+用例：TC-GJ-25-06 许可外依赖拦截退错（DF-58，反例）
+被测对象：GJ-25 部署升级流程与环境登记 v1.1（重做 2026-12-30）
+测试输入：`<样例根>/依赖-含许可外.txt` 含 requests 且许可清单未列
+实际命令：python C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\python.exe "00-文档编制工具-pro/08-构件生成/20-构件/GJ-25 部署升级流程与环境登记/02-部署升级引擎.py" 依赖检查 --requirements .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做/依赖-含许可外.txt --license-file .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做/许可清单.json --installed pyyaml,requests
+退出码：1
+标准输出：{"ok": false, "依赖": ["pyyaml", "requests"], "缺失": [], "未许可": ["requests"], "许可内占比": 50}
+标准错误：E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级引擎.py:86: DeprecationWarning: 'maxsplit' is passed as positional argument
+  name = re.split(r"[<>=!~;\[\s]", s, 1)[0].strip().lower()
+核对读数：退 1；未许可数组列 requests；本次负例输入含许可外依赖 requests 1 项，输出许可内占比按本次输入计 50（设计指标 100% 为合规依赖集读数，见 TC-GJ-25-05）；许可外项被拦停未入装，新增需采购依赖 0 项入册。
+
+结论：通过。退 1 且未许可项 requests 被报出，与期望一致。

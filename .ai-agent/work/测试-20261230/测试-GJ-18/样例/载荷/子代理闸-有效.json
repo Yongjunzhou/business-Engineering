@@ -1,0 +1,9 @@
+{
+  "session_id": "test-gj18-subagent",
+  "cwd": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例",
+  "tool_name": "Agent",
+  "tool_input": {
+    "prompt": "模式: 拆分\n拆分单: E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例\\拆分单-样例.md\n路次: 1\n回执: E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例\\子代理任务根\\回执-路1.md\n任务根: E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例\\子代理任务根\n任务: 用户指令 GJ-18 构件用例 TC-GJ-18-15\n产出: 回执",
+    "description": "子代理派发样例"
+  }
+}

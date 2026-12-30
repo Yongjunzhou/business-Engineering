@@ -1,0 +1,9 @@
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/04-子代理闸.py" < ".ai-agent/work/测试-20261230/测试-GJ-17/样例-重做/载荷/子代理拆分缺路次.json"
+退出码：2
+---STDOUT---
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "拆分模式缺头：路次。写成：模式: 拆分 ／ 拆分单: <路径> ／ 路次: <N> ／ 回执: <路径> ／ 任务: <工作项/批次/用户指令>"}}
+---STDERR---
+
+
+人工核对读数：deny 决定即闸拦截；该分支文案未另带「子代理闸未过」前缀，缺头提示已列路次；01-独立审查子代理规程.md:13 载只读被审件与依据、不授文件写入与提交权限。
+结论：与期望结果相符（按 deny 决定即子代理闸未过与缺头提示判）。

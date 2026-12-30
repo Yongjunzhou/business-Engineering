@@ -1,0 +1,13 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例/提交未完成-释放核 --confirmer 张工 --reason 提交未完成时试释放
+退出码：0
+---STDOUT---
+已释放 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\提交未完成-释放核；清文档占用 0 条
+
+---STDERR---
+
+
+
+人工核对：样例 提交未完成/提交历史.jsonl 记录=[{'event': 'commit_begin', 'status': 'pending', 'work_item': 'B-07-1', 'document': '产出文档.md', 'base': 'aaaaaaaa', 'kind': 'whole', 'ts': '2026-12-30 09:10:00'}]（event=commit_begin，status=pending，无 done 提交）。
+核对1（记录态）：未调用释放前 提交未完成/批次状态.json active=True，保持占用；但 GJ-08 三只程序文件中检索「提交未完成」「等待原因」「提交完成」命中=[]（无输出等待原因的代码）。
+核对2（行为态）：在副本 提交未完成-释放核 上以实名确认人 张工 调 释放，命令退 0 输出「已释放 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\提交未完成-释放核；清文档占用 0 条」；释放后 批次状态.json active=False，released.by=张工，released.reason=提交未完成时试释放。
+读数：提交未完成时，批次未被停写拦截，释放命令照常成功（active→False），且无等待原因输出；不符「提交未完成时批次保持占用并输出等待原因」。

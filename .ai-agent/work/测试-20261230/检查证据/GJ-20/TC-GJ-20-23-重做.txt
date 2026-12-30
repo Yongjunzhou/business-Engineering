@@ -1,0 +1,35 @@
+用例编号：TC-GJ-20-23
+依据编号：IF-15
+用例类别：反例
+用例名称：发布记录按文档版本入账反例
+测试输入：发布记录、提交记录与发布回执；`.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整/` 的 `发布回执.jsonl` 与 `文档登记.jsonl` 的缺项或不一致变异样例（删去 1 项或改写 1 处约定字段）
+
+【实际命令与退出码】
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('文件指纹登记'); print(a, b)
+退出码：0
+---STDOUT---
+['文档登记.jsonl', '提交历史.jsonl'] ['发布回执.jsonl']
+---STDERR---
+
+
+命令2：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 文件指纹登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-发布','文件指纹登记')); print('verify 文档登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-发布','文档登记'))
+退出码：0
+---STDOUT---
+verify 文件指纹登记: [('发布回执.jsonl', 1, 'hash')]
+verify 文档登记: [('文档登记.jsonl', 1, 'hash')]
+---STDERR---
+
+
+命令3：python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-发布
+退出码：0
+---STDOUT---
+任务根：变异-发布（02-台账结构.md 第 3 节必备字段核对）
+文档登记.jsonl 行 1：缺必备字段 version
+发布回执.jsonl 行 1：缺必备字段 发布人
+字段核对完毕
+---STDERR---
+
+
+【判定记录】
+命令1（原输入）退出码 0，输出 ['文档登记.jsonl', '提交历史.jsonl'] ['发布回执.jsonl']，发布回执.jsonl 归文件指纹登记、文档登记.jsonl 归文档登记；命令2 变异样例 变异-发布：verify(变异-发布, 文件指纹登记) 返回 [('发布回执.jsonl', 1, 'hash')]，verify(变异-发布, 文档登记) 返回 [('文档登记.jsonl', 1, 'hash')]；命令3 字段核对列出 文档登记.jsonl 行 1 缺必备字段 version、发布回执.jsonl 行 1 缺必备字段 发布人。变异样例按未通过处理并列出缺项（version、发布人）与不一致（哈希不符）明细。与期望一致，判定通过。
+结论：通过

@@ -1,0 +1,8 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-22 证据查询命令与结果单模板/02-证据查询引擎.py 取引句 --step 4.2 --file .ai-agent/work/测试-20261230/测试-GJ-22/样例/依据缺失.md --lines 1-5 --for 依据 --task-root .ai-agent/work/测试-20261230/测试-GJ-22
+退出码：2
+---STDOUT---
+文件不存在：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-22\样例\依据缺失.md
+
+---STDERR---
+
+

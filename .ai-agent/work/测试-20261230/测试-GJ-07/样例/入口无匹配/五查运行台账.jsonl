@@ -1,0 +1,1 @@
+{"command": "步骤卡渲染", "event": "profile_no_match", "hash": "fd41dfe4697d78b2", "prev": "genesis", "profile": "no-such-profile", "reason": "档型无匹配：no-such-profile；停在入口；可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring", "role": "system", "run_id": "20261230T091758-fad7ff", "ts": "2026-12-30 09:17:58"}

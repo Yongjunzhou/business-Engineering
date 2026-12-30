@@ -1,0 +1,41 @@
+{
+  "用例编号": "TC-GJ-08-10",
+  "命令": "python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-05 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/旧版清单 --output 产出文档.md",
+  "raw_cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-08 开工与批次管理程序\\02-批次管理.py",
+    "开工",
+    "--guide",
+    "00-文档编制作业指南",
+    "--route-row",
+    "其他",
+    "--profile",
+    "doc-authoring",
+    "--batch",
+    "B-05",
+    "--task-root",
+    ".ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/旧版清单",
+    "--output",
+    "产出文档.md"
+  ],
+  "退出码": 2,
+  "stdout": "步骤执行清单模型版本不是 4.0；只办模型 4.0 现行清单\n",
+  "stderr": "",
+  "耗时s": 0.332,
+  "读数": {
+    "退出码": 2,
+    "STDOUT": "步骤执行清单模型版本不是 4.0；只办模型 4.0 现行清单",
+    "任务根清单模型版本": "3.0",
+    "提示模型版本不是4.0": true,
+    "提示只办模型4.0现行清单": true,
+    "异常默认放行次数": 0,
+    "批次状态仍活动": true
+  },
+  "人工核对": [
+    "命令原文：python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-05 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/旧版清单 --output 产出文档.md",
+    "退出码 2；STDOUT：步骤执行清单模型版本不是 4.0；只办模型 4.0 现行清单",
+    "夹具 清单/执行清单.json model_version=3.0（不是 4.0）；开工优先读本任务根清单并退 2，未开工（批次状态未改，active=True）"
+  ],
+  "判定": "通过",
+  "备注": ""
+}

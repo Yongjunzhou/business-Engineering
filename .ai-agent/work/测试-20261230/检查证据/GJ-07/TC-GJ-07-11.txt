@@ -1,0 +1,35 @@
+用例：TC-GJ-07-11（IF-37，正例，渲染件经公共底座调用）
+测试输入：构件根 的脚本文件（步骤卡渲染.py、步骤卡生成.py、入口渲染.py、提示词模型.py）与 GJ-36 01-公共底座组件接口清单.md。
+核对方式：人工核对，逐脚本读导入处与调用处，对照接口清单第2节十七类表、第3节68个门面接口与第4节十六模块对外接口登记的调用构件与调用点。
+
+一、构件四脚本导入处与调用处读数
+1. 步骤卡渲染.py：仅导入标准库 argparse、hashlib、json、datetime、pathlib（L10-L14）；公共底座导入 0 处、调用 0 处。
+2. 步骤卡生成.py：仅导入标准库 argparse、hashlib、json、re、datetime、pathlib（L10-L15）；公共底座导入 0 处、调用 0 处。
+3. 入口渲染.py：L16-L19 将 GJ-36 公共底座程序与 GJ-20 目录加入 sys.path；L20 `from 脚本底座 import read_progress, read_text, sha8`。调用处：read_progress L61、read_text L69 与 L109、sha8 L52。
+4. 提示词模型.py：L20-L23 加入 GJ-36 与 GJ-20 目录；L24-L26 `from 脚本底座 import atomic_write_text, find_entry_file, manifest_path_for_binding, parse_tables, read_text, run_checks, sha8`；L28 `import 判据摘录`；L29 `from 路径登记 import path_of, rel_path`；L871 函数内延迟 `from 脚本底座 import step_list_dir`。
+   调用处：atomic_write_text L161/183/234/268/308；find_entry_file L488；manifest_path_for_binding L862；parse_tables L589/607；read_text L587；run_checks L936；sha8 L728/745；path_of L615/875；rel_path L333；判据摘录 L326/721/735/872；step_list_dir L875 附近。
+   四脚本运行期导入实测：步骤卡渲染、步骤卡生成、入口渲染、提示词模型 四个模块均可导入成功。
+
+二、与 GJ-36 公共底座组件接口清单对照
+A. 一致项
+- 入口渲染.py：read_progress（清单 L125 调用点 GJ-07/入口渲染.py）、read_text（L126）、sha8（L127）与清单一致。
+- 提示词模型.py：path_of（L128 列 GJ-07/提示词模型.py）、rel_path（L129）、default_guide_rel（L144）、manual_catalog_records（L145）与清单一致。
+B. 不一致项
+- 提示词模型.py 导入并调用脚本底座 7 个接口 + 延迟导入 step_list_dir：
+  * find_entry_file：清单无此接口登记（检索 0 行）→ 接口未登记；
+  * manifest_path_for_binding：清单无此接口登记（检索 0 行）→ 接口未登记；
+  * run_checks：清单无此接口登记（检索 0 行）→ 接口未登记；
+  * step_list_dir：清单无此接口登记（检索 0 行）→ 接口未登记；
+  * atomic_write_text：清单 L117 登记，调用点仅 GJ-20/工作项状态.py，未列 GJ-07/提示词模型.py；
+  * parse_tables：清单 L122 登记，调用点仅 GJ-16/14-契约校验引擎.py，未列 GJ-07/提示词模型.py；
+  * read_text：清单 L126 登记，调用点列 GJ-07/入口渲染.py 与 GJ-16/14，未列 GJ-07/提示词模型.py；
+  * sha8：清单 L127 登记，调用点列 6 处，未列 GJ-07/提示词模型.py。
+- 清单第2节十七类表第15行（规则集视图 parse_rule_set）调用构件写「GJ-07、GJ-16、GJ-18、GJ-19 等」；GJ-07 四脚本检索 规则集视图/parse_rule_set 0 命中，无此调用点。
+- 清单第2节十七类表第17行（模型4.0步内闭环共用门面）写「GJ-07、GJ-08、GJ-16 至 GJ-22 共 38 个程序文件（详见第3节）」；清单第3节 68 个门面接口调用点检索 GJ-07 0 处；GJ-07 四脚本无 公共底座 门面导入或调用。
+- 命令分发：清单 L131 run_command 调用点列 GJ-08/02-批次管理.py、GJ-16/04~07、GJ-17/08、GJ-21/10、GJ-22/01、GJ-23/09、GJ-24/11、GJ-25/01，无 GJ-07；GJ-07 四脚本检索 命令分发/run_command 0 命中，构件内亦无命令入口脚本（文件清单只有 4 个 .py 与文档），命令分发在运行开始时触发一次 在 GJ-07 无对应调用点。
+
+三、判定
+期望「公共底座按组件接口清单提供能力；命令分发在命令入口脚本运行开始时触发一次，按命令映射把子命令调入对应实现模块并返回其退出码；构件调用点与清单一致」。
+实际：入口渲染.py 与提示词模型.py 确有经公共底座（GJ-36 脚本底座、判据摘录、路径登记）调用能力且导入实测成功；但构件调用点与清单不一致——提示词模型.py 8 个底座接口调用点（find_entry_file、manifest_path_for_binding、run_checks、step_list_dir 4 个清单未登记；atomic_write_text、parse_tables、read_text、sha8 4 个已登记但调用点未列提示词模型.py），且清单第2节称 GJ-07 调用 规则集视图 与 公共底座门面 与实况不符；构件无命令入口脚本，命令分发 0 处触发。
+差异：构件调用点与清单不一致（8 处调用点未入清单或标注不符，2 处清单声称的调用实际不存在，命令分发无调用点）。
+结论：不通过（不符合项 1 项）：停在 TC-GJ-07-11。

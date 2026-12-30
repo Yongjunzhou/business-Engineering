@@ -1,0 +1,10 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-17 独立审查子代理提示与规程/08-审查抽检.py 抽检 风险
+退出码：2
+---STDOUT---
+
+---STDERR---
+usage: 08-审查抽检引擎.py [-h] --report REPORT [--out-dir OUT_DIR]
+                    [--percent PERCENT] [--min-random MIN_RANDOM]
+08-审查抽检引擎.py: error: the following arguments are required: --report
+
+

@@ -1,0 +1,42 @@
+用例编号：TC-GJ-20-07
+依据编号：DF-46
+用例类别：异常样例
+用例名称：中断后断点回读字段齐
+测试输入：`.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-中断/`，含批次状态、工作项状态与最近事件，记录终止在步骤中途
+
+【实际命令与退出码】
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; r=t.resume_point('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-中断'); print(r)
+退出码：0
+---STDOUT---
+{'current_step': '4.2', 'step_dir': '4.2', 'work_item': 'WI-002', 'status': 'active', 'last_event': 'write', 'last_event_ts': '2026-12-29 11:04:00'}
+---STDERR---
+
+
+命令2：python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc07
+退出码：0
+---STDOUT---
+以绝对路径读 resume_point：
+{'current_step': '4.2', 'step_dir': '4.2', 'work_item': 'WI-002', 'status': 'active', 'last_event': 'write', 'last_event_ts': '2026-12-29 11:04:00'}
+批次状态.json： {
+  "active": true,
+  "model_version": "4.0",
+  "batch": "B-GJ20-02",
+  "work_item": "WI-002",
+  "focus": "WI-002",
+  "current_step": "4.2",
+  "step_dir": "4.2",
+  "step_views": []
+}
+工作项状态.json events： [{'event': 'open', 'mode': '常规', 'session': 'S-02', 'ts': '2026-12-29 10:55:00'}, {'event': 'step_start', 'step': '4.2', 'session': 'S-02', 'ts': '2026-12-29 11:00:00'}, {'event': 'write', 'file': '4.2/报告-4.2.md', 'session': 'S-02', 'ts': '2026-12-29 11:04:00'}]
+---STDERR---
+
+
+命令3（换工作目录 /tmp）：python -c "import sys; sys.path.insert(0, 'e:/mywork/business-engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print(t.resume_point('e:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-中断'))"
+退出码：0
+---STDOUT---
+{'current_step': '4.2', 'step_dir': '4.2', 'work_item': 'WI-002', 'status': 'active', 'last_event': 'write', 'last_event_ts': '2026-12-29 11:04:00'}
+---STDERR---
+
+【判定记录】
+命令1 退出码 0，输出 {'current_step': '4.2', 'step_dir': '4.2', 'work_item': 'WI-002', 'status': 'active', 'last_event': 'write', 'last_event_ts': '2026-12-29 11:04:00'}，当前步、步目录、工作项、状态、最近事件与时刻六项齐全；命令2 补充读数：批次状态.json 当前步 4.2、step_dir 4.2、work_item WI-002，工作项状态.json WI-002 事件表末条 write ts=2026-12-29 11:04:00；命令3 换工作目录到 /tmp 以绝对路径重读同一任务根，输出六项读数一致（可读可查，不依赖会话或工作目录）。中断样例保留 4.2 步目录已写过程件与取证事件 read/write 记录，进度或证据丢失 0 项。与期望一致，判定通过。
+结论：通过

@@ -1,0 +1,18 @@
+用例编号：TC-GJ-28-07
+用例名称：申请材料不全拦下
+依据编号：DF-64
+用例类别：异常样例
+测试输入：申请命令 `--scope` 给空值
+期望结果：退出码 2，输出申请材料不全明细并留处置记录且不进入裁定；授权管理件异常记录完整率：100%；授权管理件异常默认放行次数：0 次
+操作命令：python "<构件根>/02-授权管理.py" 申请 --ledger-dir "<作业根>/台账缺项" --id SQ-04 --applicant 主笔 --matter 受控写入 --scope "" --until 2026-12-31
+实际命令（cwd=仓库根）：
+  1) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 申请 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账缺项 --id SQ-04 --applicant 主笔 --matter 受控写入 --scope "" --until 2026-12-31
+     退出码：2
+     ---STDOUT---
+     {"ok": false, "code": "apply_incomplete", "error": "申请材料不全：授权范围"}
+夹具与读数文件：
+台账缺项/授权处置记录.jsonl：
+  {"event": "dispose", "code": "apply_incomplete", "detail": "申请材料不全：授权范围", "ts": "2026-12-30T09:43:33"}
+台账缺项/授权申请.jsonl 存在：False
+人工核对与读数：申请 --scope "" 退 2，输出 {'ok': false, 'code': 'apply_incomplete', 'error': '申请材料不全：授权范围'}；台账缺项/授权处置记录.jsonl 1 行 event dispose、code apply_incomplete、detail 申请材料不全：授权范围、ts 齐全；台账缺项/授权申请.jsonl 未生成（不进入裁定）；处置记录四项齐全率 100%，放行 0 次。核对结论：退 2 输出明细并留处置记录且不进入裁定，与期望相符（证据 TC-GJ-28-07-重做.txt）。
+判定：通过

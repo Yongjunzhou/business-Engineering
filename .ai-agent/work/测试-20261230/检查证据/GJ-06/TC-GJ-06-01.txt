@@ -1,0 +1,8 @@
+核对对象：GJ-06 源构件目录 `00-文档编制工具-pro/08-构件生成/20-构件/GJ-06 技能入口与入口文件/` 下两份技能入口文本与路由说明。
+一、01-doc-authoring技能入口.md（9076 字节）：第 2 行 frontmatter `name: doc-authoring`；第 6 行标题「运行文档编制」；第 8 行写明「本机制在用户明确要求按作业指南编制文档时启用」；第 14 行指向编制路由说明。入口名 1：/doc-authoring。
+二、02-execution-sheet技能入口.md（1051 字节）：第 2 行 frontmatter `name: execution-sheet`；第 6 行标题「执行单」；第 11 行固定调用格式 `/execution-sheet <规则集路径> <件名> <受审文件> [输出路径] [--note "本轮参数"] [--view <视图号>]`。入口名 2：/execution-sheet。
+三、03-文档编制路由说明.md（33372 字节）：第 49 行表3-1「doc-authoring 编制任务的统一入口」；第 61 行主流程「用户 → CLAUDE.md → doc-authoring → 编制路由」；第 151 行表6-3「只改动文风，不动内容 → execution-sheet 技能；判据型或仿写型」；第 228 行附录 A「编制文档 … 技能 /doc-authoring」；第 371 行附录 C 登记 doc-authoring 技能。
+四、04-入口错误提示模板.md 第 5 行：「适用：/doc-authoring 与 /execution-sheet 两个技能入口及入口文件解析报错时的命令提示」。
+读数：入口名按 frontmatter name 与正文调用格式取，共 2 个，/doc-authoring 与 /execution-sheet，与两个入口的固定写法一致。
+常用操作固定入口覆盖：编制文档 → /doc-authoring（01、03 表6-3/附录 A）；执行单与只改动文风 → /execution-sheet（02、03 表6-3 第 151 行）；覆盖 2/2 = 100%。
+结论：入口数 2 个，常用操作固定入口覆盖率 100%，与期望结果一致，通过。

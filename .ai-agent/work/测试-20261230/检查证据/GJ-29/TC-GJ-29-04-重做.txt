@@ -1,0 +1,81 @@
+用例编号：TC-GJ-29-04
+依据编号：DF-65
+用例类别：量测
+用例名称：受控存放率量测
+测试输入：登记样例 10 份，存放位置均在受控根内
+
+【期望结果】
+敏感材料保管件登记字段：材料编号、材料名称、存放位置、授权范围、访问记录 5 项；敏感材料保管件受控位置存放率：100%
+
+【实际命令与退出码】
+命令1（登记样材01）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-11 --name 样材01 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/样材01.txt --scope CL-11 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:37｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-11", "受控存放": true}
+  ---STDERR---
+  
+命令2（登记样材02）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-12 --name 样材02 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/样材02.txt --scope CL-12 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:38｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-12", "受控存放": true}
+  ---STDERR---
+  
+命令3（登记样材03）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-13 --name 样材03 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/样材03.txt --scope CL-13 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:38｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-13", "受控存放": true}
+  ---STDERR---
+  
+命令4（登记样材04）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-14 --name 样材04 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/样材04.txt --scope CL-14 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:38｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-14", "受控存放": true}
+  ---STDERR---
+  
+命令5（登记样材05）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-15 --name 样材05 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/样材05.txt --scope CL-15 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:38｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-15", "受控存放": true}
+  ---STDERR---
+  
+命令6（登记样材06）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-16 --name 样材06 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/样材06.txt --scope CL-16 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:39｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-16", "受控存放": true}
+  ---STDERR---
+  
+命令7（登记样材07）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-17 --name 样材07 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/样材07.txt --scope CL-17 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:39｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-17", "受控存放": true}
+  ---STDERR---
+  
+命令8（登记样材08）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-18 --name 样材08 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/样材08.txt --scope CL-18 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:39｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-18", "受控存放": true}
+  ---STDERR---
+  
+命令9（登记样材09）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-19 --name 样材09 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/样材09.txt --scope CL-19 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:39｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-19", "受控存放": true}
+  ---STDERR---
+  
+命令10（登记样材10）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-20 --name 样材10 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/样材10.txt --scope CL-20 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:39｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-20", "受控存放": true}
+  ---STDERR---
+  
+命令11（查看登记单）：python "<构件根>/02-敏感材料.py" 查看 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json
+  启动 2026-12-30T09:44:40｜退出码：0
+  ---STDOUT---
+  {"条数": 11, "缺字段": [], "材料": ["CL-01", "CL-11", "CL-12", "CL-13", "CL-14", "CL-15", "CL-16", "CL-17", "CL-18", "CL-19", "CL-20"]}
+  ---STDERR---
+  
+
+【判定记录】
+登记 10 份（CL-11 至 CL-20，样材01 至 样材10，存放位置均在样例-重做/受控/ 下）10 条命令均退出码 0，输出受控存放为真；查看命令退出码 0，输出 条数 11、缺字段 []；登记单 11 条（CL-01 与 10 份样材）每条五项字段齐全；逐条核对 11 份存放位置均在受控根下，受控位置存放率 11/11=100%；相符
+
+结论：通过

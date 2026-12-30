@@ -1,0 +1,140 @@
+{
+  "用例编号": "TC-GJ-08-12",
+  "命令": "按运行记录与恢复演练记录统计（命令调用 200 次：查看 --root 样例-重做；恢复演练 10 次：故障→发卡，排除故障→发卡重跑）；驱动脚本 重做-执行.py tc12",
+  "raw_cmd": [],
+  "退出码": null,
+  "stdout": "",
+  "stderr": "",
+  "耗时s": null,
+  "读数": {
+    "命令调用": {
+      "次数": 200,
+      "退出码分布": {
+        "0": 200
+      },
+      "成功率": "200/200=100%",
+      "总耗时s": 101.55,
+      "平均耗时s": 0.508
+    },
+    "恢复演练": {
+      "次数": 10,
+      "故障停步": 10,
+      "异常恢复成功": 10,
+      "成功率": "10/10=100%",
+      "修复后断点续作成功率": "10/10=100%",
+      "恢复平均时长s": 0.364,
+      "处置平均时长s": 0.559,
+      "中断导致进度或证据丢失数": 0,
+      "异常默认放行次数": 0,
+      "明细": [
+        {
+          "run": 1,
+          "fault_rc": 2,
+          "fault_card": false,
+          "lost": 0,
+          "recover_rc": 0,
+          "recover_card": true,
+          "fault_s": 0.169,
+          "recover_s": 0.408
+        },
+        {
+          "run": 2,
+          "fault_rc": 2,
+          "fault_card": false,
+          "lost": 0,
+          "recover_rc": 0,
+          "recover_card": true,
+          "fault_s": 0.273,
+          "recover_s": 0.379
+        },
+        {
+          "run": 3,
+          "fault_rc": 2,
+          "fault_card": false,
+          "lost": 0,
+          "recover_rc": 0,
+          "recover_card": true,
+          "fault_s": 0.202,
+          "recover_s": 0.37
+        },
+        {
+          "run": 4,
+          "fault_rc": 2,
+          "fault_card": false,
+          "lost": 0,
+          "recover_rc": 0,
+          "recover_card": true,
+          "fault_s": 0.164,
+          "recover_s": 0.292
+        },
+        {
+          "run": 5,
+          "fault_rc": 2,
+          "fault_card": false,
+          "lost": 0,
+          "recover_rc": 0,
+          "recover_card": true,
+          "fault_s": 0.203,
+          "recover_s": 0.488
+        },
+        {
+          "run": 6,
+          "fault_rc": 2,
+          "fault_card": false,
+          "lost": 0,
+          "recover_rc": 0,
+          "recover_card": true,
+          "fault_s": 0.183,
+          "recover_s": 0.327
+        },
+        {
+          "run": 7,
+          "fault_rc": 2,
+          "fault_card": false,
+          "lost": 0,
+          "recover_rc": 0,
+          "recover_card": true,
+          "fault_s": 0.171,
+          "recover_s": 0.313
+        },
+        {
+          "run": 8,
+          "fault_rc": 2,
+          "fault_card": false,
+          "lost": 0,
+          "recover_rc": 0,
+          "recover_card": true,
+          "fault_s": 0.152,
+          "recover_s": 0.366
+        },
+        {
+          "run": 9,
+          "fault_rc": 2,
+          "fault_card": false,
+          "lost": 0,
+          "recover_rc": 0,
+          "recover_card": true,
+          "fault_s": 0.228,
+          "recover_s": 0.353
+        },
+        {
+          "run": 10,
+          "fault_rc": 2,
+          "fault_card": false,
+          "lost": 0,
+          "recover_rc": 0,
+          "recover_card": true,
+          "fault_s": 0.202,
+          "recover_s": 0.344
+        }
+      ]
+    },
+    "异常处置记录数": 10
+  },
+  "人工核对": [
+    "命令调用 200 次（查看 --root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做）：退出码分布 {'0': 200}；总耗时 101.55 秒，平均 0.508 秒；成功率 200/200=100%（门槛≥99%）",
+    "中断恢复演练 10 次（恢复-01 至 10：故障注入 manifest→发卡；排除故障→发卡重跑）：故障停步 10/10；排除后重跑成功 10/10=100%；丢失 0 项；默认放行 0 次；恢复平均时长 0.364 秒；异常处置平均时长 0.559 秒（≤1 工作日）"
+  ],
+  "判定": "通过",
+  "备注": ""
+}

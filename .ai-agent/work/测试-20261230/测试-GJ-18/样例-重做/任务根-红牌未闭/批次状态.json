@@ -1,0 +1,17 @@
+{
+  "active": true,
+  "owner": {
+    "session_id": "test-gj18-owner",
+    "pid": 0,
+    "started_at": "2026-12-30 09:00:00"
+  },
+  "batch": "B-GJ18-红牌未闭",
+  "model_version": "4.0",
+  "grade": "一般",
+  "stop_set": [],
+  "phase": "已通过",
+  "profile": "doc-authoring",
+  "current_step": "1",
+  "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例-重做\\任务根-红牌未闭",
+  "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例-重做\\任务根-红牌未闭\\步1"
+}

@@ -1,0 +1,2 @@
+{"event": "dispose", "code": "refused", "detail": "确认人拒绝：SQ-03", "ts": "2026-12-30T09:43:32"}
+{"event": "dispose", "code": "unauthorized", "detail": "未经实名授权或越权写入：发布", "ts": "2026-12-30T09:43:32"}

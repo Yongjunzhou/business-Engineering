@@ -1,0 +1,4 @@
+样本 1：释放退 0（输出「已释放 E:\mywork\business-engineering\.ai-agent\work\测试-2026123」，active=False，released 四项齐=True，ledger release=True，文件齐=True）；释放后会话乙发卡退 0（输出「['已发卡 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-01\\1-1\\路由卡.md']」，生成路由卡=True，active=True）
+样本 2：释放退 0（输出「已释放 E:\mywork\business-engineering\.ai-agent\work\测试-2026123」，active=False，released 四项齐=True，ledger release=True，文件齐=True）；释放后会话乙发卡退 0（输出「['已发卡 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-02\\1-1\\路由卡.md']」，生成路由卡=True，active=True）
+汇总：批次释放 10 次：成功 10/10，释放留档完整（released 确认人/理由/时刻/会话四项齐且有 release 台账）10/10=100%，证据保留完整（入口文件、批次状态、工作项状态、步骤进度、清单、开关台账齐）10/10=100%。
+释放后未授权续作测试 10 次：停写拦截到位 0/10=0%，未授权继续写入 10 次，错误续作 10 次。

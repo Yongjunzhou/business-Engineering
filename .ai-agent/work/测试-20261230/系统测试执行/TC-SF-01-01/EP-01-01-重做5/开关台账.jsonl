@@ -1,0 +1,1 @@
+{"batch": "EP0101R5", "confirmer": "试行确认人", "documents_removed": 1, "event": "release", "hash": "a70b4667f67f43a7", "prev": "genesis", "reason": "阶段一已通过并发停点卡 S-1 待答复；跨机接续前释放批次", "run_id": "20261230T181959-afabf8", "session": "aa8b500f-3827-41d2-a662-c82689863b38", "ts": "2026-12-30 18:19:59"}

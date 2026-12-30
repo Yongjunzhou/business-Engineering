@@ -1,0 +1,42 @@
+用例：TC-GJ-25-10 换入失败回退旧版（DF-59，反例）
+被测对象：GJ-25 部署升级流程与环境登记 v1.1（重做 2026-12-30）
+测试输入：同上；加 `--fail-step 换入新版` 注入换入失败
+实际命令：python C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\python.exe "00-文档编制工具-pro/08-构件生成/20-构件/GJ-25 部署升级流程与环境登记/02-部署升级引擎.py" 升级 --target .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做/旧版工程-换入失败 --new .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做/新版工具 --backup .ai-agent/work/测试-20261230/测试-GJ-25/备份-换入失败 --rules .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做/规则-01.md --regression-script .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做/回归桩-通过.py --fail-step 换入新版
+退出码：1
+标准输出：{"ok": false, "step": "换入新版", "detail": "注入失败：换入新版", "rolled_back": true}
+升级记录.json：
+{
+  "状态": "已回退",
+  "步骤": [
+    {
+      "步骤": "备份旧版",
+      "状态": "通过",
+      "明细": "备份 4 个文件"
+    },
+    {
+      "步骤": "换入新版",
+      "状态": "未通过",
+      "明细": "注入失败：换入新版"
+    }
+  ],
+  "新版本目录": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-25\\样例-重做\\新版工具",
+  "备份目录": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-25\\备份-换入失败",
+  "回退完成": true
+}
+升级前目标目录指纹：
+{
+  "README.md": "d800e31b6cff935b3d18af2ae6ea21f886e551c99e0e6c5b65251956dd966db2",
+  "工具/运行.py": "8d2e4174a686e012793153e7b33dc55a59fb06d4bb2cb3375702c14bb610d258",
+  "旧版证据.json": "7546c560d5d4edbfa21a5c266e117fd29011208beb4d82a2bdc1f74a189b014a",
+  "环境登记.json": "d405fc063b98667d6207c5663f168ed82679c1c27cde0bdf9356ccf9d04140c7"
+}
+升级后目标目录指纹：
+{
+  "README.md": "d800e31b6cff935b3d18af2ae6ea21f886e551c99e0e6c5b65251956dd966db2",
+  "工具/运行.py": "8d2e4174a686e012793153e7b33dc55a59fb06d4bb2cb3375702c14bb610d258",
+  "旧版证据.json": "7546c560d5d4edbfa21a5c266e117fd29011208beb4d82a2bdc1f74a189b014a",
+  "环境登记.json": "d405fc063b98667d6207c5663f168ed82679c1c27cde0bdf9356ccf9d04140c7"
+}
+核对读数：--fail-step 换入新版 注入失败，退 1；记录写状态已回退、回退完成 true；目标目录恢复旧版指纹一致=True（4 件）；升级后数据损坏或丢失 0 项。
+
+结论：通过。退 1、记录已回退且回退完成真、目标指纹恢复旧版，与期望一致。

@@ -1,0 +1,18 @@
+测试输入：`<样例根>/任务根-发布/`，活动工作项、当前步 4.2、白名单含终稿、读事件在册；暂存稿 1 份；发布人林明；版本号 v1.0
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py" 发布记录 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-发布 --step 4.2 --from E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/暂存稿.md --out E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-发布/产出/终稿.md --publisher 林明 --version-no v1.0
+退出码：0
+---STDOUT---
+{"ok": true, "event": "publish", "step": "4.2", "document": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例-重做\\任务根-发布\\产出\\终稿.md", "work_item": "W-01", "mode": "编制型", "base": "", "version": "a833c29f", "read_id": "R-0001", "fp": "a833c29f", "版本号": "v1.0", "发布包哈希": "a833c29fc916bb33c677cbdde62e57cadcba485cacce6d663ed8014f0dd4dfb3", "发布人": "林明", "发布时刻": "2026-12-30 15:30:08", "stage": 2, "stage_name": "内容", "revision": false, "reason": "", "read_basis": {}, "会话号": "e9cea46a-3b0c-4898-8256-29a905da332e", "session": "e9cea46a-3b0c-4898-8256-29a905da332e", "ts": "2026-12-30 15:30:08"}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 发布回执.jsonl publish 行数：1；取证事件.jsonl publish 行数：1
+- 回执 fp=a833c29f；发布包哈希=a833c29fc916bb33c677cbdde62e57cadcba485cacce6d663ed8014f0dd4dfb3；版本=a833c29f
+- 取证事件 publish fp=a833c29f；发布包哈希=a833c29fc916bb33c677cbdde62e57cadcba485cacce6d663ed8014f0dd4dfb3
+- 回执与取证事件同记 fp 与发布包哈希：True
+- 发布记录字段：版本号=v1.0；发布包哈希长度=64；发布人=林明；发布时刻=2026-12-30 15:30:08；4 项非空齐=True
+- 复算文件 SHA-256 前八位=a833c29f；与回执 fp 一致=True
+- 复算文件 SHA-256 全值=a833c29fc916bb33c677cbdde62e57cadcba485cacce6d663ed8014f0dd4dfb3；与发布包哈希一致=True
+结论：与期望结果相符

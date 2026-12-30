@@ -1,0 +1,2 @@
+{"event": "segment_issue", "segment": "SEG-1", "start_step": "1", "end_step": "1", "nonce": "seg-nonce-1", "ts": "2026-12-30 09:00:00"}
+{"event": "stop_signed", "evidence": "n1", "ts": "2026-12-30 09:02:00"}

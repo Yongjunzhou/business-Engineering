@@ -1,0 +1,938 @@
+{
+  "pre": {
+    "任务根-缺字段/确认事件.jsonl": "eca83385 行数 1",
+    "任务根-完整/审查台账.jsonl": "77685890",
+    "任务根-不存在 exists": "False"
+  },
+  "pre10": {
+    "before_exists": false,
+    "sample_before": [
+      "GJ-36 公共底座程序",
+      "任务根-中断",
+      "任务根-完整",
+      "任务根-步骤记录缺项",
+      "任务根-篡改",
+      "任务根-缺字段",
+      "副本",
+      "变异-发布",
+      "变异-审查",
+      "变异-授权",
+      "变异-文档快照",
+      "变异-确认",
+      "变异-运行"
+    ]
+  },
+  "pre20": {
+    "gj36_exists_before": true,
+    "gj36_exists_after": false,
+    "moved_to": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-20\\移走的GJ-36-重做\\GJ-36 公共底座程序"
+  },
+  "results": {
+    "TC-GJ-20-01": [
+      {
+        "用例": "TC-GJ-20-01",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t, 批次状态, 工作项状态; a=len(t.PROCESS_RECORD_CLASSES); b=len(t.LEDGER_CLASSES); c=callable(批次状态.open_state); d=callable(工作项状态.new_work_item); print(a, b, c, d)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t, 批次状态, 工作项状态; a=len(t.PROCESS_RECORD_CLASSES); b=len(t.LEDGER_CLASSES); c=callable(批次状态.open_state); d=callable(工作项状态.new_work_item); print(a, b, c, d)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "6 9 True True\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-01",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc01",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc01"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "六类过程记录： ['读据', '产出', '生成说明', '回执', '修改处置表', '确认事件']\r\n九类台账： ['审查台账', '子代理台账', '运行台账', '取证事件', '快照索引', '文档登记', '文件指纹登记', '钩子记录', '授权事件台账']\r\n  审查台账 -> 审查台账.jsonl 存在非空=True\r\n  子代理台账 -> 子代理台账.jsonl 存在非空=True\r\n  运行台账 -> 五查运行台账.jsonl 存在非空=True\r\n  运行台账 -> 构件生成运行台账.jsonl 存在非空=True\r\n  取证事件 -> 取证事件.jsonl 存在非空=True\r\n  快照索引 -> 快照索引.jsonl 存在非空=True\r\n  文档登记 -> 文档登记.jsonl 存在非空=True\r\n  文档登记 -> 提交历史.jsonl 存在非空=True\r\n  文件指纹登记 -> 发布回执.jsonl 存在非空=True\r\n  钩子记录 -> 取证事件.jsonl 存在非空=True\r\n  钩子记录 -> 提示词事件.jsonl 存在非空=True\r\n  授权事件台账 -> 确认事件.jsonl 存在非空=True\r\n  授权事件台账 -> 停点台账.jsonl 存在非空=True\r\n  授权事件台账 -> 红牌台账.jsonl 存在非空=True\r\n缺类数： 0\r\n过程记录件 4.2/D-5-1-研读记录.md 存在非空=True\r\n过程记录件 4.3/D-5-1-研读记录.md 存在非空=True\r\n过程记录件 4.2/报告-4.2.md 存在非空=True\r\n过程记录件 4.3/报告-4.3.md 存在非空=True\r\n过程记录件 4.2/D-5-2-生成说明.md 存在非空=True\r\n过程记录件 4.3/D-5-2-生成说明.md 存在非空=True\r\n过程记录件 4.2/D-5-3-审查回执.md 存在非空=True\r\n过程记录件 4.3/执行单回执.md 存在非空=True\r\nD-5-2 含修改处置表分节： True\r\n确认事件.jsonl 行数： 4\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-02": [
+      {
+        "用例": "TC-GJ-20-02",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-缺字段', '确认事件', {'event': 'confirm', 'ts': '2026-12-29 10:00:00'})",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-缺字段', '确认事件', {'event': 'confirm', 'ts': '2026-12-29 10:00:00'})"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n    import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-缺字段', '确认事件', {'event': 'confirm', 'ts': '2026-12-29 10:00:00'})\r\n                                                                                                                                  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构\\台账读写.py\", line 117, in append_record\r\n    raise ValueError(f\"{name} 缺必备字段：\" + \"、\".join(missing))\r\nValueError: 确认事件.jsonl 缺必备字段：confirmer、nonce、answer、artifact_fp\r\n"
+      },
+      {
+        "用例": "TC-GJ-20-02",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc02",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc02"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "追加后 sha8： eca83385 行数： 1\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-03": [
+      {
+        "用例": "TC-GJ-20-03",
+        "标签": "命令1",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 人工核对 .ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-步骤记录缺项",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py",
+          "人工核对",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-步骤记录缺项"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "任务根：任务根-步骤记录缺项\r\n步骤目录（步号）：['4.2', '4.3']  应做步骤数：2\r\n必读依据清单：[('依据-01', '必读依据/依据-01.md', '1-4'), ('依据-02', '必读依据/依据-02.md', '1-4')]\r\n步骤 4.2：四项 {'读据': True, '产出': True, '生成说明': False, '回执': True}  缺项数 1  缺项：生成说明\r\n  read_id RD-42-01 -> 取证事件 read 行 1，file=必读依据/依据-01.md，quote_line=2，引句与源行一致=True\r\n  read_id RD-42-02 -> 取证事件 read 行 2，file=必读依据/依据-02.md，quote_line=2，引句与源行一致=True\r\n  本步 read_id：['RD-42-01', 'RD-42-02']；write/publish 最早时刻：2026-12-29 09:10:00\r\n步骤 4.3：四项 {'读据': True, '产出': True, '生成说明': True, '回执': True}  缺项数 0\r\n  read_id RD-43-01 -> 取证事件 read 行 5，file=必读依据/依据-01.md，quote_line=4，引句与源行一致=True\r\n  read_id RD-43-02 -> 取证事件 read 行 6，file=必读依据/依据-02.md，quote_line=3，引句与源行一致=True\r\n  本步 read_id：['RD-43-01', 'RD-43-02']；write/publish 最早时刻：2026-12-29 09:40:00\r\n完成步骤数：1/2；应做步骤完成率：50%\r\n必读依据 read 覆盖：4/4；必读依据读据齐全率：100%\r\n编造记录处数：0\r\n事后补记记录处数：0\r\n每步四项缺项共 1 处：['4.2 缺 生成说明']\r\n判定：检出缺项即判不符合（核对不通过）\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-04": [
+      {
+        "用例": "TC-GJ-20-04",
+        "标签": "命令1",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 人工核对 .ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py",
+          "人工核对",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "任务根：任务根-完整\r\n步骤目录（步号）：['4.2', '4.3']  应做步骤数：2\r\n必读依据清单：[('依据-01', '必读依据/依据-01.md', '1-4'), ('依据-02', '必读依据/依据-02.md', '1-4')]\r\n步骤 4.2：四项 {'读据': True, '产出': True, '生成说明': True, '回执': True}  缺项数 0\r\n  read_id RD-42-01 -> 取证事件 read 行 1，file=必读依据/依据-01.md，quote_line=2，引句与源行一致=True\r\n  read_id RD-42-02 -> 取证事件 read 行 2，file=必读依据/依据-02.md，quote_line=2，引句与源行一致=True\r\n  本步 read_id：['RD-42-01', 'RD-42-02']；write/publish 最早时刻：2026-12-29 09:10:00\r\n步骤 4.3：四项 {'读据': True, '产出': True, '生成说明': True, '回执': True}  缺项数 0\r\n  read_id RD-43-01 -> 取证事件 read 行 5，file=必读依据/依据-01.md，quote_line=4，引句与源行一致=True\r\n  read_id RD-43-02 -> 取证事件 read 行 6，file=必读依据/依据-02.md，quote_line=3，引句与源行一致=True\r\n  本步 read_id：['RD-43-01', 'RD-43-02']；write/publish 最早时刻：2026-12-29 09:40:00\r\n完成步骤数：2/2；应做步骤完成率：100%\r\n必读依据 read 覆盖：4/4；必读依据读据齐全率：100%\r\n编造记录处数：0\r\n事后补记记录处数：0\r\n每步四项缺项共 0 处，缺项数 0\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-05": [
+      {
+        "用例": "TC-GJ-20-05",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', {'event': 'review', 'step': '4.2', 'receipt_fp': 'abc12345', 'ts': '2026-12-29 10:00:00'})",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', {'event': 'review', 'step': '4.2', 'receipt_fp': 'abc12345', 'ts': '2026-12-29 10:00:00'})"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-05",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc05 77685890",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc05",
+          "77685890"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "审查台账.jsonl 行数： 3\r\n前两条 sha8： 77685890 期望（追加前两条 sha8）： 77685890\r\nverify(任务根-完整, 审查台账)： []\r\n行 1: event=review step=4.2 receipt_fp=r1a00001 prev=genesis hash=f9f7e284bb3a1099 run_id=None\r\n行 2: event=review step=4.2 receipt_fp=r1b00002 prev=f9f7e284bb3a1099 hash=49e1c22b11ffc792 run_id=None\r\n行 3: event=review step=4.2 receipt_fp=abc12345 prev=49e1c22b11ffc792 hash=7ab7f11e910e9bd3 run_id=20261230T092754-90ec6c\r\n定位： ['审查台账.jsonl:1', '审查台账.jsonl:2', '审查台账.jsonl:3']\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-06": [
+      {
+        "用例": "TC-GJ-20-06",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; e=t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-篡改', '确认事件'); print(e)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; e=t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-篡改', '确认事件'); print(e)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[('确认事件.jsonl', 2, 'hash')]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-06",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc06",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc06"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "verify(任务根-篡改, 确认事件)： [('确认事件.jsonl', 2, 'hash')]\r\nverify(任务根-篡改, 授权事件台账)： [('确认事件.jsonl', 2, 'hash')]\r\nverify(任务根-篡改, 审查台账)： []\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-06",
+        "标签": "命令3",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-篡改",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py",
+          "字段缺项",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-篡改"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "任务根：任务根-篡改（02-台账结构.md 第 3 节必备字段核对）\r\n字段核对完毕\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-07": [
+      {
+        "用例": "TC-GJ-20-07",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; r=t.resume_point('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-中断'); print(r)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; r=t.resume_point('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-中断'); print(r)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "{'current_step': '4.2', 'step_dir': '4.2', 'work_item': 'WI-002', 'status': 'active', 'last_event': 'write', 'last_event_ts': '2026-12-29 11:04:00'}\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-07",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc07",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc07"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "以绝对路径读 resume_point：\r\n{'current_step': '4.2', 'step_dir': '4.2', 'work_item': 'WI-002', 'status': 'active', 'last_event': 'write', 'last_event_ts': '2026-12-29 11:04:00'}\r\n批次状态.json： {\r\n  \"active\": true,\r\n  \"model_version\": \"4.0\",\r\n  \"batch\": \"B-GJ20-02\",\r\n  \"work_item\": \"WI-002\",\r\n  \"focus\": \"WI-002\",\r\n  \"current_step\": \"4.2\",\r\n  \"step_dir\": \"4.2\",\r\n  \"step_views\": []\r\n}\r\n工作项状态.json events： [{'event': 'open', 'mode': '常规', 'session': 'S-02', 'ts': '2026-12-29 10:55:00'}, {'event': 'step_start', 'step': '4.2', 'session': 'S-02', 'ts': '2026-12-29 11:00:00'}, {'event': 'write', 'file': '4.2/报告-4.2.md', 'session': 'S-02', 'ts': '2026-12-29 11:04:00'}]\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-08": [
+      {
+        "用例": "TC-GJ-20-08",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; hits=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', item='4.2'); out=[t.locate(r) for r in hits]; print(out)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; hits=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', item='4.2'); out=[t.locate(r) for r in hits]; print(out)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "['审查台账.jsonl:1', '审查台账.jsonl:2', '审查台账.jsonl:3']\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-08",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc08",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc08"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "命中条数： 3\r\n  _file= 审查台账.jsonl _line= 1 step= 4.2 round= 1 route= A\r\n  _file= 审查台账.jsonl _line= 2 step= 4.2 round= 1 route= B\r\n  _file= 审查台账.jsonl _line= 3 step= 4.2 round= None route= None\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-09": [
+      {
+        "用例": "TC-GJ-20-09",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; hits=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '文档登记', document='报告', step='4.2'); n=len(hits); out=[t.locate(r) for r in hits]; print(n, out)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; hits=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '文档登记', document='报告', step='4.2'); n=len(hits); out=[t.locate(r) for r in hits]; print(n, out)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "1 ['文档登记.jsonl:1']\r\n",
+        "stderr": ""
+      }
+    ],
+    "_pre10": [
+      {
+        "before_exists": false,
+        "sample_before": [
+          "GJ-36 公共底座程序",
+          "任务根-中断",
+          "任务根-完整",
+          "任务根-步骤记录缺项",
+          "任务根-篡改",
+          "任务根-缺字段",
+          "副本",
+          "变异-发布",
+          "变异-审查",
+          "变异-授权",
+          "变异-文档快照",
+          "变异-确认",
+          "变异-运行"
+        ]
+      }
+    ],
+    "TC-GJ-20-10": [
+      {
+        "用例": "TC-GJ-20-10",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-不存在', '审查台账', {'event': 'review', 'step': '4.2', 'receipt_fp': 'abc12345', 'ts': '2026-12-29 10:00:00'})",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-不存在', '审查台账', {'event': 'review', 'step': '4.2', 'receipt_fp': 'abc12345', 'ts': '2026-12-29 10:00:00'})"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n    import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-不存在', '审查台账', {'event': 'review', 'step': '4.2', 'receipt_fp': 'abc12345', 'ts': '2026-12-29 10:00:00'})\r\n                                                                                                                                  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构\\台账读写.py\", line 112, in append_record\r\n    raise FileNotFoundError(f\"写入失败：任务根不存在：{root}\")\r\nFileNotFoundError: 写入失败：任务根不存在：.ai-agent\\work\\测试-20261230\\测试-GJ-20\\样例-重做\\任务根-不存在\r\n"
+      },
+      {
+        "用例": "TC-GJ-20-10",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc10",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc10"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "执行后 任务根-不存在 是否存在： False\r\n文件是否存在： False\r\n样例根下临时文件： []\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-11": [
+      {
+        "用例": "TC-GJ-20-11",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', stage='4', step='4.2'); print(rows)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', stage='4', step='4.2'); print(rows)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[{'class': '基于语义的规则复核', 'document': '报告.md', 'event': 'review', 'hash': 'f9f7e284bb3a1099', 'prev': 'genesis', 'receipt': 'D-5-3-审查回执.md', 'receipt_fp': 'r1a00001', 'round': 1, 'route': 'A', 'stage': '4', 'step': '4.2', 'ts': '2026-12-29 09:15:00', '_file': '审查台账.jsonl', '_line': 1, '_class': '审查台账'}, {'class': '基于脚本的规则复核', 'document': '报告.md', 'event': 'review', 'hash': '49e1c22b11ffc792', 'prev': 'f9f7e284bb3a1099', 'receipt': 'D-5-3-审查回执.md', 'receipt_fp': 'r1b00002', 'round': 1, 'route': 'B', 'stage': '4', 'step': '4.2', 'ts': '2026-12-29 09:18:00', '_file': '审查台账.jsonl', '_line': 2, '_class': '审查台账'}, {'event': 'review', 'hash': '7ab7f11e910e9bd3', 'prev': '49e1c22b11ffc792', 'receipt_fp': 'abc12345', 'run_id': '20261230T092754-90ec6c', 'step': '4.2', 'ts': '2026-12-29 10:00:00', '_file': '审查台账.jsonl', '_line': 3, '_class': '审查台账'}]\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-12": [
+      {
+        "用例": "TC-GJ-20-12",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '确认事件'); print(rows)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '确认事件'); print(rows)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[{'answer': '不同意，需补数据', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'veto', 'hash': 'a4f4d06e8c7aae12', 'kind': 'gate', 'nonce': 'nc-0001', 'note': '按意见修改后再签', 'padding_count': 0, 'prev': 'genesis', 'review_opinion': '补数据', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '10-否决登记.md', 'template_fp': 'tpl00001', 'ts': '2026-12-29 09:20:00', '_file': '确认事件.jsonl', '_line': 1, '_class': '确认事件'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'grant', 'hash': '9e01b61b42758096', 'kind': 'exemption', 'nonce': 'nc-0002', 'note': '授权登记', 'padding_count': 0, 'prev': 'a4f4d06e8c7aae12', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': '', 'template': '人签件-授权.md', 'template_fp': 'tpl00002', 'ts': '2026-12-29 09:21:00', '事项': '发布豁免', '受理编号': 'SQ-20261229-01', '授权范围': '4.2 节发布', '日期': '2026-12-29', '期限': '2026-12-29', '申请人': '李主笔', '确认人': '张确认', '裁定': '同意', '_file': '确认事件.jsonl', '_line': 2, '_class': '确认事件'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'fa6aeb9aa7dcd9ed', 'kind': 'gate', 'nonce': 'nc-0003', 'note': '修改后确认通过', 'padding_count': 0, 'prev': '9e01b61b42758096', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '人签件-4.2.md', 'template_fp': 'tpl00003', 'ts': '2026-12-29 09:25:00', '_file': '确认事件.jsonl', '_line': 3, '_class': '确认事件'}, {'answer': '同意', 'artifact': '报告-4.3.md', 'artifact_fp': 'ffffffff', 'artifact_wfp': '33334444', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'a0361a0009e8ec30', 'kind': 'gate', 'nonce': 'nc-0004', 'note': '4.3 确认通过', 'padding_count': 0, 'prev': 'fa6aeb9aa7dcd9ed', 'review_opinion': '无异议', 'segment': 'SA-0002', 'source': '对话框', 'step': '4.3', 'stop_id': 'S-4.3', 'template': '人签件-4.3.md', 'template_fp': 'tpl00004', 'ts': '2026-12-29 09:55:00', '_file': '确认事件.jsonl', '_line': 4, '_class': '确认事件'}]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-12",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc12",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc12"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "确认事件.jsonl 记录数： 4\r\n 行 1 event= veto document= 报告.md ts= 2026-12-29 09:20:00 confirmer= 张确认 answer= 不同意，需补数据 nonce= nc-0001 artifact_fp= dddddddd\r\n 行 2 event= grant document= 报告.md ts= 2026-12-29 09:21:00 confirmer= 张确认 answer= 同意 nonce= nc-0002 artifact_fp= dddddddd\r\n 行 3 event= confirm document= 报告.md ts= 2026-12-29 09:25:00 confirmer= 张确认 answer= 同意 nonce= nc-0003 artifact_fp= dddddddd\r\n 行 4 event= confirm document= 报告.md ts= 2026-12-29 09:55:00 confirmer= 张确认 answer= 同意 nonce= nc-0004 artifact_fp= ffffffff\r\n停点台账.jsonl 记录数： 3\r\n 行 1 event= stop_veto stop_id= S-4.2 round= 1 confirmer= 张确认 answer= 不同意，需补数据 evidence= nc-0001 ts= 2026-12-29 09:20:00\r\n 行 2 event= stop_sign stop_id= S-4.2 round= 2 confirmer= 张确认 answer= None evidence= None ts= 2026-12-29 09:25:00\r\n 行 3 event= stop_sign stop_id= S-4.3 round= 1 confirmer= 张确认 answer= None evidence= None ts= 2026-12-29 09:55:00\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-13": [
+      {
+        "用例": "TC-GJ-20-13",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('文件指纹登记'); print(a, b)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('文件指纹登记'); print(a, b)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "['文档登记.jsonl', '提交历史.jsonl'] ['发布回执.jsonl']\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-14": [
+      {
+        "用例": "TC-GJ-20-14",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; hits=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', document='报告', stage='4', step='4.2', item='review'); out=[t.locate(r) for r in hits]; print(out)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; hits=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', document='报告', stage='4', step='4.2', item='review'); out=[t.locate(r) for r in hits]; print(out)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "['审查台账.jsonl:1', '审查台账.jsonl:2']\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-14",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc14",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc14"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "四项限定命中： ['审查台账.jsonl:1 class=基于语义的规则复核 route=A round=1', '审查台账.jsonl:2 class=基于脚本的规则复核 route=B round=1']\r\n四项为空命中条数： 3\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-15": [
+      {
+        "用例": "TC-GJ-20-15",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; e=t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-篡改', '确认事件'); print(e)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; e=t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-篡改', '确认事件'); print(e)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[('确认事件.jsonl', 2, 'hash')]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-15",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc06",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc06"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "verify(任务根-篡改, 确认事件)： [('确认事件.jsonl', 2, 'hash')]\r\nverify(任务根-篡改, 授权事件台账)： [('确认事件.jsonl', 2, 'hash')]\r\nverify(任务根-篡改, 审查台账)： []\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-16": [
+      {
+        "用例": "TC-GJ-20-16",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '授权事件台账'); print(rows)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '授权事件台账'); print(rows)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[{'answer': '不同意，需补数据', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'veto', 'hash': 'a4f4d06e8c7aae12', 'kind': 'gate', 'nonce': 'nc-0001', 'note': '按意见修改后再签', 'padding_count': 0, 'prev': 'genesis', 'review_opinion': '补数据', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '10-否决登记.md', 'template_fp': 'tpl00001', 'ts': '2026-12-29 09:20:00', '_file': '确认事件.jsonl', '_line': 1, '_class': '授权事件台账'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'grant', 'hash': '9e01b61b42758096', 'kind': 'exemption', 'nonce': 'nc-0002', 'note': '授权登记', 'padding_count': 0, 'prev': 'a4f4d06e8c7aae12', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': '', 'template': '人签件-授权.md', 'template_fp': 'tpl00002', 'ts': '2026-12-29 09:21:00', '事项': '发布豁免', '受理编号': 'SQ-20261229-01', '授权范围': '4.2 节发布', '日期': '2026-12-29', '期限': '2026-12-29', '申请人': '李主笔', '确认人': '张确认', '裁定': '同意', '_file': '确认事件.jsonl', '_line': 2, '_class': '授权事件台账'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'fa6aeb9aa7dcd9ed', 'kind': 'gate', 'nonce': 'nc-0003', 'note': '修改后确认通过', 'padding_count': 0, 'prev': '9e01b61b42758096', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '人签件-4.2.md', 'template_fp': 'tpl00003', 'ts': '2026-12-29 09:25:00', '_file': '确认事件.jsonl', '_line': 3, '_class': '授权事件台账'}, {'answer': '同意', 'artifact': '报告-4.3.md', 'artifact_fp': 'ffffffff', 'artifact_wfp': '33334444', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'a0361a0009e8ec30', 'kind': 'gate', 'nonce': 'nc-0004', 'note': '4.3 确认通过', 'padding_count': 0, 'prev': 'fa6aeb9aa7dcd9ed', 'review_opinion': '无异议', 'segment': 'SA-0002', 'source': '对话框', 'step': '4.3', 'stop_id': 'S-4.3', 'template': '人签件-4.3.md', 'template_fp': 'tpl00004', 'ts': '2026-12-29 09:55:00', '_file': '确认事件.jsonl', '_line': 4, '_class': '授权事件台账'}, {'answer': '不同意，需补数据', 'confirmer': '张确认', 'event': 'stop_veto', 'evidence': 'nc-0001', 'hash': '5d3dc6299b13932a', 'prev': 'genesis', 'round': 1, 'round_no': 1, 'step': '4.2', 'stop_id': 'S-4.2', 'ts': '2026-12-29 09:20:00', 'work_item': 'WI-001', '_file': '停点台账.jsonl', '_line': 1, '_class': '授权事件台账'}, {'confirmer': '张确认', 'event': 'stop_sign', 'hash': 'c8ffe0e7250748be', 'prev': '5d3dc6299b13932a', 'round': 2, 'step': '4.2', 'stop_id': 'S-4.2', 'ts': '2026-12-29 09:25:00', 'work_item': 'WI-001', '_file': '停点台账.jsonl', '_line': 2, '_class': '授权事件台账'}, {'confirmer': '张确认', 'event': 'stop_sign', 'hash': '15a2360f79c01079', 'prev': 'c8ffe0e7250748be', 'round': 1, 'step': '4.3', 'stop_id': 'S-4.3', 'ts': '2026-12-29 09:55:00', 'work_item': 'WI-001', '_file': '停点台账.jsonl', '_line': 3, '_class': '授权事件台账'}, {'card_id': 'RC-001', 'event': 'issue', 'hash': 'fa249edc6ce9c916', 'prev': 'genesis', 'reason': '段超长', 'rule': '01-11', 'step': '4.2', 'ts': '2026-12-29 09:06:00', '_file': '红牌台账.jsonl', '_line': 1, '_class': '授权事件台账'}, {'card_id': 'RC-001', 'event': 'close', 'hash': '5988e11dbea7d21e', 'prev': 'fa249edc6ce9c916', 'step': '4.2', 'ts': '2026-12-29 09:09:00', '_file': '红牌台账.jsonl', '_line': 2, '_class': '授权事件台账'}]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-16",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc16",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc16"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "授权事件台账条数： 9 带_file与_line： 9\r\n按文件： {'确认事件.jsonl': 4, '停点台账.jsonl': 3, '红牌台账.jsonl': 2}\r\n受理编号记录： [(2, 'SQ-20261229-01', '张确认')]\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-17": [
+      {
+        "用例": "TC-GJ-20-17",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '运行台账'); print(rows)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '运行台账'); print(rows)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[{'batch': 'B-GJ20-01', 'event': 'check', 'hash': 'dbf22864b32cc54a', 'nonce': 'n-01', 'prev': 'genesis', 'role': '五查', 'step': '4.2', 'ts': '2026-12-29 09:05:00', '_file': '五查运行台账.jsonl', '_line': 1, '_class': '运行台账'}, {'event': 'issue_fix', 'hash': 'cae1b35c9800cef1', 'prev': 'dbf22864b32cc54a', 'step': '4.2', 'ts': '2026-12-29 09:08:00', '受理编号': 'SL-20261229-01', '处置原因': '列数漏写', '处置结果': '已改正并复核通过', '排查记录': '定位到 4.2 节表2 第3行', '问题描述': '样例问题：表格列数与表头不符', '_file': '五查运行台账.jsonl', '_line': 2, '_class': '运行台账'}, {'hash': '547623bef994e845', 'prev': 'genesis', '事项': 'GJ-20 样例运行', '操作角色': '测试执行人员', '时刻': '2026-12-29T09:00:00', '结果': '通过', '记录编号': 'GC-20', '_file': '构件生成运行台账.jsonl', '_line': 1, '_class': '运行台账'}]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-17",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc17",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc17"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "运行台账条数： 3 带_file与_line： 3\r\n按文件： {'五查运行台账.jsonl': 2, '构件生成运行台账.jsonl': 1}\r\n问题处置条： [('五查运行台账.jsonl', 2, 'SL-20261229-01', '列数漏写', '已改正并复核通过', '定位到 4.2 节表2 第3行')]\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-18": [
+      {
+        "用例": "TC-GJ-20-18",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('快照索引'); print(a, b)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('快照索引'); print(a, b)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "['文档登记.jsonl', '提交历史.jsonl'] ['快照索引.jsonl']\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-18",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc18",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc18"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "文档登记链 []\r\n快照索引链 []\r\n文档登记记录 [('文档登记.jsonl', 1, '报告.md', 'v1.0'), ('提交历史.jsonl', 1, '报告.md', None)]\r\n快照索引记录 [('快照索引.jsonl', 1, '报告.md', '快照/报告-v0.9.md'), ('快照索引.jsonl', 2, '4.2/报告-4.2.md', '快照/报告-4.2-v1.0.md')]\r\n---退役清单.md---\r\n# 退役清单\r\n\r\n| 项 | 归档位置 | 断链核对 |\r\n|---|---|---|\r\n| 报告.md v1.0 | 档案/报告-v1.0/ | 链完整 |\r\n---停用决定.md---\r\n# 停用决定\r\n\r\n停用对象：样例工具；在编批次 0；停用登记：DY-20261229-01。\r\n---在编批次清单.md---\r\n# 在编批次清单\r\n\r\n| 批次 | 状态 |\r\n|---|---|\r\n| 无 | 0 |\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-19": [
+      {
+        "用例": "TC-GJ-20-19",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 批次状态; print(批次状态.公共底座.POLICY_VERSION)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 批次状态; print(批次状态.公共底座.POLICY_VERSION)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "1.3\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-19",
+        "标签": "命令2",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc19",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py",
+          "tc19"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "批次状态.公共底座.POLICY_VERSION = 1.3\r\n脚本底座取用：execution_discipline_hash/process_doc_path/sha8 可导入 = True True True\r\n规则集视图 step_views 可调用 = True\r\n",
+        "stderr": ""
+      }
+    ],
+    "_pre20": [
+      {
+        "gj36_exists_before": true,
+        "gj36_exists_after": false,
+        "moved_to": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-20\\移走的GJ-36-重做\\GJ-36 公共底座程序"
+      }
+    ],
+    "TC-GJ-20-20": [
+      {
+        "用例": "TC-GJ-20-20",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/副本'); import 台账读写",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/副本'); import 台账读写"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\r\n  File \"<string>\", line 1, in <module>\r\n    import sys; sys.path.insert(0, '.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/副本'); import 台账读写\r\n                                                                                              ^^^^^^^^^^^^^^^\r\n  File \"E:\\mywork\\business-engineering\\.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/副本\\台账读写.py\", line 21, in <module>\r\n    from 脚本底座 import Ledger, read_json_file  # noqa: E402\r\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\r\nModuleNotFoundError: No module named '脚本底座'\r\n"
+      }
+    ],
+    "TC-GJ-20-21": [
+      {
+        "用例": "TC-GJ-20-21",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', stage='4', step='4.2'); print(rows)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', stage='4', step='4.2'); print(rows)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[{'class': '基于语义的规则复核', 'document': '报告.md', 'event': 'review', 'hash': 'f9f7e284bb3a1099', 'prev': 'genesis', 'receipt': 'D-5-3-审查回执.md', 'receipt_fp': 'r1a00001', 'round': 1, 'route': 'A', 'stage': '4', 'step': '4.2', 'ts': '2026-12-29 09:15:00', '_file': '审查台账.jsonl', '_line': 1, '_class': '审查台账'}, {'class': '基于脚本的规则复核', 'document': '报告.md', 'event': 'review', 'hash': '49e1c22b11ffc792', 'prev': 'f9f7e284bb3a1099', 'receipt': 'D-5-3-审查回执.md', 'receipt_fp': 'r1b00002', 'round': 1, 'route': 'B', 'stage': '4', 'step': '4.2', 'ts': '2026-12-29 09:18:00', '_file': '审查台账.jsonl', '_line': 2, '_class': '审查台账'}, {'event': 'review', 'hash': '7ab7f11e910e9bd3', 'prev': '49e1c22b11ffc792', 'receipt_fp': 'abc12345', 'run_id': '20261230T092754-90ec6c', 'step': '4.2', 'ts': '2026-12-29 10:00:00', '_file': '审查台账.jsonl', '_line': 3, '_class': '审查台账'}]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-21",
+        "标签": "命令2",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-审查', '审查台账', stage='4', step='4.2'); print(rows)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-审查', '审查台账', stage='4', step='4.2'); print(rows)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[{'class': '基于语义的规则复核', 'document': '报告.md', 'event': 'review', 'hash': 'f9f7e284bb3a1099', 'prev': 'genesis', 'receipt': 'D-5-3-审查回执.md', 'receipt_fp': 'r1a00001', 'route': 'A', 'stage': '4', 'step': '4.2', 'ts': '2026-12-29 09:15:00', '_file': '审查台账.jsonl', '_line': 1, '_class': '审查台账'}, {'class': '基于脚本的规则复核', 'document': '报告.md', 'event': 'review', 'hash': '49e1c22b11ffc792', 'prev': 'f9f7e284bb3a1099', 'receipt': 'D-5-3-审查回执.md', 'receipt_fp': 'r1b00002', 'round': 1, 'route': 'B', 'stage': '4', 'step': '4.2', 'ts': '2026-12-29 09:18:00', '_file': '审查台账.jsonl', '_line': 2, '_class': '审查台账'}]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-21",
+        "标签": "命令3",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 审查台账:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-审查','审查台账'))",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 审查台账:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-审查','审查台账'))"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "verify 审查台账: [('审查台账.jsonl', 1, 'hash')]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-21",
+        "标签": "命令4",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-审查",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py",
+          "字段缺项",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-审查"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "任务根：变异-审查（02-台账结构.md 第 3 节必备字段核对）\r\n审查台账.jsonl 行 1：缺必备字段 round\r\n字段核对完毕\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-22": [
+      {
+        "用例": "TC-GJ-20-22",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '确认事件'); print(rows)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '确认事件'); print(rows)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[{'answer': '不同意，需补数据', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'veto', 'hash': 'a4f4d06e8c7aae12', 'kind': 'gate', 'nonce': 'nc-0001', 'note': '按意见修改后再签', 'padding_count': 0, 'prev': 'genesis', 'review_opinion': '补数据', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '10-否决登记.md', 'template_fp': 'tpl00001', 'ts': '2026-12-29 09:20:00', '_file': '确认事件.jsonl', '_line': 1, '_class': '确认事件'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'grant', 'hash': '9e01b61b42758096', 'kind': 'exemption', 'nonce': 'nc-0002', 'note': '授权登记', 'padding_count': 0, 'prev': 'a4f4d06e8c7aae12', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': '', 'template': '人签件-授权.md', 'template_fp': 'tpl00002', 'ts': '2026-12-29 09:21:00', '事项': '发布豁免', '受理编号': 'SQ-20261229-01', '授权范围': '4.2 节发布', '日期': '2026-12-29', '期限': '2026-12-29', '申请人': '李主笔', '确认人': '张确认', '裁定': '同意', '_file': '确认事件.jsonl', '_line': 2, '_class': '确认事件'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'fa6aeb9aa7dcd9ed', 'kind': 'gate', 'nonce': 'nc-0003', 'note': '修改后确认通过', 'padding_count': 0, 'prev': '9e01b61b42758096', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '人签件-4.2.md', 'template_fp': 'tpl00003', 'ts': '2026-12-29 09:25:00', '_file': '确认事件.jsonl', '_line': 3, '_class': '确认事件'}, {'answer': '同意', 'artifact': '报告-4.3.md', 'artifact_fp': 'ffffffff', 'artifact_wfp': '33334444', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'a0361a0009e8ec30', 'kind': 'gate', 'nonce': 'nc-0004', 'note': '4.3 确认通过', 'padding_count': 0, 'prev': 'fa6aeb9aa7dcd9ed', 'review_opinion': '无异议', 'segment': 'SA-0002', 'source': '对话框', 'step': '4.3', 'stop_id': 'S-4.3', 'template': '人签件-4.3.md', 'template_fp': 'tpl00004', 'ts': '2026-12-29 09:55:00', '_file': '确认事件.jsonl', '_line': 4, '_class': '确认事件'}]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-22",
+        "标签": "命令2",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-确认', '确认事件'); print(rows)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-确认', '确认事件'); print(rows)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[{'answer': '不同意，需补数据', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'veto', 'hash': 'a4f4d06e8c7aae12', 'kind': 'gate', 'nonce': 'nc-0001', 'note': '按意见修改后再签', 'padding_count': 0, 'prev': 'genesis', 'review_opinion': '补数据', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '10-否决登记.md', 'template_fp': 'tpl00001', 'ts': '2026-12-29 09:20:00', '_file': '确认事件.jsonl', '_line': 1, '_class': '确认事件'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'grant', 'hash': '9e01b61b42758096', 'kind': 'exemption', 'nonce': 'nc-0002', 'note': '授权登记', 'padding_count': 0, 'prev': 'a4f4d06e8c7aae12', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': '', 'template': '人签件-授权.md', 'template_fp': 'tpl00002', 'ts': '2026-12-29 09:21:00', '事项': '发布豁免', '受理编号': 'SQ-20261229-01', '授权范围': '4.2 节发布', '日期': '2026-12-29', '期限': '2026-12-29', '申请人': '李主笔', '确认人': '张确认', '裁定': '同意', '_file': '确认事件.jsonl', '_line': 2, '_class': '确认事件'}, {'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'fa6aeb9aa7dcd9ed', 'kind': 'gate', 'nonce': 'nc-0003', 'note': '修改后确认通过', 'padding_count': 0, 'prev': '9e01b61b42758096', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '人签件-4.2.md', 'template_fp': 'tpl00003', 'ts': '2026-12-29 09:25:00', '_file': '确认事件.jsonl', '_line': 3, '_class': '确认事件'}, {'answer': '同意', 'artifact': '报告-4.3.md', 'artifact_fp': 'ffffffff', 'artifact_wfp': '33334444', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'a0361a0009e8ec30', 'kind': 'gate', 'nonce': 'nc-0004', 'note': '4.3 确认通过', 'padding_count': 0, 'prev': 'fa6aeb9aa7dcd9ed', 'review_opinion': '无异议', 'segment': 'SA-0002', 'source': '对话框', 'step': '4.3', 'stop_id': 'S-4.3', 'template': '人签件-4.3.md', 'template_fp': 'tpl00004', 'ts': '2026-12-29 09:55:00', '_file': '确认事件.jsonl', '_line': 4, '_class': '确认事件'}]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-22",
+        "标签": "命令3",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 确认事件:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-确认','确认事件'))",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 确认事件:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-确认','确认事件'))"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "verify 确认事件: [('确认事件.jsonl', 3, 'hash')]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-22",
+        "标签": "命令4",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-确认",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py",
+          "字段缺项",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-确认"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "任务根：变异-确认（02-台账结构.md 第 3 节必备字段核对）\r\n确认事件.jsonl 行 3：缺必备字段 answer\r\n字段核对完毕\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-23": [
+      {
+        "用例": "TC-GJ-20-23",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('文件指纹登记'); print(a, b)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('文件指纹登记'); print(a, b)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "['文档登记.jsonl', '提交历史.jsonl'] ['发布回执.jsonl']\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-23",
+        "标签": "命令2",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 文件指纹登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-发布','文件指纹登记')); print('verify 文档登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-发布','文档登记'))",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 文件指纹登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-发布','文件指纹登记')); print('verify 文档登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-发布','文档登记'))"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "verify 文件指纹登记: [('发布回执.jsonl', 1, 'hash')]\r\nverify 文档登记: [('文档登记.jsonl', 1, 'hash')]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-23",
+        "标签": "命令3",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-发布",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py",
+          "字段缺项",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-发布"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "任务根：变异-发布（02-台账结构.md 第 3 节必备字段核对）\r\n文档登记.jsonl 行 1：缺必备字段 version\r\n发布回执.jsonl 行 1：缺必备字段 发布人\r\n字段核对完毕\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-24": [
+      {
+        "用例": "TC-GJ-20-24",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '授权事件台账'); print(rows)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '授权事件台账'); print(rows)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[{'answer': '不同意，需补数据', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'veto', 'hash': 'a4f4d06e8c7aae12', 'kind': 'gate', 'nonce': 'nc-0001', 'note': '按意见修改后再签', 'padding_count': 0, 'prev': 'genesis', 'review_opinion': '补数据', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '10-否决登记.md', 'template_fp': 'tpl00001', 'ts': '2026-12-29 09:20:00', '_file': '确认事件.jsonl', '_line': 1, '_class': '授权事件台账'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'grant', 'hash': '9e01b61b42758096', 'kind': 'exemption', 'nonce': 'nc-0002', 'note': '授权登记', 'padding_count': 0, 'prev': 'a4f4d06e8c7aae12', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': '', 'template': '人签件-授权.md', 'template_fp': 'tpl00002', 'ts': '2026-12-29 09:21:00', '事项': '发布豁免', '受理编号': 'SQ-20261229-01', '授权范围': '4.2 节发布', '日期': '2026-12-29', '期限': '2026-12-29', '申请人': '李主笔', '确认人': '张确认', '裁定': '同意', '_file': '确认事件.jsonl', '_line': 2, '_class': '授权事件台账'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'fa6aeb9aa7dcd9ed', 'kind': 'gate', 'nonce': 'nc-0003', 'note': '修改后确认通过', 'padding_count': 0, 'prev': '9e01b61b42758096', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '人签件-4.2.md', 'template_fp': 'tpl00003', 'ts': '2026-12-29 09:25:00', '_file': '确认事件.jsonl', '_line': 3, '_class': '授权事件台账'}, {'answer': '同意', 'artifact': '报告-4.3.md', 'artifact_fp': 'ffffffff', 'artifact_wfp': '33334444', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'a0361a0009e8ec30', 'kind': 'gate', 'nonce': 'nc-0004', 'note': '4.3 确认通过', 'padding_count': 0, 'prev': 'fa6aeb9aa7dcd9ed', 'review_opinion': '无异议', 'segment': 'SA-0002', 'source': '对话框', 'step': '4.3', 'stop_id': 'S-4.3', 'template': '人签件-4.3.md', 'template_fp': 'tpl00004', 'ts': '2026-12-29 09:55:00', '_file': '确认事件.jsonl', '_line': 4, '_class': '授权事件台账'}, {'answer': '不同意，需补数据', 'confirmer': '张确认', 'event': 'stop_veto', 'evidence': 'nc-0001', 'hash': '5d3dc6299b13932a', 'prev': 'genesis', 'round': 1, 'round_no': 1, 'step': '4.2', 'stop_id': 'S-4.2', 'ts': '2026-12-29 09:20:00', 'work_item': 'WI-001', '_file': '停点台账.jsonl', '_line': 1, '_class': '授权事件台账'}, {'confirmer': '张确认', 'event': 'stop_sign', 'hash': 'c8ffe0e7250748be', 'prev': '5d3dc6299b13932a', 'round': 2, 'step': '4.2', 'stop_id': 'S-4.2', 'ts': '2026-12-29 09:25:00', 'work_item': 'WI-001', '_file': '停点台账.jsonl', '_line': 2, '_class': '授权事件台账'}, {'confirmer': '张确认', 'event': 'stop_sign', 'hash': '15a2360f79c01079', 'prev': 'c8ffe0e7250748be', 'round': 1, 'step': '4.3', 'stop_id': 'S-4.3', 'ts': '2026-12-29 09:55:00', 'work_item': 'WI-001', '_file': '停点台账.jsonl', '_line': 3, '_class': '授权事件台账'}, {'card_id': 'RC-001', 'event': 'issue', 'hash': 'fa249edc6ce9c916', 'prev': 'genesis', 'reason': '段超长', 'rule': '01-11', 'step': '4.2', 'ts': '2026-12-29 09:06:00', '_file': '红牌台账.jsonl', '_line': 1, '_class': '授权事件台账'}, {'card_id': 'RC-001', 'event': 'close', 'hash': '5988e11dbea7d21e', 'prev': 'fa249edc6ce9c916', 'step': '4.2', 'ts': '2026-12-29 09:09:00', '_file': '红牌台账.jsonl', '_line': 2, '_class': '授权事件台账'}]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-24",
+        "标签": "命令2",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-授权', '授权事件台账'); print('变异样例条数', len(rows), [(r['_file'], r['_line'], r.get('event')) for r in rows])",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-授权', '授权事件台账'); print('变异样例条数', len(rows), [(r['_file'], r['_line'], r.get('event')) for r in rows])"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "变异样例条数 9 [('确认事件.jsonl', 1, 'veto'), ('确认事件.jsonl', 2, 'grant'), ('确认事件.jsonl', 3, 'confirm'), ('确认事件.jsonl', 4, 'confirm'), ('停点台账.jsonl', 1, 'stop_veto'), ('停点台账.jsonl', 2, 'stop_sign'), ('停点台账.jsonl', 3, 'stop_sign'), ('红牌台账.jsonl', 1, 'issue'), ('红牌台账.jsonl', 2, 'close')]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-24",
+        "标签": "命令3",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 授权事件台账:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-授权','授权事件台账'))",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 授权事件台账:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-授权','授权事件台账'))"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "verify 授权事件台账: [('确认事件.jsonl', 2, 'hash'), ('红牌台账.jsonl', 1, 'hash')]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-24",
+        "标签": "命令4",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-授权",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py",
+          "字段缺项",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-授权"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "任务根：变异-授权（02-台账结构.md 第 3 节必备字段核对）\r\n红牌台账.jsonl 行 1：缺必备字段 card_id\r\n字段核对完毕\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-24",
+        "标签": "命令5",
+        "命令": "python -c import json; p=r'.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-授权/确认事件.jsonl'; recs=[json.loads(l) for l in open(p,encoding='utf-8') if l.strip()]; g=recs[1]; need=['受理编号','申请人','事项','裁定','授权范围','期限','确认人','日期']; print('确认事件.jsonl 行2 event=',g.get('event'),'授权八项缺项：',[k for k in need if not str(g.get(k) or '').strip()])",
+        "argv": [
+          "python",
+          "-c",
+          "import json; p=r'.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-授权/确认事件.jsonl'; recs=[json.loads(l) for l in open(p,encoding='utf-8') if l.strip()]; g=recs[1]; need=['受理编号','申请人','事项','裁定','授权范围','期限','确认人','日期']; print('确认事件.jsonl 行2 event=',g.get('event'),'授权八项缺项：',[k for k in need if not str(g.get(k) or '').strip()])"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "确认事件.jsonl 行2 event= grant 授权八项缺项： ['受理编号']\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-25": [
+      {
+        "用例": "TC-GJ-20-25",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '运行台账'); print(rows)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '运行台账'); print(rows)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "[{'batch': 'B-GJ20-01', 'event': 'check', 'hash': 'dbf22864b32cc54a', 'nonce': 'n-01', 'prev': 'genesis', 'role': '五查', 'step': '4.2', 'ts': '2026-12-29 09:05:00', '_file': '五查运行台账.jsonl', '_line': 1, '_class': '运行台账'}, {'event': 'issue_fix', 'hash': 'cae1b35c9800cef1', 'prev': 'dbf22864b32cc54a', 'step': '4.2', 'ts': '2026-12-29 09:08:00', '受理编号': 'SL-20261229-01', '处置原因': '列数漏写', '处置结果': '已改正并复核通过', '排查记录': '定位到 4.2 节表2 第3行', '问题描述': '样例问题：表格列数与表头不符', '_file': '五查运行台账.jsonl', '_line': 2, '_class': '运行台账'}, {'hash': '547623bef994e845', 'prev': 'genesis', '事项': 'GJ-20 样例运行', '操作角色': '测试执行人员', '时刻': '2026-12-29T09:00:00', '结果': '通过', '记录编号': 'GC-20', '_file': '构件生成运行台账.jsonl', '_line': 1, '_class': '运行台账'}]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-25",
+        "标签": "命令2",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-运行', '运行台账'); print('变异样例条数', len(rows), [(r['_file'], r['_line'], r.get('event')) for r in rows]); print('verify 运行台账:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-运行','运行台账'))",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-运行', '运行台账'); print('变异样例条数', len(rows), [(r['_file'], r['_line'], r.get('event')) for r in rows]); print('verify 运行台账:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-运行','运行台账'))"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "变异样例条数 3 [('五查运行台账.jsonl', 1, 'check'), ('五查运行台账.jsonl', 2, 'issue_fix'), ('构件生成运行台账.jsonl', 1, None)]\r\nverify 运行台账: [('五查运行台账.jsonl', 2, 'hash'), ('构件生成运行台账.jsonl', 1, 'hash')]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-25",
+        "标签": "命令3",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-运行",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py",
+          "字段缺项",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-运行"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "任务根：变异-运行（02-台账结构.md 第 3 节必备字段核对）\r\n构件生成运行台账.jsonl 行 1：缺必备字段 操作角色\r\n字段核对完毕\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-25",
+        "标签": "命令4",
+        "命令": "python -c import json; p=r'.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-运行/五查运行台账.jsonl'; recs=[json.loads(l) for l in open(p,encoding='utf-8') if l.strip()]; r=recs[1]; need=['受理编号','问题描述','排查记录','处置原因','处置结果']; print('五查运行台账.jsonl 行2 问题处置栏缺项：',[k for k in need if not str(r.get(k) or '').strip()])",
+        "argv": [
+          "python",
+          "-c",
+          "import json; p=r'.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-运行/五查运行台账.jsonl'; recs=[json.loads(l) for l in open(p,encoding='utf-8') if l.strip()]; r=recs[1]; need=['受理编号','问题描述','排查记录','处置原因','处置结果']; print('五查运行台账.jsonl 行2 问题处置栏缺项：',[k for k in need if not str(r.get(k) or '').strip()])"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "五查运行台账.jsonl 行2 问题处置栏缺项： ['受理编号']\r\n",
+        "stderr": ""
+      }
+    ],
+    "TC-GJ-20-26": [
+      {
+        "用例": "TC-GJ-20-26",
+        "标签": "命令1",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('快照索引'); print(a, b)",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('快照索引'); print(a, b)"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "['文档登记.jsonl', '提交历史.jsonl'] ['快照索引.jsonl']\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-26",
+        "标签": "命令2",
+        "命令": "python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 文档登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-文档快照','文档登记')); print('verify 快照索引:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-文档快照','快照索引'))",
+        "argv": [
+          "python",
+          "-c",
+          "import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 文档登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-文档快照','文档登记')); print('verify 快照索引:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-文档快照','快照索引'))"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "verify 文档登记: [('文档登记.jsonl', 1, 'hash')]\r\nverify 快照索引: [('快照索引.jsonl', 1, 'hash')]\r\n",
+        "stderr": ""
+      },
+      {
+        "用例": "TC-GJ-20-26",
+        "标签": "命令3",
+        "命令": "python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-文档快照",
+        "argv": [
+          "python",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py",
+          "字段缺项",
+          ".ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/变异-文档快照"
+        ],
+        "cwd": "E:\\mywork\\business-engineering",
+        "退出码": 0,
+        "stdout": "任务根：变异-文档快照（02-台账结构.md 第 3 节必备字段核对）\r\n快照索引.jsonl 行 1：缺必备字段 snapshot\r\n文档登记.jsonl 行 1：缺必备字段 version\r\n字段核对完毕\r\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "post": {
+    "任务根-缺字段/确认事件.jsonl": "eca83385 行数 1",
+    "任务根-没有不存在目录": true,
+    "任务根-完整/审查台账行数": 3
+  }
+}

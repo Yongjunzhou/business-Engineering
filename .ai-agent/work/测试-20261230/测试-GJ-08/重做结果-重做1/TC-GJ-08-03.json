@@ -1,0 +1,66 @@
+{
+  "用例编号": "TC-GJ-08-03",
+  "命令": "python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-03 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/状态损坏 --output 产出文档.md",
+  "raw_cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-08 开工与批次管理程序\\02-批次管理.py",
+    "开工",
+    "--guide",
+    "00-文档编制作业指南",
+    "--route-row",
+    "其他",
+    "--profile",
+    "doc-authoring",
+    "--batch",
+    "B-03",
+    "--task-root",
+    ".ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/状态损坏",
+    "--output",
+    "产出文档.md"
+  ],
+  "退出码": 2,
+  "stdout": "批次占用登记损坏：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\状态损坏\\批次状态.json（Expecting ',' delimiter: line 1 column 203 (char 202)）；开工停步，占用登记保持原样\n",
+  "stderr": "",
+  "耗时s": 0.793,
+  "读数": {
+    "退出码": 2,
+    "STDOUT": "批次占用登记损坏：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\状态损坏\\批次状态.json（Expecting ',' delimiter: line 1 column 203 (char 202)）；开工停步，占用登记保持原样",
+    "批次状态前SHA256": "0a171501154662e985f2e7f7a80e40291a7032541024dff2686ef85439da47f9",
+    "批次状态后SHA256": "0a171501154662e985f2e7f7a80e40291a7032541024dff2686ef85439da47f9",
+    "占用登记保持原样": true,
+    "state_corrupt留痕": [
+      {
+        "error": "Expecting ',' delimiter: line 1 column 203 (char 202)",
+        "event": "state_corrupt",
+        "hash": "64ee5d51fe0c49fa",
+        "prev": "genesis",
+        "run_id": "20261230T093406-34026f",
+        "ts": "2026-12-30 09:34"
+      }
+    ],
+    "开工后新增文件": [
+      "开关台账.jsonl"
+    ],
+    "占用.json该任务根条目数": 1,
+    "占用.json该任务根条目": [
+      {
+        "doc": "产出文档.md",
+        "session": "会话甲",
+        "batch": "B-03"
+      }
+    ],
+    "该文档活写者数": 0,
+    "同一文档同一时间写者数": 1,
+    "跨文档串档处数": 0,
+    "异常默认放行次数": 0
+  },
+  "人工核对": [
+    "命令原文：python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-03 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/状态损坏 --output 产出文档.md",
+    "退出码 2；STDOUT：批次占用登记损坏：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\状态损坏\\批次状态.json（Expecting ',' delimiter: line 1 column 203 (char 202)）；开工停步，占用登记保持原样",
+    "批次状态.json SHA-256 前=0a171501154662e9 后=0a171501154662e9 字节一致=True",
+    "开关台账 state_corrupt 记录 1 条：[{\"error\": \"Expecting ',' delimiter: line 1 column 203 (char 202)\", \"event\": \"state_corrupt\", \"hash\": \"64ee5d51fe0c49fa\", \"prev\": \"genesis\", \"run_id\": \"20261230T093406-34026f\", \"ts\": \"2026-12-30 09:34\"}]",
+    "占用.json 该任务根条目 1 条（写者会话 会话甲 批次 B-03），未新增本会话写者，串档 0 处"
+  ],
+  "判定": "通过",
+  "备注": ""
+}

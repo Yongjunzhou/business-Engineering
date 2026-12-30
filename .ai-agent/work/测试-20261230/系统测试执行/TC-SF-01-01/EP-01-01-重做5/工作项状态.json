@@ -1,0 +1,26 @@
+{
+  "work_items": {
+    "EP0101R5-1": {
+      "work_item": "EP0101R5-1",
+      "document": ".ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md",
+      "mode": "编制型",
+      "batch": "EP0101R5",
+      "status": "released",
+      "author_session": "aa8b500f-3827-41d2-a662-c82689863b38",
+      "source_session": "aa8b500f-3827-41d2-a662-c82689863b38",
+      "execution_session": "aa8b500f-3827-41d2-a662-c82689863b38",
+      "focus": false,
+      "created_at": "2026-12-30 17:39:26",
+      "segment_auth": null,
+      "events": [
+        {
+          "event": "open",
+          "mode": "编制型",
+          "session": "aa8b500f-3827-41d2-a662-c82689863b38",
+          "ts": "2026-12-30 17:39:26"
+        }
+      ]
+    }
+  },
+  "focus": ""
+}

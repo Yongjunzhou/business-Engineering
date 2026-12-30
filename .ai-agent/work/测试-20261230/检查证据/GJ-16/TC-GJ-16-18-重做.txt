@@ -1,0 +1,15 @@
+测试输入：命中态阶段产出与判据参数（样例-重做/任务根/步骤-命中/：产出文档.md 为空文件、路由卡缺审查预告栏）
+实际命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py" 总跑 ".ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/任务根/步骤-命中" --mode strict
+退出码：1
+---STDOUT---
+== 五查总跑 ==
+步 步骤-命中  未过  FAIL 3 / WARN 0
+  [FAIL] 齐查 empty_output：本步正式产出为空：产出文档.md
+  [FAIL] 异查 missing_read_events：取证事件.jsonl 本步无读事件；读迹与 read_id 不可核
+  [FAIL] 齐查 missing_review_notice：路由卡缺审查栏（5.8）（5.8）
+批次合计：1 步，FAIL 3，WARN 0
+---STDERR---
+（空）
+检查回执：任务根 五查运行台账.jsonl 新增一行，run_id 20261230T093134-739b4c、exit 1、steps.步骤-命中 fail 3 pass false。
+读数：退出码 1 有命中或拦截；步骤判未过，按未通过停在当前步骤。
+结论：通过。与期望相符。

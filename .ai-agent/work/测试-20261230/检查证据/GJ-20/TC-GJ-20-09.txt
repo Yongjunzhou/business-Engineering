@@ -1,0 +1,11 @@
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; hits=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例/任务根-完整', '文档登记', document='报告', step='4.2'); n=len(hits); out=[t.locate(r) for r in hits]; print(n, out)
+退出码：0
+---STDOUT---
+1 ['文档登记.jsonl:1']
+
+---STDERR---
+
+
+
+【判定记录】
+命令退出码 0，输出「1 ['文档登记.jsonl:1']」：文档登记类按文档=报告、步骤=4.2 命中 1 条，定位 文档登记.jsonl:1，带文件路径与行号；文档登记记录存 document=报告.md、version=v1.0、step=4.2，按文档、阶段（步骤号首位 4）、步骤三级索引存放。与期望一致。

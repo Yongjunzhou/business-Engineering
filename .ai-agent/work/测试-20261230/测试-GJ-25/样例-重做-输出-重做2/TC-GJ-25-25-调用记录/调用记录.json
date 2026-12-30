@@ -1,0 +1,9 @@
+{
+  "用例编号": "TC-GJ-25-25",
+  "调用时限": "2026-12-30T09:49:52",
+  "调用命令": "python C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-25 部署升级流程与环境登记/02-部署升级.py\" 部署 --src .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做/工具源 --dst .ai-agent/work/测试-20261230/测试-GJ-25/目标工程-缺引擎",
+  "构件根临时状态": "02-部署升级引擎.py 临时改名为 02-部署升级引擎.py.重做临时改名",
+  "退出码": 1,
+  "判定": "接口缺失：按未通过处理，停在部署入口，由工具维护者修复后重试",
+  "错误摘录": "Traceback (most recent call last):\r\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-25 部署升级流程与环境登记\\02-部署升级.py\", line 22, in <module>\r\n    _spec.loader.exec_module(_引擎)\r\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^\r\n  File \"<frozen importlib._bootstrap_external>\", line 755, in exec_module\r\n  File \"<frozen importlib._bootstrap_external>\", line 892, in get_code\r\n  File \"<frozen importlib._bootstrap_external>\", line 950, in get_data\r\nFileNotFoundError: [Errno 2] No such file or directory: 'E:\\\\mywork\\\\business-engineering\\\\00-文档编制工具-pro\\\\08-构件生成\\\\20-构件\\\\GJ-25 部署升级流程与环境登记\\\\02-部署升级引擎.py'"
+}

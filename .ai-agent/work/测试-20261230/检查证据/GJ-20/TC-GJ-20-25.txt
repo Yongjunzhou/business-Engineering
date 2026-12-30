@@ -1,0 +1,38 @@
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例/任务根-完整', '运行台账'); print(rows)
+退出码：0
+---STDOUT---
+[{'batch': 'B-GJ20-01', 'event': 'check', 'hash': 'dbf22864b32cc54a', 'nonce': 'n-01', 'prev': 'genesis', 'role': '五查', 'step': '4.2', 'ts': '2026-12-29 09:05:00', '_file': '五查运行台账.jsonl', '_line': 1, '_class': '运行台账'}, {'event': 'issue_fix', 'hash': 'cae1b35c9800cef1', 'prev': 'dbf22864b32cc54a', 'step': '4.2', 'ts': '2026-12-29 09:08:00', '受理编号': 'SL-20261229-01', '处置原因': '列数漏写', '处置结果': '已改正并复核通过', '排查记录': '定位到 4.2 节表2 第3行', '问题描述': '样例问题：表格列数与表头不符', '_file': '五查运行台账.jsonl', '_line': 2, '_class': '运行台账'}, {'hash': '547623bef994e845', 'prev': 'genesis', '事项': 'GJ-20 样例运行', '操作角色': '测试执行人员', '时刻': '2026-12-29T09:00:00', '结果': '通过', '记录编号': 'GC-20', '_file': '构件生成运行台账.jsonl', '_line': 1, '_class': '运行台账'}]
+
+---STDERR---
+
+
+命令2：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例/变异-运行', '运行台账'); print('变异样例条数', len(rows), [(r['_file'], r['_line'], r.get('event')) for r in rows]); print('verify 运行台账:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例/变异-运行','运行台账'))
+退出码：0
+---STDOUT---
+变异样例条数 3 [('五查运行台账.jsonl', 1, 'check'), ('五查运行台账.jsonl', 2, 'issue_fix'), ('构件生成运行台账.jsonl', 1, None)]
+verify 运行台账: [('五查运行台账.jsonl', 2, 'hash'), ('构件生成运行台账.jsonl', 1, 'hash')]
+
+---STDERR---
+
+
+命令3：python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例/变异-运行
+退出码：0
+---STDOUT---
+任务根：变异-运行（02-台账结构.md 第 3 节必备字段核对）
+构件生成运行台账.jsonl 行 1：缺必备字段 操作角色
+字段核对完毕
+
+---STDERR---
+
+
+命令4：python -c import json; p=r'.ai-agent/work/测试-20261230/测试-GJ-20/样例/变异-运行/五查运行台账.jsonl'; recs=[json.loads(l) for l in open(p,encoding='utf-8') if l.strip()]; r=recs[1]; need=['受理编号','问题描述','排查记录','处置原因','处置结果']; print('五查运行台账.jsonl 行2 问题处置栏缺项：',[k for k in need if not str(r.get(k) or '').strip()])
+退出码：0
+---STDOUT---
+五查运行台账.jsonl 行2 问题处置栏缺项： ['受理编号']
+
+---STDERR---
+
+
+
+【判定记录】
+命令1（原输入）退出码 0，输出运行台账 3 条（每条带 _file/_line；行 2 为排查记录、处置记录与问题记录，含受理编号 SL-20261229-01、处置原因、处置结果）。变异样例 变异-运行：命令2 输出 3 条仍可读；不一致与缺项明细：verify(变异-运行,'运行台账') 返回 [('五查运行台账.jsonl', 2, 'hash'), ('构件生成运行台账.jsonl', 1, 'hash')]；字段核对列出 构件生成运行台账.jsonl 行 1 缺必备字段 操作角色；问题处置栏核对列出 五查运行台账.jsonl 行 2 缺 受理编号。变异样例按未通过处理并列出缺项（操作角色、受理编号）与不一致（哈希不符）明细。与期望一致。

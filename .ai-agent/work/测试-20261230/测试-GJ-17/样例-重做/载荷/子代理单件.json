@@ -1,0 +1,8 @@
+{
+ "tool_name": "Agent",
+ "session_id": "sess-test-gj17-01-rd",
+ "cwd": "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-17/样例-重做",
+ "tool_input": {
+  "prompt": "模式: 单件\n目标: E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-17/样例-重做/被审件.md\n回执: E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-17/样例-重做/步骤/通过态/审查回执/C1-R1-审查回执.md\n任务: 用户指令 10-实现之测试 第1步 JZ-05\n独立: 是"
+ }
+}

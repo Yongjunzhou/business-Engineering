@@ -1,0 +1,15 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-17 独立审查子代理提示与规程/08-审查抽检.py 台账核对 --task-root .ai-agent/work/测试-20261230/测试-GJ-17 --step-dir .ai-agent/work/测试-20261230/测试-GJ-17/样例/步骤/通过态
+退出码：0
+---STDOUT---
+[PASS] 回执发现已入台账：通过态
+
+---STDERR---
+
+
+人工核对读数：
+1. 命令退出码 0，输出「[PASS] 回执发现已入台账：通过态」。
+2. 审查台账文件：.ai-agent/work/测试-20261230/测试-GJ-17/审查台账.jsonl，内容两行：
+{"event": "review", "hash": "0d1cdf256883e89f", "must_fix": 0, "prev": "genesis", "receipt": "步骤/通过态/审查回执/C1-R1-审查回执.md", "receipt_fp": "3f5a9c21", "round": 1, "route": "C1", "run_id": "20261230T084327-f498dd", "step": "通过态", "ts": "2026-12-30 10:00:00"}
+{"event": "review", "hash": "a8706dc5dec6613f", "must_fix": 1, "prev": "0d1cdf256883e89f", "receipt": "步骤/缺回执/审查回执/C1-R1-审查回执.md", "receipt_fp": "3f5a9c21", "round": 1, "route": "C1", "run_id": "20261230T084327-4daab2", "step": "缺回执", "ts": "2026-12-30 10:01:00"}
+
+3. 诊断：08-审查抽检引擎.py 台账核对调 GJ-36 检测补位.ledger_findings_problems；该函数第 389 行以 glob("*-审核回执.md") 取回执，本样例按 61 命名为 C1-R1-审查回执.md，回执表为空，函数直接返回空表（通过为 vacuously）。引擎 stdout 未打印台账路径、轮次与路次；台账记录含 route C1、round 1 与 receipt 路径（见上两行）。

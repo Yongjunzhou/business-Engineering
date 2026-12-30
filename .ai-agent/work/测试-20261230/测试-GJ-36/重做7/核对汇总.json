@@ -1,0 +1,17 @@
+{
+ "facade_total": 69,
+ "facade_exact": 69,
+ "facade_bad": [],
+ "module_rows": 209,
+ "module_internal_rows": 4,
+ "all_rows_six_cols": true,
+ "bad_cell_rows": [],
+ "module_bad": [],
+ "module_missing": [],
+ "actual_pairs": 209,
+ "listed_equals_actual": true,
+ "unlisted_pairs": 0,
+ "listed_not_actual": 0,
+ "coverage_pair_pct": 100.0,
+ "cap_rows": 17
+}

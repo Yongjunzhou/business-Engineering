@@ -1,0 +1,21 @@
+用例编号：TC-GJ-35-06
+依据编号：DF-122
+用例类别：反例
+用例名称：双远端哈希不符不报成功
+测试输入：`<样例根>/记录/单端不符样例/`，一端远端提交哈希与本地不符
+
+【人工核对读数】
+01 §1 第 3 步载「两个远端提交哈希一致方过，一端不符即停」=True；01 §4 载推送失败或一端远端哈希不符处置句=True
+单端不符样例 推送结果.json：local=3f2a1b0；remotes={'origin': '3f2a1b0', 'gitee': '9c8d7e6'}；equal=False；success_reported=False
+交付过程记录：步骤 3 推送双远端停步（gitee 9c8d7e6 与本地 3f2a1b0 不符），不报成功；步骤 4 未进入
+【同场景实跑（GJ-21 发布代理 推送核对，一端不符）】
+命令：python "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-21 发布打包与推送核对程序\10-发布代理.py" 推送核对 --local 3f2a1b0 --remote origin=3f2a1b0 --remote gitee=9c8d7e6
+退出码：1（耗时 0.343 秒）
+---STDOUT---
+{"ok": false, "code": "remote_mismatch", "local": "3f2a1b0", "remotes": {"origin": "3f2a1b0", "gitee": "9c8d7e6"}}
+读数：命令退出码 1，ok=false，code=remote_mismatch，不报成功
+交付件双远端不同哈希端数：已发布版本样例（发布记录样例）不同哈希 0 端（一致 2 端）；单端不符样例为停步拦截，未成为已发布版本
+
+【判定记录】
+与期望一致：两个远端哈希一致方过，一端不符即停；停在推送双远端步不报成功，修复或回退上一版并留记录；双远端不同哈希端数 0 端。判定通过。
+结论：通过

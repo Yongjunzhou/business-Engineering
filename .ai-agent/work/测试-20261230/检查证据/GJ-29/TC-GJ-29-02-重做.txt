@@ -1,0 +1,21 @@
+用例编号：TC-GJ-29-02
+依据编号：DF-65
+用例类别：反例
+用例名称：受控根外登记被拦
+测试输入：`<样例根>/公开/材料乙.txt` 在受控根外
+
+【期望结果】
+退出码 1，输出存放位置不在受控根内，停步并留处置记录；敏感材料保管件受控位置存放率：100%
+
+【实际命令与退出码】
+命令1（受控根外登记材料乙）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-02 --name 材料乙 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/公开/材料乙.txt --scope CL-02 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:37｜退出码：1
+  ---STDOUT---
+  {"ok": false, "code": "uncontrolled_location", "error": "存放位置不在受控根内"}
+  ---STDERR---
+  
+
+【判定记录】
+命令退出码 1，输出 {"ok": false, "code": "uncontrolled_location", "error": "存放位置不在受控根内"}；登记单未写入 CL-02（仍 1 条）；敏感材料处置记录.jsonl 增 1 条 event=dispose、code=uncontrolled_location、detail=非受控位置：…/样例-重做/公开/材料乙.txt；登记单现存 1 条在受控根内，受控位置存放率 1/1=100%；相符
+
+结论：通过

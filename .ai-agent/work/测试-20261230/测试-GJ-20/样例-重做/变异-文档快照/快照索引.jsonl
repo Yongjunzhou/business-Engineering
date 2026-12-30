@@ -1,0 +1,2 @@
+{"document": "报告.md", "event": "snapshot", "fp": "snap0001", "hash": "30ecdc1e9c223155", "prev": "genesis", "ts": "2026-12-29 08:55:00"}
+{"document": "4.2/报告-4.2.md", "event": "snapshot", "fp": "dddddddd", "hash": "d03b5498367341d0", "prev": "30ecdc1e9c223155", "snapshot": "快照/报告-4.2-v1.0.md", "ts": "2026-12-29 09:12:00"}

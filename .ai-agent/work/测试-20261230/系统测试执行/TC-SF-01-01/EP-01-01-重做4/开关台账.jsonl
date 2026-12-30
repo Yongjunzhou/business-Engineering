@@ -1,0 +1,1 @@
+{"batch": "EP0101R4", "confirmer": "试行确认人", "documents_removed": 1, "event": "release", "hash": "4dfc40e58949a0f0", "prev": "genesis", "reason": "收工检查调用旧模型 3.0 五查误报提示词块不符，停批待修", "run_id": "20261230T171548-eb5135", "session": "79fc663b-2b3d-499d-b8bc-5f0872699f30", "ts": "2026-12-30 17:15:48"}

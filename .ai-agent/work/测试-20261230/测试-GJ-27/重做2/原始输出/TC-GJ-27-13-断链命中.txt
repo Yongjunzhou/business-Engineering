@@ -1,0 +1,8 @@
+命令：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-27 退役归档流程与档案索引/02-退役归档.py 断链核对 --names 旧件.md --scan-root e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\样例-重做2\断链
+退出码：1
+耗时秒：0.1544
+--- stdout ---
+{"ok": false, "命中": ["引用方.md 引 旧件.md"]}
+
+--- stderr ---
+

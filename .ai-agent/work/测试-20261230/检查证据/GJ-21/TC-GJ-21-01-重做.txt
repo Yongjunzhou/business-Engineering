@@ -1,0 +1,13 @@
+测试输入：`<样例根>/任务根-五步齐/`，含发布包目录与 `包清单.json`、发布回执 publish 行、提交历史 commit 行、commit_no 行与 push_check 等价行；`<样例根>/发布包/` 含 `包清单.json`
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py" 流程核对 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-五步齐 --document .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-五步齐/产出/终稿.md --package .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/发布包
+退出码：0
+---STDOUT---
+{"ok": true, "steps": [{"step": "发布打包", "ok": true}, {"step": "发布记录", "ok": true}, {"step": "版本提交", "ok": true}, {"step": "提交号补记", "ok": true}, {"step": "推送核对", "ok": true}], "missing_step": "", "skip": 0}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 五步逐项 ok=true；missing_step 空；skip=0
+- 发布步骤数：5 步（发布打包、发布记录、版本提交、提交号补记、推送核对）；每步产出 1 项；跳步 0 次
+结论：与期望结果相符

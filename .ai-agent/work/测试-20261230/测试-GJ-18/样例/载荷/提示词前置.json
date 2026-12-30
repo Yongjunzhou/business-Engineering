@@ -1,0 +1,6 @@
+{
+  "session_id": "test-gj18-owner",
+  "cwd": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例\\任务根-缺清单",
+  "prompt": "请按作业指南核对本步产出",
+  "hook_event_name": "UserPromptSubmit"
+}

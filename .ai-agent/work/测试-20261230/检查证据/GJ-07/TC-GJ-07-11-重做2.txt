@@ -1,0 +1,39 @@
+用例：TC-GJ-07-11（IF-37，正例，渲染件经公共底座调用）【重做2】
+测试输入：`<构件根>/` 的脚本文件与 GJ-36 公共底座组件接口清单
+核对方式：人工核对（重做读数.py 11），读 步骤卡渲染.py、步骤卡生成.py、入口渲染.py 与 提示词模型.py 的导入处与调用处，对照 GJ-36 公共底座组件接口清单（01-公共底座组件接口清单.md，v1.1，2026-12-30 09:19，204 行）。
+背景：源构件 2026-12-30 09:38 改版，步骤卡渲染.py available_profiles 改用 path_of("params.root")，步骤卡生成.py 三个常量改走 path_of("design.guide"/"steplist.general"/"excerpts.dir")。
+
+一、构件四脚本导入与调用读数
+1. 步骤卡渲染.py（188 行）：L22 from 路径登记 import path_of；L38 path_of("params.root")（available_profiles 内调用）；L57 函数内 from 脚本底座 import Ledger，L66 Ledger(...).append(rec)。公共底座接口 2 个：path_of、Ledger。
+2. 步骤卡生成.py（215 行）：L23 from 路径登记 import path_of；L24 path_of("design.guide")、L25 path_of("steplist.general")、L26 path_of("excerpts.dir")；公共底座接口 1 个：path_of（L36 的 sha8 为本地定义，非底座接口）。
+3. 入口渲染.py（119 行）：L20 from 脚本底座 import read_progress, read_text, sha8；调用处 sha8 L52、read_progress L61、read_text L69/L109。
+4. 提示词模型.py（979 行）：L24-27 from 脚本底座 import atomic_write_text, find_entry_file, manifest_path_for_binding, parse_tables, read_text, run_checks, sha8；L28 import 判据摘录；L29 from 路径登记 import path_of, rel_path；L871 延迟 from 脚本底座 import step_list_dir。调用处与上一版同（atomic_write_text L161/183/234/268/308；find_entry_file L488；manifest_path_for_binding L862；parse_tables L589/607；read_text L587；run_checks L936；sha8 L728/745；path_of L615/875；rel_path L333；判据摘录.manual_catalog_records L326 与 default_guide_rel L721/735/872；step_list_dir L876）。
+5. 四模块 importlib 导入实测均成功。公共底座门面、规则集视图、命令分发（run_command）在四脚本中 0 命中；GJ-07 无命令入口脚本，命令分发 0 处。
+
+二、与 GJ-36 接口清单逐项对照
+A. 一致项（引用清单 14 行 + 新增两处 path_of 调用点以外全部一致）：
+  清单 L116 Ledger｜脚本底座.py｜GJ-07/步骤卡渲染.py ↔ L57、L66 一致
+  清单 L117 atomic_write_text｜GJ-07/提示词模型.py ↔ 一致
+  清单 L122 parse_tables｜GJ-07/提示词模型.py ↔ 一致
+  清单 L125 read_progress｜GJ-07/入口渲染.py ↔ 一致
+  清单 L126 find_entry_file｜GJ-07/提示词模型.py ↔ 一致
+  清单 L127 manifest_path_for_binding｜GJ-07/提示词模型.py ↔ 一致
+  清单 L128 run_checks｜GJ-07/提示词模型.py ↔ 一致
+  清单 L129 step_list_dir｜GJ-07/提示词模型.py ↔ 一致
+  清单 L130 read_text｜GJ-07/入口渲染.py；GJ-07/提示词模型.py ↔ 一致
+  清单 L131 sha8｜GJ-07/入口渲染.py；GJ-07/提示词模型.py ↔ 一致
+  清单 L132 path_of｜路径登记.py｜调用点列「GJ-07/提示词模型.py；GJ-08/02-批次管理引擎.py；…；GJ-18/07-首动作锁.py 等」——其中 GJ-07/提示词模型.py 与实况一致
+  清单 L133 rel_path｜GJ-07/提示词模型.py ↔ 一致
+  清单 L148 default_guide_rel｜GJ-07/提示词模型.py ↔ 一致
+  清单 L149 manual_catalog_records｜GJ-07/提示词模型.py ↔ 一致
+  清单第 3 节 68 个门面接口调用点无 GJ-07；第 2 节第 15 行规则集视图与第 17 行门面调用构件未列 GJ-07；清单未多列 GJ-07 调用点。
+B. 不一致项（不符合 1 项）：
+  - 步骤卡渲染.py 新增调用 路径登记.py 的 path_of（L22 导入、L38 path_of("params.root")），清单 L132 path_of 调用点未列 GJ-07/步骤卡渲染.py；
+  - 步骤卡生成.py 新增调用 路径登记.py 的 path_of（L23 导入、L24-26 三处 path_of 调用），清单 L132 path_of 调用点未列 GJ-07/步骤卡生成.py（该文件不在清单任何一行）；
+  - 清单 L132 虽以「等」结尾，但清单说明写「调用点覆盖前四批构件与本批各构件，逐条按代码调用点核对」，两处新调用点未登记，构件调用点与清单不一致。
+
+判定：期望「公共底座按组件接口清单提供能力；命令分发在命令入口脚本运行开始时触发一次，按命令映射把子命令调入对应实现模块并返回其退出码；构件调用点与清单一致」。实际：四脚本经公共底座（路径登记、脚本底座、判据摘录）取能力且导入成功；命令分发按实况 0 处且清单未列；但步骤卡渲染.py 与 步骤卡生成.py 两处新增 path_of 调用点未入 GJ-36 接口清单 L132，构件调用点与清单不一致。
+
+差异：GJ-36 接口清单 path_of 调用点漏列 GJ-07/步骤卡渲染.py 与 GJ-07/步骤卡生成.py 两处；其余调用点一致。
+
+结论：不通过（不符合项 1 项）：停在 TC-GJ-07-11。

@@ -1,0 +1,24 @@
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例/任务根-完整', '审查台账', {'event': 'review', 'step': '4.2', 'receipt_fp': 'abc12345', 'ts': '2026-12-29 10:00:00'})
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令2：python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对.py tc05 77685890
+退出码：0
+---STDOUT---
+审查台账.jsonl 行数： 3
+前两条 sha8： 77685890 期望（追加前两条 sha8）： 77685890
+verify(任务根-完整, 审查台账)： []
+行 1: event=review step=4.2 receipt_fp=r1a00001 prev=genesis hash=f9f7e284bb3a1099
+行 2: event=review step=4.2 receipt_fp=r1b00002 prev=f9f7e284bb3a1099 hash=49e1c22b11ffc792
+行 3: event=review step=4.2 receipt_fp=abc12345 prev=49e1c22b11ffc792 hash=60f3d8b24ade0cfb
+定位： ['审查台账.jsonl:1', '审查台账.jsonl:2', '审查台账.jsonl:3']
+
+---STDERR---
+
+
+
+【判定记录】
+命令退出码 0，追加成功。追加前 审查台账.jsonl 2 行、前两条 sha8 77685890；追加后 3 行，第 3 行 receipt_fp=abc12345，prev=49e1c22b11ffc792（等于第 2 行 hash），hash=60f3d8b24ade0cfb；verify(任务根-完整, 审查台账) 返回 [] 链完整；前两条 sha8 仍为 77685890，旧记录未变；locate 定位到 审查台账.jsonl:1、:2、:3（文件路径与行段）。中断导致进度或证据丢失数 0 项。与期望一致。

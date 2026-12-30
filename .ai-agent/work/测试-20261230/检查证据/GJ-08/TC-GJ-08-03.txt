@@ -1,0 +1,10 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-03 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例/状态损坏 --output 产出文档.md
+退出码：2
+---STDOUT---
+指南不存在：E:\mywork\business-engineering\00-文档编制作业指南
+
+---STDERR---
+
+
+人工核对：开工命令执行前后 状态损坏/批次状态.json 字节数 225，SHA-256 2b9cd57ac12b5a7bc8de9edca5f0aec017466fcd12e25226d70fdc0973be6494，内容保持原样（损坏的 JSON 未被改写）；任务根目录文件：['入口文件.md', '工作项状态.json', '批次状态.json', '清单']。
+读数：批次状态.json 原文：{"active": true, "batch": "B-03", "owner": {"session_id": "会话甲", "pid": 0, "started_at": "2026-12-30 09:00"}, "task_root": "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例/状态损坏"

@@ -1,0 +1,96 @@
+{
+  "work_items": {
+    "B-08-1": {
+      "work_item": "B-08-1",
+      "document": "产出文档.md",
+      "mode": "编制型",
+      "batch": "B-08",
+      "status": "released",
+      "author_session": "会话甲",
+      "source_session": "会话甲",
+      "execution_session": "会话子",
+      "focus": false,
+      "created_at": "2026-12-30 09:00:00",
+      "segment_auth": null,
+      "events": [
+        {
+          "event": "open",
+          "mode": "编制型",
+          "session": "会话甲",
+          "ts": "2026-12-30 09:00:00"
+        },
+        {
+          "event": "handoff",
+          "session": "会话乙",
+          "confirmer": "张工",
+          "reason": "第1次跨会话接手",
+          "ts": "2026-12-30 08:50:09"
+        },
+        {
+          "event": "handoff",
+          "session": "会话丙",
+          "confirmer": "张工",
+          "reason": "第2次跨会话接手",
+          "ts": "2026-12-30 08:50:09"
+        },
+        {
+          "event": "handoff",
+          "session": "会话丁",
+          "confirmer": "张工",
+          "reason": "第3次跨会话接手",
+          "ts": "2026-12-30 08:50:10"
+        },
+        {
+          "event": "handoff",
+          "session": "会话戊",
+          "confirmer": "张工",
+          "reason": "第4次跨会话接手",
+          "ts": "2026-12-30 08:50:10"
+        },
+        {
+          "event": "handoff",
+          "session": "会话己",
+          "confirmer": "张工",
+          "reason": "第5次跨会话接手",
+          "ts": "2026-12-30 08:50:10"
+        },
+        {
+          "event": "handoff",
+          "session": "会话庚",
+          "confirmer": "张工",
+          "reason": "第6次跨会话接手",
+          "ts": "2026-12-30 08:50:10"
+        },
+        {
+          "event": "handoff",
+          "session": "会话辛",
+          "confirmer": "张工",
+          "reason": "第7次跨会话接手",
+          "ts": "2026-12-30 08:50:10"
+        },
+        {
+          "event": "handoff",
+          "session": "会话壬",
+          "confirmer": "张工",
+          "reason": "第8次跨会话接手",
+          "ts": "2026-12-30 08:50:11"
+        },
+        {
+          "event": "handoff",
+          "session": "会话癸",
+          "confirmer": "张工",
+          "reason": "第9次跨会话接手",
+          "ts": "2026-12-30 08:50:11"
+        },
+        {
+          "event": "handoff",
+          "session": "会话子",
+          "confirmer": "张工",
+          "reason": "第10次跨会话接手",
+          "ts": "2026-12-30 08:50:11"
+        }
+      ]
+    }
+  },
+  "focus": ""
+}

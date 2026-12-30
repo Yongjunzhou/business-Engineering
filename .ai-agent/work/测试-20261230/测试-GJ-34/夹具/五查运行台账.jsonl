@@ -1,0 +1,1 @@
+{"event": "run", "step": "1.1", "run_id": "fixture", "command": "fixture", "exit": 0, "role": "writer", "ts": "2026-12-30 09:48:19", "steps": {"1.1": {"pass": true}}}

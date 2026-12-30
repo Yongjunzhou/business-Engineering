@@ -1,0 +1,25 @@
+用例编号：TC-GJ-20-14
+依据编号：IF-17
+用例类别：正例
+用例名称：查询命中给路径行段
+测试输入：查询要求四项文档、阶段、步骤、条目；`.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整/`
+
+【实际命令与退出码】
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; hits=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', document='报告', stage='4', step='4.2', item='review'); out=[t.locate(r) for r in hits]; print(out)
+退出码：0
+---STDOUT---
+['审查台账.jsonl:1', '审查台账.jsonl:2']
+---STDERR---
+
+
+命令2：python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc14
+退出码：0
+---STDOUT---
+四项限定命中： ['审查台账.jsonl:1 class=基于语义的规则复核 route=A round=1', '审查台账.jsonl:2 class=基于脚本的规则复核 route=B round=1']
+四项为空命中条数： 3
+---STDERR---
+
+
+【判定记录】
+命令1 退出码 0，输出 ['审查台账.jsonl:1', '审查台账.jsonl:2']（四项限定 document=报告、stage=4、step=4.2、item=review 命中 2 条，第 3 条 TC-GJ-20-05 追加记录无 document 字段故不命中），命中记录给出文件路径与行段，带 class/route/round；命令2 补充核对：四项全空时 index_records 返回 3 条，不作限制。未返回无据结论。与期望一致，判定通过。
+结论：通过

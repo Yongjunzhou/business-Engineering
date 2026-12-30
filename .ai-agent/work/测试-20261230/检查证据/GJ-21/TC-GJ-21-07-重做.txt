@@ -1,0 +1,14 @@
+测试输入：`<样例根>/发布包-哈希不符/`，包清单 hash 与当前正文实际哈希不符
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py" 包格式 校验 --package .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/发布包-哈希不符 --min-version 1
+退出码：2
+---STDOUT---
+{"ok": false, "code": "hash_mismatch", "error": "哈希不符：清单 deadbeef，实际 277a8325"}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 输出 code=hash_mismatch；error=哈希不符：清单 deadbeef，实际 277a8325
+- 包清单 hash=deadbeef；当前正文.md 实际 SHA-256 前八位=277a8325
+- 输出 ok=false，不提交不报成功
+结论：与期望结果相符

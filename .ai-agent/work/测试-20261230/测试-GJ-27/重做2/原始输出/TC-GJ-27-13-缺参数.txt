@@ -1,0 +1,10 @@
+命令：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-27 退役归档流程与档案索引/02-退役归档.py 退役 --archive-dir e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\重做2\异常-缺参数
+退出码：2
+耗时秒：0.1546
+--- stdout ---
+
+--- stderr ---
+usage: 02-退役归档.py 退役 [-h] --files FILES --archive-dir ARCHIVE_DIR
+                     [--active-list ACTIVE_LIST] [--scan-root SCAN_ROOT]
+02-退役归档.py 退役: error: the following arguments are required: --files
+

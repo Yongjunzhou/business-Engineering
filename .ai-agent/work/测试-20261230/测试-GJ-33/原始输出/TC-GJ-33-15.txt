@@ -1,0 +1,8 @@
+用例：TC-GJ-33-15
+命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-33 集成与接口核对程序/02-集成核对.py" 接收 --manifest .ai-agent/work/测试-20261230/测试-GJ-33/样例-重做/缺清单.json --layer JZ-01
+退出码：2
+耗时秒：0.260
+标准输出：
+{"ok": false, "code": "manifest", "error": "构件清单不存在：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-33\\样例-重做\\缺清单.json", "层节点编号": "JZ-01"}
+标准错误：
+

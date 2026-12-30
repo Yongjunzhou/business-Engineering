@@ -1,0 +1,57 @@
+用例编号：TC-GJ-29-13
+依据编号：DF-96
+用例类别：正例
+用例名称：异常逐项停步留记录
+测试输入：六类异常样例各 1 份：缺字段、位置不可达、非受控位置、无授权访问、公开仓库命中、登记单为空
+
+【期望结果】
+六类逐项被拦，放行 0；处置记录带 code 与明细；敏感材料保管件异常拦截率：100%；敏感材料保管件异常默认放行次数：0 次
+
+【实际命令与退出码】
+命令1（异常1 缺字段）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记-异常/敏感材料登记.json --id CL-03 --name 材料丙 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/材料甲.txt --scope  --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:41｜退出码：2
+  ---STDOUT---
+  {"ok": false, "code": "missing_field", "error": "登记字段缺：授权范围"}
+  ---STDERR---
+  
+命令2（异常2 位置不可达）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记-异常/敏感材料登记.json --id CL-04 --name 材料丁 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/不存在/材料丁.txt --scope CL-04 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:41｜退出码：1
+  ---STDOUT---
+  {"ok": false, "code": "location_unreachable", "error": "存放位置不可达：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-29\\样例-重做\\不存在\\材料丁.txt"}
+  ---STDERR---
+  
+命令3（异常3 非受控位置）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记-异常/敏感材料登记.json --id CL-02 --name 材料乙 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/公开/材料乙.txt --scope CL-02 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:41｜退出码：1
+  ---STDOUT---
+  {"ok": false, "code": "uncontrolled_location", "error": "存放位置不在受控根内"}
+  ---STDERR---
+  
+命令4（setup 登记 CL-01）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记-异常/敏感材料登记.json --id CL-01 --name 材料甲 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/材料甲.txt --scope CL-01 --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:41｜退出码：0
+  ---STDOUT---
+  {"ok": true, "材料编号": "CL-01", "受控存放": true}
+  ---STDERR---
+  
+命令5（异常4 无授权访问）：python "<构件根>/02-敏感材料.py" 访问 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记-异常/敏感材料登记.json --id CL-01 --requester 李四 --auth-ledger-dir .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/授权台账过期 --auth-id SQ-02
+  启动 2026-12-30T09:44:42｜退出码：1
+  ---STDOUT---
+  {"ok": false, "code": "unauthorized_access", "error": "无有效授权，拒访问"}
+  ---STDERR---
+  
+命令6（异常5 公开仓库命中）：python "<构件根>/02-敏感材料.py" 核对 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记-异常/敏感材料登记.json --repo .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/公开仓库
+  启动 2026-12-30T09:44:42｜退出码：1
+  ---STDOUT---
+  {"ok": false, "code": "public_repo_hit", "命中": ["发布文档-含甲.md 命中 材料甲"]}
+  ---STDERR---
+  
+命令7（异常6 登记单为空）：python "<构件根>/02-敏感材料.py" 核对 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记-异常/空登记单.json --repo .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/干净仓库
+  启动 2026-12-30T09:44:42｜退出码：1
+  ---STDOUT---
+  {"ok": false, "code": "empty_registry", "error": "登记单为空，拒判无残留"}
+  ---STDERR---
+  
+
+【判定记录】
+六类异常样例依次运行：缺字段退 2、位置不可达退 1、非受控位置退 1、无授权访问退 1、公开仓库命中退 1、登记单为空退 1，六项均被拦，放行 0；登记-异常/敏感材料处置记录.jsonl 6 条 event=dispose，code 依次 missing_field、location_unreachable、uncontrolled_location、unauthorized_access、public_repo_hit、empty_registry，每条带 code、detail、ts；异常拦截率 6/6=100%，异常默认放行 0 次；相符
+
+结论：通过

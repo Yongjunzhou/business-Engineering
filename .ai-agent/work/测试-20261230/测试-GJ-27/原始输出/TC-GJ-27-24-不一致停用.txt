@@ -1,0 +1,8 @@
+命令：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-27 退役归档流程与档案索引/02-退役归档.py 停用 --archive-dir e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\停用档案-确认登记-变异-不一致 --work-root e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\样例-重做\任务根-空 --data-dir e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\样例-重做\数据 --entry e:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-27 退役归档流程与档案索引\02-退役归档.py
+退出码：0
+耗时秒：0.2827
+--- stdout ---
+{"ok": true, "索引条数": 1, "步骤": ["核对在编", "处置批次", "归档数据", "停用入口", "保留查询"]}
+
+--- stderr ---
+

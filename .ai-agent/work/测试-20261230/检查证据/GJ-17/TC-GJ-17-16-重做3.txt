@@ -1,0 +1,9 @@
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/04-子代理闸.py" < ".ai-agent/work/测试-20261230/测试-GJ-17/样例-重做/载荷/子代理拆分-缺路.json"
+退出码：2
+---STDOUT---
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "子代理闸未过：\n- 路次 9 不在拆分单内"}}
+---STDERR---
+
+
+人工核对读数：输出 PreToolUse deny JSON，permissionDecision 为 deny（拦截决定），理由列 路次 9 不在拆分单内（未派原因），停在子代理闸。
+结论：与期望结果相符。

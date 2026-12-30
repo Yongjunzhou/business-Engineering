@@ -1,0 +1,8 @@
+命令：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-27 退役归档流程与档案索引/02-退役归档.py 退役 --files e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\样例-重做2\缺失\旧件无.md --archive-dir e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\重做2\档案-缺失 --scan-root e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\样例-重做2\缺失
+退出码：1
+耗时秒：0.1418
+--- stdout ---
+{"ok": false, "step": "清退归档", "detail": "清退文件不在：e:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-27\\样例-重做2\\缺失\\旧件无.md"}
+
+--- stderr ---
+

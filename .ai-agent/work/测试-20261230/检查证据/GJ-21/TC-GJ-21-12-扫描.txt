@@ -1,0 +1,1 @@
+{"ok": true, "root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例\\仓库\\干净样例", "hit": 0}

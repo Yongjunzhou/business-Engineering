@@ -1,0 +1,26 @@
+用例编号：TC-GJ-20-16
+依据编号：IF-18
+用例类别：正例
+用例名称：授权按受理编号入账
+测试输入：授权申请、裁定与权限登记；`.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整/` 的授权事件台账
+
+【实际命令与退出码】
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '授权事件台账'); print(rows)
+退出码：0
+---STDOUT---
+[{'answer': '不同意，需补数据', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'veto', 'hash': 'a4f4d06e8c7aae12', 'kind': 'gate', 'nonce': 'nc-0001', 'note': '按意见修改后再签', 'padding_count': 0, 'prev': 'genesis', 'review_opinion': '补数据', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '10-否决登记.md', 'template_fp': 'tpl00001', 'ts': '2026-12-29 09:20:00', '_file': '确认事件.jsonl', '_line': 1, '_class': '授权事件台账'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'grant', 'hash': '9e01b61b42758096', 'kind': 'exemption', 'nonce': 'nc-0002', 'note': '授权登记', 'padding_count': 0, 'prev': 'a4f4d06e8c7aae12', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': '', 'template': '人签件-授权.md', 'template_fp': 'tpl00002', 'ts': '2026-12-29 09:21:00', '事项': '发布豁免', '受理编号': 'SQ-20261229-01', '授权范围': '4.2 节发布', '日期': '2026-12-29', '期限': '2026-12-29', '申请人': '李主笔', '确认人': '张确认', '裁定': '同意', '_file': '确认事件.jsonl', '_line': 2, '_class': '授权事件台账'}, {'answer': '同意', 'artifact': '报告-4.2.md', 'artifact_fp': 'dddddddd', 'artifact_wfp': '11112222', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'fa6aeb9aa7dcd9ed', 'kind': 'gate', 'nonce': 'nc-0003', 'note': '修改后确认通过', 'padding_count': 0, 'prev': '9e01b61b42758096', 'review_opinion': '无异议', 'segment': 'SA-0001', 'source': '对话框', 'step': '4.2', 'stop_id': 'S-4.2', 'template': '人签件-4.2.md', 'template_fp': 'tpl00003', 'ts': '2026-12-29 09:25:00', '_file': '确认事件.jsonl', '_line': 3, '_class': '授权事件台账'}, {'answer': '同意', 'artifact': '报告-4.3.md', 'artifact_fp': 'ffffffff', 'artifact_wfp': '33334444', 'confirmer': '张确认', 'document': '报告.md', 'event': 'confirm', 'hash': 'a0361a0009e8ec30', 'kind': 'gate', 'nonce': 'nc-0004', 'note': '4.3 确认通过', 'padding_count': 0, 'prev': 'fa6aeb9aa7dcd9ed', 'review_opinion': '无异议', 'segment': 'SA-0002', 'source': '对话框', 'step': '4.3', 'stop_id': 'S-4.3', 'template': '人签件-4.3.md', 'template_fp': 'tpl00004', 'ts': '2026-12-29 09:55:00', '_file': '确认事件.jsonl', '_line': 4, '_class': '授权事件台账'}, {'answer': '不同意，需补数据', 'confirmer': '张确认', 'event': 'stop_veto', 'evidence': 'nc-0001', 'hash': '5d3dc6299b13932a', 'prev': 'genesis', 'round': 1, 'round_no': 1, 'step': '4.2', 'stop_id': 'S-4.2', 'ts': '2026-12-29 09:20:00', 'work_item': 'WI-001', '_file': '停点台账.jsonl', '_line': 1, '_class': '授权事件台账'}, {'confirmer': '张确认', 'event': 'stop_sign', 'hash': 'c8ffe0e7250748be', 'prev': '5d3dc6299b13932a', 'round': 2, 'step': '4.2', 'stop_id': 'S-4.2', 'ts': '2026-12-29 09:25:00', 'work_item': 'WI-001', '_file': '停点台账.jsonl', '_line': 2, '_class': '授权事件台账'}, {'confirmer': '张确认', 'event': 'stop_sign', 'hash': '15a2360f79c01079', 'prev': 'c8ffe0e7250748be', 'round': 1, 'step': '4.3', 'stop_id': 'S-4.3', 'ts': '2026-12-29 09:55:00', 'work_item': 'WI-001', '_file': '停点台账.jsonl', '_line': 3, '_class': '授权事件台账'}, {'card_id': 'RC-001', 'event': 'issue', 'hash': 'fa249edc6ce9c916', 'prev': 'genesis', 'reason': '段超长', 'rule': '01-11', 'step': '4.2', 'ts': '2026-12-29 09:06:00', '_file': '红牌台账.jsonl', '_line': 1, '_class': '授权事件台账'}, {'card_id': 'RC-001', 'event': 'close', 'hash': '5988e11dbea7d21e', 'prev': 'fa249edc6ce9c916', 'step': '4.2', 'ts': '2026-12-29 09:09:00', '_file': '红牌台账.jsonl', '_line': 2, '_class': '授权事件台账'}]
+---STDERR---
+
+
+命令2：python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc16
+退出码：0
+---STDOUT---
+授权事件台账条数： 9 带_file与_line： 9
+按文件： {'确认事件.jsonl': 4, '停点台账.jsonl': 3, '红牌台账.jsonl': 2}
+受理编号记录： [(2, 'SQ-20261229-01', '张确认')]
+---STDERR---
+
+
+【判定记录】
+命令1 退出码 0，输出授权事件台账 9 条（确认事件.jsonl 4、停点台账.jsonl 3、红牌台账.jsonl 2），每条带 _file 与 _line；命令2 补充核对：9 条均带 _file 与 _line；确认事件.jsonl 行 2 授权记录（event=grant）受理编号 SQ-20261229-01、确认人 张确认实名。授权按受理编号入账，确认人为实名，未实名 0 条，未实名不得放行。与期望一致，判定通过。
+结论：通过

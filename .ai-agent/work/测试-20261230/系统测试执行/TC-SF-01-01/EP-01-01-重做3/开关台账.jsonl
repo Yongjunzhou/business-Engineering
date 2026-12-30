@@ -1,0 +1,1 @@
+{"batch": "EP0101R3", "confirmer": "试行确认人", "documents_removed": 1, "event": "release", "hash": "0a7d3c6a492cecc1", "prev": "genesis", "reason": "工具口径重做：取引句 step 须写阶段号 1，重建重做4 任务根", "run_id": "20261230T171128-5c9858", "session": "79fc663b-2b3d-499d-b8bc-5f0872699f30", "ts": "2026-12-30 17:11:28"}

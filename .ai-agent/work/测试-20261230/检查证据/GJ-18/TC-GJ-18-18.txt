@@ -1,0 +1,18 @@
+命令1：python .ai-agent/work/测试-20261230/测试-GJ-18/样例/副本/01-写入前查.py
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\副本\01-写入前查.py", line 29, in <module>
+    from _钩子共用 import (  # noqa: E402
+    ...<2 lines>...
+    )
+ModuleNotFoundError: No module named '_钩子共用'
+
+
+
+读数：
+  副本目录 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\副本 中脚本件：['00-会话启动.py', '01-写入前查.py', '02-写入后查.py', '03-收工检查.py', '04-子代理闸.py', '05-子代理收工.py', '06-提示词前置.py', '07-首动作锁.py', '08-工具前置.py']；_钩子共用.py 存在=False（已移走）。
+  源构件目录 _钩子共用.py 仍在=True（未改动源构件）。
+  运行结果：traceback 报 ModuleNotFoundError: No module named '_钩子共用'，退出码 1（非零），按 IF-37「接口缺失、参数不符、调用报错或退出码非 0 一律按未通过处理」判未通过、停在当前步骤。用例通过。

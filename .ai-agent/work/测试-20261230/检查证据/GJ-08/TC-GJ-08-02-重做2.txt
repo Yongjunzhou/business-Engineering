@@ -1,0 +1,25 @@
+用例编号：TC-GJ-08-02
+用例名称：同文档并发写入被拒绝
+依据编号：DF-18
+用例类别：反例
+测试输入：`<样例根>/占用中/`，会话甲已占用同一文档，会话乙以批次 B-02 对同一文档开工
+期望结果：退出码 2；已有写者时拒绝并发写入并留记录；开工与批次管理件并发写入拒绝率：100%；开工与批次管理件同一文档同时出现两个写者次数：0 次
+操作命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-02 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中 --output 产出文档.md
+退出码：2
+命令耗时（秒）：0.943
+---STDOUT---
+任务根或文档已被占用：
+  - 任务根已有活动批次｜会话 会话甲｜批次 B-99｜步 1
+  - 文档 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例-重做\占用中\产出文档.md 已由会话 会话甲（批次 B-99）占用
+要接管，加 --takeover --confirmer <名> --reason <由>；先跑 批次管理 查看。
+
+---STDERR---
+
+人工核对与读数：
+- 命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-02 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/占用中 --output 产出文档.md
+- 退出码 2；STDOUT：任务根或文档已被占用： |   - 任务根已有活动批次｜会话 会话甲｜批次 B-99｜步 1 |   - 文档 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例-重做\占用中\产出文档.md 已由会话 会话甲（批次 B-99）占用 | 要接管，加 --takeover --confirmer <名> --reason <由>；先跑 批次管理 查看。
+- 开关台账 reject_write 记录 1 条（batch=B-02，conflicts=["任务根已有活动批次｜会话 会话甲｜批次 B-99｜步 1", "文档 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\占用中\\产出文档.md 已由会话 会话甲（批次 B-99）占用"]）
+- 占用中 批次状态未变=True（active=True owner=会话甲 batch=B-99）；文档活写者 1 个（会话 会话甲 批次 B-99）
+数据明细（重做结果 json 摘要）：
+{"退出码": 2, "STDOUT": "任务根或文档已被占用：\n  - 任务根已有活动批次｜会话 会话甲｜批次 B-99｜步 1\n  - 文档 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\占用中\\产出文档.md 已由会话 会话甲（批次 B-99）占用\n要接管，加 --takeover --confirmer <名> --reason <由>；先跑 批次管理 查看。", "reject_write记录": [{"batch": "B-02", "conflicts": ["任务根已有活动批次｜会话 会话甲｜批次 B-99｜步 1", "文档 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\占用中\\产出文档.md 已由会话 会话甲（批次 B-99）占用"], "event": "reject_write", "hash": "3c92449ba153252c", "prev": "genesis", "run_id": "20261230T164119-8a66ac", "session": "79fc663b-2b3d-499d-b8bc-5f0872699f30", "ts": "2026-12-30 16:41"}], "占用中批次状态未变": true, "批次状态": {"active": true, "batch": "B-99"}, "owner": "会话甲", "文档活写者": [{"session": "会话甲", "batch": "B-99"}], "同一文档同一时间写者数": 1, "同时出现两个写者次数": 0, "并发写入拒绝率": "1/1=100%"}
+判定：通过

@@ -1,0 +1,53 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py 发卡 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例/恢复演练 --batch B-01 --work-item B-01-1
+退出码：2
+---STDOUT---
+按工作项发卡但找不到冻结清单
+
+---STDERR---
+
+
+命令2：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py 发卡 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例/恢复演练 --batch B-01 --work-item B-01-1
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-08 开工与批次管理程序\02-批次管理.py", line 22, in <module>
+    sys.exit(run_command("批次管理", Path(__file__).resolve().parents[3]))
+             ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-36 公共底座程序\命令分发.py", line 115, in run_command
+    return _run_impl(tool, str(entry.get("impl") or ""), args)
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-36 公共底座程序\命令分发.py", line 68, in _run_impl
+    rc = fn(list(args)) if req else fn()
+                                    ~~^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-08 开工与批次管理程序\02-批次管理引擎.py", line 1480, in main
+    return dispatch_main("用法：02-批次管理.py <子命令> [参数...]", table, argv, __file__)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-36 公共底座程序\脚本底座.py", line 113, in dispatch_main
+    return run_argv(fn, rest, default_argv0)
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-36 公共底座程序\脚本底座.py", line 83, in run_argv
+    return fn()
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-08 开工与批次管理程序\02-批次管理引擎.py", line 1063, in _main_发卡
+    card_text = card_header(args, step, focus, nonce, now, segment,
+                            stop_info(step), str(old_state.get("grade") or ""),
+                            task_root, str(old_state.get("model_version") or ""),
+                            profile=prof,
+                            policy_version=str(old_state.get("quality_policy_version") or ""))
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-08 开工与批次管理程序\02-批次管理引擎.py", line 785, in card_header
+    return render_step_card(
+        step, focus, nonce, now, grade, args.batch,
+    ...<3 lines>...
+        views=规则集视图.step_views(str(args.step)),
+        policy_version=policy_version)
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-07 步骤卡与提示渲染件\步骤卡渲染.py", line 48, in render_step_card
+    p = card_path(sid)
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-07 步骤卡与提示渲染件\步骤卡渲染.py", line 32, in card_path
+    raise FileNotFoundError(f"缺步骤卡：{step_id}；按 IF-02 停在当前步骤并列出缺项清单")
+FileNotFoundError: 缺步骤卡：1；按 IF-02 停在当前步骤并列出缺项清单
+
+
+
+人工核对：
+命令1（注入故障：批次状态.json 的 manifest 指向不存在的 清单/清单-缺失.json）：退出码 2，输出「按工作项发卡但找不到冻结清单」；执行后任务根文件仍为 入口文件.md、工作项状态.json、批次状态.json、步骤进度.json、清单/，未生成 路由卡.md 或步目录；步骤进度.json（21 字节）原样保留。
+故障排除：仅把 批次状态.json 的 manifest 改回 清单/执行清单.json（即仓库 GJ-05 00-作业指南 03-通用步骤表 的副本，步号 1 至 7），其余文件未动；命令2（重跑 发卡）退出码 1，STDERR 为 Traceback：FileNotFoundError: 缺步骤卡：1；按 IF-02 停在当前步骤并列出缺项清单（GJ-07 步骤卡索引 46 张卡号为 1-1 至 7-4，无卡号 1 至 7）。
+读数：异常恢复成功 0/1=0%；默认拦截未放行（失败两次均非 0 且未发卡）；进度与证据未丢失。

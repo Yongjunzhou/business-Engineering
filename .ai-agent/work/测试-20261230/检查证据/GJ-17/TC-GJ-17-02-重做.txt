@@ -1,0 +1,8 @@
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/04-子代理闸.py" < ".ai-agent/work/测试-20261230/测试-GJ-17/样例-重做/载荷/子代理独立否.json"
+退出码：2
+---STDOUT---
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "子代理闸未过：\n- 单件缺独立声明或声明为否：独立: 是"}}
+---STDERR---
+
+人工核对读数：01-独立审查子代理规程.md:13 载只读被审件与依据、不授文件写入与提交权限、作者同会话审查次数为 0 次。
+结论：与期望结果相符。

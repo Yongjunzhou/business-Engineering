@@ -1,0 +1,60 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件/步骤卡渲染.py
+退出码：2
+---STDOUT---
+用法：python 步骤卡渲染.py <步骤编号> [--grade <等级>] [--batch <批次>]
+
+---STDERR---
+
+
+命令2：python -B -c import sys; sys.path.insert(0, r'00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件'); import 步骤卡渲染 as r; r.render_step_card_v2(step_id='1-1')
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0, r'00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件'); import 步骤卡渲染 as r; r.render_step_card_v2(step_id='1-1')
+                                                                                                                                 ^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module '步骤卡渲染' has no attribute 'render_step_card_v2'. Did you mean: 'render_step_card'?
+
+
+命令3：python -B -c import sys; sys.path.insert(0, r'00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件'); import 步骤卡渲染 as r; r.render_step_card(step_id='1-1', nonexistent_arg=1)
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0, r'00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件'); import 步骤卡渲染 as r; r.render_step_card(step_id='1-1', nonexistent_arg=1)
+                                                                                                                                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: render_step_card() got an unexpected keyword argument 'nonexistent_arg'
+
+
+命令4：python -B -c import sys; sys.path.insert(0, r'00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件'); import 步骤卡渲染 as r; r.render_step_card(step_id='')
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0, r'00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件'); import 步骤卡渲染 as r; r.render_step_card(step_id='')
+                                                                                                                                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件\步骤卡渲染.py", line 47, in render_step_card
+    raise ValueError("缺步骤编号；按 IF-01 停在入口并列出可用入口")
+ValueError: 缺步骤编号；按 IF-01 停在入口并列出可用入口
+
+
+
+
+用例：TC-GJ-07-12（IF-37，反例，接口调用报错按未通过）
+测试输入：样例根/接口缺失/请求说明.md，调用参数缺失或接口名不符的步骤卡渲染调用。
+实际读数（见上方命令）：
+  - 命令1 缺参数（不给步骤编号运行 步骤卡渲染.py）：退出码 2，标准输出一行用法「用法：python 步骤卡渲染.py <步骤编号> [--grade <等级>] [--batch <批次>]」；未输出步骤卡。
+  - 命令2 接口名不符（render_step_card_v2(step_id='1-1')）：退出码 1，标准错误 AttributeError: module '步骤卡渲染' has no attribute 'render_step_card_v2'；未输出步骤卡。
+  - 命令3 参数名不符（render_step_card(step_id='1-1', nonexistent_arg=1)）：退出码 1，标准错误 TypeError: render_step_card() got an unexpected keyword argument 'nonexistent_arg'；未输出步骤卡。
+  - 命令4 空步骤编号（render_step_card(step_id='')）：退出码 1，ValueError: 缺步骤编号；按 IF-01 停在入口并列出可用入口（运行信息无步骤卡输出）。
+  - 四次调用后样例根/接口缺失/ 文件清单：[('请求说明.md', 380)]；新增运行台账或调用记录文件 0 个。
+  - GJ-07 四份脚本检索 运行台账/调用记录/Ledger 写入均为 0 处（无运行台账或调用记录写入逻辑）。
+
+差异：期望「接口缺失、参数不符、调用报错或退出码非 0 一律按未通过处理，停在当前步骤，由调用构件工具维护者修复后重试，留运行台账或调用记录」。四次调用退出码均非 0、按未通过处理且未出卡（满足）；但报错文案除空步骤编号外为用法提示与 Python 原生异常，未写停在当前步骤与由调用构件工具维护者修复后重试；调用后未见运行台账或调用记录（新增 0 个，脚本内亦无写入逻辑）。
+结论：不通过（不符合项 1 项）：停在 TC-GJ-07-12。

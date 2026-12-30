@@ -1,0 +1,16 @@
+测试输入：`<样例根>/任务根-发布/`；活动工作项 W-01、发布回执在册、提交白名单含终稿
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/17-提交文档引擎.py" 提交 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-发布 --work-item W-01 --document .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-发布/产出/终稿.md --message 提交终稿 --whole
+退出码：0
+---STDOUT---
+已提交 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-21\样例-重做\任务根-发布\产出\终稿.md 基 a833c29f 新 a833c29f（whole）；快照 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-21\样例-重做\任务根-发布\快照\终稿-a833c29f.md
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 提交历史.jsonl 行：events=['commit_begin', 'commit']；commit 行数=1；commit 行 document/新哈希/message=[('E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例-重做\\任务根-发布\\产出\\终稿.md', 'a833c29f', '提交终稿')]
+- 文档登记.jsonl 登记行数=1；登记行=[('E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例-重做\\任务根-发布\\产出\\终稿.md', 'a833c29f', 'W-01')]
+- 快照索引.jsonl 快照行数=1；快照行=[('E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例-重做\\任务根-发布\\产出\\终稿.md', 'a833c29f', 'a833c29f')]
+- 工作项 W-01 提交完成；批次状态 active=True（提交完成后方可释放批次，本步不自动释放）
+- 输入：批次占用状态、文档编号与提交状态；输出：提交完成，批次保持占用待释放
+结论：提交历史 commit 行、文档登记登记行、快照索引快照行均在册，与期望结果相符

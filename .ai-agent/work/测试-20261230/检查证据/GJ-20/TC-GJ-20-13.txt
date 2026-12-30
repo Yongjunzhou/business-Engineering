@@ -1,0 +1,11 @@
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('文件指纹登记'); print(a, b)
+退出码：0
+---STDOUT---
+['文档登记.jsonl', '提交历史.jsonl'] ['发布回执.jsonl']
+
+---STDERR---
+
+
+
+【判定记录】
+命令退出码 0，输出 ['文档登记.jsonl', '提交历史.jsonl'] ['发布回执.jsonl']：文档登记类承载 文档登记.jsonl 与提交分册 提交历史.jsonl，文件指纹登记类承载 发布回执.jsonl，与 02-台账结构.md 第 1 节映射一致；发布回执.jsonl 归文件指纹登记、文档登记.jsonl 归文档登记。与期望一致。

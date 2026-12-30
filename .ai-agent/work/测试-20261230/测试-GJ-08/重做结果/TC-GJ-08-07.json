@@ -1,0 +1,82 @@
+{
+  "用例编号": "TC-GJ-08-07",
+  "命令": "python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-04 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/断点 --output 产出文档.md",
+  "raw_cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-08 开工与批次管理程序\\02-批次管理.py",
+    "开工",
+    "--guide",
+    "00-文档编制作业指南",
+    "--route-row",
+    "其他",
+    "--profile",
+    "doc-authoring",
+    "--batch",
+    "B-04",
+    "--task-root",
+    ".ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/断点",
+    "--output",
+    "产出文档.md"
+  ],
+  "退出码": 0,
+  "stdout": "模板骨架 3 件已写：研读记录.md、生成说明.md、原料与承重句.md\n已开工：B-04；工作项 B-04-2（编制型）\n预算与范围 可用时间：本轮测试会话；可验证步数：7 步；质量上限：良好\n首步 2 原料选取\n路由卡 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\断点\\2\\路由卡.md\nnonce faf996d7\n",
+  "stderr": "",
+  "耗时s": 1.389,
+  "读数": {
+    "退出码": 0,
+    "STDOUT": "模板骨架 3 件已写：研读记录.md、生成说明.md、原料与承重句.md\n已开工：B-04；工作项 B-04-2（编制型）\n预算与范围 可用时间：本轮测试会话；可验证步数：7 步；质量上限：良好\n首步 2 原料选取\n路由卡 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\断点\\2\\路由卡.md\nnonce faf996d7",
+    "开工后批次状态": {
+      "active": true,
+      "batch": "B-04",
+      "current_step": "2",
+      "work_item": "B-04-2"
+    },
+    "步骤进度": {
+      "steps": {
+        "1": {
+          "status": "passed",
+          "at": "2026-12-30T08:10:00",
+          "batch": "B-04",
+          "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\断点\\1",
+          "run_id": "20261230T081000-aaaa11"
+        },
+        "2": {
+          "status": "current",
+          "at": "2026-12-30T16:42:02",
+          "batch": "B-04",
+          "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\断点\\2"
+        }
+      }
+    },
+    "断点记录四项": [
+      "已做步骤",
+      "下一件",
+      "证据路径",
+      "核对基线"
+    ],
+    "断点记录原样": true,
+    "已做步骤1记录": {
+      "status": "passed",
+      "at": "2026-12-30T08:10:00",
+      "batch": "B-04",
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\断点\\1",
+      "run_id": "20261230T081000-aaaa11"
+    },
+    "已做步骤1重做(进度变动或产出改写)": 0,
+    "首步": "2",
+    "步1产出指纹一致": true,
+    "收尾释放": {
+      "rc": 0,
+      "stdout": "已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\断点；清文档占用 1 条"
+    }
+  },
+  "人工核对": [
+    "命令原文：python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-04 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/断点 --output 产出文档.md",
+    "退出码 0；STDOUT 首行：模板骨架 3 件已写：研读记录.md、生成说明.md、原料与承重句.md",
+    "开工前：步骤进度 steps['1'] status=passed run_id=20261230T081000-aaaa11；断点记录四项=['已做步骤', '下一件', '证据路径', '核对基线']",
+    "开工后：批次状态 current_step=2 work_item=B-04-2 batch=B-04 active=True；首步 2（未从第 1 步重做）",
+    "步骤进度：步1记录原样=True，步2 status=current；断点记录四项保留=['已做步骤', '下一件', '证据路径', '核对基线']（原样=True）；步1产出指纹未变=True"
+  ],
+  "判定": "通过",
+  "备注": ""
+}

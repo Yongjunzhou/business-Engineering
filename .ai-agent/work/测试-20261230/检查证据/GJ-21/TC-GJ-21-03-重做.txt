@@ -1,0 +1,15 @@
+测试输入：`<样例根>/暂存缺件/`，暂存目录缺 D-1 流程文档
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py" 发布链 --step 4.2 --stage-dir .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/暂存缺件 --task-root .ai-agent/work/测试-20261230/测试-GJ-21 --publisher 林明 --version-no v1.0
+退出码：2
+---STDOUT---
+{"ok": false, "code": "missing_stage_file", "error": "发布链不发半套：缺 D-1-2"}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 输出 code=missing_stage_file；error=发布链不发半套：缺 D-1-2
+- 暂存缺件目录 D-1 文件：无
+- 命令退出后 取证事件.jsonl=False；发布回执.jsonl=False；提交历史.jsonl=False
+- 发布链不发半套并报所缺阶段件；0 步发出，跳步 0 次
+结论：与期望结果相符

@@ -1,0 +1,51 @@
+命令1：python .ai-agent/work/测试-20261230/测试-GJ-18/辅助-重做.py 台账快照 .ai-agent/work/.运行态/子代理台账.jsonl .ai-agent/work/测试-20261230/测试-GJ-18/TC15-台账前.json
+退出码：0
+---STDOUT---
+台账：.ai-agent\work\.运行态\子代理台账.jsonl
+
+行数：213
+
+
+---STDERR---
+
+
+命令2：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/04-子代理闸.py"   （标准输入重定向自 .ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/子代理闸-有效.json）
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令3：python .ai-agent/work/测试-20261230/测试-GJ-18/辅助-重做.py 台账快照 .ai-agent/work/.运行态/子代理台账.jsonl .ai-agent/work/测试-20261230/测试-GJ-18/TC15-台账后.json
+退出码：0
+---STDOUT---
+台账：.ai-agent\work\.运行态\子代理台账.jsonl
+
+行数：214
+
+
+---STDERR---
+
+
+命令4：python .ai-agent/work/测试-20261230/测试-GJ-18/辅助-重做.py 台账比 .ai-agent/work/测试-20261230/测试-GJ-18/TC15-台账前.json .ai-agent/work/测试-20261230/测试-GJ-18/TC15-台账后.json TC-GJ-18-15
+退出码：0
+---STDOUT---
+台账：.ai-agent\work\.运行态\子代理台账.jsonl
+
+行数：213 → 214（新增 1 行）
+
+  新增行 1：{"event": "start", "hash": "d7c891e9cb59afe4", "independent": "", "mode": "拆分", "output": "回执", "prev": "f136cde32851db5c", "prompt_hash": "73a333e71f3309a1", "receipt": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例-重做\\子代理任务根\\回执-路1.md", "review_class": "", "round": "", "route": "1", "run_id": "20261230T093517-e00a41", "session": "test-gj18-subagent", "target": "", "task": "用户指令 GJ-18 构件用例 TC-GJ-18-15", "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例-重做\\子代理任务根", "ts": "2026-12-30 09:35:17"}  [命中关键词：TC-GJ-18-15]
+
+含关键词「TC-GJ-18-15」的现台账行数：3
+
+
+---STDERR---
+
+【TC-GJ-18-15 读数】
+测试输入：`<样例根>/载荷/子代理闸-有效.json`，tool_name 为 Agent，prompt 含拆分头「模式: 拆分」「拆分单: 样例-重做/拆分单-样例.md」「路次: 1」「回执: 样例-重做/子代理任务根/回执-路1.md」「任务根: 样例-重做/子代理任务根」「任务: 用户指令 GJ-18 构件用例 TC-GJ-18-15」「产出: 回执」；拆分单列路次 1、2，每路三条检查项。
+实际命令与读数（命令 1-5 见上）：
+  命令2（被测）：04-子代理闸.py < 子代理闸-有效.json，退出码 0，无输出，放行。
+  子代理台账比对（命令 1、4、5）：实际落点 .ai-agent/work/.运行态/子代理台账.jsonl（按 批次共用.ledger_path，任务根在仓内时落仓根 .运行态；61 测试输入栏写 `<作业根>/子代理台账.jsonl`）；行数 213 → 214，新增 1 行：event=start，mode=拆分，route=1，task=用户指令 GJ-18 构件用例 TC-GJ-18-15，receipt=...\样例-重做\子代理任务根\回执-路1.md，task_root=...\样例-重做\子代理任务根，session=test-gj18-subagent，ts=2026-12-30 09:35:17。命令4 至命令5 之间无其他新增行。
+  缺路或回执不全按未派处置见 TC-GJ-18-16。
+比对：期望「退出码 0 放行；子代理台账记录一条；缺路或回执不全时按未派处置」。实际退出码 0、子代理台账新增 1 条 start 记录，与期望一致。
+结论：通过。

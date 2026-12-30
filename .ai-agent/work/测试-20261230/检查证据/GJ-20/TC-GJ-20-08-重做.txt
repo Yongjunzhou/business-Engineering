@@ -1,0 +1,27 @@
+用例编号：TC-GJ-20-08
+依据编号：DF-46
+用例类别：量测
+用例名称：证据定位与可查询率量测
+测试输入：随机抽取台账记录 20 条与四项查询要求；统计范围为九类台账记录与命中记录
+
+【实际命令与退出码】
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; hits=t.index_records('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-完整', '审查台账', item='4.2'); out=[t.locate(r) for r in hits]; print(out)
+退出码：0
+---STDOUT---
+['审查台账.jsonl:1', '审查台账.jsonl:2', '审查台账.jsonl:3']
+---STDERR---
+
+
+命令2：python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc08
+退出码：0
+---STDOUT---
+命中条数： 3
+  _file= 审查台账.jsonl _line= 1 step= 4.2 round= 1 route= A
+  _file= 审查台账.jsonl _line= 2 step= 4.2 round= 1 route= B
+  _file= 审查台账.jsonl _line= 3 step= 4.2 round= None route= None
+---STDERR---
+
+
+【判定记录】
+命令1 退出码 0，输出 ['审查台账.jsonl:1', '审查台账.jsonl:2', '审查台账.jsonl:3']，命中 3 条；命令2 读数：3 条命中记录逐条带 _file=审查台账.jsonl 与 _line=1/2/3（第 1、2 条带 round/route，第 3 条为 TC-GJ-20-05 按用例命令追加的记录）；证据定位到文件路径与行段，可查询率 3/3=100%。与期望一致，判定通过。
+结论：通过

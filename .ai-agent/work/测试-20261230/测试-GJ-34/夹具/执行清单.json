@@ -1,0 +1,23 @@
+{
+  "kind": "执行清单",
+  "confirmed_by": "夹具",
+  "steps": [
+    {
+      "id": "1.1",
+      "name": "写",
+      "action": "写",
+      "inputs": [
+        "规则.md:1-2"
+      ],
+      "outputs": [
+        "产出1.md"
+      ],
+      "work_dir": "1.1",
+      "monitor": "关",
+      "split": "按特征",
+      "gate": [
+        "python -c \"import sys; sys.exit(0)\""
+      ]
+    }
+  ]
+}

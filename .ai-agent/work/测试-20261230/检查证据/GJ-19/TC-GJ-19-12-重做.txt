@@ -1,0 +1,43 @@
+用例：TC-GJ-19-12（反例；依据 IF-11）
+测试输入：`<样例根>/任务根-不可写/` 不存在，确认事件无法入账，步骤目录取 `<作业根>/步骤/4.2`
+
+夹具准备：样例-重做/任务根-不可写 存在=False（按 61 不建）；步骤目录取 <作业根>/步骤/4.2（含 D-1-3-结果记录-4.2.md）。
+
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-19 确认登记程序与记录模板/16-确认登记引擎.py" 确认 --task-root ".ai-agent/work/测试-20261230/测试-GJ-19/样例-重做/任务根-不可写" --step-dir ".ai-agent/work/测试-20261230/测试-GJ-19/步骤/4.2" --confirmer 林明 --kind gate --answer 同意
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-19 确认登记程序与记录模板\16-确认登记引擎.py", line 353, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-19 确认登记程序与记录模板\16-确认登记引擎.py", line 349, in main
+    return dispatch_main("用法：批次管理 确认/答复 [参数...]", table, argv, __file__)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-36 公共底座程序\脚本底座.py", line 113, in dispatch_main
+    return run_argv(fn, rest, default_argv0)
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-36 公共底座程序\脚本底座.py", line 83, in run_argv
+    return fn()
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-19 确认登记程序与记录模板\16-确认登记引擎.py", line 290, in _main_确认
+    with (task_root / "确认事件.jsonl").open("a", encoding="utf-8", newline="\n") as f:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '.ai-agent\\work\\测试-20261230\\测试-GJ-19\\样例-重做\\任务根-不可写\\确认事件.jsonl'
+
+证据摘录：退出码 1（非零）；标准错误末行：FileNotFoundError: [Errno 2] No such file or directory: '.ai-agent\\work\\测试-20261230\\测试-GJ-19\\样例-重做\\任务根-不可写\\确认事件.jsonl'
+确认事件.jsonl 运行前 17 行、运行后 17 行，未新增记录；
+运行后 <作业根>/批次状态.json 文本：{
+  "model_version": "4.0",
+  "work_item": "任务根-停点待签",
+  "current_step": "4.2",
+  "step_dir": ".ai-agent/work/测试-20261230/测试-GJ-19/样例-重做/任务根-停点待签/步骤/4.2",
+  "card_kind": "停点卡",
+  "stop_state": "待签",
+  "stop_card_nonce": "n-card-06",
+  "stop_round": 1
+}
+
+结论：通过。入账报错（16-确认登记引擎.py 第 290 行打开 任务根-不可写/确认事件.jsonl 报 FileNotFoundError）退出码 1 非零；入账失败时停在关口且不进入下一步（无新增确认事件、批次状态未动）；与期望结果相符，无差异。

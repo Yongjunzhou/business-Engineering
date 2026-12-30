@@ -1,0 +1,43 @@
+用例编号：TC-GJ-35-22
+依据编号：IF-37
+用例类别：反例
+用例名称：命令分发与公共底座反例
+测试输入：GJ-36 公共底座程序、组件接口清单与 GJ-21 的 `10-发布代理.py` 的缺项或不一致变异样例（删去 1 项或改写 1 处约定字段）
+
+【命令 1 原输入（GJ-21 10-发布代理.py -h）】
+命令：python "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-21 发布打包与推送核对程序\10-发布代理.py" -h
+退出码：0（耗时 0.191 秒）
+---STDOUT---
+命令「发布代理」子命令：正本、包格式、台账、发布记录、发布打包、公开仓库扫描、提交号补记、推送核对、流程核对、发布链
+用法：10-发布代理.py <子命令> [参数...]
+【变异样例 1：10-发布代理.py 删去 GJ-36 公共底座程序目录项（for _d in ()）后运行】
+命令：python E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-35\样例-重做\变异样例\10-发布代理-变异.py -h
+退出码：1（耗时 0.243 秒）
+---STDERR---
+Traceback (most recent call last):
+  File "E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-35\样例-重做\变异样例\10-发布代理-变异.py", line 19, in <module>
+    from 命令分发 import run_command  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '命令分发'
+【变异样例 2：命令映射 删去 发布代理 子命令 公开仓库扫描 1 项，按变异映射调 公开仓库扫描】
+命令：python -c "import sys, json
+sys.path.insert(0, r'E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-36 公共底座程序')
+import 命令分发
+reg = json.load(open(r'E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-35\样例-重做\变异样例\02-命令映射-变异.json', encoding='utf-8'))
+命令分发.load_registry = lambda tool_dir=None: reg
+sys.argv = ['10-发布代理.py', '公开仓库扫描', '--root', 'x', '--sensitive-list', 'y']
+raise SystemExit(命令分发.run_command('发布代理'))
+"
+退出码：2（耗时 0.214 秒）
+---STDERR---
+命令「发布代理」子命令：正本、包格式、台账、发布记录、发布打包、提交号补记、推送核对、流程核对、发布链
+用法：10-发布代理.py <子命令> [参数...]
+【人工核对读数】
+原输入：退出码 0；子命令清单 10 项：正本、包格式、台账、发布记录、发布打包、公开仓库扫描、提交号补记、推送核对、流程核对、发布链
+变异 1 明细：退出码 1；报错「ModuleNotFoundError: No module named '命令分发'」→ 缺项：GJ-36 公共底座程序目录项被删，命令分发 取不到；按 IF-37 失败处置（调用报错）判未通过
+变异 2 明细：退出码 2；缺项 1 项：公开仓库扫描；输出用法子命令 9 项
+变异 3（组件接口清单 删去 run_command 登记行 1 项）：源清单第 4 节有 run_command 登记行且调用点含 GJ-21/10-发布代理.py=True；变异清单同项在=False → 不一致明细：清单缺 run_command 接口登记行，GJ-21/10-发布代理.py 调用点无对应登记
+
+【判定记录】
+与期望一致：原输入退出码 0 并输出子命令清单；三份变异样例均按未通过处理并列出缺项或不一致明细（公共底座目录缺项、公开仓库扫描子命令缺项、run_command 接口登记行不一致）。判定通过。
+结论：通过

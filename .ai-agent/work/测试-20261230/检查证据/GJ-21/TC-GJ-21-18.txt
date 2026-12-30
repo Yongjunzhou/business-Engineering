@@ -1,0 +1,9 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py 发布记录 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例/任务根-红牌 --step 4.2 --from E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-21/样例/暂存稿.md --out E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-21/样例/任务根-红牌/产出/终稿.md --publisher 林明 --version-no v1.0
+退出码：2
+---STDOUT---
+{"ok": false, "code": "red_card", "error": "有未闭合红牌"}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：任务根-红牌/产出 文件数=0（终稿.md 未落盘，未发布正本）；发布回执.jsonl 存在=False；拦截 1/1=100%

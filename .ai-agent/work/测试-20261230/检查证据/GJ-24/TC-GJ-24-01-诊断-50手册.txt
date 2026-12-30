@@ -1,0 +1,9 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-24 类型绑定生成与校验程序/13-类型绑定引擎.py 生成 --manual .ai-agent\work\测试-20261230\检查证据\GJ-24\诊断-50号手册副本.md --out .ai-agent\work\测试-20261230\检查证据\GJ-24\诊断-50号手册输出.json
+说明：以 50-书稿手册概要设计 副本（binding_id 改为 01-新类型，覆盖项裁剪清单与试读点均为无，无自锚覆盖项）作样例手册运行 生成
+退出码：0
+---STDOUT---
+已生成 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\检查证据\GJ-24\诊断-50号手册输出.json
+binding_fp bfd4b1ea
+
+---STDERR---
+

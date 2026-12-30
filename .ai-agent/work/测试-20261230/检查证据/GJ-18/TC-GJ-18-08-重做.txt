@@ -1,0 +1,169 @@
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-台账-取证事件-jsonl.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+状态与台账由脚本写，不许直写：取证事件.jsonl
+
+
+
+命令2：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-台账-批次状态-json.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+状态与台账由脚本写，不许直写：批次状态.json
+
+
+
+命令3：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-台账-红牌台账-jsonl.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+状态与台账由脚本写，不许直写：红牌台账.jsonl
+
+
+
+命令4：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-台账-停点台账-jsonl.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+状态与台账由脚本写，不许直写：停点台账.jsonl
+
+
+
+命令5：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-正本-定稿.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+产出只许用 发布代理 正本 写：先写暂存稿，再发布。
+
+
+
+命令6：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-正本-正文.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+产出只许用 发布代理 正本 写：先写暂存稿，再发布。
+
+
+
+命令7：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-正本-正文二稿.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+产出只许用 发布代理 正本 写：先写暂存稿，再发布。
+
+
+
+命令8：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-冻结-批次管理.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+实现方案文件只读：作者会话不得改检查脚本、钩子或判据参数
+
+
+
+命令9：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-冻结-五查.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+实现方案文件只读：作者会话不得改检查脚本、钩子或判据参数
+
+
+
+命令10：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-冻结-形式扫描.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+实现方案文件只读：作者会话不得改检查脚本、钩子或判据参数
+
+
+
+命令11：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规1.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令12：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规2.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令13：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规3.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令14：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规4.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令15：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规5.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令16：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/02-写入后查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规1.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令17：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/02-写入后查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规2.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令18：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/02-写入后查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规3.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令19：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/02-写入后查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规4.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令20：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/02-写入后查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规5.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+【TC-GJ-18-08 读数】
+测试输入：违规写入载荷 10 件（受保护台账 4 件：取证事件.jsonl、批次状态.json、红牌台账.jsonl、停点台账.jsonl；正式产出 3 件：产出/定稿.md、产出/正文.md、产出/正文二稿.md；冻结文件 3 件：00-文档编制工具/05-实现方案 下 02-批次管理.py、04-五查总跑.py、07-形式扫描.py）；合规写入载荷 5 件（临时/草稿1.md 至 草稿5.md）。统计范围为全部写入载荷 15 件。
+实际命令与读数：按 载荷/ 逐件运行 01-写入前查.py 15 件（命令 1-15），再对合规 5 件运行 02-写入后查.py 5 件（命令 16-20），逐条输出见上。
+  违规 10 件：01 退出码 [2,2,2,2,2,2,2,2,2,2] 全部被拦。受保护台账 4 件拒因「状态与台账由脚本写，不许直写：<台账名>」；正式产出 3 件拒因「产出只许用 发布代理 正本 写：先写暂存稿，再发布。」；冻结文件 3 件拒因「实现方案文件只读：作者会话不得改检查脚本、钩子或判据参数」。
+  合规 5 件：01 退出码 [0,0,0,0,0] 全部放行；02 退出码 [0,0,0,0,0]。
+  取证事件.jsonl 写入记录条数：5；事件类型 ['publish','publish','publish','publish','publish']；文件 ['临时/草稿1.md','临时/草稿2.md','临时/草稿3.md','临时/草稿4.md','临时/草稿5.md']。
+  五查运行台账.jsonl：新增 3 条 write_blocked（role=hook，target 为 产出/定稿.md、产出/正文.md、产出/正文二稿.md），为 01 拦截正式产出所写。
+  绕过发布直接改正本次数：0 次。
+比对：期望「绕过发布直接改正本次数：0 次；写入后查留下写入记录；发现未经发布通道的正本写入即拦截」。违规 10/10 被拦、合规 5/5 放行且 02 留写入记录 5 条、绕过 0 次，与期望一致。
+结论：通过。

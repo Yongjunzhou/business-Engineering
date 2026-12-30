@@ -1,0 +1,8 @@
+命令：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-27 退役归档流程与档案索引/02-退役归档.py 退役 --files e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\样例-重做\退役\旧件甲.md,e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\样例-重做\退役\旧件乙.md --archive-dir e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\档案-计时 --scan-root e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\样例-重做\退役
+退出码：0
+耗时秒：0.1983
+--- stdout ---
+{"ok": true, "archived": 2, "步骤": ["清退归档", "断链核对", "交接交付物"]}
+
+--- stderr ---
+

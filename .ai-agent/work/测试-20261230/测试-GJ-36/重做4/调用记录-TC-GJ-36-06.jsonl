@@ -1,0 +1,2 @@
+{"用例": "TC-GJ-36-06", "调用接口": "公共底座.uses_quality_policy", "参数": "缺 state 且多传未知关键字 foo=1（参数不符样例）", "时刻": "2026-12-30 09:58:44", "导入": "成功", "结果": "未通过", "异常类型": "TypeError", "异常信息": "uses_quality_policy() got an unexpected keyword argument 'foo'", "退出码": 1}
+{"用例": "TC-GJ-36-06", "调用": "命令入口 10-发布代理.py 台账", "参数": "缺必需 --task-root（参数不符）", "结果": "未通过", "异常": "argparse: the following arguments are required: --task-root", "退出码": 2}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "guide": "01-表6-1.md",
+  "table": {
+    "clause": "6/表6-1",
+    "header": [
+      "序号",
+      "红线",
+      "判定",
+      "总类"
+    ]
+  },
+  "rules": [
+    {
+      "id": "RL-1",
+      "slug": "sample",
+      "name": "试样红线",
+      "kind": "红线",
+      "norm": "试样规范。",
+      "status": "已覆盖",
+      "owner": "确认人",
+      "source": {
+        "file": "01-表6-1.md",
+        "clause": "6/表6-1/1",
+        "anchor": "157e39aa"
+      },
+      "claim": {
+        "text": "试样判定",
+        "scope": [
+          "甲",
+          "乙"
+        ]
+      },
+      "enforcement": [
+        {
+          "detector": "09-收口维护引擎.py",
+          "subcommand": "",
+          "exit_code": 1,
+          "scope": [
+            "甲"
+          ]
+        }
+      ],
+      "deferral": null,
+      "samples": {
+        "positive": [
+          "p"
+        ],
+        "negative": [
+          "n"
+        ]
+      },
+      "history": []
+    }
+  ],
+  "samples_manifest": {
+    "p": "试样正样",
+    "n": "试样负样"
+  }
+}

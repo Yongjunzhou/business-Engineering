@@ -1,0 +1,53 @@
+{
+  "用例编号": "TC-GJ-08-14",
+  "命令": "python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 发卡 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/已释放 --batch B-01 --work-item B-01-1",
+  "raw_cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-08 开工与批次管理程序\\02-批次管理.py",
+    "发卡",
+    "--task-root",
+    ".ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/已释放",
+    "--batch",
+    "B-01",
+    "--work-item",
+    "B-01-1"
+  ],
+  "退出码": 2,
+  "stdout": "批次已释放或未激活；停写拦截，未授权不得继续写入或发卡\n",
+  "stderr": "",
+  "耗时s": 0.297,
+  "读数": {
+    "退出码": 2,
+    "STDOUT": "批次已释放或未激活；停写拦截，未授权不得继续写入或发卡",
+    "blocked_after_release记录": [
+      {
+        "batch": "B-01",
+        "event": "blocked_after_release",
+        "hash": "80bcee5271725412",
+        "next_action": "停批",
+        "prev": "",
+        "reason": "批次已释放后请求发卡",
+        "release": "阻断",
+        "run_id": "20261230T093807-e01bab",
+        "session": "89d12072-1fd2-478f-b07d-5332b8b62df1",
+        "ts": "2026-12-30 09:38:07",
+        "work_item": "B-01-1"
+      }
+    ],
+    "新路由卡": [],
+    "active前": false,
+    "active后": false,
+    "状态未复活": true,
+    "task_root新增文档占用": 0,
+    "停写拦截到位率": "1/1=100%",
+    "未授权继续写入次数": 0
+  },
+  "人工核对": [
+    "命令原文：python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 发卡 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/已释放 --batch B-01 --work-item B-01-1",
+    "退出码 2；STDOUT：批次已释放或未激活；停写拦截，未授权不得继续写入或发卡",
+    "发卡后 批次状态 active=False（未复活，released 仍在=True）；开关台账 blocked_after_release 行=[{\"batch\": \"B-01\", \"event\": \"blocked_after_release\", \"hash\": \"80bcee5271725412\", \"next_action\": \"停批\", \"prev\": \"\", \"reason\": \"批次已释放后请求发卡\", \"release\": \"阻断\", \"run_id\": \"20261230T093807-e01bab\", \"session\": \"89d12072-1fd2-478f-b07d-5332b8b62df1\", \"ts\": \"2026-12-30 09:38:07\", \"work_item\": \"B-01-1\"}]；生成路由卡=无；该任务根文档占用=0 条",
+    "读数：释放后未授权发卡被拦（退 2，写 blocked_after_release，release=阻断，next_action=停批）；停写拦截到位率 100%；未授权继续写入 0 次"
+  ],
+  "判定": "通过",
+  "备注": ""
+}

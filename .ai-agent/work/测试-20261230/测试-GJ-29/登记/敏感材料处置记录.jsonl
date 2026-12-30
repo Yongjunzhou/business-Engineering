@@ -1,0 +1,8 @@
+{"event": "dispose", "code": "uncontrolled_location", "detail": "非受控位置：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-29\\样例-重做\\公开\\材料乙.txt", "ts": "2026-12-30T09:44:37"}
+{"event": "dispose", "code": "missing_field", "detail": "登记字段缺：授权范围", "ts": "2026-12-30T09:44:37"}
+{"event": "dispose", "code": "unauthorized_access", "detail": "无有效授权访问：李四 取 CL-01", "ts": "2026-12-30T09:44:40"}
+{"event": "dispose", "code": "public_repo_hit", "detail": "发布文档-含甲.md 命中 材料甲", "ts": "2026-12-30T09:44:40"}
+{"event": "dispose", "code": "location_unreachable", "detail": "存放位置不可达：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-29\\样例-重做\\不存在\\材料丁.txt", "ts": "2026-12-30T09:44:43"}
+{"event": "dispose", "code": "unauthorized_access", "detail": "无有效授权访问：张三 取 CL-01", "ts": "2026-12-30T09:44:44"}
+{"event": "dispose", "code": "unauthorized_access", "detail": "无有效授权访问：张三 取 CL-01", "ts": "2026-12-30T09:44:44"}
+{"event": "dispose", "code": "public_repo_hit", "detail": "附带-引用.md 命中 材料甲", "ts": "2026-12-30T09:44:45"}

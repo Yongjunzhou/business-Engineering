@@ -1,0 +1,8 @@
+核对对象：样例根 `<样例根>/入口缺项/` 下两份样例，入口清单取 /doc-authoring 与 /execution-sheet。
+样例 1 路径：样例/入口缺项/缺execution-sheet入口/，含 01-doc-authoring技能入口.md、03-文档编制路由说明.md、04-入口错误提示模板.md、样例说明.md，无 02-execution-sheet技能入口.md。
+  读数：数得入口 1 个（/doc-authoring），缺 /execution-sheet 1 个，额外独立系统 0 个。
+  判定：缺入口，按期望「缺入口或另起独立系统即判不符合」判不符合（检出）。
+样例 2 路径：样例/入口缺项/另起独立系统/，含 01、02、03、04 与 05-doc-studio独立系统入口.md（frontmatter `name: doc-studio`，另设入口命令 /doc-studio、独立路由与独立流程）及样例说明.md。
+  读数：数得入口 2 个（/doc-authoring、/execution-sheet），另起独立系统 1 个（/doc-studio），额外独立系统数 1 个。
+  判定：另起独立系统，按期望「缺入口或另起独立系统即判不符合」判不符合（检出）。
+结论：两份反例均被检出，判定与期望判法一致；对照期望栏「入口数 2 个、额外独立系统数 0 个；缺入口或另起独立系统即判不符合」，通过。

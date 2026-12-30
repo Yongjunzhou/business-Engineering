@@ -1,0 +1,13 @@
+补充核对（不进 GC）：源变化 13-类型绑定引擎.py 第 432-443 行 _general_bottom_reading 改走 path_of("design.manuals_dir") / "09-通用文档内容规定.md" 的现行通路
+命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-24 类型绑定生成与校验程序/13-类型绑定引擎.py" 生成 --manual "00-文档编制工具-pro/08-构件生成/20-构件/GJ-02 文档内容规定文本/50-书稿编制手册规定.md" --binding-source "00-文档编制工具/04-概要设计/50-书稿手册概要设计.md" --out ".ai-agent/work/测试-20261230/测试-GJ-24/binding/补充-正本通道/50-书稿手册.json"
+退出码：0
+---STDOUT---
+已生成 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-24\binding\补充-正本通道\50-书稿手册.json
+binding_fp 7b9c6fc9
+---STDERR---
+
+读数：
+- 生成退出码 0；对产物执行 校验 --binding 退出码 0，输出 [通过] 50-书稿手册.json
+- required_reading 中 通用底线 条目：[{"kind": "通用底线", "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/09-通用文档内容规定/2.2.md", "start": 13, "end": 26, "purpose": "通用底线·2.2 通用底线", "section_anchor": "2.2 通用底线"}]
+- 新生成绑定（去 generated_at）与官方 40-类型接入/50-书稿手册.json 完全一致：True
+结论：通过（变更通路可用：通用底线条目解析为 09-通用文档内容规定 摘录）

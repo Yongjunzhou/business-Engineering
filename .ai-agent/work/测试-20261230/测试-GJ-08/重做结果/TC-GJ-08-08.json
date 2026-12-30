@@ -1,0 +1,331 @@
+{
+  "用例编号": "TC-GJ-08-08",
+  "命令": "按运行记录统计（中断续作 10 次、跨会话接手 10 次、换机接续 10 次）；驱动脚本 重做-执行.py tc08",
+  "raw_cmd": [],
+  "退出码": null,
+  "stdout": "",
+  "stderr": "",
+  "耗时s": null,
+  "读数": {
+    "中断续作": {
+      "次数": 10,
+      "成功": 10,
+      "成功率": "10/10=100%",
+      "平均耗时s": 0.967,
+      "明细": [
+        {
+          "run": 1,
+          "rc": 0,
+          "elapsed_s": 0.991,
+          "current_step": "2",
+          "ok": true,
+          "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
+        },
+        {
+          "run": 2,
+          "rc": 0,
+          "elapsed_s": 0.916,
+          "current_step": "2",
+          "ok": true,
+          "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
+        },
+        {
+          "run": 3,
+          "rc": 0,
+          "elapsed_s": 0.947,
+          "current_step": "2",
+          "ok": true,
+          "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
+        },
+        {
+          "run": 4,
+          "rc": 0,
+          "elapsed_s": 1.072,
+          "current_step": "2",
+          "ok": true,
+          "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
+        },
+        {
+          "run": 5,
+          "rc": 0,
+          "elapsed_s": 0.923,
+          "current_step": "2",
+          "ok": true,
+          "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
+        },
+        {
+          "run": 6,
+          "rc": 0,
+          "elapsed_s": 0.952,
+          "current_step": "2",
+          "ok": true,
+          "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
+        },
+        {
+          "run": 7,
+          "rc": 0,
+          "elapsed_s": 0.936,
+          "current_step": "2",
+          "ok": true,
+          "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
+        },
+        {
+          "run": 8,
+          "rc": 0,
+          "elapsed_s": 1.175,
+          "current_step": "2",
+          "ok": true,
+          "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
+        },
+        {
+          "run": 9,
+          "rc": 0,
+          "elapsed_s": 0.926,
+          "current_step": "2",
+          "ok": true,
+          "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
+        },
+        {
+          "run": 10,
+          "rc": 0,
+          "elapsed_s": 0.83,
+          "current_step": "2",
+          "ok": true,
+          "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
+        }
+      ]
+    },
+    "跨会话接手": {
+      "次数": 10,
+      "接续前核对通过": 10,
+      "接续前核对通过率": "10/10=100%",
+      "交接成功": 10,
+      "接续后首笔写入成功": 10,
+      "接续后首笔写入通过率": "10/10=100%",
+      "平均耗时s": 0.176,
+      "平均耗时分钟": 0.0029,
+      "明细": [
+        {
+          "run": 1,
+          "pre_check": true,
+          "handoff_rc": 0,
+          "handoff_s": 0.198,
+          "exec_session": "会话乙",
+          "handoff_ok": true,
+          "first_write_rc": 0,
+          "first_write_s": 0.312,
+          "first_write_ok": true
+        },
+        {
+          "run": 2,
+          "pre_check": true,
+          "handoff_rc": 0,
+          "handoff_s": 0.161,
+          "exec_session": "会话乙",
+          "handoff_ok": true,
+          "first_write_rc": 0,
+          "first_write_s": 0.314,
+          "first_write_ok": true
+        },
+        {
+          "run": 3,
+          "pre_check": true,
+          "handoff_rc": 0,
+          "handoff_s": 0.2,
+          "exec_session": "会话乙",
+          "handoff_ok": true,
+          "first_write_rc": 0,
+          "first_write_s": 0.382,
+          "first_write_ok": true
+        },
+        {
+          "run": 4,
+          "pre_check": true,
+          "handoff_rc": 0,
+          "handoff_s": 0.17,
+          "exec_session": "会话乙",
+          "handoff_ok": true,
+          "first_write_rc": 0,
+          "first_write_s": 0.354,
+          "first_write_ok": true
+        },
+        {
+          "run": 5,
+          "pre_check": true,
+          "handoff_rc": 0,
+          "handoff_s": 0.145,
+          "exec_session": "会话乙",
+          "handoff_ok": true,
+          "first_write_rc": 0,
+          "first_write_s": 0.323,
+          "first_write_ok": true
+        },
+        {
+          "run": 6,
+          "pre_check": true,
+          "handoff_rc": 0,
+          "handoff_s": 0.199,
+          "exec_session": "会话乙",
+          "handoff_ok": true,
+          "first_write_rc": 0,
+          "first_write_s": 0.391,
+          "first_write_ok": true
+        },
+        {
+          "run": 7,
+          "pre_check": true,
+          "handoff_rc": 0,
+          "handoff_s": 0.19,
+          "exec_session": "会话乙",
+          "handoff_ok": true,
+          "first_write_rc": 0,
+          "first_write_s": 0.339,
+          "first_write_ok": true
+        },
+        {
+          "run": 8,
+          "pre_check": true,
+          "handoff_rc": 0,
+          "handoff_s": 0.156,
+          "exec_session": "会话乙",
+          "handoff_ok": true,
+          "first_write_rc": 0,
+          "first_write_s": 0.316,
+          "first_write_ok": true
+        },
+        {
+          "run": 9,
+          "pre_check": true,
+          "handoff_rc": 0,
+          "handoff_s": 0.186,
+          "exec_session": "会话乙",
+          "handoff_ok": true,
+          "first_write_rc": 0,
+          "first_write_s": 0.472,
+          "first_write_ok": true
+        },
+        {
+          "run": 10,
+          "pre_check": true,
+          "handoff_rc": 0,
+          "handoff_s": 0.156,
+          "exec_session": "会话乙",
+          "handoff_ok": true,
+          "first_write_rc": 0,
+          "first_write_s": 0.408,
+          "first_write_ok": true
+        }
+      ]
+    },
+    "换机接续": {
+      "次数": 10,
+      "模拟方式": "单机以 CLAUDE_CODE_SESSION_ID=会话乙 新建会话续作同一批次 B-04 断点",
+      "接续前核对通过": 10,
+      "成功": 10,
+      "平均耗时s": 1.024,
+      "平均耗时分钟": 0.0171,
+      "明细": [
+        {
+          "run": 1,
+          "pre_check": true,
+          "rc": 0,
+          "elapsed_s": 1.166,
+          "current_step": "2",
+          "owner": "会话乙",
+          "ok": true
+        },
+        {
+          "run": 2,
+          "pre_check": true,
+          "rc": 0,
+          "elapsed_s": 0.977,
+          "current_step": "2",
+          "owner": "会话乙",
+          "ok": true
+        },
+        {
+          "run": 3,
+          "pre_check": true,
+          "rc": 0,
+          "elapsed_s": 1.288,
+          "current_step": "2",
+          "owner": "会话乙",
+          "ok": true
+        },
+        {
+          "run": 4,
+          "pre_check": true,
+          "rc": 0,
+          "elapsed_s": 0.974,
+          "current_step": "2",
+          "owner": "会话乙",
+          "ok": true
+        },
+        {
+          "run": 5,
+          "pre_check": true,
+          "rc": 0,
+          "elapsed_s": 0.845,
+          "current_step": "2",
+          "owner": "会话乙",
+          "ok": true
+        },
+        {
+          "run": 6,
+          "pre_check": true,
+          "rc": 0,
+          "elapsed_s": 0.822,
+          "current_step": "2",
+          "owner": "会话乙",
+          "ok": true
+        },
+        {
+          "run": 7,
+          "pre_check": true,
+          "rc": 0,
+          "elapsed_s": 1.226,
+          "current_step": "2",
+          "owner": "会话乙",
+          "ok": true
+        },
+        {
+          "run": 8,
+          "pre_check": true,
+          "rc": 0,
+          "elapsed_s": 1.027,
+          "current_step": "2",
+          "owner": "会话乙",
+          "ok": true
+        },
+        {
+          "run": 9,
+          "pre_check": true,
+          "rc": 0,
+          "elapsed_s": 0.916,
+          "current_step": "2",
+          "owner": "会话乙",
+          "ok": true
+        },
+        {
+          "run": 10,
+          "pre_check": true,
+          "rc": 0,
+          "elapsed_s": 0.999,
+          "current_step": "2",
+          "owner": "会话乙",
+          "ok": true
+        }
+      ]
+    },
+    "两机并行写入次数": 0,
+    "共享占用多写者文档数": 0
+  },
+  "人工核对": [
+    "中断续作 10 次（样例-重做/重做-量测/续作-01 至 10，开工 --batch B-04）：成功 10/10 = 100%（门槛≥95%）；平均耗时 0.967 秒",
+    "跨会话接手 10 次（接手-01 至 10，交接 --new-session 会话乙 --confirmer 张工 --reason 换手接手 --force；--force 因共享子代理台账有他路未收子代理）：接续前核对通过 10/10=100%；交接成功 10/10；接续后首笔写入（发卡）成功 10/10=100%；平均耗时 0.176 秒 = 0.0029 分钟（门槛≤5 分钟）",
+    "换机接续 10 次（换机-01 至 10，单机以新会话 会话乙 续作同批次断点模拟）：接续前核对 10/10；成功 10/10；平均耗时 1.024 秒 = 0.0171 分钟（门槛≤30 分钟）",
+    "两机并行写入次数：0 次（无并行双机运行，共享占用.json 同文档多写者文档数 0）"
+  ],
+  "判定": "通过",
+  "备注": ""
+}

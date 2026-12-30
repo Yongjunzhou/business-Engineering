@@ -1,0 +1,10 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-05 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例/旧版清单 --output 产出文档.md
+退出码：2
+---STDOUT---
+指南不存在：E:\mywork\business-engineering\00-文档编制作业指南
+
+---STDERR---
+
+
+
+人工核对：样例 旧版清单/清单/执行清单.json model_version=3.0（非 4.0）；实际运行开工退 2 且输出「指南不存在」，未读任务根清单、未做模型版本校验（--route-row 其他 时清单路径取默认 00-作业指南 03-通用步骤表，路径见 02-批次管理引擎.py 第 315-316 行）。

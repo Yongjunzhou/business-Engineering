@@ -1,0 +1,15 @@
+{
+  "focus": "WI-B",
+  "work_items": {
+    "WI-B": {
+      "status": "active",
+      "segment_auth": {
+        "id": "SEG-B3",
+        "start_step": "1",
+        "end_step": "2",
+        "nonce": "seg-b3-nonce",
+        "status": "有效"
+      }
+    }
+  }
+}

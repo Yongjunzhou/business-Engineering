@@ -1,0 +1,14 @@
+命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py" 总跑 ".ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01/1" --profile doc-authoring
+退出码：1
+== 五查总跑 ==
+步 1  未过  FAIL 9 / WARN 0
+  [FAIL] 真查 generation_note：生成说明未过 五查总跑 生成说明核对：FAIL 第 12 行缺依据来源或落实方式；FAIL 第 13 行缺依据来源或落实方式；FAIL 第 14 行缺依据来源或落实方式；FAIL 第 15 行缺依据来源或落实方式；FAIL 第 16 行缺依据来源或落实方式；FAIL 第 17 行缺依据来源或落实方式；FAIL 第 18 行缺依据来源或落实方式；FAIL 第 19 行缺依据来源或落实方式
+  [FAIL] 齐查 missing_review_notice：路由卡审查栏缺本等级文案「本阶段产出不设阶段独立审查，将接受基于脚本的规则复核」（5.8）
+  [FAIL] 齐查 missing_prompt_section：路由卡缺「本步执行单提示词（原文）」区
+  [FAIL] 真查 prompt_block_mismatch：提示词块 02-M1A 与规则集正本不一致或缺失
+  [FAIL] 真查 prompt_block_mismatch：提示词块 02-M1B 与规则集正本不一致或缺失
+  [FAIL] 真查 prompt_block_mismatch：提示词块 02-M1C 与规则集正本不一致或缺失
+  [FAIL] 齐查 missing_exec_receipt：缺主笔执行单回执：02-M1A
+  [FAIL] 齐查 missing_exec_receipt：缺主笔执行单回执：02-M1B
+  [FAIL] 齐查 missing_exec_receipt：缺主笔执行单回执：02-M1C
+批次合计：1 步，FAIL 9，WARN 0

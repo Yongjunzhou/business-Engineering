@@ -1,0 +1,5 @@
+{
+  "用例编号": "TC-GJ-24-15",
+  "actual": "命令退出码 2；输出「类型概要设计不存在：E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-24/样例-重做/概要设计-不存在.md」；停在类型绑定步骤，未落盘 04-缺概要设计.json（文件存在=False）；异常默认放行 0 次；相符",
+  "pass": true
+}

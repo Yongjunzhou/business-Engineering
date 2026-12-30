@@ -1,0 +1,36 @@
+用例：TC-GJ-07-07（IF-01，正例，入口命令按档型取步骤卡）【重做】
+测试输入：技能命令 /doc-authoring、文档类型研究报告、档型 doc-authoring、当前步骤编号 1-1
+核对方式：人工核对（重做读数.py 07、07b），按固定入口名与档型枚举在 步骤卡索引.json 对步骤编号取 步骤卡/1-1.md 一张，核对步骤卡、提示词块与入口模板。
+
+一、人工核对读数
+  - 入口名固定：GJ-06 技能入口 2 个——01-doc-authoring技能入口.md，frontmatter name=doc-authoring；02-execution-sheet技能入口.md，name=execution-sheet；/doc-authoring 在册。步骤卡渲染.py ENTRIES=('/doc-authoring', '/execution-sheet')。
+  - 文档类型研究报告：GJ-06 03-文档编制路由说明.md 第 119 行表内「研究报告」行，照哪份做列写「11 号（研究报告）」；第 228 行写技能 /doc-authoring。
+  - 档型枚举固定：GJ-04 10-编制设定/01-档型配置.json name=doc-authoring、mode=base；步骤卡渲染.py available_profiles() 扫该目录档型配置，得 ['doc-authoring']。
+  - 步骤卡索引.json 1-1 行：id=1-1，name=内涵与道理，stage=1，stage_name=目的确立，checkpoint=1A 题旨与框架，role=主笔，criteria_ref=6.1·1-1，stop=按等级停点，card=步骤卡/1-1.md，card_sha256=d47bb4a719fd94fd0acc250c2b79d6ded4269c2d81ed66004c3783d1f800c5d5；与 步骤卡/1-1.md 实算 sha256 一致 True。
+  - 提示词块（提示词块.md 第 1 节模板，占位符 5 个：步骤编号、步骤名称、输入文档、输出文档、停点标记），按 1-1 字段填充后无残留 {{}}：
+      步骤 1-1 内涵与道理
+      输入：题目与原料阅读记录
+      处理：输入接收、处理与内容生成、结果记录回执 3 段
+      输出：题旨与依据·题旨链的内涵与道理表
+      判据三层：步骤检查（代码）；语义判断（独立审查子代理）；决策确认（确认人）
+      停点：按等级停点；阶段一 目的确立；检查点 1A 题旨与框架
+      本步条文见步骤卡「本步条文」节，运行期只读本步步骤卡。
+  - 入口模板：GJ-04 10-编制设定/03-入口模板.md 存在 True，73 行，占位符 13 个（{{title}} 等）；入口渲染.py 渲染入口文件「运行状态（工具渲染）」块。
+  - 索引 46 步 1-1 有序；步骤卡索引所用字段与卡片字段一一对应。
+
+二、命令实跑
+命令1：MSYS_NO_PATHCONV=1 python -B "00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件/步骤卡渲染.py" 1-1 --entry /doc-authoring --profile doc-authoring
+退出码：0
+输出摘录：首行「# 步骤卡 1-1 内涵与道理」，含「## 步骤卡字段」7 项、「## 本步条文」三节、「## 运行信息」（步骤卡文件 步骤卡/1-1.md、SHA-256 d47bb4a7…c5d5、档型 doc-authoring、发卡时间 2026-12-30 09:32）。
+（注：不带 MSYS_NO_PATHCONV=1 时 Git Bash 把 /doc-authoring 转成 C:/Program Files/Git/doc-authoring，属外壳路径转换，非构件问题。）
+
+命令2：python -B ".ai-agent/work/测试-20261230/测试-GJ-07/重做读数.py" 07b（调 入口渲染.render_block(样例-重做/入口样例, {batch:样例批次, work_item:样例工作项, current_step:1-1, phase:进行中})）
+退出码：0
+输出摘录：
+  <!-- 入口工具渲染开始：作者不手改 -->
+  ## 运行状态（工具渲染）
+  | 批次 | 样例批次 |；| 工作项 | 样例工作项 |；| 当前阶段 | 1-1 |；| 当前状态 | 进行中 |；| 已过阶段 | 无 |；| 更新时刻 | 2026-12-30 09:33 |
+  ### 阶段产出登记（工具渲染）| 阶段 | 文件 | 路径 | 指纹 |（空表 —）
+  <!-- 入口工具渲染结束 -->
+
+结论：按固定入口名 /doc-authoring、固定档型枚举 doc-authoring、按步骤编号 1-1 取到 步骤卡/1-1.md 一张；步骤卡、提示词块与入口模板三件齐备；通过。

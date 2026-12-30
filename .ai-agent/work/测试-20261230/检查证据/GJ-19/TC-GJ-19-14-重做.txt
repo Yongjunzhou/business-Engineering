@@ -1,0 +1,27 @@
+用例：TC-GJ-19-14（反例；依据 IF-37）
+测试输入：确认子命令缺 `--confirmer` 参数
+
+夹具准备：<作业根>/步骤/4.2 含结果件 D-1-3-结果记录-4.2.md；命令缺 --confirmer 参数。
+
+命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-19 确认登记程序与记录模板/16-确认登记引擎.py" 确认 --task-root ".ai-agent/work/测试-20261230/测试-GJ-19" --step-dir ".ai-agent/work/测试-20261230/测试-GJ-19/步骤/4.2" --answer 同意
+退出码：2
+---STDOUT---
+
+---STDERR---
+usage: 16-确认登记引擎.py [-h] --task-root TASK_ROOT --step-dir STEP_DIR
+                    --confirmer CONFIRMER
+                    [--kind {gate,reader,sampling,red_card,after_fact,exemption,acceptance,grade_basis,delete_merge,single_route,reader_gap}]
+                    [--template TEMPLATE] [--answer ANSWER] [--source SOURCE]
+                    [--note NOTE] [--nonce NONCE] [--stop-id STOP_ID]
+                    [--segment SEGMENT] [--artifact ARTIFACT]
+                    [--exemption-target EXEMPTION_TARGET]
+                    [--exemption-expires EXEMPTION_EXPIRES] [--exemption-dir]
+                    [--prompt-nonce PROMPT_NONCE]
+                    [--review-opinion REVIEW_OPINION]
+                    [--padding-count PADDING_COUNT]
+16-确认登记引擎.py: error: the following arguments are required: --confirmer
+
+证据摘录：退出码 2；标准错误末行「16-确认登记引擎.py: error: the following arguments are required: --confirmer」。
+调用记录：本证据与 <作业根>/临时/重做助手/重做运行日志.json 留档。
+
+结论：通过。退出码 2；输出参数缺失错误（the following arguments are required: --confirmer），按未通过处理停在当前步骤；与期望结果相符，无差异。

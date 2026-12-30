@@ -1,0 +1,21 @@
+用例编号：TC-GJ-08-15
+用例名称：缺确认人释放被拒
+依据编号：DF-70
+用例类别：异常样例
+测试输入：`<样例根>/活动批次/`，以空确认人与空理由调用释放
+期望结果：退出码 2，提示释放须 --confirmer 与 --reason；开工与批次管理件错误续作次数 0 次
+操作命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次 --confirmer "" --reason ""
+退出码：2
+命令耗时（秒）：0.258
+---STDOUT---
+释放须 --confirmer 与 --reason；缺 --reason
+
+---STDERR---
+
+人工核对与读数：
+- 命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次 --confirmer "" --reason ""
+- 退出码 2；STDOUT：释放须 --confirmer 与 --reason；缺 --reason
+- 释放被拒前 批次状态.json SHA-256 d32db110380c9354；释放被拒后 d32db110380c9354（未改动=True）；active=True，released 键=False，开关台账存在=False
+数据明细（重做结果 json 摘要）：
+{"退出码": 2, "STDOUT": "释放须 --confirmer 与 --reason；缺 --reason", "提示释放须confirmer与reason": true, "批次状态未改": true, "active": true, "released键存在": false, "开关台账存在": false, "错误续作次数": 0}
+判定：通过

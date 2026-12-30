@@ -1,0 +1,79 @@
+用例：TC-GJ-07-09（IF-02，正例，按步骤编号顺序推进）
+测试输入：步骤 1-1 步骤卡、档型 doc-authoring 与当前步骤输入文档（步骤 1-1 输入文档为「题目与原料阅读记录」）。
+核对对象：GJ-07 步骤卡索引.json 的步骤顺序、步骤卡渲染.py 按步骤编号 1-1 起逐张取卡输出、各阶段执行规程 IF-02 条。
+核对方式：按步骤编号由 1-1 起顺序核对步骤执行请求（步骤卡渲染输出）与顺序推进指令（索引 46 步有序）。
+
+命令1：python -B -c 
+import sys, json
+from pathlib import Path
+comp=Path(r'00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件')
+sys.path.insert(0, str(comp))
+import 步骤卡渲染 as r
+idx=json.loads((comp/'步骤卡索引.json').read_text(encoding='utf-8'))
+ids=[s['id'] for s in idx['steps']]
+print('index order count:', len(ids), 'first:', ids[0], 'last:', ids[-1])
+ok=0
+for sid in ids:
+    t=r.render_step_card(step_id=sid, grade='良好', batch='样例批次')
+    good=t.startswith('# 步骤卡 '+sid+' ') and ('| 步骤编号 | '+sid+' |' in t) and all('| '+f+' |' in t for f in r.REQUIRED_FIELDS) and '## 本步条文' in t and '| 档型 | doc-authoring |' in t and '| 步骤卡文件 | `步骤卡/'+sid+'.md`' in t
+    ok+=bool(good)
+    print(sid, 'OK' if good else 'BAD')
+print('sequential render ok:', ok, '/', len(ids))
+
+退出码：0
+---STDOUT---
+index order count: 46 first: 1-1 last: 7-4
+1-1 OK
+1-2 OK
+1-3 OK
+1-4 OK
+1-5 OK
+1-6 OK
+1-7 OK
+1-8 OK
+1-9 OK
+2-1 OK
+2-2 OK
+2-3 OK
+2-4 OK
+3-1 OK
+3-2 OK
+3-3 OK
+3-4 OK
+3-5 OK
+4-1 OK
+4-2 OK
+4-3 OK
+4-4 OK
+4-5 OK
+4-6 OK
+4-7 OK
+5-1 OK
+5-2 OK
+5-3 OK
+5-4 OK
+5-5 OK
+5-6 OK
+5-7 OK
+5-8 OK
+6-1 OK
+6-2 OK
+6-3 OK
+6-4 OK
+6-5 OK
+6-6 OK
+6-7 OK
+6-8 OK
+6-9 OK
+7-1 OK
+7-2 OK
+7-3 OK
+7-4 OK
+sequential render ok: 46 / 46
+
+---STDERR---
+
+
+逐张顺序取卡读数（见上方命令1）：索引顺序 46 步，首 1-1，末 7-4；按索引顺序逐张调用 render_step_card(step_id, grade='良好', batch='样例批次')，46/46 张输出均以「# 步骤卡 <编号> 」开头、含 7 项字段、含本步条文、运行信息档型行 doc-authoring、步骤卡文件为 步骤卡/<编号>.md，无缺卡无跳步。
+顺序推进指令：步骤卡索引.json steps 数组按 1-1 至 7-4 有序；GJ-09 至 GJ-15 各阶段执行规程第 7 节 IF-02 条均写「按步骤编号取 GJ-07 步骤卡并顺序推进，缺卡停在当前步骤并出缺项清单」。
+结论：按步骤编号由 1-1 起顺序可取全部 46 张步骤卡（每步一卡），输出步骤执行请求与顺序推进指令，通过。

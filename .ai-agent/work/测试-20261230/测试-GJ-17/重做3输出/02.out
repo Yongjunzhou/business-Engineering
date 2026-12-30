@@ -1,0 +1,1 @@
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "子代理闸未过：\n- 单件缺独立声明或声明为否：独立: 是"}}

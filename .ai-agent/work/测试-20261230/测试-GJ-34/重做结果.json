@@ -1,0 +1,161 @@
+{
+  "TC-GJ-34-01": {
+    "ok": true,
+    "actual": "01-测试流程约定.md 第 1 节六步在册 6/6 且逐层装配体验证、全量回归、系统测试、试跑验证、登记待发布版本、写版本清单顺序与 00-回归测试.py TEST_STEPS 一致；每步交一件产出句在册；逐步骤记录 6 项产出各 1 项；run_test_steps 六步全过返回 (True, '')；各步骤一次合格率最低 95%，试跑验证一次通过率 95%；无跳步",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-01-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-02": {
+    "ok": true,
+    "actual": "步骤记录-乱序返回 (False, '步骤顺序不合')；步骤记录-跳步返回 (False, '步骤顺序不合')；步骤记录-失败返回 (False, '系统测试')（其后 3 步未执行，失败跳步 0 次）",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-02-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-03": {
+    "ok": true,
+    "actual": "命令退出码 1；结论 退回；不通过项数 10；不通过明细 ['集成记录层版本不符：v0.9', '集成记录缺交接物摘要', '待发布版本清单缺要素：层版本、构件清单、接口核对结论、文件落点、登记日期、确认人', '待发布版本清单层版本不符：None', '直接下级不在：GJ-30', '直接下级不在：GJ-36', '检查项不通过：公共底座可导入（GJ-36 公共底座程序/公共底座.py）', '检查项不通过：接口清单一致（GJ-36 公共底座程序/01-公共底座组件接口清单.md）', '检查项不通过：登记表结构完整（GJ-04 判据参数与登记表/00-路径登记表.json）', '检查项不通过：路径解析可用（GJ-36 公共底座程序/路径登记.py）']；停逐层装配体验证步未进全量回归；默认放行 0",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-03-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-04": {
+    "ok": true,
+    "actual": "逐步骤交付记录 6 项：步骤数 6 步（名称与 TEST_STEPS 一致）；步骤产出 6 项每步 1 项；失败跳步次数 0 次",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-04-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-05": {
+    "ok": true,
+    "actual": "退出码 0；结论 放行；不通过项数 0；层验证记录 8/8 要素齐、回执 6/6 要素齐（JSON 与 MD 均写出）；回归脚本与样本取旧 30-回归测试目录且模型 1 组不迁入不执行",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-05-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-06": {
+    "ok": true,
+    "actual": "退出码 1；结论 退回；不通过项数 10；不通过明细列出缺项（含 集成记录层版本不符：v0.9；集成记录缺交接物摘要；待发布版本清单缺要素：层版本、构件清单、接口核对结论、文件落点、登记日期、确认人）",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-06-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-07": {
+    "ok": true,
+    "actual": "01 §5 句在册；按 01 §5 核对：缺日志路径退 1 判未闭合退回重跑，日志未落盘退 1 判未闭合退回重跑，闭合样例退 0；异常拦截率 100%、默认放行 0",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-07-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-20": {
+    "ok": true,
+    "actual": "退出码 1；JSON 输出字段齐（通过项数 42、不通过项数 2、不通过明细 ['写入门与收工闸', 'B1']、回归日志路径 .ai-agent/work/测试-20261230/测试-GJ-34/回归日志.txt）；日志落盘 回归日志.txt 46 行，末行「合计：44 项，符合 42，不符合 2」；不通过明细两项源于他路并行夹具污染共享 work 根（测试-GJ-27 任务根-在编 批次状态 owner 为字符串），非 GJ-34 程序问题",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-20-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-08": {
+    "ok": true,
+    "actual": "复测第 4 轮（GJ-27 两份夹具 owner 规范为 dict 后，批次 B-20261230-05）：全量回归退出码 0、通过项数 44、不通过项数 0、不通过明细 []；全量回归不通过项数 0 = 0，与期望相符；其余要素同第 1 轮（夹具程序取旧件改写、层验证记录 8/8、测试记录 7/7、试跑验证记录 7/7、版本清单 6/6 齐全率 100%、逐层装配体验证不通过项数 0）",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-08-重做.txt",
+    "extra": "",
+    "evidence3": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-08-重做3.txt",
+    "evidence4": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-08-重做4.txt"
+  },
+  "TC-GJ-34-09": {
+    "ok": true,
+    "actual": "01 §4 门槛句与重做句在册（不低于 95%；低于 95% 的步骤判未通过并重做）；§5「修复后重做该步」在册；逐步骤一次合格率最低 95% ≥95%",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-09-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-10": {
+    "ok": true,
+    "actual": "系统测试一次合格率 9/10 = 90% 低于 95% 门槛，按 01 §4 判未通过并重做；处置写「判未通过，修改后重做」",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-10-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-11": {
+    "ok": true,
+    "actual": "低合格率样例目录在册；系统测试 90% 低于 95% 按 01 §4 判未通过，修改后重做；默认放行 0",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-11-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-12": {
+    "ok": true,
+    "actual": "各步骤一次合格率最低 95% ≥95%；测试一次通过率 95%、试跑验证一次通过率 95%、测试与试跑验证一次通过率合计 95% ≥95%",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-12-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-13": {
+    "ok": true,
+    "actual": "命令退出码 2；输出「全量回归须 --rules 规则文件清单」；未跑用例；耗时 0.154 秒（≤5 分钟）",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-13-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-14": {
+    "ok": true,
+    "actual": "未知子命令退出码 2（输出用法，不跑用例）；缺 --layer 退出码 2（标准错误报 --layer 必填）",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-14-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-15": {
+    "ok": true,
+    "actual": "退出码 1；结论 退回；层验证记录 JSON 与 MD 均写出（TC-GJ-34-15-JZ-01.json/TC-GJ-34-15-JZ-01.md）；不通过项数 10；默认放行 0",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-15-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-16": {
+    "ok": true,
+    "actual": "异常样例 5 项逐项运行：拦截率 5/5 = 100%；处置响应最大 0.167 秒 ≤5 分钟；记录完整率 5/5 = 100%；默认放行 0 次",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-16-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-17": {
+    "ok": true,
+    "actual": "退出码 0；层节点编号 JZ-01、层版本 v1.0、结论 放行；输入装配体、集成记录与待发布版本清单齐备且一致（构件清单 ['GJ-04', 'GJ-30', 'GJ-36']、交接物摘要一致）；输出回执记录层节点编号与层版本",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-17-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-18": {
+    "ok": true,
+    "actual": "退出码 2；输出「{\"ok\": false, \"记录编号\": \"ZC-JZ-99\", \"层节点编号\": \"JZ-99\", \"层版本\": \"\", \"层级验证判据\": \"\", \"结论\": \"退回\", \"不通过项数\": 1, \"不通过明细\": [\"未知集成节点：JZ-99\"], \"执行人员\": \"测试件工具\", \"日期\": \"2026-12-」；未写 JZ-99.json（存在=False）",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-18-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-19": {
+    "ok": true,
+    "actual": "按 IF-35 核对交付记录五件齐全一致（核对脚本退出码 0）；01 §1 步骤 5、6 与 §2 版本清单六要素在册",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-19-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-21": {
+    "ok": true,
+    "actual": "退出码 1；输出 通过项数 42、不通过项数 2、不通过明细 ['写入门与收工闸', 'B1']；日志落盘 回归日志.txt 46 行；不通过明细两项与 TC-GJ-34-20 相同，源于他路并行夹具污染共享 work 根（测试-GJ-27 任务根-在编 批次状态 owner 为字符串）触发的旧钩子报错，--rules 清单内容不被程序读取",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-21-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-22": {
+    "ok": true,
+    "actual": "退出码 0；回执写 结论 放行、不通过项数 0、不通过明细 []、层节点编号 JZ-01、层版本 v1.0；记录与回执 JSON/MD 均写出；放行按层节点编号与层版本记",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-22-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-23": {
+    "ok": true,
+    "actual": "退出码 1；回执写 结论 退回、不通过项数 10；停在当前层 JZ-01 退回本层修正后重做",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-23-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-24": {
+    "ok": true,
+    "actual": "再复测（清单 mtime 2026-12-30 10:00:09，sha256 前 12 位 309487670693）：path_of、rel_path 两行 6 列，第 5 列末尾以「；GJ-34/00-回归测试.py」并列，版本 v1.0；核对脚本退出码 0（一致，缺项 0，备注 0）；ensure_utf8/process_doc_path/sha8 点名 GJ-34/00-夹具生成.py；GJ-36 公共底座可导入、path_of 可解析",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-24-重做.txt",
+    "extra": "",
+    "evidence3": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-24-重做3.txt"
+  },
+  "TC-GJ-34-25": {
+    "ok": true,
+    "actual": "变异样例（删版本清单确认人、试跑验证记录结论改不通过）经按 IF-35 核对退出码 1；列出缺项：版本清单缺确认人；未通过：试跑验证不通过；不一致：版本清单试跑验证与试跑验证记录结论不符；停在登记版本步骤退回测试补齐",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-25-重做.txt",
+    "extra": ""
+  },
+  "TC-GJ-34-26": {
+    "ok": true,
+    "actual": "变异样例一（删 sha8 接口行）核对退出码 1，列缺项 接口 sha8 未登记；变异样例二（ensure_utf8 调用点改 GJ-34/00-回归测试.py）核对退出码 1，列不一致 调用点未含 GJ-34/00-夹具生成.py 且该文件未调用 ensure_utf8",
+    "evidence": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\检查证据\\GJ-34\\TC-GJ-34-26-重做.txt",
+    "extra": ""
+  }
+}

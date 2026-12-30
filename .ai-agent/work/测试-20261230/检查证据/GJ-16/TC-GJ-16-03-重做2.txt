@@ -1,0 +1,15 @@
+[重做2]
+测试输入：以 --mode loose 调用五查总跑
+实际命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py" 总跑 ".ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/任务根/步骤" --mode loose
+退出码：2
+---STDOUT---
+（空）
+---STDERR---
+usage: 04-五查总跑引擎.py [-h] [--root ROOT] [--mode {strict}] [--role ROLE]
+                    [--batch BATCH] [--agent AGENT]
+                    [--snapshot-dir SNAPSHOT_DIR] [--json-out JSON_OUT]
+                    [--profile PROFILE] [--no-ledger] [--no-09]
+                    [step_dir]
+04-五查总跑引擎.py: error: argument --mode: invalid choice: 'loose' (choose from strict)
+夹具说明：五查总跑夹具为模型 4.0 任务根（样例-重做/任务根/批次状态.json model_version 4.0）。
+结论：通过。退出码 2 参数错误；检查模式只接受 strict，与期望相符。

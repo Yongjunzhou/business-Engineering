@@ -1,0 +1,12 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例/活动批次 --confirmer  --reason 
+退出码：2
+---STDOUT---
+释放须 --confirmer 与 --reason；缺 --reason
+
+
+---STDERR---
+
+
+
+人工核对：释放被拒后 批次状态.json SHA-256 前16位 cb8a85dd816676c8（命令前实测同为 cb8a85dd816676c8，文件未改动）；active=True；released 键=False；开关台账存在=False。
+读数：退出码 2，输出「释放须 --confirmer 与 --reason；缺 --reason」；批次未被释放，状态文件未改动，错误续作 0 次。

@@ -1,0 +1,2 @@
+{"class": "基于语义的规则复核", "document": "报告.md", "event": "review", "hash": "f9f7e284bb3a1099", "prev": "genesis", "receipt": "D-5-3-审查回执.md", "receipt_fp": "r1a00001", "route": "A", "stage": "4", "step": "4.2", "ts": "2026-12-29 09:15:00"}
+{"class": "基于脚本的规则复核", "document": "报告.md", "event": "review", "hash": "49e1c22b11ffc792", "prev": "f9f7e284bb3a1099", "receipt": "D-5-3-审查回执.md", "receipt_fp": "r1b00002", "round": 1, "route": "B", "stage": "4", "step": "4.2", "ts": "2026-12-29 09:18:00"}

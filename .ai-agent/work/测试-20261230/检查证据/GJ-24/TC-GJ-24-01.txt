@@ -1,0 +1,11 @@
+命令1：python ".ai-agent/work/测试-20261230/装配体/JZ-02/GJ-24 类型绑定生成与校验程序/13-类型绑定引擎.py" 生成 --manual ".ai-agent/work/测试-20261230/测试-GJ-24/样例/手册-绑定齐.md" --out ".ai-agent/work/测试-20261230/测试-GJ-24/binding/01-新类型.json"
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "E:\mywork\business-engineering\.ai-agent\work\测试-20261230\装配体\JZ-02\GJ-24 类型绑定生成与校验程序\13-类型绑定引擎.py", line 27, in <module>
+    from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '路径登记'
+

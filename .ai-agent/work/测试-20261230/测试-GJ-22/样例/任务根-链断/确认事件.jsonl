@@ -1,0 +1,1 @@
+{"answer": "同意", "artifact": "报告.md", "artifact_fp": "abcd1234", "confirmer": "确认人", "document": "报告", "event": "confirm", "hash": "e6f1beb6d9e913d5", "item": "review", "kind": "step", "nonce": "n-01", "prev": "genesis", "run_id": "20261230T084116-cf5335", "stage": "4", "step": "4.2", "ts": "2026-12-30 09:00:00"}

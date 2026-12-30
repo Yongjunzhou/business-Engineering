@@ -1,0 +1,14 @@
+命令：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-27 退役归档流程与档案索引/02-退役归档.py -h
+退出码：0
+耗时秒：0.1417
+--- stdout ---
+usage: 02-退役归档.py [-h] {退役,停用,断链核对,查询} ...
+
+positional arguments:
+  {退役,停用,断链核对,查询}
+
+options:
+  -h, --help       show this help message and exit
+
+--- stderr ---
+

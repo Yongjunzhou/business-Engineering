@@ -1,0 +1,15 @@
+{
+  "name": "gj18-测试档型",
+  "columns": {
+    "claim": "源证",
+    "plan_output": "计划产出",
+    "result_output": "结果产出",
+    "display_target": "展示件",
+    "display_fp": "指纹"
+  },
+  "artifacts": {
+    "source": {
+      "glob": "研读记录*.md"
+    }
+  }
+}

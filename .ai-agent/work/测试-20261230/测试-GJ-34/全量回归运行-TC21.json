@@ -1,0 +1,5 @@
+{
+  "command": "python -X utf8 \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-34 回归与试跑测试程序/00-回归测试.py\" 全量回归 --batch \"B-20261230-02\" --rules \".ai-agent/work/测试-20261230/测试-GJ-34/样例-重做/规则清单含失败.txt\" --json --log \".ai-agent/work/测试-20261230/测试-GJ-34/回归日志.txt\"",
+  "exit": 1,
+  "elapsed": 157
+}

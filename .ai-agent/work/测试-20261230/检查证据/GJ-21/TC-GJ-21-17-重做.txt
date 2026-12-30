@@ -1,0 +1,14 @@
+测试输入：`<样例根>/任务根-发布/`；发布人参数留空
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py" 发布记录 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-发布 --step 4.2 --from E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/暂存稿.md --out E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-发布/产出/终稿.md --publisher "" --version-no v1.0
+退出码：2
+---STDOUT---
+{"ok": false, "code": "missing_field", "error": "缺字段：发布人（publisher）"}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 输出 ok=false code=missing_field 带 error=缺字段：发布人（publisher）
+- 运行前发布回执 publish 行数=1；运行后=1（未落新回执）
+- 取证事件 publish 行数 1→1；默认放行 0 次
+结论：与期望结果相符

@@ -1,0 +1,21 @@
+用例编号：TC-GJ-29-06
+依据编号：DF-66
+用例类别：反例
+用例名称：无有效授权访问被拦
+测试输入：`<样例根>/授权台账过期/授权事件台账.jsonl` 中受理编号 SQ-02 期限已过
+
+【期望结果】
+退出码 1，输出无有效授权拒访问并留处置记录；敏感材料保管件外泄事件数：0 起
+
+【实际命令与退出码】
+命令1（访问 CL-01 过期授权 SQ-02）：python "<构件根>/02-敏感材料.py" 访问 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-01 --requester 李四 --auth-ledger-dir .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/授权台账过期 --auth-id SQ-02
+  启动 2026-12-30T09:44:40｜退出码：1
+  ---STDOUT---
+  {"ok": false, "code": "unauthorized_access", "error": "无有效授权，拒访问"}
+  ---STDERR---
+  
+
+【判定记录】
+命令退出码 1，输出 {"ok": false, "code": "unauthorized_access", "error": "无有效授权，拒访问"}；处置记录增 1 条 event=dispose、code=unauthorized_access、detail=无有效授权访问：李四 取 CL-01；登记单访问记录仍 1 条、访问台账仍 1 行未新增；外泄事件数 0 起；相符
+
+结论：通过

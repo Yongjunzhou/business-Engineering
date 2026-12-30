@@ -1,0 +1,36 @@
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例/任务根-完整', '确认事件'); print(rows)
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; rows=t.read_class('.ai-agent/work/测试-20261230/测试-GJ-20/样例/任务根-完整', '确认事件'); print(rows)
+                                                                                                                                       ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构\台账读写.py", line 95, in read_class
+    for name in files_of(cls):
+                ~~~~~~~~^^^^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构\台账读写.py", line 66, in files_of
+    raise KeyError(f"未知台账类别：{cls}")
+KeyError: '未知台账类别：确认事件'
+
+
+命令2：python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对.py tc12
+退出码：0
+---STDOUT---
+确认事件.jsonl 记录数： 4
+ 行 1 event= veto document= 报告.md ts= 2026-12-29 09:20:00 confirmer= 张确认 answer= 不同意，需补数据 nonce= nc-0001 artifact_fp= dddddddd
+ 行 2 event= grant document= 报告.md ts= 2026-12-29 09:21:00 confirmer= 张确认 answer= 同意 nonce= nc-0002 artifact_fp= dddddddd
+ 行 3 event= confirm document= 报告.md ts= 2026-12-29 09:25:00 confirmer= 张确认 answer= 同意 nonce= nc-0003 artifact_fp= dddddddd
+ 行 4 event= confirm document= 报告.md ts= 2026-12-29 09:55:00 confirmer= 张确认 answer= 同意 nonce= nc-0004 artifact_fp= ffffffff
+停点台账.jsonl 记录数： 3
+ 行 1 event= stop_veto stop_id= S-4.2 round= 1 confirmer= 张确认 answer= 不同意，需补数据 evidence= nc-0001 ts= 2026-12-29 09:20:00
+ 行 2 event= stop_sign stop_id= S-4.2 round= 2 confirmer= 张确认 answer= None evidence= None ts= 2026-12-29 09:25:00
+ 行 3 event= stop_sign stop_id= S-4.3 round= 1 confirmer= 张确认 answer= None evidence= None ts= 2026-12-29 09:55:00
+
+---STDERR---
+
+
+
+【判定记录】
+用例命令 read_class('任务根-完整', '确认事件') 抛出 KeyError: '未知台账类别：确认事件'（台账读写.py 第 95 行调 files_of，第 66 行抛 KeyError），退出码 1，未输出确认事件入账与存储路径。补充核对：以台账类别「授权事件台账」read_class 读得 确认事件.jsonl 4 条（行 1 event=veto、行 2 event=grant、行 3、4 event=confirm），每条带 ts 与 document=报告.md，按时刻与文档入账可读；停点台账.jsonl 行 1 有 event=stop_veto（stop_id=S-4.2、round=1、confirmer=张确认、answer=不同意，需补数据、evidence=nc-0001、ts=2026-12-29 09:20:00），否决与停点否决字段与 GJ-19 已定字段一致。差异：类别名「确认事件」不在 files_of 接受的类别（确认事件.jsonl 归授权事件台账承载），命令报 KeyError；判不通过。

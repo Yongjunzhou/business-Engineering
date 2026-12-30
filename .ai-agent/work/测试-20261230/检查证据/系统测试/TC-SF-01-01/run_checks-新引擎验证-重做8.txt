@@ -1,0 +1,10 @@
+时刻：2026-12-30 17:32:17
+入口：E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-16 机械检查命令与检查引擎\04-五查总跑.py
+对象：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\系统测试执行\TC-SF-01-01\EP-01-01-重做4\1
+调用：脚本底座.run_checks(step_dir, mode='strict', ledger=False, role='writer', profile='doc-authoring')
+退出码：0
+stdout：
+== 五查总跑 ==
+步 1  通过  FAIL 0 / WARN 0
+批次合计：1 步，FAIL 0，WARN 0
+stderr：

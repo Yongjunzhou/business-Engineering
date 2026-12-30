@@ -1,0 +1,20 @@
+用例编号：TC-GJ-28-18
+用例名称：接口缺失调用报错
+依据编号：IF-37
+用例类别：反例
+测试输入：以缺 `--action` 调用核查子命令
+期望结果：接口缺失、参数不符、调用报错或退出码非 0 一律按未通过处理，停在当前步骤，由调用构件工具维护者修复后重试，留运行台账或调用记录；退出码 2
+操作命令：python "<构件根>/02-授权管理.py" 核查 --ledger-dir "<作业根>/台账甲"
+实际命令（cwd=仓库根）：
+  1) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 核查 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账甲
+     退出码：2
+     ---STDOUT---
+     （空）
+     ---STDERR---
+     usage: 02-授权管理.py 核查 [-h] --ledger-dir LEDGER_DIR --action ACTION [--now NOW]
+02-授权管理.py 核查: error: the following arguments are required: --action
+夹具与读数文件：
+STDOUT 空；STDERR 为 argparse 报错：the following arguments are required: --action
+作业根内无新增台账或调用记录文件（标准错误有报错提示），本证据文件即调用记录
+人工核对与读数：核查缺 --action，退出码 2，STDERR 输出 usage: 02-授权管理.py 核查 [-h] --ledger-dir LEDGER_DIR --action ACTION [--now NOW] 与 error: the following arguments are required: --action；STDOUT 空，未写台账或权限文件；按 IF-37 按未通过处理停在当前步骤，调用记录留本证据文件，参数补齐后重试。核对结论：退出码 2 且报参数缺失，与期望相符（证据 TC-GJ-28-18-重做.txt）。
+判定：通过

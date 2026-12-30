@@ -1,0 +1,28 @@
+用例：TC-GJ-25-25 引擎接口缺失按未通过（IF-37，反例）
+被测对象：GJ-25 部署升级流程与环境登记 v1.1（重做 2026-12-30）
+测试输入：将 `<构件根>/02-部署升级引擎.py` 文件名改错；新命令未入 GJ-04 命令映射
+实际命令：python C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\python.exe "00-文档编制工具-pro/08-构件生成/20-构件/GJ-25 部署升级流程与环境登记/02-部署升级.py" 部署 --src .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做/工具源 --dst .ai-agent/work/测试-20261230/测试-GJ-25/目标工程-缺引擎
+退出码：1
+标准错误：Traceback (most recent call last):
+  File "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-25 部署升级流程与环境登记\02-部署升级.py", line 22, in <module>
+    _spec.loader.exec_module(_引擎)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: 'E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-25 部署升级流程与环境登记\\02-部署升级引擎.py'
+运行台账/调用记录（测试方落）：
+{
+  "用例编号": "TC-GJ-25-25",
+  "调用时限": "2026-12-30T09:47:47",
+  "调用命令": "python C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-25 部署升级流程与环境登记/02-部署升级.py\" 部署 --src .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做/工具源 --dst .ai-agent/work/测试-20261230/测试-GJ-25/目标工程-缺引擎",
+  "构件根临时状态": "02-部署升级引擎.py 临时改名为 02-部署升级引擎.py.重做临时改名",
+  "退出码": 1,
+  "判定": "接口缺失：按未通过处理，停在部署入口，由工具维护者修复后重试",
+  "错误摘录": "Traceback (most recent call last):\r\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-25 部署升级流程与环境登记\\02-部署升级.py\", line 22, in <module>\r\n    _spec.loader.exec_module(_引擎)\r\n    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^\r\n  File \"<frozen importlib._bootstrap_external>\", line 755, in exec_module\r\n  File \"<frozen importlib._bootstrap_external>\", line 892, in get_code\r\n  File \"<frozen importlib._bootstrap_external>\", line 950, in get_data\r\nFileNotFoundError: [Errno 2] No such file or directory: 'E:\\\\mywork\\\\business-engineering\\\\00-文档编制工具-pro\\\\08-构件生成\\\\20-构件\\\\GJ-25 部署升级流程与环境登记\\\\02-部署升级引擎.py'"
+}
+引擎文件 SHA-256 改名前后：3dae79fb0f1ebc876c0450bd461bb8e5aeaf76f47cb499fbf2f79e6762d162b1 == 3dae79fb0f1ebc876c0450bd461bb8e5aeaf76f47cb499fbf2f79e6762d162b1（一致，已当场改回）
+核对读数：接口缺失时入口未静默放行，调用报错（FileNotFoundError traceback）且退出码 1，未生成目标工程；调用记录已落盘。入口未捕错，未打印「由工具维护者修复后重试」中文提示，也未自写运行台账，以标准错误与调用记录为记。
+备注：用例输入栏所写「新命令未入 GJ-04 命令映射」与现行登记表不符（部署升级已在映射内=True），00-构件说明.md 第 4 节同句亦待同步；本用例按输入直接调用 02-部署升级.py，不依赖映射。
+
+结论：通过。接口缺失时调用报错、退非 0 且停步未放行，调用记录已留，与期望一致。

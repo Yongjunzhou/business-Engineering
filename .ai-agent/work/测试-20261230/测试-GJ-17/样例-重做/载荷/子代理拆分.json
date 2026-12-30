@@ -1,0 +1,8 @@
+{
+ "tool_name": "Agent",
+ "session_id": "sess-test-gj17-15-rd",
+ "cwd": "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-17/样例-重做",
+ "tool_input": {
+  "prompt": "模式: 拆分\n拆分单: E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-17/样例-重做/拆分单.md\n路次: 1\n回执: E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-17/样例-重做/回执-路1.md\n任务: 用户指令 10-实现之测试 第1步 JZ-05\n任务根: E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-17/样例-重做"
+ }
+}

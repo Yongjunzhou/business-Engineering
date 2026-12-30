@@ -1,0 +1,18 @@
+命令1：python -c import sys; sys.path.insert(0, '.ai-agent/work/测试-20261230/测试-GJ-20/样例/副本'); import 台账读写
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0, '.ai-agent/work/测试-20261230/测试-GJ-20/样例/副本'); import 台账读写
+                                                                                         ^^^^^^^^^^^^^^^
+  File "E:\mywork\business-engineering\.ai-agent/work/测试-20261230/测试-GJ-20/样例/副本\台账读写.py", line 21, in <module>
+    from 脚本底座 import Ledger, read_json_file  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named '脚本底座'
+
+
+
+【判定记录】
+用例输入：样例/副本/ 为 GJ-20 三只程序（台账读写.py、批次状态.py、工作项状态.py）副本；样例根下 GJ-36 公共底座程序目录已移走（现存 作业根/移走的GJ-36/GJ-36 公共底座程序），导入时查找 副本/../GJ-36 公共底座程序 不得。命令退出码 1，报 ModuleNotFoundError: No module named '脚本底座'（副本/台账读写.py 第 21 行 from 脚本底座 import Ledger, read_json_file）。导入报错退出码非零；按未通过处理并停在当前步骤，由调用构件工具维护者修复后重试（留本调用记录与运行证据）。与期望一致。

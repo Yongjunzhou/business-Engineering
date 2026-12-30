@@ -1,0 +1,33 @@
+{
+  "guide": {
+    "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-01 作业指南文本/01-作业指南文本.md",
+    "fp": "602a85e2"
+  },
+  "profile": "doc-authoring",
+  "mode": "base",
+  "model_version": "4.0",
+  "confirmed_by": "用户",
+  "kind": "来源清单",
+  "steps": [
+    {
+      "id": "1-1",
+      "name": "内涵与道理",
+      "action": "写",
+      "outputs": [
+        "产出文档.md"
+      ],
+      "inputs": [
+        "输入件"
+      ],
+      "required_reading": [],
+      "criteria": {
+        "clause": "6.1"
+      },
+      "work_dir": "1-1",
+      "monitor": "开",
+      "split": "按特征",
+      "stop": "不停"
+    }
+  ],
+  "inputs": []
+}

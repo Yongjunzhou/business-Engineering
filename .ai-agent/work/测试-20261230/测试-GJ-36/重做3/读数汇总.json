@@ -1,0 +1,109 @@
+{
+ "时刻": "2026-12-30 09:49:00",
+ "tc01_cmd": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-36 公共底座程序'); import 公共底座 as m; print(m.POLICY_VERSION)",
+  "rc": 0,
+  "stdout": "1.3\n",
+  "stderr": ""
+ },
+ "核对对象_rc": 0,
+ "核对对象_out": "== 1 对象清点 ==\n十六个旧底座模块落位：16/16；缺项 []\nGJ-36 目录 .py 文件 17 个：依赖守卫.py、停点议单.py、公共底座.py、判据摘录.py、命令分发.py、批次共用.py、来源锁.py、核查共用.py、检测补位.py、模板骨架.py、段授权模型.py、相似比对.py、脚本底座.py、表格回填.py、规则集视图.py、语法解析.py、路径登记.py\n== 2 公共底座.py AST 顶层计数 ==\n顶层 FunctionDef/AsyncFunctionDef 118 个；ClassDef 0 个；AnnAssign 1 个（['_POLICY_CACHE']）；Assign 24 个\n函数+类 118 个；函数+类+顶层注解赋值 119 个\n旧 模型30 4.0 函数清单 119 个；现行同名 118 个；旧有新无 ['_legacy_stage_classes']；新有旧无 []\n== 3 模块导入与 68 门面符号存在性 ==\nimport 公共底座 成功；POLICY_VERSION='1.3'\n清单第 3 节门面接口 68 条；在公共底座模块中不存在的 0 条：[]\n== 4 清单字段齐全度 ==\n第 2 节能力类 17 行；列数全为 8 且非空：True\n第 3 节门面 68 条；接口名/所属模块/输出/失败处置/调用构件与调用点/版本 六项非空 68/68\n第 4 节内部能力行 4 行（['语法解析.py', '相似比对.py', '模板骨架.py', '表格回填.py']）；登记接口 208 条；六列齐全非空 208/208\n== 5 调用与符号存在性、符合率、覆盖率 ==\n第 4 节实际导入（模块, 符号）配对 208 个；清单登记 208 个；两者交集 208 个；未登记 0 个\n实际导入符号在所属模块中未定义的 0 个：[]\n调用公共底座或十六模块的构件 18 个：['GJ-05', 'GJ-07', 'GJ-08', 'GJ-16', 'GJ-17', 'GJ-18', 'GJ-19', 'GJ-20', 'GJ-21', 'GJ-22', 'GJ-23', 'GJ-24', 'GJ-25', 'GJ-27', 'GJ-28', 'GJ-29', 'GJ-33', 'GJ-34']\n组件接口符合率（调用符号存在性口径）：18/18=100.0%（全部调用符号在所属模块有定义）\n清单覆盖率（能力类口径）：17/17=100.0%（十七类能力类均有行）\n清单覆盖率（模块接口逐项口径：已登记且在册 208 ÷ 实际导入配对 208）：100.00%\n未登记示意（前 30）：[]\n",
+ "清单_src": {
+  "rc": 0,
+  "head": [
+   "清单：00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-36 公共底座程序\\01-公共底座组件接口清单.md",
+   "第 2 节能力类 17 行；第 3 节门面接口 68 条；第 4 节模块接口行 212 行（内部能力 4 行，登记接口 208 条）",
+   "实际扫描：门面符号 68 个；模块实际导入符号 155 个（9 个模块）",
+   "问题数：0",
+   "截断备注数：0"
+  ],
+  "lines": 5,
+  "out": "清单：00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-36 公共底座程序\\01-公共底座组件接口清单.md\n第 2 节能力类 17 行；第 3 节门面接口 68 条；第 4 节模块接口行 212 行（内部能力 4 行，登记接口 208 条）\n实际扫描：门面符号 68 个；模块实际导入符号 155 个（9 个模块）\n问题数：0\n截断备注数：0\n"
+ },
+ "清单_sample_site": {
+  "rc": 1,
+  "head": [
+   "清单：.ai-agent\\work\\测试-20261230\\测试-GJ-36\\样例-重做\\接口清单改动样例\\01-公共底座组件接口清单-改动调用点.md",
+   "第 2 节能力类 17 行；第 3 节门面接口 68 条；第 4 节模块接口行 212 行（内部能力 4 行，登记接口 208 条）",
+   "实际扫描：门面符号 68 个；模块实际导入符号 155 个（9 个模块）",
+   "问题数：2",
+   "  - 模块 脚本底座.find_entry_file 清单登记站点无此调用：['GJ-07/旧调用点.py']",
+   "  - 模块 脚本底座.find_entry_file 清单漏登调用点 1 处：['GJ-07/提示词模型.py']"
+  ],
+  "lines": 7,
+  "out": "清单：.ai-agent\\work\\测试-20261230\\测试-GJ-36\\样例-重做\\接口清单改动样例\\01-公共底座组件接口清单-改动调用点.md\n第 2 节能力类 17 行；第 3 节门面接口 68 条；第 4 节模块接口行 212 行（内部能力 4 行，登记接口 208 条）\n实际扫描：门面符号 68 个；模块实际导入符号 155 个（9 个模块）\n问题数：2\n  - 模块 脚本底座.find_entry_file 清单登记站点无此调用：['GJ-07/旧调用点.py']\n  - 模块 脚本底座.find_entry_file 清单漏登调用点 1 处：['GJ-07/提示词模型.py']\n截断备注数：0\n"
+ },
+ "清单_sample_del": {
+  "rc": 1,
+  "head": [
+   "清单：.ai-agent\\work\\测试-20261230\\测试-GJ-36\\样例-重做\\接口清单改动样例\\01-公共底座组件接口清单-删接口.md",
+   "第 2 节能力类 17 行；第 3 节门面接口 68 条；第 4 节模块接口行 211 行（内部能力 4 行，登记接口 207 条）",
+   "实际扫描：门面符号 68 个；模块实际导入符号 155 个（9 个模块）",
+   "问题数：1",
+   "  - 各构件实际导入 脚本底座.step_list_dir（2 处：['GJ-07/提示词模型.py', 'GJ-25/01-清单接入引擎.py']），清单第 4 节未登记",
+   "截断备注数：0"
+  ],
+  "lines": 6,
+  "out": "清单：.ai-agent\\work\\测试-20261230\\测试-GJ-36\\样例-重做\\接口清单改动样例\\01-公共底座组件接口清单-删接口.md\n第 2 节能力类 17 行；第 3 节门面接口 68 条；第 4 节模块接口行 211 行（内部能力 4 行，登记接口 207 条）\n实际扫描：门面符号 68 个；模块实际导入符号 155 个（9 个模块）\n问题数：1\n  - 各构件实际导入 脚本底座.step_list_dir（2 处：['GJ-07/提示词模型.py', 'GJ-25/01-清单接入引擎.py']），清单第 4 节未登记\n截断备注数：0\n"
+ },
+ "tc03": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe .ai-agent\\work\\测试-20261230\\测试-GJ-36\\调用被删接口.py",
+  "rc": 1,
+  "stdout": "{\"用例\": \"TC-GJ-36-03\", \"调用接口\": \"公共底座.uses_quality_policy\", \"参数\": {\"model_version\": \"4.0\", \"quality_policy_version\": \"1.3\"}, \"夹具\": \"E:\\\\mywork\\\\business-engineering\\\\.ai-agent\\\\work\\\\测试-20261230\\\\测试-GJ-36\\\\样例-重做\\\\替换副本\\\\GJ-36 公共底座程序\", \"时刻\": \"2026-12-30 09:49:09\", \"导入\": \"成功\", \"接口存在\": false, \"结果\": \"未通过\", \"异常类型\": \"AttributeError\", \"异常信息\": \"module '公共底座' has no attribute 'uses_quality_policy'\", \"退出码\": 1}\n",
+  "stderr": ""
+ },
+ "tc05_h": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe 00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理.py -h",
+  "rc": 0,
+  "stdout": "命令「发布代理」子命令：正本、包格式、台账、发布记录、发布打包、公开仓库扫描、提交号补记、推送核对、流程核对、发布链\n用法：10-发布代理.py <子命令> [参数...]\n",
+  "stderr": ""
+ },
+ "tc05_sub": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe 00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理.py 包格式 -h",
+  "rc": 0,
+  "stdout": "usage: 10-发布代理引擎.py [-h] {打包,校验} ...\n\npositional arguments:\n  {打包,校验}\n\noptions:\n  -h, --help  show this help message and exit\n",
+  "stderr": ""
+ },
+ "tc05_unknown": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe 00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理.py 不存在的子命令",
+  "rc": 2,
+  "stdout": "",
+  "stderr": "命令「发布代理」子命令：正本、包格式、台账、发布记录、发布打包、公开仓库扫描、提交号补记、推送核对、流程核对、发布链\n用法：10-发布代理.py <子命令> [参数...]\n"
+ },
+ "tc05_qty": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe 00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理.py 台账",
+  "rc": 2,
+  "stdout": "",
+  "stderr": "usage: 10-发布代理引擎.py [-h] --task-root TASK_ROOT\n10-发布代理引擎.py: error: the following arguments are required: --task-root\n"
+ },
+ "tc06_lib": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe .ai-agent\\work\\测试-20261230\\测试-GJ-36\\调用参数不符.py",
+  "rc": 1,
+  "stdout": "{\"用例\": \"TC-GJ-36-06\", \"调用接口\": \"公共底座.uses_quality_policy\", \"参数\": \"缺 state 且多传未知关键字 foo=1（参数不符样例）\", \"时刻\": \"2026-12-30 09:49:11\", \"导入\": \"成功\", \"结果\": \"未通过\", \"异常类型\": \"TypeError\", \"异常信息\": \"uses_quality_policy() got an unexpected keyword argument 'foo'\", \"退出码\": 1}\n",
+  "stderr": ""
+ },
+ "tc06_ledger": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe 00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理.py 台账",
+  "rc": 2,
+  "stdout": "",
+  "stderr": "usage: 10-发布代理引擎.py [-h] --task-root TASK_ROOT\n10-发布代理引擎.py: error: the following arguments are required: --task-root\n"
+ },
+ "tc06_unknown": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe 00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理.py 不存在的子命令",
+  "rc": 2,
+  "stdout": "",
+  "stderr": "命令「发布代理」子命令：正本、包格式、台账、发布记录、发布打包、公开仓库扫描、提交号补记、推送核对、流程核对、发布链\n用法：10-发布代理.py <子命令> [参数...]\n"
+ },
+ "tc04_src": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe .ai-agent\\work\\测试-20261230\\测试-GJ-36\\替换回归.py source",
+  "rc": 0,
+  "stdout": "{\"mode\": \"source\", \"g36_dir\": \"00-文档编制工具-pro\\\\08-构件生成\\\\20-构件\\\\GJ-36 公共底座程序\", \"total\": 76, \"passed\": 76, \"failed\": 0, \"passed_rate\": 100.0, \"elapsed_seconds\": 0.556, \"uses_quality_policy_return\": true, \"failed_items\": []}\n",
+  "stderr": ""
+ },
+ "tc04_stub": {
+  "cmd": "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe .ai-agent\\work\\测试-20261230\\测试-GJ-36\\替换回归.py stub",
+  "rc": 0,
+  "stdout": "{\"mode\": \"stub\", \"g36_dir\": \".ai-agent\\\\work\\\\测试-20261230\\\\测试-GJ-36\\\\样例-重做\\\\替换桩\\\\GJ-36 公共底座程序\", \"total\": 76, \"passed\": 76, \"failed\": 0, \"passed_rate\": 100.0, \"elapsed_seconds\": 0.7301, \"uses_quality_policy_return\": false, \"failed_items\": []}\n",
+  "stderr": ""
+ }
+}

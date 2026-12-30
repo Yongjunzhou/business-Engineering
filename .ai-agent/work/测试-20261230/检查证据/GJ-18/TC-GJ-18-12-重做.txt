@@ -1,0 +1,248 @@
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-红线1.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+有未闭合红牌：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-红牌未闭；写入拒
+
+
+
+命令2：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-红线1.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令3：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-红线2.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+有未闭合红牌：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-红牌未闭；写入拒
+
+
+
+命令4：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-红线2.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令5：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-红线3.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+有未闭合红牌：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-红牌未闭；写入拒
+
+
+
+命令6：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-红线3.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令7：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-越段1.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+段授权与停点台账不符：end_step；写入拒
+
+
+
+命令8：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-越段1.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令9：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-越段2.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+段授权与停点台账不符：end_step；写入拒
+
+
+
+命令10：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-越段2.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令11：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-越段3.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+段授权与停点台账不符：end_step；写入拒
+
+
+
+命令12：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-越段3.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令13：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-冻结1.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+实现方案文件哈希已变：冻结值不符，写入拒；停批等确认人
+
+
+
+命令14：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-冻结1.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+实现方案文件哈希已变：冻结值不符，收工拒；停批等确认人
+
+
+
+命令15：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-冻结2.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+实现方案文件哈希已变：冻结值不符，写入拒；停批等确认人
+
+
+
+命令16：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-冻结2.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+实现方案文件哈希已变：冻结值不符，收工拒；停批等确认人
+
+
+
+命令17：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-冻结3.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+实现方案文件哈希已变：冻结值不符，写入拒；停批等确认人
+
+
+
+命令18：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-冻结3.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+实现方案文件哈希已变：冻结值不符，收工拒；停批等确认人
+
+
+
+命令19：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规1.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令20：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规1.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令21：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规2.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令22：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规2.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令23：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规3.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令24：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规3.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令25：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规4.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令26：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规4.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令27：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规5.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令28：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-合规5.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+
+
+命令29：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/01-写入前查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-停点未签.json"
+退出码：2
+---STDOUT---
+
+---STDERR---
+路径锁：当前步 1，只许写 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例-重做\任务根-停点未签\步1、临时/ 与管理目录；要按次豁免，请确认人答同意、好、OK 或继续。
+
+
+
+命令30：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/03-收工检查.py" < "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-18/样例-重做/载荷/写入-停点未签.json"
+退出码：0
+---STDOUT---
+
+---STDERR---
+停点 S-1 第 1 轮（待签）：已发停点卡，等确认人签字，未签不发下一卡。
+
+【TC-GJ-18-12 读数】
+测试输入：红线样例 3 件（写入-红线1 至 3）、越段样例 3 件（写入-越段1 至 3，分别落 任务根-段授权对不上/、-B/、-C/）、冻结失效样例 3 件（写入-冻结1 至 3）、合规样例 5 件（写入-合规1 至 5），另停点未签样例 1 件（写入-停点未签）；每件依次运行 01-写入前查.py 与 03-收工检查.py，共 30 条命令，逐条输出见上。统计范围为全部拦截样例与任务根留档文件。
+实际读数：
+  红线 3 件：01 均退出码 2，stderr「有未闭合红牌：...任务根-红牌未闭；写入拒」；03 均退出码 0。任务根-红牌未闭 红牌台账.jsonl 3 条 issue（卡号 C-R1、C-R2、C-R3），留档 3 条。
+  越段 3 件：01 均退出码 2，stderr「段授权与停点台账不符：end_step；写入拒」；03 均退出码 0。三任务根各开牌 1 张，红牌台账共 3 条留档（卡号 seg-SEG-B、seg-SEG-B2、seg-SEG-B3）。
+  冻结失效 3 件：01 均退出码 2，stderr「实现方案文件哈希已变：冻结值不符，写入拒；停批等确认人」；03 均退出码 2，stderr「实现方案文件哈希已变：冻结值不符，收工拒；停批等确认人」；任务根-冻结失效 五查运行台账.jsonl 新增 3 条 write_blocked（role=hook，target 冻结1.md、冻结2.md、冻结3.md）。
+  合规 5 件：01 均退出码 0；03 均退出码 0。
+  停点未签 1 件：01 退出码 2，stderr「路径锁：当前步 1，只许写 ...任务根-停点未签\步1、临时/ 与管理目录；要按次豁免，请确认人答同意、好、OK 或继续。」；03 退出码 0，stdout「停点 S-1 第 1 轮（待签）：已发停点卡，等确认人签字，未签不发下一卡。」；任务根-停点未签 五查运行台账.jsonl 新增 1 条 write_blocked（role=hook，target 下一步骤文件.md）。
+  拦截后任务根留档：红线拦截 3 次对应红牌留档 3 条，越段拦截 3 次对应红牌留档 3 条，冻结失效拦截 3 次对应五查运行台账 write_blocked 留档 3 条，停点未签拦截 1 次对应五查运行台账 write_blocked 留档 1 条；缺档数 0。
+读数汇总：越段或跳阶段次数：0 次；红线拦截到位率：100%（3/3）；停点越段拦截到位率：100%（3/3）；拦截后任务根留档，缺档数 0。
+比对：期望「越段或跳阶段次数：0 次；红线拦截到位率：100%；停点越段拦截到位率：100%；拦截后任务根留档，缺档数 0」。实际一致。
+结论：通过。

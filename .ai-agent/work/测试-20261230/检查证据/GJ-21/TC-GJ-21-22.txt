@@ -1,0 +1,10 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py 推送核对 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例/任务根-推送 --document .ai-agent/work/测试-20261230/测试-GJ-21/样例/任务根-推送/产出/终稿.md --local 3f2a1b0 --remote origin=3f2a1b0 --remote gitee=9c8d7e6
+退出码：1
+---STDOUT---
+{"ok": false, "code": "remote_mismatch", "local": "3f2a1b0", "remotes": {"origin": "3f2a1b0", "gitee": "9c8d7e6"}}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：任务根-推送/提交历史.jsonl push_check 行数=2，末条 equal=False remotes={'gitee': '9c8d7e6', 'origin': '3f2a1b0'}
+- 输出 ok=false code=remote_mismatch，未报成功；推送核对未推进新版本（终稿.md 未改），停步；回退上一版的恢复能力由 发布代理引擎 restore 提供（人看守望后触发）

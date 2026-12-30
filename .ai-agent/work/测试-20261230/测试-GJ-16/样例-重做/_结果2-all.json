@@ -1,0 +1,520 @@
+{
+  "01": {
+    "rc": 0,
+    "stdout": "命名核对：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\样例-重做\\通过态\n判据动作编号：03-16；按动作编号回查 02-判据归属表.json\n违规 0 项；缺号 0 项；免号 0 项\n",
+    "stderr": "",
+    "sec": 0.795
+  },
+  "02": {
+    "rc": 1,
+    "stdout": "命名核对：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\样例-重做\\命中态\n判据动作编号：03-16；按动作编号回查 02-判据归属表.json\n违规 1 项；缺号 0 项；免号 0 项\n  违规 | [03-16] 01-短名.md | 汉字 2 | 短名\n",
+    "stderr": "",
+    "sec": 0.597
+  },
+  "03": {
+    "rc": 2,
+    "stdout": "",
+    "stderr": "usage: 04-五查总跑引擎.py [-h] [--root ROOT] [--mode {strict}] [--role ROLE]\n                    [--batch BATCH] [--agent AGENT]\n                    [--snapshot-dir SNAPSHOT_DIR] [--json-out JSON_OUT]\n                    [--profile PROFILE] [--no-ledger] [--no-09]\n                    [step_dir]\n04-五查总跑引擎.py: error: argument --mode: invalid choice: 'loose' (choose from strict)\n",
+    "sec": 0.68
+  },
+  "04": {
+    "rc": 0,
+    "stdout": "18\n",
+    "stderr": "",
+    "sec": 0.265
+  },
+  "05": {
+    "rc": 1,
+    "stdout": "—— 表 1 ——\n[FAIL] 第 1 行：引句不在标称行段内：这是读据核对的取样源文，供引句出处核对使用。；平移候选：第 3 行（精确）\n\n合计：1 表，1 行，失败 1 行。\n",
+    "stderr": "",
+    "sec": 2.041
+  },
+  "06": {
+    "py_files": 12,
+    "lines": {
+      "04-五查总跑.py": 24,
+      "04-五查总跑引擎.py": 1550,
+      "05-证据核对.py": 24,
+      "05-证据核对引擎.py": 1564,
+      "06-结构核对.py": 24,
+      "06-结构核对引擎.py": 1882,
+      "07-形式扫描.py": 24,
+      "07-形式扫描引擎.py": 2042,
+      "11-承重核对引擎.py": 1115,
+      "12-过程主张引擎.py": 1213,
+      "14-契约校验引擎.py": 341,
+      "检查报错共用.py": 224
+    },
+    "total_lines": 10027,
+    "interactive": [],
+    "net_llm": [],
+    "sem": [
+      "05-证据核对引擎.py:1368: if (\"审查回执\" in name) or (\"语义审查回执\" in name):",
+      "07-形式扫描引擎.py:1982: \"工具与读数取 形式扫描 形式关；喻体、户口、显性支撑与同层句式等语义项由主笔与审查判。\", \"\",",
+      "12-过程主张引擎.py:849: \"- 锚：脚本生成，只读；语义栏由作者填。\","
+    ]
+  },
+  "07": {
+    "rc": 2,
+    "stdout": "",
+    "stderr": "判据参数缺失或版本不符：E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-04 判据参数与登记表\\20-判定规则\\04-核查参数\\04-五查总跑.json（FileNotFoundError：[Errno 2] No such file or directory: 'E:\\\\mywork\\\\business-engineering\\\\00-文档编制工具-pro\\\\08-构件生成\\\\20-构件\\\\GJ-04 判据参数与登记表\\\\20-判定规则\\\\04-核查参数\\\\04-五查总跑.json'）；登记缺项；停在当前步骤，按未通过处理\n",
+    "sec": 0.594,
+    "crit_sha_before": "dc1e3cecc794aa0c55f01946fd0c23bf1ad8ed19fb498a8f40f0c5db7007a236",
+    "crit_sha_after": "dc1e3cecc794aa0c55f01946fd0c23bf1ad8ed19fb498a8f40f0c5db7007a236",
+    "crit_same": true,
+    "crit_exists_after": true,
+    "new_evidence": []
+  },
+  "20": {
+    "rc": 2,
+    "stdout": "",
+    "stderr": "判据参数缺失或版本不符：E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-04 判据参数与登记表\\20-判定规则\\04-核查参数\\04-五查总跑.json（FileNotFoundError：[Errno 2] No such file or directory: 'E:\\\\mywork\\\\business-engineering\\\\00-文档编制工具-pro\\\\08-构件生成\\\\20-构件\\\\GJ-04 判据参数与登记表\\\\20-判定规则\\\\04-核查参数\\\\04-五查总跑.json'）；登记缺项；停在当前步骤，按未通过处理\n",
+    "sec": 0.322
+  },
+  "08": {
+    "timings": [
+      {
+        "i": 1,
+        "rc": 0,
+        "sec": 0.7,
+        "last_line": "违规 0 项；缺号 0 项；免号 0 项"
+      },
+      {
+        "i": 2,
+        "rc": 0,
+        "sec": 0.49,
+        "last_line": "违规 0 项；缺号 0 项；免号 0 项"
+      },
+      {
+        "i": 3,
+        "rc": 0,
+        "sec": 0.982,
+        "last_line": "违规 0 项；缺号 0 项；免号 0 项"
+      },
+      {
+        "i": 4,
+        "rc": 0,
+        "sec": 1.586,
+        "last_line": "违规 0 项；缺号 0 项；免号 0 项"
+      },
+      {
+        "i": 5,
+        "rc": 0,
+        "sec": 1.102,
+        "last_line": "违规 0 项；缺号 0 项；免号 0 项"
+      },
+      {
+        "i": 6,
+        "rc": 0,
+        "sec": 0.621,
+        "last_line": "违规 0 项；缺号 0 项；免号 0 项"
+      },
+      {
+        "i": 7,
+        "rc": 0,
+        "sec": 0.576,
+        "last_line": "违规 0 项；缺号 0 项；免号 0 项"
+      },
+      {
+        "i": 8,
+        "rc": 0,
+        "sec": 0.723,
+        "last_line": "违规 0 项；缺号 0 项；免号 0 项"
+      },
+      {
+        "i": 9,
+        "rc": 0,
+        "sec": 0.567,
+        "last_line": "违规 0 项；缺号 0 项；免号 0 项"
+      },
+      {
+        "i": 10,
+        "rc": 0,
+        "sec": 0.458,
+        "last_line": "违规 0 项；缺号 0 项；免号 0 项"
+      }
+    ],
+    "avg": 0.78,
+    "min": 0.458,
+    "max": 1.586,
+    "doc_count": 1
+  },
+  "09": {
+    "rc": 0,
+    "stdout": "—— 表 1 ——\n[PASS] 第 1 行：命中 3—3（现行件）\n\n合计：1 表，1 行，失败 0 行。\n",
+    "stderr": "",
+    "sec": 0.67
+  },
+  "10": {
+    "rc": 1,
+    "stdout": "—— 表 1 ——\n[FAIL] 第 1 行：引句不在标称行段内：这是读据核对的取样源文，供引句出处核对使用。；平移候选：第 3 行（精确）\n\n合计：1 表，1 行，失败 1 行。\n",
+    "stderr": "",
+    "sec": 0.767
+  },
+  "11": {
+    "rc": 2,
+    "stdout": "—— 表 1 ——\n",
+    "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-094115-1.json\n",
+    "sec": 2.071,
+    "new_evidence": [
+      "证据核对-读据核对-20261230-094115-1.json"
+    ]
+  },
+  "13": {
+    "rc": 2,
+    "stdout": "—— 表 1 ——\n",
+    "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\检查证据\\证据核对-读据核对-20261230-094117-1.json\n",
+    "sec": 2.047,
+    "new_evidence": [
+      "证据核对-读据核对-20261230-094117-1.json"
+    ]
+  },
+  "12": {
+    "read": {
+      "rc": 0,
+      "stdout": "—— 表 1 ——\n[PASS] 第 1 行：命中 3—3（现行件）\n\n合计：1 表，1 行，失败 0 行。\n",
+      "stderr": "",
+      "sec": 1.146
+    },
+    "ext": {
+      "rc": 0,
+      "stdout": "外部证据核对：发现 0 项\n",
+      "stderr": "",
+      "sec": 0.756
+    },
+    "manual": {
+      "ext_total": 10,
+      "ext_marked": 10,
+      "sample20_total": 20,
+      "sample20_ok": 20
+    }
+  },
+  "14": {
+    "rc": 1,
+    "stdout": "命名核对：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\样例-重做\\命中态\n判据动作编号：03-16；按动作编号回查 02-判据归属表.json\n违规 1 项；缺号 0 项；免号 0 项\n  违规 | [03-16] 01-短名.md | 汉字 2 | 短名\n",
+    "stderr": "",
+    "sec": 0.564,
+    "new_evidence": []
+  },
+  "15": {
+    "rc": 2,
+    "stdout": "—— 表 1 ——\n",
+    "stderr": "检查报错（证据核对 读据核对）：ValueError：Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit\n报错证据已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\检查证据\\证据核对-读据核对-20261230-094121-1.json\n",
+    "sec": 2.007,
+    "new_default_evidence": [
+      "证据核对-读据核对-20261230-094121-1.json"
+    ]
+  },
+  "16": {
+    "err_runs": [
+      {
+        "i": 1,
+        "rc": 2,
+        "new": [
+          "证据核对-读据核对-20261230-094123-1.json"
+        ],
+        "three": true
+      },
+      {
+        "i": 2,
+        "rc": 2,
+        "new": [
+          "证据核对-读据核对-20261230-094124-1.json"
+        ],
+        "three": true
+      },
+      {
+        "i": 3,
+        "rc": 2,
+        "new": [
+          "证据核对-读据核对-20261230-094126-1.json"
+        ],
+        "three": true
+      },
+      {
+        "i": 4,
+        "rc": 2,
+        "new": [
+          "证据核对-读据核对-20261230-094127-1.json"
+        ],
+        "three": true
+      },
+      {
+        "i": 5,
+        "rc": 2,
+        "new": [
+          "证据核对-读据核对-20261230-094129-1.json"
+        ],
+        "three": true
+      },
+      {
+        "i": 6,
+        "rc": 2,
+        "new": [
+          "证据核对-读据核对-20261230-094130-1.json"
+        ],
+        "three": true
+      },
+      {
+        "i": 7,
+        "rc": 2,
+        "new": [
+          "证据核对-读据核对-20261230-094131-1.json"
+        ],
+        "three": true
+      },
+      {
+        "i": 8,
+        "rc": 2,
+        "new": [
+          "证据核对-读据核对-20261230-094133-1.json"
+        ],
+        "three": true
+      },
+      {
+        "i": 9,
+        "rc": 2,
+        "new": [
+          "证据核对-读据核对-20261230-094134-1.json"
+        ],
+        "three": true
+      },
+      {
+        "i": 10,
+        "rc": 2,
+        "new": [
+          "证据核对-读据核对-20261230-094135-1.json"
+        ],
+        "three": true
+      }
+    ],
+    "pass_runs": [
+      {
+        "i": 1,
+        "rc": 0,
+        "new_evidence": []
+      },
+      {
+        "i": 2,
+        "rc": 0,
+        "new_evidence": []
+      },
+      {
+        "i": 3,
+        "rc": 0,
+        "new_evidence": []
+      },
+      {
+        "i": 4,
+        "rc": 0,
+        "new_evidence": []
+      },
+      {
+        "i": 5,
+        "rc": 0,
+        "new_evidence": []
+      }
+    ],
+    "hit_runs": [
+      {
+        "i": 1,
+        "rc": 1,
+        "new_evidence": []
+      },
+      {
+        "i": 2,
+        "rc": 1,
+        "new_evidence": []
+      },
+      {
+        "i": 3,
+        "rc": 1,
+        "new_evidence": []
+      },
+      {
+        "i": 4,
+        "rc": 1,
+        "new_evidence": []
+      },
+      {
+        "i": 5,
+        "rc": 1,
+        "new_evidence": []
+      }
+    ],
+    "all_err_new": [
+      "证据核对-读据核对-20261230-094123-1.json",
+      "证据核对-读据核对-20261230-094124-1.json",
+      "证据核对-读据核对-20261230-094126-1.json",
+      "证据核对-读据核对-20261230-094127-1.json",
+      "证据核对-读据核对-20261230-094129-1.json",
+      "证据核对-读据核对-20261230-094130-1.json",
+      "证据核对-读据核对-20261230-094131-1.json",
+      "证据核对-读据核对-20261230-094133-1.json",
+      "证据核对-读据核对-20261230-094134-1.json",
+      "证据核对-读据核对-20261230-094135-1.json"
+    ]
+  },
+  "16_06pass": {
+    "rc": 0,
+    "stdout": "清单 2 行，未报 1 行，归型 {'甲型断点': 1, '乙型断点': 1}\n",
+    "stderr": "",
+    "sec": 1.758
+  },
+  "16_06hit": {
+    "rc": 1,
+    "stdout": "[FAIL] 通读清单没有一处「未报」的断点\n清单 2 行，未报 0 行，归型 {'甲型断点': 1, '乙型断点': 1}\n",
+    "stderr": "",
+    "sec": 1.496
+  },
+  "17": {
+    "rc": 0,
+    "stdout": "== 五查总跑 ==\n步 步骤  通过  FAIL 0 / WARN 0\n批次合计：1 步，FAIL 0，WARN 0\n",
+    "stderr": "",
+    "sec": 1.413,
+    "ledger_new": {
+      "batch": "测试-GJ-16-重做",
+      "command": "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\04-五查总跑引擎.py .ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/任务根/步骤 --mode strict --role writer",
+      "event": "run",
+      "exit": 0,
+      "hash": "5a316e61c321efc5",
+      "mode": "strict",
+      "prev": "0f6b01e5c8fbfb28",
+      "profile": "doc-authoring",
+      "role": "writer",
+      "root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\样例-重做\\任务根",
+      "run_id": "20261230T094146-52fd8f",
+      "steps": {
+        "步骤": {
+          "fail": 0,
+          "pass": true,
+          "warn": 0
+        }
+      },
+      "summary": {
+        "fail": 0,
+        "steps": 1,
+        "warn": 0
+      },
+      "ts": "2026-12-30 09:41:46"
+    }
+  },
+  "18": {
+    "rc": 1,
+    "stdout": "== 五查总跑 ==\n步 步骤-命中  未过  FAIL 3 / WARN 0\n  [FAIL] 齐查 empty_output：本步正式产出为空：产出文档.md\n  [FAIL] 异查 missing_read_events：取证事件.jsonl 本步无读事件；读迹与 read_id 不可核\n  [FAIL] 齐查 missing_review_notice：路由卡缺审查栏（5.8）（5.8）\n批次合计：1 步，FAIL 3，WARN 0\n",
+    "stderr": "",
+    "sec": 1.416,
+    "ledger_new": {
+      "batch": "测试-GJ-16-重做",
+      "command": "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\04-五查总跑引擎.py .ai-agent/work/测试-20261230/测试-GJ-16/样例-重做/任务根/步骤-命中 --mode strict",
+      "event": "run",
+      "exit": 1,
+      "hash": "51df6f4099328c66",
+      "mode": "strict",
+      "prev": "5a316e61c321efc5",
+      "profile": "doc-authoring",
+      "role": "writer",
+      "root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\样例-重做\\任务根",
+      "run_id": "20261230T094147-9c444e",
+      "steps": {
+        "步骤-命中": {
+          "fail": 3,
+          "pass": false,
+          "warn": 0
+        }
+      },
+      "summary": {
+        "fail": 3,
+        "steps": 1,
+        "warn": 0
+      },
+      "ts": "2026-12-30 09:41:47"
+    }
+  },
+  "19": {
+    "rc": 0,
+    "stdout": "命名核对：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16\\样例-重做\\通过态\n判据动作编号：03-16；按动作编号回查 02-判据归属表.json\n违规 0 项；缺号 0 项；免号 0 项\n",
+    "stderr": "",
+    "sec": 0.387,
+    "attr_rows": [
+      {
+        "动作编号": "03-16",
+        "来源": "03 号规则集",
+        "适用角色": "过程质量审查代理",
+        "对应章节": "§3.4",
+        "执行动作": "看文件名、落点与入口登记一致。",
+        "层": "AI",
+        "子项": [
+          {
+            "子项": "文件名与落点一致",
+            "层": "代码",
+            "落点": "结构核对 模板核对 形式扫描 命名核对"
+          },
+          {
+            "子项": "入口登记与件名所指一致",
+            "层": "AI"
+          }
+        ]
+      }
+    ]
+  },
+  "21": {
+    "rc": 0,
+    "stdout": "命令「形式扫描」子命令：标题形式、扫描覆盖、停点形式、文风量尺、单字形式、单字词性、对偶形式、列名形式、元信息形式、目的核对、主线核对、单字扫描、概念覆盖、数字名候选、命名核对、议单形式、喻体候选、量词指代候选、重复句候选、形式关、题名版本\n用法：07-形式扫描.py <子命令> [参数...]\n",
+    "stderr": "",
+    "sec": 0.31
+  },
+  "22": {
+    "rc": 2,
+    "stdout": "",
+    "stderr": "实现模块不存在：E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\07-形式扫描引擎.py\n",
+    "sec": 0.413,
+    "sha_before": "c218e8ff2ab76a1697ac28d18031e9ec893d81abcacc0e7dd6f77922dfd8cbe0",
+    "sha_after": "c218e8ff2ab76a1697ac28d18031e9ec893d81abcacc0e7dd6f77922dfd8cbe0",
+    "same": true,
+    "exists_after": true,
+    "new_files": [],
+    "removed_files": []
+  },
+  "23": {
+    "rc": 0,
+    "stdout": "[通过] 09-通用文档内容规定.md（J-01 至 J-12）\n[通过] 10-报告编制手册规定.md（J-01 至 J-12）\n[通过] 11-通用研究报告规定.md（J-01 至 J-12）\n[通过] 12-产品数据规范规定.md（J-01 至 J-12）\n[通过] 13-产品数据范例规定.md（J-01 至 J-12）\n[通过] 14-方法与概念解析规定.md（J-01 至 J-12）\n[通过] 15-问题与方案报告规定.md（J-01 至 J-12）\n[通过] 16-指南及其skill规定.md（J-01 至 J-12）\n[通过] 50-书稿编制手册规定.md（J-01 至 J-12）\n[通过] 51-通用书稿章节规定.md（J-01 至 J-12）\n[通过] 52-架构师各章节规定.md（J-01 至 J-12）\n",
+    "stderr": "",
+    "sec": 2.341
+  },
+  "24": {
+    "rc": 1,
+    "stdout": "[不合] 11-通用研究报告规定.md\n  - 00-文档编制工具-pro/08-构件生成/20-构件/GJ-02 文档内容规定文本/11-通用研究报告规定.md:1-1 J-12 绑定校验未过：缺顶层字段：placements\n[通过] 09-通用文档内容规定.md（J-01 至 J-12）\n[通过] 10-报告编制手册规定.md（J-01 至 J-12）\n[通过] 12-产品数据规范规定.md（J-01 至 J-12）\n[通过] 13-产品数据范例规定.md（J-01 至 J-12）\n[通过] 14-方法与概念解析规定.md（J-01 至 J-12）\n[通过] 15-问题与方案报告规定.md（J-01 至 J-12）\n[通过] 16-指南及其skill规定.md（J-01 至 J-12）\n[通过] 50-书稿编制手册规定.md（J-01 至 J-12）\n[通过] 51-通用书稿章节规定.md（J-01 至 J-12）\n[通过] 52-架构师各章节规定.md（J-01 至 J-12）\n",
+    "stderr": "",
+    "sec": 1.566,
+    "before": {
+      "09-通用规定.json": "d15882af",
+      "10-报告手册.json": "13756850",
+      "11-研究报告.json": "09547531",
+      "12-产品数据规范.json": "5f84f4bd",
+      "13-产品数据范例.json": "e0ca9f57",
+      "14-方法概念解析.json": "99e57e36",
+      "15-问题方案报告.json": "7c0430ea",
+      "16-技能手册.json": "4d1fabc5",
+      "50-书稿手册.json": "78ac199d",
+      "51-通用书稿.json": "75935523",
+      "52-架构师书稿.json": "59eafe7d"
+    },
+    "after": {
+      "09-通用规定.json": "d15882af",
+      "10-报告手册.json": "13756850",
+      "11-研究报告.json": "09547531",
+      "12-产品数据规范.json": "5f84f4bd",
+      "13-产品数据范例.json": "e0ca9f57",
+      "14-方法概念解析.json": "99e57e36",
+      "15-问题方案报告.json": "7c0430ea",
+      "16-技能手册.json": "4d1fabc5",
+      "50-书稿手册.json": "78ac199d",
+      "51-通用书稿.json": "75935523",
+      "52-架构师书稿.json": "59eafe7d"
+    },
+    "same_names": true,
+    "same_fps": true,
+    "bad_exists_after": false
+  }
+}

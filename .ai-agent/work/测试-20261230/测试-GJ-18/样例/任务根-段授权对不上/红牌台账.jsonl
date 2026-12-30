@@ -1,0 +1,1 @@
+{"card_id": "seg-SEG-B", "event": "issue", "evidence": "seg-b-nonce", "hash": "e1c0d5f1b34b165a", "prev": "genesis", "reason": "段授权与停点台账不符：end_step", "rule": "段授权被改写", "run_id": "20261230T084933-468fe1", "ts": "2026-12-30 08:49:33"}

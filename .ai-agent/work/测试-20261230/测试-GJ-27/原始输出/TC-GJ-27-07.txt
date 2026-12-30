@@ -1,0 +1,8 @@
+命令：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-27 退役归档流程与档案索引/02-退役归档.py 查询 --archive-dir e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\无索引档案 --keyword 文档
+退出码：2
+耗时秒：0.2574
+--- stdout ---
+档案索引不存在：e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\无索引档案\档案索引.json
+
+--- stderr ---
+

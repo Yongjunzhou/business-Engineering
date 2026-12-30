@@ -1,0 +1,29 @@
+{
+  "命令": "五查总跑",
+  "子命令": "总跑",
+  "时刻": "2026-12-30 08:43:57",
+  "输入": {
+    "参数": [
+      "总跑",
+      ".ai-agent/work/测试-20261230/测试-GJ-16/样例/步骤-判据缺项",
+      "--mode",
+      "strict"
+    ],
+    "被查路径": [
+      ".ai-agent\\work\\测试-20261230\\测试-GJ-16\\样例\\步骤-判据缺项"
+    ],
+    "任务根": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-16"
+  },
+  "报错消息": {
+    "类型": "NameError",
+    "消息": "name '_model20_substantive' is not defined",
+    "堆栈": "Traceback (most recent call last):\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\检查报错共用.py\", line 197, in guard\n    rc = fn()\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\04-五查总跑引擎.py\", line 1485, in <lambda>\n    return _检查报错.guard(\"五查总跑\", lambda: _main_impl(argv), argv)\n                                               ~~~~~~~~~~^^^^^^\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\04-五查总跑引擎.py\", line 1481, in _main_impl\n    return dispatch_main(\"用法：04-五查总跑.py <子命令> [参数...]\", table, argv, __file__)\n           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-36 公共底座程序\\脚本底座.py\", line 113, in dispatch_main\n    return run_argv(fn, rest, default_argv0)\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-36 公共底座程序\\脚本底座.py\", line 83, in run_argv\n    return fn()\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\04-五查总跑引擎.py\", line 472, in _main_五查总跑\n    return run_current(steps, task_root, state, ledger=not args.no_ledger)\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\04-五查总跑引擎.py\", line 386, in run_current\n    fs = _current_check(sd, task_root, state)\n  File \"E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\04-五查总跑引擎.py\", line 302, in _current_check\n    ok, why = _model20_substantive(read_text(p))\n              ^^^^^^^^^^^^^^^^^^^^\nNameError: name '_model20_substantive' is not defined\n"
+  },
+  "检查输出": {
+    "标准输出": "",
+    "标准错误": ""
+  },
+  "退出码": 2,
+  "证据落点": "任务根",
+  "处理去向": "停在当前步，修复后重试"
+}

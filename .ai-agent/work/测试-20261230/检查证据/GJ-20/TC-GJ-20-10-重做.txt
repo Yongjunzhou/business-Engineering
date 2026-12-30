@@ -1,0 +1,34 @@
+用例编号：TC-GJ-20-10
+依据编号：IF-09
+用例类别：反例
+用例名称：写入失败停在当前步骤
+测试输入：向不存在的 `.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-不存在/` 追加审查台账记录
+
+【实际命令与退出码】
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-不存在', '审查台账', {'event': 'review', 'step': '4.2', 'receipt_fp': 'abc12345', 'ts': '2026-12-29 10:00:00'})
+退出码：1
+---STDOUT---
+
+---STDERR---
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; t.append_record('.ai-agent/work/测试-20261230/测试-GJ-20/样例-重做/任务根-不存在', '审查台账', {'event': 'review', 'step': '4.2', 'receipt_fp': 'abc12345', 'ts': '2026-12-29 10:00:00'})
+                                                                                                                                  ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\mywork\business-engineering\00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构\台账读写.py", line 112, in append_record
+    raise FileNotFoundError(f"写入失败：任务根不存在：{root}")
+FileNotFoundError: 写入失败：任务根不存在：.ai-agent\work\测试-20261230\测试-GJ-20\样例-重做\任务根-不存在
+
+命令2：python .ai-agent/work/测试-20261230/测试-GJ-20/补充核对-重做.py tc10
+退出码：0
+---STDOUT---
+执行后 任务根-不存在 是否存在： False
+文件是否存在： False
+样例根下临时文件： []
+---STDERR---
+
+
+执行前检查：样例-重做/任务根-不存在 是否存在 = False（样例根清单 样例-重做 无 任务根-不存在）
+
+【判定记录】
+执行前核对 样例-重做/任务根-不存在 不存在（before_exists False）。命令1 退出码 1，抛 FileNotFoundError：写入失败：任务根不存在：.ai-agent\work\测试-20261230\测试-GJ-20\样例-重做\任务根-不存在（台账读写.py 第 112 行 append_record）；命令2 读数：执行后 任务根-不存在 是否存在 False、文件是否存在 False、样例根下临时文件 []。写入失败异常抛出、退出码非零，停在当前步骤；拒绝发生在任何写入之前，未建目录、未产生残缺文件或临时文件；三级索引由 TC-GJ-20-09 读数覆盖。与期望一致，判定通过。
+结论：通过

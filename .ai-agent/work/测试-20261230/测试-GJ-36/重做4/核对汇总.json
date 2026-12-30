@@ -1,0 +1,66 @@
+{
+ "facade_total": 68,
+ "facade_exact": 68,
+ "facade_bad": [],
+ "module_rows": 208,
+ "module_bad": [],
+ "module_missing": [
+  {
+   "line": 221,
+   "interface": "路径登记.path_of",
+   "missing": [
+    "GJ-34/00-回归测试.py"
+   ]
+  },
+  {
+   "line": 222,
+   "interface": "路径登记.rel_path",
+   "missing": [
+    "GJ-34/00-回归测试.py"
+   ]
+  }
+ ],
+ "bad_cell_rows": [
+  {
+   "line": 221,
+   "interface": "路径登记.path_of",
+   "cells": 7,
+   "cells_preview": [
+    "`path_of(name: 'str') -> 'Path'`",
+    "`路径登记.py`",
+    "逻辑名对应的绝对路径。",
+    "按 IF-37：接口缺失、参数不符、调用报错或退出码非 0 按未通过处理，停在当前步骤",
+    "GJ-07/提示词模型.py；GJ-07/步骤卡渲染.py；GJ-07/步骤卡生成.py；GJ-08/02-批次管理引擎",
+    "GJ-34/00-回归测试.py",
+    "v1.0"
+   ]
+  },
+  {
+   "line": 222,
+   "interface": "路径登记.rel_path",
+   "cells": 7,
+   "cells_preview": [
+    "`rel_path(name: 'str') -> 'str'`",
+    "`路径登记.py`",
+    "仓库根相对路径，正斜杠。",
+    "按 IF-37：接口缺失、参数不符、调用报错或退出码非 0 按未通过处理，停在当前步骤",
+    "GJ-07/提示词模型.py；GJ-08/02-批次管理引擎.py；GJ-08/18-开工备料.py；GJ-16/04-",
+    "GJ-34/00-回归测试.py",
+    "v1.0"
+   ]
+  }
+ ],
+ "actual_pairs": 208,
+ "listed_equals_actual": true,
+ "unlisted_pairs": 0,
+ "listed_not_actual": 0,
+ "coverage_pair_pct": 100.0,
+ "internal_rows": [
+  "语法解析.py",
+  "相似比对.py",
+  "模板骨架.py",
+  "表格回填.py"
+ ],
+ "cap_rows": 17,
+ "six_col_complete": 206
+}

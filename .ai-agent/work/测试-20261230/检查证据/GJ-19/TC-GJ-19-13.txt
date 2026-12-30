@@ -1,0 +1,58 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-19 确认登记程序与记录模板/16-确认登记引擎.py 确认 --help
+退出码：0
+---STDOUT---
+usage: 16-确认登记引擎.py [-h] --task-root TASK_ROOT --step-dir STEP_DIR
+                    --confirmer CONFIRMER
+                    [--kind {gate,reader,sampling,red_card,after_fact,exemption,acceptance,grade_basis,delete_merge,single_route,reader_gap}]
+                    [--template TEMPLATE] [--answer ANSWER] [--source SOURCE]
+                    [--note NOTE] [--nonce NONCE] [--stop-id STOP_ID]
+                    [--segment SEGMENT] [--artifact ARTIFACT]
+                    [--exemption-target EXEMPTION_TARGET]
+                    [--exemption-expires EXEMPTION_EXPIRES] [--exemption-dir]
+                    [--prompt-nonce PROMPT_NONCE]
+                    [--review-opinion REVIEW_OPINION]
+                    [--padding-count PADDING_COUNT]
+
+options:
+  -h, --help            show this help message and exit
+  --task-root TASK_ROOT
+  --step-dir STEP_DIR
+  --confirmer CONFIRMER
+  --kind {gate,reader,sampling,red_card,after_fact,exemption,acceptance,grade_basis,delete_merge,single_route,reader_gap}
+  --template TEMPLATE
+  --answer ANSWER
+  --source SOURCE
+  --note NOTE
+  --nonce NONCE
+  --stop-id STOP_ID     停点号，如 S-7.4；停点签署时与 nonce 一起绑定
+  --segment SEGMENT     段号；停点签署时可选
+  --artifact ARTIFACT   结果件；非步类事件可指入口文件或其他确认件
+  --exemption-target EXEMPTION_TARGET
+                        豁免对象；--kind exemption 时必填，路径相对仓根
+  --exemption-expires EXEMPTION_EXPIRES
+                        豁免到期日；--kind exemption 时必填，形如 2026-12-20
+  --exemption-dir       豁免对象是目录，写入 grants.dirs；缺省写入 grants.paths
+  --prompt-nonce PROMPT_NONCE
+                        豁免请求的提示词事件号；--kind exemption 时必填，由 06 提示词前置钩子写入
+  --review-opinion REVIEW_OPINION
+                        确认人复查意见；记入确认记录 review_opinion 字段
+  --padding-count PADDING_COUNT
+                        确认人复查凑数处数；记入确认记录 padding_count 字段，默认 0 处
+
+---STDERR---
+
+
+人工核对：16-确认登记引擎.py 经 IF-37 取公共底座的调用点
+  含「import 公共底座」行 1 处：
+    第 29 行：import 公共底座  # noqa: E402  # 经 IF-37 取 GJ-36 公共底座程序
+  含「import 停点议单」行 1 处：
+    第 30 行：import 停点议单  # noqa: E402
+  含「from 脚本底座 import」行 1 处：
+    第 24 行：from 脚本底座 import (  # noqa: E402
+  含「公共底座.」行 2 处：
+    第 232 行："artifact_wfp": 公共底座.signed_artifact_whitelist_fp(d3),
+    第 286 行：dep = 公共底座.dependency_problems(task_root)
+  含「停点议单.」行 3 处：
+    第 218 行：agenda = 停点议单.parse_agenda(停点议单.agenda_path(step_dir))
+    第 219 行：probs = 停点议单.closure_problems(agenda)
+    第 298 行：open_items = [it["项号"] for it in 停点议单.unclosed_items(agenda)]

@@ -1,0 +1,19 @@
+用例编号：TC-GJ-24-14
+用例名称：缺顶层字段校验拦截
+依据编号：DF-87
+用例类别：反例
+测试输入：`<样例根>/binding/坏-缺字段.json` 缺 placements 顶层字段
+期望结果：退出码 1；输出 [不合] 与缺顶层字段：placements；命中带原因；类型绑定接入件异常默认放行次数：0 次
+操作命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-24 类型绑定生成与校验程序/13-类型绑定引擎.py" 校验 --binding ".ai-agent/work/测试-20261230/测试-GJ-24/样例-重做/binding/坏-缺字段.json"
+退出码：1
+命令耗时（秒）：0.22
+---STDOUT---
+[不合] 坏-缺字段.json
+  - 缺顶层字段：placements
+---STDERR---
+
+读数：
+- 输出含 [不合]：True；含「缺顶层字段：placements」：True
+- 夹具顶层字段：['binding_id', 'generated_at', 'manual', 'overrides', 'profile', 'required_reading', 'route', 'schema_version', 'slots', 'source_list', 'step_list_dir']
+- 01-类型接入约定.md 第 31 行：绑定 JSON 不是合法 JSON、缺顶层字段…校验报错退 1，停在类型绑定校验步骤
+结论：通过

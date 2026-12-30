@@ -1,0 +1,19 @@
+用例编号：TC-GJ-28-02
+用例名称：泛称确认人拒裁定
+依据编号：DF-63
+用例类别：反例
+测试输入：受理编号 SQ-02 已申请，确认人写泛称「自动」
+期望结果：退出码 1，输出确认人非实名拒裁定并留未实名处置记录；授权管理件未实名授权操作：未实名授权不得执行受控操作
+操作命令：python "<构件根>/02-授权管理.py" 裁定 --ledger-dir "<作业根>/台账甲" --id SQ-02 --decision 同意 --confirmer 自动
+实际命令（cwd=仓库根）：
+  1) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 裁定 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账甲 --id SQ-02 --decision 同意 --confirmer 自动
+     退出码：1
+     ---STDOUT---
+     {"ok": false, "code": "unreal_confirmer", "error": "确认人非实名，拒裁定"}
+夹具与读数文件：
+台账甲/授权处置记录.jsonl：
+  {"event": "dispose", "code": "unreal_confirmer", "detail": "未经实名授权：确认人「自动」不成立", "ts": "2026-12-30T09:43:27"}
+台账甲/授权事件台账.jsonl 行数：1
+台账甲/权限.json 存在：True
+人工核对与读数：裁定命令退出码 1，输出 {'ok': false, 'code': 'unreal_confirmer', 'error': '确认人非实名，拒裁定'}；台账甲/授权处置记录.jsonl 追加 1 行 code unreal_confirmer、detail 未经实名授权：确认人「自动」不成立；授权事件台账.jsonl 未新增 SQ-02 行，权限.json 未生成；01-授权管理约定.md 第 19 行载未实名授权不得执行受控操作，确认人写「自动」等泛称不成立。核对结论：退 1 且留未实名处置记录，与期望相符（证据 TC-GJ-28-02-重做.txt）。
+判定：通过

@@ -1,0 +1,207 @@
+{
+  "_note": "同源对齐：与 00 号 v7.1 表C-5 承重件类型视图同源，逐类记 declaration 声明落点；产出文档按文档名加节名定位。",
+  "version": 7,
+  "source": "00-文档编制作业指南 v7.1 表C-5 承重件类型视图",
+  "types": {
+    "研读记录": {
+      "template": "D-5-1",
+      "checker": "结构核对 模板核对；五查总跑 生成说明核对",
+      "step_text": "各步",
+      "file_glob": "研读记录*.md",
+      "predicates": [],
+      "declaration": "D-5-1 内 D-0-1 节"
+    },
+    "生成说明": {
+      "template": "D-5-2",
+      "checker": "五查总跑 生成说明核对；结构核对 模板核对",
+      "step_text": "各步",
+      "file_glob": "生成说明*.md",
+      "predicates": [],
+      "declaration": "D-5-2 内 D-0-1 节"
+    },
+    "题旨与依据": {
+      "template": "D-5-6",
+      "checker": "结构核对 模板核对；形式扫描 目的核对；形式扫描 主线核对",
+      "step_text": "1",
+      "file_glob": "题旨与依据*.md",
+      "predicates": [],
+      "declaration": "D-5-6 内 D-0-1 节"
+    },
+    "原料与承重句": {
+      "template": "D-5-7",
+      "checker": "结构核对 模板核对；结构核对 表结构核对",
+      "step_text": "2",
+      "file_glob": "原料与承重句*.md",
+      "predicates": [],
+      "declaration": "D-5-7 内 D-0-1 节"
+    },
+    "框架与标题": {
+      "template": "D-5-8",
+      "checker": "结构核对 模板核对；形式扫描 标题形式",
+      "step_text": "3",
+      "file_glob": "框架与标题*.md",
+      "predicates": [],
+      "declaration": "D-5-8 内 D-0-1 节"
+    },
+    "正文与工作记录": {
+      "template": "D-5-9",
+      "checker": "结构核对 模板核对；证据核对 全库检索核对；形式扫描 文风量尺；证据核对 承重句签收；形式扫描 扫描覆盖",
+      "step_text": "4",
+      "file_glob": "正文与工作记录*.md",
+      "predicates": [],
+      "declaration": "D-5-9 内 D-0-1 节"
+    },
+    "概念一致性清单": {
+      "template": "D-5-10",
+      "checker": "结构核对 模板核对；形式扫描 概念覆盖",
+      "step_text": "5",
+      "file_glob": "概念一致性清单*.md",
+      "predicates": [],
+      "declaration": "D-5-10 内 D-0-1 节"
+    },
+    "定稿与逐段处理表": {
+      "template": "D-5-11",
+      "checker": "结构核对 模板核对；结构核对 覆盖核对；形式扫描 单字形式；形式扫描 文风量尺",
+      "step_text": "6",
+      "file_glob": "定稿与逐段处理表*.md",
+      "predicates": [],
+      "declaration": "D-5-11 内 D-0-1 节"
+    },
+    "交付说明": {
+      "template": "D-5-12",
+      "checker": "结构核对 模板核对；证据核对 过程件核对",
+      "step_text": "7",
+      "file_glob": "交付说明*.md",
+      "predicates": [],
+      "declaration": "D-5-12 内 D-0-1 节"
+    },
+    "审查回执": {
+      "template": "D-5-3",
+      "checker": "审查抽检 回执核对；证据核对 过程件核对",
+      "step_text": "各步",
+      "file_glob": "审查回执*.md",
+      "predicates": [],
+      "declaration": "D-5-3 内 D-0-1 节"
+    },
+    "审查拆分方案": {
+      "template": "D-5-5",
+      "checker": "审查抽检 回执核对",
+      "step_text": "各步",
+      "file_glob": "审查拆分方案*.md",
+      "predicates": [],
+      "declaration": "D-5-5 内 D-0-1 节"
+    },
+    "读者回执": {
+      "template": "D-3-1-13",
+      "checker": "01-承重件类型.json:读者回执；审查抽检 读者回执",
+      "step_text": "1、3、4、7",
+      "file_glob": "读者回执*.md",
+      "predicates": [],
+      "declaration": "D-3-1-13 内 D-0-1 节"
+    },
+    "事实句表": {
+      "template": "D-3-1-14",
+      "checker": "证据核对 事实句核对",
+      "step_text": "各步",
+      "file_glob": "事实句表*.md",
+      "predicates": [],
+      "declaration": "D-3-1-14 内 D-0-1 节"
+    },
+    "代理报告": {
+      "template": "D-3-5-5",
+      "checker": "—",
+      "step_text": "5",
+      "file_glob": "代理报告*.md",
+      "predicates": [],
+      "declaration": "D-3-5-5 内 D-0-1 节"
+    },
+    "规则复核回执": {
+      "template": "D-5-13",
+      "checker": "审查抽检 回执核对；证据核对 过程件核对",
+      "step_text": "各步",
+      "file_glob": "C*-R*-审核回执.md",
+      "predicates": [],
+      "declaration": "D-5-13 内 D-0-1 节"
+    },
+    "过程末审核回执": {
+      "template": "D-5-14",
+      "checker": "审查抽检 回执核对；证据核对 过程件核对",
+      "step_text": "过程末",
+      "file_glob": "F1-R1-审核回执.md",
+      "predicates": [],
+      "declaration": "D-5-14 内 D-0-1 节"
+    },
+    "停点议单": {
+      "template": "D-4-11",
+      "checker": "形式扫描 停点形式；审查抽检 抽检",
+      "step_text": "中间停点、最终交付确认",
+      "file_glob": "停点议单*.md",
+      "predicates": [],
+      "declaration": "D-4-11 内 D-0-1 节"
+    }
+  },
+  "always": [],
+  "steps": {
+    "1": [
+      "研读记录",
+      "生成说明",
+      "题旨与依据",
+      "审查回执",
+      "审查拆分方案",
+      "读者回执",
+      "事实句表"
+    ],
+    "2": [
+      "研读记录",
+      "生成说明",
+      "原料与承重句",
+      "审查回执",
+      "审查拆分方案",
+      "事实句表"
+    ],
+    "3": [
+      "研读记录",
+      "生成说明",
+      "框架与标题",
+      "审查回执",
+      "审查拆分方案",
+      "读者回执",
+      "事实句表"
+    ],
+    "4": [
+      "研读记录",
+      "生成说明",
+      "正文与工作记录",
+      "审查回执",
+      "审查拆分方案",
+      "读者回执",
+      "事实句表"
+    ],
+    "5": [
+      "研读记录",
+      "生成说明",
+      "概念一致性清单",
+      "审查回执",
+      "审查拆分方案",
+      "事实句表",
+      "代理报告"
+    ],
+    "6": [
+      "研读记录",
+      "生成说明",
+      "定稿与逐段处理表",
+      "审查回执",
+      "审查拆分方案",
+      "事实句表"
+    ],
+    "7": [
+      "研读记录",
+      "生成说明",
+      "交付说明",
+      "审查回执",
+      "审查拆分方案",
+      "读者回执",
+      "事实句表"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+用例：TC-GJ-33-15-补-层节点未知
+命令：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-33 集成与接口核对程序/02-集成核对.py" 接收 --manifest .ai-agent/work/测试-20261230/测试-GJ-33-重做2/样例/构件清单.json --layer JZ-99 --dst .ai-agent/work/测试-20261230/测试-GJ-33-重做2/样例/异常记录装配体
+退出码：2
+耗时秒：0.123
+标准输出：
+{"ok": false, "code": "layer", "error": "未知集成节点：JZ-99", "层节点编号": "JZ-99", "停步层": "JZ-99", "集成记录": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-33-重做2\\样例\\异常记录装配体\\JZ-99\\集成记录.json", "层记录": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-33-重做2\\样例\\异常记录装配体\\JZ-99\\层交接物.json"}
+标准错误：
+

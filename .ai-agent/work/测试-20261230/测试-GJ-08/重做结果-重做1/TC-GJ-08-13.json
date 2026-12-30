@@ -1,0 +1,63 @@
+{
+  "用例编号": "TC-GJ-08-13",
+  "命令": "python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次-释放 --confirmer 张工 --reason 阶段完成释放留档",
+  "raw_cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-08 开工与批次管理程序\\02-批次管理.py",
+    "释放",
+    "--task-root",
+    ".ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次-释放",
+    "--confirmer",
+    "张工",
+    "--reason",
+    "阶段完成释放留档"
+  ],
+  "退出码": 0,
+  "stdout": "已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\活动批次-释放；清文档占用 0 条\n",
+  "stderr": "",
+  "耗时s": 0.371,
+  "读数": {
+    "退出码": 0,
+    "STDOUT": "已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\活动批次-释放；清文档占用 0 条",
+    "batch_active": false,
+    "released字段": {
+      "by": "张工",
+      "reason": "阶段完成释放留档",
+      "at": "2026-12-30 09:38:07",
+      "session": "89d12072-1fd2-478f-b07d-5332b8b62df1"
+    },
+    "released四项齐": [
+      "by",
+      "reason",
+      "at",
+      "session"
+    ],
+    "释放留档完整率": "4/4=100%",
+    "release台账行": [
+      {
+        "batch": "B-97",
+        "confirmer": "张工",
+        "documents_removed": 0,
+        "event": "release",
+        "hash": "7f85da6619acd0bf",
+        "prev": "genesis",
+        "reason": "阶段完成释放留档",
+        "run_id": "20261230T093807-4b932d",
+        "session": "89d12072-1fd2-478f-b07d-5332b8b62df1",
+        "ts": "2026-12-30 09:38:07"
+      }
+    ],
+    "工作项状态": "released",
+    "释放前文件数": 5,
+    "释放后文件数": 6,
+    "证据保留完整率": "100%"
+  },
+  "人工核对": [
+    "命令原文：python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/活动批次-释放 --confirmer 张工 --reason 阶段完成释放留档",
+    "退出码 0；STDOUT：已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\活动批次-释放；清文档占用 0 条",
+    "释放后 批次状态.json active=False；released={\"by\": \"张工\", \"reason\": \"阶段完成释放留档\", \"at\": \"2026-12-30 09:38:07\", \"session\": \"89d12072-1fd2-478f-b07d-5332b8b62df1\"}（确认人/理由/时刻/会话四项齐=['by', 'reason', 'at', 'session']）",
+    "开关台账 release 行 1 条：{\"batch\": \"B-97\", \"confirmer\": \"张工\", \"documents_removed\": 0, \"event\": \"release\", \"hash\": \"7f85da6619acd0bf\", \"prev\": \"genesis\", \"reason\": \"阶段完成释放留档\", \"run_id\": \"20261230T093807-4b932d\", \"session\": \"89d12072-1fd2-478f-b07d-5332b8b62df1\", \"ts\": \"2026-12-30 09:38:07\"}；工作项 B-97-1 status=released；原文件（含入口文件、工作项状态、步骤进度、清单）保留=True"
+  ],
+  "判定": "通过",
+  "备注": ""
+}

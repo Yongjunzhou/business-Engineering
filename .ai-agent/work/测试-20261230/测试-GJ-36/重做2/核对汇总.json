@@ -1,0 +1,444 @@
+{
+ "facade_total": 68,
+ "facade_exact": 66,
+ "facade_bad": [
+  {
+   "line": 82,
+   "symbol": "parse_receipt_text",
+   "missing": [
+    "GJ-17/08-审查抽检引擎.py"
+   ],
+   "extra": [],
+   "partial": false
+  },
+  {
+   "line": 89,
+   "symbol": "receipt_problems",
+   "missing": [
+    "GJ-17/08-审查抽检引擎.py"
+   ],
+   "extra": [],
+   "partial": false
+  }
+ ],
+ "module_rows": 80,
+ "module_exact": 46,
+ "module_bad": [
+  {
+   "line": 161,
+   "interface": "批次共用.write_json",
+   "extra": [
+    "GJ-20/批次状态.py"
+   ]
+  },
+  {
+   "line": 188,
+   "interface": "规则集视图.action_table_lines",
+   "extra": [
+    "GJ-05/01-生成-执行单.py"
+   ]
+  },
+  {
+   "line": 189,
+   "interface": "规则集视图.check_receipt",
+   "extra": [
+    "GJ-05/02-核对-执行回执.py"
+   ]
+  },
+  {
+   "line": 191,
+   "interface": "规则集视图.get_view",
+   "extra": [
+    "GJ-05/02-核对-执行回执.py"
+   ]
+  },
+  {
+   "line": 192,
+   "interface": "规则集视图.parse_rule_set",
+   "extra": [
+    "GJ-05/01-生成-执行单.py"
+   ]
+  },
+  {
+   "line": 193,
+   "interface": "规则集视图.receipt_table_lines",
+   "extra": [
+    "GJ-05/01-生成-执行单.py"
+   ]
+  },
+  {
+   "line": 194,
+   "interface": "规则集视图.resolve_path",
+   "extra": [
+    "GJ-05/02-核对-执行回执.py"
+   ]
+  },
+  {
+   "line": 197,
+   "interface": "规则集视图.view_fingerprint",
+   "extra": [
+    "GJ-05/01-生成-执行单.py"
+   ]
+  },
+  {
+   "line": 198,
+   "interface": "规则集视图.view_source_range",
+   "extra": [
+    "GJ-05/01-生成-执行单.py"
+   ]
+  }
+ ],
+ "module_missing": [
+  {
+   "line": 116,
+   "interface": "脚本底座.Ledger",
+   "missing_n": 10,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/15-工作项引擎.py",
+    "GJ-16/04-五查总跑引擎.py",
+    "GJ-17/08-审查抽检引擎.py",
+    "GJ-17/子代理共用.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 117,
+   "interface": "脚本底座.atomic_write_text",
+   "missing_n": 6,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/15-工作项引擎.py",
+    "GJ-08/18-开工备料.py",
+    "GJ-18/01-写入前查.py",
+    "GJ-21/10-发布代理引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 118,
+   "interface": "脚本底座.ensure_utf8",
+   "missing_n": 17,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/15-工作项引擎.py",
+    "GJ-08/18-开工备料.py",
+    "GJ-16/04-五查总跑引擎.py",
+    "GJ-16/05-证据核对引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 119,
+   "interface": "脚本底座.execution_discipline_hash",
+   "missing_n": 3,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-18/01-写入前查.py",
+    "GJ-18/03-收工检查.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 120,
+   "interface": "脚本底座.exempted",
+   "missing_n": 2,
+   "missing": [
+    "GJ-18/01-写入前查.py",
+    "GJ-18/03-收工检查.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 122,
+   "interface": "脚本底座.parse_tables",
+   "missing_n": 15,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/15-工作项引擎.py",
+    "GJ-08/18-开工备料.py",
+    "GJ-16/04-五查总跑引擎.py",
+    "GJ-16/05-证据核对引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 123,
+   "interface": "脚本底座.process_doc_path",
+   "missing_n": 2,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/15-工作项引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 124,
+   "interface": "脚本底座.read_json_file",
+   "missing_n": 5,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/15-工作项引擎.py",
+    "GJ-18/01-写入前查.py",
+    "GJ-19/16-确认登记引擎.py",
+    "GJ-21/10-发布代理引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 125,
+   "interface": "脚本底座.read_progress",
+   "missing_n": 4,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/15-工作项引擎.py",
+    "GJ-18/01-写入前查.py",
+    "GJ-18/03-收工检查.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 126,
+   "interface": "脚本底座.find_entry_file",
+   "missing_n": 3,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/18-开工备料.py",
+    "GJ-16/05-证据核对引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 127,
+   "interface": "脚本底座.manifest_path_for_binding",
+   "missing_n": 2,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/18-开工备料.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 128,
+   "interface": "脚本底座.run_checks",
+   "missing_n": 1,
+   "missing": [
+    "GJ-18/_钩子共用.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 129,
+   "interface": "脚本底座.step_list_dir",
+   "missing_n": 1,
+   "missing": [
+    "GJ-25/01-清单接入引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 130,
+   "interface": "脚本底座.read_text",
+   "missing_n": 17,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/15-工作项引擎.py",
+    "GJ-08/18-开工备料.py",
+    "GJ-16/04-五查总跑引擎.py",
+    "GJ-16/05-证据核对引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 131,
+   "interface": "脚本底座.sha8",
+   "missing_n": 13,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py",
+    "GJ-08/15-工作项引擎.py",
+    "GJ-08/18-开工备料.py",
+    "GJ-16/04-五查总跑引擎.py",
+    "GJ-16/06-结构核对引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 132,
+   "interface": "路径登记.path_of",
+   "missing_n": 1,
+   "missing": [
+    "GJ-18/01-写入前查.py"
+   ],
+   "partial": true
+  },
+  {
+   "line": 137,
+   "interface": "核查共用.cells_escaped",
+   "missing_n": 1,
+   "missing": [
+    "GJ-16/05-证据核对引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 138,
+   "interface": "核查共用.cells_plain",
+   "missing_n": 3,
+   "missing": [
+    "GJ-16/06-结构核对引擎.py",
+    "GJ-16/07-形式扫描引擎.py",
+    "GJ-17/08-审查抽检引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 139,
+   "interface": "核查共用.col_index",
+   "missing_n": 2,
+   "missing": [
+    "GJ-16/06-结构核对引擎.py",
+    "GJ-16/11-承重核对引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 145,
+   "interface": "停点议单.parse_agenda",
+   "missing_n": 1,
+   "missing": [
+    "GJ-16/07-形式扫描引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 150,
+   "interface": "判据摘录.resolve_entries",
+   "missing_n": 1,
+   "missing": [
+    "GJ-25/01-清单接入引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 151,
+   "interface": "判据摘录.source_record",
+   "missing_n": 1,
+   "missing": [
+    "GJ-25/01-清单接入引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 153,
+   "interface": "批次共用.grade_stop_gate",
+   "missing_n": 1,
+   "missing": [
+    "GJ-18/03-收工检查.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 183,
+   "interface": "段授权模型.grade_stop_set",
+   "missing_n": 1,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 185,
+   "interface": "段授权模型.stop_info",
+   "missing_n": 1,
+   "missing": [
+    "GJ-08/02-批次管理引擎.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 188,
+   "interface": "规则集视图.action_table_lines",
+   "missing_n": 1,
+   "missing": [
+    "GJ-05/07-执行单据/01-生成-执行单.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 189,
+   "interface": "规则集视图.check_receipt",
+   "missing_n": 1,
+   "missing": [
+    "GJ-05/07-执行单据/02-核对-执行回执.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 191,
+   "interface": "规则集视图.get_view",
+   "missing_n": 1,
+   "missing": [
+    "GJ-05/07-执行单据/02-核对-执行回执.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 192,
+   "interface": "规则集视图.parse_rule_set",
+   "missing_n": 1,
+   "missing": [
+    "GJ-05/07-执行单据/01-生成-执行单.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 193,
+   "interface": "规则集视图.receipt_table_lines",
+   "missing_n": 1,
+   "missing": [
+    "GJ-05/07-执行单据/01-生成-执行单.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 194,
+   "interface": "规则集视图.resolve_path",
+   "missing_n": 1,
+   "missing": [
+    "GJ-05/07-执行单据/02-核对-执行回执.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 197,
+   "interface": "规则集视图.view_fingerprint",
+   "missing_n": 1,
+   "missing": [
+    "GJ-05/07-执行单据/01-生成-执行单.py"
+   ],
+   "partial": false
+  },
+  {
+   "line": 198,
+   "interface": "规则集视图.view_source_range",
+   "missing_n": 1,
+   "missing": [
+    "GJ-05/07-执行单据/01-生成-执行单.py"
+   ],
+   "partial": false
+  }
+ ],
+ "actual_pairs": 208,
+ "unlisted_pairs": 128,
+ "coverage_pair_pct": 38.46,
+ "unlisted_by_module": {
+  "停点议单": 1,
+  "判据摘录": 5,
+  "批次共用": 4,
+  "核查共用": 7,
+  "模板骨架": 2,
+  "段授权模型": 13,
+  "脚本底座": 85,
+  "表格回填": 11
+ }
+}

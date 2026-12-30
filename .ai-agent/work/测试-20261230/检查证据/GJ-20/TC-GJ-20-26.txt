@@ -1,0 +1,31 @@
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; a=t.files_of('文档登记'); b=t.files_of('快照索引'); print(a, b)
+退出码：0
+---STDOUT---
+['文档登记.jsonl', '提交历史.jsonl'] ['快照索引.jsonl']
+
+---STDERR---
+
+
+命令2：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t; print('verify 文档登记:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例/变异-文档快照','文档登记')); print('verify 快照索引:', t.verify('.ai-agent/work/测试-20261230/测试-GJ-20/样例/变异-文档快照','快照索引'))
+退出码：0
+---STDOUT---
+verify 文档登记: [('文档登记.jsonl', 1, 'hash')]
+verify 快照索引: [('快照索引.jsonl', 1, 'hash')]
+
+---STDERR---
+
+
+命令3：python .ai-agent/work/测试-20261230/测试-GJ-20/核对脚本.py 字段缺项 .ai-agent/work/测试-20261230/测试-GJ-20/样例/变异-文档快照
+退出码：0
+---STDOUT---
+任务根：变异-文档快照（02-台账结构.md 第 3 节必备字段核对）
+快照索引.jsonl 行 1：缺必备字段 snapshot
+文档登记.jsonl 行 1：缺必备字段 version
+字段核对完毕
+
+---STDERR---
+
+
+
+【判定记录】
+命令（原输入）退出码 0，输出 ['文档登记.jsonl', '提交历史.jsonl'] ['快照索引.jsonl']，文档登记与快照索引承载文件映射正确。变异样例 变异-文档快照：不一致与缺项明细：verify(变异-文档快照,'文档登记') 返回 [('文档登记.jsonl', 1, 'hash')]，verify(变异-文档快照,'快照索引') 返回 [('快照索引.jsonl', 1, 'hash')]；字段核对列出 文档登记.jsonl 行 1 缺必备字段 version、快照索引.jsonl 行 1 缺必备字段 snapshot。配合样例/任务根-完整/退役清单.md、停用决定.md、在编批次清单.md：退役 1 项逐项核对归档位置与断链（文档登记链、快照索引链均完整），在编批次 0 方可停用，停用登记 DY-20261229-01。变异样例按未通过处理并列出缺项（version、snapshot）与不一致（哈希不符）明细。与期望一致。

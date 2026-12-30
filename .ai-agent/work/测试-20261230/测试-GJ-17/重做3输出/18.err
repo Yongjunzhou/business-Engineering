@@ -1,0 +1,3 @@
+usage: 08-审查抽检引擎.py [-h] --report REPORT [--out-dir OUT_DIR]
+                    [--percent PERCENT] [--min-random MIN_RANDOM]
+08-审查抽检引擎.py: error: the following arguments are required: --report

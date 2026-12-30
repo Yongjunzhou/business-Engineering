@@ -1,0 +1,1 @@
+{"command": "步骤卡渲染", "entry": "/doc-review", "event": "entry_no_match", "hash": "42f0057c20bfdd7d", "prev": "genesis", "reason": "入口无匹配：/doc-review；停在入口；可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring", "role": "system", "run_id": "20261230T092842-3e7aac", "ts": "2026-12-30 09:28:42"}

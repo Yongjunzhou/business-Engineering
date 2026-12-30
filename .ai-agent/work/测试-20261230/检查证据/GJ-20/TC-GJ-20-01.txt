@@ -1,0 +1,66 @@
+命令1：python -c import sys; sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构'); import 台账读写 as t, 批次状态, 工作项状态; a=len(t.PROCESS_RECORD_CLASSES); b=len(t.LEDGER_CLASSES); c=callable(批次状态.open_state); d=callable(工作项状态.new_work_item); print(a, b, c, d)
+退出码：0
+---STDOUT---
+6 9 True True
+
+---STDERR---
+
+
+命令2：python -c 
+import sys, json
+from pathlib import Path
+sys.path.insert(0, '00-文档编制工具-pro/08-构件生成/20-构件/GJ-20 过程记录格式与台账结构')
+import 台账读写 as t
+root = Path('.ai-agent/work/测试-20261230/测试-GJ-20/样例/任务根-完整')
+print('六类过程记录：', list(t.PROCESS_RECORD_CLASSES.keys()))
+print('九类台账：', list(t.LEDGER_CLASSES.keys()))
+miss = []
+for cls, files in t.LEDGER_CLASSES.items():
+    for f in files:
+        p = root / f
+        ok = p.is_file() and p.stat().st_size > 0
+        if not ok: miss.append(f'{cls}/{f}')
+        print(f'  {cls} -> {f} 存在非空={ok}')
+print('缺类数：', len(miss))
+for f in ['4.2/D-5-1-研读记录.md','4.3/D-5-1-研读记录.md','4.2/报告-4.2.md','4.3/报告-4.3.md','4.2/D-5-2-生成说明.md','4.3/D-5-2-生成说明.md','4.2/D-5-3-审查回执.md','4.3/执行单回执.md']:
+    p = root / f
+    print(f'过程记录件 {f} 存在非空={p.is_file() and p.stat().st_size>0}')
+print('D-5-2 含修改处置表分节：', '修改处置表' in (root/'4.2/D-5-2-生成说明.md').read_text(encoding='utf-8'))
+print('确认事件.jsonl 行数：', len((root/'确认事件.jsonl').read_text(encoding='utf-8').splitlines()))
+
+退出码：0
+---STDOUT---
+六类过程记录： ['读据', '产出', '生成说明', '回执', '修改处置表', '确认事件']
+九类台账： ['审查台账', '子代理台账', '运行台账', '取证事件', '快照索引', '文档登记', '文件指纹登记', '钩子记录', '授权事件台账']
+  审查台账 -> 审查台账.jsonl 存在非空=True
+  子代理台账 -> 子代理台账.jsonl 存在非空=True
+  运行台账 -> 五查运行台账.jsonl 存在非空=True
+  运行台账 -> 构件生成运行台账.jsonl 存在非空=True
+  取证事件 -> 取证事件.jsonl 存在非空=True
+  快照索引 -> 快照索引.jsonl 存在非空=True
+  文档登记 -> 文档登记.jsonl 存在非空=True
+  文档登记 -> 提交历史.jsonl 存在非空=True
+  文件指纹登记 -> 发布回执.jsonl 存在非空=True
+  钩子记录 -> 取证事件.jsonl 存在非空=True
+  钩子记录 -> 提示词事件.jsonl 存在非空=True
+  授权事件台账 -> 确认事件.jsonl 存在非空=True
+  授权事件台账 -> 停点台账.jsonl 存在非空=True
+  授权事件台账 -> 红牌台账.jsonl 存在非空=True
+缺类数： 0
+过程记录件 4.2/D-5-1-研读记录.md 存在非空=True
+过程记录件 4.3/D-5-1-研读记录.md 存在非空=True
+过程记录件 4.2/报告-4.2.md 存在非空=True
+过程记录件 4.3/报告-4.3.md 存在非空=True
+过程记录件 4.2/D-5-2-生成说明.md 存在非空=True
+过程记录件 4.3/D-5-2-生成说明.md 存在非空=True
+过程记录件 4.2/D-5-3-审查回执.md 存在非空=True
+过程记录件 4.3/执行单回执.md 存在非空=True
+D-5-2 含修改处置表分节： True
+确认事件.jsonl 行数： 4
+
+---STDERR---
+
+
+
+【判定记录】
+命令退出码 0，输出「6 9 True True」：PROCESS_RECORD_CLASSES 6 类（读据、产出、生成说明、回执、修改处置表、确认事件），LEDGER_CLASSES 9 类（审查台账、子代理台账、运行台账、取证事件、快照索引、文档登记、文件指纹登记、钩子记录、授权事件台账），批次状态.open_state 与工作项状态.new_work_item 可调用 True/True。人工点件 样例/任务根-完整/：六类过程记录落点逐类在册（4.2、4.3 步 D-5-1 研读记录、产出报告-4.2/4.3、D-5-2 生成说明、D-5-3 审查回执/执行单回执、D-5-2 修改处置表分节、确认事件.jsonl 4 行）；九类台账承载文件 13 只均存在非空，缺类数 0。与期望一致。

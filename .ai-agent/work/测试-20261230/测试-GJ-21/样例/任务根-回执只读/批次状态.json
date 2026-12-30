@@ -1,0 +1,14 @@
+{
+  "active": true,
+  "batch": "B-01",
+  "work_item": "W-01",
+  "current_step": "4.2",
+  "allowed_outputs": [
+    "产出/终稿.md",
+    "产出/终稿-2.md"
+  ],
+  "read_before_write": false,
+  "light_mode": false,
+  "issued_at": "2026-12-30 00:00:00",
+  "step_dir": "E:/mywork/business-engineering/.ai-agent/work/测试-20261230/测试-GJ-21/样例/任务根-回执只读/4.2"
+}

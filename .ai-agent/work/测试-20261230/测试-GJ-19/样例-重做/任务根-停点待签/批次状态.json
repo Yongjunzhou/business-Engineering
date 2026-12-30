@@ -1,0 +1,10 @@
+{
+  "model_version": "4.0",
+  "work_item": "任务根-停点待签",
+  "current_step": "4.2",
+  "step_dir": ".ai-agent/work/测试-20261230/测试-GJ-19/样例-重做/任务根-停点待签/步骤/4.2",
+  "card_kind": "停点卡",
+  "stop_state": "待签",
+  "stop_card_nonce": "n-card-06",
+  "stop_round": 1
+}

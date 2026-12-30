@@ -1,0 +1,33 @@
+{
+  "active": true,
+  "owner": {
+    "session_id": "fixture",
+    "pid": 0
+  },
+  "batch": "夹具",
+  "work_item": "夹具-1.1",
+  "focus": "夹具-1.1",
+  "mode": "编制型",
+  "profile": "doc-authoring",
+  "manifest": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-34\\夹具\\执行清单.json",
+  "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-34\\夹具",
+  "current_step": "1.1",
+  "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-34\\夹具\\1.1",
+  "allowed_outputs": [
+    "产出1.md"
+  ],
+  "monitor": "关",
+  "monitor_mode": "",
+  "semantic_review_required": false,
+  "split": "按特征",
+  "split_sheet": "",
+  "routes": [],
+  "rework_range": [],
+  "stage_exit": "",
+  "write_precheck": false,
+  "source_lock": false,
+  "segment_required": false,
+  "stop_attempts": 0,
+  "passed": false,
+  "issued_at": "2026-12-30 09:25"
+}

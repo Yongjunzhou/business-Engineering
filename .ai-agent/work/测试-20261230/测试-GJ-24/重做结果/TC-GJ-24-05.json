@@ -1,0 +1,5 @@
+{
+  "用例编号": "TC-GJ-24-05",
+  "actual": "命令退出码 0；输出「[通过] 01-新类型.json」；required_reading 10 项文件均存在（10/10，配套件齐全率 100%）；绑定目录按逻辑名 binding.dir 取路径（13-类型绑定引擎.py 第 34 行 BIND_DIR=path_of(\"binding.dir\")，路径登记表 binding.dir=00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/40-类型接入，该目录现行绑定 11 份）；相符",
+  "pass": true
+}

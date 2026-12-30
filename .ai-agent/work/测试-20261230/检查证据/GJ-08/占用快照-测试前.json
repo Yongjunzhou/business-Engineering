@@ -1,0 +1,862 @@
+{
+  "documents": {
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-vmfqthcn\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-vmfqthcn\\root",
+      "session_id": "47b00930-4f74-4cd8-b878-a8da245db488",
+      "batch": "p",
+      "since": "2026-12-22 17:53:36"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-jbjaq85p\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-jbjaq85p\\root",
+      "session_id": "47b00930-4f74-4cd8-b878-a8da245db488",
+      "batch": "p",
+      "since": "2026-12-22 17:53:37"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-su7zpfgd\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-su7zpfgd\\root",
+      "session_id": "47b00930-4f74-4cd8-b878-a8da245db488",
+      "batch": "p",
+      "since": "2026-12-22 17:55:19"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-kic56dg1\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-kic56dg1\\root",
+      "session_id": "47b00930-4f74-4cd8-b878-a8da245db488",
+      "batch": "p",
+      "since": "2026-12-22 17:55:19"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-xeysdjmz\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-xeysdjmz\\root",
+      "session_id": "47b00930-4f74-4cd8-b878-a8da245db488",
+      "batch": "p",
+      "since": "2026-12-22 17:57:36"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-n9l3th7y\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-n9l3th7y\\root",
+      "session_id": "47b00930-4f74-4cd8-b878-a8da245db488",
+      "batch": "p",
+      "since": "2026-12-22 17:57:36"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-lwdzen1z\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-lwdzen1z\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 07:25:09"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-d9c1rqvx\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-d9c1rqvx\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 07:25:10"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-36esn3d3\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-36esn3d3\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 07:32:22"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-zsar4d5z\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-zsar4d5z\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 07:32:23"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-r82j7g_h\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-r82j7g_h\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 07:37:20"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-sqeh1apq\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-sqeh1apq\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 07:37:20"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-44ul3edx\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-44ul3edx\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 07:39:42"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-eof5vxv4\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-eof5vxv4\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 07:39:43"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ftgemxgk\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ftgemxgk\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 07:58:13"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-d4jmlugt\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-d4jmlugt\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 07:58:14"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-md6k466c\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-md6k466c\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 08:00:55"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-lrxchce6\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-lrxchce6\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 08:00:55"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-t7u3a927\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-t7u3a927\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 08:04:29"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-tyoi11bg\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-tyoi11bg\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 08:04:29"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-k0ybbepp\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-k0ybbepp\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 08:13:31"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-y_oclr5x\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-y_oclr5x\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 08:13:31"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-vzmk8jpc\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-vzmk8jpc\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 08:20:54"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-cau7cy6l\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-cau7cy6l\\root",
+      "session_id": "d8c77a75-6717-4752-87ae-bca28d1ce40e",
+      "batch": "p",
+      "since": "2026-12-23 08:20:54"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-1tt0_thm\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-1tt0_thm\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:11:33"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-myqhj55h\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-myqhj55h\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:11:34"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ybd1kpfl\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ybd1kpfl\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:14:03"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-7vfb7w1l\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-7vfb7w1l\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:14:03"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-pbrfnx2f\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-pbrfnx2f\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:15:21"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ukjgu28v\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ukjgu28v\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:15:21"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-0mk7zwh0\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-0mk7zwh0\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:17:14"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-u10p8rzt\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-u10p8rzt\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:17:14"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-vrx3l9_b\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-vrx3l9_b\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:23:33"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-gxtu0016\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-gxtu0016\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:23:33"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-e2l24htq\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-e2l24htq\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:25:26"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-l2let0b3\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-l2let0b3\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:25:26"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-6diyjxoo\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-6diyjxoo\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:30:12"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-awnx1y9_\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-awnx1y9_\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:30:12"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-6jrhdx_h\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-6jrhdx_h\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:32:15"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-fxunisi3\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-fxunisi3\\root",
+      "session_id": "4af98d42-8596-4a08-9f2e-6edef4ec6a79",
+      "batch": "p",
+      "since": "2026-12-23 09:32:16"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-cxfpwre9\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-cxfpwre9\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 09:37:30"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-t338epvu\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-t338epvu\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 09:37:30"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-5l10cwh3\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-5l10cwh3\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 09:57:45"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-mqvi9w1l\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-mqvi9w1l\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 09:57:46"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-wenlhjcu\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-wenlhjcu\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 10:00:49"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-qysefe1x\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-qysefe1x\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 10:00:49"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-9p5aa1z4\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-9p5aa1z4\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 10:24:29"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-tuoysf4m\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-tuoysf4m\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 10:24:29"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-utze795r\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-utze795r\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 10:31:31"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-5b9h3lf_\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-5b9h3lf_\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 10:31:32"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-d9os_b26\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-d9os_b26\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 10:33:36"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ggon1fom\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ggon1fom\\root",
+      "session_id": "558c4cf1-af3b-4f9b-a939-d2d663ef19bc",
+      "batch": "p",
+      "since": "2026-12-23 10:33:36"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-o1t_dcwl\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-o1t_dcwl\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 10:40:47"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-d2c3rhxl\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-d2c3rhxl\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 10:40:47"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ngpy026t\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ngpy026t\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:01:14"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-5gz2grlo\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-5gz2grlo\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:01:15"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-adupmhf_\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-adupmhf_\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:02:51"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-13r7t5js\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-13r7t5js\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:02:51"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-okfz5j0f\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-okfz5j0f\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:07:32"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-z96sp1ct\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-z96sp1ct\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:07:32"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-nh75y8nh\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-nh75y8nh\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:09:15"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-3u7oog5k\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-3u7oog5k\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:09:15"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-zomr06lg\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-zomr06lg\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:14:14"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-365hemuc\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-365hemuc\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:14:14"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-d5rk9ofb\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-d5rk9ofb\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:20:27"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-g1dy8a9l\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-g1dy8a9l\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:20:27"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-jckk41sk\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-jckk41sk\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:23:53"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-kw8_r_1m\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-kw8_r_1m\\root",
+      "session_id": "6bec6000-33ee-4605-a59b-3c1b9c874925",
+      "batch": "p",
+      "since": "2026-12-23 11:23:54"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-jhmkylk6\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-jhmkylk6\\root",
+      "session_id": "39d984f2-95a9-4b58-9ba1-587411aba175",
+      "batch": "p",
+      "since": "2026-12-23 11:51:50"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-2137zvyx\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-2137zvyx\\root",
+      "session_id": "39d984f2-95a9-4b58-9ba1-587411aba175",
+      "batch": "p",
+      "since": "2026-12-23 11:51:50"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-_xtuvj3b\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-_xtuvj3b\\root",
+      "session_id": "39d984f2-95a9-4b58-9ba1-587411aba175",
+      "batch": "p",
+      "since": "2026-12-23 11:54:53"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-9cm0uwks\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-9cm0uwks\\root",
+      "session_id": "39d984f2-95a9-4b58-9ba1-587411aba175",
+      "batch": "p",
+      "since": "2026-12-23 11:54:54"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-j20pgaq0\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-j20pgaq0\\root",
+      "session_id": "39d984f2-95a9-4b58-9ba1-587411aba175",
+      "batch": "p",
+      "since": "2026-12-23 12:04:54"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-io57kqfu\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-io57kqfu\\root",
+      "session_id": "39d984f2-95a9-4b58-9ba1-587411aba175",
+      "batch": "p",
+      "since": "2026-12-23 12:04:54"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-r58cs6_9\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-r58cs6_9\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 15:16:28"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-xvumyjeg\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-xvumyjeg\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 15:16:29"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-glezlbqp\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-glezlbqp\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 15:21:40"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-jsl_3eey\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-jsl_3eey\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 15:21:41"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-g_8oyut5\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-g_8oyut5\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 15:40:15"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-c202fnlr\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-c202fnlr\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 15:40:16"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-681o8acb\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-681o8acb\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 16:12:58"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ropp4v_a\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ropp4v_a\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 16:12:59"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-pvvlrnk0\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-pvvlrnk0\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 16:20:25"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-sy7xfetn\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-sy7xfetn\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 16:20:26"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-g8rygp8f\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-g8rygp8f\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 16:24:55"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-_uc9hu09\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-_uc9hu09\\root",
+      "session_id": "a62d390e-aec3-4da1-ac19-465647d11fe9",
+      "batch": "p",
+      "since": "2026-12-23 16:24:56"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-q8bctqvo\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-q8bctqvo\\root",
+      "session_id": "2f345b0e-730e-406e-bcc0-3705be7826dc",
+      "batch": "p",
+      "since": "2026-12-23 16:37:01"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-6nt0cxh7\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-6nt0cxh7\\root",
+      "session_id": "2f345b0e-730e-406e-bcc0-3705be7826dc",
+      "batch": "p",
+      "since": "2026-12-23 16:37:02"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-j7lflbx1\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-j7lflbx1\\root",
+      "session_id": "2f345b0e-730e-406e-bcc0-3705be7826dc",
+      "batch": "p",
+      "since": "2026-12-23 16:40:48"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-wmr9o9y8\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-wmr9o9y8\\root",
+      "session_id": "2f345b0e-730e-406e-bcc0-3705be7826dc",
+      "batch": "p",
+      "since": "2026-12-23 16:40:49"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ztwzmk33\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ztwzmk33\\root",
+      "session_id": "2f345b0e-730e-406e-bcc0-3705be7826dc",
+      "batch": "p",
+      "since": "2026-12-23 16:51:02"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-lbxxj4hg\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-lbxxj4hg\\root",
+      "session_id": "2f345b0e-730e-406e-bcc0-3705be7826dc",
+      "batch": "p",
+      "since": "2026-12-23 16:51:03"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-_6twesdh\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-_6twesdh\\root",
+      "session_id": "2f345b0e-730e-406e-bcc0-3705be7826dc",
+      "batch": "p",
+      "since": "2026-12-23 16:54:12"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-9le3dpw0\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-9le3dpw0\\root",
+      "session_id": "2f345b0e-730e-406e-bcc0-3705be7826dc",
+      "batch": "p",
+      "since": "2026-12-23 16:54:13"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-_zax7bhc\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-_zax7bhc\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:24:47"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-8748h1ow\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-8748h1ow\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:24:48"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-e8norsz2\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-e8norsz2\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:28:29"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-y8wis6ia\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-y8wis6ia\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:28:30"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-e66pot7a\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-e66pot7a\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:31:02"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-yyb50dsv\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-yyb50dsv\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:31:03"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-e7k8mejo\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-e7k8mejo\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:33:42"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-dvyyvo7g\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-dvyyvo7g\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:33:43"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-h4p6o94o\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-h4p6o94o\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:47:49"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-7p55lpd1\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-7p55lpd1\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:47:50"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-9mhwe1sm\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-9mhwe1sm\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:51:02"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-zfutv4zz\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-zfutv4zz\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:51:03"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-fk9xksuj\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-fk9xksuj\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:58:19"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-tedk8xa2\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-tedk8xa2\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 07:58:19"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ud7dyhd0\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ud7dyhd0\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 08:05:53"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-uy4r8u_n\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-uy4r8u_n\\root",
+      "session_id": "605320cc-ad58-4cf9-aaed-0a4d18c4d656",
+      "batch": "p",
+      "since": "2026-12-24 08:05:53"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-nef42jr4\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-nef42jr4\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:23:52"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-a35l5paw\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-a35l5paw\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:23:53"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-21injdr8\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-21injdr8\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:26:39"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-sf_kae1d\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-sf_kae1d\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:26:40"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-gt1rzbx1\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-gt1rzbx1\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:34:25"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-t3mlb2rc\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-t3mlb2rc\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:34:26"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-mn3v167s\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-mn3v167s\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:51:54"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-zr0fb6bu\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-zr0fb6bu\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:51:55"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-n5dieiw8\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-n5dieiw8\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:55:40"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-51sv5kbj\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-51sv5kbj\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:55:41"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-rm2mt45d\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-rm2mt45d\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:59:12"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-0qi0psbj\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-0qi0psbj\\root",
+      "session_id": "c864f23f-0520-4272-b705-24ab2a2003f4",
+      "batch": "p",
+      "since": "2026-12-24 08:59:13"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-k3d_mht5\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-k3d_mht5\\root",
+      "session_id": "5afb2e83-71fd-430f-8236-c39c83b223a3",
+      "batch": "p",
+      "since": "2026-12-29 09:27:06"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-_hl7fdxa\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-_hl7fdxa\\root",
+      "session_id": "5afb2e83-71fd-430f-8236-c39c83b223a3",
+      "batch": "p",
+      "since": "2026-12-29 09:27:07"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-4200t5o2\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-4200t5o2\\root",
+      "session_id": "5afb2e83-71fd-430f-8236-c39c83b223a3",
+      "batch": "p",
+      "since": "2026-12-29 09:27:44"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-3mcurjbe\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-3mcurjbe\\root",
+      "session_id": "5afb2e83-71fd-430f-8236-c39c83b223a3",
+      "batch": "p",
+      "since": "2026-12-29 09:27:45"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-oy0oxmv2\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-oy0oxmv2\\root",
+      "session_id": "5afb2e83-71fd-430f-8236-c39c83b223a3",
+      "batch": "p",
+      "since": "2026-12-29 09:28:23"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-0gag8szd\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-0gag8szd\\root",
+      "session_id": "5afb2e83-71fd-430f-8236-c39c83b223a3",
+      "batch": "p",
+      "since": "2026-12-29 09:28:23"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ju4c67f7\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-ju4c67f7\\root",
+      "session_id": "5afb2e83-71fd-430f-8236-c39c83b223a3",
+      "batch": "p",
+      "since": "2026-12-29 09:35:05"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-asxqdbve\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-asxqdbve\\root",
+      "session_id": "5afb2e83-71fd-430f-8236-c39c83b223a3",
+      "batch": "p",
+      "since": "2026-12-29 09:35:06"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-vv3lh7xn\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-vv3lh7xn\\root",
+      "session_id": "5afb2e83-71fd-430f-8236-c39c83b223a3",
+      "batch": "p",
+      "since": "2026-12-29 09:38:40"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-10v6zzi0\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-10v6zzi0\\root",
+      "session_id": "5afb2e83-71fd-430f-8236-c39c83b223a3",
+      "batch": "p",
+      "since": "2026-12-29 09:38:41"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-bt60bl70\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-bt60bl70\\root",
+      "session_id": "eb4e9677-2e0c-4a7c-8482-51f8d93a0221",
+      "batch": "p",
+      "since": "2026-12-30 07:44:23"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-5ymg4u1_\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-5ymg4u1_\\root",
+      "session_id": "eb4e9677-2e0c-4a7c-8482-51f8d93a0221",
+      "batch": "p",
+      "since": "2026-12-30 07:44:24"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-b72ekudz\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-b72ekudz\\root",
+      "session_id": "0333d16a-ef01-48ff-93ed-390b284d99ea",
+      "batch": "p",
+      "since": "2026-12-30 08:00:24"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-giao5jww\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-giao5jww\\root",
+      "session_id": "0333d16a-ef01-48ff-93ed-390b284d99ea",
+      "batch": "p",
+      "since": "2026-12-30 08:00:25"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-83qszcfv\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-83qszcfv\\root",
+      "session_id": "0333d16a-ef01-48ff-93ed-390b284d99ea",
+      "batch": "p",
+      "since": "2026-12-30 08:12:46"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-hrft26mi\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-hrft26mi\\root",
+      "session_id": "0333d16a-ef01-48ff-93ed-390b284d99ea",
+      "batch": "p",
+      "since": "2026-12-30 08:12:47"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-huqjyivk\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-huqjyivk\\root",
+      "session_id": "0333d16a-ef01-48ff-93ed-390b284d99ea",
+      "batch": "p",
+      "since": "2026-12-30 08:15:04"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-c2l3nlau\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-c2l3nlau\\root",
+      "session_id": "0333d16a-ef01-48ff-93ed-390b284d99ea",
+      "batch": "p",
+      "since": "2026-12-30 08:15:05"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-j_2vk_yr\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-j_2vk_yr\\root",
+      "session_id": "0333d16a-ef01-48ff-93ed-390b284d99ea",
+      "batch": "p",
+      "since": "2026-12-30 08:19:10"
+    },
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-b5vjakeg\\root\\x.md": {
+      "task_root": "C:\\Users\\HUAWEI\\AppData\\Local\\Temp\\anchor-b5vjakeg\\root",
+      "session_id": "0333d16a-ef01-48ff-93ed-390b284d99ea",
+      "batch": "p",
+      "since": "2026-12-30 08:19:11"
+    },
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例\\任务根-回执只读\\产出\\终稿-2.md": {
+      "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例\\任务根-回执只读",
+      "session_id": "be397090-6324-49af-a8c7-5292bc65f9a8",
+      "batch": "B-01",
+      "since": "2026-12-30 08:44:14"
+    }
+  }
+}

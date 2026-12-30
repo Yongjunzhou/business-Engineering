@@ -1,0 +1,10 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-07 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例/占用中 --output 产出文档.md
+退出码：2
+---STDOUT---
+指南不存在：E:\mywork\business-engineering\00-文档编制作业指南
+
+---STDERR---
+
+
+
+人工核对：退出码 2，输出「指南不存在」，未打印占用者（会话甲/批次 B-99），任务根未新增拒绝事件台账文件，文件清单=['入口文件.md', '工作项状态.json', '批次状态.json', '步骤进度.json', '清单']。

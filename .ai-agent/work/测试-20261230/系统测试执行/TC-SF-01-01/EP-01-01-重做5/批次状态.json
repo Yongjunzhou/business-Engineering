@@ -1,0 +1,397 @@
+{
+  "active": false,
+  "owner": {
+    "session_id": "aa8b500f-3827-41d2-a662-c82689863b38",
+    "pid": 30424,
+    "started_at": "2026-12-30 17:39"
+  },
+  "batch": "EP0101R5",
+  "work_item": "EP0101R5-1",
+  "focus": "EP0101R5-1",
+  "mode": "编制型",
+  "profile": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/02-步骤清单/09-通用文档内容规定/04-有效档型.json",
+  "guide": "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-01 作业指南文本\\01-作业指南文本.md",
+  "type_binding": {
+    "binding_path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/40-类型接入/09-通用规定.json",
+    "binding_fp": "d15882af",
+    "manual_path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-02 文档内容规定文本/09-通用文档内容规定.md",
+    "manual_fp": "fbf675ac",
+    "binding_source_path": "00-文档编制工具/04-概要设计/09-通用文档内容概要设计.md",
+    "binding_source_fp": "fb53c1ca",
+    "step_list_dir": "20-判据资料/02-步骤清单/09-通用文档内容规定"
+  },
+  "fingerprints": {
+    "guide_fp": "602a85e2",
+    "manual_fp": "fbf675ac",
+    "binding_fp": "d15882af",
+    "profile_fp": "b66ae38e",
+    "manifest_fp": "6d827551"
+  },
+  "budget": "可用时间：本轮会话；可验证步数：七阶段办理；质量上限：良好",
+  "judgment_class": "判断件",
+  "judgment_class_step": "1",
+  "manifest": "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-05 类型模板与配套件\\02-步骤清单\\09-通用文档内容规定\\03-执行清单.json",
+  "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\系统测试执行\\TC-SF-01-01\\EP-01-01-重做5",
+  "current_step": "1",
+  "draft_step": "4.4",
+  "monitor": "开",
+  "monitor_mode": "strict",
+  "monitor_required": true,
+  "laziness_types": [
+    "过程造假",
+    "空转",
+    "漏做",
+    "事后补"
+  ],
+  "poison_kind": "步骤",
+  "poison_count": 3,
+  "review_role": "审查代理",
+  "allowed_agent_ids": [
+    "审",
+    "R-"
+  ],
+  "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\系统测试执行\\TC-SF-01-01\\EP-01-01-重做5\\1",
+  "work_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\系统测试执行\\TC-SF-01-01\\EP-01-01-重做5\\1",
+  "work_dir_rel": "1",
+  "split": "按特征",
+  "split_sheet": "",
+  "routes": [],
+  "rework_range": [],
+  "manifest_kind": "执行清单",
+  "nonce": "7edc0602",
+  "token_expires": "2026-12-31 01:39:29",
+  "segment": {},
+  "segment_required": false,
+  "write_precheck": true,
+  "read_before_write": true,
+  "source_lock": true,
+  "grade": "良好",
+  "light_mode": false,
+  "stop_set": [
+    "1",
+    "7"
+  ],
+  "stop_list": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\系统测试执行\\TC-SF-01-01\\EP-01-01-重做5\\90-停点清单\\停点清单.json",
+  "turn_seq": 0,
+  "early_stop_streak": 0,
+  "early_stop_cursor": "",
+  "allowed_outputs": [
+    "题旨与依据·题旨链的内涵与道理表"
+  ],
+  "base_versions": {
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\系统测试执行\\TC-SF-01-01\\EP-01-01-重做5\\.ai-agent\\work\\测试-20261230\\系统测试执行\\TC-SF-01-01\\EP-01-01-重做5\\成稿.md": ""
+  },
+  "target_files": [],
+  "stop_attempts": 0,
+  "model_version": "4.0",
+  "quality_policy_version": "1.3",
+  "rule_views": true,
+  "stage_precheck": true,
+  "step_views": [
+    {
+      "rule": "02",
+      "view_id": "02-M1A",
+      "role": "主笔",
+      "stage": "主笔写作·第 1 步 1B 架构清单范围与定义",
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/02-规则集-架构清单.md",
+      "source_range": "B.1 第 328-364 行",
+      "rule_fp": "a0a53115",
+      "view_fp": "82306fc8",
+      "receipt": "",
+      "blocks": 18
+    },
+    {
+      "rule": "02",
+      "view_id": "02-M1B",
+      "role": "主笔",
+      "stage": "主笔写作·第 1 步 1B 清单判法与表式",
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/02-规则集-架构清单.md",
+      "source_range": "B.1 第 328-364 行",
+      "rule_fp": "a0a53115",
+      "view_fp": "1de68bac",
+      "receipt": "",
+      "blocks": 21
+    },
+    {
+      "rule": "02",
+      "view_id": "02-M1C",
+      "role": "主笔",
+      "stage": "主笔写作·第 1 步 1B 落选清单与自检",
+      "source": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/02-规则集-架构清单.md",
+      "source_range": "B.1 第 328-364 行",
+      "rule_fp": "a0a53115",
+      "view_fp": "7df16873",
+      "receipt": "",
+      "blocks": 12
+    }
+  ],
+  "phase": "已通过",
+  "final_review_phase": "未开始",
+  "final_review_round": 0,
+  "final_review_plan": {},
+  "review_round": 0,
+  "review_plan": "",
+  "snapshot_fp": "",
+  "final_receipts": [],
+  "read_requirements": [
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/00-文档编制作业指南/6.1.md",
+      "start": 13,
+      "end": 129,
+      "purpose": "第 1 阶段判据（§6.1）",
+      "read_ids": [
+        "20261230T173938-59a32b"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/00-作业指南概要设计/3.2.md",
+      "start": 13,
+      "end": 35,
+      "purpose": "每步五阶段与过步条件",
+      "read_ids": [
+        "20261230T173942-7f2a95"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/00-文档编制作业指南/7.7.md",
+      "start": 13,
+      "end": 16,
+      "purpose": "按等级三类审查与过程末文档质量审核规则",
+      "read_ids": [
+        "20261230T173945-b33ca9"
+      ],
+      "done": true
+    },
+    {
+      "kind": "模板",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/00-文档编制作业指南/附录D.md",
+      "start": 17,
+      "end": 76,
+      "purpose": "研读记录模板 D-5-1 表头与栏目；生成说明模板 D-5-2 表头与栏目；审查拆分方案模板 D-5-5",
+      "read_ids": [
+        "20261230T173948-52561a"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/00-文档编制作业指南/7.1.md",
+      "start": 13,
+      "end": 42,
+      "purpose": "审查规则（§7.1）",
+      "read_ids": [
+        "20261230T173951-63e9f9"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/00-文档编制作业指南/7.2.md",
+      "start": 13,
+      "end": 16,
+      "purpose": "审查规则（§7.2）",
+      "read_ids": [
+        "20261230T173955-ff80ee"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/00-文档编制作业指南/7.3.md",
+      "start": 13,
+      "end": 22,
+      "purpose": "审查规则（§7.3）",
+      "read_ids": [
+        "20261230T173958-594e27"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/03-规则集-过程与依据.md",
+      "start": 46,
+      "end": 110,
+      "purpose": "审查规则（§3）；审查规则（§4）",
+      "read_ids": [
+        "20261230T174001-099f66"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/04-规则集-内容与边界.md",
+      "start": 9,
+      "end": 61,
+      "purpose": "审查规则（§5）；审查规则（§6）",
+      "read_ids": [
+        "20261230T174005-bb4adc"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/05-规则集-检测与组织.md",
+      "start": 59,
+      "end": 104,
+      "purpose": "审查规则（§11）；审查规则（§12）",
+      "read_ids": [
+        "20261230T174008-123413"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/02-规则集-架构清单.md",
+      "start": 66,
+      "end": 96,
+      "purpose": "第 1 步规则条款（§2）",
+      "read_ids": [
+        "20261230T174012-994b37"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/02-规则集-架构清单.md",
+      "start": 111,
+      "end": 272,
+      "purpose": "第 1 步规则条款（§4）；第 1 步规则条款（§5）；第 1 步规则条款（§6）",
+      "read_ids": [
+        "20261230T174016-85f836"
+      ],
+      "done": true
+    },
+    {
+      "kind": "规则",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-03 五本规则集文本/01-规则集-文风与表达.md",
+      "start": 68,
+      "end": 368,
+      "purpose": "第 1 步规则条款（§2）；第 1 步规则条款（§3）；第 1 步规则条款（§4）",
+      "read_ids": [
+        "20261230T174019-8a88fa"
+      ],
+      "done": true
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/09-通用文档内容规定/1.2.md",
+      "start": 13,
+      "end": 22,
+      "purpose": "通用文档判据·1.2 框架表",
+      "read_ids": [
+        "20261230T174023-1aec0c"
+      ],
+      "done": true
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/09-通用文档内容规定/2.1.md",
+      "start": 13,
+      "end": 23,
+      "purpose": "通用文档判据·2.1 本类判据",
+      "read_ids": [
+        "20261230T174027-6606b8"
+      ],
+      "done": true
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/09-通用文档内容规定/2.2.md",
+      "start": 13,
+      "end": 26,
+      "purpose": "通用文档判据·2.2 通用底线",
+      "read_ids": [
+        "20261230T174030-1f8cf3"
+      ],
+      "done": true
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/09-通用文档内容规定/3.md",
+      "start": 13,
+      "end": 27,
+      "purpose": "通用文档判据·3 证据与度量",
+      "read_ids": [
+        "20261230T174033-aae88b"
+      ],
+      "done": true
+    },
+    {
+      "kind": "类型判据",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/09-通用文档内容规定/4.md",
+      "start": 13,
+      "end": 27,
+      "purpose": "通用文档判据·4 特例与判例",
+      "read_ids": [
+        "20261230T174037-8d9da2"
+      ],
+      "done": true
+    },
+    {
+      "kind": "覆盖-裁剪",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/50-判据摘录/09-通用文档内容概要设计/类型绑定.md",
+      "start": 99,
+      "end": 109,
+      "purpose": "通用文档允许三处特例，涉及裁剪的须确认人批准并写明理由、影响与补做证据",
+      "read_ids": [
+        "20261230T174040-d1ca45"
+      ],
+      "done": true
+    },
+    {
+      "kind": "类型范例",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/04-风格范例/02-风格范例-作业指南.md",
+      "start": 15,
+      "end": 273,
+      "purpose": "风格范例·整体版式；风格范例·分层范例；风格范例·指标",
+      "read_ids": [
+        "20261230T174043-efb343"
+      ],
+      "done": true
+    },
+    {
+      "kind": "类型模板",
+      "path": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-05 类型模板与配套件/05-类型模板/09-文档模板-通用文档.md",
+      "start": 5,
+      "end": 47,
+      "purpose": "通用文档模板·本类模板；通用文档模板·前置件空节；通用文档模板·正文空节；通用文档模板·结论空节；通用文档模板·附件与附录空节",
+      "read_ids": [
+        "20261230T174046-7bb62e"
+      ],
+      "done": true
+    }
+  ],
+  "exec_hash": "9f8147ede19b63b8",
+  "semantic_review_required": false,
+  "reader_receipt_required": false,
+  "reader_test": false,
+  "agent_events": false,
+  "reader_min_routes": 2,
+  "reader_source": "",
+  "reader_backfill_step": "",
+  "reader_form_artifact": "",
+  "evidence_required": false,
+  "independent_review_required": false,
+  "pilot": false,
+  "passed": true,
+  "issued_at": "2026-12-30 17:39",
+  "card_kind": "停点卡",
+  "card_invalid": false,
+  "stop_card_nonce": "c453bedd",
+  "stop_waiting": true,
+  "stop_state": "待答复",
+  "stop_round": 1,
+  "stop_type": "中间停点",
+  "stop_agenda_fp": "a1f41772",
+  "released": {
+    "by": "试行确认人",
+    "reason": "阶段一已通过并发停点卡 S-1 待答复；跨机接续前释放批次",
+    "at": "2026-12-30 18:19:58",
+    "session": "aa8b500f-3827-41d2-a662-c82689863b38"
+  }
+}

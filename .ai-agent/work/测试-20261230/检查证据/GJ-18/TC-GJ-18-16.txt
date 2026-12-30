@@ -1,0 +1,11 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/04-子代理闸.py
+退出码：2
+---STDOUT---
+{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": "子代理闸未过：\n- 路次 9 不在拆分单内"}}
+
+---STDERR---
+
+
+
+读数：退出码 2；stdout 输出 PreToolUse 拒绝 JSON：permissionDecision=deny，permissionDecisionReason=「子代理闸未过：\n- 路次 9 不在拆分单内」；
+  拦截决定与未派原因已输出，停在子代理闸（未记子代理台账 start 记录）。用例通过。

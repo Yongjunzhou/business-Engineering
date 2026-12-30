@@ -1,0 +1,1 @@
+{"batch": "B-07", "confirmer": "张工", "documents_removed": 0, "event": "release", "hash": "8e5222199f2b7e06", "prev": "genesis", "reason": "提交未完成时试释放", "run_id": "20261230T085234-504dd2", "session": "会话甲", "ts": "2026-12-30 08:52:34"}

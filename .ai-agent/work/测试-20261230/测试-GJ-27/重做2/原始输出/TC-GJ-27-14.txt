@@ -1,0 +1,8 @@
+命令：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-27 退役归档流程与档案索引/02-退役归档.py 停用 --archive-dir e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\重做2\停用档案-反例 --work-root e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\样例-重做2\任务根-在编 --data-dir e:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-27\样例-重做2\数据
+退出码：1
+耗时秒：0.1447
+--- stdout ---
+{"ok": false, "step": "核对在编", "detail": "在编批次数 1，不得停用"}
+
+--- stderr ---
+

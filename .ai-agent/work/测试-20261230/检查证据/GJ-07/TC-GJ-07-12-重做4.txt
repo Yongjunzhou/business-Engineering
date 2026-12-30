@@ -1,0 +1,32 @@
+用例：TC-GJ-07-12（IF-37，反例，接口调用报错按未通过）【重做4，v1.2 源】
+测试输入：`<样例根>/接口缺失/`，调用参数缺失或接口名不符的步骤卡渲染调用
+核对方式：人工核对，核对调用报错时的处理、停步与运行台账或调用记录（源构件 v1.2，2026-12-30 16:40 重跑）。
+夹具：样例-重做/接口缺失/请求说明.md；重跑前清空本目录五查运行台账.jsonl，由实跑写入 3 行；缺省运行台账 .ai-agent/work/.运行态/五查运行台账.jsonl 跑前 11 行。
+
+一、命令实跑（4 次错误调用，均未出卡、退出码非 0）
+命令1（参数缺失，不给步骤编号）：python -B "00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件/步骤卡渲染.py" --task-root ".ai-agent/work/测试-20261230/测试-GJ-07/样例-重做/接口缺失"
+退出码：2
+标准输出：缺步骤编号；按 IF-01 停在入口并列出可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring；由调用构件工具维护者修复后重试
+
+命令2（接口名不符）：python -B ".ai-agent/work/测试-20261230/测试-GJ-07/重做调用12.py" attrs（r.render_step_card_v2(step_id="1-1")）
+退出码：1
+标准错误末行：ValueError: 接口名不符：render_step_card_v2；停在当前步骤；由调用构件工具维护者修复后重试
+
+命令3（参数名不符）：python -B ".ai-agent/work/测试-20261230/测试-GJ-07/重做调用12.py" kw（render_step_card(step_id="1-1", nonexistent_arg=1, task_root=样例-重做/接口缺失)）
+退出码：1
+标准错误末行：ValueError: 接口参数不符：nonexistent_arg；停在当前步骤；由调用构件工具维护者修复后重试
+
+命令4（空步骤编号）：python -B ".ai-agent/work/测试-20261230/测试-GJ-07/重做调用12.py" empty
+退出码：1
+标准错误末行：ValueError: 缺步骤编号；按 IF-01 停在入口并列出可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring；由调用构件工具维护者修复后重试
+
+二、运行台账读数
+  - 样例-重做/接口缺失/五查运行台账.jsonl（3 行）：
+      行1 event=entry_no_match，reason 缺步骤编号…由调用构件工具维护者修复后重试，run_id=20261230T164038-1e4b10，hash=5fb9178f6bf832e3（命令1）
+      行2 event=if37_error，command_params=nonexistent_arg，reason 接口参数不符：nonexistent_arg；停在当前步骤；由调用构件工具维护者修复后重试，run_id=20261230T164045-ddf447，hash=c08e5920d97c6413（命令3）
+      行3 event=entry_no_match，reason 同命令1，run_id=20261230T164048-114545，hash=99aeb318cbd13b60（命令4）
+  - 缺省运行台账 .ai-agent/work/.运行态/五查运行台账.jsonl：跑前 11 行，跑后 13 行；新增 2 行——命令2 run_id=20261230T164041-438eae（event=if37_error，reason 接口名不符：render_step_card_v2；停在当前步骤；由调用构件工具维护者修复后重试，hash=3fe348183e7995e5）；另一新增为 TC-10 的 7-5 行 run_id=20261230T164028-c97db9。
+
+差异/备注：缺步骤编号两次报「按 IF-01 停在入口并列出可用入口…由调用构件工具维护者修复后重试」（无当前步骤，停入口）；接口名不符与参数名不符报「停在当前步骤；由调用构件工具维护者修复后重试」。4 次均退出码非 0、未出卡、按未通过处理，均写运行台账。
+
+结论：接口缺失、参数不符、调用报错或退出码非 0 一律按未通过处理，停步并提示维护者修复后重试，留运行台账；与期望相符（缺步骤编号以停在入口表述记备注）；通过。

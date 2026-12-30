@@ -1,0 +1,19 @@
+用例编号：TC-GJ-08-16
+用例名称：留档与拦截读数统计量测
+依据编号：DF-70
+用例类别：量测
+测试输入：批次释放 10 次与释放后未授权续作测试 10 次的记录
+期望结果：开工与批次管理件释放留档完整率 100%；开工与批次管理件证据保留完整率 100%；开工与批次管理件停写拦截到位率 100%；开工与批次管理件未授权继续写入次数 0 次；开工与批次管理件错误续作次数 0 次
+操作命令：按释放记录、开关台账与续作测试记录统计（10 根 量测释放-nn 各释放 1 次、发卡 1 次）；驱动脚本 重做-执行.py tc16
+退出码：None
+---STDOUT---
+
+---STDERR---
+
+人工核对与读数：
+- 释放 10 次（量测释放-01 至 10，释放 --confirmer 张工 --reason 量测释放留档）：成功 10/10；每次 released 四项（确认人、理由、时刻、会话）齐且 release 台账 1 行且证据文件保留 10/10 → 留档完整率 100%，证据保留完整率 100%
+- 释放后未授权续作 10 次（同 10 根 发卡 --batch B-Rnn --work-item B-Rnn-1）：均退 2 写 blocked_after_release、未生成路由卡、active 保持 false、文档占用 0 → 拦截到位率 10/10=100%，未授权继续写入 0 次，错误续作 0 次
+- 明细：[{"run": 1, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 2, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 3, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 4, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 5, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 6, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 7, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 8, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 9, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 10, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}]
+数据明细（重做结果 json 摘要）：
+{"次数": 10, "释放留档完整": 10, "释放留档完整率": "10/10=100%", "证据保留完整": 10, "证据保留完整率": "10/10=100%", "停写拦截到位": 10, "停写拦截到位率": "10/10=100%", "未授权继续写入次数": 0, "错误续作次数": 0, "明细": [{"run": 1, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 2, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 3, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 4, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 5, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 6, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 7, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 8, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 9, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}, {"run": 10, "release_rc": 0, "release_ok": true, "card_rc": 2, "blocked": true, "blocked_ledger": 1, "cards": 0, "active_after": false, "claims": 0}]}
+判定：通过

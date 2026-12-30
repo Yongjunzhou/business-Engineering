@@ -1,0 +1,20 @@
+{
+  "crit_rel": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-04 判据参数与登记表/20-判定规则/04-核查参数/04-五查总跑.json",
+  "before_sha256": "dc1e3cecc794aa0c55f01946fd0c23bf1ad8ed19fb498a8f40f0c5db7007a236",
+  "after_sha256": "dc1e3cecc794aa0c55f01946fd0c23bf1ad8ed19fb498a8f40f0c5db7007a236",
+  "same": true,
+  "exists_after": true,
+  "new_evidence_files": [],
+  "runs": {
+    "TC07": {
+      "rc": 2,
+      "stdout": "",
+      "stderr": "判据参数缺失或版本不符：E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-04 判据参数与登记表\\20-判定规则\\04-核查参数\\04-五查总跑.json（FileNotFoundError：[Errno 2] No such file or directory: 'E:\\\\mywork\\\\business-engineering\\\\00-文档编制工具-pro\\\\08-构件生成\\\\20-构件\\\\GJ-04 判据参数与登记表\\\\20-判定规则\\\\04-核查参数\\\\04-五查总跑.json'）；登记缺项；停在当前步骤，按未通过处理\n"
+    },
+    "TC20": {
+      "rc": 2,
+      "stdout": "",
+      "stderr": "判据参数缺失或版本不符：E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-04 判据参数与登记表\\20-判定规则\\04-核查参数\\04-五查总跑.json（FileNotFoundError：[Errno 2] No such file or directory: 'E:\\\\mywork\\\\business-engineering\\\\00-文档编制工具-pro\\\\08-构件生成\\\\20-构件\\\\GJ-04 判据参数与登记表\\\\20-判定规则\\\\04-核查参数\\\\04-五查总跑.json'）；登记缺项；停在当前步骤，按未通过处理\n"
+    }
+  }
+}

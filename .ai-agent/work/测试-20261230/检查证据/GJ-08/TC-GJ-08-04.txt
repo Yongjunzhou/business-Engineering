@@ -1,0 +1,311 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py 查看 --root .ai-agent/work/测试-20261230/测试-GJ-08
+退出码：0
+---STDOUT---
+| 任务根 | 批次 | 当前步 | 会话 |
+|---|---|---|---|
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\占用中 | B-99 | 1 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\恢复演练 | B-01 | 1 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\批次状态\占用中 | B-C2 | 1 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\批次状态\已接管 | B-C4 | 1 | 会话乙 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\提交完成 | B-06 | 1 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\提交未完成 | B-07 | 1 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\断点 | B-04 | 2 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\旧版清单 | B-05 | 1 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\活动批次-释放 | B-97 | 1 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\活动批次 | B-98 | 1 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\诊断-发卡 | B-01 | 1-1 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 | B-T100 | 1-1 | 会话甲 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-停点未签 | B-GJ18-停点未签 | 1 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-冻结失效 | B-GJ18-冻结失效 | 1 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-段授权对不上-B | B-GJ18-段授权对不上-B | 1 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-段授权对不上-C | B-GJ18-段授权对不上-C | 1 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-段授权对不上 | B-GJ18-段授权对不上 | 1 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-活动批次 | B-GJ18-活动批次 | 1 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-红牌未闭 | B-GJ18-红牌未闭 | 1 | test-gj18-owner |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-18\样例\任务根-缺清单 | B-GJ18-缺清单 | 1 | test-gj18-owner |
+|  | B-GJ20-02 | 4.2 | 无主 |
+|  | B-GJ20-01 | 4.2 | 无主 |
+|  | B-GJ20-01 | 4.2 | 无主 |
+|  | B-GJ20-01 | 4.2 | 无主 |
+|  | B-GJ20-01 | 4.2 | 无主 |
+|  | B-GJ20-01 | 4.2 | 无主 |
+|  | B-GJ20-01 | 4.2 | 无主 |
+|  | B-GJ20-01 | 4.2 | 无主 |
+|  | B-GJ20-01 | 4.2 | 无主 |
+|  | B-GJ20-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+|  | B-01 | 4.2 | 无主 |
+
+| 文档 | 批次 | 会话 | 任务根 |
+|---|---|---|---|
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-0gag8szd\root\x.md | p | 5afb2e83-71fd-430f-8236-c39c83b223a3 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-0gag8szd\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-0mk7zwh0\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-0mk7zwh0\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-0qi0psbj\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-0qi0psbj\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-10v6zzi0\root\x.md | p | 5afb2e83-71fd-430f-8236-c39c83b223a3 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-10v6zzi0\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-13r7t5js\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-13r7t5js\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-1tt0_thm\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-1tt0_thm\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-2137zvyx\root\x.md | p | 39d984f2-95a9-4b58-9ba1-587411aba175 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-2137zvyx\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-21injdr8\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-21injdr8\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-365hemuc\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-365hemuc\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-36esn3d3\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-36esn3d3\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-3mcurjbe\root\x.md | p | 5afb2e83-71fd-430f-8236-c39c83b223a3 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-3mcurjbe\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-3u7oog5k\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-3u7oog5k\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-4200t5o2\root\x.md | p | 5afb2e83-71fd-430f-8236-c39c83b223a3 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-4200t5o2\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-44ul3edx\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-44ul3edx\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-51sv5kbj\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-51sv5kbj\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-5b9h3lf_\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-5b9h3lf_\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-5gz2grlo\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-5gz2grlo\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-5l10cwh3\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-5l10cwh3\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-5ymg4u1_\root\x.md | p | eb4e9677-2e0c-4a7c-8482-51f8d93a0221 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-5ymg4u1_\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-681o8acb\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-681o8acb\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-6diyjxoo\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-6diyjxoo\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-6jrhdx_h\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-6jrhdx_h\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-6nt0cxh7\root\x.md | p | 2f345b0e-730e-406e-bcc0-3705be7826dc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-6nt0cxh7\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-7p55lpd1\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-7p55lpd1\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-7vfb7w1l\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-7vfb7w1l\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-83qszcfv\root\x.md | p | 0333d16a-ef01-48ff-93ed-390b284d99ea | C:\Users\HUAWEI\AppData\Local\Temp\anchor-83qszcfv\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-8748h1ow\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-8748h1ow\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-9cm0uwks\root\x.md | p | 39d984f2-95a9-4b58-9ba1-587411aba175 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-9cm0uwks\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-9le3dpw0\root\x.md | p | 2f345b0e-730e-406e-bcc0-3705be7826dc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-9le3dpw0\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-9mhwe1sm\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-9mhwe1sm\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-9p5aa1z4\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-9p5aa1z4\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-_6twesdh\root\x.md | p | 2f345b0e-730e-406e-bcc0-3705be7826dc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-_6twesdh\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-_hl7fdxa\root\x.md | p | 5afb2e83-71fd-430f-8236-c39c83b223a3 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-_hl7fdxa\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-_uc9hu09\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-_uc9hu09\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-_xtuvj3b\root\x.md | p | 39d984f2-95a9-4b58-9ba1-587411aba175 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-_xtuvj3b\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-_zax7bhc\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-_zax7bhc\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-a35l5paw\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-a35l5paw\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-adupmhf_\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-adupmhf_\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-asxqdbve\root\x.md | p | 5afb2e83-71fd-430f-8236-c39c83b223a3 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-asxqdbve\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-awnx1y9_\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-awnx1y9_\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-b5vjakeg\root\x.md | p | 0333d16a-ef01-48ff-93ed-390b284d99ea | C:\Users\HUAWEI\AppData\Local\Temp\anchor-b5vjakeg\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-b72ekudz\root\x.md | p | 0333d16a-ef01-48ff-93ed-390b284d99ea | C:\Users\HUAWEI\AppData\Local\Temp\anchor-b72ekudz\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-bt60bl70\root\x.md | p | eb4e9677-2e0c-4a7c-8482-51f8d93a0221 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-bt60bl70\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-c202fnlr\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-c202fnlr\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-c2l3nlau\root\x.md | p | 0333d16a-ef01-48ff-93ed-390b284d99ea | C:\Users\HUAWEI\AppData\Local\Temp\anchor-c2l3nlau\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-cau7cy6l\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-cau7cy6l\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-cxfpwre9\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-cxfpwre9\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-d2c3rhxl\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-d2c3rhxl\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-d4jmlugt\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-d4jmlugt\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-d5rk9ofb\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-d5rk9ofb\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-d9c1rqvx\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-d9c1rqvx\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-d9os_b26\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-d9os_b26\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-dvyyvo7g\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-dvyyvo7g\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-e2l24htq\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-e2l24htq\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-e66pot7a\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-e66pot7a\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-e7k8mejo\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-e7k8mejo\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-e8norsz2\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-e8norsz2\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-eof5vxv4\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-eof5vxv4\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-fk9xksuj\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-fk9xksuj\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-ftgemxgk\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-ftgemxgk\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-fxunisi3\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-fxunisi3\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-g1dy8a9l\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-g1dy8a9l\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-g8rygp8f\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-g8rygp8f\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-g_8oyut5\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-g_8oyut5\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-ggon1fom\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-ggon1fom\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-giao5jww\root\x.md | p | 0333d16a-ef01-48ff-93ed-390b284d99ea | C:\Users\HUAWEI\AppData\Local\Temp\anchor-giao5jww\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-glezlbqp\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-glezlbqp\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-gt1rzbx1\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-gt1rzbx1\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-gxtu0016\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-gxtu0016\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-h4p6o94o\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-h4p6o94o\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-hrft26mi\root\x.md | p | 0333d16a-ef01-48ff-93ed-390b284d99ea | C:\Users\HUAWEI\AppData\Local\Temp\anchor-hrft26mi\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-huqjyivk\root\x.md | p | 0333d16a-ef01-48ff-93ed-390b284d99ea | C:\Users\HUAWEI\AppData\Local\Temp\anchor-huqjyivk\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-io57kqfu\root\x.md | p | 39d984f2-95a9-4b58-9ba1-587411aba175 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-io57kqfu\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-j20pgaq0\root\x.md | p | 39d984f2-95a9-4b58-9ba1-587411aba175 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-j20pgaq0\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-j7lflbx1\root\x.md | p | 2f345b0e-730e-406e-bcc0-3705be7826dc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-j7lflbx1\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-j_2vk_yr\root\x.md | p | 0333d16a-ef01-48ff-93ed-390b284d99ea | C:\Users\HUAWEI\AppData\Local\Temp\anchor-j_2vk_yr\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-jbjaq85p\root\x.md | p | 47b00930-4f74-4cd8-b878-a8da245db488 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-jbjaq85p\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-jckk41sk\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-jckk41sk\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-jhmkylk6\root\x.md | p | 39d984f2-95a9-4b58-9ba1-587411aba175 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-jhmkylk6\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-jsl_3eey\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-jsl_3eey\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-ju4c67f7\root\x.md | p | 5afb2e83-71fd-430f-8236-c39c83b223a3 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-ju4c67f7\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-k0ybbepp\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-k0ybbepp\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-k3d_mht5\root\x.md | p | 5afb2e83-71fd-430f-8236-c39c83b223a3 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-k3d_mht5\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-kic56dg1\root\x.md | p | 47b00930-4f74-4cd8-b878-a8da245db488 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-kic56dg1\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-kw8_r_1m\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-kw8_r_1m\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-l2let0b3\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-l2let0b3\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-lbxxj4hg\root\x.md | p | 2f345b0e-730e-406e-bcc0-3705be7826dc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-lbxxj4hg\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-lrxchce6\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-lrxchce6\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-lwdzen1z\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-lwdzen1z\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-md6k466c\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-md6k466c\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-mn3v167s\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-mn3v167s\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-mqvi9w1l\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-mqvi9w1l\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-myqhj55h\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-myqhj55h\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-n5dieiw8\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-n5dieiw8\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-n9l3th7y\root\x.md | p | 47b00930-4f74-4cd8-b878-a8da245db488 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-n9l3th7y\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-nef42jr4\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-nef42jr4\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-ngpy026t\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-ngpy026t\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-nh75y8nh\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-nh75y8nh\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-o1t_dcwl\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-o1t_dcwl\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-okfz5j0f\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-okfz5j0f\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-oy0oxmv2\root\x.md | p | 5afb2e83-71fd-430f-8236-c39c83b223a3 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-oy0oxmv2\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-pbrfnx2f\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-pbrfnx2f\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-pvvlrnk0\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-pvvlrnk0\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-q8bctqvo\root\x.md | p | 2f345b0e-730e-406e-bcc0-3705be7826dc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-q8bctqvo\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-qysefe1x\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-qysefe1x\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-r58cs6_9\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-r58cs6_9\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-r82j7g_h\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-r82j7g_h\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-rm2mt45d\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-rm2mt45d\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-ropp4v_a\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-ropp4v_a\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-sf_kae1d\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-sf_kae1d\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-sqeh1apq\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-sqeh1apq\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-su7zpfgd\root\x.md | p | 47b00930-4f74-4cd8-b878-a8da245db488 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-su7zpfgd\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-sy7xfetn\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-sy7xfetn\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-t338epvu\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-t338epvu\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-t3mlb2rc\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-t3mlb2rc\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-t7u3a927\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-t7u3a927\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-tedk8xa2\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-tedk8xa2\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-tuoysf4m\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-tuoysf4m\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-tyoi11bg\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-tyoi11bg\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-u10p8rzt\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-u10p8rzt\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-ud7dyhd0\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-ud7dyhd0\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-ukjgu28v\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-ukjgu28v\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-utze795r\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-utze795r\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-uy4r8u_n\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-uy4r8u_n\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-vmfqthcn\root\x.md | p | 47b00930-4f74-4cd8-b878-a8da245db488 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-vmfqthcn\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-vrx3l9_b\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-vrx3l9_b\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-vv3lh7xn\root\x.md | p | 5afb2e83-71fd-430f-8236-c39c83b223a3 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-vv3lh7xn\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-vzmk8jpc\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-vzmk8jpc\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-wenlhjcu\root\x.md | p | 558c4cf1-af3b-4f9b-a939-d2d663ef19bc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-wenlhjcu\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-wmr9o9y8\root\x.md | p | 2f345b0e-730e-406e-bcc0-3705be7826dc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-wmr9o9y8\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-xeysdjmz\root\x.md | p | 47b00930-4f74-4cd8-b878-a8da245db488 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-xeysdjmz\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-xvumyjeg\root\x.md | p | a62d390e-aec3-4da1-ac19-465647d11fe9 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-xvumyjeg\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-y8wis6ia\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-y8wis6ia\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-y_oclr5x\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-y_oclr5x\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-ybd1kpfl\root\x.md | p | 4af98d42-8596-4a08-9f2e-6edef4ec6a79 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-ybd1kpfl\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-yyb50dsv\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-yyb50dsv\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-z96sp1ct\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-z96sp1ct\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-zfutv4zz\root\x.md | p | 605320cc-ad58-4cf9-aaed-0a4d18c4d656 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-zfutv4zz\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-zomr06lg\root\x.md | p | 6bec6000-33ee-4605-a59b-3c1b9c874925 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-zomr06lg\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-zr0fb6bu\root\x.md | p | c864f23f-0520-4272-b705-24ab2a2003f4 | C:\Users\HUAWEI\AppData\Local\Temp\anchor-zr0fb6bu\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-zsar4d5z\root\x.md | p | d8c77a75-6717-4752-87ae-bca28d1ce40e | C:\Users\HUAWEI\AppData\Local\Temp\anchor-zsar4d5z\root |
+| C:\Users\HUAWEI\AppData\Local\Temp\anchor-ztwzmk33\root\x.md | p | 2f345b0e-730e-406e-bcc0-3705be7826dc | C:\Users\HUAWEI\AppData\Local\Temp\anchor-ztwzmk33\root |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\占用中\产出文档.md | B-99 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\占用中 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\诊断-发卡\产出文档.md | B-01 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\诊断-发卡 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档001.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档002.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档003.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档004.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档005.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档006.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档007.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档008.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档009.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档010.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档011.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档012.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档013.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档014.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档015.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档016.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档017.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档018.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档019.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档020.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档021.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档022.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档023.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档024.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档025.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档026.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档027.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档028.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档029.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档030.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档031.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档032.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档033.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档034.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档035.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档036.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档037.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档038.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档039.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档040.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档041.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档042.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档043.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档044.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档045.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档046.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档047.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档048.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档049.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档050.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档051.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档052.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档053.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档054.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档055.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档056.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档057.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档058.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档059.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档060.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档061.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档062.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档063.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档064.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档065.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档066.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档067.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档068.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档069.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档070.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档071.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档072.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档073.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档074.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档075.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档076.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档077.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档078.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档079.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档080.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档081.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档082.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档083.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档084.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档085.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档086.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档087.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档088.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档089.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档090.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档091.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档092.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档093.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档094.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档095.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档096.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档097.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档098.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档099.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+| E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100\文档100.md | B-T100 | 会话甲 | E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\跟踪文档100 |
+
+---STDERR---
+
+
+
+人工量测：并发开工样例 50 次（会话乙对 占用中/ 同一文档 产出文档.md 以批次 B-02-01 至 B-02-50 各跑一次 开工，命令同 TC-GJ-08-02 参数模板）
+样例尝试 1：batch B-02-01，退出码 2，输出「指南不存在：E:\mywork\business-engineering\00-文档编制作业指南」
+样例尝试 2：batch B-02-02，退出码 2，输出「指南不存在：E:\mywork\business-engineering\00-文档编制作业指南」
+样例尝试 3：batch B-02-03，退出码 2，输出「指南不存在：E:\mywork\business-engineering\00-文档编制作业指南」
+退出码分布：{2: 50}；输出首行分布：{'指南不存在：E:\\mywork\\business-engineering\\00-文档编制作业指南': 50}
+结论：50 次尝试全部退 2，原因均为「指南不存在」，未进入并发占用检查，未见并发拒绝记录。
+
+人工量测（读数取自本文件 查看 输出）：活动批次表行数 20（其中本构件作业根下 12 行）；文档占用表行数 244（其中本作业根下 102 行，属 跟踪文档100 的 100 行且去重后 100 份）。
+占用中/产出文档.md 在占用表的行：[['E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\占用中\\产出文档.md', 'B-99', '会话甲', 'E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\占用中']]；同一文档行重复数：0；本作业根下文档路径不在其任务根之下的串档行数：0。
+50 次并发开工：均为退出码 2 且原因「指南不存在」；按退出码计拒绝 50/50=100%，但不存在并发占用拒绝记录，拒绝原因非占用冲突。

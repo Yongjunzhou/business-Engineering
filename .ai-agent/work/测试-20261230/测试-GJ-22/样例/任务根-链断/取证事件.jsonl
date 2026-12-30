@@ -1,0 +1,1 @@
+{"document": "报告", "event": "read", "file": "报告.md", "fp": "abcd1234", "hash": "4a3b3667ec418e13", "intent": "依据", "item": "review", "lines": [1, 2], "prev": "genesis", "quote": "示例引句（已改，致哈希链断裂）", "quote_line": 1, "read_id": "R-report-01", "run_id": "20261230T084116-e40c04", "session": "s1", "stage": "4", "step": "4.2", "ts": "2026-12-30 09:00:00", "会话号": "s1"}

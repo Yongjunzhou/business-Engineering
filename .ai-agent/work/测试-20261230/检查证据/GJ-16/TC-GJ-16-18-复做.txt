@@ -1,0 +1,13 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 .ai-agent/work/测试-20261230/测试-GJ-16/样例/步骤-命中 --mode strict
+退出码：2
+---STDOUT---
+
+---STDERR---
+检查报错（五查总跑 总跑）：NameError：name '_THIN_MIN_ROWS' is not defined
+报错证据已写：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-16\检查证据\五查总跑-总跑-20261230-084355-1.json
+
+
+
+夹具说明：<作业根>（测试-GJ-16）含模型 4.0 任务根标记 入口文件.md、批次状态.json（model_version 4.0、task_root 为作业根）、取证事件.jsonl；步骤目录含 路由卡.md、研读记录.md、生成说明.md、产出文档.md。
+夹具步骤-命中：产出文档.md 为空文件、路由卡缺审查预告栏。
+实际：退出码 2，标准错误为脚本 NameError（_THIN_MIN_ROWS 未定义），非期望的退出码 1 命中报告 → 不通过。

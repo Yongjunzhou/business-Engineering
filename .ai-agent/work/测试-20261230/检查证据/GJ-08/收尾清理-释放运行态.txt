@@ -1,0 +1,17 @@
+测试收尾清理：对因测试过程变为占用中且带占用登记（或属临时副本）的夹具执行 释放（确认人 张工，理由 夹具收尾清理），以恢复/释放其状态并从共享 .运行态/占用.json 清除其占用条目；样例文件均保留。
+已释放：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\已释放；清文档占用 1 条']，active=False
+跟踪文档100：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\跟踪文档100；清文档占用 100 条']，active=False
+诊断-发卡：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\诊断-发卡；清文档占用 1 条']，active=False
+恢复演练-量测：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\恢复演练-量测；清文档占用 0 条']，active=False
+诊断-提交未完成-收口：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\诊断-提交未完成-收口；清文档占用 0 条']，active=False
+跨会话接手：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\跨会话接手；清文档占用 0 条']，active=False
+量测释放-01：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-01；清文档占用 1 条']，active=False
+量测释放-02：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-02；清文档占用 1 条']，active=False
+量测释放-03：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-03；清文档占用 1 条']，active=False
+量测释放-04：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-04；清文档占用 1 条']，active=False
+量测释放-05：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-05；清文档占用 1 条']，active=False
+量测释放-06：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-06；清文档占用 1 条']，active=False
+量测释放-07：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-07；清文档占用 1 条']，active=False
+量测释放-08：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-08；清文档占用 1 条']，active=False
+量测释放-09：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-09；清文档占用 1 条']，active=False
+量测释放-10：退出码 0，输出 ['已释放 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例\\量测释放-10；清文档占用 1 条']，active=False

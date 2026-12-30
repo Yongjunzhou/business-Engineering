@@ -1,0 +1,15 @@
+测试输入：`<样例根>/任务根-发布/`；`<样例根>/交付清单齐.json` 含 3 件交付件且逐件存在
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py" 发布打包 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-发布 --out .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做-输出/发布包 --version 1 --machine PC-01 --work-item W-01 --publisher 林明 --manifest .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/交付清单齐.json
+退出码：0
+---STDOUT---
+{"ok": true, "package": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例-重做-输出\\发布包", "version": 1, "work_item": "W-01", "machine_id": "PC-01", "publisher": "林明", "created_at": "2026-12-30 15:30:09", "body": "当前正文.md", "hash": "d4e961fd", "files": [{"path": "当前正文.md", "hash": "d4e961fd"}, {"path": "工作项状态.json", "hash": "2300e39d"}, {"path": "批次状态.json", "hash": "1358e557"}, {"path": "取证事件.jsonl", "hash": "5e6c5eb0"}, {"path": "发布回执.jsonl", "hash": "941e45b7"}], "dirs": []}
+{"ok": true, "package": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例-重做-输出\\发布包", "version": 1, "hash": "d4e961fd", "files": 5}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 发布包目录存在=True；包清单.json 存在=True；包内文件=['包清单.json', '发布回执.jsonl', '取证事件.jsonl', '工作项状态.json', '当前正文.md', '批次状态.json']
+- 交付清单 3 件逐件存在：3/3 = 100%；清单=['产出/终稿.md', '交付说明.md', '10-入口/00-入口文件.md']
+- 公开仓库扫描（敏感材料.txt）产物包目录：退出码 0；输出 {"ok": true, "root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例-重做-输出\\发布包", "hit": 0}；残留 0 处
+结论：与期望结果相符

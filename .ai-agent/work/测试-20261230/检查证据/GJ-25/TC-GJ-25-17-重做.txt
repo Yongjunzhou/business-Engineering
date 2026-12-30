@@ -1,0 +1,9 @@
+用例：TC-GJ-25-17 来源不在拦截留证（DF-89，正例）
+被测对象：GJ-25 部署升级流程与环境登记 v1.1（重做 2026-12-30）
+测试输入：`--src` 指向不存在的目录
+实际命令：python C:\Users\HUAWEI\AppData\Local\Python\pythoncore-3.14-64\python.exe "00-文档编制工具-pro/08-构件生成/20-构件/GJ-25 部署升级流程与环境登记/02-部署升级引擎.py" 部署 --src .ai-agent/work/测试-20261230/测试-GJ-25/样例-重做/工具源-不存在 --dst .ai-agent/work/测试-20261230/测试-GJ-25/目标工程-无源
+退出码：2
+标准输出：{"ok": false, "code": "src_missing", "error": "来源目录不在：.ai-agent\\work\\测试-20261230\\测试-GJ-25\\样例-重做\\工具源-不存在"}
+核对读数：来源目录不在，退出码 2，输出 code=src_missing 与 error 并停步，未建目标目录；拦截 1 次、默认放行 0 次，异常拦截率 100%。
+
+结论：通过。退 2 且输出 code=src_missing 与 error，与期望一致。

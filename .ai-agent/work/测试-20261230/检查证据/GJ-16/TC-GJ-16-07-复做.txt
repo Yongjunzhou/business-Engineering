@@ -1,0 +1,14 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 .ai-agent/work/测试-20261230/测试-GJ-16/样例/步骤-判据缺项 --mode strict
+退出码：2
+---STDOUT---
+
+---STDERR---
+检查报错（五查总跑 总跑）：NameError：name '_model20_substantive' is not defined
+报错证据已写：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-16\检查证据\五查总跑-总跑-20261230-084356-1.json
+
+
+
+夹具说明：<作业根>（测试-GJ-16）含模型 4.0 任务根标记 入口文件.md、批次状态.json（model_version 4.0、task_root 为作业根）、取证事件.jsonl；步骤目录含 路由卡.md、研读记录.md、生成说明.md、产出文档.md。
+夹具步骤-判据缺项原含 判据参数-04-五查总跑.json（复制自 GJ-04 20-判定规则/04-核查参数/04-五查总跑.json），已移走至 <样例根>/移走/（保留可核）。
+人工通读（TC-GJ-16-06）：代码承担率 100%；手工填写处数 0 处；代码判语义处数 0 处。
+实际：退出码 2 系脚本 NameError（_model20_substantive 未定义），与判据参数缺失无关；移走前后结果相同（对照 TC-GJ-16-17/TC-GJ-16-20）。未体现判据缺失按未通过的处理 → 不通过。

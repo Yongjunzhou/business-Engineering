@@ -1,0 +1,8 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-24 类型绑定生成与校验程序/13-类型绑定引擎.py 生成 --manual .ai-agent/work/测试-20261230/测试-GJ-24/样例/手册-缺绑定号.md --out .ai-agent/work/测试-20261230/测试-GJ-24/binding/02-缺绑定号.json
+退出码：1
+---STDOUT---
+绑定身份缺 binding_id
+
+---STDERR---
+
+

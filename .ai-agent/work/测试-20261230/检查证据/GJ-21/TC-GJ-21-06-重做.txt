@@ -1,0 +1,14 @@
+测试输入：`<样例根>/任务根-推送/`；本地哈希与 origin 相同；gitee 哈希不同
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py" 推送核对 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-推送 --document .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-推送/产出/终稿.md --local 3f2a1b0 --remote origin=3f2a1b0 --remote gitee=9c8d7e6
+退出码：1
+---STDOUT---
+{"ok": false, "code": "remote_mismatch", "local": "3f2a1b0", "remotes": {"origin": "3f2a1b0", "gitee": "9c8d7e6"}}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 输出 ok=False；code=remote_mismatch；local=3f2a1b0；remotes={"origin": "3f2a1b0", "gitee": "9c8d7e6"}
+- 不等端清单（与 local 不符的远端）：['gitee']；不相等端数 1
+- 未报成功（ok=false）
+结论：与期望结果相符（输出不等端清单且不报成功；不相等端数 1 端为拦截样例本身）

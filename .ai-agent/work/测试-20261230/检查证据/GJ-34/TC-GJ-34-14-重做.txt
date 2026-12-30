@@ -1,0 +1,27 @@
+用例编号：TC-GJ-34-14
+依据编号：DF-116
+用例类别：反例
+用例名称：未知子命令退二
+测试输入：未知子命令
+
+【实际命令与退出码】
+命令1：python -X utf8 "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-34 回归与试跑测试程序\00-回归测试.py" 未知子命令
+退出码：2（耗时 0.138 秒）
+---STDOUT---
+用法：00-回归测试.py [全量回归 --batch <批次号> --rules <清单> [--json] [--log <路径>] | 层验证 --layer <层节点编号> --assembly <装配体目录> --out <回执路径>]
+---STDERR---
+
+命令2（附：缺 --layer）：python -X utf8 "E:\mywork\business-engineering\00-文档编制工具-pro\08-构件生成\20-构件\GJ-34 回归与试跑测试程序\00-回归测试.py" 层验证 --assembly "E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-34\样例-重做\装配体\JZ-01" --out "E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-34\层验证\x.json"
+退出码：2（耗时 0.173 秒）
+---STDOUT---
+
+---STDERR---
+usage: 00-回归测试.py 层验证 [-h] --layer LAYER [--layer-version LAYER_VERSION]
+                      --assembly ASSEMBLY --out OUT [--record RECORD]
+                      [--tester TESTER]
+00-回归测试.py 层验证: error: the following arguments are required: --layer
+不跑用例=True
+
+【判定记录】
+未知子命令退 2；缺 --layer 退 2；均不跑用例；与期望相符。
+结论：通过

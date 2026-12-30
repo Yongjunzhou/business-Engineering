@@ -1,0 +1,24 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-18 九只钩子脚本/02-写入后查.py
+退出码：2
+---STDOUT---
+
+---STDERR---
+写入即查有失败，先改再继续：
+落查 [FAIL] location_not_found：落点打不开：../不存在的源证件.md
+
+
+
+读数：
+  退出码 2；stderr 首行：写入即查有失败，先改再继续：；失败明细含 落查 [FAIL] location_not_found：落点打不开：../不存在的源证件.md。
+  写入后查留写入记录：取证事件.jsonl 条数 1；记录 event=publish file=步1/D-1-3-法源缺失.md tool=Write step=1。
+  检查命令 04-五查总跑.py 落查 在本步目录非零退出（退出码 1），按失败拦，写入后查退 2。用例通过。
+命令2：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 落查 .ai-agent/work/测试-20261230/测试-GJ-18/样例/任务根-活动批次/步1 --strict --profile .ai-agent/work/测试-20261230/测试-GJ-18/样例/档型-检查失败.json
+退出码：1
+---STDOUT---
+[FAIL] location_not_found：落点打不开：../不存在的源证件.md
+[WARN] no_ledger：无运行台账（门禁会拦）
+合计 2 条
+
+---STDERR---
+
+

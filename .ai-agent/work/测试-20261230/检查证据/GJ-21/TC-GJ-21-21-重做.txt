@@ -1,0 +1,15 @@
+测试输入：阶段七交出的终稿、交付说明、入口文件与交付清单
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py" 发布打包 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-发布 --out .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做-输出/发布包 --version 1 --machine PC-01 --work-item W-01 --publisher 林明 --manifest .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/交付清单齐.json
+退出码：0
+---STDOUT---
+{"ok": true, "package": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例-重做-输出\\发布包", "version": 1, "work_item": "W-01", "machine_id": "PC-01", "publisher": "林明", "created_at": "2026-12-30 15:30:10", "body": "当前正文.md", "hash": "d4e961fd", "files": [{"path": "当前正文.md", "hash": "d4e961fd"}, {"path": "工作项状态.json", "hash": "2300e39d"}, {"path": "批次状态.json", "hash": "1358e557"}, {"path": "取证事件.jsonl", "hash": "5e6c5eb0"}, {"path": "发布回执.jsonl", "hash": "941e45b7"}], "dirs": []}
+{"ok": true, "package": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\样例-重做-输出\\发布包", "version": 1, "hash": "d4e961fd", "files": 5}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 输入 4 项在册：终稿 产出/终稿.md=True、交付说明.md=True、10-入口/00-入口文件.md=True、交付清单齐.json=True（3 项逐件存在）
+- 输出：发布包目录+包清单.json 生成=True；发布记录/发布回执在册（TC-GJ-21-23 实测：发布回执 publish 行=True）；提交记录由本构件 17-提交文档引擎.py 提交步骤写 提交历史.jsonl（TC-GJ-21-25 实测：commit 行=True）
+- 约定事项：设计定义 IF-14 约定「提交推送由 DE-25 实现，DE-17 只调用并取回执」=True；00-构件说明.md 第 1 节所属设计元素=DE-25 发布提交通道件=True，第 4 节含「DE-17 只调用并取回执」=True；01-发布流程约定.md 第 6 节与 00-构件说明.md 第 4 节载 IF-14 输入输出（01=True，00=True）；提交由 17-提交文档引擎.py 实现、推送核对由 10-发布代理引擎.py 实现均在本构件（TC-GJ-21-25 与 TC-GJ-21-06/22 实测）
+结论：与期望结果相符

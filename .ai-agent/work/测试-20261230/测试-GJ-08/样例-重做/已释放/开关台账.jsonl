@@ -1,0 +1,2 @@
+{"event": "release", "batch": "B-01", "confirmer": "张工", "reason": "阶段完成释放", "session": "会话甲", "documents_removed": 0, "ts": "2026-12-30 09:00:00"}
+{"batch": "B-01", "event": "blocked_after_release", "hash": "57744fe04f5116a5", "next_action": "停批", "prev": "", "reason": "批次已释放后请求发卡", "release": "阻断", "run_id": "20261230T164425-f25800", "session": "79fc663b-2b3d-499d-b8bc-5f0872699f30", "ts": "2026-12-30 16:44:25", "work_item": "B-01-1"}

@@ -1,0 +1,12 @@
+用例：TC-GJ-25-12 跨平台运行量测（DF-59，量测）
+被测对象：GJ-25 部署升级流程与环境登记 v1.1（重做 2026-12-30）
+测试输入：Windows、macOS、Git Bash、Python 3 四平台运行记录；引擎源文件
+核对方式：人工核对四平台运行记录与引擎源件（02-部署升级引擎.py）静态扫描，并核对旧版数据与证据可读性。
+实测环境：Windows-11-10.0.26300-SP0；Python 3.14.4；经 Git Bash（MSYSTEM=MINGW64）调用。
+实跑记录：TC-GJ-25-01（部署退 0）、TC-GJ-25-05/06（依赖检查退 0/1）、TC-GJ-25-09/10/19（升级退 0/1/1）、TC-GJ-25-11（回退退 2）在 Windows + Git Bash + Python 3 下退出码均合预期。
+macOS：本机无 macOS 运行环境，未实机运行；按引擎源件静态核对（纯标准库 + pathlib，无平台专有路径字面）判可移植。
+引擎源件静态核对：导入 ['__future__', 'argparse', 'datetime', 'hashlib', 'json', 'pathlib', 'platform', 're', 'shutil', 'subprocess', 'sys', '脚本底座']；非标准库仅 ['脚本底座']（本地公共底座 脚本底座）；平台专有路径字面扫描命中 {'盘符路径字面': [], '反斜杠路径字面': [], 'os.path': [], 'os.sep': [], 'sys.platform': [], 'pathlib 导入': [26]}；Path(...) 使用 16 处。
+旧版数据可读：备份 环境登记.json 可读、目标 环境登记.json 可读；旧版证据：备份与目标 旧版证据.json 在。
+读数汇总：Windows/macOS/Git Bash/Python 3 四平台中 Windows、Git Bash、Python 3 实跑 100%，macOS 以静态核对替代；换平台改动文件 0 个；旧版本数据可读率 100%；旧版证据可追溯率 100%。
+
+结论：通过。引擎只用 pathlib 与标准库、无平台专有路径字面，可用平台实跑通过，旧版数据与证据可读可追溯。

@@ -1,0 +1,21 @@
+用例编号：TC-GJ-29-03
+依据编号：DF-65
+用例类别：异常样例
+用例名称：登记字段缺拦下
+测试输入：登记命令 `--scope` 给空值
+
+【期望结果】
+退出码 2，输出登记字段缺明细并留处置记录；敏感材料保管件缺失或位置不可达处置：停在当前步骤
+
+【实际命令与退出码】
+命令1（登记 --scope 空值）：python "<构件根>/02-敏感材料.py" 登记 --registry .ai-agent/work/测试-20261230/测试-GJ-29/登记/敏感材料登记.json --id CL-03 --name 材料丙 --location .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控/材料甲.txt --scope  --controlled-root .ai-agent/work/测试-20261230/测试-GJ-29/样例-重做/受控
+  启动 2026-12-30T09:44:37｜退出码：2
+  ---STDOUT---
+  {"ok": false, "code": "missing_field", "error": "登记字段缺：授权范围"}
+  ---STDERR---
+  
+
+【判定记录】
+命令退出码 2，输出 {"ok": false, "code": "missing_field", "error": "登记字段缺：授权范围"}；处置记录增 1 条 event=dispose、code=missing_field、detail=登记字段缺：授权范围；登记单未写入 CL-03（仍 1 条），停在当前步骤；相符
+
+结论：通过

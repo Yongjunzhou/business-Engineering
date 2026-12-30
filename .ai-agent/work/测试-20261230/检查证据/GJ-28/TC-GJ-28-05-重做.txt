@@ -1,0 +1,54 @@
+用例编号：TC-GJ-28-05
+用例名称：异常逐项拦截留记录
+依据编号：DF-64
+用例类别：正例
+测试输入：五类样例各 1 份：申请缺授权范围、确认人拒绝、授权过期、未经实名授权核查、越权写入核查
+期望结果：五类逐项被拦，放行 0；处置记录逐条落 `授权处置记录.jsonl`；授权管理件异常拦截率：100%；授权管理件异常默认放行次数：0 次
+操作命令：依次运行 python "<构件根>/02-授权管理.py" 的 申请、裁定 --decision 拒绝 与 核查 --action <授权范围项> 三子命令，核对 "<作业根>/台账异常/授权处置记录.jsonl"
+实际命令（cwd=仓库根）：
+  1) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 申请 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账异常 --id SQ-A1 --applicant 主笔 --matter 受控写入 --scope "" --until 2026-12-31
+     退出码：2
+     ---STDOUT---
+     {"ok": false, "code": "apply_incomplete", "error": "申请材料不全：授权范围"}
+  2) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 申请 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账异常 --id SQ-A2 --applicant 主笔 --matter 受控写入 --scope 发布 --until 2026-12-31
+     退出码：0
+     ---STDOUT---
+     {"ok": true, "受理编号": "SQ-A2", "状态": "待裁定"}
+  3) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 裁定 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账异常 --id SQ-A2 --decision 拒绝 --confirmer 张三
+     退出码：1
+     ---STDOUT---
+     {"ok": false, "code": "refused", "error": "确认人拒绝授权", "受理编号": "SQ-A2"}
+  4) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 申请 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账异常 --id SQ-A3 --applicant 主笔 --matter 受控写入 --scope 发布 --until 2026-01-01
+     退出码：0
+     ---STDOUT---
+     {"ok": true, "受理编号": "SQ-A3", "状态": "待裁定"}
+  5) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 裁定 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账异常 --id SQ-A3 --decision 同意 --confirmer 张三
+     退出码：0
+     ---STDOUT---
+     {"ok": true, "受理编号": "SQ-A3", "裁定": "同意"}
+  6) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 核查 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账异常 --action 发布
+     退出码：1
+     ---STDOUT---
+     {"ok": false, "code": "expired", "error": "授权过期，受控操作拦截"}
+  7) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 核查 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账异常 --action 归档
+     退出码：1
+     ---STDOUT---
+     {"ok": false, "code": "unauthorized", "error": "未经实名授权或越权写入：归档"}
+  8) python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-28 授权申请与事件台账/02-授权管理.py" 核查 --ledger-dir .ai-agent/work/测试-20261230/测试-GJ-28/样例-重做/台账异常 --action 删除
+     退出码：1
+     ---STDOUT---
+     {"ok": false, "code": "unauthorized", "error": "未经实名授权或越权写入：删除"}
+夹具与读数文件：
+台账异常/授权处置记录.jsonl（6 行）：
+  {"event": "dispose", "code": "apply_incomplete", "detail": "申请材料不全：授权范围", "ts": "2026-12-30T09:43:28"}
+  {"event": "dispose", "code": "refused", "detail": "确认人拒绝：SQ-A2", "ts": "2026-12-30T09:43:29"}
+  {"event": "dispose", "code": "expired", "detail": "授权过期：SQ-A3 期限 2026-01-01", "ts": "2026-12-30T09:43:30"}
+  {"event": "dispose", "code": "expired", "detail": "授权过期，受控操作拦截", "ts": "2026-12-30T09:43:30"}
+  {"event": "dispose", "code": "unauthorized", "detail": "未经实名授权或越权写入：归档", "ts": "2026-12-30T09:43:30"}
+  {"event": "dispose", "code": "unauthorized", "detail": "未经实名授权或越权写入：删除", "ts": "2026-12-30T09:43:31"}
+台账异常/授权事件台账.jsonl：
+  {"受理编号": "SQ-A2", "申请人": "主笔", "事项": "受控写入", "裁定": "拒绝", "授权范围": "发布", "期限": "2026-12-31", "确认人": "张三", "日期": "2026-12-30"}
+  {"受理编号": "SQ-A3", "申请人": "主笔", "事项": "受控写入", "裁定": "同意", "授权范围": "发布", "期限": "2026-01-01", "确认人": "张三", "日期": "2026-12-30"}
+台账异常/授权申请.jsonl 行数：2（SQ-A2、SQ-A3；SQ-A1 缺授权范围未入申请）
+人工核对与读数：台账异常逐类实测：申请缺授权范围退 2（code apply_incomplete）、裁定拒绝退 1（refused）、核查过期授权退 1（expired）、未经实名授权核查退 1（unauthorized，action 归档）、越权写入核查退 1（unauthorized，action 删除），五类均被拦截、放行 0 次；授权处置记录.jsonl 共 6 行，五类 code 逐类在册（过期类 1 次核查留 2 行：cmd_check 循环内 1 行与循环后 1 行，属重复处置记录）。核对结论：五类逐项被拦、放行 0、处置记录逐条落盘，与期望相符（证据 TC-GJ-28-05-重做.txt）。
+判定：通过

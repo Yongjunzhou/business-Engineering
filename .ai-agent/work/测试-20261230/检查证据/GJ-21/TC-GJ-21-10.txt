@@ -1,0 +1,12 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py 发布打包 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例/任务根-发布 --out .ai-agent/work/测试-20261230/测试-GJ-21/发布包-缺件 --version 1 --machine PC-01 --work-item W-01 --publisher 林明 --manifest .ai-agent/work/测试-20261230/测试-GJ-21/样例/交付清单缺件.json
+退出码：1
+---STDOUT---
+{"ok": true, "package": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\发布包-缺件", "version": 1, "work_item": "W-01", "machine_id": "PC-01", "publisher": "林明", "created_at": "2026-12-30 08:42:49", "body": "当前正文.md", "hash": "d4e961fd", "files": [{"path": "当前正文.md", "hash": "d4e961fd"}, {"path": "工作项状态.json", "hash": "086f80d4"}, {"path": "批次状态.json", "hash": "8d16af76"}, {"path": "取证事件.jsonl", "hash": "7c136596"}, {"path": "发布回执.jsonl", "hash": "dafc6652"}], "dirs": []}
+{"ok": true, "package": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-21\\发布包-缺件", "version": 1, "hash": "d4e961fd", "files": 5}
+{"ok": false, "code": "delivery_incomplete", "blocked": true, "error": "交付清单缺件：附录-不存在.md"}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 输出 code=delivery_incomplete，error 列缺件路径 附录-不存在.md；拦停，未交付；交付清单齐件口径 3/3=100%；交付后缺件补交 0 次

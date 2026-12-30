@@ -1,0 +1,12 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例/提交完成 --confirmer 张工 --reason 提交完成释放批次
+退出码：0
+---STDOUT---
+已释放 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\提交完成；清文档占用 0 条
+
+---STDERR---
+
+
+
+人工核对（提交完成样例 B-06-1，文档 产出文档.md）：提交历史 done 记录数=1（document=产出文档.md，status=done）。
+释放前 批次状态 active=True；核对提交完成后调用 释放（张工，理由 提交完成释放批次）退 0，输出「已释放」；释放后 active=False，released.by=张工，released.at=2026-12-30 08:52:39。
+读数：提交状态为已完成时，批次可释放并输出已释放（批次释放状态）；相符。注：释放命令自身不校验提交状态（“提交完成后方可释放”的前置约束缺失见 TC-GJ-08-20 核对2）。

@@ -1,0 +1,10 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py 发卡 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例/诊断-发卡 --batch B-01 --work-item B-01-1
+退出码：0
+---STDOUT---
+已发卡 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例\诊断-发卡\1\路由卡.md
+nonce d5ad5da0
+产出白名单 产出文档.md
+
+---STDERR---
+
+

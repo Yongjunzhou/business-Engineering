@@ -1,0 +1,34 @@
+用例：TC-GJ-06-08 入口或档型无匹配停入口（IF-01，反例）
+被测对象：GJ-06 技能入口与入口文件 v1.1（重做）
+测试输入：`<样例根>/入口无匹配/`，传入不存在的入口名或档型
+样例根（重做夹具）：`.ai-agent/work/测试-20261230/测试-GJ-06/样例-重做/入口无匹配/`
+
+核对方式：人工核对 04-入口错误提示模板.md 与 01 第八节的无匹配处置，并对样例两请求实跑核对运行台账记录。
+
+一、条文读数：
+- 04-入口错误提示模板.md 第 2 节第 25 行：「入口或档型无匹配时停在入口并列出可用入口，写运行台账。」
+- 01-doc-authoring技能入口.md 第 103 行：「枚举之外的档型名一律判无匹配。」
+- 01 第 107 行：「入口名或档型无匹配时停在入口并列出可用入口与可用档型，按 04-入口错误提示模板.md 的三字段写提示，写运行台账。」
+
+二、样例请求（`样例-重做/入口无匹配/入口无匹配请求.md`）：
+- 请求 1：技能命令 /doc-review（不在固定入口名 /doc-authoring、/execution-sheet 内）。
+- 请求 2：技能命令 /doc-authoring，档型 doc-review，步骤编号 1-1（doc-review 不在基础档型枚举 doc-authoring 内）。
+
+三、实跑核对（命令在仓库根运行）：
+请求 1：
+命令：MSYS_NO_PATHCONV=1 python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件/步骤卡渲染.py" 1-1 --entry /doc-review --task-root ".ai-agent/work/测试-20261230/测试-GJ-06/样例-重做/入口无匹配/运行台账测试"
+退出码：2
+输出：`入口无匹配：/doc-review；停在入口；可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring`
+台账：`样例-重做/入口无匹配/运行台账测试/五查运行台账.jsonl` 1 行，摘录：`{"command": "步骤卡渲染", "entry": "/doc-review", "event": "entry_no_match", "reason": "入口无匹配：/doc-review；停在入口；可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring", "role": "system", "ts": "2026-12-30 09:28:42"}`
+
+请求 2：
+命令：MSYS_NO_PATHCONV=1 python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-07 步骤卡与提示渲染件/步骤卡渲染.py" 1-1 --entry /doc-authoring --profile doc-review --task-root ".ai-agent/work/测试-20261230/测试-GJ-06/样例-重做/入口无匹配/运行台账测试2"
+退出码：2
+输出：`档型无匹配：doc-review；停在入口；可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring`
+台账：`样例-重做/入口无匹配/运行台账测试2/五查运行台账.jsonl` 1 行，摘录：`{"command": "步骤卡渲染", "event": "profile_no_match", "profile": "doc-review", "reason": "档型无匹配：doc-review；停在入口；可用入口：/doc-authoring、/execution-sheet；可用档型：doc-authoring", "role": "system", "ts": "2026-12-30 09:28:45"}`
+
+读数：两请求均停在入口，列出可用入口 2 个（/doc-authoring、/execution-sheet）与可用档型 1 个（doc-authoring），并各写运行台账 1 行；提示含命令/入口名（请求 1 为 /doc-review，请求 2 为档型 doc-review 与入口 /doc-authoring）、失败原因（入口无匹配或档型无匹配）、下一步动作（停在入口并给可用入口与可用档型）。
+
+说明：04 第 25 行与 01 第 107 行只规定「写运行台账」，未规定台账文件名；实跑所写台账为步骤卡渲染件的 `五查运行台账.jsonl`（本次指定 --task-root 落在夹具目录内，未动共享运行态）。
+
+结论：入口或档型无匹配时停在入口并列出可用入口，写运行台账，与期望一致，通过。

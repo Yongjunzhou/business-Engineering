@@ -1,0 +1,13 @@
+命令1：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/04-五查总跑.py 总跑 .ai-agent/work/测试-20261230/测试-GJ-16/样例/步骤 --mode loose
+退出码：2
+---STDOUT---
+
+---STDERR---
+usage: 04-五查总跑引擎.py [-h] [--root ROOT] [--mode {strict}] [--role ROLE]
+                    [--batch BATCH] [--agent AGENT]
+                    [--snapshot-dir SNAPSHOT_DIR] [--json-out JSON_OUT]
+                    [--profile PROFILE] [--no-ledger] [--no-09]
+                    [step_dir]
+04-五查总跑引擎.py: error: argument --mode: invalid choice: 'loose' (choose from strict)
+
+

@@ -1,0 +1,14 @@
+测试输入：`<样例根>/任务根-推送/`，gitee 远端哈希与本地不同
+命令1：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-21 发布打包与推送核对程序/10-发布代理引擎.py" 推送核对 --task-root .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-推送 --document .ai-agent/work/测试-20261230/测试-GJ-21/样例-重做/任务根-推送/产出/终稿.md --local 3f2a1b0 --remote origin=3f2a1b0 --remote gitee=9c8d7e6
+退出码：1
+---STDOUT---
+{"ok": false, "code": "remote_mismatch", "local": "3f2a1b0", "remotes": {"origin": "3f2a1b0", "gitee": "9c8d7e6"}}
+
+---STDERR---
+
+
+人工核对读数（命令退出后）：
+- 输出 ok=False；code=remote_mismatch；未报成功
+- 任务根-推送/提交历史.jsonl push_check 行数=2；末行 equal=False，remotes={'gitee': '9c8d7e6', 'origin': '3f2a1b0'}
+- 正本 产出/终稿.md 哈希与运行前一致=True；推送失败停在提交步不推进新版本；回退上一版的恢复能力由 发布代理引擎 restore 提供（人看守望后触发）
+结论：与期望结果相符

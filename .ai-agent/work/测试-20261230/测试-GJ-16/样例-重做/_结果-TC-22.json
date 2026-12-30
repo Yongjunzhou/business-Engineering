@@ -1,0 +1,13 @@
+{
+  "renamed": true,
+  "rc": 2,
+  "stdout": "",
+  "stderr": "实现模块不存在：E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-16 机械检查命令与检查引擎\\07-形式扫描引擎.py\n",
+  "engine": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-16 机械检查命令与检查引擎/07-形式扫描引擎.py",
+  "before_sha256": "c218e8ff2ab76a1697ac28d18031e9ec893d81abcacc0e7dd6f77922dfd8cbe0",
+  "after_sha256": "c218e8ff2ab76a1697ac28d18031e9ec893d81abcacc0e7dd6f77922dfd8cbe0",
+  "same": true,
+  "exists_after": true,
+  "new_files_in_job": [],
+  "removed_files_in_job": []
+}
