@@ -2870,6 +2870,10 @@ def auto_register_step_dependencies(state: dict) -> dict:
         p = _dep_abs(raw, root)
         if not p.is_file():
             continue
+        if p.resolve().parent == root.resolve() or p.name in (
+                "入口文件.md", "00-入口文件.md", "路由卡.md",
+                "停点议单.md", "停点动作清单.md", "停点卡.md"):
+            continue
         lines = ""
         ls = r.get("lines") or r.get("line_range")
         if isinstance(ls, list) and len(ls) >= 2:
