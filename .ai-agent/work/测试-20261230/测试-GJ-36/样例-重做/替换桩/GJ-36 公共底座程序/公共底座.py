@@ -2580,7 +2580,8 @@ def evidence_consistency_problems(root: Path) -> list[str]:
         cur = sha8(p) if p.is_file() else ""
         if cur != exp:
             problems.append(f"审查回执与台账不符：{rp}（台账 {exp}，现行 {cur or '缺'}）")
-    # 发布回执与现行文档
+    # 发布回执与现行文档（同一文档多次发布或修订时只核最新一条）
+    latest_publish: dict[str, dict] = {}
     for rec in _jsonl_rows(root / "发布回执.jsonl"):
         if rec.get("event") != "publish" or rec.get("ok") is False:
             continue
@@ -2588,6 +2589,9 @@ def evidence_consistency_problems(root: Path) -> list[str]:
         exp = str(rec.get("fp") or "").strip()
         if not doc or not exp:
             continue
+        latest_publish[doc] = rec
+    for doc, rec in latest_publish.items():
+        exp = str(rec.get("fp") or "").strip()
         p = fit(Path(doc))
         cur = sha8(p) if p.is_file() else ""
         if cur != exp:
@@ -2862,6 +2866,10 @@ def auto_register_step_dependencies(state: dict) -> dict:
             continue
         p = _dep_abs(raw, root)
         if not p.is_file():
+            continue
+        if p.resolve().parent == root.resolve() or p.name in (
+                "入口文件.md", "00-入口文件.md", "路由卡.md",
+                "停点议单.md", "停点动作清单.md", "停点卡.md"):
             continue
         lines = ""
         ls = r.get("lines") or r.get("line_range")

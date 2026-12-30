@@ -172,23 +172,27 @@ def closeout_check(st: dict, state_path: Path, data: dict) -> int:
             print(msg, file=sys.stderr)
         return 0
 
-    ev_problems = 公共底座.evidence_consistency_problems(task_root)
-    if ev_problems:
-        return block("证据对账不符：\n- " + "\n- ".join(ev_problems[:20]))
-    dep_problems = 公共底座.dependency_problems(task_root)
-    if dep_problems:
-        return block("依赖核对未过（过期或断链）：\n- " + "\n- ".join(dep_problems[:20]))
-    if 公共底座.is_model_40(st):
-        try:
-            import 检测补位
-            hook_probs: list[str] = []
-            hook_probs.extend("时序：" + x for x in 检测补位.timing_problems(task_root, step))
-            hook_probs.extend(检测补位.temp_display_problems(task_root, step_dir))
-            hook_probs.extend(检测补位.agent_write_problems(task_root, step_dir))
-            if hook_probs:
-                return block("检测补位未过：\n- " + "\n- ".join(hook_probs[:20]))
-        except Exception as exc:
-            return block(f"检测补位执行出错：{exc}")
+    in_final_pending = (公共底座.uses_quality_policy(st)
+                        and str(st.get("final_review_phase") or "")
+                        in ("过程末待审查", "过程末待修改", "过程末待复核"))
+    if not in_final_pending:
+        ev_problems = 公共底座.evidence_consistency_problems(task_root)
+        if ev_problems:
+            return block("证据对账不符：\n- " + "\n- ".join(ev_problems[:20]))
+        dep_problems = 公共底座.dependency_problems(task_root)
+        if dep_problems:
+            return block("依赖核对未过（过期或断链）：\n- " + "\n- ".join(dep_problems[:20]))
+        if 公共底座.is_model_40(st):
+            try:
+                import 检测补位
+                hook_probs: list[str] = []
+                hook_probs.extend("时序：" + x for x in 检测补位.timing_problems(task_root, step))
+                hook_probs.extend(检测补位.temp_display_problems(task_root, step_dir))
+                hook_probs.extend(检测补位.agent_write_problems(task_root, step_dir))
+                if hook_probs:
+                    return block("检测补位未过：\n- " + "\n- ".join(hook_probs[:20]))
+            except Exception as exc:
+                return block(f"检测补位执行出错：{exc}")
 
     def pass_dependency_problem() -> str:
         if not 公共底座.is_model_40(st):

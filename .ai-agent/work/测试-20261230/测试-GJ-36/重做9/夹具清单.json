@@ -1,0 +1,28 @@
+{
+  "生成时刻": "2026-12-31 07:53:26",
+  "夹具": {
+    "接口清单改动样例": {
+      "source": "00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-36 公共底座程序\\01-公共底座组件接口清单.md",
+      "source_sha256": "088092541c3afd699bbc55314d83ec36a10aa2ad7d5c40eccb673d4a3b469c99",
+      "改动调用点": {
+        "line": 152,
+        "from": "GJ-07/提示词模型.py",
+        "to": "GJ-07/旧调用点.py"
+      },
+      "删接口": {
+        "line": 213,
+        "row": "| `step_list_dir(guide: 'Path', tool_dir: 'Path | None' = None) -> 'Path'` | `脚本底座.py` | 见函数名 | 按 IF-37：接口缺失、参数不符、调用报错或退"
+      }
+    },
+    "替换副本": {
+      "path": "样例-重做\\替换副本",
+      "公共底座.py_sha256": "53d1924b1d8eead29a98453661cffae2574279c803b432187655ece5b1ca2d13",
+      "源公共底座.py_sha256": "15f2eb8761ebc3c03ac8afeb02b99f4482aba3a36023bcc6087ea4394f80cf6d"
+    },
+    "替换桩": {
+      "path": "样例-重做\\替换桩",
+      "公共底座.py_sha256": "c7be52a82d0dd22398cbbfad1f348294bd62d91da6280c4227fcdcf118b27d9e",
+      "源公共底座.py_sha256": "15f2eb8761ebc3c03ac8afeb02b99f4482aba3a36023bcc6087ea4394f80cf6d"
+    }
+  }
+}

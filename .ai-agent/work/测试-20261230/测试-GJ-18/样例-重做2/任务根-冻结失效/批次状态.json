@@ -1,0 +1,18 @@
+{
+  "active": true,
+  "owner": {
+    "session_id": "test-gj18-owner",
+    "pid": 0,
+    "started_at": "2026-12-30 09:00:00"
+  },
+  "batch": "B-GJ18-冻结失效",
+  "model_version": "4.0",
+  "grade": "一般",
+  "stop_set": [],
+  "phase": "已通过",
+  "profile": "doc-authoring",
+  "current_step": "1",
+  "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例-重做2\\任务根-冻结失效",
+  "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-18\\样例-重做2\\任务根-冻结失效\\步1",
+  "exec_hash": "0000000000000000"
+}

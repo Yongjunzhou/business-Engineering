@@ -464,6 +464,8 @@ def check_row_读据(row, header, md_dir, snapshot_dir, step_name="", events=Non
 
     ranges = []
     head = spec.split("（")[0].split("(")[0]
+    if re.search(r"\d{19,}", head):
+        raise ValueError("行号损坏：数字串过长，读据表结构损坏")
     for m in RANGE_RE.finditer(head):
         start, end = int(m.group(1)), int(m.group(2))
         if start < 1 or end < start:

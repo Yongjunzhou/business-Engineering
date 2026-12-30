@@ -406,8 +406,11 @@ def _current_check(step_dir: Path, task_root: Path, state: dict) -> list[dict]:
                                cprob + "（5.8）", file=card.name, severity=FAIL))
     if state.get("rule_views"):
         sv = state.get("step_views") or []
+        cur_step = str(state.get("current_step") or "").strip()
         if isinstance(sv, dict):
             sv = sv.get(str(step)) or sv.get(step) or []
+        elif cur_step and cur_step != str(step):
+            sv = []
         view_ids = [x.get("view_id") if isinstance(x, dict) else str(x) for x in sv]
         view_ids = [x for x in view_ids if x]
         if view_ids and card.is_file():

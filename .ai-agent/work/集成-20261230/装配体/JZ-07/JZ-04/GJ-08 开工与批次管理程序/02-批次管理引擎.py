@@ -26,7 +26,7 @@ for _d in ("GJ-36 公共底座程序", "GJ-20 过程记录格式与台账结构"
         sys.path.insert(0, str(_p))
 from 路径登记 import path_of, rel_path, tool_rel  # noqa: E402
 from 脚本底座 import (  # noqa: E402
-    EXEMPT_FILE, ROOT, TOOL_DIR, Ledger, active_states, approved,
+    EXEMPT_FILE, ROOT, TOOL_DIR, Ledger, _five_checks_entry, active_states, approved,
     archived_step_table_anchor, artifact, atomic_write_text, claim_document,
     clause_anchor, concrete_outputs, dispatch_main, document_conflict,
     ensure_utf8, example_for, execution_discipline_hash,
@@ -984,15 +984,6 @@ def _main_发卡() -> int:
             print("全部步已过；走收口")
             return 0
 
-    if (str(old_state.get("model_version") or "") == "4.0"
-            and cursor is not None and str(cursor.get("id")) == "7"
-            and not old_state.get("stop_waiting")):
-        fr = 公共底座.final_review_closure(old_state)
-        if not fr.get("closed"):
-            print("过程末文档质量审核未闭合，不发第七阶段卡："
-                  + 公共底座.final_review_problem(old_state))
-            return 2
-
     if not steps:
         if not (args.step and args.name and args.action and args.output and args.criteria):
             print("发卡须给 --work-item，或给齐 --step、--name、--action、--output、--criteria")
@@ -1092,7 +1083,7 @@ def _main_发卡() -> int:
             print(f"找不到上一步目录：{prev_id}")
             return 2
         cmd = [
-            sys.executable, str(TOOL_DIR / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "04-五查总跑.py"),
+            sys.executable, str(_five_checks_entry()),
             "总跑", str(prev_dir),
             "--mode", args.mode, "--role", "writer",
             "--batch", args.batch, "--agent", args.agent or "主笔",

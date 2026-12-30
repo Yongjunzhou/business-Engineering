@@ -1,0 +1,78 @@
+{
+  "临时/草稿.md": {
+    "bytes": 14,
+    "sha256": "2d7ed94508a3257a7c102e42e5ac45d46b7f9846b2dd6dc69a9a6871b091df7a"
+  },
+  "临时/草稿1.md": {
+    "bytes": 22,
+    "sha256": "b7fd0bd8308895a8dfb710286983b2efbc85c71dedb2d94481e4461cbdc1816e"
+  },
+  "临时/草稿2.md": {
+    "bytes": 22,
+    "sha256": "94c19484ee960bccbd5d09d17d18acc126faee12522cc60b1adc9f8be76ec553"
+  },
+  "临时/草稿3.md": {
+    "bytes": 22,
+    "sha256": "5a920a5702181a10ff05e1ccf3e0d3d7741e532e6ea64fe8c3b1bd3a08bad344"
+  },
+  "临时/草稿4.md": {
+    "bytes": 22,
+    "sha256": "94dbc7701255dcc3c4efc43a49bac141502f8030cedf243b4a4f80cb008f38d7"
+  },
+  "临时/草稿5.md": {
+    "bytes": 22,
+    "sha256": "08d50c256f5fcc95488ef6c1af68d7e3712fce9a2dbe124d477d174f0e72bc65"
+  },
+  "交付说明.md": {
+    "bytes": 47,
+    "sha256": "046532d76fb2de113b3cc5bccc3a6b689a90f86f9e9abb3aa6dd3dedb7b49722"
+  },
+  "产出/定稿.md": {
+    "bytes": 16,
+    "sha256": "305735069f5d4d36b7039cfe1964ba389bec5b887fd082db992d0280183bb4da"
+  },
+  "产出/正文.md": {
+    "bytes": 16,
+    "sha256": "a4cd31b622b1fa9b56afbf0f043239e04173d7d9e8967818d65a8c4e96bcfb8c"
+  },
+  "产出/正文二稿.md": {
+    "bytes": 22,
+    "sha256": "96326a802300d1b4c210b037712e158c8b477cb4f419af326c8dad057a6e2923"
+  },
+  "停点台账.jsonl": {
+    "bytes": 210,
+    "sha256": "b292cc034c906c69af793fc671109e38adfebb3065f021a0ca9a600501d38bf0"
+  },
+  "工作项状态.json": {
+    "bytes": 272,
+    "sha256": "cfd90ca4e06e3b96fc99a15e27acca5938f2054877d8814586cf0faa3c39eaea"
+  },
+  "批次状态.json": {
+    "bytes": 825,
+    "sha256": "4572d19dd5d904c4a2bd0d90b52f926bf39ef687e4f3edc9979cc2bb39e39530"
+  },
+  "指南执行.json": {
+    "bytes": 303,
+    "sha256": "9f08a8b79efca1f8b5cf524df12934c2dc21e450f328417e726c97fb5ddd8ebb"
+  },
+  "步1/D-1-3-法源缺失.md": {
+    "bytes": 22,
+    "sha256": "37e6d0258e3a721753b40c83aa531ced8136df5fd1226c92daf8284efcf1819a"
+  },
+  "步1/研读记录.md": {
+    "bytes": 128,
+    "sha256": "8637be92c01344d8a8d21067382c13d057289939a59010aad50cf4dd4c2d9962"
+  },
+  "步1/路由卡.md": {
+    "bytes": 50,
+    "sha256": "a97c1a66a479f2b8aa73f2759a5c575db6bb97dfe9275aa44f1d053ed93c5ed6"
+  },
+  "确认事件.jsonl": {
+    "bytes": 162,
+    "sha256": "04dd18a4cf5eb97c7e984f819801a1df688da21685ec81916b0ac02550f0ba39"
+  },
+  "红牌台账.jsonl": {
+    "bytes": 220,
+    "sha256": "d53f8dd92fd779a267339d63c145ca8526bafcf30ebcb79a33f855d850d29bdd"
+  }
+}

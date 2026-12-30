@@ -1,4 +1,4 @@
-清单：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-36/样例-重做/接口清单改动样例/01-公共底座组件接口清单-改动调用点.md
+清单：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-36\样例-重做\接口清单改动样例\01-公共底座组件接口清单-改动调用点.md
 第 2 节能力类 17 行；第 3 节门面接口 69 条；第 4 节模块接口行 214 行（内部能力 4 行，登记接口 210 条）
 实际扫描：门面符号 69 个；模块实际导入符号 156 个（9 个模块）
 问题数：2

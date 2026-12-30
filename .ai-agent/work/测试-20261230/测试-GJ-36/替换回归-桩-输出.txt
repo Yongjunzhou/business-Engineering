@@ -1,1 +1,1 @@
-{"mode": "stub", "g36_dir": ".ai-agent/work/测试-20261230/测试-GJ-36/样例-重做/替换桩/GJ-36 公共底座程序", "total": 76, "passed": 76, "failed": 0, "passed_rate": 100.0, "elapsed_seconds": 0.1723, "uses_quality_policy_return": false, "failed_items": []}
+{"mode": "stub", "g36_dir": ".ai-agent\\work\\测试-20261230\\测试-GJ-36\\样例-重做\\替换桩\\GJ-36 公共底座程序", "total": 76, "passed": 76, "failed": 0, "passed_rate": 100.0, "elapsed_seconds": 0.7395, "uses_quality_policy_return": false, "failed_items": []}

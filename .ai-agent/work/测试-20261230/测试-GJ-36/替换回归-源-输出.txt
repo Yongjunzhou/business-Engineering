@@ -1,1 +1,1 @@
-{"mode": "source", "g36_dir": "00-文档编制工具-pro/08-构件生成/20-构件/GJ-36 公共底座程序", "total": 76, "passed": 76, "failed": 0, "passed_rate": 100.0, "elapsed_seconds": 0.1248, "uses_quality_policy_return": true, "failed_items": []}
+{"mode": "source", "g36_dir": "00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-36 公共底座程序", "total": 76, "passed": 76, "failed": 0, "passed_rate": 100.0, "elapsed_seconds": 0.6922, "uses_quality_policy_return": true, "failed_items": []}

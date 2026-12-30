@@ -1,0 +1,195 @@
+{
+ "steps": [
+  {
+   "step": "归档重做9 读数与旧 GC",
+   "ts": "2026-12-31 07:53:59"
+  },
+  {
+   "step": "准备夹具-重做.py",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\准备夹具-重做.py"
+   ],
+   "ts": "2026-12-31 07:53:59",
+   "rc": 0,
+   "elapsed": 0.5286,
+   "stdout_len": 1006,
+   "stderr": ""
+  },
+  {
+   "step": "写基线-重做8.py",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\写基线-重做8.py"
+   ],
+   "ts": "2026-12-31 07:54:00",
+   "rc": 0,
+   "elapsed": 0.2222,
+   "stdout_len": 32,
+   "stderr": ""
+  },
+  {
+   "step": "核对对象.py",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\核对对象.py"
+   ],
+   "ts": "2026-12-31 07:54:00",
+   "rc": 0,
+   "elapsed": 2.3187,
+   "stdout_len": 1136,
+   "stderr": ""
+  },
+  {
+   "step": "核对接口清单-改动调用点样例",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\核对接口清单.py",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\样例-重做\\接口清单改动样例\\01-公共底座组件接口清单-改动调用点.md"
+   ],
+   "ts": "2026-12-31 07:54:03",
+   "rc": 1,
+   "elapsed": 1.9843,
+   "stdout_len": 342,
+   "stderr": ""
+  },
+  {
+   "step": "核对接口清单-删接口样例",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\核对接口清单.py",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\样例-重做\\接口清单改动样例\\01-公共底座组件接口清单-删接口.md"
+   ],
+   "ts": "2026-12-31 07:54:05",
+   "rc": 1,
+   "elapsed": 2.1549,
+   "stdout_len": 312,
+   "stderr": ""
+  },
+  {
+   "step": "核对接口清单-源清单",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\核对接口清单.py",
+    "00-文档编制工具-pro/08-构件生成/20-构件/GJ-36 公共底座程序/01-公共底座组件接口清单.md"
+   ],
+   "ts": "2026-12-31 07:54:07",
+   "rc": 0,
+   "elapsed": 2.0234,
+   "stdout_len": 179,
+   "stderr": ""
+  },
+  {
+   "step": "汇总核对.py",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\汇总核对.py"
+   ],
+   "ts": "2026-12-31 07:54:09",
+   "rc": 0,
+   "elapsed": 2.2157,
+   "stdout_len": 334,
+   "stderr": ""
+  },
+  {
+   "step": "调用被删接口.py",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\调用被删接口.py"
+   ],
+   "ts": "2026-12-31 07:54:11",
+   "rc": 1,
+   "elapsed": 0.403,
+   "stdout_len": 401,
+   "stderr": ""
+  },
+  {
+   "step": "调用参数不符.py",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\调用参数不符.py"
+   ],
+   "ts": "2026-12-31 07:54:11",
+   "rc": 1,
+   "elapsed": 0.2403,
+   "stdout_len": 257,
+   "stderr": ""
+  },
+  {
+   "step": "计时注入.py",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\计时注入.py"
+   ],
+   "ts": "2026-12-31 07:54:12",
+   "rc": 0,
+   "elapsed": 0.7283,
+   "stdout_len": 194,
+   "stderr": ""
+  },
+  {
+   "step": "替换回归 source",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\替换回归.py",
+    "source"
+   ],
+   "ts": "2026-12-31 07:54:12",
+   "rc": 0,
+   "elapsed": 0.8046,
+   "stdout_len": 222,
+   "stderr": ""
+  },
+  {
+   "step": "替换回归 stub",
+   "cmd": [
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-36\\替换回归.py",
+    "stub"
+   ],
+   "ts": "2026-12-31 07:54:13",
+   "rc": 0,
+   "elapsed": 0.8489,
+   "stdout_len": 242,
+   "stderr": ""
+  }
+ ],
+ "fixture_at": "2026-12-31 07:54:00",
+ "baseline_at": "2026-12-31 07:54:00"
+}

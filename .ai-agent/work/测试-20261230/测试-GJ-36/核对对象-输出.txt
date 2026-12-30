@@ -4,6 +4,7 @@ GJ-36 目录 .py 文件 17 个：依赖守卫.py、停点议单.py、公共底�
 == 2 公共底座.py AST 顶层计数 ==
 顶层 FunctionDef/AsyncFunctionDef 118 个；ClassDef 0 个；AnnAssign 1 个（['_POLICY_CACHE']）；Assign 24 个
 函数+类 118 个；函数+类+顶层注解赋值 119 个
+旧 模型30 4.0 函数清单 119 个；现行同名 118 个；旧有新无 ['_legacy_stage_classes']；新有旧无 []
 == 3 模块导入与 68 门面符号存在性 ==
 import 公共底座 成功；POLICY_VERSION='1.3'
 清单第 3 节门面接口 69 条；在公共底座模块中不存在的 0 条：[]

@@ -1,0 +1,3 @@
+{"event": "issue", "card_id": "C-R1", "rule": "暂停", "reason": "测试夹具未闭合红牌 1", "evidence": "", "ts": "2026-12-30 09:00:00"}
+{"event": "issue", "card_id": "C-R2", "rule": "暂停", "reason": "测试夹具未闭合红牌 2", "evidence": "", "ts": "2026-12-30 09:00:00"}
+{"event": "issue", "card_id": "C-R3", "rule": "暂停", "reason": "测试夹具未闭合红牌 3", "evidence": "", "ts": "2026-12-30 09:00:00"}

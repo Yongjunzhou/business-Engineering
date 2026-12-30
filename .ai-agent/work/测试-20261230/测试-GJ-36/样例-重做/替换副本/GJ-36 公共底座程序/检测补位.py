@@ -360,9 +360,9 @@ def agent_write_problems(root: Path, step_dir: Path) -> list[str]:
                 sub = f[len(step) + 1:]
             else:
                 sub = f
-            if sub.startswith(("审查回执/", "执行单回执/", "临时/")):
+            if sub.startswith(("审查回执/", "执行单回执/", "临时/", "过程末审核/")):
                 continue
-            if any(x in sub for x in ("审查回执", "执行单回执", "审查台账", "子代理台账")):
+            if any(x in sub for x in ("审查回执", "审核回执", "执行单回执", "审查台账", "子代理台账")):
                 continue
             problems.append(f"审查窗口内受审文件被改动：{sub} {wt:%H:%M:%S}"
                             f"（{cls or '审查'} {s:%H:%M} 至 {d:%H:%M}）")
