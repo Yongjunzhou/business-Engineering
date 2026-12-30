@@ -1006,7 +1006,7 @@ def _run_cases() -> int:
         print("FAIL  开工备料  期望 正样生成、占位报缺、已有不覆盖、坏输入拒")
         bad += 1
     print("")
-    total = len(cases) + 32
+    total = len(cases) + 33
     print(f"合计：{total} 项，符合 {total - bad}，不符合 {bad}")
     return 1 if bad else 0
 
