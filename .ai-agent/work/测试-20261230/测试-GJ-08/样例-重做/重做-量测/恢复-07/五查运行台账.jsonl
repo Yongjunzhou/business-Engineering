@@ -1,1 +1,1 @@
-{"batch": "B-01", "card_kind": "步骤卡", "event": "card", "hash": "11366aed6253a49d", "nonce": "b24c83c3", "prev": "genesis", "role": "system", "run_id": "20261230T203953-450a1e", "step": "1", "ts": "2026-12-30 20:39", "ts_full": "2026-12-30 20:39:53"}
+{"batch": "B-01", "card_kind": "步骤卡", "event": "card", "hash": "94094c77e711f3b5", "nonce": "1750fa9e", "prev": "genesis", "role": "system", "run_id": "20261231T074303-f25d4d", "step": "1", "ts": "2026-12-31 07:43", "ts_full": "2026-12-31 07:43:03"}

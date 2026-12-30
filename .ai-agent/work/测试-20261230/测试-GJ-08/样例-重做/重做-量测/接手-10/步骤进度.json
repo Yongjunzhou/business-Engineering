@@ -2,9 +2,9 @@
   "steps": {
     "1": {
       "status": "current",
-      "at": "2026-12-30T20:39:03",
+      "at": "2026-12-31T07:40:58",
       "batch": "B-08",
-      "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/重做-量测/接手-10/1"
+      "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\重做-量测\\接手-10\\1"
     }
   }
 }

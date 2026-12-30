@@ -2,8 +2,8 @@
   "用例编号": "TC-GJ-08-09",
   "命令": "python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 发卡 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/恢复演练 --batch B-01 --work-item B-01-1",
   "raw_cmd": [
-    "/usr/local/bin/python3",
-    "/Users/iproyongjunzhou/claude/business-Engineering/00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py",
+    "C:\\Users\\HUAWEI\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe",
+    "E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-08 开工与批次管理程序\\02-批次管理.py",
     "发卡",
     "--task-root",
     ".ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/恢复演练",
@@ -15,7 +15,7 @@
   "退出码": 2,
   "stdout": "按工作项发卡但找不到冻结清单\n",
   "stderr": "",
-  "耗时s": 0.049,
+  "耗时s": 0.195,
   "读数": {
     "故障运行": {
       "退出码": 2,
@@ -26,7 +26,7 @@
     },
     "排除故障后重跑": {
       "退出码": 0,
-      "STDOUT": "模板骨架 3 件已写：研读记录.md、生成说明.md、题旨与依据.md\n停点议单骨架已写：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/恢复演练/1/停点议单.md\n已发卡 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/恢复演练/1/路由卡.md\nnonce 1bebcf2a\n产出白名单 题旨与依据·题旨链的内涵与道理表",
+      "STDOUT": "模板骨架 3 件已写：研读记录.md、生成说明.md、题旨与依据.md\n停点议单骨架已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\恢复演练\\1\\停点议单.md\n已发卡 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\恢复演练\\1\\路由卡.md\nnonce dd6f0d30\n产出白名单 题旨与依据·题旨链的内涵与道理表",
       "路由卡生成": true,
       "current_step": "1",
       "active": true
@@ -37,7 +37,7 @@
   "人工核对": [
     "命令原文：python \"00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py\" 发卡 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/恢复演练 --batch B-01 --work-item B-01-1",
     "故障注入（批次状态 manifest 指向不存在的 清单/故障中-执行清单.json）后运行：退出码 2；STDOUT：按工作项发卡但找不到冻结清单；生成路由卡=False；入口/工作项/步骤进度/清单指纹不变=True",
-    "排除故障（批次状态 manifest 改回 清单/执行清单.json）后重跑同一命令：退出码 0；STDOUT：模板骨架 3 件已写：研读记录.md、生成说明.md、题旨与依据.md | 停点议单骨架已写：/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/恢复演练/1/停点议单.md | 已发卡 /Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/恢复演练/1/路由卡.md | nonce 1bebcf2a | 产出白名单 题旨与依据·题旨链的内涵与道理表；1/路由卡.md 生成=True；批次状态 active=True current_step=1",
+    "排除故障（批次状态 manifest 改回 清单/执行清单.json）后重跑同一命令：退出码 0；STDOUT：模板骨架 3 件已写：研读记录.md、生成说明.md、题旨与依据.md | 停点议单骨架已写：E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\恢复演练\\1\\停点议单.md | 已发卡 E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\恢复演练\\1\\路由卡.md | nonce dd6f0d30 | 产出白名单 题旨与依据·题旨链的内涵与道理表；1/路由卡.md 生成=True；批次状态 active=True current_step=1",
     "读数：故障时识别异常并停步、进度与证据保留、未默认放行；排除后从断点恢复（步 1 发卡成功），异常恢复成功率 1/1=100%"
   ],
   "判定": "通过",

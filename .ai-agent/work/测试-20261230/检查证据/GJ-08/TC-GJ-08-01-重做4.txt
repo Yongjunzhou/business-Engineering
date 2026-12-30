@@ -1,0 +1,20 @@
+用例编号：TC-GJ-08-01
+命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-01 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/正常开工 --output 产出文档.md
+退出码：0
+---STDOUT---
+模板骨架 3 件已写：研读记录.md、生成说明.md、题旨与依据.md
+停点议单骨架已写：E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例-重做\正常开工\1\停点议单.md
+已开工：B-01；工作项 B-01-1（编制型）
+预算与范围 可用时间：本轮测试会话；可验证步数：7 步；质量上限：良好
+首步 1 目的确立
+路由卡 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例-重做\正常开工\1\路由卡.md
+nonce b71b8ba9
+
+---STDERR---
+
+人工核对与读数：
+- 命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 开工 --guide 00-文档编制作业指南 --route-row 其他 --profile doc-authoring --batch B-01 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/正常开工 --output 产出文档.md
+- 退出码 0；STDOUT 首行：模板骨架 3 件已写：研读记录.md、生成说明.md、题旨与依据.md
+- 开工后 批次状态.json active=True batch=B-01 current_step=1 work_item=B-01-1 owner.session_id=6f74cd2a-2332-4e2f-a042-0227a438b757
+- 1/路由卡.md 存在=True；指南执行.json 存在=True；五查运行台账 card 事件 1 条
+- 共享 占用.json 中 .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/正常开工/产出文档.md 活占用条目：1 个写者（会话 6f74cd2a-2332-4e2f-a042-0227a438b757，批次 B-01）

@@ -1,0 +1,14 @@
+用例编号：TC-GJ-08-19
+命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/提交完成 --confirmer 张工 --reason 提交完成释放批次
+退出码：0
+---STDOUT---
+已释放 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例-重做\提交完成；清文档占用 0 条
+
+---STDERR---
+
+人工核对与读数：
+- 命令原文：python "00-文档编制工具-pro/08-构件生成/20-构件/GJ-08 开工与批次管理程序/02-批次管理.py" 释放 --task-root .ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/提交完成 --confirmer 张工 --reason 提交完成释放批次
+- 退出码 0；STDOUT：已释放 E:\mywork\business-engineering\.ai-agent\work\测试-20261230\测试-GJ-08\样例-重做\提交完成；清文档占用 0 条
+- 提交历史 done 记录 1 条（work_item B-06-1，document 产出文档.md，status done）；释放前 批次状态 active=True
+- 提交完成后调用释放：退出码 0，输出「已释放」；释放后 active=False，released.by=张工，released.reason=提交完成释放批次
+- 读数：提交完成时批次可释放，输出批次释放状态「已释放」

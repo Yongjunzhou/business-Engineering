@@ -16,8 +16,8 @@
   "budget": "可用时间：本轮测试会话；可验证步数：7 步；质量上限：良好",
   "judgment_class": "判断件",
   "judgment_class_step": "1",
-  "manifest": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-01/清单/执行清单.json",
-  "task_root": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-01",
+  "manifest": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\量测释放-01\\清单\\执行清单.json",
+  "task_root": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\量测释放-01",
   "current_step": "1",
   "draft_step": "4.4",
   "monitor": "开",
@@ -36,8 +36,8 @@
     "审",
     "R-"
   ],
-  "step_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-01/1",
-  "work_dir": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-01/1",
+  "step_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\量测释放-01\\1",
+  "work_dir": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\量测释放-01\\1",
   "work_dir_rel": "1",
   "split": "按特征",
   "split_sheet": "",
@@ -57,7 +57,7 @@
     "1",
     "7"
   ],
-  "stop_list": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/测试-GJ-08/样例-重做/量测释放-01/90-停点清单/停点清单.json",
+  "stop_list": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261230\\测试-GJ-08\\样例-重做\\量测释放-01\\90-停点清单\\停点清单.json",
   "turn_seq": 0,
   "early_stop_streak": 0,
   "early_stop_cursor": "",
@@ -98,7 +98,7 @@
   "released": {
     "by": "张工",
     "reason": "量测释放留档",
-    "at": "2026-12-30 20:39:54",
-    "session": "00781f55-7c01-408d-80bb-fdf4626f66e0"
+    "at": "2026-12-31 07:43:05",
+    "session": "6f74cd2a-2332-4e2f-a042-0227a438b757"
   }
 }

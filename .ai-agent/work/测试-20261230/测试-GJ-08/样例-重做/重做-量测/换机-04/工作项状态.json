@@ -31,14 +31,14 @@
       "source_session": "会话乙",
       "execution_session": "会话乙",
       "focus": false,
-      "created_at": "2026-12-30 20:39:05",
+      "created_at": "2026-12-31 07:41:04",
       "segment_auth": null,
       "events": [
         {
           "event": "open",
           "mode": "编制型",
           "session": "会话乙",
-          "ts": "2026-12-30 20:39:05"
+          "ts": "2026-12-31 07:41:04"
         }
       ]
     }

@@ -11,12 +11,12 @@
       "次数": 10,
       "成功": 10,
       "成功率": "10/10=100%",
-      "平均耗时s": 0.358,
+      "平均耗时s": 0.984,
       "明细": [
         {
           "run": 1,
           "rc": 0,
-          "elapsed_s": 0.353,
+          "elapsed_s": 1.219,
           "current_step": "2",
           "ok": true,
           "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
@@ -24,7 +24,7 @@
         {
           "run": 2,
           "rc": 0,
-          "elapsed_s": 0.356,
+          "elapsed_s": 0.975,
           "current_step": "2",
           "ok": true,
           "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
@@ -32,7 +32,7 @@
         {
           "run": 3,
           "rc": 0,
-          "elapsed_s": 0.351,
+          "elapsed_s": 0.912,
           "current_step": "2",
           "ok": true,
           "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
@@ -40,7 +40,7 @@
         {
           "run": 4,
           "rc": 0,
-          "elapsed_s": 0.356,
+          "elapsed_s": 0.905,
           "current_step": "2",
           "ok": true,
           "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
@@ -48,7 +48,7 @@
         {
           "run": 5,
           "rc": 0,
-          "elapsed_s": 0.358,
+          "elapsed_s": 1.061,
           "current_step": "2",
           "ok": true,
           "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
@@ -56,7 +56,7 @@
         {
           "run": 6,
           "rc": 0,
-          "elapsed_s": 0.357,
+          "elapsed_s": 0.972,
           "current_step": "2",
           "ok": true,
           "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
@@ -64,7 +64,7 @@
         {
           "run": 7,
           "rc": 0,
-          "elapsed_s": 0.355,
+          "elapsed_s": 0.938,
           "current_step": "2",
           "ok": true,
           "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
@@ -72,7 +72,7 @@
         {
           "run": 8,
           "rc": 0,
-          "elapsed_s": 0.388,
+          "elapsed_s": 0.871,
           "current_step": "2",
           "ok": true,
           "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
@@ -80,7 +80,7 @@
         {
           "run": 9,
           "rc": 0,
-          "elapsed_s": 0.353,
+          "elapsed_s": 1.049,
           "current_step": "2",
           "ok": true,
           "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
@@ -88,7 +88,7 @@
         {
           "run": 10,
           "rc": 0,
-          "elapsed_s": 0.355,
+          "elapsed_s": 0.933,
           "current_step": "2",
           "ok": true,
           "stdout_head": "已开工：B-04；工作项 B-04-2（编制型）"
@@ -102,117 +102,117 @@
       "交接成功": 10,
       "接续后首笔写入成功": 10,
       "接续后首笔写入通过率": "10/10=100%",
-      "平均耗时s": 0.052,
-      "平均耗时分钟": 0.0009,
+      "平均耗时s": 0.179,
+      "平均耗时分钟": 0.003,
       "明细": [
         {
           "run": 1,
           "pre_check": true,
           "handoff_rc": 0,
-          "handoff_s": 0.051,
+          "handoff_s": 0.145,
           "exec_session": "会话乙",
           "handoff_ok": true,
           "first_write_rc": 0,
-          "first_write_s": 0.133,
+          "first_write_s": 0.322,
           "first_write_ok": true
         },
         {
           "run": 2,
           "pre_check": true,
           "handoff_rc": 0,
-          "handoff_s": 0.052,
+          "handoff_s": 0.157,
           "exec_session": "会话乙",
           "handoff_ok": true,
           "first_write_rc": 0,
-          "first_write_s": 0.132,
+          "first_write_s": 0.338,
           "first_write_ok": true
         },
         {
           "run": 3,
           "pre_check": true,
           "handoff_rc": 0,
-          "handoff_s": 0.053,
+          "handoff_s": 0.164,
           "exec_session": "会话乙",
           "handoff_ok": true,
           "first_write_rc": 0,
-          "first_write_s": 0.136,
+          "first_write_s": 0.313,
           "first_write_ok": true
         },
         {
           "run": 4,
           "pre_check": true,
           "handoff_rc": 0,
-          "handoff_s": 0.053,
+          "handoff_s": 0.162,
           "exec_session": "会话乙",
           "handoff_ok": true,
           "first_write_rc": 0,
-          "first_write_s": 0.132,
+          "first_write_s": 0.35,
           "first_write_ok": true
         },
         {
           "run": 5,
           "pre_check": true,
           "handoff_rc": 0,
-          "handoff_s": 0.052,
+          "handoff_s": 0.237,
           "exec_session": "会话乙",
           "handoff_ok": true,
           "first_write_rc": 0,
-          "first_write_s": 0.133,
+          "first_write_s": 0.38,
           "first_write_ok": true
         },
         {
           "run": 6,
           "pre_check": true,
           "handoff_rc": 0,
-          "handoff_s": 0.052,
+          "handoff_s": 0.198,
           "exec_session": "会话乙",
           "handoff_ok": true,
           "first_write_rc": 0,
-          "first_write_s": 0.133,
+          "first_write_s": 0.349,
           "first_write_ok": true
         },
         {
           "run": 7,
           "pre_check": true,
           "handoff_rc": 0,
-          "handoff_s": 0.052,
+          "handoff_s": 0.165,
           "exec_session": "会话乙",
           "handoff_ok": true,
           "first_write_rc": 0,
-          "first_write_s": 0.133,
+          "first_write_s": 0.331,
           "first_write_ok": true
         },
         {
           "run": 8,
           "pre_check": true,
           "handoff_rc": 0,
-          "handoff_s": 0.052,
+          "handoff_s": 0.189,
           "exec_session": "会话乙",
           "handoff_ok": true,
           "first_write_rc": 0,
-          "first_write_s": 0.137,
+          "first_write_s": 0.31,
           "first_write_ok": true
         },
         {
           "run": 9,
           "pre_check": true,
           "handoff_rc": 0,
-          "handoff_s": 0.053,
+          "handoff_s": 0.229,
           "exec_session": "会话乙",
           "handoff_ok": true,
           "first_write_rc": 0,
-          "first_write_s": 0.134,
+          "first_write_s": 0.361,
           "first_write_ok": true
         },
         {
           "run": 10,
           "pre_check": true,
           "handoff_rc": 0,
-          "handoff_s": 0.052,
+          "handoff_s": 0.148,
           "exec_session": "会话乙",
           "handoff_ok": true,
           "first_write_rc": 0,
-          "first_write_s": 0.134,
+          "first_write_s": 0.357,
           "first_write_ok": true
         }
       ]
@@ -222,14 +222,14 @@
       "模拟方式": "单机以 CLAUDE_CODE_SESSION_ID=会话乙 新建会话续作同一批次 B-04 断点",
       "接续前核对通过": 10,
       "成功": 10,
-      "平均耗时s": 0.366,
-      "平均耗时分钟": 0.0061,
+      "平均耗时s": 1.178,
+      "平均耗时分钟": 0.0196,
       "明细": [
         {
           "run": 1,
           "pre_check": true,
           "rc": 0,
-          "elapsed_s": 0.36,
+          "elapsed_s": 1.221,
           "current_step": "2",
           "owner": "会话乙",
           "ok": true
@@ -238,7 +238,7 @@
           "run": 2,
           "pre_check": true,
           "rc": 0,
-          "elapsed_s": 0.363,
+          "elapsed_s": 1.05,
           "current_step": "2",
           "owner": "会话乙",
           "ok": true
@@ -247,7 +247,7 @@
           "run": 3,
           "pre_check": true,
           "rc": 0,
-          "elapsed_s": 0.356,
+          "elapsed_s": 1.245,
           "current_step": "2",
           "owner": "会话乙",
           "ok": true
@@ -256,7 +256,7 @@
           "run": 4,
           "pre_check": true,
           "rc": 0,
-          "elapsed_s": 0.389,
+          "elapsed_s": 1.198,
           "current_step": "2",
           "owner": "会话乙",
           "ok": true
@@ -265,7 +265,7 @@
           "run": 5,
           "pre_check": true,
           "rc": 0,
-          "elapsed_s": 0.356,
+          "elapsed_s": 1.279,
           "current_step": "2",
           "owner": "会话乙",
           "ok": true
@@ -274,7 +274,7 @@
           "run": 6,
           "pre_check": true,
           "rc": 0,
-          "elapsed_s": 0.361,
+          "elapsed_s": 1.202,
           "current_step": "2",
           "owner": "会话乙",
           "ok": true
@@ -283,7 +283,7 @@
           "run": 7,
           "pre_check": true,
           "rc": 0,
-          "elapsed_s": 0.358,
+          "elapsed_s": 1.263,
           "current_step": "2",
           "owner": "会话乙",
           "ok": true
@@ -292,7 +292,7 @@
           "run": 8,
           "pre_check": true,
           "rc": 0,
-          "elapsed_s": 0.358,
+          "elapsed_s": 1.176,
           "current_step": "2",
           "owner": "会话乙",
           "ok": true
@@ -301,7 +301,7 @@
           "run": 9,
           "pre_check": true,
           "rc": 0,
-          "elapsed_s": 0.358,
+          "elapsed_s": 1.176,
           "current_step": "2",
           "owner": "会话乙",
           "ok": true
@@ -310,7 +310,7 @@
           "run": 10,
           "pre_check": true,
           "rc": 0,
-          "elapsed_s": 0.397,
+          "elapsed_s": 0.968,
           "current_step": "2",
           "owner": "会话乙",
           "ok": true
@@ -321,9 +321,9 @@
     "共享占用多写者文档数": 0
   },
   "人工核对": [
-    "中断续作 10 次（样例-重做/重做-量测/续作-01 至 10，开工 --batch B-04）：成功 10/10 = 100%（门槛≥95%）；平均耗时 0.358 秒",
-    "跨会话接手 10 次（接手-01 至 10，交接 --new-session 会话乙 --confirmer 张工 --reason 换手接手 --force；--force 因共享子代理台账有他路未收子代理）：接续前核对通过 10/10=100%；交接成功 10/10；接续后首笔写入（发卡）成功 10/10=100%；平均耗时 0.052 秒 = 0.0009 分钟（门槛≤5 分钟）",
-    "换机接续 10 次（换机-01 至 10，单机以新会话 会话乙 续作同批次断点模拟）：接续前核对 10/10；成功 10/10；平均耗时 0.366 秒 = 0.0061 分钟（门槛≤30 分钟）",
+    "中断续作 10 次（样例-重做/重做-量测/续作-01 至 10，开工 --batch B-04）：成功 10/10 = 100%（门槛≥95%）；平均耗时 0.984 秒",
+    "跨会话接手 10 次（接手-01 至 10，交接 --new-session 会话乙 --confirmer 张工 --reason 换手接手 --force；--force 因共享子代理台账有他路未收子代理）：接续前核对通过 10/10=100%；交接成功 10/10；接续后首笔写入（发卡）成功 10/10=100%；平均耗时 0.179 秒 = 0.0030 分钟（门槛≤5 分钟）",
+    "换机接续 10 次（换机-01 至 10，单机以新会话 会话乙 续作同批次断点模拟）：接续前核对 10/10；成功 10/10；平均耗时 1.178 秒 = 0.0196 分钟（门槛≤30 分钟）",
     "两机并行写入次数：0 次（无并行双机运行，共享占用.json 同文档多写者文档数 0）"
   ],
   "判定": "通过",

@@ -39,7 +39,7 @@
 - [交接：测试作业规程编制（换机接续）](progress-handoff-test-procedures-20261229.md) — 基线 a05800ba；新机先 pull、cat-file、check-handoff 再读；范围 36 件构件与七份 JZ 规程一起重做
 - [交接：09-实现之集成 七层办结，下一步 10-实现之测试（换机接续）](progress-handoff-20261229.md) — 2026-12-30 办完七层五步与回执放行（作业根 集成-20261230：摘要 3bc7eecd、2e8688cf、8d0094e3、e1391f42、57687e26、4cab8eee、d654a04b），JZ-07 根层经确认人确认通过，QR-08 已立；判据改正已双推 a1ba9f0f；下一步测试作业根 测试-<日期>，全量回归、系统测试、试跑验证、待发布版本、版本清单与确认
 - [测试-20261230 本轮收口：GJ-36 升 v1.4（脚本底座 run_checks 改调 GJ-16 五查总跑引擎），重出集成 JZ-01 重做10 CY-33、JZ-07 重做6 CY-34，系统测试步骤 1、2 重做5 通过，TC-SF-01-01 重做5 阶段一 passed、S-1 已签、阶段二与阶段三 passed（材料库由 TC-SF-11-01 补入，读者缺口已按用户同意登记豁免，自动发阶段四卡）；阶段四 passed（正文与工作记录 D-5-9 落位，82 句 1705 字，文风扫描 19 句改，五查/模板/读据/事实句/扫描覆盖/依赖全过，自动发阶段五卡 nonce 5b66b659，批次已释放停在阶段五待用户示下）；工具修三处（GJ-36 检测补位入口文件时序、GJ-16 五查提示词视图按步生效、GJ-08 发卡调新五查入口），已升版 GJ-08 v1.3、GJ-16 v1.2、GJ-36 v1.5 并同步 30-构件测试方案 v1.11 与三份 JZ 规程；补跑 GJ-08 22/22 与 GJ-36 6/6（接口清单升 v1.3 补登 _five_checks_entry），GJ-16 重建执行器 24/24 全过（加 19 位以上数字串抛错版本无关，GC-16 升 v1.2）](progress-test-jz02-redo.md) — 2026-12-30；末节记阶段六文字定稿完成、两处工具修补、steps.6 passed 与阶段七发卡 nonce f70b57ab，未提交未推送
-- [挂账：系统测试可执行化修订三件口径已定、缺口与定值清单已出（575 条需求 291 指标 1150 用例），资深专家四路定值建议（维持 160、改值 1、改定性 62、记缺口 68）与三条样板草案已出，待用户与确认人签认](pending-system-test-samples.md) — 2026-12-30；CS 未出具，步骤 3 未执行
+- [挂账：系统测试样例与指标定值（1198 目录 4733 文件；定值 291 条 2026-12-31 确认人 用户 签字认可，QR-09；系统需求 v3.1 与用例 v1.3 已同步）](pending-system-test-samples.md) — 2026-12-31；三条样板未另签，CS 未出具，步骤 3 未执行
 - [逐级集成与测试、集成关系层级与易集成性需求（批一至批三 0e5339d4、批四 a28dbf10、批五 f5a3c808、批六 34caf152 已提交；JZ-01 至 JZ-06 五步已办，JZ-06 判据改正 v9.1 已改未提交）](progress-integration-hierarchy-and-easy-integration.md) — 2026-12-30 JZ-02 至 JZ-06 八次放行（摘要 2e8688cf、8d0094e3、e1391f42、57687e26、4cab8eee）；设计定义 v9.1、GJ-34 v2.1 等改正；先读本件
 - [需求测试方案与测试用例（构件 36 件 709 条、系统级 1198 条 11 册 v1.2，七份 JZ 规程改名，两件长名改短，构件用例 61 编号，命名核对 10-实现之测试 清零）](progress-requirement-test-plan.md) — 2026-12-29；目录改名 10-集成件测试作业规程、20-系统测试作业规程；测试方案 v3.5；JZ-07 汇总写法留用；构件说明 IF 编号不一致待以后；末笔已提交未推送
 - [易实现性需求在实现方案中落实（八份正本与四份说明已落，07/09 说明通则与 03 说明 §5.3 余项已补）](progress-easy-implementation-response.md) — 2026-12-29 用户定；SR-E-01 实现主场改 08 构件生成方案 v1.8、10 测试方案 v3.1 写验证内容、13 运行方案 v1.5 写六条实现内容；07 说明 v0.3、09 说明 v0.9、09 方案 v2.5、03 说明 v0.4
@@ -116,6 +116,7 @@
 - [定名：检查三原则](feedback-review-three-layers.md)
 - [定案：研究报告布局](feedback-research-report-style.md) — 五章；范例 11 号
 - [本机取网页路径](reference-web-access-from-this-machine.md) — curl＋UA；GAO 403
+- [路径映射：Mac 机与 Windows 机仓库路径](path-mapping-mac-windows.md) — 任务根台账记 Mac 路径；本机建 E:\Users\iproyongjunzhou\claude\business-Engineering 联接，命令以仓库根为当前目录即可解析；C 盘联接无权限
 - [反馈：代号白名单](feedback-code-whitelist-2026-09-16.md) — X/Y/R/P
 - [反馈：草稿不转 PDF](feedback-no-pdf-for-drafts.md)
 - [94 号＝全链树权威](94-eos-sys-dev-dbs-tree-authority.md)
@@ -150,4 +151,4 @@
 - [挂账：abr/abp/cr 表达两处](pending-biz-pilots-expression-flags.md)
 - [仓库拆分](repo-split-business-engineering.md)
 - [需求构成三段式与指标三段式](requirement-definition-authoritative.md) — 2026-12-26 用户重申；需求由需求名称、需求说明与性…
-- [测试-20261230 测试侧五件与十一册 1198 条用例已按系统需求 v3.1 同步（规程 v1.3、工具方案 v3.7、系统测试方案 v1.4、样板 v1.1、覆盖表 v1.2、用例 v1.3）；GJ-36 升 v1.4 修正 run_checks，重出集成 CY-33、CY-34，系统测试接收与核对重做5，TC-SF-01-01 重做5 阶段一 passed 并发停点卡 S-1 待答复](progress-test-jz02-redo.md) — 2026-12-30
+- [测试-20261230 测试侧五件与十一册 1198 条用例已按系统需求 v3.1 同步（规程 v1.3、工具方案 v3.7、系统测试方案 v1.4、样板 v1.1、覆盖表 v1.2、用例 v1.3）；GJ-36 升 v1.4 修正 run_checks，重出集成 CY-33、CY-34，系统测试接收与核对重做5，TC-SF-01-01 重做5 阶段一 passed 并发停点卡 S-1 待答复；2026-12-31 定值签认 QR-09、工具改版收口第 1 步与 GJ-08 重做4 已办，余 GJ-18 与 GJ-36 补跑、重出集成待办](progress-test-jz02-redo.md) — 2026-12-31

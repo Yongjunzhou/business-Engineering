@@ -1,2 +1,2 @@
-{"confirmer": "张工", "event": "handoff", "hash": "2b73654700503553", "new_session": "会话乙", "prev": "genesis", "reason": "换手接手", "run_id": "20261230T203902-97bc0f", "ts": "2026-12-30 20:39:02", "work_item": "B-08-1"}
-{"batch": "B-08", "confirmer": "用户", "documents_removed": 0, "event": "release", "hash": "a7920832901c3a5d", "prev": "2b73654700503553", "reason": "清理临时夹具", "run_id": "20261230T203902-b0fad2", "session": "00781f55-7c01-408d-80bb-fdf4626f66e0", "ts": "2026-12-30 20:39:02"}
+{"confirmer": "张工", "event": "handoff", "hash": "ca9c7c1cafe2ced8", "new_session": "会话乙", "prev": "genesis", "reason": "换手接手", "run_id": "20261231T074055-2edcc2", "ts": "2026-12-31 07:40:55", "work_item": "B-08-1"}
+{"batch": "B-08", "confirmer": "用户", "documents_removed": 0, "event": "release", "hash": "742e7c90dfbdb718", "prev": "ca9c7c1cafe2ced8", "reason": "清理临时夹具", "run_id": "20261231T074055-640299", "session": "6f74cd2a-2332-4e2f-a042-0227a438b757", "ts": "2026-12-31 07:40:55"}
