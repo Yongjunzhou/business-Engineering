@@ -1,0 +1,3 @@
+通用 7 步；本类 0 步；插入 0；合成 7 步
+已写 E:\mywork\business-engineering\.ai-agent\work\测试-20261231\检查证据\系统测试\TC-JC-47\合成输出\03-执行清单.json；有效档型 E:\mywork\business-engineering\.ai-agent\work\测试-20261231\检查证据\系统测试\TC-JC-47\合成输出\04-有效档型.json
+未加 --confirm，清单未冻结；批次管理 开工 不认。

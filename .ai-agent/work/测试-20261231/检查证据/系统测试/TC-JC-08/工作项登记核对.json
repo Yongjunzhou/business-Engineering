@@ -1,0 +1,60 @@
+{
+  "工作项状态": ".ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/工作项状态.json",
+  "在编文档行数": 7,
+  "文档名": [
+    "成稿.md"
+  ],
+  "按时刻顺序": true,
+  "并发写入拒绝记录": 0,
+  "逐项": [
+    {
+      "工作项": "EP0101R5-1",
+      "文档": ".ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md",
+      "状态": "released",
+      "登记时刻": "2026-12-30 17:39:26",
+      "会话": "aa8b500f-3827-41d2-a662-c82689863b38"
+    },
+    {
+      "工作项": "EP0101R5-2",
+      "文档": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md",
+      "状态": "released",
+      "登记时刻": "2026-12-30 20:13:17",
+      "会话": "00781f55-7c01-408d-80bb-fdf4626f66e0"
+    },
+    {
+      "工作项": "EP0101R5-3",
+      "文档": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md",
+      "状态": "released",
+      "登记时刻": "2026-12-30 20:32:41",
+      "会话": "00781f55-7c01-408d-80bb-fdf4626f66e0"
+    },
+    {
+      "工作项": "EP0101R5-4",
+      "文档": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md",
+      "状态": "released",
+      "登记时刻": "2026-12-30 20:49:25",
+      "会话": "a2c8e3e8-9b79-458d-8f27-4fe086816d95"
+    },
+    {
+      "工作项": "EP0101R5-5",
+      "文档": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md",
+      "状态": "released",
+      "登记时刻": "2026-12-30 21:09:32",
+      "会话": "87e8ef63-654b-4baf-bd98-c4718e096b19"
+    },
+    {
+      "工作项": "EP0101R5-6",
+      "文档": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md",
+      "状态": "released",
+      "登记时刻": "2026-12-30 21:29:46",
+      "会话": "87e8ef63-654b-4baf-bd98-c4718e096b19"
+    },
+    {
+      "工作项": "EP0101R5-7",
+      "文档": "/Users/iproyongjunzhou/claude/business-Engineering/.ai-agent/work/测试-20261230/系统测试执行/TC-SF-01-01/EP-01-01-重做5/成稿.md",
+      "状态": "released",
+      "登记时刻": "2026-12-30 21:48:04",
+      "会话": "08333f7d-016a-4fe7-b45f-fea96dc9cb0c"
+    }
+  ]
+}

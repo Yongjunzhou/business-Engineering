@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""系统测试 20261231 输入样例准备：按四册用例测试输入栏为 209 条各备构造输入。
+"""系统测试 20261231 输入样例准备（批十重做）：按四册用例测试输入栏为 204 条各备构造输入。
 四项口径照拟案 D-03：样例目录只放构造输入，真实办理产出在步骤 3 生成并登记。
 实测池：合规底本三份。触发实验：合规底本三份与触发样张说明。命令检查：检查对象清单。基准计时：基准输入与标准环境记录。
 """
@@ -76,8 +76,8 @@ def main() -> int:
         print("底本来源不在：", BASE_SRC)
         return 1
     t32 = parse_table32()
-    if len(t32) != 78:
-        print("表3-2 行数不是 78：", len(t32))
+    if len(t32) != 73:
+        print("表3-2 行数不是 73：", len(t32))
         return 1
     cf_text = CF_BOOK.read_text(encoding="utf-8")
     xz_rows = [ln for ln in cf_text.splitlines() if re.match(r"^\| XZ-\d{2} \|", ln)]
@@ -152,7 +152,7 @@ def main() -> int:
             manifest["逐条"][c["id"]] = info
             manifest["用例数"] += 1
     EVID.mkdir(parents=True, exist_ok=True)
-    (EVID / "系统测试-样例清单-20261231.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (EVID / "系统测试-样例清单-20261231-重做.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     # 分块统计
     from collections import Counter
     c = Counter(x["用例编号"].split("-")[1] for x in manifest["逐条"].values())

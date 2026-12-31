@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""系统测试 步骤 1 接收对象 与 步骤 2 核对输入与版本（2026-12-31，按系统测试规程 v2.1）。"""
+"""系统测试 步骤 1 接收对象 与 步骤 2 核对输入与版本（2026-12-31，按系统测试规程 v2.3，批十重做 204 条口径）。"""
 from __future__ import annotations
 
 import json
@@ -23,7 +23,7 @@ NOW = datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
 BOOK_EXPECT = {
     "01-实测池用例.md": ("SC", 69),
     "02-触发实验用例.md": ("CF", 37),
-    "03-命令检查用例.md": ("JC", 78),
+    "03-命令检查用例.md": ("JC", 73),
     "04-基准计时用例.md": ("JS", 25),
 }
 
@@ -92,7 +92,7 @@ def main() -> int:
 
     total = sum(per_book.values())
     cases_ok = (sorted(per_book) == sorted(BOOK_EXPECT) and per_book == {k: v[1] for k, v in BOOK_EXPECT.items()}
-                and total == 209 and len(cases) == 209)
+                and total == 204 and len(cases) == 204)
     c1 = {"判定": "通过" if cases_ok else "未通过", "用例条数": total, "册数": len(per_book), "逐册": per_book}
 
     cf_text = (BOOKS / "02-触发实验用例.md").read_text(encoding="utf-8")
@@ -100,17 +100,17 @@ def main() -> int:
     xz_ok = xz == [f"XZ-{i:02d}" for i in range(1, 95)]
     xzr = {"判定": "通过" if xz_ok else "未通过", "组数": len(xz), "组号": f"{xz[0] if xz else ''} 至 {xz[-1] if xz else ''}"}
 
-    cov_ok = len(rows2) == 599 and len(rows3) == 209
+    cov_ok = len(rows2) == 598 and len(rows3) == 204
     cover = {"判定": "通过" if cov_ok else "未通过", "需求行数": len(rows2), "指标行数": len(rows3)}
 
     sdirs = sorted(d.name for d in SAMPLES.iterdir() if d.is_dir()) if SAMPLES.is_dir() else []
     missing = [i for i in all_ids if i not in sdirs]
     empty = [d for d in sdirs if not any(p.is_file() for p in (SAMPLES / d).rglob("*"))]
-    sample_ok = len(sdirs) == 209 and not missing and not empty
-    sample = {"判定": "通过" if sample_ok else "未通过", "样例目录数": len(sdirs), "用例总数": 209,
+    sample_ok = len(sdirs) == 204 and not missing and not empty
+    sample = {"判定": "通过" if sample_ok else "未通过", "样例目录数": len(sdirs), "用例总数": 204,
               "缺目录": len(missing), "空目录": len(empty),
               "文件合计": sum(1 for p in SAMPLES.rglob("*") if p.is_file()),
-              "样例清单": "检查证据/系统测试/系统测试-样例清单-20261231.json"}
+              "样例清单": "检查证据/系统测试/系统测试-样例清单-20261231-重做.json"}
 
     s1_parts = (("回归结果", rel), ("集成后的工具版本", ver), ("系统测试用例", c1),
                 ("触发实验组清单", xzr), ("覆盖核对表", cover), ("输入样例", sample))
@@ -118,14 +118,14 @@ def main() -> int:
     s1 = {"任务": "系统测试 步骤 1 接收对象", "时刻": NOW, "作业根": ".ai-agent/work/测试-20261231",
           **{k: v for k, v in s1_parts}, "总体判定": "通过" if overall1 else "未通过",
           "结论": ("六项判据全部通过。集成后的工具版本 JZ-07 v1.0 摘要 42dd9762，层验证回执 CY-45 放行；"
-                   "回归结果 HG-01 通过 44 项、不通过 0 项；四册用例 209 条；触发实验组 94 组；覆盖核对表 599 行与 209 行；输入样例 209 条。转步骤 2。")
+                   "回归结果 HG-01 通过 44 项、不通过 0 项；四册用例 204 条；触发实验组 94 组；覆盖核对表 598 行与 204 行；输入样例 204 条。转步骤 2。")
           if overall1 else "有判据不通过，停步。"}
-    (EVID / "系统测试-接收核对-20261231.json").write_text(json.dumps(s1, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    t1 = ["系统测试 步骤 1 接收对象 核对结果", f"时刻：{NOW}", ""]
+    (EVID / "系统测试-接收核对-20261231-重做.json").write_text(json.dumps(s1, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    t1 = ["系统测试 步骤 1 接收对象 核对结果（批十重做）", f"时刻：{NOW}", ""]
     for k, v in s1_parts:
         t1.append(f"【{k}】判定：{v['判定']}；{json.dumps({x: y for x, y in v.items() if x != '判定'}, ensure_ascii=False)}")
     t1 += [f"总体判定：{s1['总体判定']}", f"结论：{s1['结论']}"]
-    (EVID / "系统测试-接收核对-20261231.txt").write_text("\n".join(t1) + "\n", encoding="utf-8")
+    (EVID / "系统测试-接收核对-20261231-重做.txt").write_text("\n".join(t1) + "\n", encoding="utf-8")
 
     # 步骤 2
     v2_ok = (rl.get("版本号") == "v1.0" and rl.get("层版本") == "v1.0" and rc.get("层版本") == "v1.0"
@@ -141,7 +141,7 @@ def main() -> int:
         ok = nums == list(range(1, n + 1))
         detail_seq[fn] = {"条数": len(nums), "连续": ok}
         seq_ok = seq_ok and ok
-    c2_ok = len(cases) == 209 and seq_ok and len(set(all_ids)) == 209
+    c2_ok = len(cases) == 204 and seq_ok and len(set(all_ids)) == 204
     c2 = {"判定": "通过" if c2_ok else "未通过", "用例条数": len(cases), "编号连续": seq_ok, "逐册": detail_seq}
 
     cover_pairs = {}
@@ -155,7 +155,7 @@ def main() -> int:
         row = cover_pairs.get(m)
         if not row or row["用例编号"] != i:
             mismatch.append({"用例编号": i, "指标编号": m, "覆盖表用例": row["用例编号"] if row else None})
-    pair_ok = not mismatch and len(cover_pairs) == 209
+    pair_ok = not mismatch and len(cover_pairs) == 204
     c3 = {"判定": "通过" if pair_ok else "未通过", "用例指标对": len(all_ids), "覆盖表指标行": len(cover_pairs),
           "不一致数": len(mismatch), "不一致明细": mismatch[:20]}
 
@@ -163,29 +163,29 @@ def main() -> int:
     no_src = [i for i in all_ids if i not in cov_ids]
     gap2 = [ln for ln in rows2 if "已覆盖" not in ln]
     gap3 = [ln for ln in rows3 if "已覆盖" not in ln]
-    cv2_ok = len(rows2) == 599 and not gap2 and len(rows3) == 209 and not gap3 and not no_src and cov_ids == set(all_ids)
+    cv2_ok = len(rows2) == 598 and not gap2 and len(rows3) == 204 and not gap3 and not no_src and cov_ids == set(all_ids)
     cv2 = {"判定": "通过" if cv2_ok else "未通过", "需求行数": len(rows2), "已覆盖需求": len(rows2) - len(gap2),
            "指标行数": len(rows3), "已覆盖指标": len(rows3) - len(gap3), "缺口0": not gap2 and not gap3,
            "无出处用例0": not no_src, "用例编号与四册一致": cov_ids == set(all_ids)}
 
-    sp2_ok = sdirs and all((SAMPLES / i).is_dir() and any(p.is_file() for p in (SAMPLES / i).rglob("*")) for i in all_ids) and len(sdirs) == 209
-    sp2 = {"判定": "通过" if sp2_ok else "未通过", "样例目录数": len(sdirs), "用例总数": 209, "逐条对应": bool(sp2_ok)}
+    sp2_ok = sdirs and all((SAMPLES / i).is_dir() and any(p.is_file() for p in (SAMPLES / i).rglob("*")) for i in all_ids) and len(sdirs) == 204
+    sp2 = {"判定": "通过" if sp2_ok else "未通过", "样例目录数": len(sdirs), "用例总数": 204, "逐条对应": bool(sp2_ok)}
 
     s2_parts = (("版本一致", v2), ("用例齐全", c2), ("指标对应", c3), ("覆盖状态", cv2), ("样例对应", sp2))
     overall2 = all(x["判定"] == "通过" for _, x in s2_parts)
     s2 = {"任务": "系统测试 步骤 2 核对输入与版本", "时刻": NOW, **{k: v for k, v in s2_parts},
           "总体判定": "通过" if overall2 else "未通过",
-          "结论": ("版本一致，用例 209 条齐全、编号连续，用例指标编号与表3-1 所列 209 条一致，覆盖核对表已覆盖 599 条需求与 209 条指标、缺口 0 条、无出处用例 0 条，输入样例 209 条逐条对应，核对无不通过项。转步骤 3。"
+          "结论": ("版本一致，用例 204 条齐全、编号连续，用例指标编号与表3-1 所列 204 条一致，覆盖核对表已覆盖 598 条需求与 204 条指标、缺口 0 条、无出处用例 0 条，输入样例 204 条逐条对应，核对无不通过项。转步骤 3。"
                    if overall2 else "有核对项不通过，停步。")}
-    (EVID / "系统测试-核对-20261231.json").write_text(json.dumps(s2, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    t2 = ["系统测试 步骤 2 核对输入与版本", f"时刻：{NOW}", ""]
+    (EVID / "系统测试-核对-20261231-重做.json").write_text(json.dumps(s2, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    t2 = ["系统测试 步骤 2 核对输入与版本（批十重做）", f"时刻：{NOW}", ""]
     for k, v in s2_parts:
         t2.append(f"【{k}】判定：{v['判定']}；{json.dumps({x: y for x, y in v.items() if x != '判定'}, ensure_ascii=False)}")
     t2 += [f"总体判定：{s2['总体判定']}", f"结论：{s2['结论']}"]
-    (EVID / "系统测试-核对-20261231.txt").write_text("\n".join(t2) + "\n", encoding="utf-8")
+    (EVID / "系统测试-核对-20261231-重做.txt").write_text("\n".join(t2) + "\n", encoding="utf-8")
 
-    a1 = append_ledger("系统测试 接收", s1["总体判定"])
-    a2 = append_ledger("系统测试 核对", s2["总体判定"])
+    a1 = append_ledger("系统测试 接收（重做）", s1["总体判定"])
+    a2 = append_ledger("系统测试 核对（重做）", s2["总体判定"])
     print("s1", s1["总体判定"], "s2", s2["总体判定"], "ledger appended", a1, a2, NOW)
     return 0 if overall1 and overall2 else 1
 
