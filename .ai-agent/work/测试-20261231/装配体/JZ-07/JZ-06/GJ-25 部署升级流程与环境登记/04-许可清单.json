@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "note": "既有许可清单：GJ-25 依赖检查 --license-file 读取 allowed 列表；许可归属按各包元数据登记见 05-依赖与许可清单.json",
+  "allowed": [
+    "jieba",
+    "markdown-it-py",
+    "rapidfuzz",
+    "chardet"
+  ]
+}

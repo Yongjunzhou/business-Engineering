@@ -1,0 +1,58 @@
+{
+  "状态": "完成",
+  "步骤": [
+    {
+      "步骤": "清退归档",
+      "状态": "通过",
+      "明细": "归档 7 件"
+    },
+    {
+      "步骤": "断链核对",
+      "状态": "通过",
+      "明细": "断链命中 0"
+    },
+    {
+      "步骤": "交接交付物",
+      "状态": "通过",
+      "明细": "交接交付物：退役清单已出"
+    }
+  ],
+  "清退文件": [
+    {
+      "原路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\旧件\\原料-01 设备管理制度摘录.md",
+      "归档路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\档案\\原料-01 设备管理制度摘录.md",
+      "SHA-256": "622d836aed55f284ba73a624ff6a024e92ae8ce855ee3b3c5a900d0421840567"
+    },
+    {
+      "原路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\旧件\\原料-02 安全生产规程摘录.md",
+      "归档路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\档案\\原料-02 安全生产规程摘录.md",
+      "SHA-256": "a84f27b1039d635cf584a4d717c4b72745a0722e59d8b692461f8a6dafbe7f17"
+    },
+    {
+      "原路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\旧件\\原料-03 2026年设备故障统计.md",
+      "归档路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\档案\\原料-03 2026年设备故障统计.md",
+      "SHA-256": "15e5960825a0084a03820c0e23ab24f0aec4fee59fdb5d0df7447935a1478350"
+    },
+    {
+      "原路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\旧件\\触发样张说明.md",
+      "归档路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\档案\\触发样张说明.md",
+      "SHA-256": "08bffa569adadc7b5f3f044faff600102f2ac32005135dc9c8405350118d0a20"
+    },
+    {
+      "原路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\旧件\\检查对象清单.md",
+      "归档路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\档案\\检查对象清单.md",
+      "SHA-256": "ed497d30ec28b646397ead97e71535d05a813c190bf52fb5f44a68021000bc8b"
+    },
+    {
+      "原路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\旧件\\标准环境记录.json",
+      "归档路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\档案\\标准环境记录.json",
+      "SHA-256": "1ac1835df546aa4f7257bb8e165082ff0885e07beb97c3fa0cfb9234854867ca"
+    },
+    {
+      "原路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\旧件\\输入样例说明.md",
+      "归档路径": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\检查证据\\系统测试\\批十二场景\\退役\\档案\\输入样例说明.md",
+      "SHA-256": "86c07ce98e2ddb8ed2dd254b75b3c15694715999125f0502812a07e2206a9e3a"
+    }
+  ],
+  "时刻": "2026-12-31T22:47:04"
+}

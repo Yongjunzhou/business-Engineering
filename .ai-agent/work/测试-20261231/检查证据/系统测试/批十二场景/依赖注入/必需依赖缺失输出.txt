@@ -1,0 +1,1 @@
+{"ok": false, "step": "依赖安装", "detail": "依赖缺失：rapidfuzz、chardet；处置：python3 -m pip install -r E:\\mywork\\business-engineering\\00-文档编制工具-pro\\08-构件生成\\20-构件\\GJ-25 部署升级流程与环境登记\\03-依赖清单.txt"}

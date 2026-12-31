@@ -1,0 +1,1 @@
+{"ok": false, "step": "换入新版", "detail": "注入失败：换入新版", "rolled_back": true}

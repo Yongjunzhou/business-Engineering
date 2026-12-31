@@ -1,0 +1,26 @@
+{
+  "work_items": {
+    "批十二-KG-01-1": {
+      "work_item": "批十二-KG-01-1",
+      "document": "产出文档.md",
+      "mode": "编制型",
+      "batch": "批十二-KG-01",
+      "status": "released",
+      "author_session": "492a6a93-e15c-4166-a4d8-4ef01330b23d",
+      "source_session": "492a6a93-e15c-4166-a4d8-4ef01330b23d",
+      "execution_session": "492a6a93-e15c-4166-a4d8-4ef01330b23d",
+      "focus": false,
+      "created_at": "2026-12-31 22:45:02",
+      "segment_auth": null,
+      "events": [
+        {
+          "event": "open",
+          "mode": "编制型",
+          "session": "492a6a93-e15c-4166-a4d8-4ef01330b23d",
+          "ts": "2026-12-31 22:45:02"
+        }
+      ]
+    }
+  },
+  "focus": ""
+}
