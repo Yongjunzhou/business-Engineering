@@ -1257,6 +1257,41 @@ def summarize_outcomes(batch: str, rules: str, log_path: str, outcomes: list[tup
     }
 
 
+def 命令入口耗时() -> tuple[list[str], dict]:
+    """回归运行 18 个命令入口并记录逐条耗时，供回归日志与 M-36-04 读数取用。"""
+    import time as _time
+    mp = path_of("mapping.commands")
+    try:
+        cmds = json.loads(Path(mp).read_text(encoding="utf-8")).get("commands") or {}
+    except Exception:
+        return [], {}
+    rows: list[dict] = []
+    for name, spec in cmds.items():
+        entry = Path(str((spec or {}).get("file") or ""))
+        if not entry.is_absolute():
+            entry = REPO / entry
+        call = [sys.executable, str(entry), "--help"]
+        t0 = _time.perf_counter()
+        rc = -1
+        if entry.is_file():
+            try:
+                r = subprocess.run(call, capture_output=True, timeout=60, env=CHILD_ENV)
+                rc = r.returncode
+            except Exception:
+                rc = -1
+        sec = round(_time.perf_counter() - t0, 3)
+        rows.append({"命令入口": name, "入口文件": str(entry), "耗时秒": sec, "退出码": rc})
+    lines = ["", "# 命令入口耗时（全量回归运行 18 个命令入口并记录耗时）", "",
+             "| 命令入口 | 入口文件 | 耗时秒 | 退出码 |", "|---|---|---|---|"]
+    for r in rows:
+        lines.append(f"| {r['命令入口']} | {r['入口文件']} | {r['耗时秒']:.3f} | {r['退出码']} |")
+    total = sum(r["耗时秒"] for r in rows)
+    avg = round(total / len(rows), 3) if rows else 0.0
+    lines += ["", f"命令入口 {len(rows)} 个；逐条耗时合计 {total:.3f} 秒；平均 {avg:.3f} 秒。"]
+    info = {"入口数": len(rows), "逐条": rows, "合计秒": round(total, 3), "平均秒": avg}
+    return lines, info
+
+
 def 全量回归(batch: str, rules: str, log_path: str = "") -> dict:
     """执行全量回归并收项数、不通过明细与日志路径；兼顾 --json 与非 --json 调用。"""
     buf = io.StringIO()
@@ -1267,6 +1302,8 @@ def 全量回归(batch: str, rules: str, log_path: str = "") -> dict:
     finally:
         sys.stdout = old
     text = buf.getvalue()
+    timing_lines, timing_info = 命令入口耗时()
+    text = text + "\n".join(timing_lines) + "\n"
     outcomes = []
     for line in text.splitlines():
         s = line.strip()
@@ -1279,6 +1316,7 @@ def 全量回归(batch: str, rules: str, log_path: str = "") -> dict:
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
     res = summarize_outcomes(batch, rules, log_path, outcomes)
+    res["命令入口耗时"] = timing_info
     if code != 0 and res["退出码"] == 0:
         res["退出码"] = code
     return res

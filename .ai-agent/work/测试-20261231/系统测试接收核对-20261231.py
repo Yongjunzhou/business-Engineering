@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""系统测试 步骤 1 接收对象 与 步骤 2 核对输入与版本（2026-12-31，按系统测试规程 v2.3，批十重做 204 条口径）。"""
+"""系统测试 步骤 1 接收对象 与 步骤 2 核对输入与版本（2026-12-31，按系统测试规程 v2.4，批十二重做 204 条口径）。"""
 from __future__ import annotations
 
 import json
@@ -70,7 +70,7 @@ def main() -> int:
     rows2, rows3 = parse_cover()
 
     # 步骤 1
-    reg = json.loads((HERE / "HG-01全量回归输出.json").read_text(encoding="utf-8"))
+    reg = json.loads((HERE / "HG-01全量回归输出-批十二.json").read_text(encoding="utf-8"))
     log_rel = reg.get("回归日志路径", "")
     log_ok = bool(log_rel) and (REPO / log_rel).is_file() and (REPO / log_rel).stat().st_size > 0
     rel_ok = reg.get("通过项数") == 44 and reg.get("不通过项数") == 0 and reg.get("退出码") == 0 and log_ok
@@ -117,15 +117,15 @@ def main() -> int:
     overall1 = all(x["判定"] == "通过" for _, x in s1_parts)
     s1 = {"任务": "系统测试 步骤 1 接收对象", "时刻": NOW, "作业根": ".ai-agent/work/测试-20261231",
           **{k: v for k, v in s1_parts}, "总体判定": "通过" if overall1 else "未通过",
-          "结论": ("六项判据全部通过。集成后的工具版本 JZ-07 v1.0 摘要 42dd9762，层验证回执 CY-45 放行；"
+          "结论": (f"六项判据全部通过。集成后的工具版本 {rl.get('层节点编号')} {rl.get('版本号')} 摘要 {rl.get('交接物摘要')}，层验证回执 {rc.get('记录编号')} 放行；"
                    "回归结果 HG-01 通过 44 项、不通过 0 项；四册用例 204 条；触发实验组 94 组；覆盖核对表 598 行与 204 行；输入样例 204 条。转步骤 2。")
           if overall1 else "有判据不通过，停步。"}
-    (EVID / "系统测试-接收核对-20261231-重做.json").write_text(json.dumps(s1, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    t1 = ["系统测试 步骤 1 接收对象 核对结果（批十重做）", f"时刻：{NOW}", ""]
+    (EVID / "系统测试-接收核对-20261231-批十二.json").write_text(json.dumps(s1, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    t1 = ["系统测试 步骤 1 接收对象 核对结果（批十二重做）", f"时刻：{NOW}", ""]
     for k, v in s1_parts:
         t1.append(f"【{k}】判定：{v['判定']}；{json.dumps({x: y for x, y in v.items() if x != '判定'}, ensure_ascii=False)}")
     t1 += [f"总体判定：{s1['总体判定']}", f"结论：{s1['结论']}"]
-    (EVID / "系统测试-接收核对-20261231-重做.txt").write_text("\n".join(t1) + "\n", encoding="utf-8")
+    (EVID / "系统测试-接收核对-20261231-批十二.txt").write_text("\n".join(t1) + "\n", encoding="utf-8")
 
     # 步骤 2
     v2_ok = (rl.get("版本号") == "v1.0" and rl.get("层版本") == "v1.0" and rc.get("层版本") == "v1.0"
@@ -177,15 +177,15 @@ def main() -> int:
           "总体判定": "通过" if overall2 else "未通过",
           "结论": ("版本一致，用例 204 条齐全、编号连续，用例指标编号与表3-1 所列 204 条一致，覆盖核对表已覆盖 598 条需求与 204 条指标、缺口 0 条、无出处用例 0 条，输入样例 204 条逐条对应，核对无不通过项。转步骤 3。"
                    if overall2 else "有核对项不通过，停步。")}
-    (EVID / "系统测试-核对-20261231-重做.json").write_text(json.dumps(s2, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    t2 = ["系统测试 步骤 2 核对输入与版本（批十重做）", f"时刻：{NOW}", ""]
+    (EVID / "系统测试-核对-20261231-批十二.json").write_text(json.dumps(s2, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    t2 = ["系统测试 步骤 2 核对输入与版本（批十二重做）", f"时刻：{NOW}", ""]
     for k, v in s2_parts:
         t2.append(f"【{k}】判定：{v['判定']}；{json.dumps({x: y for x, y in v.items() if x != '判定'}, ensure_ascii=False)}")
     t2 += [f"总体判定：{s2['总体判定']}", f"结论：{s2['结论']}"]
-    (EVID / "系统测试-核对-20261231-重做.txt").write_text("\n".join(t2) + "\n", encoding="utf-8")
+    (EVID / "系统测试-核对-20261231-批十二.txt").write_text("\n".join(t2) + "\n", encoding="utf-8")
 
-    a1 = append_ledger("系统测试 接收（重做）", s1["总体判定"])
-    a2 = append_ledger("系统测试 核对（重做）", s2["总体判定"])
+    a1 = append_ledger("系统测试 接收（批十二）", s1["总体判定"])
+    a2 = append_ledger("系统测试 核对（批十二）", s2["总体判定"])
     print("s1", s1["总体判定"], "s2", s2["总体判定"], "ledger appended", a1, a2, NOW)
     return 0 if overall1 and overall2 else 1
 

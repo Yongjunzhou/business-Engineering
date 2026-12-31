@@ -1783,6 +1783,50 @@ def _main_清单回填() -> int:
     return 0
 
 
+def _main_机械字段清单() -> int:
+    """输出机械字段清单：取 GJ-20 台账读写 NEED_REQUIRED 必备字段，逐字段标是否由程序算出。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default="")
+    args = ap.parse_args()
+    gj20 = _SIB / "GJ-20 过程记录格式与台账结构" / "台账读写.py"
+    if not gj20.is_file():
+        print(f"台账结构程序不在：{gj20}")
+        return 2
+    spec = importlib.util.spec_from_file_location("台账读写_机械字段清单", gj20)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    req = getattr(mod, "REQUIRED_FIELDS", {}) or {}
+    py_files = [q for q in _SIB.rglob("*.py")
+                if "__pycache__" not in q.parts and q.resolve() != Path(__file__).resolve()]
+    texts = {q: q.read_text(encoding="utf-8", errors="replace") for q in py_files}
+    rows: list[dict] = []
+    seen: set[tuple[str, str]] = set()
+    for fname, fields in req.items():
+        for f in fields:
+            if (fname, f) in seen:
+                continue
+            seen.add((fname, f))
+            prod = [str(q.relative_to(_SIB)).replace("\\", "/") for q, tx in texts.items()
+                    if re.search(r'["\']' + re.escape(f) + r'["\']', tx)]
+            rows.append({"台账文件": fname, "机械字段": f, "产出程序": "、".join(prod[:3]) + (" 等" if len(prod) > 3 else ""),
+                         "由程序算出": "是" if prod else "否"})
+    hand = sum(1 for r in rows if r["由程序算出"] == "否")
+    print("# 机械字段清单", "")
+    print("| 台账文件 | 机械字段 | 产出程序 | 由程序算出 |", "|---|---|---|---|")
+    for r in rows:
+        print(f"| {r['台账文件']} | {r['机械字段']} | {r['产出程序']} | {r['由程序算出']} |")
+    print("")
+    print(f"机械字段 {len(rows)} 项；由程序算出 {len(rows) - hand} 项；手填处数 {hand} 处。")
+    if args.out:
+        outp = Path(args.out)
+        outp.parent.mkdir(parents=True, exist_ok=True)
+        outp.write_text(json.dumps({"说明": "机械字段清单取自台账读写.py 的 REQUIRED_FIELDS 必备字段，由程序算出按字段写入点核",
+                                    "机械字段": rows, "合计": len(rows), "手填处数": hand},
+                                   ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return 0 if hand == 0 else 1
+
+
 def _main_impl(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
@@ -1800,6 +1844,7 @@ def _main_impl(argv: list[str] | None = None) -> int:
         "框架题核对": _main_框架题核对,
         "通读清单": _main_通读清单,
         "九项核对": _main_九项核对,
+        "机械字段清单": _main_机械字段清单,
     }
     return dispatch_main("用法：06-结构核对.py <子命令> [参数...]", table, argv, __file__)
 

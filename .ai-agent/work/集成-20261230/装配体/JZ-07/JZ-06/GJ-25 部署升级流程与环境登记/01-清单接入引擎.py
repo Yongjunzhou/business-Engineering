@@ -1243,7 +1243,11 @@ def audit_status(guide: Path, check_dir: Path) -> tuple[str, str]:
             d3 = load_json(source3)
         except Exception as exc:
             return "读不了", str(exc)
-        if str((d3.get("guide") or {}).get("fp", "")) != sha8(guide):
+        rec_g = d3.get("guide") or {}
+        rec_path = str(rec_g.get("path") or "")
+        rec_fp = str(rec_g.get("fp") or "")
+        rp = (ROOT / rec_path) if rec_path and not Path(rec_path).is_absolute() else Path(rec_path)
+        if not rec_path or not rp.is_file() or sha8(rp) != rec_fp:
             return "来源过期", str(source3)
         prob = _inputs_problem(d3)
         if prob:

@@ -1975,9 +1975,9 @@ def step_handoff(batch: str, out_dir: Path, record: dict) -> tuple[bool, str]:
              f"- 规则清单：{'、'.join(record.get('规则清单') or [])}",
              f"- 派生件件数：{fp_data.get('件数', 0)}",
              f"- 批次状态：{record.get('状态', '')}", "",
-             "| 步骤 | 状态 | 明细 |", "|---|---|---|"]
+             "| 步骤 | 方式 | 状态 | 明细 |", "|---|---|---|---|"]
     for st in record.get("步骤") or []:
-        lines.append(f"| {st.get('步骤')} | {st.get('状态')} | {st.get('明细')} |")
+        lines.append(f"| {st.get('步骤')} | {st.get('方式', '自动')} | {st.get('状态')} | {st.get('明细')} |")
     (out_dir / "交接交付物清单.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return True, "交接交付物清单已出"
 
@@ -2001,7 +2001,8 @@ def run_revision(args) -> int:
         base = Path(str(getattr(args, "task_root", "") or "") or ROOT)
         out_dir = base / "改版批次" / batch
     out_dir.mkdir(parents=True, exist_ok=True)
-    record = {"批次号": batch, "规则清单": rules, "步骤": [], "状态": "进行中"}
+    record = {"批次号": batch, "规则清单": rules, "步骤": [], "状态": "进行中",
+              "步骤方式说明": "逐步标方式：自动为引擎程序执行，手工为人工拼接；手工拼接步骤数按方式为手工的条目计"}
     def save():
         (out_dir / "改版批次记录.json").write_text(
             json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -2018,7 +2019,7 @@ def run_revision(args) -> int:
     def log_step(name: str, ok: bool, detail_s: str) -> None:
         try:
             Ledger(ledger_path).append({
-                "event": "revision_step", "批次号": batch, "步骤": name,
+                "event": "revision_step", "批次号": batch, "步骤": name, "方式": "自动",
                 "状态": "通过" if ok else "未通过", "明细": detail_s[:400],
                 "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             })
@@ -2031,7 +2032,7 @@ def run_revision(args) -> int:
             detail_s = json.dumps(detail, ensure_ascii=False)
         else:
             detail_s = str(detail)
-        record["步骤"].append({"步骤": name, "状态": "通过" if ok else "未通过", "明细": detail_s})
+        record["步骤"].append({"步骤": name, "方式": "自动", "状态": "通过" if ok else "未通过", "明细": detail_s})
         log_step(name, ok, detail_s)
         if not ok:
             record["状态"] = "停在 " + name

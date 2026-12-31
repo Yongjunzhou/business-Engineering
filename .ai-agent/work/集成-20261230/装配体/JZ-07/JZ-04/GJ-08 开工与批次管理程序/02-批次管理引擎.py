@@ -109,6 +109,18 @@ def read_budget(task_root: Path) -> tuple[str, str]:
     return value, ""
 
 
+
+def parse_budget_items(value: str) -> dict[str, str]:
+    """把预算与范围栏拆成可用时间、可验证步数、质量上限三项。"""
+    out: dict[str, str] = {}
+    for k in BUDGET_ITEMS:
+        m = re.search(rf"{k}\s*[：:、,，\s]\s*([^；;、]+)", value or "")
+        v = m.group(1).strip() if m else ""
+        if any(x in v for x in BUDGET_ITEMS):
+            v = ""
+        out[k] = v
+    return out
+
 def stale_steps(manifest: dict, guide: Path) -> dict[str, str]:
     """逐步核条款锚或必读行段；返回 步号 → 说明。旧锚步按锚核，其余步核必读行段存在与行数。"""
     out: dict[str, str] = {}
@@ -775,6 +787,18 @@ def _main_开工() -> int:
     atomic_write_text(task_root / "指南执行.json",
                       json.dumps(marker, ensure_ascii=False, indent=2))
     _write_json(state_file, state)
+    bitems = parse_budget_items(budget)
+    _write_json(task_root / "开工记录.json", {
+        "批次": args.batch,
+        "工作项": work_item_id,
+        "入口文件": str(entry_file(task_root) or ""),
+        "工期": bitems.get("可用时间", ""),
+        "范围": bitems.get("可验证步数", ""),
+        "质量上限": bitems.get("质量上限", ""),
+        "预算与范围": budget,
+        "办理时刻": now,
+        "说明": "开工记录工期与范围两栏：工期取入口文件表A-1 预算与范围栏的可用时间，范围取可验证步数，与入口文件对齐",
+    })
     set_progress(task_root, str(step["id"]), "current",
                  batch=args.batch, step_dir=str(step_dir))
     _write_stage_scaffold(task_root, step_dir, str(step["id"]), grade,
