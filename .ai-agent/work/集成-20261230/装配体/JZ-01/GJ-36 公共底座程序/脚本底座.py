@@ -244,8 +244,8 @@ def archived_step_table_anchor() -> str:
 def sha8(path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(65536), b""):
-            h.update(chunk)
+        data = fh.read().replace(b"\r\n", b"\n")
+    h.update(data)
     return h.hexdigest()[:8]
 
 
