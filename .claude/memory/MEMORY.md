@@ -1,7 +1,7 @@
 # 记忆索引
 
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
-- [相关方需求优化：批一至批八已改并经独立审查改正；批八提交 e05a62ed4 双推同哈希，17 件落位、旧 17 件归档、22 记录已写；QR-11 清单 81 条待签认；下一步批九全库收口](progress-stakeholder-requirements-optimization.md) — 2026-12-31
+- [相关方需求优化：批一至批九已改并经独立审查改正；批八提交 e05a62ed4 双推同哈希；批九已办未提交（137 md 与 2 py，QR-11 签字，审查有条件合格已全改，回归 44/44，五扫 700 次全 0）待用户确认](progress-stakeholder-requirements-optimization.md) — 2026-12-31
 - [测试-20261230 阶段七成稿交付完成：S-7 已签、提交 fd7c154a 双推并修补三处工具问题](progress-test-jz02-redo.md) — 2026-12-30；7/ 全套产出、F1 合格、S-7 签字、依赖自动登记跳管理件、收工检查过程末审核期间不拦截、检测补位排除过程末审核回执
 - [构件生成第一批 GJ-01 至 GJ-05 完成](progress-component-generation-batch1.md) — 2026-12-28；五构件落位，旧模型按件清退，判据摘录 …
 - [构件生成第二批 GJ-06 至 GJ-15 完成并确认](progress-component-generation-batch2.md) — 2026-12-28；十件 85 文件落位，GJ-07 步骤…
