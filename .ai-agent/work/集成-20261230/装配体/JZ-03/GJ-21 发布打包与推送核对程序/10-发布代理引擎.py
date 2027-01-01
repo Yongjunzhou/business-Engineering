@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -276,6 +277,16 @@ def restore(payload: dict) -> int:
     return 0
 
 
+def atomic_write_text_lf(path, text: str) -> None:
+    """发布正本写盘保持 LF：不以平台文本模式转 CRLF，原始字节哈希与发布回执 fp 同口径。"""
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(f".{p.name}.tmp-{os.getpid()}")
+    data = text.replace("\r\n", "\n").replace("\r", "\n").encode("utf-8")
+    tmp.write_bytes(data)
+    os.replace(tmp, p)
+
+
 def _publish(payload: dict) -> int:
     """发布记录步：把暂存稿写入正本，落发布回执、快照索引与取证事件 publish。"""
     ensure_utf8()
@@ -462,7 +473,7 @@ def _publish(payload: dict) -> int:
                 "event": "snapshot", "document": str(out), "fp": old_fp,
                 "snapshot": str(snap), "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             })
-        atomic_write_text(out, text)
+        atomic_write_text_lf(out, text)
         # 发布后只读：步目录产出只许 broker 再写，挡住直写与误改。
         try:
             out.chmod(0o444)

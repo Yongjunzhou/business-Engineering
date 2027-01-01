@@ -1,6 +1,7 @@
 # 记忆索引
 
 > 只列现行条目与未决项；已收口的旧条目见 [MEMORY-archive.md](MEMORY-archive.md)。
+- [变更重做优化方案 v0.1 已落 `00-文档编制工具-pro/92-变更重做优化/01-变更重做优化方案.md`：重做判定改为按引用的上游条目指纹判失效集，三档重做，确认按变更包签；推荐条目级增量分两步走先解耦指针；待用户过目并答 D-01 至 D-06，未确认未提交](progress-rework-scope-optimization.md) — 2027-01-01
 - [全库文件清理已按用户定案执行：删 3,903 份约 63.6 MB，20-实现方案 空目录树保留，派生件三查与全量回归 44 项全过，提交 44eeaa951 双推同哈希](progress-file-cleanup.md) — 2026-12-31
 - [相关方需求优化：批一至批九已改并经独立审查改正；批九提交 765cdfb8b 双推同哈希（137 md 与 2 py，QR-11 签字，审查必改 3 与建议 8 全改，回归 44/44，五扫 700 次全 0）；下一步批十或系统测试重启待用户示下](progress-stakeholder-requirements-optimization.md) — 2026-12-31
 - [测试-20261230 阶段七成稿交付完成：S-7 已签、提交 fd7c154a 双推并修补三处工具问题](progress-test-jz02-redo.md) — 2026-12-30；7/ 全套产出、F1 合格、S-7 签字、依赖自动登记跳管理件、收工检查过程末审核期间不拦截、检测补位排除过程末审核回执
@@ -31,19 +32,13 @@
 - [反馈：各阶段结束交专家审核后再进下一阶段](feedback-stage-expert-review.md) — 独立审核子代理只审不写；必改项改完再续阶段
 - [语义毒样真实批次（阶段一完成，余评分签认与遗留）](pending-semantic-poison.md) — 2026-12-23 任务根 `.ai-agent/work…
 - **[进行中的工作]**（每轮收尾更新，收口后并入正式记忆或删除）：
-- [系统测试批十二已双推（0b0c9fbc、601b08b0）；批十三按上层口径升 01-系统测试规程 v2.5 并同步 8 件指针，命令检查重判为通过 55、需求缺口 18、不符合项 0、待定 0，定案改定与 QR-13 经用户 2026-12-31 签认；已双推 927f265b](progress-system-test-restart.md) — 2026-12-31
-- [11-实现之交付已改三件（说明 v0.5、方案 v1.6、新建交付作业规程 v1.0；五项形式扫描零命中，指针核对 PASS；12 至 15 作业规程先记着）](progress-delivery-layer.md) — 2026-12-29；本机有未推提交待用户示下
-- [12-实现之部署已改三件（说明 v0.5、方案 v1.6、新建部署作业规程 v1.0；五项形式扫描零命中，指针核对 PASS；ES-10 沿用测试方案口径）](progress-deployment-layer.md) — 2026-12-29；已双推 699bff1c
-- [13-实现之运行已改三件（说明 v0.5、方案 v1.6、新建四份运行作业规程 v1.0；五项形式扫描零命中，指针核对 PASS；ES-08 沿用外部接口口径）](progress-run-layer.md) — 2026-12-29；已双推 4041c164
-- [14-实现之运维已改三件（说明 v0.5、方案 v1.6、新建四份运维作业规程 v1.0；五项形式扫描零命中，指针核对 PASS；ES-10 沿用测试方案口径）](progress-ops-layer.md) — 2026-12-29；已双推 2f251af7
-- [15-退役处理已改三件并经收尾复核（说明 v0.5、方案 v1.6、退役作业规程 v1.0；五项形式扫描零命中，指针核对 PASS，引擎四子命令临时目录实测通过，在编非 0 分支受钩子拦未测；ES-14 沿用表3-4 不另立）](progress-retire-layer.md) — 2026-12-29；已双推 694ed472
-- [07-物料采购已改三件（说明 v0.4、方案 v1.7、新建采购作业规程 v1.0；五项形式扫描零命中，指针核对 PASS；六步全人工办理，规程六步）](progress-procurement-layer.md) — 2026-12-29；已双推 7de8a304
-- [08-构件生成已改四件（说明 v0.6、方案 v1.9、构件清单指针同步、新建构件生成规程 v1.0；五项形式扫描零命中，指针核对 PASS，规程目录 40- 避目录重号 10；派生件重出写生成判据摘录引擎全路径）](progress-component-generation-layer.md) — 2026-12-29；已双推 7de8a304
+- [系统测试批十二已双推（0b0c9fbc、601b08b0）；批十三按上层口径升 01-系统测试规程 v2.5 并同步 8 件指针，命令检查重判为通过 55、需求缺口 18、不符合项 0、待定 0，定案改定与 QR-13 经用户 2026-12-31 签认；批十四实测池 69 条盘点出缺口清单与补办拟案（通过 0、需求缺口 5、待补办 64）；已双推 927f265b](progress-system-test-restart.md) — 2026-12-31
 - [交接：测试作业规程编制（换机接续）](progress-handoff-test-procedures-20261229.md) — 基线 a05800ba；新机先 pull、cat-file、check-handoff 再读；范围 36 件构件与七份 JZ 规程一起重做
 - [交接：09-实现之集成 七层办结，下一步 10-实现之测试（换机接续）](progress-handoff-20261229.md) — 2026-12-30 办完七层五步与回执放行（作业根 集成-20261230：摘要 3bc7eecd、2e8688cf、8d0094e3、e1391f42、57687e26、4cab8eee、d654a04b），JZ-07 根层经确认人确认通过，QR-08 已立；判据改正已双推 a1ba9f0f；下一步测试作业根 测试-<日期>，全量回归、系统测试、试跑验证、待发布版本、版本清单与确认
 - [测试-20261230 本轮收口：GJ-36 升 v1.4（脚本底座 run_checks 改调 GJ-16 五查总跑引擎），重出集成 JZ-01 重做10 CY-33、JZ-07 重做6 CY-34，系统测试步骤 1、2 重做5 通过，TC-SF-01-01 重做5 阶段一 passed、S-1 已签、阶段二与阶段三 passed（材料库由 TC-SF-11-01 补入，读者缺口已按用户同意登记豁免，自动发阶段四卡）；阶段四 passed（正文与工作记录 D-5-9 落位，82 句 1705 字，文风扫描 19 句改，五查/模板/读据/事实句/扫描覆盖/依赖全过，自动发阶段五卡 nonce 5b66b659，批次已释放停在阶段五待用户示下）；工具修三处（GJ-36 检测补位入口文件时序、GJ-16 五查提示词视图按步生效、GJ-08 发卡调新五查入口），已升版 GJ-08 v1.3、GJ-16 v1.2、GJ-36 v1.5 并同步 30-构件测试方案 v1.11 与三份 JZ 规程；补跑 GJ-08 22/22 与 GJ-36 6/6（接口清单升 v1.3 补登 _five_checks_entry），GJ-16 重建执行器 24/24 全过（加 19 位以上数字串抛错版本无关，GC-16 升 v1.2）](progress-test-jz02-redo.md) — 2026-12-30；末节记阶段六文字定稿完成、两处工具修补、steps.6 passed 与阶段七发卡 nonce f70b57ab，未提交未推送
 - [挂账：系统测试样例与指标定值（1198 目录 4733 文件；定值 291 条 2026-12-31 确认人 用户 签字认可，QR-09；系统需求 v3.1 与用例 v1.3 已同步）](pending-system-test-samples.md) — 2026-12-31；三条样板未另签，CS 未出具，步骤 3 未执行
 - [挂账：TC-JC-03 观察项两条（GJ-26 03-使用引导材料.md 常用操作清单五项与 M-29-01 七项不一致；入口说明写十一只命令入口与现行 18 命令不一致；2026-12-31 用户同意挂账，待与本轮不符合项一起收口）](pending-gj26-guide-observations.md) — 2026-12-31
+- [挂账：系统测试实测池批十四盘点（当前 JZ-07 cfa42323 真实办理成稿 0 份、EP 场景 0 批次；5 条需求缺口已登记、64 条待补办；缺口清单与补办拟案已出，待用户定补办范围）](pending-measured-pool-real-samples.md) — 2026-12-31
 - [逐级集成与测试、集成关系层级与易集成性需求（批一至批三 0e5339d4、批四 a28dbf10、批五 f5a3c808、批六 34caf152 已提交；JZ-01 至 JZ-06 五步已办，JZ-06 判据改正 v9.1 已改未提交）](progress-integration-hierarchy-and-easy-integration.md) — 2026-12-30 JZ-02 至 JZ-06 八次放行（摘要 2e8688cf、8d0094e3、e1391f42、57687e26、4cab8eee）；设计定义 v9.1、GJ-34 v2.1 等改正；先读本件
 - [需求测试方案与测试用例（构件 36 件 709 条、系统级 1198 条 11 册 v1.2，七份 JZ 规程改名，两件长名改短，构件用例 61 编号，命名核对 10-实现之测试 清零）](progress-requirement-test-plan.md) — 2026-12-29；目录改名 10-集成件测试作业规程、20-系统测试作业规程；测试方案 v3.5；JZ-07 汇总写法留用；构件说明 IF 编号不一致待以后；末笔已提交未推送
 - [易实现性需求在实现方案中落实（八份正本与四份说明已落，07/09 说明通则与 03 说明 §5.3 余项已补）](progress-easy-implementation-response.md) — 2026-12-29 用户定；SR-E-01 实现主场改 08 构件生成方案 v1.8、10 测试方案 v3.1 写验证内容、13 运行方案 v1.5 写六条实现内容；07 说明 v0.3、09 说明 v0.9、09 方案 v2.5、03 说明 v0.4
@@ -53,22 +48,11 @@
 - [挂账：构件开发概念缺口](pending-component-development-concept.md) — 2026-12-27 定案做法乙并开工：02 编制说明 v0…
 - [生命周期概念补充（批零至批四完成，专家复核通过）](progress-lifecycle-concept-supplement.md) — 2026-12-26 七节扩编与使能系统表落地，编制说明 v…
 - [设计定义层：05-设计定义编制说明 v0.19 与正本 v2.8](progress-design-definition.md) — 2026-12-25 新建目录，编制说明落一份正本四表两节口…
-  - [反馈：偷懒点要在动笔前警告](feedback-pre-step-anti-laziness-warning.md) — 卡片加「本步反偷懒点」；落 5.1 与 05
-  - [反馈：白盒化与文档化是总机制](feedback-whitebox-documentation.md) — 可审计的必要条件；输入输出走文档，人类对话先落纸
-  - [反馈：同意、好、OK、继续都算肯定](feedback-affirmative-words.md) — 按次豁免照此认定
-  - [反馈：子代理任务先拆再并行](feedback-subagent-parallel-split.md) — 先写拆分单再同批启动；每路一份回执
-  - [反馈：非审查子代理走助力模式](feedback-assist-subagent-mode.md) — 只核任务来源与产出类型，不核回执；不得充当审查路
-  - [反馈：不要替用户做决定](feedback-no-substitute-decisions.md) — 抽检与关口闭合由确认人定
-  - [反馈：动作前先过闸](feedback-run-gates-before-action.md) — 规矩当闸门跑，不当参考资料
-  - [反馈：产出与对话都按文风规则集](feedback-conversation-follows-style-ruleset.md) — 对话按表外散文判；钩子每轮注入，不分是否依据作业指南
-  - [反馈：阶段内不要每步问继续](feedback-no-ask-to-continue.md) — 一次授权做到阶段停点
+  - 关联反馈 9 条：[偷懒点要在动笔前警告](feedback-pre-step-anti-laziness-warning.md)；[白盒化与文档化是总机制](feedback-whitebox-documentation.md)；[同意、好、OK、继续都算肯定](feedback-affirmative-words.md)；[子代理任务先拆再并行](feedback-subagent-parallel-split.md)；[非审查子代理走助力模式](feedback-assist-subagent-mode.md)；[不要替用户做决定](feedback-no-substitute-decisions.md)；[动作前先过闸](feedback-run-gates-before-action.md)；[产出与对话都按文风规则集](feedback-conversation-follows-style-ruleset.md)；[阶段内不要每步问继续](feedback-no-ask-to-continue.md)
 - [反馈：跨机接续才核远端同哈希](feedback-cross-machine-handoff.md) — 交付物可跟踪；新机先核基线；普通收工不跑
 - [通用：子代理拆分方案](reference-subagent-split-scheme.md) — 90 秒/50k/10 次即拆；三轴拆法
 - [跨机指纹换行差](fingerprint-newline-mismatch.md) — 原始字节 vs LF；跨机核对先读
-  - [04／00 共享段补调用与交接](progress-0402-shared-section.md) — 00 §5.2.1 四步；50/52 对齐
-  - [反馈：风格范例只留本书专用内容](feedback-style-example-book-specific-only.md) — 52 只留本书章法
-  - [反馈：补规则洞的表不留](feedback-no-workaround-tables.md) — 先补 01，再谈样本
-  - [原始需求处理链 or03 重写](or-chain-or03-rewrite-and-status-model.md) — or03 三支树／对话单轨
+  - 关联 4 条：[04／00 共享段补调用与交接](progress-0402-shared-section.md)；[风格范例只留本书专用内容](feedback-style-example-book-specific-only.md)；[补规则洞的表不留](feedback-no-workaround-tables.md)；[原始需求处理链 or03 重写](or-chain-or03-rewrite-and-status-model.md)
 - [定名：步骤执行清单](term-step-execution-checklist.md) — 不用「步骤单」
 - [定案：过程文档改名](term-rename-basis-record-and-display.md) — 旧名「依据理解」「三段展示」
 - [定案：目录重排](project-directory-migration-2026-10-19.md) — 项目提升顶层，主线降 20-eos-eng
@@ -84,13 +68,8 @@
 - [反馈：16 号 skill 手册按作业指南风格写](feedback-skill-manual-workguide-style.md) — 单字关零命中
 - [作业指南质量等级固定优加](feedback-general-guide-quality-level.md)
 - [方法与概念解析报告框架](feedback-method-concept-report-framework.md) — 14 号
-- **系统工程研究项目（`10-系统工程`）**：记忆独立，在 `10-系统工程/claude-memory/`；**勿写本项目记忆**。
-  - 引文纪律（2026-09-23，跨项目通用）：`feedback-quote-original-and-chinese.md` — 原文＋中译并列、标一手／二手；主项目取证照此办。
-- **投资工程（`14-投资工程`）**：记忆独立，见其 `claude-memory/`。
-- **思维工具（`13-思维工具`）**：记忆独立，见其 `claude-memory/`。
-- **AI 工程（`11-AI工程`）**：记忆独立，见其 `claude-memory/`。
-- **健康主题研究（`12-健康工程`）**：记忆独立，见其 `claude-memory/`。
-- **候选业务池（09-候选业务）**：记忆独立，存 `09-候选业务/claude-memory/`；不是项目。
+- **系统工程研究项目（`10-系统工程`）**：记忆独立，在 `10-系统工程/claude-memory/`；**勿写本项目记忆**。引文纪律 `feedback-quote-original-and-chinese.md`：原文＋中译并列、标一手／二手，跨项目通用。
+- **独立项目与候选业务池记忆**：投资工程 `14-投资工程`、思维工具 `13-思维工具`、AI 工程 `11-AI工程`、健康主题研究 `12-健康工程` 各见其 `claude-memory/`；候选业务池 `09-候选业务` 记忆存 `09-候选业务/claude-memory/`，不是项目。
 - [定案：级名简称](level-name-abbreviations.md) — 首现全称，其后简称
 - [定案：反馈通道单轨](channel-single-track-ruling.md) — 线下标注退役
 - [挂账：or 链同步缺口·批 2](pending-or-chain-batch2-migration.md) — 已推

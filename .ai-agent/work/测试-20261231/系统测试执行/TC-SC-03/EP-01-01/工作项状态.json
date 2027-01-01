@@ -1,0 +1,47 @@
+{
+  "work_items": {
+    "EP0101B14-1": {
+      "work_item": "EP0101B14-1",
+      "document": ".ai-agent/work/测试-20261231/系统测试执行/TC-SC-03/EP-01-01/成稿.md",
+      "mode": "编制型",
+      "batch": "EP0101B14",
+      "status": "released",
+      "author_session": "e924792d-ce0d-4faf-a008-18e64001b1a0",
+      "source_session": "e924792d-ce0d-4faf-a008-18e64001b1a0",
+      "execution_session": "e924792d-ce0d-4faf-a008-18e64001b1a0",
+      "focus": false,
+      "created_at": "2027-01-01 10:21:37",
+      "segment_auth": null,
+      "events": [
+        {
+          "event": "open",
+          "mode": "编制型",
+          "session": "e924792d-ce0d-4faf-a008-18e64001b1a0",
+          "ts": "2027-01-01 10:21:37"
+        }
+      ]
+    },
+    "EP0101B14-7": {
+      "work_item": "EP0101B14-7",
+      "document": "E:\\mywork\\business-engineering\\.ai-agent\\work\\测试-20261231\\系统测试执行\\TC-SC-03\\EP-01-01\\7\\01-改动记录.md",
+      "mode": "编制型",
+      "batch": "EP0101B14",
+      "status": "released",
+      "author_session": "e924792d-ce0d-4faf-a008-18e64001b1a0",
+      "source_session": "e924792d-ce0d-4faf-a008-18e64001b1a0",
+      "execution_session": "e924792d-ce0d-4faf-a008-18e64001b1a0",
+      "focus": false,
+      "created_at": "2027-01-01 10:59:53",
+      "segment_auth": null,
+      "events": [
+        {
+          "event": "open",
+          "mode": "编制型",
+          "session": "e924792d-ce0d-4faf-a008-18e64001b1a0",
+          "ts": "2027-01-01 10:59:53"
+        }
+      ]
+    }
+  },
+  "focus": ""
+}
