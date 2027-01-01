@@ -31,14 +31,33 @@ def main() -> int:
     except Exception:
         return 0
     tool = str(data.get("tool_name") or "")
-    if tool in ("Agent", "Task"):
-        return run_hook_script(HERE / "04-子代理闸.py", payload)
-    rc = run_hook_script(HERE / "07-首动作锁.py", payload)
-    if rc != 0:
+    ev_root = None
+    try:
+        from _钩子共用 import event_branch
+        probe = dict(data, tool_name="__probe__")
+        # 工具前置只作分发适配，不持业务状态；事件根由下列分派脚本各自判定
+        ev_root = None
+    except Exception:
+        event_branch = None
+    try:
+        if tool in ("Agent", "Task"):
+            rc = run_hook_script(HERE / "04-子代理闸.py", payload)
+        else:
+            rc = run_hook_script(HERE / "07-首动作锁.py", payload)
+            if rc == 0 and tool in WRITE_TOOLS:
+                rc = run_hook_script(HERE / "01-写入前查.py", payload)
         return rc
-    if tool in WRITE_TOOLS:
-        return run_hook_script(HERE / "01-写入前查.py", payload)
-    return 0
+    except Exception as exc:
+        try:
+            from _钩子共用 import event_branch as _eb
+            import 钩子适配 as _HJ
+            r = _HJ.find_event_root(Path(str(data.get("cwd") or ".")))
+            if r is not None:
+                _HJ.record_hook_error(r, "工具前置", str(data.get("session_id") or ""),
+                                      type(exc).__name__, str(exc))
+        except Exception:
+            pass
+        return 0
 
 
 if __name__ == "__main__":

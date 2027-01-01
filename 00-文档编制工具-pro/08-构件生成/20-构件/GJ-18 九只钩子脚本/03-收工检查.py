@@ -19,7 +19,7 @@ for _d in ("GJ-36 公共底座程序", "GJ-07 步骤卡与提示渲染件", "GJ-
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-from _钩子共用 import active_state, marker_state, read_payload, run_checks  # noqa: E402
+from _钩子共用 import event_branch, active_state, marker_state, read_payload, run_checks  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     exempted, execution_discipline_hash, first_unpassed, new_run_id, read_progress,
     read_text, set_progress,
@@ -669,6 +669,9 @@ def closeout_check(st: dict, state_path: Path, data: dict) -> int:
 
 def main() -> int:
     data = read_payload()
+    _eb = event_branch(data, '收工检查')
+    if _eb is not None:
+        return _eb
     if not data:
         print("收工检查未接钩子输入（cwd、session_id）；本次结果不作收工凭证。",
               file=sys.stderr)

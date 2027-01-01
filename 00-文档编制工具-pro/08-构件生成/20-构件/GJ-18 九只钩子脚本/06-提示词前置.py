@@ -24,7 +24,7 @@ for _d in ("GJ-36 公共底座程序", "GJ-07 步骤卡与提示渲染件"):
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-from _钩子共用 import read_payload  # noqa: E402
+from _钩子共用 import event_branch, read_payload  # noqa: E402
 from 段授权模型 import grade_consistency_problem  # noqa: E402
 from 脚本底座 import ROOT  # noqa: E402
 import 公共底座  # noqa: E402  # 经 IF-37 取 GJ-36 公共底座程序
@@ -52,6 +52,9 @@ def main() -> int:
     data = read_payload()
     if not data:
         return 0
+    _eb = event_branch(data, '提示词前置')
+    if _eb is not None:
+        return _eb
     raw_prompt = str(data.get("prompt") or "")
     if NON_USER_NOTICE.search(raw_prompt):
         return 0

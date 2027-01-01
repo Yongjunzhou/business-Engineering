@@ -29,8 +29,7 @@ for _d in ("GJ-36 公共底座程序", "GJ-07 步骤卡与提示渲染件"):
         sys.path.insert(0, str(_p))
 from _钩子共用 import (  # noqa: E402
     active_state, deny_stderr as deny, is_under, marker_state,
-    owner_session, read_payload, remember_prewrite, state_at,
-)
+    owner_session, read_payload, remember_prewrite, state_at, event_branch)
 from 路径登记 import path_of  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     EXEMPT_FILE, ROOT, Ledger, atomic_write_text, exempted, execution_discipline_hash,
@@ -612,6 +611,9 @@ def main() -> int:
     data = read_payload()
     if not data:
         return 0
+    _eb = event_branch(data, '写入前查')
+    if _eb is not None:
+        return _eb
     tool = data.get("tool_name", "")
     if tool not in ("Write", "Edit", "NotebookEdit", "Bash"):
         return 0

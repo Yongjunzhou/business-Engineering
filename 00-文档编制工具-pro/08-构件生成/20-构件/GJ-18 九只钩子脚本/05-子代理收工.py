@@ -21,7 +21,7 @@ for _d in ("GJ-36 公共底座程序", "GJ-17 独立审查子代理提示与规�
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-from _钩子共用 import read_payload  # noqa: E402
+from _钩子共用 import event_branch, read_payload  # noqa: E402
 from 脚本底座 import ROOT, Ledger, parse_prompt_header, sha8  # noqa: E402
 import 公共底座  # noqa: E402  # 经 IF-37 取 GJ-36 公共底座程序
 from 子代理共用 import subagent_closeout  # noqa: E402
@@ -94,6 +94,9 @@ def main() -> int:
     data = read_payload()
     if not data:
         return 0
+    _eb = event_branch(data, '子代理收工')
+    if _eb is not None:
+        return _eb
 
     tp = Path(str(data.get("agent_transcript_path") or ""))
     prompt = find_prompt(tp) if tp.is_file() else ""

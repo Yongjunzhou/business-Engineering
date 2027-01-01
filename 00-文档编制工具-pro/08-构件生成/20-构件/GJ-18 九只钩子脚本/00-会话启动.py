@@ -16,7 +16,7 @@ for _d in ("GJ-36 公共底座程序",):
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-from _钩子共用 import active_state, marker_state, read_payload  # noqa: E402
+from _钩子共用 import event_branch, active_state, marker_state, read_payload  # noqa: E402
 from 脚本底座 import exempted  # noqa: E402
 
 
@@ -30,6 +30,9 @@ def task_root_of(cwd: Path) -> Path | None:
 
 def main() -> int:
     data = read_payload()
+    _eb = event_branch(data, '会话启动')
+    if _eb is not None:
+        return _eb
     cwd = Path(data.get("cwd") or ".").resolve()
     sid = str(data.get("session_id") or "").strip()
 

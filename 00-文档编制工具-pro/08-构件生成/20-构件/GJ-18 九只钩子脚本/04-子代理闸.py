@@ -24,8 +24,7 @@ for _d in ("GJ-36 公共底座程序", "GJ-17 独立审查子代理提示与规�
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 from _钩子共用 import (  # noqa: E402
-    active_state, deny_pre_tool as deny, is_under, read_payload,
-)
+    active_state, deny_pre_tool as deny, is_under, read_payload, event_branch)
 from 脚本底座 import ROOT, parse_prompt_header  # noqa: E402
 import 公共底座  # noqa: E402  # 经 IF-37 取 GJ-36 公共底座程序
 import 规则集视图  # noqa: E402
@@ -400,6 +399,9 @@ def main() -> int:
     data = read_payload()
     if not data:
         return 0
+    _eb = event_branch(data, '子代理闸')
+    if _eb is not None:
+        return _eb
     if data.get("tool_name") not in ("Agent", "Task"):
         return 0
     prompt = str((data.get("tool_input") or {}).get("prompt", ""))

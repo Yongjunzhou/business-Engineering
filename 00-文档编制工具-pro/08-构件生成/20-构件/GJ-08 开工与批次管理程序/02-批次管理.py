@@ -12,11 +12,22 @@ import sys
 from pathlib import Path
 
 _SIB = Path(__file__).resolve().parents[1]
-for _d in ("GJ-36 公共底座程序",):
+for _d in ("GJ-36 公共底座程序", "GJ-39 统一命令入口程序"):
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 from 命令分发 import run_command  # noqa: E402
 
+
+def _影子封装(argv: list[str], rc: int) -> int:
+    """批一接点：批零产出件 01 对照表内子命令经新核命令入口追加影子事件（DOC_TOOL_SHADOW=1 启用）。"""
+    try:
+        from 薄封装 import 批一封装
+        return 批一封装(argv, rc)
+    except Exception:
+        return rc
+
+
 if __name__ == "__main__":
-    sys.exit(run_command("批次管理", Path(__file__).resolve().parents[3]))
+    _rc = run_command("批次管理", Path(__file__).resolve().parents[3])
+    sys.exit(_影子封装(list(sys.argv[1:]), _rc))

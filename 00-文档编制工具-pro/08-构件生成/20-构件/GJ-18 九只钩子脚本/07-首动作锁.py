@@ -17,7 +17,7 @@ for _d in ("GJ-36 公共底座程序", "GJ-07 步骤卡与提示渲染件"):
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-from _钩子共用 import active_state, deny_pre_tool as deny, read_payload  # noqa: E402
+from _钩子共用 import event_branch, active_state, deny_pre_tool as deny, read_payload  # noqa: E402
 from 脚本底座 import ROOT  # noqa: E402
 from 路径登记 import path_of  # noqa: E402
 import json  # noqa: E402
@@ -74,6 +74,9 @@ def main() -> int:
     data = read_payload()
     if not data:
         return 0
+    _eb = event_branch(data, '首动作锁')
+    if _eb is not None:
+        return _eb
     tool = str(data.get("tool_name") or "")
     if tool in ("Agent", "Task"):
         return 0

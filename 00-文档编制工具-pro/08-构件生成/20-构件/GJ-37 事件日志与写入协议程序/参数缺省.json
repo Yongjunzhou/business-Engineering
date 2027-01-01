@@ -1,0 +1,31 @@
+{
+  "说明": "批二参数缺省值，取自批零产出件 04 参数表登记；批四并入 GJ-04 前由新核参数读取处取用。",
+  "param.lock_timeout": {
+    "缺省值": 10,
+    "单位": "秒"
+  },
+  "param.lease_duration": {
+    "缺省值": 28800,
+    "单位": "秒"
+  },
+  "param.clock_skew_tolerance": {
+    "缺省值": 300,
+    "单位": "秒"
+  },
+  "param.archive_segment_threshold": {
+    "事件数": 500,
+    "字节": 1048576
+  },
+  "param.confirm_decision_deadline": {
+    "缺省值": 7,
+    "单位": "天"
+  },
+  "param.nonce_ttl": {
+    "缺省值": 24,
+    "单位": "小时"
+  },
+  "param.circuit_breaker_threshold": {
+    "缺省值": 3,
+    "单位": "次"
+  }
+}

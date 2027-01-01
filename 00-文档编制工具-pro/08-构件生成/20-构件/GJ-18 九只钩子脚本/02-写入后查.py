@@ -20,8 +20,7 @@ for _d in ("GJ-36 公共底座程序", "GJ-16 机械检查命令与检查引擎"
         sys.path.insert(0, str(_p))
 from _钩子共用 import (  # noqa: E402
     active_state, is_under, owner_session, pop_prewrite,
-    read_payload, state_at,
-)
+    read_payload, state_at, event_branch)
 from 脚本底座 import Ledger, sha8  # noqa: E402
 import 公共底座  # noqa: E402  # 经 IF-37 取 GJ-36 公共底座程序
 
@@ -32,6 +31,9 @@ def main() -> int:
     data = read_payload()
     if not data:
         return 0
+    _eb = event_branch(data, '写入后查')
+    if _eb is not None:
+        return _eb
 
     tool = data.get("tool_name", "")
     if tool not in ("Write", "Edit", "NotebookEdit"):

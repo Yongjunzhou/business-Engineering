@@ -67,6 +67,24 @@ def collect_receipts(base: Path) -> list[Path]:
     return hits
 
 
+STRUCTURED_FIELDS = ("角色", "子代理会话编号", "所审版本指纹", "结论", "证据与回执路径", "sha256", "规则版本")
+
+
+def structured_problems(text: str) -> list[str]:
+    """结构化回执七项字段核对：角色、子代理会话编号、所审版本指纹、结论、证据与回执路径、sha256、规则版本。"""
+    fails: list[str] = []
+    for key in STRUCTURED_FIELDS:
+        pat = re.compile(r"^\s*[|\-]?\s*" + re.escape(key) + r"\s*[:：|]\s*(.+?)\s*\|?\s*$", re.M)
+        m = pat.search(text)
+        val = (m.group(1) if m else "").strip()
+        if not val or val in ("|", "空"):
+            fails.append(f"结构化回执缺字段：{key}")
+    m = re.search(r"^\s*[|\-]?\s*角色\s*[:：|]\s*(.+?)\s*\|?\s*$", text, re.M)
+    if m and m.group(1).strip() != "审查子代理":
+        fails.append("结构化回执角色须审查子代理")
+    return fails
+
+
 def _receipt_elements(text: str) -> dict:
     """回执五要素核对：审查范围、路次、发现项、必改项、审查结论与缺项清单。"""
     pr = parse_receipt_text(text)
@@ -365,6 +383,7 @@ def _main_回执核对() -> int:
     ap.add_argument("--require-evidence", action="store_true")
     ap.add_argument("--require-independent", action="store_true")
     ap.add_argument("--allowed-agent-ids", default="")
+    ap.add_argument("--require-structured", action="store_true")
     args = ap.parse_args()
 
     target = Path(args.target)
@@ -417,6 +436,10 @@ def _main_回执核对() -> int:
                 for col in ("编号", "位置", "问题", "处置建议"):
                     if col not in hdr or not get_回执(r, hdr, col):
                         fails.append(f"发现缺字段：{col}")
+        if args.require_structured or "结构化回执" in text:
+            for msg in structured_problems(text):
+                if msg not in fails:
+                    fails.append(msg)
         # 执行单/拆分：沿用拆分单核。
         if args.require_split and find_split_sheet(step, task_root) is None:
             fails.append("要求拆分但缺审查拆分单")

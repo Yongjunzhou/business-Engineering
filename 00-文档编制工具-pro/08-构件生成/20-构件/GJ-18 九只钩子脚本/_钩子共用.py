@@ -153,3 +153,55 @@ def marker_state(anchor=None, session_id: str = ""):
     if session_id:
         return marker_for_session(session_id)
     return None, None
+
+def event_branch(data: dict, hook_name: str):
+    """新核任务根薄适配分支：任务根含事件日志.jsonl 时经 GJ-40 薄适配处理，返回退出码；无事件日志返回 None。"""
+    if not isinstance(data, dict) or not data:
+        return None
+    cands = []
+    inp = data.get("tool_input") or {}
+    if data.get("task_root"):
+        cands.append(str(data.get("task_root")))
+    for k in ("file_path", "notebook_path", "path"):
+        v = inp.get(k)
+        if v:
+            cands.append(str(Path(str(v)).parent))
+    if data.get("cwd"):
+        cands.append(str(data.get("cwd")))
+    root = None
+    for c in cands:
+        try:
+            cur = Path(c).resolve()
+            if cur.is_file():
+                cur = cur.parent
+        except Exception:
+            continue
+        for anc in [cur] + list(cur.parents):
+            try:
+                if (anc / "事件日志.jsonl").is_file():
+                    root = anc
+                    break
+            except OSError:
+                continue
+        if root is not None:
+            break
+    if root is None:
+        return None
+    try:
+        gp = Path(__file__).resolve().parents[1] / "GJ-40 薄钩子适配脚本"
+        if str(gp) not in sys.path:
+            sys.path.insert(0, str(gp))
+        import 钩子适配 as _HJ  # noqa: E402
+        return int(_HJ.dispatch(hook_name, data))
+    except Exception as exc:
+        try:
+            gp = Path(__file__).resolve().parents[1] / "GJ-40 薄钩子适配脚本"
+            if str(gp) not in sys.path:
+                sys.path.insert(0, str(gp))
+            import 钩子适配 as _HJ  # noqa: E402
+            _HJ.record_hook_error(root, hook_name, str(data.get("session_id") or ""),
+                                  type(exc).__name__, str(exc))
+        except Exception:
+            pass
+        return 0
+

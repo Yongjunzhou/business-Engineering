@@ -120,7 +120,7 @@ def _main_确认() -> int:
     ap.add_argument("--kind", default="gate",
                     choices=["gate", "reader", "sampling", "red_card", "after_fact",
                              "exemption", "acceptance", "grade_basis", "delete_merge",
-                             "single_route", "reader_gap"])
+                             "single_route", "reader_gap", "change_package", "import_switch"])
     ap.add_argument("--template", default="")
     ap.add_argument("--answer", default="")
     ap.add_argument("--source", default="用户消息")
@@ -144,6 +144,12 @@ def _main_确认() -> int:
                     help="确认人复查意见；记入确认记录 review_opinion 字段")
     ap.add_argument("--padding-count", type=int, default=0,
                     help="确认人复查凑数处数；记入确认记录 padding_count 字段，默认 0 处")
+    ap.add_argument("--change-package-id", default="", help="变更包编号；--kind change_package 时必填")
+    ap.add_argument("--change-list-fp", default="", help="变更清单指纹；--kind change_package 时必填")
+    ap.add_argument("--carried-list", default="", help="沿用清单摘要；--kind change_package 时记入确认记录")
+    ap.add_argument("--baseline-event", default="", help="基线事件编号；--kind import_switch 时必填")
+    ap.add_argument("--source-root-id", default="", help="来源任务根编号；--kind import_switch 时必填")
+    ap.add_argument("--reconcile-summary", default="", help="对账摘要；--kind import_switch 时记入确认记录")
     args = ap.parse_args()
 
     task_root = Path(args.task_root)
@@ -240,6 +246,8 @@ def _main_确认() -> int:
         "ts": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "review_opinion": args.review_opinion.strip(),
         "padding_count": int(args.padding_count or 0),
+        "签认范围": "本次确认",
+        "专有栏": {},
     }
     if args.template:
         tp = Path(args.template)
@@ -273,6 +281,22 @@ def _main_确认() -> int:
         rec["target"] = f"读者缺口:{step}"
         if not rec.get("note"):
             rec["note"] = f"读者缺口授权（步 {step}）"
+    if args.kind == "change_package":
+        if not args.change_package_id.strip() or not args.change_list_fp.strip():
+            print("变更包签认缺 --change-package-id 或 --change-list-fp")
+            return 2
+        rec["签认范围"] = "本次变更包与沿用清单"
+        rec["专有栏"] = {"变更包编号": args.change_package_id.strip(),
+                     "变更清单指纹": args.change_list_fp.strip(),
+                     "沿用清单": args.carried_list.strip()}
+    if args.kind == "import_switch":
+        if not args.baseline_event.strip() or not args.source_root_id.strip():
+            print("导入切换确认缺 --baseline-event 或 --source-root-id")
+            return 2
+        rec["签认范围"] = "本次导入切换"
+        rec["专有栏"] = {"基线事件编号": args.baseline_event.strip(),
+                     "来源任务根编号": args.source_root_id.strip(),
+                     "对账摘要": args.reconcile_summary.strip()}
     if args.kind == "exemption":
         if not args.exemption_target or not args.exemption_expires:
             print("豁免登记缺 --exemption-target 或 --exemption-expires")
