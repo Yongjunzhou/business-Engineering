@@ -27,5 +27,9 @@
   "param.circuit_breaker_threshold": {
     "缺省值": 3,
     "单位": "次"
+  },
+  "param.anchor_interval": {
+    "缺省值": 50,
+    "单位": "条事件"
   }
 }

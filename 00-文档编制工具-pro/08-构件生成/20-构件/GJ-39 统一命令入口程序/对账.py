@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""对账命令（GJ-39 只读命令第三条）批一口径：事件投影与旧状态文件各自归一化为规范化语义状态后逐项比对。
+"""对账命令（GJ-39 只读命令第三条）：批一影子对账维度与批三受保护区重算合在一处。
 
-归一化规则按批一拟案 §3.6：字段顺序与空白不参与比较；时刻统一换算；路径统一 POSIX 与 NFC；
-旧台账 16 位哈希链与事件哈希链不入语义比较；指纹按原值与 fp_ver 比较；集合按主键排序。
-两条路都有承载的维度逐项比对出差异清单；旧路无承载且新核有值的维度列单路项不判差异。
-证据区与受管文件漂移对账属批三。
+归一化规则按批一拟案 §3.6：字段顺序与空白不参与比较；时刻按基线导入事件所记来源时区统一换算；
+路径统一 POSIX 与 NFC；旧台账 16 位哈希链与事件哈希链不入语义比较；指纹按原值与 fp_ver 比较；
+集合按主键排序。两条路都有承载的维度逐项比对出差异清单；旧路无承载且新核有值的维度列单路项不判差异。
+批三按拟案 §3.5 扩入受管文件、代理证据区与受保护写入区证据重算，由 GJ-41 漂移.reconcile_all 供数。
+对账只读，不写事件、不改文件。
 """
 
 from __future__ import annotations
@@ -30,16 +31,35 @@ DIMENSIONS = ("任务态", "占用态与占用", "步骤相位", "门禁项", "�
               "读据记录", "确认与停点记录", "依赖登记", "发布登记")
 
 
-def _norm_time(s) -> str:
+def _norm_time(s, tz: str = TZ) -> str:
     if not s:
         return ""
     t = str(s).strip()
     if "T" in t:
         return t
     try:
-        return legacy_time_to_iso(t, TZ)
+        return legacy_time_to_iso(t, tz or TZ)
     except ValueError:
         return t
+
+
+def _norm_time_tz(s, tz: str = TZ) -> str:
+    return _norm_time(s, tz)
+
+
+def _source_tz(events: list[dict]) -> str:
+    for ev in events:
+        if ev.get("type") == "基线导入":
+            pl = ev.get("payload") or {}
+            tz = str(pl.get("来源时区", "") or "").strip()
+            if not tz:
+                for item in pl.get("来源明细") or []:
+                    if isinstance(item, dict) and item.get("来源时区"):
+                        tz = str(item["来源时区"]).strip()
+                        break
+            if tz:
+                return tz
+    return TZ
 
 
 def _sort_key(x) -> str:
@@ -114,7 +134,7 @@ def _read_jsonl(p: Path) -> list[dict]:
     return out
 
 
-def legacy_semantic(root: str | Path) -> tuple[dict, dict]:
+def legacy_semantic(root: str | Path, tz: str = TZ) -> tuple[dict, dict]:
     root = Path(root)
     batch = load_json(root / "批次状态.json", {}) or {}
     ws = load_json(root / "工作项状态.json", {}) or {}
@@ -194,10 +214,10 @@ def legacy_semantic(root: str | Path) -> tuple[dict, dict]:
                          for r in evidence_ledger if r.get("event") == "read"])
     confirm_rows = _sorted(
         [{"类型": str(r.get("event", "")), "确认人编号": str(r.get("confirmer", "")),
-          "答复": str(r.get("answer", "")), "确认时刻": _norm_time(r.get("ts", ""))}
+          "答复": str(r.get("answer", "")), "确认时刻": _norm_time_tz(r.get("ts", ""), tz)}
          for r in confirm_ledger]
         + [{"类型": str(r.get("event", "")), "确认人编号": str(r.get("confirmer", "")),
-            "答复": str(r.get("answer", "")), "确认时刻": _norm_time(r.get("ts", ""))}
+            "答复": str(r.get("answer", "")), "确认时刻": _norm_time_tz(r.get("ts", ""), tz)}
            for r in stop_ledger if r.get("confirmer") is not None])
     dep_rows = _sorted([r for r in dep_ledger])
     pub_rows = _sorted([{"版本号": str(r.get("版本号", "")), "包哈希": str(r.get("发布包哈希", "")),
@@ -230,6 +250,19 @@ def _empty_new(dim: str, val) -> bool:
     return not val
 
 
+def _carried_fields(dim: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """按旧台账承载字段归一：返回 (比对列, 旧路不承载列)。"""
+    if dim == "审查轮次表":
+        return ("步", "类别", "序号", "结论"), ("周期", "必改项数")
+    if dim == "版本状态表":
+        return ("产出编号", "版本号", "内容指纹"), ("状态", "fp_ver")
+    return (), ()
+
+
+def _project_rows(rows: list, keep: tuple[str, ...]) -> list[dict]:
+    return _sorted([{k: r.get(k) for k in keep} for r in rows])
+
+
 def 对账执行(root: str | Path, now: str | None = None) -> dict:
     root = Path(root)
     events, tail = read_valid(root)
@@ -237,7 +270,8 @@ def 对账执行(root: str | Path, now: str | None = None) -> dict:
     rule = _extract_rule_snapshot(events)
     state = project(events, task_root_id=trid, rule_version=str((rule or {}).get("规则表版本", "")), 规则表=rule)
     new_sem = event_semantic(state)
-    old_sem, carriers = legacy_semantic(root)
+    tz = _source_tz(events)
+    old_sem, carriers = legacy_semantic(root, tz=tz)
     diffs = []
     compared = []
     single = []
@@ -250,20 +284,52 @@ def 对账执行(root: str | Path, now: str | None = None) -> dict:
             single.append({"维度": dim, "事件路径值": new_sem[dim], "说明": "旧路无承载，列单路项不判差异"})
             continue
         compared.append(dim)
-        a = canonical_text(new_sem[dim])
-        b = canonical_text(old_sem[dim])
+        keep, dropped = _carried_fields(dim)
+        a_rows, b_rows = new_sem[dim], old_sem[dim]
+        if keep:
+            for col in dropped:
+                vals = [r.get(col) for r in a_rows if r.get(col) not in (None, "", 0)]
+                if vals:
+                    single.append({"维度": "%s.%s" % (dim, col), "事件路径值": vals,
+                                   "说明": "旧台账缺承载列，列单路项不判差异"})
+            a_rows = _project_rows(a_rows, keep)
+            b_rows = _project_rows(b_rows, keep)
+        a = canonical_text(a_rows)
+        b = canonical_text(b_rows)
         if a != b:
             idx += 1
-            diffs.append({"差异编号": "D-%04d" % idx, "维度": dim,
-                          "对象编号": dim, "事件路径值": new_sem[dim], "旧路径值": old_sem[dim],
+            diffs.append({"差异编号": "D-%04d" % idx, "区域": "影子对账", "维度": dim,
+                          "对象编号": dim, "事件路径值": a_rows, "旧路径值": b_rows,
                           "定位": "事件投影 seq=%s / 旧状态文件" % (state.get("最后事件序号", 0)),
                           "差异型": "语义不等"})
+    # 批三：受管文件、代理证据区与受保护写入区重算
+    reserve = {"受管文件": {"核对项数": 0, "差异条数": 0},
+               "代理证据区": {"核对项数": 0, "差异条数": 0},
+               "受保护写入区": {"核对项数": 0, "差异条数": 0}}
+    try:
+        if str(_HERE.parent / "GJ-41 受保护区程序") not in sys.path:
+            sys.path.insert(0, str(_HERE.parent / "GJ-41 受保护区程序"))
+        from 漂移 import reconcile_all
+        rec = reconcile_all(root, events)
+        reserve = {"受管文件": rec["受管文件"], "代理证据区": rec["代理证据区"],
+                   "受保护写入区": rec["受保护写入区"]}
+        for d in rec["差异清单"]:
+            idx += 1
+            item = dict(d)
+            item["差异编号"] = "D-%04d" % idx
+            diffs.append(item)
+    except Exception as exc:  # 受保护区模块缺失或异常按停下报错处置
+        raise 停下报错("规则缺失", "受保护区对账模块异常：%s" % exc)
     return {
         "命令": "对账",
         "差异条数": len(diffs),
         "差异清单": diffs,
         "比对维度": compared,
         "单路项": single,
+        "受管文件对账": reserve["受管文件"],
+        "证据区对账": reserve["代理证据区"],
+        "受保护写入区对账": reserve["受保护写入区"],
+        "来源时区": tz,
         "事件数": len(events),
         "头序号": state.get("最后事件序号", 0),
         "头哈希": state.get("头哈希", ""),

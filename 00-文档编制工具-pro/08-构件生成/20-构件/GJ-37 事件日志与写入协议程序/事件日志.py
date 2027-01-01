@@ -453,7 +453,7 @@ def verify_chain(root: str | Path, params: dict | None = None, anchor_check: boo
         "事件数": 0,
         "头序号": 0,
         "头哈希": "",
-        "锚点比对": {"结论": "锚点缺失", "子码": ["锚点缺失"], "说明": "批一未建锚点，只读报告"},
+        "锚点比对": {"结论": "", "子码": []},
         "结论": "通过",
         "原因码": "",
         "诊断": [],
@@ -489,10 +489,24 @@ def verify_chain(root: str | Path, params: dict | None = None, anchor_check: boo
     if marker_path(root).is_file():
         out["修复标记"] = "存在"
     if anchor_check:
-        # 批一：无锚点记录，只读报告三子码之一「锚点缺失」
-        out["锚点比对"] = {"结论": "锚点缺失", "子码": ["锚点缺失"], "说明": "批一未建锚点，只读报告"}
-        if out["结论"] == "通过":
-            out["结论"] = "发现异常"
+        if bad is not None:
+            out["锚点比对"] = {"结论": "未比对", "子码": [], "说明": "哈希链不通过，锚点不改写只报告"}
+        else:
+            try:
+                if str(_SIB / "GJ-41 受保护区程序") not in sys.path:
+                    sys.path.insert(0, str(_SIB / "GJ-41 受保护区程序"))
+                from 锚点 import check_anchors
+                ac = check_anchors(root, events, out["头序号"], out["头哈希"])
+            except Exception as exc:  # 锚点读取异常只读报告，不写事件
+                ac = {"结论": "发现异常", "子码": ["锚点缺失"], "诊断": ["锚点读取失败：%s" % exc],
+                      "锚点数": 0, "最新锚点序号": 0, "头序号": out["头序号"], "外部可达": False,
+                      "外部位置": ""}
+            out["锚点比对"] = ac
+            if ac.get("子码"):
+                out["结论"] = "发现异常" if out["结论"] == "通过" else out["结论"]
+                out["原因码"] = out.get("原因码") or "；".join(ac["子码"])
+                out["诊断"] = list(out.get("诊断") or []) + list(ac.get("诊断") or [])
+                out["告警"] = list(ac["子码"])
     return out
 
 

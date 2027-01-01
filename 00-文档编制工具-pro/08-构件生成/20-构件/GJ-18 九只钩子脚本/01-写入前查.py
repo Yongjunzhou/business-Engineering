@@ -611,6 +611,18 @@ def main() -> int:
     data = read_payload()
     if not data:
         return 0
+    if data.get("tool_name") == "Bash":
+        cmd = str((data.get("tool_input") or {}).get("command", ""))
+        cwd = Path(data.get("cwd") or os.getcwd()).resolve()
+        tg = []
+        for t in bash_targets(cmd):
+            if is_null_sink(t):
+                continue
+            tg.append(str((Path(t) if Path(t).is_absolute() else cwd / t).resolve()))
+        if re.search(r"open\s*\([^)]*['\"][wax]", cmd) or "受保护区" in cmd:
+            for m in re.finditer(r"['\"]([^'\"]*受保护区[^'\"]*)['\"]", cmd):
+                tg.append(str((cwd / m.group(1)).resolve()))
+        data["_bash_write_targets"] = tg
     _eb = event_branch(data, '写入前查')
     if _eb is not None:
         return _eb

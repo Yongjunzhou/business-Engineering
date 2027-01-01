@@ -20,7 +20,8 @@ from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
 _SIB = _HERE.parent
-for _d in ("GJ-36 公共底座程序", "GJ-37 事件日志与写入协议程序", "GJ-38 状态投影与派生视图程序"):
+for _d in ("GJ-36 公共底座程序", "GJ-37 事件日志与写入协议程序", "GJ-38 状态投影与派生视图程序",
+           "GJ-41 受保护区程序"):
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
@@ -34,6 +35,8 @@ from 事件日志 import (  # noqa: E402
 from 状态投影 import project, 投影错误  # noqa: E402
 from 派生视图 import rebuild_views, 任务状态简报  # noqa: E402
 import 规则表 as 规则表模块  # noqa: E402
+import 证据摘要 as 证据摘要模块  # noqa: E402
+import 锚点 as 锚点模块  # noqa: E402
 
 MATRIX_FILE = _HERE / "命令矩阵.json"
 CODES_FILE = _HERE / "原因码表.json"
@@ -301,7 +304,8 @@ def _read_only(root: Path, command: str, args: dict, 角色: str, 会话: str, n
         return _out(结论="成功", 前=int(state.get("最后事件序号", 0)), 后=int(state.get("最后事件序号", 0)),
                     原因码="尾行不完整待修复" if tail.get("修复需要") else "",
                     结果={"状态简报": brief, "阻塞项清单": brief["阻塞项"], "超期项": brief["超期项"],
-                          "拦截计数": _counts, "熔断轮次": _rounds})
+                          "拦截计数": _counts, "熔断轮次": _rounds,
+                          "规则表版本": str(state.get("规则表版本", "") or "")})
     if command == "对账":
         try:
             from 对账 import 对账执行
@@ -436,6 +440,10 @@ def _blocked_code(ctx: dict, command: str, spec: dict) -> str | None:
         if gt == "待裁定":
             cat = item.get("类别")
             if cat == "拦一条命令" and item.get("被拦命令") == command:
+                req_path = str(args.get("路径") or args.get("文件路径") or "")
+                it_path = str(item.get("路径") or "")
+                if command == "覆盖" and req_path and it_path and req_path != it_path:
+                    continue
                 return "待裁定未闭"
             if cat == "例外放行一道门" and command == "过步":
                 return "待裁定未闭"
@@ -444,6 +452,10 @@ def _blocked_code(ctx: dict, command: str, spec: dict) -> str | None:
             if src == "熔断" and spec.get("改写命令"):
                 return "门禁项未闭合"
             if src == "漂移" and command in ("覆盖", "还原", "提交", "发布", "过步", "关闭"):
+                req_path = str(args.get("路径") or args.get("文件路径") or "")
+                blk_path = str(item.get("路径") or "")
+                if req_path and blk_path and req_path != blk_path:
+                    continue
                 tid = str(args.get("待裁定编号") or "")
                 if command == "还原" and tid:
                     pr = _find_item(state, tid)
@@ -486,7 +498,7 @@ def _state_allows(command: str, spec: dict, state: dict) -> bool:
     if ts == "已取消":
         return False
     if ts == "已关闭":
-        return command in ("重开任务", "变更确认人", "更正")
+        return command in ("重开任务", "变更确认人", "更正", "签发确认卡")
     if ts == "已暂停":
         if command in ("恢复", "占用", "接管") or spec.get("受保护通道"):
             return True
@@ -1170,6 +1182,47 @@ def _h_登记熔断(ctx):
     return _ok(events, 待裁定编号=pr_id)
 
 
+def _registered_evidence_fp(events: list[dict], path: str) -> str:
+    p = str(path or "").replace("\\", "/")
+    for ev in events:
+        pl = ev.get("payload") or {}
+        et = ev.get("type")
+        if et == "审查回执":
+            pr = pl.get("回执路径与sha256") or pl.get("证据与回执路径")
+            if isinstance(pr, (list, tuple)) and len(pr) >= 2 and str(pr[0]).replace("\\", "/") == p:
+                return str(pr[1])
+        elif et == "版本快照" and str(pl.get("快照路径", "")).replace("\\", "/") == p:
+            return str(pl.get("sha256", ""))
+        elif et == "修复" and str(pl.get("留存位置", "")).replace("\\", "/") == p:
+            return str(pl.get("被截断尾行摘要", ""))
+        elif et == "读据事件" and str(pl.get("证据路径", "")).replace("\\", "/") == p:
+            return str(pl.get("证据sha256", ""))
+        elif et == "五查登记" and str(pl.get("证据路径", "")).replace("\\", "/") == p:
+            return str(pl.get("证据sha256", ""))
+        elif et == "基线导入":
+            for item in pl.get("来源明细") or []:
+                if not isinstance(item, dict):
+                    continue
+                sha = str(item.get("导入时快照 sha256") or item.get("导入时快照sha256") or "")
+                if str(item.get("导入时快照路径", "")).replace("\\", "/") == p:
+                    return sha
+                rel = str(item.get("来源文件路径", "") or "")
+                if rel.endswith(".jsonl") and "/" not in rel and \
+                        p == "受保护区/代理证据区/导入旧台账复制/%s" % rel:
+                    return sha
+        elif et == "发布":
+            fp_obj = pl.get("文件路径与指纹") or {}
+            fp = str(fp_obj.get("指纹", "") if isinstance(fp_obj, dict) else "")
+            ver = str(pl.get("版本号", "") or "")
+            if p.startswith("受保护区/受保护写入区/发布回执/"):
+                if p.endswith("发布回执-%s.json" % ver):
+                    return fp
+            if p.startswith("受保护区/受保护写入区/发布快照/"):
+                if p.rsplit("/", 1)[-1].startswith("发布快照-%s" % ver):
+                    return fp
+    return ""
+
+
 def _h_登记漂移(ctx):
     state = ctx["state"]
     args = ctx["args"]
@@ -1178,23 +1231,51 @@ def _h_登记漂移(ctx):
     path = str(args.get("文件路径", "") or "")
     cur_fp = str(args.get("现行指纹", "") or "")
     reg_fp = str(args.get("登记指纹", "") or "")
-    if not path or not cur_fp:
-        return _reject("状态组合非法", "缺文件路径或现行指纹")
-    v = _latest_version(state, 路径=path)
-    registered = str((v or {}).get("内容指纹", "") or reg_fp)
-    if v is not None and str(v.get("内容指纹")) == cur_fp:
-        return _reject("状态组合非法", "现行指纹与登记一致，无漂移")
+    if not path:
+        return _reject("状态组合非法", "缺文件路径")
+    area = str(args.get("区域", "") or "")
+    if not area:
+        if path.startswith("受保护区/受保护写入区/"):
+            area = "受保护写入区"
+        elif path.startswith("受保护区/代理证据区/"):
+            area = "代理证据区"
+        else:
+            area = "受管文件"
+    if area not in ("受管文件", "代理证据区", "受保护写入区"):
+        return _reject("状态组合非法", "区域取受管文件、代理证据区或受保护写入区")
+    if not cur_fp:
+        pp = _resolve_path(ctx["root"], path)
+        if pp.is_file():
+            cur_fp = file_fp_v1(pp)
+    if not cur_fp:
+        return _reject("状态组合非法", "缺现行指纹")
+    source = str(args.get("判定来源", "") or "主笔核对")
+    if not source:
+        source = "主笔核对"
+    registered = reg_fp
+    if area == "受管文件":
+        v = _latest_version(state, 路径=path)
+        registered = str((v or {}).get("内容指纹", "") or reg_fp)
+        if v is not None and str(v.get("内容指纹")) == cur_fp:
+            return _reject("状态组合非法", "现行指纹与登记一致，无漂移")
+    else:
+        registered = reg_fp or _registered_evidence_fp(ctx["events"], path)
+        if not registered:
+            return _reject("状态组合非法", "证据区文件没有事件登记摘要")
+        if registered == cur_fp:
+            return _reject("状态组合非法", "现行指纹与登记一致，无漂移")
     pr_id = _next_item_id(state, "PR")
     bl_id = _next_item_id(state, "BL")
     src = "%s-E%d" % (ctx["trid"], ctx["M"] + 1)
     events = [
         _ev("漂移", {"文件路径": path, "登记指纹": registered, "现行指纹": cur_fp,
-                    "判定来源": str(args.get("判定来源", "钩子或主笔核对")), "待裁定项编号": pr_id}),
+                    "判定来源": source, "待裁定项编号": pr_id, "区域": area}),
         _gate_event(pr_id, "待裁定", src, _confirmer_id(state), ["覆盖"], _deadline(ctx["now"]),
                     类别="拦一条命令", 被拦命令="覆盖", 原因码="内容漂移", 所审指纹=cur_fp,
-                    恢复方式="结论为准后带待裁定编号覆盖重登；驳回后还原文件"),
+                    恢复方式="结论为准后带待裁定编号覆盖重登；驳回后还原文件", 区域=area, 路径=path),
         _gate_event(bl_id, "阻断", src, _confirmer_id(state), ["覆盖", "还原", "提交", "发布", "过步", "关闭"],
-                    _deadline(ctx["now"]), 来源="漂移", 关联待裁定编号=pr_id, 路径=path, 原因码="内容漂移"),
+                    _deadline(ctx["now"]), 来源="漂移", 关联待裁定编号=pr_id, 路径=path,
+                    原因码="内容漂移", 区域=area),
     ]
     return _ok(events, 待裁定编号=pr_id)
 
@@ -1219,7 +1300,8 @@ def _h_写入登记(ctx):
                                   "判定来源": "写入后查", "待裁定项编号": pr_id}))
         events.append(_gate_event(pr_id, "待裁定", src, _confirmer_id(state), ["覆盖"], _deadline(ctx["now"]),
                                   类别="拦一条命令", 被拦命令="覆盖", 原因码="内容漂移",
-                                  所审指纹=payload["写后指纹"], 恢复方式="准后带待裁定编号重登；驳回后还原"))
+                                  所审指纹=payload["写后指纹"], 恢复方式="准后带待裁定编号重登；驳回后还原",
+                                  路径=payload["文件路径"]))
         events.append(_gate_event(bl_id, "阻断", src, _confirmer_id(state),
                                   ["覆盖", "还原", "提交", "发布", "过步", "关闭"], _deadline(ctx["now"]),
                                   来源="漂移", 关联待裁定编号=pr_id, 路径=payload["文件路径"], 原因码="内容漂移"))
@@ -1246,6 +1328,15 @@ def _h_登记读据(ctx):
     step = str(wi.get("当前步", "1"))
     payload = {"read_id": read_id, "文件路径": fpath, "行段": str(args.get("行段", "全文")),
                "引句指纹": str(args.get("引句指纹", "")), "指纹规则版本": 1, "步号": step}
+    orig = str(args.get("原件路径", "") or args.get("读据快照", "") or "")
+    if orig:
+        op = _resolve_path(ctx["root"], orig)
+        if op.is_file():
+            try:
+                ref = 证据摘要模块.write_evidence(ctx["root"], "读据快照", op.name, source=op)
+                payload.update({"证据路径": ref["路径"], "证据sha256": ref["sha256"]})
+            except Exception:
+                pass
     events = [_ev("读据事件", payload, step=step)]
     need = list(wi.get("必读清单") or [])
     if need:
@@ -1288,11 +1379,16 @@ def _snapshot_copy(root: Path, doc_id: str, ver, src_path: str) -> dict | None:
     pp = _resolve_path(root, src_path) if src_path else None
     if pp is None or not pp.is_file():
         return None
-    rel = "%s/%s-v%s.md" % (SNAP_DIR_REL, doc_id.replace("/", "_"), ver)
-    dest = root / rel
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(pp, dest)
-    return {"快照路径": rel, "sha256": sha256_hex(dest.read_bytes())}
+    name = "%s-v%s.md" % (doc_id.replace("/", "_"), ver)
+    try:
+        ref = 证据摘要模块.write_evidence(root, "版本快照", name, source=pp)
+        return {"快照路径": ref["路径"], "sha256": ref["sha256"]}
+    except Exception:
+        rel = "%s/%s-v%s.md" % (SNAP_DIR_REL, doc_id.replace("/", "_"), ver)
+        dest = root / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(pp, dest)
+        return {"快照路径": rel, "sha256": sha256_hex(dest.read_bytes())}
 
 
 def _h_覆盖(ctx):
@@ -1430,8 +1526,18 @@ def _h_五查登记(ctx):
     latest = _latest_version(state)
     if latest is not None and fp and str(latest.get("内容指纹")) != fp:
         return _reject("版本指纹不符")
-    return _ok([_ev("五查登记", {"产出指纹": fp, "指纹规则版本": int(args.get("指纹规则版本", 1) or 1),
-                                "检查项读数": args.get("检查项读数", ""), "结论": str(args.get("结论", "通过"))})])
+    payload = {"产出指纹": fp, "指纹规则版本": int(args.get("指纹规则版本", 1) or 1),
+               "检查项读数": args.get("检查项读数", ""), "结论": str(args.get("结论", "通过"))}
+    orig = str(args.get("证据原件", "") or args.get("检查证据路径", "") or "")
+    if orig:
+        op = _resolve_path(ctx["root"], orig)
+        if op.is_file():
+            try:
+                ref = 证据摘要模块.write_evidence(ctx["root"], "检查证据", op.name, source=op)
+                payload.update({"证据路径": ref["路径"], "证据sha256": ref["sha256"]})
+            except Exception:
+                pass
+    return _ok([_ev("五查登记", payload)])
 
 
 def _submit_guard(ctx, command: str):
@@ -1521,6 +1627,10 @@ def _h_发布(ctx):
         tmp.write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
         dest = tmp.with_name("发布回执-%s.json" % ver)
         os.replace(tmp, dest)
+        src_p = _resolve_path(ctx["root"], path) if path else None
+        if src_p is not None and src_p.is_file():
+            suffix = src_p.suffix or ".bin"
+            证据摘要模块.write_evidence(ctx["root"], "发布快照", "发布快照-%s%s" % (ver, suffix), source=src_p)
         return None
 
     events = [_ev("发布", payload)]
@@ -1559,6 +1669,17 @@ def _h_审查回执登记(ctx):
     sha = str(args.get("sha256", "") or "")
     if not path or not sha:
         return _reject("状态组合非法", "缺证据与回执路径或 sha256")
+    ev_path, ev_sha = path, sha
+    root = ctx["root"]
+    try:
+        rp = _resolve_path(root, path)
+        if path.startswith("受保护区/代理证据区/审查回执/") and rp.is_file():
+            ev_sha = 证据摘要模块.digest_of_file(rp)
+        elif rp.is_file() and not path.startswith("受保护区/"):
+            ref = 证据摘要模块.write_evidence(root, "审查回执", rp.name, source=rp)
+            ev_path, ev_sha = ref["路径"], ref["sha256"]
+    except Exception:
+        pass
     cls = str(args.get("类别", "") or "")
     step = str(args.get("步号") or args.get("阶段") or wi.get("当前步", ""))
     rule = ctx.get("rule") or {}
@@ -1596,9 +1717,9 @@ def _h_审查回执登记(ctx):
     rule_ver = str(args.get("规则版本") or state.get("规则表版本", "") or "")
     payload = {"阶段": step, "步号": step, "类别": cls, "轮次序号": seq, "轮次周期": cycle,
                "路次": route, "结论": concl, "必改项数": must,
-               "回执路径与sha256": [path, sha], "所审版本指纹": fp, "规则版本": rule_ver,
-               "角色": role_decl, "子代理会话编号": str(sess), "证据与回执路径": [path, sha],
-               "sha256": sha}
+               "回执路径与sha256": [ev_path, ev_sha], "所审版本指纹": fp, "规则版本": rule_ver,
+               "角色": role_decl, "子代理会话编号": str(sess), "证据与回执路径": [ev_path, ev_sha],
+               "sha256": ev_sha}
     events = [_ev("审查回执", payload, step=step)]
     bad = (concl != "合格" or must > 0)
     if bad and seq == upper:
@@ -2354,6 +2475,21 @@ def 执行(root: str | Path, command: str, 参数: dict | None = None, *, 角色
             events_to_write = list(outcome.get("events") or [])
             intent = outcome.get("intent")
             side = outcome.get("side")
+            anchor_extra = {}
+            anchor_alerts = []
+            if command in PROTECTED_ANCHOR_COMMANDS:
+                try:
+                    latest = 锚点模块.latest_anchor(root)
+                    _rv = _rule_version_of(state, rule)
+                    _wr = _anchor_writer_for(command)
+                    if latest is None:
+                        rec = 锚点模块.write_anchor(root, trid, M, head_hash, _rv, ENGINE_VERSION, _wr, now)
+                        anchor_extra["初始锚点"] = {"锚点序号": rec["锚点序号"], "写入方": _wr}
+                    elif M > int(latest.get("锚点序号", 0) or 0):
+                        rec = 锚点模块.write_anchor(root, trid, M, head_hash, _rv, ENGINE_VERSION, _wr, now)
+                        anchor_extra["待写锚点补写"] = {"锚点序号": rec["锚点序号"], "写入方": _wr}
+                except Exception as exc:
+                    anchor_alerts.append("写锚点失败：%s；已落事件不撤销，提示确认人补写锚点" % exc)
             seq = M + 1
             prev = head_hash
             written = []
@@ -2397,6 +2533,30 @@ def 执行(root: str | Path, command: str, 参数: dict | None = None, *, 角色
                 extra["待裁定编号"] = outcome["待裁定编号"]
             if outcome.get("规则表"):
                 extra["规则表"] = outcome["规则表"]
+            if command in PROTECTED_ANCHOR_COMMANDS and written:
+                try:
+                    rec = 锚点模块.write_anchor(root, trid, seq - 1, prev, _rule_version_of(state, rule),
+                                               ENGINE_VERSION, _anchor_writer_for(command), now)
+                    anchor_extra["同次追写锚点"] = {"锚点序号": rec["锚点序号"],
+                                                "写入方": _anchor_writer_for(command)}
+                except Exception as exc:
+                    anchor_alerts.append("写锚点失败：%s；已落事件不撤销，提示确认人补写锚点" % exc)
+            if anchor_extra:
+                extra["锚点"] = anchor_extra
+            if anchor_alerts:
+                extra["锚点告警"] = anchor_alerts
+            try:
+                _pend = 锚点模块.derive_pending(root, seq - 1)
+                extra["锚点状态"] = {"待写": bool(_pend["待写锚点"]), "最新锚点序号": _pend["最新锚点序号"],
+                                   "头序号": _pend["头序号"]}
+            except Exception:
+                pass
+            if command == "导入":
+                try:
+                    _evs_now, _t_now = read_valid(root)
+                    extra["导入后对账"] = 证据摘要模块.import_post_reconcile(root, _evs_now)
+                except Exception as exc:
+                    extra["导入后对账"] = {"差异条数": -1, "说明": str(exc)}
             elapsed = round(time.time() - started, 4)
             return _out(cid, M, seq - 1, "成功", "", 结果={"事件": [w["evt_id"] for w in written],
                                                          "事件类型": [w["type"] for w in written],
@@ -2412,6 +2572,18 @@ def 执行(root: str | Path, command: str, 参数: dict | None = None, *, 角色
 def _step_of(state: dict) -> str:
     wi = state.get("工作项") or {}
     return str(wi.get("当前步", "") or "")
+
+
+ANCHOR_WRITER = {"签发确认卡": "确认通道", "发布": "发布代理"}
+PROTECTED_ANCHOR_COMMANDS = PROTECTED_COMMANDS + ("发布",)
+
+
+def _anchor_writer_for(command: str) -> str:
+    return ANCHOR_WRITER.get(command, "确认人")
+
+
+def _rule_version_of(state: dict, rule: dict | None) -> str:
+    return str((rule or {}).get("规则表版本", "") or state.get("规则表版本", "") or "")
 
 
 def _archive(root: Path, now: str) -> None:

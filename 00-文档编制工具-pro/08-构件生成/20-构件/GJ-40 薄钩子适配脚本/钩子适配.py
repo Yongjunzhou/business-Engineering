@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import json
+import re
 import secrets
 import sys
 import time
@@ -19,13 +20,14 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 _COMP = _HERE.parent
 for _d in ("GJ-36 公共底座程序", "GJ-37 事件日志与写入协议程序", "GJ-38 状态投影与派生视图程序",
-           "GJ-39 统一命令入口程序"):
+           "GJ-39 统一命令入口程序", "GJ-41 受保护区程序"):
     _p = _COMP / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 import 命令入口 as E  # noqa: E402
 from 事件核公共 import file_fp_v1  # noqa: E402
 from 事件日志 import load_params  # noqa: E402
+import 受保护区 as 受保护区模块  # noqa: E402
 
 TZ8 = timezone(timedelta(hours=8))
 MAPPING_FILE = _HERE / "钩子映射.json"
@@ -139,10 +141,76 @@ def read_brief(root: Path) -> tuple[dict, dict]:
 
 
 def _is_blocked(brief: dict) -> bool:
+    if brief.get("任务态") == "已阻塞":
+        return True
     for x in brief.get("阻塞项") or []:
-        if isinstance(x, dict) and (x.get("门禁类型") == "阻断" or x.get("类别") == "熔断后允许停"):
+        if not isinstance(x, dict):
+            continue
+        if x.get("来源") == "熔断" or x.get("类别") == "熔断后允许停":
             return True
-    return brief.get("任务态") == "已阻塞"
+        ic = x.get("拦截命令集")
+        if x.get("门禁类型") == "阻断" and isinstance(ic, list) and ic == ["全部改写命令"]:
+            return True
+    return False
+
+
+def _bash_targets(cmd_text: str) -> list[str]:
+    """Bash 写文件目标解析：重定向、tee、复制、改名、touch、open 写模式与受保护区字面路径。"""
+    text = cmd_text or ""
+    out: list[str] = []
+    pats = [
+        r"(?:>>?|1>>?|2>>?)\s*(['\"]?)([^\s'\"|;&]+)\1",
+        r"\btee\s+(?:-a\s+)?(['\"]?)([^\s'\"|;&]+)\1",
+        r"\b(?:cp|mv|copy|move)\s+[^\s]+\s+(['\"]?)([^\s'\"|;&]+)\1",
+        r"\btouch\s+(['\"]?)([^\s'\"|;&]+)\1",
+        r"open\(\s*['\"]([^'\"]+)['\"]\s*,\s*['\"][wax]",
+        r"['\"]([^'\"]*受保护区[^'\"]*)['\"]",
+    ]
+    for pat in pats:
+        for m in re.finditer(pat, text):
+            v = m.group(m.lastindex or m.lastindex - 1) if m.lastindex else m.group(0)
+            v = (v or "").strip()
+            if v and not v.startswith("-") and v not in out:
+                out.append(v)
+    return out
+
+
+def _registered_paths(root: Path) -> dict:
+    """registered paths from 展示件清单 view (path -> fingerprint)."""
+    out: dict = {}
+    try:
+        rv = E.执行(root, "重建视图", {"写视图": False})
+        views = rv.get("结果") or {}
+        for row in (views.get("展示件清单") or []):
+            if isinstance(row, dict) and row.get("路径"):
+                out[str(row.get("路径", ""))] = str(row.get("内容指纹", "") or "")
+    except Exception:
+        pass
+    return out
+
+
+def _is_check_command(cmd_text: str) -> bool:
+    t = cmd_text or ""
+    return ("04-五查总跑.py" in t or "五查总跑" in t or "机械检查" in t)
+
+
+def _tool_failed(data: dict) -> bool:
+    resp = data.get("tool_response")
+    if isinstance(resp, dict):
+        for k in ("exitCode", "exit_code", "returncode"):
+            if k in resp:
+                try:
+                    if int(resp.get(k) or 0) != 0:
+                        return True
+                except Exception:
+                    pass
+        if resp.get("is_error") or resp.get("interrupted"):
+            return True
+        txt = str(resp.get("stderr", "") or "") + str(resp.get("stdout", "") or "")
+        if "[FAIL]" in txt or "Traceback" in txt:
+            return True
+    txt2 = str(data.get("stderr", "") or "")
+    return "[FAIL]" in txt2
 
 
 def register_intercept(root: Path, session: str, code: str, event_seq: int = 0, params_fp: str = "") -> dict:
@@ -206,6 +274,8 @@ def h_会话启动(data: dict, root: Path | None = None) -> int:
     print("阻塞项：%s｜待裁定编号：%s｜下一步可执行命令：%s" % (
         blocked, pend, "、".join(brief.get("下一步可执行命令") or [])))
     print("最后事件序号：%s｜头哈希：%s" % (brief.get("最后事件序号", 0), brief.get("头哈希", "")))
+    res_all = r.get("结果") or {}
+    print("生成序号：%s｜规则表版本：%s" % (brief.get("最后事件序号", 0), res_all.get("规则表版本", "") or "未固定"))
     overdue = brief.get("超期项") or []
     if overdue:
         print("超期项：%s" % json.dumps(overdue, ensure_ascii=False))
@@ -235,23 +305,70 @@ def h_写入前查(data: dict, root: Path | None = None) -> int:
     if root is None:
         return 0
     session = _session(data)
-    targets = _tool_paths(data)
+    tool = str(data.get("tool_name") or "")
+    targets = list(_tool_paths(data))
+    if tool == "Bash":
+        cmd_text = str((data.get("tool_input") or {}).get("command") or "")
+        for t in _bash_targets(cmd_text):
+            p = Path(t)
+            if not p.is_absolute():
+                p = _cwd(data) / p
+            try:
+                targets.append(p.resolve())
+            except Exception:
+                pass
+        for t in (data.get("_bash_write_targets") or []):
+            try:
+                targets.append(Path(str(t)).resolve())
+            except Exception:
+                pass
+    in_root: list[dict] = []
     for t in targets:
-        try:
-            rel = t.resolve().relative_to(root).as_posix()
-        except Exception:
+        info = 受保护区模块.classify_write_target(root, t)
+        if not info.get("在任务根内"):
             continue
-        if t.name in PROTECTED_STATE_FILES or any(rel.startswith(x) for x in PROTECTED_PREFIXES):
-            out = register_intercept(root, session, "受保护路径禁止直接写", params_fp=rel)
+        rel = info["相对路径"]
+        if info.get("受保护路径禁止直接写"):
+            register_intercept(root, session, "受保护路径禁止直接写", params_fp=rel)
             return _deny_pre("写入前查：受保护路径禁止直接写（原因码 受保护路径禁止直接写）；"
-                             "受保护区与事件日志只经命令入口写入。")
-    _r, brief = read_brief(root)
-    if _is_blocked(brief):
-        out = register_intercept(root, session, "状态组合非法", params_fp="写入前查")
-        msg = "写入前查：任务已阻塞，全部改写命令被阻断项拦截（原因码 状态组合非法）"
-        if out.get("待裁定编号"):
-            msg += "；待裁定编号 %s" % out["待裁定编号"]
-        return _deny_pre(msg)
+                             "受保护写入区与事件日志只经命令入口写入。")
+        if info.get("代理证据区"):
+            register_intercept(root, session, "状态组合非法", params_fp=rel)
+            return _deny_pre("写入前查：代理证据区不经命令直接写被拒（原因码 状态组合非法）；"
+                             "证据原件只经命令写入代理证据区。")
+        in_root.append(info)
+    # 受管文件走预演；未登记文件只在熔断或已阻塞时封阻
+    registered = _registered_paths(root)
+    for info in in_root:
+        rel = info["相对路径"]
+        if rel in registered:
+            pr = E.执行(root, "预演", {"目标命令": "覆盖", "路径": rel}, 角色="钩子", 会话=session)
+            concl = str(pr.get("结论") or "")
+            code = str(pr.get("原因码") or "")
+            if concl != "放行":
+                if code and code not in ("尾行不完整待修复",):
+                    register_intercept(root, session, code, params_fp=rel)
+                tid = str(pr.get("待裁定编号") or "")
+                msg = "写入前查：预演 覆盖 结论 %s，原因码 %s" % (concl or "拒绝", code or "状态组合非法")
+                if tid:
+                    msg += "；待裁定编号 %s" % tid
+                return _deny_pre(msg)
+            continue
+        _r, brief = read_brief(root)
+        if _is_blocked(brief):
+            out = register_intercept(root, session, "状态组合非法", params_fp="写入前查")
+            msg = "写入前查：任务已阻塞，全部改写命令被阻断项拦截（原因码 状态组合非法）"
+            if out.get("待裁定编号"):
+                msg += "；待裁定编号 %s" % out["待裁定编号"]
+            return _deny_pre(msg)
+    if not in_root:
+        _r, brief = read_brief(root)
+        if _is_blocked(brief):
+            out = register_intercept(root, session, "状态组合非法", params_fp="写入前查")
+            msg = "写入前查：任务已阻塞，全部改写命令被阻断项拦截（原因码 状态组合非法）"
+            if out.get("待裁定编号"):
+                msg += "；待裁定编号 %s" % out["待裁定编号"]
+            return _deny_pre(msg)
     return 0
 
 
@@ -260,42 +377,79 @@ def h_写入后查(data: dict, root: Path | None = None) -> int:
     if root is None:
         return 0
     tool = str(data.get("tool_name") or "")
-    if tool not in ("Write", "Edit", "NotebookEdit"):
+    if tool not in ("Write", "Edit", "NotebookEdit", "Bash"):
         return 0
     session = _session(data)
-    paths = _tool_paths(data)
+    if tool == "Bash":
+        cmd_text = str((data.get("tool_input") or {}).get("command") or "")
+        if _is_check_command(cmd_text) and _tool_failed(data):
+            out = register_intercept(root, session, "状态组合非法", params_fp="写入后查检查失败")
+            tid = out.get("待裁定编号") or ""
+            return _deny_stderr("写入后查：检查命令非零退出，已记拦截并计数（原因码 状态组合非法）"
+                                + ("；待裁定编号 %s" % tid if tid else ""))
+        paths = []
+        for t in _bash_targets(cmd_text):
+            p = Path(t)
+            if not p.is_absolute():
+                p = _cwd(data) / p
+            try:
+                paths.append(p.resolve())
+            except Exception:
+                pass
+        for t in (data.get("_bash_write_targets") or []):
+            try:
+                paths.append(Path(str(t)).resolve())
+            except Exception:
+                pass
+    else:
+        paths = _tool_paths(data)
     if not paths:
         return 0
-    t = paths[0]
-    try:
-        rel = t.resolve().relative_to(root).as_posix()
-    except Exception:
-        return 0
-    if not t.is_file():
-        return 0
-    try:
-        fp_after = file_fp_v1(t)
-    except Exception as exc:
-        record_hook_error(root, "写入后查", session, type(exc).__name__, str(exc))
-        return 0
-    rv = E.执行(root, "重建视图", {"写视图": False})
-    views = rv.get("结果") or {}
-    registered = ""
-    for row in (views.get("展示件清单") or []):
-        if isinstance(row, dict) and str(row.get("路径", "")) == str(rel):
-            registered = str(row.get("内容指纹", "") or "")
-    diff = bool(registered) and registered != fp_after
-    result = "差异" if diff else "一致"
-    r = _call(root, "写入登记", {
-        "文件路径": rel, "写后指纹": fp_after, "写入前登记指纹": registered,
-        "会话": session, "工具": tool, "漂移检查结果": result,
-    }, session, "HK-WR")
-    if r.get("结论") != "成功":
-        record_hook_error(root, "写入后查", session, "登记失败", str(r.get("原因码", "")))
-        return 2
-    if diff:
+    registered_map = _registered_paths(root)
+    last_rc = None
+    last_diff = False
+    last_tid = ""
+    for t in paths:
+        info = 受保护区模块.classify_write_target(root, t)
+        if not info.get("在任务根内"):
+            continue
+        rel = info["相对路径"]
+        if not t.is_file():
+            continue
+        try:
+            fp_after = file_fp_v1(t)
+        except Exception as exc:
+            record_hook_error(root, "写入后查", session, type(exc).__name__, str(exc))
+            return 0
+        if info["区域"] in (受保护区模块.REGION_EVIDENCE, 受保护区模块.REGION_WRITE):
+            # 绕过命令写入受保护区：经登记漂移事后发现
+            r = _call(root, "登记漂移", {
+                "文件路径": rel, "现行指纹": fp_after, "判定来源": "写入后查",
+                "区域": "代理证据区" if info["区域"] == 受保护区模块.REGION_EVIDENCE else "受保护写入区",
+            }, session, "HK-EV")
+            if r.get("结论") == "成功":
+                last_rc = 2
+                last_diff = True
+                last_tid = str(r.get("待裁定编号", "") or "")
+            continue
+        registered = str(registered_map.get(rel, "") or "")
+        diff = bool(registered) and registered != fp_after
+        result = "差异" if diff else "一致"
+        r = _call(root, "写入登记", {
+            "文件路径": rel, "写后指纹": fp_after, "写入前登记指纹": registered,
+            "会话": session, "工具": tool, "漂移检查结果": result,
+        }, session, "HK-WR")
+        if r.get("结论") != "成功":
+            record_hook_error(root, "写入后查", session, "登记失败", str(r.get("原因码", "")))
+            last_rc = 2
+            continue
+        if diff:
+            last_rc = 2
+            last_diff = True
+            last_tid = str(r.get("待裁定编号", "") or "")
+    if last_rc == 2:
         return _deny_stderr("写入后查：写后指纹与登记不符，已登记漂移并开立阻断项与待裁定项；待裁定编号 %s"
-                            % (r.get("待裁定编号", "") or "见状态简报"))
+                            % (last_tid or "见状态简报"))
     return 0
 
 
@@ -331,6 +485,11 @@ def h_子代理闸(data: dict, root: Path | None = None) -> int:
     tool = str(data.get("tool_name") or "")
     if tool and tool not in ("Agent", "Task"):
         return 0
+    _r, brief = read_brief(root)
+    if _r.get("结论") != "成功":
+        return _deny_pre("子代理闸：投影读取失败（原因码 %s），不派发子代理" % (_r.get("原因码") or "规则缺失"))
+    if brief.get("任务态") == "已取消":
+        return _deny_pre("子代理闸：任务已取消，不派发子代理（原因码 状态组合非法）")
     session = _session(data)
     sub_id = str(data.get("子代理编号") or data.get("agent_id") or "A-01")
     sub_sess = str(data.get("子代理会话编号") or data.get("subagent_session_id")
@@ -412,10 +571,18 @@ def h_首动作锁(data: dict, root: Path | None = None) -> int:
 
 
 def h_工具前置(data: dict, root: Path | None = None) -> int:
-    """工具前置只作入口分派，不持业务状态；异常记可观测错误后放行。"""
+    """工具前置只作入口分派，不持业务状态：Agent/Task 交子代理闸，其余交首动作锁与写入前查。"""
     root = root or root_for(data, prefer_target=True)
-    if root is not None:
+    if root is None:
         return 0
+    tool = str(data.get("tool_name") or "")
+    if tool in ("Agent", "Task"):
+        return h_子代理闸(data, root)
+    if tool in ("Write", "Edit", "NotebookEdit", "Bash"):
+        rc = h_首动作锁(data, root)
+        if rc != 0:
+            return rc
+        return h_写入前查(data, root)
     return 0
 
 

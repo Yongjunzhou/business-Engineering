@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -27,10 +28,33 @@ import 公共底座  # noqa: E402  # 经 IF-37 取 GJ-36 公共底座程序
 CHECK_ENTRY = _SIB / "GJ-16 机械检查命令与检查引擎" / "04-五查总跑.py"
 
 
+def _bash_targets(data: dict) -> list[str]:
+    cmd = str((data.get("tool_input") or {}).get("command", ""))
+    cwd = Path(data.get("cwd") or ".").resolve()
+    paths = []
+    for pat in (r"(?:>>?|1>>?)\s*(['\"]?)([^\s'\"|;&]+)\1",
+                r"\btee\s+(?:-a\s+)?(['\"]?)([^\s'\"|;&]+)\1",
+                r"\b(?:cp|mv)\s+[^\s]+\s+(['\"]?)([^\s'\"|;&]+)\1",
+                r"\btouch\s+(['\"]?)([^\s'\"|;&]+)\1",
+                r"['\"]([^'\"]*受保护区[^'\"]*)['\"]"):
+        for m in re.finditer(pat, cmd):
+            v = m.group(2) if (m.lastindex or 0) >= 2 else m.group(1)
+            p = Path(v)
+            if not p.is_absolute():
+                p = cwd / p
+            try:
+                paths.append(str(p.resolve()))
+            except Exception:
+                pass
+    return paths
+
+
 def main() -> int:
     data = read_payload()
     if not data:
         return 0
+    if data.get("tool_name") == "Bash":
+        data["_bash_write_targets"] = _bash_targets(data)
     _eb = event_branch(data, '写入后查')
     if _eb is not None:
         return _eb
