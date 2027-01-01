@@ -1017,6 +1017,7 @@ VERSION_LIST_FIELDS = ("版本号", "版本清单", "测试结果", "试跑验�
 LAYER_RECORD_FIELDS = ("记录编号", "层节点编号", "层版本", "层级验证判据", "结论",
                        "不通过项数", "不通过明细", "执行人员")
 LAYER_RECEIPT_FIELDS = ("层节点编号", "层版本", "结论", "不通过项数", "不通过明细")
+LAYER_RECEIPT_EXTRA = ("构件逐件指纹", "层间接口指纹")
 RELEASE_LIST_ELEMENTS = ("版本号", "层节点编号", "层版本", "构件清单", "接口核对结论",
                          "文件落点", "登记日期", "确认人")
 
@@ -1169,6 +1170,10 @@ def verify_layer(layer: str, assembly: str, layer_version: str = "",
                 bad.append(f"集成记录层版本不符：{rec.get('层版本')}")
             if not str(rec.get("交接物摘要") or "").strip():
                 bad.append("集成记录缺交接物摘要")
+            if isinstance(rec.get("构件逐件指纹"), dict):
+                out["构件逐件指纹"] = rec["构件逐件指纹"]
+            if rec.get("层间接口指纹"):
+                out["层间接口指纹"] = rec["层间接口指纹"]
         lst = _read_json(base / "待发布版本清单.json")
         if not isinstance(lst, dict):
             bad.append("待发布版本清单不在或不是合法 JSON")
@@ -1292,7 +1297,43 @@ def 命令入口耗时() -> tuple[list[str], dict]:
     return lines, info
 
 
-def 全量回归(batch: str, rules: str, log_path: str = "") -> dict:
+def 回归触发判定(覆盖清单: dict) -> dict:
+    """回归触发按被回归覆盖文件指纹变化判：覆盖文件现行指纹与登记不同才触发，文本指针同步不触发。"""
+    from 事件核公共 import file_fp_v1
+    entries = []
+    if isinstance(覆盖清单, dict):
+        for k in ("覆盖文件", "files", "覆盖"):
+            if isinstance(覆盖清单.get(k), list):
+                entries = 覆盖清单[k]
+                break
+        else:
+            if 覆盖清单 and all(isinstance(v, str) for v in 覆盖清单.values()):
+                entries = [{"路径": k, "指纹": v} for k, v in 覆盖清单.items()]
+    changed, same, missing = [], [], []
+    for it in entries:
+        if not isinstance(it, dict):
+            continue
+        rel = str(it.get("路径") or it.get("path") or "").strip()
+        fp0 = str(it.get("指纹") or it.get("fp") or "").strip()
+        if not rel:
+            continue
+        q = Path(rel)
+        if not q.is_absolute():
+            q = REPO / rel
+        if not q.is_file():
+            missing.append(rel)
+            changed.append(rel)
+            continue
+        if file_fp_v1(q) != fp0:
+            changed.append(rel)
+        else:
+            same.append(rel)
+    return {"触发": bool(changed), "变化文件": changed, "未变文件数": len(same),
+            "缺失文件": missing, "覆盖文件数": len(entries),
+            "原因": "被回归覆盖文件指纹变化" if changed else "被回归覆盖文件指纹未变，文本指针同步不触发"}
+
+
+def 全量回归(batch: str, rules: str, log_path: str = "", 覆盖清单: dict | None = None) -> dict:
     """执行全量回归并收项数、不通过明细与日志路径；兼顾 --json 与非 --json 调用。"""
     buf = io.StringIO()
     old = sys.stdout
@@ -1317,6 +1358,20 @@ def 全量回归(batch: str, rules: str, log_path: str = "") -> dict:
         p.write_text(text, encoding="utf-8")
     res = summarize_outcomes(batch, rules, log_path, outcomes)
     res["命令入口耗时"] = timing_info
+    if isinstance(覆盖清单, dict):
+        from 事件核公共 import file_fp_v1
+        entries = 覆盖清单.get("覆盖文件") or 覆盖清单.get("files") or []
+        fps = {}
+        for it in entries:
+            if not isinstance(it, dict):
+                continue
+            rel = str(it.get("路径") or it.get("path") or "").strip()
+            if not rel:
+                continue
+            q = Path(rel) if Path(rel).is_absolute() else REPO / rel
+            fps[rel] = file_fp_v1(q) if q.is_file() else ""
+        res["回归批次"] = batch
+        res["覆盖文件指纹"] = fps
     if code != 0 and res["退出码"] == 0:
         res["退出码"] = code
     return res
@@ -1328,19 +1383,39 @@ def main(argv: list[str] | None = None) -> int:
         return _run_cases()
     if argv[0] == "层验证":
         return cmd_layer_verify(argv[1:])
+    if argv[0] == "回归触发":
+        ap2 = argparse.ArgumentParser(prog="00-回归测试.py 回归触发")
+        ap2.add_argument("--覆盖清单", required=True)
+        a2 = ap2.parse_args(argv[1:])
+        try:
+            cl = json.loads(Path(a2.覆盖清单).read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"覆盖清单不可读：{exc}")
+            return 2
+        r2 = 回归触发判定(cl)
+        print(json.dumps(r2, ensure_ascii=False))
+        return 0 if r2["触发"] else 1
     if argv[0] != "全量回归":
-        print("用法：00-回归测试.py [全量回归 --batch <批次号> --rules <清单> [--json] [--log <路径>] | 层验证 --layer <层节点编号> --assembly <装配体目录> --out <回执路径>]")
+        print("用法：00-回归测试.py [全量回归 --batch <批次号> --rules <清单> [--json] [--log <路径>] [--覆盖清单 <json>] | 层验证 --layer <层节点编号> --assembly <装配体目录> --out <回执路径> | 回归触发 --覆盖清单 <json>]")
         return 2
     ap = argparse.ArgumentParser(prog="00-回归测试.py 全量回归")
     ap.add_argument("--batch", default="")
     ap.add_argument("--rules", default="")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--log", default="")
+    ap.add_argument("--覆盖清单", default="")
     args = ap.parse_args(argv[1:])
     if not args.rules.strip():
         print("全量回归须 --rules 规则文件清单")
         return 2
-    res = 全量回归(args.batch.strip() or "未命名", args.rules, args.log)
+    cov = None
+    if args.覆盖清单:
+        try:
+            cov = json.loads(Path(args.覆盖清单).read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"覆盖清单不可读：{exc}")
+            return 2
+    res = 全量回归(args.batch.strip() or "未命名", args.rules, args.log, cov)
     if args.json:
         print(json.dumps(res, ensure_ascii=False))
     else:

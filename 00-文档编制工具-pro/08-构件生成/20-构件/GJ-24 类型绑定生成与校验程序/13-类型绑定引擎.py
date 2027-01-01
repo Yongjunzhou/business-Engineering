@@ -29,6 +29,8 @@ from 脚本底座 import (  # noqa: E402
     ROOT, ensure_utf8, map_legacy_path, parse_tables, read_text, row_get, sha8,
 )
 from 判据摘录 import resolve_entries as resolve_excerpt_entries  # noqa: E402
+from 条目指纹 import collection_digest  # noqa: E402
+from 条目指纹 import items_from_file as _条目表  # noqa: E402
 
 TOOL_DIR = ROOT / "00-文档编制工具" / "05-实现方案"
 BIND_DIR = path_of("binding.dir")
@@ -47,6 +49,57 @@ def _rel(p: Path) -> str:
         return p.resolve().relative_to(ROOT).as_posix()
     except Exception:
         return str(p)
+
+
+def 条目指纹摘要(path) -> dict:
+    """按 fp_ver=1 条目正文指纹算一份文件的条目集合摘要。"""
+    p = Path(path)
+    if not p.is_file():
+        raise FileNotFoundError(str(p))
+    items = _条目表(p)
+    return {"条目数": len(items), "集合摘要": collection_digest(items)}
+
+
+def _条目指纹块(manual: Path, binding_src: Path | None) -> dict:
+    block = {"fp_ver": 1, "manual": 条目指纹摘要(manual)}
+    if binding_src is not None and binding_src.is_file():
+        block["binding_source"] = 条目指纹摘要(binding_src)
+    return block
+
+
+def 解析所用版本(task_root) -> dict:
+    """按开工记录与设计基线登记解析所用版本，不读下游正文里的版本号字面。"""
+    root = Path(task_root)
+    out = {"来源": [], "规则表版本": "", "引擎版本": "", "质量等级": "", "批次": ""}
+    rec = root / "开工记录.json"
+    if rec.is_file():
+        try:
+            d = json.loads(read_text(rec))
+            out["批次"] = str(d.get("批次", "") or "")
+            out["质量等级"] = str(d.get("质量上限", "") or "")
+            out["来源"].append("开工记录.json")
+        except Exception:
+            pass
+    log = root / "事件日志.jsonl"
+    if log.is_file():
+        try:
+            for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    ev = json.loads(line)
+                except Exception:
+                    continue
+                if ev.get("type") == "开工":
+                    pl = ev.get("payload") or {}
+                    out["规则表版本"] = str(pl.get("规则表版本", "") or "")
+                    out["引擎版本"] = str(pl.get("引擎版本", "") or "")
+                    out["来源"].append("事件日志.jsonl 开工事件")
+                    break
+        except Exception:
+            pass
+    return out
 
 
 def _resolve(raw: str) -> Path:
@@ -703,6 +756,7 @@ def cmd_generate(args) -> int:
             "fp": sha8(binding_src),
             "lines": len(src_lines),
         }
+    data["条目指纹"] = _条目指纹块(manual, binding_src if external else None)
     if args.patch:
         patch_path = _resolve(args.patch)
         if not patch_path.is_file():
@@ -730,7 +784,7 @@ def cmd_generate(args) -> int:
     return 0
 
 
-def validate_binding(path: Path) -> list[str]:
+def validate_binding(path: Path, task_root=None) -> list[str]:
     errs: list[str] = []
     try:
         data = json.loads(read_text(path))
@@ -858,6 +912,33 @@ def validate_binding(path: Path) -> list[str]:
             anchor = str(e.get("section_anchor") or "").strip()
             if anchor and not any(anchor in lines[j - 1] for j in range(a, b + 1)):
                 errs.append(f"required_reading[{i}] 节锚不在行段：{anchor}")
+    eb = data.get("条目指纹")
+    if isinstance(eb, dict):
+        if int(eb.get("fp_ver", 0) or 0) != 1:
+            errs.append("条目指纹 fp_ver 必须为 1")
+        try:
+            cur = 条目指纹摘要(mp) if mp.is_file() else None
+        except Exception:
+            cur = None
+        if cur is None:
+            errs.append("条目不可解析：manual 文件不可读")
+        elif eb.get("manual") != cur:
+            errs.append(f"条目指纹不符：manual 记 {eb.get('manual')}，现行 {cur}")
+        if schema == "2":
+            bs = data.get("binding_source") or {}
+            bp = _resolve(str(bs.get("path") or ""))
+            try:
+                cur2 = 条目指纹摘要(bp) if bp.is_file() else None
+            except Exception:
+                cur2 = None
+            if cur2 is None:
+                errs.append("条目不可解析：binding_source 文件不可读")
+            elif eb.get("binding_source") != cur2:
+                errs.append(f"条目指纹不符：binding_source 记 {eb.get('binding_source')}，现行 {cur2}")
+    if task_root:
+        ver = 解析所用版本(task_root)
+        if not ver.get("来源"):
+            errs.append("版本不可解析：任务根无开工记录与开工事件")
     return errs
 
 
@@ -873,13 +954,17 @@ def cmd_validate(args) -> int:
             print("校验须 --binding <path> 或 --all")
             return 2
         paths = [_resolve(args.binding)]
+    task_root = getattr(args, "task_root", "") or ""
+    if task_root:
+        ver = 解析所用版本(task_root)
+        print(f"所用版本：{json.dumps(ver, ensure_ascii=False)}")
     bad = 0
     for p in paths:
         if not p.is_file():
             print(f"不存在：{p}")
             bad += 1
             continue
-        errs = validate_binding(p)
+        errs = validate_binding(p, task_root=task_root or None)
         if errs:
             bad += 1
             print(f"[不合] {p.name}")
@@ -903,6 +988,7 @@ def main(argv: list[str] | None = None) -> int:
     v = sub.add_parser("校验")
     v.add_argument("--binding", default="")
     v.add_argument("--all", action="store_true")
+    v.add_argument("--task-root", default="", help="任务根；给时为所用版本解析来源")
     args = ap.parse_args(argv)
     if args.cmd == "生成":
         return cmd_generate(args)

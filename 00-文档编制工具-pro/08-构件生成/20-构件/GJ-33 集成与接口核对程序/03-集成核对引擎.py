@@ -105,6 +105,7 @@ RECORD_NAMES = {
 LIST_ELEMENTS = ("版本号", "层节点编号", "层版本", "构件清单", "接口核对结论",
                  "文件落点", "登记日期", "确认人")
 RECEIPT_FIELDS = ("层节点编号", "层版本", "结论", "不通过项数", "不通过明细")
+RECEIPT_EXTRA_FIELDS = ("构件逐件指纹", "层间接口指纹")
 EXCEPTION_KEY = "异常记录"
 DEFAULT_DST_DIR = "装配体"
 RECEIPT_STEP = "交测与回执"
@@ -263,6 +264,92 @@ def _digest_roots(roots: list[Path]) -> tuple[str, int]:
     lines = [f"{rel} {_sha256(p)}" for rel, p in rows]
     h.update("\n".join(lines).encode("utf-8"))
     return h.hexdigest(), len(rows)
+
+
+def _component_dir_digest(root: Path) -> str:
+    """构件目录摘要：排除 __pycache__ 与层记录文件，按相对路径排序逐文件拼接后取 SHA-256。"""
+    rows: list[tuple[str, Path]] = []
+    for p in root.rglob("*"):
+        if p.is_file() and "__pycache__" not in p.parts and p.name not in RECORD_NAMES:
+            rel = f"{root.name}/{p.relative_to(root).as_posix()}"
+            rows.append((rel, p))
+    rows.sort(key=lambda x: x[0])
+    h = hashlib.sha256()
+    h.update("\n".join(f"{rel} {_sha256(p)}" for rel, p in rows).encode("utf-8"))
+    return h.hexdigest()
+
+
+def _component_fps(layer_dir: Path, placed: list) -> dict:
+    """本层构件逐件指纹：每件按件目录重算摘要。"""
+    out = {}
+    for item in placed or []:
+        if not isinstance(item, dict):
+            continue
+        rel = str(item.get("落点") or "").rstrip("/")
+        cid = str(item.get("构件编号") or "").strip()
+        if not rel or not cid:
+            continue
+        root = layer_dir / rel
+        if root.is_dir():
+            out[cid] = _component_dir_digest(root)
+    return out
+
+
+def _interface_fp(layer: str) -> str:
+    """层间接口指纹：对对外接口编号排序后的规范串取摘要。"""
+    ids = sorted(str(x) for x in (LAYERS.get(layer, {}).get("对外接口") or []))
+    h = hashlib.sha256()
+    h.update("\n".join(ids).encode("utf-8"))
+    return h.hexdigest()
+
+
+def _layer_fps(dst: Path, layer: str) -> dict:
+    """按层目录集成记录复算本层构件逐件指纹与层间接口指纹。"""
+    rec = _read_json(dst / layer / RECORD_FILE)
+    placed = rec.get("构件落点") if isinstance(rec, dict) else None
+    comps = _component_fps(dst / layer, placed if isinstance(placed, list) else [])
+    return {"构件逐件指纹": comps, "层间接口指纹": _interface_fp(layer)}
+
+
+def 清单构件指纹(comps: dict, members: list) -> dict:
+    """按构件清单的构件目录算本层构件逐件指纹。"""
+    out = {}
+    for mid in members:
+        c = comps.get(mid)
+        if c and c["_dir"].is_dir():
+            out[mid] = _component_dir_digest(c["_dir"])
+    return out
+
+
+def 受影响层(manifest: str, dst_raw: str, target: str = "JZ-07") -> dict:
+    """按层内构件逐件指纹与层间接口指纹判受影响层与未触层沿用清单。"""
+    d, err = _load_manifest(manifest)
+    if d is None:
+        return {"ok": False, "error": err}
+    if target not in LAYER_ORDER:
+        return {"ok": False, "error": f"未知集成节点：{target}"}
+    dst = _p(dst_raw) if str(dst_raw or "").strip() else ROOT / DEFAULT_DST_DIR
+    comps = _resolve_components(d, _p(manifest).parent)
+    plan = LAYER_ORDER[: LAYER_ORDER.index(target) + 1]
+    受影响: list = []
+    沿用: list = []
+    无登记: list = []
+    for layer in plan:
+        rec = _read_json(dst / layer / RECORD_FILE)
+        if not isinstance(rec, dict) or not isinstance(rec.get("构件逐件指纹"), dict):
+            无登记.append(layer)
+            受影响.append(layer)
+            continue
+        cur = 清单构件指纹(comps, _layer_members(layer))
+        changed = [cid for cid in cur if rec["构件逐件指纹"].get(cid) != cur[cid]]
+        changed += [cid for cid in rec["构件逐件指纹"] if cid not in cur]
+        if str(rec.get("层间接口指纹", "")) != _interface_fp(layer):
+            changed.append("层间接口")
+        if changed:
+            受影响.append(layer)
+        else:
+            沿用.append(layer)
+    return {"ok": True, "受影响层": 受影响, "沿用层": 沿用, "无登记层": 无登记}
 
 
 def _missing_component_files(c: dict) -> list[str]:
@@ -472,6 +559,8 @@ def do_assemble(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict
     rec_path = layer_dir / RECORD_FILE
     old = _read_json(rec_path)
     old_hist = old.get(EXCEPTION_KEY) if isinstance(old.get(EXCEPTION_KEY), list) else []
+    comp_fps = _component_fps(layer_dir, placed)
+    iface_fp = _interface_fp(layer)
     rec = {
         "层节点编号": layer,
         "层版本": _layer_version(layer),
@@ -481,13 +570,15 @@ def do_assemble(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict
         "构件落点": placed,
         "文件数": nfiles,
         "交接物摘要": digest,
+        "构件逐件指纹": comp_fps,
+        "层间接口指纹": iface_fp,
     }
     if old_hist:
         rec[EXCEPTION_KEY] = old_hist
     rec_path.write_text(json.dumps(rec, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     out = {"ok": True, "层节点编号": layer, "层版本": _layer_version(layer),
            "步骤": INTEGRATION_STEPS[1], "构件数": len(placed), "落点": str(layer_dir),
-           "交接物摘要": digest}
+           "交接物摘要": digest, "构件逐件指纹": comp_fps, "层间接口指纹": iface_fp}
     return True, out, 0
 
 
@@ -561,6 +652,10 @@ def do_verify(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict, 
         probs.append(f"层 {layer}：集成记录缺构件落点")
     iprobs = _interfaces_problem(d, comps, layer)
     probs.extend(iprobs)
+    cur_fps = _layer_fps(dst, layer) if layer_dir.is_dir() else {"构件逐件指纹": {}, "层间接口指纹": _interface_fp(layer)}
+    if isinstance(rec, dict) and isinstance(rec.get("构件逐件指纹"), dict) and layer_dir.is_dir():
+        if rec.get("构件逐件指纹") != cur_fps["构件逐件指纹"]:
+            probs.append(f"层 {layer}：本层构件逐件指纹与集成记录不符")
     ok = not probs
     handoff_path = layer_dir / HANDOFF_FILE
     rp = hp = ""
@@ -569,6 +664,8 @@ def do_verify(raw_manifest: str, layer: str, dst_raw: str) -> tuple[bool, dict, 
             "层节点编号": layer,
             "层版本": _layer_version(layer),
             "交接物摘要": digest,
+            "构件逐件指纹": cur_fps["构件逐件指纹"],
+            "层间接口指纹": cur_fps["层间接口指纹"],
             "层间交接物一致": same,
             "接口核对不通过项数": len(iprobs),
             "不通过项数": 0,
@@ -886,6 +983,14 @@ def do_receipt(layer: str, receipt_raw: str, layer_version: str = "", dst_raw: s
     except Exception:
         nbad = 1
         detail.append("层验证回执不通过项数不是整数")
+    rec_comp = rec.get("构件逐件指纹")
+    rec_if = rec.get("层间接口指纹")
+    if isinstance(rec_comp, dict) and dst is not None:
+        cur = _layer_fps(dst, layer)
+        if cur.get("构件逐件指纹") and rec_comp != cur["构件逐件指纹"]:
+            detail.append("层验证回执构件逐件指纹与现行本层构件不符")
+        if rec_if and cur.get("层间接口指纹") and str(rec_if) != cur["层间接口指纹"]:
+            detail.append("层验证回执层间接口指纹与现行不符")
     pass_layer = verdict == "放行" and nbad == 0 and not detail
     if not pass_layer and not detail:
         detail.extend(str(x) for x in (rec.get("不通过明细") or ["层验证退回"]))
@@ -901,7 +1006,8 @@ def do_receipt(layer: str, receipt_raw: str, layer_version: str = "", dst_raw: s
     out = {"ok": pass_layer, "层节点编号": layer, "层版本": expected,
            "结论": "放行" if pass_layer else "退回",
            "不通过项数": 0 if pass_layer else max(1, nbad), "不通过明细": detail,
-           "放行": pass_layer}
+           "放行": pass_layer, "沿用": bool(rec.get("沿用来源")),
+           "沿用来源": rec.get("沿用来源", "")}
     if not pass_layer:
         out["停步层"] = layer
         if dst is not None:
@@ -937,7 +1043,9 @@ def do_layerwise(raw_manifest: str, dst_raw: str, target: str, version: str = ""
     dst = _p(dst_raw)
     dst.mkdir(parents=True, exist_ok=True)
     plan = LAYER_ORDER[: LAYER_ORDER.index(target) + 1]
+    comps_cur = _resolve_components(d, _p(raw_manifest).parent)
     done: list[str] = []
+    reused: list[str] = []
     for idx, layer in enumerate(plan):
         if idx > 0:
             prev = plan[idx - 1]
@@ -947,8 +1055,20 @@ def do_layerwise(raw_manifest: str, dst_raw: str, target: str, version: str = ""
                 return False, {"ok": False, "层节点编号": prev, "停步层": prev,
                                "原因": "待层验证回执", "已完成层": done}, 1
         if _receipt_pass(dst, layer):
-            done.append(layer)
-            continue
+            rec_old = _read_json(dst / layer / RECORD_FILE)
+            affected = True
+            if isinstance(rec_old, dict) and isinstance(rec_old.get("构件逐件指纹"), dict):
+                cur = 清单构件指纹(comps_cur, _layer_members(layer))
+                affected = (cur != rec_old.get("构件逐件指纹")
+                            or str(rec_old.get("层间接口指纹", "")) != _interface_fp(layer))
+            if not affected:
+                reused.append(layer)
+                done.append(layer)
+                continue
+            try:
+                (dst / layer / RECEIPT_FILE).unlink()
+            except OSError:
+                pass
         ok, out, _ = do_receive(raw_manifest, layer, str(dst))
         if not ok:
             return False, {**out, "已完成层": done}, 1
@@ -965,7 +1085,7 @@ def do_layerwise(raw_manifest: str, dst_raw: str, target: str, version: str = ""
             return False, {**out, "已完成层": done}, 1
         done.append(layer)
     waiting = "" if _receipt_pass(dst, target) else target
-    return True, {"ok": True, "已完成层": done, "待回执层": waiting}, 0
+    return True, {"ok": True, "已完成层": done, "待回执层": waiting, "沿用层": reused}, 0
 
 
 def main(argv: list[str] | None = None) -> int:

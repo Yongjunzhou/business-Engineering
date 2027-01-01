@@ -21,7 +21,7 @@ from pathlib import Path
 _HERE = Path(__file__).resolve().parent
 _SIB = _HERE.parent
 for _d in ("GJ-36 公共底座程序", "GJ-37 事件日志与写入协议程序", "GJ-38 状态投影与派生视图程序",
-           "GJ-41 受保护区程序"):
+           "GJ-41 受保护区程序", "GJ-43 依赖与重做程序"):
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
@@ -37,6 +37,7 @@ from 派生视图 import rebuild_views, 任务状态简报  # noqa: E402
 import 规则表 as 规则表模块  # noqa: E402
 import 证据摘要 as 证据摘要模块  # noqa: E402
 import 锚点 as 锚点模块  # noqa: E402
+import 依赖重做 as 依赖重做模块  # noqa: E402
 
 MATRIX_FILE = _HERE / "命令矩阵.json"
 CODES_FILE = _HERE / "原因码表.json"
@@ -1047,6 +1048,8 @@ def _h_过步(ctx):
     code = _blocked_code(ctx, "过步", load_matrix()["命令"]["过步"])
     if code:
         return _reject(code)
+    if any(v.get("状态") == "已过期" and str(v.get("步号", "")) == step for v in wi.get("版本", []) or []):
+        return _reject("依赖过期")
     rule = ctx.get("rule") or {}
     req = 规则表模块.所需类别(rule, step) or list(wi.get("所需审查类别") or [])
     closed = _closed_classes(state, step)
@@ -1087,6 +1090,10 @@ def _h_迁移规则(ctx):
         rule = 规则表模块.derive(str(args.get("质量等级", "良好") or "良好"))
     except 停下报错:
         rule = {}
+    real_ver = str((rule or {}).get("规则表版本", ""))
+    real_hash = sha256_hex(canonical_bytes((rule or {}).get("来源哈希") or {})) if rule else ""
+    if not real_ver or new_v != real_ver or src_hash != real_hash:
+        return _reject("规则表版本不可固定", "新规则表版本未在 GJ-04 登记或来源哈希不符")
     gates = [x.get("项编号") for x in _open_items(state)]
     payload = {"旧规则表版本": str(state.get("规则表版本", "")), "新规则表版本": new_v,
                "引擎版本": ENGINE_VERSION, "非闭合门禁重签清单": gates,
@@ -1252,6 +1259,8 @@ def _h_登记漂移(ctx):
     source = str(args.get("判定来源", "") or "主笔核对")
     if not source:
         source = "主笔核对"
+    if source not in ("写入后查", "对账发现", "主笔核对"):
+        return _reject("状态组合非法", "判定来源取写入后查、对账发现或主笔核对")
     registered = reg_fp
     if area == "受管文件":
         v = _latest_version(state, 路径=path)
@@ -1259,7 +1268,7 @@ def _h_登记漂移(ctx):
         if v is not None and str(v.get("内容指纹")) == cur_fp:
             return _reject("状态组合非法", "现行指纹与登记一致，无漂移")
     else:
-        registered = reg_fp or _registered_evidence_fp(ctx["events"], path)
+        registered = _registered_evidence_fp(ctx["events"], path) or reg_fp
         if not registered:
             return _reject("状态组合非法", "证据区文件没有事件登记摘要")
         if registered == cur_fp:
@@ -1473,6 +1482,17 @@ def _h_还原(ctx):
     return {"ok": True, "intent": intent, "side": side, "events": events}
 
 
+def _dep_registry_from_state(state: dict) -> list:
+    """从投影取依赖登记记录生引用登记清单；依赖重算事件不充底账。"""
+    out = []
+    for rec in _wi(state).get("依赖", []) or []:
+        if rec.get("事件类") == "依赖重算":
+            continue
+        out.append({"产出编号": rec.get("产出编号"),
+                    "引用条目编号与指纹": rec.get("引用条目编号与指纹")})
+    return out
+
+
 def _h_依赖登记(ctx):
     state = ctx["state"]
     args = ctx["args"]
@@ -1481,19 +1501,12 @@ def _h_依赖登记(ctx):
     out_id = str(args.get("产出编号", "") or "")
     if _latest_version(state, 产出编号=out_id) is None:
         return _reject("状态组合非法", "产出未登记")
-    refs = args.get("引用条目编号与指纹")
-    if isinstance(refs, str):
-        try:
-            refs = json.loads(refs)
-        except Exception:
-            return _reject("引用条目不可解析")
-    if not isinstance(refs, list) or not refs:
-        return _reject("引用条目不可解析")
-    for r in refs:
-        if not isinstance(r, dict) or not str(r.get("条目编号", "")).strip() or "指纹" not in r:
-            return _reject("引用条目不可解析")
-    return _ok([_ev("依赖登记", {"产出编号": out_id, "引用条目编号与指纹": refs,
-                                "指纹规则版本": int(args.get("指纹规则版本", 1) or 1)})])
+    ok, res = 依赖重做模块.依赖登记校验(out_id, args.get("引用条目编号与指纹"))
+    if not ok:
+        return _reject(res.get("原因码", "引用条目不可解析"), res.get("说明", ""))
+    return _ok([_ev("依赖登记", {"产出编号": res["产出编号"],
+                                "引用条目编号与指纹": res["引用条目编号与指纹"],
+                                "指纹规则版本": res["指纹规则版本"]})])
 
 
 def _h_依赖重算(ctx):
@@ -1501,16 +1514,38 @@ def _h_依赖重算(ctx):
     args = ctx["args"]
     if _blocked_code(ctx, "依赖重算", load_matrix()["命令"]["依赖重算"]):
         return _reject("门禁项未闭合")
-    fx = args.get("失效集")
-    if isinstance(fx, str):
+    out_id = str(args.get("产出编号", "全部") or "全部")
+    regs = _dep_registry_from_state(state)
+    cl = args.get("变更清单")
+    if isinstance(cl, str):
         try:
-            fx = json.loads(fx)
+            cl = json.loads(cl)
         except Exception:
-            return _reject("依赖失效集为空")
-    if not isinstance(fx, list) or not fx:
-        return _reject("依赖失效集为空")
-    return _ok([_ev("依赖重算", {"产出编号": str(args.get("产出编号", "全部")),
-                                "变更清单编号": str(args.get("变更清单编号", "CH-01")), "失效集": fx})])
+            return _reject("状态组合非法", "变更清单不是合法 JSON")
+    rf = args.get("重做后指纹")
+    if isinstance(rf, str):
+        try:
+            rf = json.loads(rf)
+        except Exception:
+            rf = None
+    ok, res = 依赖重做模块.依赖重算校验(
+        out_id if out_id != "全部" else "", args.get("失效集"),
+        变更清单数据=cl if isinstance(cl, dict) else None,
+        登记记录=regs, 重做后指纹=rf if isinstance(rf, dict) else None)
+    if not ok:
+        return _reject(res.get("原因码", "依赖失效集为空"), res.get("说明", ""))
+    refs: list = []
+    for r in regs:
+        if out_id == "全部" or str(r.get("产出编号")) == out_id:
+            for x in (r.get("引用条目编号与指纹") or []):
+                refs.append({"条目编号": x.get("条目编号"), "指纹": x.get("指纹"),
+                             "fp_ver": int(x.get("fp_ver", x.get("指纹规则版本", 1)) or 1)})
+            if out_id != "全部":
+                break
+    payload = {"产出编号": out_id, "引用条目编号与指纹": refs, "指纹规则版本": 1,
+               "变更清单编号": str(res.get("变更清单编号") or args.get("变更清单编号", "CH-01")),
+               "失效集": res.get("失效集", [])}
+    return _ok([_ev("依赖重算", payload)])
 
 
 def _h_五查登记(ctx):
@@ -1548,6 +1583,16 @@ def _submit_guard(ctx, command: str):
         return _reject(code)
     if any(v.get("状态") == "已过期" for v in _wi(state).get("版本", [])):
         return _reject("依赖过期")
+    tid = str(args.get("待裁定编号", "") or "")
+    if tid:
+        pr = _find_item(state, tid)
+        if pr is not None and pr.get("门禁类型") == "待裁定":
+            if pr.get("状态") != "已关闭" or _conclusion_of(state, tid) != "准":
+                return _reject("待裁定未闭")
+            seen = str(pr.get("所审指纹", "") or "")
+            cur_actual = _actual_fp(ctx["root"], str(args.get("文件路径", "") or ""), args)
+            if seen and cur_actual and str(cur_actual) != seen:
+                return _reject("版本指纹不符", "内容指纹已变，旧参数作废，按新参数重签确认卡")
     path = str(args.get("文件路径", "") or "")
     latest = _latest_version(state, 产出编号=str(args.get("产出编号", "")), 路径=path)
     if latest is None and not args.get("内容指纹"):
@@ -1856,6 +1901,32 @@ def _h_签发确认卡(ctx):
     return _ok([_ev("确认卡签发", payload)], 交付={"nonce": nonce_plain, "签发记录": str(rec_path.as_posix())})
 
 
+def _normalize_carried(carried):
+    """沿用清单规范化：逐条三栏原确认记录编号、条目编号与指纹非空。"""
+    if carried is None or carried == "":
+        return True, []
+    if isinstance(carried, str):
+        try:
+            carried = json.loads(carried)
+        except Exception:
+            return False, "沿用清单须为逐条列三栏的 JSON 列表"
+    if isinstance(carried, dict):
+        carried = carried.get("沿用清单") or carried.get("条目") or []
+    if not isinstance(carried, list):
+        return False, "沿用清单须为列表"
+    out = []
+    for it in carried:
+        if not isinstance(it, dict):
+            return False, "沿用清单每项须为对象"
+        rec_id = str(it.get("原确认记录编号", "") or "").strip()
+        iid = str(it.get("条目编号", "") or "").strip()
+        fpr = str(it.get("指纹", "") or "").strip()
+        if not rec_id or not iid or not fpr:
+            return False, "沿用清单每条须列原确认记录编号、条目编号与指纹三栏"
+        out.append({"原确认记录编号": rec_id, "条目编号": iid, "指纹": fpr})
+    return True, out
+
+
 def _h_确认签署(ctx):
     state = ctx["state"]
     args = ctx["args"]
@@ -1875,6 +1946,24 @@ def _h_确认签署(ctx):
         latest = _latest_version(state)
         if latest is not None and str(latest.get("内容指纹")) != str(item.get("所审版本指纹")):
             return _reject("版本指纹不符", "所审版本非现行版本")
+    carried_norm: list = []
+    if kind == "change_package":
+        zy0 = _as_dict(args.get("专有栏", {}))
+        item_fp = str(item.get("所审版本指纹", "") or "")
+        cp_fp = str(args.get("变更清单指纹", "") or zy0.get("变更清单指纹", "") or "")
+        if cp_fp and item_fp and cp_fp != item_fp:
+            return _reject("版本指纹不符", "变更清单指纹与确认项所审指纹不符")
+        if item_fp:
+            fp = item_fp
+        if not str(args.get("变更包编号", "") or zy0.get("变更包编号", "") or ""):
+            return _reject("状态组合非法", "缺变更包编号")
+        carried = args.get("沿用清单")
+        if carried is None:
+            carried = zy0.get("沿用清单")
+        ok_c, norm_c = _normalize_carried(carried)
+        if not ok_c:
+            return _reject("状态组合非法", norm_c)
+        carried_norm = norm_c
     answer = str(args.get("答复", "") or "")
     if answer not in ("同意", "否决"):
         return _reject("状态组合非法", "答复须同意或否决")
@@ -1884,6 +1973,9 @@ def _h_确认签署(ctx):
         for k in ("变更包编号", "变更清单指纹", "沿用清单"):
             if k in args and k not in zy:
                 zy[k] = args[k]
+        if not str(zy.get("变更清单指纹", "") or ""):
+            zy["变更清单指纹"] = str(item.get("所审版本指纹", "") or fp)
+        zy["沿用清单"] = carried_norm
     payload = {"确认项编号": item_id, "确认种类": kind, "产出编号": str(args.get("产出编号", "") or ""),
                "所审版本指纹": item.get("所审版本指纹", fp), "规则版本": str(state.get("规则表版本", "")),
                "nonce 摘要": ctx.get("nonce_digest", ""), "确认人编号": str(args.get("确认人编号", "")),

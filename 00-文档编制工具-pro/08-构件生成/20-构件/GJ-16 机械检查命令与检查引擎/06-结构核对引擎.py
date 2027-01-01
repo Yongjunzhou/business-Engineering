@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""结构核对引擎：形式核对、模板核对、表结构核对、覆盖核对、字段契约、跨步对账、节数核对、段数核对、框架题核对、通读清单、九项核对。
+"""结构核对引擎：形式核对、模板核对、表结构核对、覆盖核对、字段契约、跨步对账、节数核对、段数核对、框架题核对、通读清单、九项核对、依赖核对、引用底账完整、失效集全覆盖。
 
 命令入口为 01-工作脚本/01-命令入口/06-结构核对.py；
 本模块由命令分发按命令映射（路径登记表 mapping.commands）调入。
@@ -1827,10 +1827,154 @@ def _main_机械字段清单() -> int:
     return 0 if hand == 0 else 1
 
 
+def _load_gj43():
+    """按 IF-46 载入 GJ-43 依赖与重做程序。"""
+    for _d in ("GJ-43 依赖与重做程序", "GJ-36 公共底座程序", "GJ-37 事件日志与写入协议程序"):
+        _p = _SIB / _d
+        if str(_p) not in sys.path:
+            sys.path.insert(0, str(_p))
+    import 依赖重做 as mod  # noqa: E402
+    return mod
+
+
+def _ref_registry_from(root: Path, gj43) -> tuple:
+    """从新核任务根事件日志抽产出登记与依赖登记记录。"""
+    from 事件日志 import read_valid  # noqa: E402
+    import 引用登记 as 引用登记模块  # noqa: E402
+    events, _tail = read_valid(root)
+    outs = []
+    for ev in events:
+        if ev.get("type") == "登记产出":
+            iid = str((ev.get("payload") or {}).get("产出编号", "") or "")
+            if iid:
+                outs.append(iid)
+    recs = 引用登记模块.自事件抽取(events)
+    return outs, recs
+
+
+def _main_引用底账完整() -> int:
+    """引用底账完整：逐条产出须有依赖登记，所引条目可解析并带指纹。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser(prog="06-结构核对.py 引用底账完整")
+    ap.add_argument("--task-root", default="")
+    ap.add_argument("--登记", default="")
+    ap.add_argument("--产出清单", default="")
+    ap.add_argument("--out", default="")
+    a = ap.parse_args(sys.argv[1:])
+    gj43 = _load_gj43()
+    import 引用登记 as 引用登记模块  # noqa: E402
+    if a.task_root:
+        root = Path(a.task_root).resolve()
+        if not root.is_dir():
+            print(f"任务根不存在：{root}")
+            return 2
+        try:
+            outs, recs = _ref_registry_from(root, gj43)
+        except Exception as exc:
+            print(f"事件日志不可读：{exc}")
+            return 2
+    elif a.登记:
+        p = Path(a.登记)
+        if not p.is_file():
+            print(f"登记文件不存在：{p}")
+            return 2
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(raw, dict):
+            recs = raw.get("登记") or raw.get("记录") or []
+            outs = raw.get("产出清单") or []
+        else:
+            recs, outs = raw, []
+    else:
+        print("用法：06-结构核对.py 引用底账完整 --task-root <任务根> 或 --登记 <登记json> [--产出清单 <json>] [--out <json>]")
+        return 2
+    if a.产出清单:
+        p = Path(a.产出清单)
+        if p.is_file():
+            outs = json.loads(p.read_text(encoding="utf-8"))
+    chk = 引用登记模块.校验登记(recs)
+    have = {str(r.get("条目编号", "")) for r in recs}
+    缺底账 = list(chk["缺底账"])
+    for iid in outs:
+        if str(iid) not in have:
+            缺底账.append({"对象": str(iid), "说明": "产出无依赖登记"})
+    不可解析 = list(chk["不可解析"])
+    ok = not 缺底账 and not 不可解析
+    res = {"检查": "引用底账完整", "通过": ok, "产出数": len(outs), "登记条数": len(recs),
+           "缺底账": 缺底账, "不可解析": 不可解析}
+    print(f"引用底账完整：产出 {len(outs)} 条；登记 {len(recs)} 条；缺底账 {len(缺底账)} 处；不可解析 {len(不可解析)} 处")
+    for x in 缺底账:
+        print(f"[FAIL]  缺底账：{x.get('对象')} {x.get('说明', '')}")
+    for x in 不可解析:
+        print(f"[FAIL]  不可解析：{x.get('对象')} {x.get('说明', '')}")
+    print(("PASS  引用底账完整" if ok else "FAIL  引用底账完整"))
+    if a.out:
+        Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return 0 if ok else 1
+
+
+def _main_失效集全覆盖() -> int:
+    """失效集全覆盖：核变更清单与依赖登记交叉比对后漏列与多列两类为空。"""
+    ensure_utf8()
+    ap = argparse.ArgumentParser(prog="06-结构核对.py 失效集全覆盖")
+    ap.add_argument("--变更清单", required=True)
+    ap.add_argument("--登记", required=True)
+    ap.add_argument("--宣称失效集", default="")
+    ap.add_argument("--重做后指纹", default="")
+    ap.add_argument("--out", default="")
+    a = ap.parse_args(sys.argv[1:])
+    gj43 = _load_gj43()
+    try:
+        cl = json.loads(Path(a.变更清单).read_text(encoding="utf-8"))
+        regs = json.loads(Path(a.登记).read_text(encoding="utf-8"))
+        rf = json.loads(Path(a.重做后指纹).read_text(encoding="utf-8")) if a.重做后指纹 else None
+    except Exception as exc:
+        print(f"输入文件不可读：{exc}")
+        return 2
+    if isinstance(regs, dict):
+        regs = regs.get("登记") or regs.get("记录") or []
+    claimed_raw = cl.get("宣称失效集") if isinstance(cl, dict) else None
+    if a.宣称失效集:
+        try:
+            claimed_raw = json.loads(Path(a.宣称失效集).read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"宣称失效集不可读：{exc}")
+            return 2
+    if isinstance(claimed_raw, dict):
+        claimed_raw = claimed_raw.get("失效集") or []
+    claimed = set()
+    for x in (claimed_raw or []):
+        claimed.add(str(x.get("条目编号") if isinstance(x, dict) else x))
+    res = gj43.失效结果(cl, regs, rf if isinstance(rf, dict) else None)
+    if not res.get("通过"):
+        out = {"检查": "失效集全覆盖", "通过": False, "异常": res.get("异常"), "环": res.get("环", [])}
+        print(f"FAIL  失效集全覆盖：{res.get('说明', '依赖图异常')}")
+        if a.out:
+            Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return 1
+    computed = {x["条目编号"] for x in res.get("失效集") or []}
+    漏列 = sorted(computed - claimed)
+    多列 = sorted(claimed - computed)
+    ok = not 漏列 and not 多列
+    out = {"检查": "失效集全覆盖", "通过": ok, "应失效条数": len(computed), "宣称条数": len(claimed),
+           "漏列": 漏列, "多列": 多列, "去重后条数": res.get("去重后条数"),
+           "重复去重数": res.get("重复去重数"), "拓扑顺序": res.get("拓扑顺序")}
+    print(f"失效集全覆盖：应失效 {len(computed)} 条；宣称 {len(claimed)} 条；漏列 {len(漏列)} 条；多列 {len(多列)} 条")
+    for x in 漏列:
+        print(f"[FAIL]  漏列：{x}")
+    for x in 多列:
+        print(f"[FAIL]  多列：{x}")
+    print(("PASS  失效集全覆盖" if ok else "FAIL  失效集全覆盖"))
+    if a.out:
+        Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return 0 if ok else 1
+
+
 def _main_impl(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
         "依赖核对": _main_依赖核对,
+        "引用底账完整": _main_引用底账完整,
+        "失效集全覆盖": _main_失效集全覆盖,
         "形式核对": _main_形式核对,
         "模板骨架": _main_模板骨架,
         "模板核对": _main_模板核对,

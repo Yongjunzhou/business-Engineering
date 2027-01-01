@@ -35,6 +35,7 @@ MARKER_NAME = "事件日志.修复标记.json"
 TAIL_DIR_REL = "受保护区/代理证据区/修复尾行"
 ARCHIVE_DIR_REL = "归档"
 PARAMS_FILE = _HERE / "参数缺省.json"
+GJ04_PARAMS_FILE = _SIB / "GJ-04 判据参数与登记表" / "20-判定规则" / "05-核心机制参数.json"
 TYPES_FILE = _HERE / "事件类型注册表.json"
 
 CONTROL_EVENTS = ("修复", "命令拒绝", "命令意图", "失败", "门禁开立")
@@ -94,7 +95,58 @@ def load_params() -> dict:
     v = (raw.get("param.circuit_breaker_threshold") or {}).get("缺省值")
     if isinstance(v, int):
         out["熔断阈值"] = v
+    # 批四并入 GJ-04 核心机制参数表，正本按逻辑名 core.params 取；缺文件时保留参数缺省.json 回退
+    gj = _gj04_params()
+    if gj:
+        def _v(name):
+            e = gj.get(name)
+            return e.get("值") if isinstance(e, dict) else None
+
+        def _u(name):
+            e = gj.get(name)
+            return str(e.get("单位") or "") if isinstance(e, dict) else ""
+
+        v = _v("param.lock_timeout")
+        if isinstance(v, (int, float)):
+            out["锁超时"] = float(v)
+        v = _v("param.lease_duration")
+        if isinstance(v, (int, float)):
+            out["租约时长"] = int(v * 3600) if "小时" in _u("param.lease_duration") else int(v)
+        v = _v("param.clock_skew_tolerance")
+        if isinstance(v, (int, float)):
+            out["时钟偏差容忍"] = int(v * 60) if "分钟" in _u("param.clock_skew_tolerance") else int(v)
+        v = _v("param.archive_segment_threshold")
+        if isinstance(v, dict):
+            if isinstance(v.get("事件数"), int):
+                out["归档事件数"] = v["事件数"]
+            if isinstance(v.get("字节"), int):
+                out["归档字节"] = v["字节"]
+        v = _v("param.confirm_decision_deadline")
+        if isinstance(v, (int, float)):
+            out["确认决期限天"] = int(v)
+        v = _v("param.nonce_ttl")
+        if isinstance(v, (int, float)):
+            out["nonce有效期小时"] = int(v)
+        v = _v("param.circuit_breaker_threshold")
+        if isinstance(v, (int, float)):
+            out["熔断阈值"] = int(v)
+        v = _v("param.anchor_interval")
+        if isinstance(v, (int, float)):
+            out["锚点间隔"] = int(v)
+        v = _v("param.redo_threshold")
+        if isinstance(v, (int, float)):
+            out["重做阈值"] = float(v) / 100.0 if float(v) > 1 else float(v)
     return out
+
+
+def _gj04_params() -> dict:
+    """读 GJ-04 核心机制参数表；文件缺失或不可读时返回空字典。"""
+    try:
+        raw = load_json(GJ04_PARAMS_FILE, {}) or {}
+    except Exception:
+        return {}
+    p = raw.get("参数") if isinstance(raw, dict) else None
+    return p if isinstance(p, dict) else {}
 
 
 def load_event_types() -> dict:

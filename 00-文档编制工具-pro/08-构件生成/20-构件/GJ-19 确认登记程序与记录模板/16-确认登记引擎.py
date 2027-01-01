@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import uuid
 from datetime import datetime
@@ -33,6 +34,47 @@ VETO_WORDS = ("否决", "不同意", "不通过", "不认可", "不接受", "拒
               "不行", "不可以", "不准", "不批准")
 FIVE_FIELDS = (("确认人姓名", "confirmer"), ("时刻", "ts"), ("确认标识", "nonce"),
                ("答复", "answer"), ("结果件指纹", "artifact_fp"))
+
+
+def _parse_carried_list(raw: str):
+    """沿用清单：逐条列原确认记录编号、条目编号与指纹三栏；空清单视为无沿用。"""
+    s = str(raw or "").strip()
+    if not s:
+        return [], ""
+    if s[0] in "[{":
+        try:
+            v = json.loads(s)
+        except Exception:
+            return None, "沿用清单不是合法 JSON"
+        if isinstance(v, dict):
+            v = v.get("沿用清单") or []
+        items = v
+    else:
+        items = []
+        for seg in re.split(r"[；;]\s*", s):
+            seg = seg.strip()
+            if not seg:
+                continue
+            item = {}
+            for k, pat in (("原确认记录编号", r"原确认记录编号\s*[=:：]\s*([^,，;；|]+)"),
+                           ("条目编号", r"条目编号\s*[=:：]\s*([^,，;；|]+)"),
+                           ("指纹", r"指纹\s*[=:：]\s*([^,，;；|]+)")):
+                m = re.search(pat, seg)
+                item[k] = (m.group(1).strip() if m else "")
+            items.append(item)
+    if not isinstance(items, list):
+        return None, "沿用清单须为列表"
+    out = []
+    for it in items:
+        if not isinstance(it, dict):
+            return None, "沿用清单每项须为对象"
+        a = str(it.get("原确认记录编号", "") or "").strip()
+        b = str(it.get("条目编号", "") or "").strip()
+        c = str(it.get("指纹", "") or "").strip()
+        if not (a and b and c):
+            return None, "沿用清单每条须列原确认记录编号、条目编号与指纹三栏"
+        out.append({"原确认记录编号": a, "条目编号": b, "指纹": c})
+    return out, ""
 
 
 def _veto_answer(answer: str) -> bool:
@@ -285,10 +327,14 @@ def _main_确认() -> int:
         if not args.change_package_id.strip() or not args.change_list_fp.strip():
             print("变更包签认缺 --change-package-id 或 --change-list-fp")
             return 2
+        carried, err = _parse_carried_list(args.carried_list)
+        if err:
+            print(err)
+            return 2
         rec["签认范围"] = "本次变更包与沿用清单"
         rec["专有栏"] = {"变更包编号": args.change_package_id.strip(),
                      "变更清单指纹": args.change_list_fp.strip(),
-                     "沿用清单": args.carried_list.strip()}
+                     "沿用清单": carried}
     if args.kind == "import_switch":
         if not args.baseline_event.strip() or not args.source_root_id.strip():
             print("导入切换确认缺 --baseline-event 或 --source-root-id")
