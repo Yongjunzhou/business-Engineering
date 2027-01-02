@@ -587,15 +587,17 @@ def archive_if_needed(root: str | Path, params: dict | None = None, now: str | N
     max_b = int(pr["归档字节"])
     seg_events = []
     seg_bytes = 0
+    cut_by_bytes = False
     for ev in pending:
         raw = lines[int(ev["seq"]) - 1]
         if seg_events and (len(seg_events) >= max_n or seg_bytes + len(raw) + 1 > max_b):
+            cut_by_bytes = seg_bytes + len(raw) + 1 > max_b
             break
         seg_events.append((ev, raw))
         seg_bytes += len(raw) + 1
         if len(seg_events) >= max_n or seg_bytes >= max_b:
             break
-    if len(seg_events) < max_n and seg_bytes < max_b:
+    if len(seg_events) < max_n and seg_bytes < max_b and not cut_by_bytes:
         return None
     seg_lines = [raw for _ev, raw in seg_events]
     start, end = seg_events[0][0]["seq"], seg_events[-1][0]["seq"]

@@ -94,6 +94,11 @@ LAYERS = {
     },
 }
 
+def _sha256_file(p: Path) -> str:
+    import hashlib
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
 RECORD_FILE = "集成记录.json"
 HANDOFF_FILE = "层交接物.json"
 RECEIPT_FILE = "层验证回执.json"
@@ -1062,6 +1067,18 @@ def do_layerwise(raw_manifest: str, dst_raw: str, target: str, version: str = ""
                 affected = (cur != rec_old.get("构件逐件指纹")
                             or str(rec_old.get("层间接口指纹", "")) != _interface_fp(layer))
             if not affected:
+                try:
+                    rp = dst / layer / RECEIPT_FILE
+                    rfp = _sha256_file(rp) if rp.is_file() else ""
+                    rno = str((rec_old or {}).get("回执编号", "") or "") or ("%s-%s" % (layer, _layer_version(layer)))
+                    rec_new = dict(rec_old or {})
+                    rec_new["沿用来源"] = "未触层沿用原回执"
+                    rec_new["原回执编号"] = rno
+                    rec_new["原回执指纹"] = rfp
+                    (dst / layer / RECORD_FILE).write_text(
+                        json.dumps(rec_new, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                except Exception:
+                    pass
                 reused.append(layer)
                 done.append(layer)
                 continue

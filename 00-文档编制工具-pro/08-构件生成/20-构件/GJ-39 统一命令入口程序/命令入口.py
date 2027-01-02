@@ -529,8 +529,16 @@ def _signed_confirm(state: dict, kind: str, fp: str = "") -> bool:
             continue
         if rec.get("确认种类") != kind:
             continue
-        if fp and str(rec.get("所审版本指纹", "")) != fp:
-            continue
+        if fp:
+            if kind == "change_package":
+                zy = rec.get("专有栏") or {}
+                val = str(zy.get("变更清单指纹", "") or "") if isinstance(zy, dict) else ""
+                if not val:
+                    val = str(rec.get("所审版本指纹", "") or "")
+            else:
+                val = str(rec.get("所审版本指纹", "") or "")
+            if val != fp:
+                continue
         return True
     return False
 

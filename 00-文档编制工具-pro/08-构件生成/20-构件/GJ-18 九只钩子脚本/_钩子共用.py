@@ -154,8 +154,30 @@ def marker_state(anchor=None, session_id: str = ""):
         return marker_for_session(session_id)
     return None, None
 
+def switched_root(anc) -> bool:
+    """按已过切换门判任务根：事件日志含新核开工事件才算已切换；已导入未切换与已退回旧核按旧路。"""
+    import json as _json
+    p = Path(anc) / "事件日志.jsonl"
+    if not p.is_file():
+        return False
+    try:
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                ev = _json.loads(line)
+            except Exception:
+                continue
+            if isinstance(ev, dict) and ev.get("type") == "开工":
+                return True
+    except OSError:
+        return False
+    return False
+
+
 def event_branch(data: dict, hook_name: str):
-    """新核任务根薄适配分支：任务根含事件日志.jsonl 时经 GJ-40 薄适配处理，返回退出码；无事件日志返回 None。"""
+    """新核任务根薄适配分支：任务根已过切换门时经 GJ-40 薄适配处理，返回退出码；未切换返回 None。"""
     if not isinstance(data, dict) or not data:
         return None
     cands = []
@@ -178,7 +200,7 @@ def event_branch(data: dict, hook_name: str):
             continue
         for anc in [cur] + list(cur.parents):
             try:
-                if (anc / "事件日志.jsonl").is_file():
+                if switched_root(anc):
                     root = anc
                     break
             except OSError:

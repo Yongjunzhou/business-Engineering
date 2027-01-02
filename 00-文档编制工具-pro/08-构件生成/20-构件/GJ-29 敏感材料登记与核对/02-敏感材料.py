@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 _SIB = Path(__file__).resolve().parents[1]
-for _d in ("GJ-36 公共底座程序", "GJ-20 过程记录格式与台账结构"):
+for _d in ("GJ-36 公共底座程序", "GJ-20 过程记录格式与台账结构", "GJ-39 统一命令入口程序"):
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
@@ -23,4 +23,19 @@ _spec.loader.exec_module(_引擎)
 
 
 if __name__ == "__main__":
-    sys.exit(_引擎.main())
+    _argv = list(sys.argv[1:])
+    后登记 = None
+    try:
+        from 薄封装 import 入口预分派, 后登记
+        _pre = 入口预分派("敏感材料", _argv)
+    except Exception:
+        _pre = None
+    if _pre is not None:
+        sys.exit(_pre)
+    _rc = _引擎.main()
+    if 后登记 is not None:
+        try:
+            _rc = 后登记("敏感材料", _argv, _rc)
+        except Exception:
+            pass
+    sys.exit(_rc)

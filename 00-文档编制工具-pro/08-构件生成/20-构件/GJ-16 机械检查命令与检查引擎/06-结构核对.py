@@ -20,5 +20,32 @@ for _d in ("GJ-36 公共底座程序",):
 from 命令分发 import run_command  # noqa: E402
 import 检查报错共用 as _检查报错  # noqa: E402
 
+def _批五预分派(argv):
+    _p39 = Path(__file__).resolve().parents[1] / "GJ-39 统一命令入口程序"
+    if str(_p39) not in sys.path:
+        sys.path.insert(0, str(_p39))
+    try:
+        from 薄封装 import 入口预分派
+        return 入口预分派("结构核对", argv)
+    except Exception:
+        return None
+
+
+def _批五后登记(argv, rc):
+    _p39 = Path(__file__).resolve().parents[1] / "GJ-39 统一命令入口程序"
+    if str(_p39) not in sys.path:
+        sys.path.insert(0, str(_p39))
+    try:
+        from 薄封装 import 后登记
+        return 后登记("结构核对", argv, rc)
+    except Exception:
+        return rc
+
+
 if __name__ == "__main__":
-    sys.exit(_检查报错.guard("结构核对", lambda: run_command("结构核对", Path(__file__).resolve().parents[3]), sys.argv[1:]))
+    _argv = list(sys.argv[1:])
+    _pre = _批五预分派(_argv)
+    if _pre is not None:
+        sys.exit(_pre)
+    _rc = _检查报错.guard("结构核对", lambda: run_command("结构核对", Path(__file__).resolve().parents[3]), sys.argv[1:])
+    sys.exit(_批五后登记(_argv, _rc))

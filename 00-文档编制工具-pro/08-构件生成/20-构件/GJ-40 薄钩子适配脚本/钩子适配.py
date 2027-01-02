@@ -56,8 +56,29 @@ def _now() -> str:
     return datetime.now(TZ8).strftime("%Y-%m-%dT%H:%M:%S+08:00")
 
 
+def _switched_root(anc: Path) -> bool:
+    """已过切换门判据：事件日志含新核开工事件；已导入未切换与已退回旧核按旧路。"""
+    p = anc / LOG_NAME
+    if not p.is_file():
+        return False
+    try:
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                ev = json.loads(line)
+            except Exception:
+                continue
+            if isinstance(ev, dict) and ev.get("type") == "开工":
+                return True
+    except OSError:
+        return False
+    return False
+
+
 def find_event_root(start: str | Path | None) -> Path | None:
-    """从给定路径或当前目录向上找含 事件日志.jsonl 的任务根；无则返回 None。"""
+    """从给定路径或当前目录向上找已过切换门的任务根；未切换返回 None。"""
     if start is None:
         return None
     p = Path(start)
@@ -69,7 +90,7 @@ def find_event_root(start: str | Path | None) -> Path | None:
         p = p.parent
     for anc in [p] + list(p.parents):
         try:
-            if (anc / LOG_NAME).is_file():
+            if _switched_root(anc):
                 return anc
         except OSError:
             continue
@@ -328,6 +349,16 @@ def h_写入前查(data: dict, root: Path | None = None) -> int:
         if not info.get("在任务根内"):
             continue
         rel = info["相对路径"]
+        try:
+            if str(_HERE.parent / "GJ-42 旧状态导入器与切换适配程序") not in sys.path:
+                sys.path.insert(0, str(_HERE.parent / "GJ-42 旧状态导入器与切换适配程序"))
+            import 切换适配 as _SW  # noqa: E402
+            if _SW.旧状态文件(root, rel):
+                register_intercept(root, session, "状态组合非法", params_fp=rel)
+                return _deny_pre("写入前查：已切换任务根的旧状态文件只读（原因码 状态组合非法）；"
+                                 "状态只经新核命令入口写入。")
+        except Exception:
+            pass
         if info.get("受保护路径禁止直接写"):
             register_intercept(root, session, "受保护路径禁止直接写", params_fp=rel)
             return _deny_pre("写入前查：受保护路径禁止直接写（原因码 受保护路径禁止直接写）；"

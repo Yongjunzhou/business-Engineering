@@ -12,11 +12,26 @@ import sys
 from pathlib import Path
 
 _SIB = Path(__file__).resolve().parents[1]
-for _d in ("GJ-36 公共底座程序",):
+for _d in ("GJ-36 公共底座程序", "GJ-39 统一命令入口程序"):
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 from 命令分发 import run_command  # noqa: E402
 
 if __name__ == "__main__":
-    sys.exit(run_command("发布代理", Path(__file__).resolve().parents[3]))
+    _argv = list(sys.argv[1:])
+    后登记 = None
+    try:
+        from 薄封装 import 入口预分派, 后登记
+        _pre = 入口预分派("发布代理", _argv)
+    except Exception:
+        _pre = None
+    if _pre is not None:
+        sys.exit(_pre)
+    _rc = run_command("发布代理", Path(__file__).resolve().parents[3])
+    if 后登记 is not None:
+        try:
+            _rc = 后登记("发布代理", _argv, _rc)
+        except Exception:
+            pass
+    sys.exit(_rc)

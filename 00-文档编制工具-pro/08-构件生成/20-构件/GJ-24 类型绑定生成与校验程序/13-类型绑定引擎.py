@@ -29,7 +29,7 @@ from 脚本底座 import (  # noqa: E402
     ROOT, ensure_utf8, map_legacy_path, parse_tables, read_text, row_get, sha8,
 )
 from 判据摘录 import resolve_entries as resolve_excerpt_entries  # noqa: E402
-from 条目指纹 import collection_digest  # noqa: E402
+from 条目指纹 import collection_digest, entry_fingerprints  # noqa: E402
 from 条目指纹 import items_from_file as _条目表  # noqa: E402
 
 TOOL_DIR = ROOT / "00-文档编制工具" / "05-实现方案"
@@ -52,12 +52,13 @@ def _rel(p: Path) -> str:
 
 
 def 条目指纹摘要(path) -> dict:
-    """按 fp_ver=1 条目正文指纹算一份文件的条目集合摘要。"""
+    """按 fp_ver=1 条目正文指纹算一份文件的条目集合摘要与逐条条目指纹。"""
     p = Path(path)
     if not p.is_file():
         raise FileNotFoundError(str(p))
     items = _条目表(p)
-    return {"条目数": len(items), "集合摘要": collection_digest(items)}
+    return {"条目数": len(items), "集合摘要": collection_digest(items),
+            "条目": entry_fingerprints(items)["条目"]}
 
 
 def _条目指纹块(manual: Path, binding_src: Path | None) -> dict:
@@ -97,6 +98,39 @@ def 解析所用版本(task_root) -> dict:
                     out["引擎版本"] = str(pl.get("引擎版本", "") or "")
                     out["来源"].append("事件日志.jsonl 开工事件")
                     break
+        except Exception:
+            pass
+    baseline = ROOT / "00-文档编制工具-pro" / "05-设计定义" / "01-文档编制工具设计定义.md"
+    if baseline.is_file():
+        try:
+            lines = read_text(baseline).splitlines()
+            for ln in lines[:12]:
+                mo = re.search(r"版本号\s*(v\d+(?:\.\d+)*)", ln)
+                if mo:
+                    out["设计基线版本"] = mo.group(1)
+                    break
+            bl_no, bl_ver = "", ""
+            in_sec = False
+            for ln in lines:
+                if ln.strip().startswith("## 7 设计基线登记"):
+                    in_sec = True
+                    continue
+                if in_sec and ln.startswith("## "):
+                    break
+                if not in_sec:
+                    continue
+                m1 = re.search(r"BL-\d+", ln)
+                if m1 and "基线编号" in ln:
+                    bl_no = m1.group(0)
+                m2 = re.search(r"基线版本：\s*(v\d+(?:\.\d+)*)", ln)
+                if m2:
+                    bl_ver = m2.group(1)
+            if bl_no:
+                out["设计基线编号"] = bl_no
+            if bl_ver:
+                out["设计基线版本"] = bl_ver
+            if out.get("设计基线版本") or out.get("设计基线编号"):
+                out["来源"].append("设计基线登记")
         except Exception:
             pass
     return out

@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import subprocess
 import sys
 from collections import Counter
 from datetime import datetime, timedelta
@@ -481,6 +482,33 @@ def run_current(steps: list[Path], task_root: Path, state: dict,
     return 1 if total_fail else 0
 
 
+def _dependency_checks(task_root: Path, change_list: str = "", registry: str = "") -> dict | None:
+    """批五接点：任务根含事件日志时接结构核对「引用底账完整」与「失效集全覆盖」两检查。"""
+    try:
+        if not task_root or not (Path(task_root) / "事件日志.jsonl").is_file():
+            return None
+        script = Path(__file__).resolve().parent / "06-结构核对.py"
+        if not script.is_file():
+            return None
+        out: dict = {}
+        rv = subprocess.run([sys.executable, str(script), "引用底账完整", "--task-root", str(task_root)],
+                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        out["引用底账完整"] = {"通过": rv.returncode == 0, "退出码": rv.returncode,
+                             "说明": (rv.stdout or rv.stderr or "").strip().splitlines()[-1:][0] if (rv.stdout or rv.stderr or "").strip() else ""}
+        if change_list:
+            if registry:
+                rf = subprocess.run([sys.executable, str(script), "失效集全覆盖", "--变更清单", change_list,
+                                     "--登记", registry],
+                                    capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+                out["失效集全覆盖"] = {"通过": rf.returncode == 0, "退出码": rf.returncode,
+                                     "说明": (rf.stdout or rf.stderr or "").strip().splitlines()[-1:][0] if (rf.stdout or rf.stderr or "").strip() else ""}
+            else:
+                out["失效集全覆盖"] = {"通过": False, "退出码": 2, "说明": "缺 --依赖登记，失效集全覆盖未跑"}
+        return out
+    except Exception as exc:
+        return {"引用底账完整": {"通过": False, "退出码": 2, "说明": "依赖检查异常：%s" % exc}}
+
+
 def _main_五查总跑() -> int:
     try:
         sys.stdout.reconfigure(encoding="utf-8")
@@ -504,6 +532,8 @@ def _main_五查总跑() -> int:
     ap.add_argument("--profile", default="doc-authoring")
     ap.add_argument("--no-ledger", action="store_true")
     ap.add_argument("--no-09", action="store_true")
+    ap.add_argument("--变更清单", default="")
+    ap.add_argument("--依赖登记", default="")
     args = ap.parse_args()
 
     profile = load_profile(args.profile)
@@ -576,6 +606,19 @@ def _main_五查总跑() -> int:
             by_step["批次"]["warn"] += 1 if f["severity"] == WARN else 0
             by_step["批次"]["risk"] = by_step["批次"]["fail"] * 10 + by_step["批次"]["warn"]
 
+    dep_report = _dependency_checks(task_root, str(getattr(args, "变更清单", "") or ""),
+                                   str(getattr(args, "依赖登记", "") or ""))
+    if dep_report is not None:
+        by_step.setdefault("批次", {"pass": True, "fail": 0, "warn": 0, "risk": 0, "findings": []})
+        for name, r in dep_report.items():
+            if not r.get("通过"):
+                by_step["批次"]["findings"].append({
+                    "step": "批次", "check": name, "rule": "引用底账与失效集", "severity": FAIL,
+                    "detail": r.get("说明", "依赖检查未过，退出码 %s" % r.get("退出码"))})
+                by_step["批次"]["fail"] += 1
+        by_step["批次"]["pass"] = by_step["批次"]["fail"] == 0
+        by_step["批次"]["risk"] = by_step["批次"]["fail"] * 10 + by_step["批次"]["warn"]
+
     total_fail = sum(v["fail"] for v in by_step.values())
     total_warn = sum(v["warn"] for v in by_step.values())
     failed_steps = sum(1 for k, v in by_step.items() if k != "批次" and not v["pass"])
@@ -600,6 +643,8 @@ def _main_五查总跑() -> int:
         },
         "steps": by_step,
     }
+    if dep_report is not None:
+        report["依赖检查"] = dep_report
 
     print("== 五查总跑 ==")
     print(f"批次 {args.batch or '—'}｜模式 {args.mode}｜角色 {args.role}｜run {run_id}")

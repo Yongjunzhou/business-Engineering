@@ -22,5 +22,32 @@ sys.modules["集成核对引擎"] = _引擎
 _spec.loader.exec_module(_引擎)
 
 
+def _批五预分派(argv):
+    _p39 = Path(__file__).resolve().parents[1] / "GJ-39 统一命令入口程序"
+    if str(_p39) not in sys.path:
+        sys.path.insert(0, str(_p39))
+    try:
+        from 薄封装 import 入口预分派
+        return 入口预分派("集成核对", argv)
+    except Exception:
+        return None
+
+
+def _批五后登记(argv, rc):
+    _p39 = Path(__file__).resolve().parents[1] / "GJ-39 统一命令入口程序"
+    if str(_p39) not in sys.path:
+        sys.path.insert(0, str(_p39))
+    try:
+        from 薄封装 import 后登记
+        return 后登记("集成核对", argv, rc)
+    except Exception:
+        return rc
+
+
 if __name__ == "__main__":
-    sys.exit(_引擎.main())
+    _argv = list(sys.argv[1:])
+    _pre = _批五预分派(_argv)
+    if _pre is not None:
+        sys.exit(_pre)
+    _rc = _引擎.main()
+    sys.exit(_批五后登记(_argv, _rc))

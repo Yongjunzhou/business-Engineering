@@ -20,6 +20,8 @@ def 规范引用(ref) -> dict:
         raise ValueError("引用条目缺条目编号")
     if "指纹" not in ref or ref.get("指纹") in (None, ""):
         raise ValueError("引用条目缺指纹：%s" % iid)
+    if "fp_ver" not in ref and "指纹规则版本" not in ref:
+        raise ValueError("引用条目缺 fp_ver：%s" % iid)
     fp_ver = ref.get("fp_ver", ref.get("指纹规则版本", 1))
     try:
         fp_ver = int(fp_ver or 1)

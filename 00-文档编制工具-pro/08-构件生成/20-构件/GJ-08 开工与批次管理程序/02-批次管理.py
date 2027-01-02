@@ -28,6 +28,28 @@ def _影子封装(argv: list[str], rc: int) -> int:
         return rc
 
 
+def _入口预分派(argv: list[str]):
+    """批五接点：已切换任务根按对照表转发新核；未切换或保留薄封装返回 None。"""
+    try:
+        from 薄封装 import 入口预分派
+        return 入口预分派("批次管理", argv)
+    except Exception:
+        return None
+
+
+def _后登记(argv: list[str], rc: int) -> int:
+    try:
+        from 薄封装 import 后登记
+        return 后登记("批次管理", argv, rc)
+    except Exception:
+        return rc
+
+
 if __name__ == "__main__":
+    _argv = list(sys.argv[1:])
+    _pre = _入口预分派(_argv)
+    if _pre is not None:
+        sys.exit(_pre)
     _rc = run_command("批次管理", Path(__file__).resolve().parents[3])
-    sys.exit(_影子封装(list(sys.argv[1:]), _rc))
+    _rc = _影子封装(_argv, _rc)
+    sys.exit(_后登记(_argv, _rc))
