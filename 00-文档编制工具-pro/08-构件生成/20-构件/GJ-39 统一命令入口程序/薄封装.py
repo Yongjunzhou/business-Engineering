@@ -2,9 +2,10 @@
 # -*- coding: utf-8 -*-
 """现有命令薄封装（GJ-39 批五）：按任务根自动分派，已切换任务根转发新核，未切换任务根行为不变。
 
-三类处置按批零产出件 01 对照表：转发新核命令 16 条、只读映射 28 条、保留薄封装 120 条。
-- 入口预分派(command, argv)：任务根已切换且子命令属转发或只读映射时直接办新核命令并返回退出码；
-  别名期另向标准错误输出替代命令提示，并在调用台账记替代命令栏；其余情形返回 None，由老实现照旧运行。
+批三撤名后：原转发新核命令 16 条与只读映射 28 条共 44 条旧子命令，加 取证发布、证据查询 两命令名共 46 个旧名移入旧名停用表；
+余保留薄封装 115 条。旧名调用按 原因码 旧名已停用 拒绝，返回替代命令与下一步命令，退出码 2，不写事件。
+- 入口预分派(command, argv)：先查旧名停用表，命中即拒；未命中时已切换任务根先拍旧状态文件快照并返回 None，
+  由老实现照旧运行；未切换或无法定位任务根时返回 None，由老实现照旧运行。
 - 后登记(command, argv, rc)：已切换根上保留薄封装子命令运行后记调用台账，并在命令行给出产出指纹且
   事件目标为五查登记时经命令入口登记。
 - 批一封装、改版封装保留为旧根影子开关 DOC_TOOL_SHADOW=1 下的批一接点，供旧任务根影子对账使用。
@@ -34,57 +35,48 @@ TZ8 = timezone(timedelta(hours=8))
 CTRL_KEYS = {"角色", "会话", "进程", "机器", "命令编号", "幂等键", "期望序号", "任务根", "现在", "nonce",
              "参数哈希", "确认人编号", "作者会话", "项编号"}
 
-# 批零产出件 01 对照表：转发新核命令 16 条；重开按参数分重开一步或重开任务
-FORWARD = {
-    ("批次管理", "备料"): "备料",
-    ("批次管理", "开工"): "开工",
-    ("批次管理", "发卡"): "发卡",
-    ("批次管理", "释放"): "释放占用",
-    ("批次管理", "交接"): "交接",
-    ("批次管理", "关闭"): "关闭",
-    ("批次管理", "暂停"): "暂停",
-    ("批次管理", "重开"): "重开任务|重开一步",
-    ("批次管理", "覆盖"): "覆盖",
-    ("批次管理", "依据"): "登记读据",
-    ("批次管理", "提交"): "提交",
-    ("批次管理", "确认"): "确认签署",
-    ("批次管理", "答复"): "停点答复",
-    ("收口维护", "改版"): "迁移规则",
-    ("发布代理", "正本"): "发布",
-    ("发布代理", "发布记录"): "发布",
-}
+# 批三撤名旧名停用表 46 条：由 169 条去向表 44 条退场子命令加 取证发布、证据查询 两命令名派生，见 旧名停用表.json
+_STOP_FILE = _HERE / "旧名停用表.json"
+_STOP: dict | None = None
 
-# 对照表：只读映射 28 条
-READONLY = {
-    ("批次管理", "刷新入口"): "重建视图",
-    ("批次管理", "查看"): "看状态",
-    ("批次管理", "收口"): "收口判定",
-    ("批次管理", "审计"): "对账",
-    ("取证发布", "取引句"): "看状态",
-    ("取证发布", "读据行"): "看状态",
-    ("取证发布", "偏差"): "对账",
-    ("取证发布", "发布链"): "校验链",
-    ("收口维护", "收口五问"): "收口判定",
-    ("收口维护", "规则对账"): "校验链",
-    ("收口维护", "追溯核对"): "对账",
-    ("收口维护", "守望核对"): "看状态",
-    ("收口维护", "收尾核对"): "收口判定",
-    ("收口维护", "门禁"): "看状态",
-    ("收口维护", "件数核对"): "对账",
-    ("收口维护", "正本核对"): "对账",
-    ("发布代理", "台账"): "看状态",
-    ("发布代理", "推送核对"): "校验链",
-    ("发布代理", "流程核对"): "收口判定",
-    ("发布代理", "发布链"): "校验链",
-    ("证据查询", "查询"): "对账",
-    ("证据查询", "取引句"): "看状态",
-    ("证据查询", "读据行"): "看状态",
-    ("证据查询", "偏差"): "对账",
-    ("退役归档", "断链核对"): "校验链",
-    ("退役归档", "查询"): "看状态",
-    ("敏感材料", "核对"): "对账",
-    ("敏感材料", "查看"): "看状态",
-}
+
+def load_stop_table() -> dict:
+    """读旧名停用表，键为 (旧命令名, 旧子命令)，两命令名行的旧子命令为空串。"""
+    global _STOP
+    if _STOP is None:
+        d = load_json(_STOP_FILE)
+        if not isinstance(d, dict) or not isinstance(d.get("行"), list):
+            raise RuntimeError("旧名停用表读不了")
+        _STOP = {(str(r.get("旧命令名", "")), str(r.get("旧子命令", "") or "")): r for r in d["行"]}
+    return _STOP
+
+
+def 停用结果(command: str, sub: str, row: dict) -> dict:
+    """旧名停用拒绝的统一返回：结论拒绝、原因码 旧名已停用、替代命令、下一步命令、原旧名。"""
+    old = "%s %s" % (command, sub) if sub else command
+    return {
+        "命令编号": "", "前事件序号": 0, "后事件序号": 0,
+        "结论": "拒绝", "原因码": str(row.get("原因码", "旧名已停用")), "待裁定编号": "",
+        "下一步命令": str(row.get("下一步命令", "")), "替代命令": str(row.get("替代命令", "")),
+        "原旧名": old, "说明": "旧名「%s」已停用，请改用「%s」。" % (old, row.get("替代命令", "")),
+    }
+
+
+def 查旧名停用(command: str, sub: str = "") -> int | None:
+    """按旧命令名与旧子命令查旧名停用表；命中打印停用结果并返回 2，未命中返回 None。"""
+    row = load_stop_table().get((str(command), str(sub or "")))
+    if row is None:
+        return None
+    print(json.dumps(停用结果(str(command), str(sub or ""), row), ensure_ascii=False))
+    return 2
+
+
+def 停用检查(command: str, argv: list[str]) -> int | None:
+    """旧入口脚本查停用表：固定命令名加 argv[0] 为旧子命令；命中返回 2，未命中返回 None。"""
+    if not argv:
+        return None
+    return 查旧名停用(command, str(argv[0]))
+
 
 PROTECTED_FORWARD = {"交接", "暂停", "重开任务", "重开一步", "确认签署", "停点答复", "迁移规则"}
 READONLY_OK = {"成功", "通过", "放行", "可停", "可停", ""}
@@ -399,14 +391,15 @@ def _alias_hint(command: str, sub: str, target: str) -> None:
 
 
 def 入口预分派(command: str, argv: list[str]) -> int | None:
-    """已切换任务根上按对照表转发新核；返回退出码；未切换或不在对照表时返回 None 交老实现照旧运行。
-
-    别名期：旧名照常经预分派转新核，另给替代命令提示并记调用台账（含替代命令栏）。
+    """旧入口预分派：先查旧名停用表，命中按 旧名已停用 拒绝并返回退出码 2；
+    未命中时已切换任务根先拍旧状态文件快照并返回 None，由老实现照旧运行；未切换或无法定位任务根返回 None。
     """
+    stop = 停用检查(command, argv)
+    if stop is not None:
+        return stop
     if not argv:
         return None
     sub = str(argv[0])
-    key = (command, sub)
     args, pos = _parse([str(x) for x in argv[1:]])
     root = _root_of(args, pos)
     if root is None:
@@ -414,53 +407,26 @@ def 入口预分派(command: str, argv: list[str]) -> int | None:
     sw = _switch_module()
     if sw.归属(root) != "已切换":
         return None
-    if key not in FORWARD and key not in READONLY:
-        # 保留薄封装：已切换根先拍旧状态文件快照，原实现运行后由后登记还原被写的旧状态文件
-        snap = {}
-        for name in _OLD_SNAPSHOT_FILES:
-            f = root / name
-            if f.is_file():
-                try:
-                    snap[name] = f.read_bytes()
-                except OSError:
-                    pass
-        for d in _OLD_SNAPSHOT_DIRS:
-            dp = root / d
-            if dp.is_dir():
-                try:
-                    for f in sorted(dp.rglob("*")):
-                        if f.is_file():
-                            snap[str(f.relative_to(root)).replace("\\", "/")] = f.read_bytes()
-                except OSError:
-                    pass
-        _PRE_STATE[(str(root), command, sub)] = snap
-        return None
-    try:
-        if key in READONLY:
-            target = READONLY[key]
-            r = _entry().执行(root, target, {"写视图": True}, 角色="主笔", 会话="")
-            rc = _emit(r)
-            _alias_hint(command, sub, target)
-            _record_call(root, {"时刻": _now(), "命令": command, "子命令": sub, "任务根": str(root),
-                               "核心": "新核", "处置": "只读映射", "新核命令": target,
-                               "别名期": True, "替代命令": target,
-                               "结论": r.get("结论"), "原因码": r.get("原因码", ""), "退出码": rc})
-            return rc
-        r = _forward(root, command, sub, args)
-        rc = _emit(r)
-        target = FORWARD[key]
-        _alias_hint(command, sub, target)
-        _record_call(root, {"时刻": _now(), "命令": command, "子命令": sub, "任务根": str(root),
-                           "核心": "新核", "处置": "转发新核", "新核命令": target,
-                           "别名期": True, "替代命令": target,
-                           "结论": r.get("结论"), "原因码": r.get("原因码", ""), "退出码": rc,
-                           "后事件序号": r.get("后事件序号")})
-        return rc
-    except Exception as exc:  # 薄封装异常不改走老实现，按失败返回并留痕
-        _record_call(root, {"时刻": _now(), "命令": command, "子命令": sub, "任务根": str(root),
-                           "核心": "新核", "处置": "转发异常", "异常": repr(exc)})
-        print("薄封装转发异常：%s" % exc, file=sys.stderr)
-        return 2
+    # 保留薄封装：已切换根先拍旧状态文件快照，原实现运行后由后登记还原被写的旧状态文件
+    snap = {}
+    for name in _OLD_SNAPSHOT_FILES:
+        f = root / name
+        if f.is_file():
+            try:
+                snap[name] = f.read_bytes()
+            except OSError:
+                pass
+    for d in _OLD_SNAPSHOT_DIRS:
+        dp = root / d
+        if dp.is_dir():
+            try:
+                for f in sorted(dp.rglob("*")):
+                    if f.is_file():
+                        snap[str(f.relative_to(root)).replace("\\", "/")] = f.read_bytes()
+            except OSError:
+                pass
+    _PRE_STATE[(str(root), command, sub)] = snap
+    return None
 
 
 def 后登记(command: str, argv: list[str], rc: int) -> int:
@@ -468,8 +434,6 @@ def 后登记(command: str, argv: list[str], rc: int) -> int:
     if not argv:
         return rc
     sub = str(argv[0])
-    if (command, sub) in FORWARD or (command, sub) in READONLY:
-        return rc
     args, pos = _parse([str(x) for x in argv[1:]])
     root = _root_of(args, pos)
     if root is None:

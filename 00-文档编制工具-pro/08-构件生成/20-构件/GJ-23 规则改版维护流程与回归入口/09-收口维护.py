@@ -29,7 +29,10 @@ def _改版影子封装(argv: list[str], rc: int) -> int:
 def _入口预分派(argv: list[str]):
     """批五接点：已切换任务根按对照表转发或只读映射新核；未切换或保留薄封装返回 None。"""
     try:
-        from 薄封装 import 入口预分派
+        from 薄封装 import 停用检查, 入口预分派
+        _stop = 停用检查("收口维护", argv)
+        if _stop is not None:
+            return _stop
         return 入口预分派("收口维护", argv)
     except Exception:
         return None

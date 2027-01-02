@@ -22,7 +22,15 @@ if __name__ == "__main__":
     _argv = list(sys.argv[1:])
     后登记 = None
     try:
-        from 薄封装 import 入口预分派, 后登记
+        from 薄封装 import 停用检查, 查旧名停用, 入口预分派, 后登记
+        if _argv and str(_argv[0]) in ("取证发布", "证据查询"):
+            _rest = [str(x) for x in _argv[1:]]
+            _sub = _rest[0] if _rest and not _rest[0].startswith("--") else ""
+            _stop = 查旧名停用(str(_argv[0]), _sub)
+        else:
+            _stop = 停用检查("证据查询", _argv)
+        if _stop is not None:
+            sys.exit(_stop)
         _pre = 入口预分派("证据查询", _argv)
     except Exception:
         _pre = None

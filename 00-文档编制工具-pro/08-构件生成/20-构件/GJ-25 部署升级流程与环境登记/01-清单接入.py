@@ -22,7 +22,10 @@ def _批五预分派(argv):
     if str(_p39) not in _s.path:
         _s.path.insert(0, str(_p39))
     try:
-        from 薄封装 import 入口预分派
+        from 薄封装 import 停用检查, 入口预分派
+        _stop = 停用检查("清单接入", argv)
+        if _stop is not None:
+            return _stop
         return 入口预分派("清单接入", argv)
     except Exception:
         return None

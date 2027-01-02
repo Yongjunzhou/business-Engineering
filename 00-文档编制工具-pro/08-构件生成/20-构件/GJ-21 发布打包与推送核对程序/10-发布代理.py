@@ -22,7 +22,10 @@ if __name__ == "__main__":
     _argv = list(sys.argv[1:])
     后登记 = None
     try:
-        from 薄封装 import 入口预分派, 后登记
+        from 薄封装 import 停用检查, 入口预分派, 后登记
+        _stop = 停用检查("发布代理", _argv)
+        if _stop is not None:
+            sys.exit(_stop)
         _pre = 入口预分派("发布代理", _argv)
     except Exception:
         _pre = None

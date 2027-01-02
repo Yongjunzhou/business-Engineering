@@ -1348,7 +1348,10 @@ def _批五预分派(argv):
     if str(_p39) not in sys.path:
         sys.path.insert(0, str(_p39))
     try:
-        from 薄封装 import 入口预分派
+        from 薄封装 import 停用检查, 入口预分派
+        _stop = 停用检查("回归", argv)
+        if _stop is not None:
+            return _stop
         return 入口预分派("回归", argv)
     except Exception:
         return None

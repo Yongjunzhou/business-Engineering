@@ -2723,8 +2723,24 @@ def _parse_cli(argv: list[str]) -> tuple[str, dict]:
     return command, args
 
 
+def _旧名停用(argv: list[str]) -> int | None:
+    """批三撤名：在 _parse_cli 之前以 argv[0] 为旧命令名、argv[1] 为非旗标子命令查旧名停用表；命中返回停用码 2。"""
+    if not argv:
+        return None
+    command = str(argv[0])
+    sub = str(argv[1]) if len(argv) > 1 and not str(argv[1]).startswith("--") else ""
+    try:
+        import 薄封装
+    except Exception:
+        return None
+    return 薄封装.查旧名停用(command, sub)
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+    stop = _旧名停用(argv)
+    if stop is not None:
+        return stop
     command, args = _parse_cli(argv)
     if not command:
         print("用法：命令入口.py <命令> --任务根 <路径> [--角色 角色] [--会话 会话] [参数...]")
