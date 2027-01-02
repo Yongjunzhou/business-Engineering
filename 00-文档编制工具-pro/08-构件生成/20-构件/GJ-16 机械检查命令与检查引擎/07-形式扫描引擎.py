@@ -2007,6 +2007,128 @@ def _main_题名版本() -> int:
     return 0 if (a.report or not probs) else 1
 
 
+def _上游名单前名(prefix: str, names: list[str], nameset: set[str]) -> str:
+    """返回紧邻版本号之前的名单文档名；没有则空串。"""
+    s = prefix.rstrip().rstrip("（( \t")
+    if s.endswith("的"):
+        s = s[:-1].rstrip()
+    if s.endswith("》"):
+        i = s.rfind("《")
+        if i >= 0:
+            inner = s[i + 1:-1].strip()
+            return inner if inner in nameset else ""
+        return ""
+    for n in names:
+        if n and s.endswith(n):
+            return n
+    return ""
+
+
+def _上游豁免类(line: str, section: str, in_code: bool, rules: dict, stripped: str) -> str:
+    ex = rules.get("豁免") or {}
+    if any(k in line for k in (ex.get("起止行关键词") or [])):
+        return "起止与版本行"
+    if in_code:
+        return "代码块示例"
+    if stripped.startswith("{") or re.match(ex.get("JSON示例行") or r"^\{", stripped):
+        return "JSON记录示例行"
+    if any(re.match(p, stripped) for p in (ex.get("构件表模式"), ex.get("节点表模式")) if p):
+        return "构件表与节点表行"
+    if any(k in section for k in (ex.get("记录节标题") or [])):
+        return "版本记录与登记行"
+    if any(k in line for k in (ex.get("登记行关键词") or [])):
+        return "版本记录与登记行"
+    if any(k in line for k in (ex.get("命令行关键词") or [])):
+        return "命令行示例"
+    if any(k in line for k in (ex.get("版本字段关键词") or [])):
+        return "规则与工具与层版本号"
+    return ""
+
+
+def _main_上游版本字面() -> int:
+    """正文上游文档版本号字面扫描（名单制）。"""
+    rules = _RULES.get("上游版本字面") or {}
+    if not rules or not rules.get("名单"):
+        print("参数缺失：checks.形式扫描 未登记 上游版本字面")
+        return 2
+    names = sorted({str(x) for x in rules["名单"] if str(x)}, key=len, reverse=True)
+    nameset = set(names)
+    vpat = re.compile(rules.get("VERSION_PAT") or r"v\d+\.\d+")
+    exempt_dirs = tuple((rules.get("豁免") or {}).get("整件豁免目录") or [])
+    ap = argparse.ArgumentParser(prog="形式扫描 上游版本字面")
+    ap.add_argument("doc", nargs="?", default="")
+    ap.add_argument("--root", default="")
+    ap.add_argument("--report", action="store_true")
+    ap.add_argument("--out", default="")
+    a = ap.parse_args()
+    if not a.doc and not a.root:
+        print("用法：07-形式扫描.py 上游版本字面 <文档> 或 --root <目录> [--report] [--out <json>]")
+        return 2
+    if a.root:
+        rp = Path(a.root)
+        if not rp.is_dir():
+            print(f"目录不存在：{rp}")
+            return 2
+        files = sorted(p for p in rp.rglob("*.md") if p.is_file())
+    else:
+        dp = Path(a.doc)
+        if not dp.is_file():
+            print(f"文件不存在：{dp}")
+            return 2
+        files = [dp]
+    hits = []
+    exempt_counts: Counter = Counter()
+    exempt_files = 0
+    scanned = 0
+    for p in files:
+        relp = str(p).replace("\\", "/")
+        if any(d in relp for d in exempt_dirs):
+            exempt_files += 1
+            continue
+        scanned += 1
+        try:
+            lines = read_text(p).replace("\r\n", "\n").split("\n")
+        except Exception as exc:
+            print(f"读取失败：{p}：{exc}")
+            return 2
+        in_code = False
+        section = ""
+        for i, line in enumerate(lines, 1):
+            st = line.lstrip()
+            if st.startswith("```"):
+                in_code = not in_code
+                continue
+            if line.startswith("## ") or line.startswith("# "):
+                section = line.lstrip("# ").strip()
+            for m in vpat.finditer(line):
+                name = _上游名单前名(line[:m.start()], names, nameset)
+                if not name:
+                    continue
+                cls = _上游豁免类(line, section, in_code, rules, line.strip())
+                if cls:
+                    exempt_counts[cls] += 1
+                    continue
+                lo = max(0, m.start() - 18)
+                hi = min(len(line), m.end() + 16)
+                hits.append({"文件": str(p), "行号": i, "文档名": name,
+                             "版本字面": m.group(0), "片段": line[lo:hi]})
+    ok = not hits
+    print(f"上游版本字面：文件 {scanned} 份；名单文档 {len(names)} 个；命中 {len(hits)} 处；"
+          f"豁免 {sum(exempt_counts.values())} 处；整件豁免文件 {exempt_files} 份")
+    if exempt_counts:
+        print("豁免分类：" + "、".join(f"{k} {v}" for k, v in sorted(exempt_counts.items())))
+    for h in hits:
+        print(f"[FAIL] {h['文件']}:{h['行号']} 文档名 {h['文档名']} 版本字面 {h['版本字面']} | {h['片段']}")
+    print("PASS  上游版本字面" if ok else f"FAIL  上游版本字面：命中 {len(hits)} 处")
+    if a.out:
+        Path(a.out).write_text(json.dumps({
+            "检查": "上游版本字面", "通过": ok, "文件数": scanned, "名单文档数": len(names),
+            "命中处数": len(hits), "命中": hits, "豁免处数": sum(exempt_counts.values()),
+            "豁免分类": dict(exempt_counts), "整件豁免文件数": exempt_files,
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return 0 if (a.report or ok) else 1
+
+
 def _main_impl(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
@@ -2031,6 +2153,7 @@ def _main_impl(argv: list[str] | None = None) -> int:
         "重复句候选": _main_重复句候选,
         "形式关": (_main_形式关, "direct"),
         "题名版本": _main_题名版本,
+        "上游版本字面": _main_上游版本字面,
     }
     return dispatch_main("用法：07-形式扫描.py <子命令> [参数...]", table, argv, __file__)
 

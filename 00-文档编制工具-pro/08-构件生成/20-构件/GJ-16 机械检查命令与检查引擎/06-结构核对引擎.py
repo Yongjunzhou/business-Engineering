@@ -1969,12 +1969,137 @@ def _main_失效集全覆盖() -> int:
     return 0 if ok else 1
 
 
+def _main_用例编号核对() -> int:
+    """系统测试用例编号派生格式核对与旧新对照表双向复算。"""
+    rules = _RULES.get("用例编号核对") or {}
+    if not rules:
+        print("参数缺失：checks.结构核对 未登记 用例编号核对")
+        return 2
+    repo = Path(__file__).resolve().parents[4]
+    ap = argparse.ArgumentParser(prog="06-结构核对.py 用例编号核对")
+    ap.add_argument("--repo-root", default="")
+    ap.add_argument("--report", action="store_true")
+    ap.add_argument("--out", default="")
+    a = ap.parse_args()
+    if a.repo_root:
+        repo = Path(a.repo_root).resolve()
+        if not repo.is_dir():
+            print(f"目录不存在：{repo}")
+            return 2
+    derived = re.compile(rules.get("DERIVED_PAT") or r"^TC-M-(?:[A-Z]+-)*\d{2}-\d{2}-\d{2}$")
+    indpat = re.compile(rules.get("INDICATOR_PAT") or r"^M-(?:[A-Z]+-)*\d{2}-\d{2}$")
+    oldpat = re.compile(rules.get("OLD_PAT") or r"^TC-(?:SC|CF|JC|JS)-\d+$")
+    table_p = repo / rules.get("对照表", "")
+    files = [repo / p for p in (rules.get("核件") or [])]
+    expected = int(rules.get("期望条数") or 0)
+    if not table_p.is_file():
+        print(f"对照表不存在：{table_p}")
+        return 2
+    missing = [str(p) for p in files if not p.is_file()]
+    if missing:
+        print("核件缺失：" + "；".join(missing))
+        return 2
+    rows = []
+    for ln in read_text(table_p).replace("\r\n", "\n").split("\n"):
+        s = ln.strip()
+        if not s.startswith("|"):
+            continue
+        cells = [c.strip() for c in s.strip("|").split("|")]
+        if len(cells) >= 5 and oldpat.match(cells[0]):
+            rows.append({"旧号": cells[0], "指标编号": cells[1], "新号": cells[2],
+                         "所在分册": cells[3], "用例名称": cells[4]})
+    table_diffs = []
+    if expected and len(rows) != expected:
+        table_diffs.append(f"对照表条数 {len(rows)} 与期望 {expected} 不符")
+    olds = Counter(r["旧号"] for r in rows)
+    news = Counter(r["新号"] for r in rows)
+    for k, v in sorted(olds.items()):
+        if v > 1:
+            table_diffs.append(f"旧号重复：{k} 共 {v} 次")
+    for k, v in sorted(news.items()):
+        if v > 1:
+            table_diffs.append(f"新号重复：{k} 共 {v} 次")
+    ind_set = set()
+    for r in rows:
+        ind = r["指标编号"]
+        ind_set.add(ind)
+        if not indpat.match(ind):
+            table_diffs.append(f"指标编号不合格式：{ind}")
+        if not derived.match(r["新号"]):
+            table_diffs.append(f"新号不合派生格式：{r['新号']}（旧号 {r['旧号']}）")
+            continue
+        if r["新号"] != "TC-" + ind + "-" + r["新号"][-2:]:
+            table_diffs.append(f"派生关系不符：{r['旧号']} 指标 {ind} 新号 {r['新号']}")
+    new_set = set(news)
+    tokpat = re.compile(r"TC-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*")
+    fmt_hits, old_hits, map_hits = [], [], []
+    for p in files:
+        rel = str(p.relative_to(repo)) if p.is_relative_to(repo) else str(p)
+        for i, ln in enumerate(read_text(p).replace("\r\n", "\n").split("\n"), 1):
+            for m in tokpat.finditer(ln):
+                t = m.group(0).rstrip("-")
+                if oldpat.match(t):
+                    old_hits.append({"文件": rel, "行号": i, "编号": t})
+                    continue
+                if not t.startswith("TC-M-"):
+                    continue
+                if not derived.match(t):
+                    fmt_hits.append({"文件": rel, "行号": i, "编号": t, "原因": "不合派生格式"})
+                    continue
+                ind, seq = t[3:-3], t[-2:]
+                if not indpat.match(ind) or t != "TC-" + ind + "-" + seq:
+                    fmt_hits.append({"文件": rel, "行号": i, "编号": t, "原因": "指标编号或序号不合派生关系"})
+                    continue
+                if ind not in ind_set:
+                    map_hits.append({"文件": rel, "行号": i, "编号": t, "原因": "指标编号不在对照表"})
+                elif t not in new_set:
+                    map_hits.append({"文件": rel, "行号": i, "编号": t, "原因": "新号不在对照表"})
+    book_files = [p for p in files if "/10-系统测试用例/" in str(p).replace("\\", "/")]
+    book_issues = []
+    case_total = 0
+    for p in book_files:
+        stem = p.stem
+        exp = {r["新号"] for r in rows if r["所在分册"] == stem}
+        got = []
+        for ln in read_text(p).replace("\r\n", "\n").split("\n"):
+            mm = re.match(r"^\s*用例编号：\s*(TC-\S+)\s*$", ln)
+            if mm:
+                got.append(mm.group(1))
+        case_total += len(got)
+        gs = set(got)
+        if len(got) != len(gs):
+            book_issues.append(f"{stem} 用例编号重复 {len(got) - len(gs)} 条")
+        if exp and gs != exp:
+            book_issues.append(f"{stem} 用例编号集合与对照表不符：缺 {sorted(exp - gs)[:5]}；多 {sorted(gs - exp)[:5]}")
+    diffs = len(table_diffs) + len(book_issues)
+    ok = not (fmt_hits or old_hits or map_hits or table_diffs or book_issues)
+    print(f"用例编号核对：核件 {len(files)} 份；四册用例 {case_total} 条；对照表 {len(rows)} 行；"
+          f"格式不符 {len(fmt_hits)} 处；旧号命中 {len(old_hits)} 处；对照表对不上 {len(map_hits) + diffs} 处")
+    for x in table_diffs + book_issues:
+        print(f"[FAIL] {x}")
+    for x in fmt_hits:
+        print(f"[FAIL] {x['文件']}:{x['行号']} 编号 {x['编号']} {x['原因']}")
+    for x in old_hits:
+        print(f"[FAIL] {x['文件']}:{x['行号']} 旧号回潮 {x['编号']}")
+    for x in map_hits:
+        print(f"[FAIL] {x['文件']}:{x['行号']} 编号 {x['编号']} {x['原因']}")
+    print("PASS  用例编号核对" if ok else "FAIL  用例编号核对")
+    if a.out:
+        Path(a.out).write_text(json.dumps({
+            "检查": "用例编号核对", "通过": ok, "核件数": len(files), "用例条数": case_total,
+            "对照表行数": len(rows), "格式不符": fmt_hits, "旧号命中": old_hits,
+            "对照表对不上": map_hits, "对照表差异": table_diffs, "四册集合差异": book_issues,
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return 0 if (a.report or ok) else 1
+
+
 def _main_impl(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
         "依赖核对": _main_依赖核对,
         "引用底账完整": _main_引用底账完整,
         "失效集全覆盖": _main_失效集全覆盖,
+        "用例编号核对": _main_用例编号核对,
         "形式核对": _main_形式核对,
         "模板骨架": _main_模板骨架,
         "模板核对": _main_模板核对,

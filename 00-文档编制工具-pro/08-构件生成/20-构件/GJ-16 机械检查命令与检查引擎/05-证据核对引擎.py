@@ -1537,6 +1537,234 @@ def _main_主张挂接() -> int:
     return 0 if (a.report or not probs) else 1
 
 
+def _引用登记(roots, rules: dict, exempt_dirs: tuple):
+    names: dict = {}
+    heads: dict = {}
+    texts: dict = {}
+    by_stem: dict = {}
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for p in sorted(root.rglob("*.md")):
+            if not p.is_file() or "__pycache__" in p.parts:
+                continue
+            rel = str(p).replace("\\", "/")
+            if any(d in rel for d in exempt_dirs):
+                continue
+            try:
+                txt = read_text(p).replace("\r\n", "\n")
+            except Exception:
+                continue
+            lines = txt.split("\n")
+            title = ""
+            for ln in lines[:6]:
+                if ln.startswith("# "):
+                    title = ln[2:].strip()
+                    break
+            stem = p.stem
+            core = re.sub(r"^\d+-", "", stem)
+            short = core[len("文档编制工具"):] if core.startswith("文档编制工具") else ""
+            for nm in (title, stem, core, short):
+                if nm and len(nm) >= 2:
+                    arr = names.setdefault(nm, [])
+                    if p not in arr:
+                        arr.append(p)
+            by_stem.setdefault(stem, []).append(p)
+            hs = set()
+            for ln in lines:
+                m = re.match(r"^#{2,4}\s+([0-9]+(?:\.[0-9]+)*)(?:\s|$)", ln)
+                if m:
+                    hs.add(m.group(1))
+                mc = re.match(r"^#{1,4}\s+第\s*([0-9一二三四五六七八九十]+)\s*章", ln)
+                if mc:
+                    cn = mc.group(1)
+                    if cn.isdigit():
+                        hs.add(str(int(cn)))
+                    else:
+                        nums = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9}
+                        if cn == "十":
+                            hs.add("10")
+                        elif cn.startswith("十") and len(cn) == 2 and cn[1] in nums:
+                            hs.add(str(10 + nums[cn[1]]))
+                        elif cn.endswith("十") and len(cn) == 2 and cn[0] in nums:
+                            hs.add(str(nums[cn[0]] * 10))
+                        elif cn in nums:
+                            hs.add(str(nums[cn]))
+            heads[p] = hs
+            texts[p] = txt
+    for al, target in (rules.get("别名") or {}).items():
+        cands = by_stem.get(str(target), [])
+        if not cands:
+            cands = [p for s, ps in by_stem.items()
+                     if re.sub(r"^\d+-", "", s) == str(target) for p in ps]
+        for p in cands:
+            arr = names.setdefault(al, [])
+            if p not in arr:
+                arr.append(p)
+    return names, heads, texts
+
+
+def _main_引用解析核对() -> int:
+    """正文引用文件名、节号与条目编号可解析核对。"""
+    rules = _RULES.get("引用解析核对") or {}
+    if not rules:
+        print("参数缺失：checks.证据核对 未登记 引用解析核对")
+        return 2
+    repo = Path(__file__).resolve().parents[4]
+    ap = argparse.ArgumentParser(prog="证据核对 引用解析核对")
+    ap.add_argument("doc", nargs="*")
+    ap.add_argument("--root", default="")
+    ap.add_argument("--repo-root", default="")
+    ap.add_argument("--report", action="store_true")
+    ap.add_argument("--out", default="")
+    a = ap.parse_args()
+    if a.repo_root:
+        repo = Path(a.repo_root).resolve()
+        if not repo.is_dir():
+            print(f"目录不存在：{repo}")
+            return 2
+    doc_root = repo / (rules.get("文档根") or "00-文档编制工具-pro")
+    if not doc_root.is_dir():
+        print(f"文档根不存在：{doc_root}")
+        return 2
+    roots = [doc_root] + [repo / r for r in (rules.get("附加文档根") or [])]
+    exempt = rules.get("豁免") or {}
+    exempt_dirs = tuple(exempt.get("整件豁免目录") or [])
+    suffixes = tuple(rules.get("文档名后缀") or [])
+    names, heads, texts = _引用登记(roots, rules, exempt_dirs)
+    if a.doc:
+        scan_files = []
+        for x in a.doc:
+            fp = Path(x)
+            if not fp.is_file():
+                print(f"文件不存在：{fp}")
+                return 2
+            scan_files.append(fp)
+    elif a.root:
+        rp = Path(a.root)
+        if not rp.is_dir():
+            print(f"目录不存在：{rp}")
+            return 2
+        scan_files = sorted(p for p in rp.rglob("*.md") if p.is_file())
+    else:
+        scan_files = sorted(p for p in doc_root.rglob("*.md") if p.is_file())
+    pats = [p for p in (rules.get("编号模式") or []) if p]
+    idpat = re.compile("|".join("(?:%s)" % x for x in pats)) if pats else None
+    quote_re = re.compile(r"《([^》]{2,40})》")
+    file_re = re.compile(r"([A-Za-z0-9\u4e00-\u9fff_\-]+\.md)")
+    plain_names = sorted([n for n in names if len(n) >= 4 and not n.endswith(".md")],
+                         key=len, reverse=True)
+    plain_re = re.compile("|".join(re.escape(n) for n in plain_names)) if plain_names else None
+    sec_tail = re.compile(r"^[`\s）)]*(?:的)?\s*第\s*([0-9]+(?:\.[0-9]+)*)\s*([章节])")
+    miss_name, miss_sec, miss_id = [], [], []
+    ref_total = resolved = exempt_files = scanned_files = 0
+    seen = set()
+
+    def add(lst, rel, i, name, extra):
+        key = (rel, i, name, extra)
+        if key in seen:
+            return
+        seen.add(key)
+        lst.append({"文件": rel, "行号": i, "文档名": name, "引用": extra})
+
+    for p in scan_files:
+        rel = str(p).replace("\\", "/")
+        if any(d in rel for d in exempt_dirs):
+            exempt_files += 1
+            continue
+        try:
+            lines = read_text(p).replace("\r\n", "\n").split("\n")
+        except Exception as exc:
+            print(f"读取失败：{p}：{exc}")
+            return 2
+        scanned_files += 1
+        in_code = False
+        section = ""
+        for i, line in enumerate(lines, 1):
+            st = line.lstrip()
+            if st.startswith("```"):
+                in_code = not in_code
+                continue
+            if line.startswith("## ") or line.startswith("# "):
+                section = line.lstrip("# ").strip()
+            if in_code and exempt.get("代码块"):
+                continue
+            if st.startswith(">") and exempt.get("引文块"):
+                continue
+            if any(k in section for k in (exempt.get("记录节标题") or [])):
+                continue
+            anchors = []
+            for m in quote_re.finditer(line):
+                nm = m.group(1).strip()
+                if nm in names or (suffixes and nm.endswith(suffixes)):
+                    anchors.append({"start": m.start(), "end": m.end(), "name": nm, "kind": "quote"})
+            for m in file_re.finditer(line):
+                anchors.append({"start": m.start(), "end": m.end(), "name": m.group(1).strip(), "kind": "file"})
+            if not anchors:
+                continue
+            anchors.sort(key=lambda x: x["start"])
+            ids_pos = [(m.start(), m.group(0)) for m in idpat.finditer(line)] if idpat else []
+            for ai, an in enumerate(anchors):
+                nxt = anchors[ai + 1]["start"] if ai + 1 < len(anchors) else len(line)
+                tail = line[an["end"]:nxt]
+                secm = sec_tail.match(tail)
+                seg_ids = []
+                for pos, tok in ids_pos:
+                    if an["end"] <= pos < nxt and pos - an["end"] <= 80:
+                        between = line[an["end"]:pos]
+                        if not re.search(r"[。；;|]", between) and not any(o["start"] < pos < o["end"] for o in anchors):
+                            override = ""
+                            if plain_re is not None:
+                                found = list(plain_re.finditer(between))
+                                if found:
+                                    override = found[-1].group(0)
+                            seg_ids.append((tok, override))
+                if not secm and not seg_ids:
+                    continue
+                ref_total += 1
+                cands = names.get(an["name"], [])
+                if not cands and an["name"].endswith(".md"):
+                    cands = names.get(an["name"][:-3], [])
+                fail = False
+                if not cands:
+                    fail = True
+                    add(miss_name, rel, i, an["name"], line.strip()[:80])
+                else:
+                    if secm:
+                        sec = secm.group(1)
+                        if not any(sec in heads.get(c, set()) for c in cands):
+                            fail = True
+                            add(miss_sec, rel, i, an["name"], f"第 {sec} {secm.group(2)}")
+                    for tok, override in dict.fromkeys(seg_ids):
+                        tcands = names.get(override, []) if override else []
+                        if not tcands:
+                            tcands = cands
+                        rx = re.compile(r"(?<![A-Za-z0-9\-])" + re.escape(tok) + r"(?![A-Za-z0-9\-])")
+                        if not any(rx.search(texts.get(c, "")) for c in tcands):
+                            fail = True
+                            add(miss_id, rel, i, an["name"], tok)
+                if not fail:
+                    resolved += 1
+    ok = not (miss_name or miss_sec or miss_id)
+    print(f"引用解析核对：文件 {scanned_files} 份；引用处数 {ref_total}；可解析 {resolved}；"
+          f"文件名不可解析 {len(miss_name)}；节号不可解析 {len(miss_sec)}；条目编号不可解析 {len(miss_id)}；"
+          f"整件豁免文件 {exempt_files} 份")
+    for x in miss_name:
+        print(f"[FAIL] {x['文件']}:{x['行号']} 文件名不可解析 {x['文档名']} | {x['引用']}")
+    for x in miss_sec:
+        print(f"[FAIL] {x['文件']}:{x['行号']} 节号不可解析 {x['文档名']} {x['引用']}")
+    for x in miss_id:
+        print(f"[FAIL] {x['文件']}:{x['行号']} 条目编号不可解析 {x['文档名']} {x['引用']}")
+    print("PASS  引用解析核对" if ok else "FAIL  引用解析核对")
+    if a.out:
+        Path(a.out).write_text(json.dumps({
+            "检查": "引用解析核对", "通过": ok, "文件数": scanned_files, "引用处数": ref_total,
+            "可解析处数": resolved, "文件名不可解析": miss_name, "节号不可解析": miss_sec,
+            "条目编号不可解析": miss_id, "整件豁免文件数": exempt_files,
+        }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return 0 if (a.report or ok) else 1
+
+
 def _main_impl(argv: list[str] | None = None) -> int:
     ensure_utf8()
     table = {
@@ -1555,6 +1783,7 @@ def _main_impl(argv: list[str] | None = None) -> int:
         "引文同步": _main_引文同步,
         "指针核对": _main_指针核对,
         "主张挂接": _main_主张挂接,
+        "引用解析核对": _main_引用解析核对,
     }
     return dispatch_main("用法：05-证据核对.py <子命令> [参数...]", table, argv, __file__)
 
