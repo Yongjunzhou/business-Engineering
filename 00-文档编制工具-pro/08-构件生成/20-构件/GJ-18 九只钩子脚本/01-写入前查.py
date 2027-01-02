@@ -277,7 +277,7 @@ def precheck_target(target: Path, st: dict, root: Path) -> int:
     if not (root / "计划快照" / step / "清单.json").is_file():
         return deny("写入前置：缺计划快照；先 批次管理 快照")
     if not step_read_exists(root, step, str(st.get("issued_at") or "")):
-        return deny("写入前置：本步没有取引事件；先取引句再写")
+        return deny("写入前置：本步没有取引事件；先按路由卡必读依据清单用 登记读据 留读迹与 read_id，再写")
     hit = prior_conflict(root, str(st.get("current_step") or ""), target)
     if hit:
         return deny(f"写入前置：{target} 属于前步 {hit[0]} 的产出；先 覆盖")
