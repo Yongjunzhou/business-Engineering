@@ -235,7 +235,7 @@ def closeout_check(st: dict, state_path: Path, data: dict) -> int:
             cur = _hl.sha256(tp.read_bytes()).hexdigest()[:8]
             if not any(Path(str(r0.get("document") or "")).resolve() == tp.resolve()
                        and str(r0.get("fp") or "") == cur for r0 in pubs):
-                return block("过程末文档质量审核前整份交付文档缺发布回执或指纹不符：先 发布代理 正本 发布再送审。")
+                return block("过程末文档质量审核前整份交付文档缺发布回执或指纹不符：先用 发布 命令发布再送审。")
         fr_phase = str(st.get("final_review_phase") or "")
         if fr_phase in ("", "未开始", "已闭合"):
             st["final_review_phase"] = "过程末待审查"
@@ -390,10 +390,12 @@ def closeout_check(st: dict, state_path: Path, data: dict) -> int:
         if nxt:
             wi = f"{st.get('batch', '')}-{nxt.get('id', '')}"
             cmd = [sys.executable,
-                   str(_SIB / "GJ-08 开工与批次管理程序" / "02-批次管理.py"),
+                   str(_SIB / "GJ-39 统一命令入口程序" / "命令入口.py"),
                    "发卡",
-                   "--task-root", str(task_root), "--batch", str(st.get("batch", "")),
-                   "--work-item", wi, "--manifest", str(mp)]
+                   "--任务根", str(task_root),
+                   "--角色", "主笔",
+                   "--会话", str(data.get("session_id") or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""),
+                   "--步号", str(nxt.get("id", ""))]
             env = dict(os.environ)
             env["CLAUDE_CODE_SESSION_ID"] = str(data.get("session_id") or "")
             try:
@@ -415,7 +417,7 @@ def closeout_check(st: dict, state_path: Path, data: dict) -> int:
 
     card = step_dir / "路由卡.md"
     if not card.is_file():
-        return block(f"步 {step} 缺路由卡；先按 批次管理 开工 或 批次管理 发卡")
+        return block(f"步 {step} 缺路由卡；先按 开工 或 发卡")
     card_text = read_text(card)
     cprob = 公共底座.review_card_problem(st, card_text)
     if cprob:
@@ -460,7 +462,7 @@ def closeout_check(st: dict, state_path: Path, data: dict) -> int:
         if not res.get("ok"):
             return block(f"步 {step} 必读依据读迹未齐：\n"
                          + 公共底座.format_read_missing(res)
-                         + "\n先按路由卡必读依据清单用 取证发布 取引句 留读迹与 read_id，"
+                         + "\n先按路由卡必读依据清单用 登记读据 留读迹与 read_id，"
                            "写研读记录后再收工。")
         if phase == "待读依据" and 公共底座.advance_read_phase(st):
             return allow(f"步 {step} 必读依据读迹与研读记录齐；阶段转 可产出。")
@@ -682,13 +684,13 @@ def main() -> int:
     if not st:
         mp, _ = marker_state(anchor=cwd, session_id=sid)
         if mp:
-            print("作业指南已开工但批次未激活；先跑 批次管理 开工", file=sys.stderr)
+            print("作业指南已开工但批次未激活；先跑 开工", file=sys.stderr)
             return 2
         if exempted(cwd):
             return 0
         task_root = task_root_from(cwd)
         if task_root and not (task_root / "批次状态.json").is_file():
-            print("有入口文件但无活动批次；先跑 批次管理 开工；"
+            print("有入口文件但无活动批次；先跑 开工；"
                   "要按次豁免，请确认人答同意、好、OK 或继续。", file=sys.stderr)
             return 2
         from 提示词模型 import (

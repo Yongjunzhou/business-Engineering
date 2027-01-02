@@ -102,13 +102,13 @@ def main() -> int:
         outs = "、".join(str(x) for x in (st.get("allowed_outputs") or []))
         print(f"入口预检：等级一般｜轻量模式｜批次 {st.get('batch', '')}")
         print("【给模型】一般级只使用范例：不读条款、不走七步、不出过程件。")
-        print(f"暂存稿写到 {task_root}/临时/，再用 发布代理 正本 发布到：{outs}"
-              f"（--step {st.get('current_step', '1')} --from 暂存稿 --out 产出 --task-root {task_root}）。")
+        print(f"暂存稿写到 {task_root}/临时/，再用 发布 命令发布到：{outs}"
+              f"（--任务根 {task_root} --文件路径 {task_root}/临时/<暂存稿>）。")
         if 公共底座.uses_quality_policy(st):
             print("五级在交付或收口前各做一轮过程末文档质量审核（过程末审核/F1-R1-审核回执.md）；未闭合不得交付或收口。")
             if str(st.get("final_review_phase") or "") in ("过程末待审查", "过程末待修改"):
                 print(公共底座.final_review_instruction(st, prefix="过程末文档质量审核未闭合："))
-        print("写完按用户要求交付或收口；需要时用 批次管理 关闭 或 释放。")
+        print("写完按用户要求交付或收口；需要时用 关闭 或 释放。")
         return 0
     marker = root / "指南执行.json"
     if not marker.is_file():

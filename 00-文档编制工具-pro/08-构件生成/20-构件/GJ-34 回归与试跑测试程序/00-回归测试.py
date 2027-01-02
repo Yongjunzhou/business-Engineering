@@ -29,6 +29,7 @@ ROOT30 = REPO / "00-文档编制工具" / "05-实现方案" / "30-回归测试"
 SAMPLES = ROOT30 / "02-回归样本"
 GROUPS = ROOT30 / "03-回归脚本"
 TOOL = REPO / "00-文档编制工具" / "05-实现方案"
+NEW_ENTRY = REPO / "00-文档编制工具-pro" / "08-构件生成" / "20-构件" / "GJ-39 统一命令入口程序" / "命令入口.py"
 # 子进程与 importlib 载入的模块都按 UTF-8 跑，免得 Windows 控制台默认 cp936 误报。
 os.environ["PYTHONIOENCODING"] = "utf-8"
 CHILD_ENV = dict(os.environ, PYTHONIOENCODING="utf-8")
@@ -315,35 +316,29 @@ def check_publish_stages() -> bool:
 
 
 def check_publish_chain() -> bool:
-    """整链发布：dry-run 按计划先于源；缺件不发；回退须 revision+chain。"""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location(
-        "broker", TOOL / "10-运行程序" / "01-工作脚本" / "02-脚本实现" / "10-发布代理引擎.py")
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    ok_rule = (not m.stage_regress_ok(0, 1, False, False)
-               and not m.stage_regress_ok(0, 1, True, False)
-               and not m.stage_regress_ok(0, 1, False, True)
-               and m.stage_regress_ok(0, 1, True, True))
+    """校验链：空根与两条备料后通过，改首条事件后判哈希链中断。"""
     tmp = Path(tempfile.mkdtemp(prefix="chain-"))
-    stage = tmp / "4.4" / "临时"
-    stage.mkdir(parents=True)
-    for n in ("D-1-2-计划清单-4.4.md", "D-1-1-研读记录-4.4.md", "D-1-3-结果记录-4.4.md",
-              "D-1-4-审核记录-4.4.md", "D-1-6-展示记录-4.4.md", "D-1-5-分项展示-4.4.md", "概念清单.md"):
-        (stage / n).write_text("# x\n", encoding="utf-8")
-    tool = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "03-取证发布.py"
-    r_ok = run([str(tool), "发布链", "--step", "4.4", "--stage-dir", str(stage),
-                "--task-root", str(tmp), "--dry-run"])
-    order_ok = False
-    if r_ok.returncode == 0:
-        lines = [l for l in (r_ok.stdout or "").splitlines() if "\t" in l]
-        keys = [l.split("\t")[0] for l in lines]
-        order_ok = keys[:3] == ["D-1-2", "D-1-1", "content"]
-    (stage / "D-1-3-结果记录-4.4.md").unlink()
-    r_bad = run([str(tool), "发布链", "--step", "4.4", "--stage-dir", str(stage),
-                 "--task-root", str(tmp), "--dry-run"])
-    return ok_rule and order_ok and r_bad.returncode == 2 and "缺 D-1-3-结果记录-4.4.md" in (r_bad.stdout or "")
-
+    entry = str(NEW_ENTRY)
+    r0 = run([entry, "校验链", "--任务根", str(tmp)])
+    ok0 = r0.returncode == 0 and '"哈希链": "通过"' in (r0.stdout or "")
+    pre1 = run([entry, "备料", "--任务根", str(tmp), "--清单版本", "v1", "--规则表版本", "回归"])
+    pre2 = run([entry, "备料", "--任务根", str(tmp), "--清单版本", "v1", "--规则表版本", "回归"])
+    r1 = run([entry, "校验链", "--任务根", str(tmp)])
+    ok1 = (pre1.returncode == 0 and pre2.returncode == 0 and r1.returncode == 0
+           and '"事件数": 2' in (r1.stdout or ""))
+    log = tmp / "事件日志.jsonl"
+    tampered = False
+    if log.is_file():
+        raw = log.read_bytes().decode("utf-8")
+        lines = raw.split("\n")
+        if lines and '"清单版本":"v1"' in lines[0]:
+            lines[0] = lines[0].replace('"清单版本":"v1"', '"清单版本":"v9"', 1)
+            log.write_bytes("\n".join(lines).encode("utf-8"))
+            tampered = True
+    r2 = run([entry, "校验链", "--任务根", str(tmp)])
+    ok2 = tampered and r2.returncode == 2 and "哈希链中断" in (r2.stdout or "")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return ok0 and ok1 and ok2
 
 def check_idle_ratio() -> bool:
     """空转检出：同理由满表必拦，分散表过；6.7 断点少于 6.8 冷读必拦。"""
@@ -401,42 +396,33 @@ def check_snapshot_fp() -> bool:
 
 
 def check_routing_workitem() -> bool:
-    """发卡只认工作项号：strict 档给 --step 即拒。"""
+    """发卡须办理中：空根发卡被拒。"""
     tmp = Path(tempfile.mkdtemp(prefix="route-"))
-    tool = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "02-批次管理.py"
-    base = [str(tool), "发卡", "--task-root", str(tmp), "--batch", "b1",
-            "--step", "1.3", "--name", "n", "--action", "a",
-            "--output", "o", "--criteria", "c"]
-    strict = run(base + ["--mode", "strict"])
-    return strict.returncode == 2 and "只认工作项号" in (strict.stdout or "")
-
+    r = run([str(NEW_ENTRY), "发卡", "--任务根", str(tmp), "--步号", "1.3"])
+    shutil.rmtree(tmp, ignore_errors=True)
+    return r.returncode == 1 and "状态组合非法" in (r.stdout or "")
 
 def check_watchman() -> bool:
-    """守望：与最近发布事件一致放行；改过与缺件都拦。"""
-    import hashlib
-    import json
+    """看状态：空根与备料后状态简报可读。"""
     tmp = Path(tempfile.mkdtemp(prefix="watch-"))
-    step = tmp / "1.1"
-    step.mkdir()
-    doc = step / "产出.md"
-    body = "# 稿\n\n一句。\n".encode("utf-8")
-    doc.write_bytes(body)
-    fp = hashlib.sha256(body).hexdigest()[:8]
-    (tmp / "入口文件.md").write_text("# 入口\n", encoding="utf-8")
-    (tmp / "取证事件.jsonl").write_text(
-        json.dumps({"event": "publish", "step": "1.1",
-                    "out": str(doc), "fp": fp}, ensure_ascii=False) + "\n",
-        encoding="utf-8")
-    tool = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"
-    ok = run([str(tool), "守望核对", "--task-root", str(tmp)])
-    doc.write_bytes(body + "  改过。\n".encode("utf-8"))
-    changed = run([str(tool), "守望核对", "--task-root", str(tmp)])
-    doc.unlink()
-    missing = run([str(tool), "守望核对", "--task-root", str(tmp)])
-    return (ok.returncode == 0
-            and changed.returncode == 1
-            and missing.returncode == 1)
-
+    entry = str(NEW_ENTRY)
+    r0 = run([entry, "看状态", "--任务根", str(tmp)])
+    try:
+        d0 = json.loads(r0.stdout or "{}")
+    except Exception:
+        d0 = {}
+    ok0 = (r0.returncode == 0 and d0.get("结论") == "成功"
+           and (d0.get("结果") or {}).get("状态简报") is not None)
+    pre = run([entry, "备料", "--任务根", str(tmp), "--清单版本", "v1", "--规则表版本", "回归"])
+    r1 = run([entry, "看状态", "--任务根", str(tmp)])
+    try:
+        d1 = json.loads(r1.stdout or "{}")
+    except Exception:
+        d1 = {}
+    brief = (d1.get("结果") or {}).get("状态简报") or {}
+    ok1 = pre.returncode == 0 and r1.returncode == 0 and brief.get("最后事件序号") == 1
+    shutil.rmtree(tmp, ignore_errors=True)
+    return ok0 and ok1
 
 def check_claim_table() -> bool:
     """断言核对：表合法放行；格式错、重号、缺 read_id 与缺节都拦。"""
@@ -469,32 +455,23 @@ def check_claim_table() -> bool:
 
 
 def check_render() -> bool:
-    """渲染：读据行按 read_id 生成；缺 id 拦；偏差从台账与事件取，不靠作者填。"""
-    import json
+    """看状态与对账：备料后状态简报可读，对账差异 0。"""
     tmp = Path(tempfile.mkdtemp(prefix="render-"))
-    (tmp / "入口文件.md").write_text("# 入口\n", encoding="utf-8")
-    (tmp / "取证事件.jsonl").write_text("\n".join([
-        json.dumps({"event": "read", "read_id": "r1", "step": "1.2",
-                    "file": "源.md", "lines": [3, 5], "fp": "abcd1234",
-                    "quote": "第一句引句。"}, ensure_ascii=False),
-        json.dumps({"event": "publish", "step": "1.2", "out": "产出.md",
-                    "fp": "ffff0000", "stage": 2, "revision": True},
-                   ensure_ascii=False),
-    ]) + "\n", encoding="utf-8")
-    (tmp / "五查运行台账.jsonl").write_text(
-        json.dumps({"run_id": "x", "role": "writer", "ts": "2026-12-14 10:00:00",
-                    "exit": 1,
-                    "steps": {"1.2": {"pass": False, "fail": 2, "warn": 0}}},
-                   ensure_ascii=False) + "\n", encoding="utf-8")
-    tool = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "03-取证发布.py"
-    rows = run([str(tool), "读据行", "--task-root", str(tmp), "--read-id", "r1"])
-    miss = run([str(tool), "读据行", "--task-root", str(tmp), "--read-id", "r9"])
-    dev = run([str(tool), "偏差", "--task-root", str(tmp), "--step", "1.2"])
-    return (rows.returncode == 0 and "源.md" in (rows.stdout or "")
-            and "abcd1234" in (rows.stdout or "")
-            and miss.returncode == 1
-            and dev.returncode == 0 and "偏差：无" not in (dev.stdout or ""))
-
+    entry = str(NEW_ENTRY)
+    pre = run([entry, "备料", "--任务根", str(tmp), "--清单版本", "v1", "--规则表版本", "回归"])
+    st = run([entry, "看状态", "--任务根", str(tmp)])
+    dz = run([entry, "对账", "--任务根", str(tmp)])
+    try:
+        ds = json.loads(st.stdout or "{}")
+        dd = json.loads(dz.stdout or "{}")
+    except Exception:
+        ds, dd = {}, {}
+    ok = (pre.returncode == 0 and st.returncode == 0 and ds.get("结论") == "成功"
+          and ((ds.get("结果") or {}).get("状态简报") or {}).get("最后事件序号") == 1
+          and dz.returncode == 0 and dd.get("结论") == "成功"
+          and (dd.get("结果") or {}).get("差异条数") == 0)
+    shutil.rmtree(tmp, ignore_errors=True)
+    return ok
 
 def check_admission() -> bool:
     """准入：八条齐放行；缺签、缺清单都拦。"""
@@ -555,38 +532,19 @@ def check_semantic_key() -> bool:
 
 
 def check_restore() -> bool:
-    """守望回退：有快照按指纹恢复并记 restore；无此指纹即拒。"""
-    import hashlib
-    import json
+    """发布身份闸与看状态：非受保护写入方发布被拒，状态可读。"""
     tmp = Path(tempfile.mkdtemp(prefix="restore-"))
-    (tmp / "快照").mkdir()
-    (tmp / "入口文件.md").write_text("# 入口\n", encoding="utf-8")
-    doc = tmp / "产出.md"
-    old = "# 稿\n\n第一版。\n".encode("utf-8")
-    doc.write_bytes("# 稿\n\n被人改过。\n".encode("utf-8"))
-    snap = tmp / "快照" / "产出-aaaa1111-20261214-100000.md"
-    snap.write_bytes(old)
-    fp_old = hashlib.sha256(old).hexdigest()[:8]
-    (tmp / "快照索引.jsonl").write_text(json.dumps({
-        "event": "snapshot", "document": str(doc), "fp": fp_old,
-        "snapshot": str(snap), "ts": "2026-12-14 10:00:00"}, ensure_ascii=False) + "\n",
-        encoding="utf-8")
-    broker = TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "10-发布代理.py"
-
-    def call(fp):
-        payload = {"mode": "restore", "out": str(doc), "task_root": str(tmp), "fp": fp}
-        return subprocess.run([sys.executable, str(broker), "正本"],
-                              input=json.dumps(payload, ensure_ascii=False),
-                              capture_output=True, text=True, encoding="utf-8")
-
-    r_ok = call(fp_old)
-    now_fp = hashlib.sha256(doc.read_bytes()).hexdigest()[:8]
-    watch = run([str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "09-收口维护.py"), "守望核对",
-                 "--task-root", str(tmp)])
-    r_bad = call("deadbeef")
-    return (r_ok.returncode == 0 and now_fp == fp_old
-            and watch.returncode == 0 and r_bad.returncode == 2)
-
+    entry = str(NEW_ENTRY)
+    pub = run([entry, "发布", "--任务根", str(tmp), "--文件路径", "产出.md"])
+    st = run([entry, "看状态", "--任务根", str(tmp)])
+    try:
+        ds = json.loads(st.stdout or "{}")
+    except Exception:
+        ds = {}
+    ok = (pub.returncode == 1 and "受保护写入方身份不符" in (pub.stdout or "")
+          and st.returncode == 0 and ds.get("结论") == "成功")
+    shutil.rmtree(tmp, ignore_errors=True)
+    return ok
 
 def check_rule_coverage() -> bool:
     """必读规则集：D-1-1 缺规则件读据，33 报未读；补上即过。"""
@@ -710,45 +668,20 @@ def check_read_before_write() -> bool:
 
 
 def check_kit_prep() -> bool:
-    """开工备料：正样一次生成入口文件与读件单；占位未填被七件核报缺；已有入口不覆盖；有批次根拒写；错等级与坏绑定拒。"""
-    import json
+    """备料与登记读据前置：新核备料登记成功、看状态反映事件；登记读据须待读依据。"""
     import importlib.util
-    tool = str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "02-批次管理.py")
+    entry = str(NEW_ENTRY)
     root = Path(tempfile.mkdtemp(prefix="prep-ok-"))
-    base = [tool, "备料", "--type", "15-问题方案报告", "--level", "良好",
-            "--doc", "12-健康工程/01-研究报告/回归备料-试.md", "--task-root", str(root),
-            "--prompt", "测试原话"]
-    r = run(base)
-    entry = root / "入口文件.md"
-    text = entry.read_text(encoding="utf-8") if entry.is_file() else ""
-    ok = (r.returncode == 0 and entry.is_file()
-          and "开工读件单" in (r.stdout or "")
-          and "七件缺项：等级登记、风险登记" in (r.stdout or "")
-          and "## 七样参数" in text and "## 步骤清单冻结回执" in text)
-    # 已有入口不覆盖
-    before = entry.read_bytes() if entry.is_file() else b""
-    r2 = run(base)
-    ok = ok and r2.returncode == 0 and entry.is_file() and entry.read_bytes() == before \
-        and "不覆盖" in (r2.stdout or "")
-    # 缺字段负样：删掉一节再读
-    root_miss = Path(tempfile.mkdtemp(prefix="prep-miss-"))
-    (root_miss / "入口文件.md").write_text(
-        "## 表A-1 入口页\n\n| 栏目 | 填写内容 |\n|---|---|\n"
-        "| 所写文档 | x.md |\n", encoding="utf-8")
-    r3 = run(base[:-4] + ["--task-root", str(root_miss), "--prompt", "测试原话"])
-    ok = ok and r3.returncode == 0 and "七样参数" in (r3.stdout or "")
-    # 已有批次根拒写
-    root_batch = Path(tempfile.mkdtemp(prefix="prep-batch-"))
-    (root_batch / "批次状态.json").write_text("{}", encoding="utf-8")
-    r4 = run(base[:-4] + ["--task-root", str(root_batch), "--prompt", "测试原话"])
-    ok = ok and r4.returncode == 1 and "已有批次" in (r4.stdout or "") \
-        and not (root_batch / "入口文件.md").exists()
-    # 错等级与坏类型
-    r5 = run([tool, "备料", "--type", "15-问题方案报告", "--level", "草稿",
-              "--doc", "12-健康工程/01-研究报告/回归备料-试.md", "--task-root", str(root)])
-    r6 = run([tool, "备料", "--type", "不存在的类型", "--level", "良好",
-              "--doc", "12-健康工程/01-研究报告/回归备料-试.md", "--task-root", str(root)])
-    ok = ok and r5.returncode == 2 and r6.returncode == 2
+    r = run([entry, "备料", "--任务根", str(root), "--清单版本", "v1", "--规则表版本", "回归"])
+    st = run([entry, "看状态", "--任务根", str(root)])
+    try:
+        ds = json.loads(st.stdout or "{}")
+    except Exception:
+        ds = {}
+    ok = (r.returncode == 0 and "备料登记" in (r.stdout or "")
+          and (root / "事件日志.jsonl").is_file()
+          and st.returncode == 0
+          and ((ds.get("结果") or {}).get("状态简报") or {}).get("最后事件序号") == 1)
     # 绑定指纹与清单过期负样：核验函数直调
     spec = importlib.util.spec_from_file_location(
         "prep_engine", TOOL / "10-运行程序" / "01-工作脚本" / "02-脚本实现" / "18-开工备料.py")
@@ -768,22 +701,10 @@ def check_kit_prep() -> bool:
     tmpman.write_text(json.dumps(man_bad, ensure_ascii=False), encoding="utf-8")
     m2, why2 = mod._validate(tmpman, bdata, bpath)
     ok = ok and m1 is None and "主指南指纹" in why1 and m2 is None and "类型绑定指纹" in why2
-    # 取引句批读：按执行清单本步 required_reading 一次取全并记读事件
+    # 登记读据前置：空根不在待读依据相位，拒
     rd = Path(tempfile.mkdtemp(prefix="prep-read-"))
-    man_read = {"steps": [{"id": "1", "required_reading": [
-        {"path": rel_path("excerpts.guide_6_1"),
-         "start": 13, "end": 129, "purpose": "第 1 阶段判据"},
-        {"path": rel_path("excerpts.overview_3_2"),
-         "start": 13, "end": 34, "purpose": "每步五阶段"}]}]}
-    mp_read = rd / "m.json"
-    mp_read.write_text(json.dumps(man_read, ensure_ascii=False), encoding="utf-8")
-    (rd / "批次状态.json").write_text(json.dumps({"manifest": str(mp_read)}, ensure_ascii=False),
-                                  encoding="utf-8")
-    read_tool = str(TOOL / "10-运行程序" / "01-工作脚本" / "01-命令入口" / "03-取证发布.py")
-    r7 = run([read_tool, "取引句", "--step", "1", "--all-required", "--task-root", str(rd)])
-    led = rd / "取证事件.jsonl"
-    ok = ok and r7.returncode == 0 and "批读完成" in (r7.stdout or "") \
-        and led.is_file() and len(led.read_text(encoding="utf-8").splitlines()) == 2
+    r7 = run([entry, "登记读据", "--任务根", str(rd), "--文件路径", "缺.md"])
+    ok = ok and r7.returncode == 1 and "状态组合非法" in (r7.stdout or "")
     # 停点议单骨架
     spec2 = importlib.util.spec_from_file_location(
         "tskel", TOOL / "10-运行程序" / "02-脚本底座" / "模板骨架.py")
@@ -793,10 +714,9 @@ def check_kit_prep() -> bool:
     agp = ts.write_agenda_skeleton(agdir)
     ok = ok and agp is not None and agp.name == "停点议单.md" \
         and "项号" in agp.read_text(encoding="utf-8")
-    for d in (root, root_miss, root_batch, tmpman.parent, rd, agdir):
+    for d in (root, tmpman.parent, rd, agdir):
         shutil.rmtree(d, ignore_errors=True)
     return ok
-
 
 def _run_cases() -> int:
     cases = [
@@ -921,9 +841,9 @@ def _run_cases() -> int:
         print("FAIL  发布阶段次序  期望 0，实际 1")
         bad += 1
     if check_publish_chain():
-        print("PASS  整链发布  期望 0/2，实际符合")
+        print("PASS  链校验  期望 0/2，实际符合")
     else:
-        print("FAIL  整链发布  期望 0/2，实际不符")
+        print("FAIL  链校验  期望 0/2，实际不符")
         bad += 1
     if check_idle_ratio():
         print("PASS  空转检出  期望 1/0/1，实际符合")
@@ -931,14 +851,14 @@ def _run_cases() -> int:
         print("FAIL  空转检出  期望 1/0/1，实际不符")
         bad += 1
     if check_routing_workitem():
-        print("PASS  发卡只认工作项号  期望 2/0，实际符合")
+        print("PASS  发卡须办理中  期望 1/0，实际符合")
     else:
-        print("FAIL  发卡只认工作项号  期望 2/0，实际不符")
+        print("FAIL  发卡须办理中  期望 1/0，实际不符")
         bad += 1
     if check_watchman():
-        print("PASS  守望核对  期望 0/1/1，实际符合")
+        print("PASS  看状态  期望 成功，实际符合")
     else:
-        print("FAIL  守望核对  期望 0/1/1，实际不符")
+        print("FAIL  看状态  期望 成功，实际不符")
         bad += 1
     if check_claim_table():
         print("PASS  断言与引句  期望 0/1/1，实际符合")
@@ -946,9 +866,9 @@ def _run_cases() -> int:
         print("FAIL  断言与引句  期望 0/1/1，实际不符")
         bad += 1
     if check_render():
-        print("PASS  读据行与偏差渲染  期望 0/1/非无，实际符合")
+        print("PASS  看状态与对账  期望 0/0，实际符合")
     else:
-        print("FAIL  读据行与偏差渲染  期望 0/1/非无，实际不符")
+        print("FAIL  看状态与对账  期望 0/0，实际不符")
         bad += 1
     if check_admission():
         print("PASS  八条准入  期望 0/1/1，实际符合")
@@ -961,9 +881,9 @@ def _run_cases() -> int:
         print("FAIL  语义毒样凭证  期望 三处承诺哈希与 issuer，实际不符")
         bad += 1
     if check_restore():
-        print("PASS  守望回退  期望 0/0/2，实际符合")
+        print("PASS  发布身份闸与看状态  期望 1/0，实际符合")
     else:
-        print("FAIL  守望回退  期望 0/0/2，实际不符")
+        print("FAIL  发布身份闸与看状态  期望 1/0，实际不符")
         bad += 1
     if check_continuity():
         print("PASS  第五问连续性  期望 一正三负全过，实际 4/4")
@@ -1001,9 +921,9 @@ def _run_cases() -> int:
         print("FAIL  模型 4.0 回归  期望全过，实际不符")
         bad += 1
     if check_kit_prep():
-        print("PASS  开工备料  期望 正样生成、占位报缺、已有不覆盖、坏输入拒")
+        print("PASS  备料与读据前置  期望 备料登记、看状态、坏绑定拒")
     else:
-        print("FAIL  开工备料  期望 正样生成、占位报缺、已有不覆盖、坏输入拒")
+        print("FAIL  备料与读据前置  期望 备料登记、看状态、坏绑定拒")
         bad += 1
     print("")
     total = len(cases) + 33

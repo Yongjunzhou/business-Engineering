@@ -4,7 +4,7 @@
   "sources": {
     "guide": {
       "path": "GJ-01 作业指南文本/01-作业指南文本.md",
-      "sha256": "602a85e2d04c180f210c3c439a27a91608995f879e31d44c132a25ab9572c1fa"
+      "sha256": "aebd7258218489dbad4713f9c6d447144f645fb68c1cf82b56bb86a6bcb29862"
     },
     "step_table": {
       "path": "GJ-05 类型模板与配套件/02-步骤清单/00-作业指南/03-通用步骤表.json",
@@ -264,7 +264,7 @@
       "criteria_ref": "6.4·4-3",
       "stop": "按等级停点",
       "card": "步骤卡/4-3.md",
-      "card_sha256": "2893d54364f087ce0d22856bd3c2fbc4bf63a126673c8aac1cce1182aedeee72"
+      "card_sha256": "c42806afd5b1150959659f667e13e2bf15c5baee3e6a2487a2a3edae5ad07c7d"
     },
     {
       "id": "4-4",
@@ -540,7 +540,7 @@
       "criteria_ref": "6.7·7-2",
       "stop": "按等级停点",
       "card": "步骤卡/7-2.md",
-      "card_sha256": "2b85e722e079271148e9c1e4719d1bdec00d0f7b83bb969282251c6c4c1f7aa6"
+      "card_sha256": "af20514206045d0acd9135dd880d28efa1cbedcc07dcaddb25fd1239e8c19fa3"
     },
     {
       "id": "7-3",
@@ -564,7 +564,7 @@
       "criteria_ref": "6.7·7-4",
       "stop": "按等级停点",
       "card": "步骤卡/7-4.md",
-      "card_sha256": "c2d5d94e5f05939620611fb08134318972ad3d016596fc43615e03501c83a104"
+      "card_sha256": "5fa86b6113a8901706c05b3bd432700fdcc5be848a4f4b42060eaca258c8da0e"
     }
   ]
 }

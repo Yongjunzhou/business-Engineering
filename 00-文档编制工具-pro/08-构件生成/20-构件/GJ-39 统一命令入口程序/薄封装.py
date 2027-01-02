@@ -4,7 +4,7 @@
 
 三类处置按批零产出件 01 对照表：转发新核命令 16 条、只读映射 28 条、保留薄封装 120 条。
 - 入口预分派(command, argv)：任务根已切换且子命令属转发或只读映射时直接办新核命令并返回退出码；
-  其余情形返回 None，由老实现照旧运行。
+  别名期另向标准错误输出替代命令提示，并在调用台账记替代命令栏；其余情形返回 None，由老实现照旧运行。
 - 后登记(command, argv, rc)：已切换根上保留薄封装子命令运行后记调用台账，并在命令行给出产出指纹且
   事件目标为五查登记时经命令入口登记。
 - 批一封装、改版封装保留为旧根影子开关 DOC_TOOL_SHADOW=1 下的批一接点，供旧任务根影子对账使用。
@@ -392,8 +392,17 @@ def _forward(root: Path, command: str, sub: str, args: dict) -> dict:
 
 # ------------------------------------------------------------------ 入口预分派与后登记
 
+def _alias_hint(command: str, sub: str, target: str) -> None:
+    """别名期替代命令提示，写标准错误，不扰标准输出机器可读结果。"""
+    print("别名期提示：旧名「%s %s」请改用「%s」。" % (command, sub, target.replace("|", "或")),
+          file=sys.stderr)
+
+
 def 入口预分派(command: str, argv: list[str]) -> int | None:
-    """已切换任务根上按对照表转发新核；返回退出码；未切换或不在对照表时返回 None 交老实现照旧运行。"""
+    """已切换任务根上按对照表转发新核；返回退出码；未切换或不在对照表时返回 None 交老实现照旧运行。
+
+    别名期：旧名照常经预分派转新核，另给替代命令提示并记调用台账（含替代命令栏）。
+    """
     if not argv:
         return None
     sub = str(argv[0])
@@ -430,14 +439,20 @@ def 入口预分派(command: str, argv: list[str]) -> int | None:
         if key in READONLY:
             target = READONLY[key]
             r = _entry().执行(root, target, {"写视图": True}, 角色="主笔", 会话="")
+            rc = _emit(r)
+            _alias_hint(command, sub, target)
             _record_call(root, {"时刻": _now(), "命令": command, "子命令": sub, "任务根": str(root),
                                "核心": "新核", "处置": "只读映射", "新核命令": target,
-                               "结论": r.get("结论"), "原因码": r.get("原因码", ""), "退出码": _emit(r)})
-            return _emit(r)
+                               "别名期": True, "替代命令": target,
+                               "结论": r.get("结论"), "原因码": r.get("原因码", ""), "退出码": rc})
+            return rc
         r = _forward(root, command, sub, args)
         rc = _emit(r)
+        target = FORWARD[key]
+        _alias_hint(command, sub, target)
         _record_call(root, {"时刻": _now(), "命令": command, "子命令": sub, "任务根": str(root),
-                           "核心": "新核", "处置": "转发新核", "新核命令": FORWARD[key],
+                           "核心": "新核", "处置": "转发新核", "新核命令": target,
+                           "别名期": True, "替代命令": target,
                            "结论": r.get("结论"), "原因码": r.get("原因码", ""), "退出码": rc,
                            "后事件序号": r.get("后事件序号")})
         return rc

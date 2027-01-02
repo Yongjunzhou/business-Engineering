@@ -168,9 +168,9 @@ def auto_continue_next(st: dict) -> str:
     batch = str(st.get("batch") or "")
     wi = f"{batch}-{nid}"
     return (f"步 {st.get('current_step', '')} 已过步。下一未过步 {nid} {nxt.get('name', '')} 自动续跑："
-            f"直接跑 批次管理 发卡 取卡并推进，不等用户回复；只在最终验收或例外停点停下。\n"
-            f"命令：python 00-文档编制工具/05-实现方案/10-运行程序/01-工作脚本/01-命令入口/02-批次管理.py 发卡 "
-            f"--task-root \"{root}\" --batch \"{batch}\" --work-item \"{wi}\" --manifest \"{mp}\"")
+            f"直接跑 发卡 取卡并推进，不等用户回复；只在最终验收或例外停点停下。\n"
+            f"命令：python 00-文档编制工具-pro/08-构件生成/20-构件/GJ-39 统一命令入口程序/命令入口.py 发卡 "
+            f"--任务根 \"{root}\" --步号 \"{nid}\"")
 
 
 def resolve(raw: str, bases: list[Path], must_exist: bool = False) -> Path:

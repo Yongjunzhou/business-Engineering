@@ -5,7 +5,7 @@
 批次取法：目标路径最近的任务根优先，其次当前会话名下的活动批次。
 目标落在另一会话的活动任务根内，按文档冲突拒绝。
 无活动批次时：
-    目标所在任务根有入口文件或运行台账，且目标不是管理文件，退 2，提示先跑 批次管理 开工；
+    目标所在任务根有入口文件或运行台账，且目标不是管理文件，退 2，提示先跑 开工；
     目标不在任何任务根内，放行。
 有活动批次时：
     只许写当前步目录、临时、管理目录；产出只许走发布；状态台账拒直写。
@@ -268,11 +268,11 @@ def prior_conflict(root: Path, step: str, target: Path) -> tuple[str, Path] | No
 def precheck_target(target: Path, st: dict, root: Path) -> int:
     plans, plan_file = plan_paths(st, root)
     if plans is None:
-        return deny(f"写入前置：缺计划 {plan_file.name}；先写计划，或 批次管理 重开")
+        return deny(f"写入前置：缺计划 {plan_file.name}；先写计划，或 重开一步")
     if not plans:
         return deny("写入前置：计划没有产出文档表；先补计划")
     if not any(str(target) == str(p) or is_under(target, p) for p in plans):
-        return deny(f"写入前置：{target} 不在本步计划；先补计划，或 批次管理 重开")
+        return deny(f"写入前置：{target} 不在本步计划；先补计划，或 重开一步")
     step = str(st.get("current_step") or "")
     if not (root / "计划快照" / step / "清单.json").is_file():
         return deny("写入前置：缺计划快照；先 批次管理 快照")
@@ -280,7 +280,7 @@ def precheck_target(target: Path, st: dict, root: Path) -> int:
         return deny("写入前置：本步没有取引事件；先取引句再写")
     hit = prior_conflict(root, str(st.get("current_step") or ""), target)
     if hit:
-        return deny(f"写入前置：{target} 属于前步 {hit[0]} 的产出；先 批次管理 覆盖")
+        return deny(f"写入前置：{target} 属于前步 {hit[0]} 的产出；先 覆盖")
     return 0
 
 
@@ -381,7 +381,7 @@ def write_gate_check(target: Path, st: dict, root: Path, state_path: Path | None
     if not res.get("ok"):
         return deny("读迹闸：必读依据未读全，拒写正式产出：\n"
                     + 公共底座.format_read_missing(res)
-                    + "\n先按路由卡必读依据清单用 取证发布 取引句 留读迹与 read_id，"
+                    + "\n先按路由卡必读依据清单用 登记读据 留读迹与 read_id，"
                       "写研读记录后再写正式产出。")
     if phase == "待读依据" and state_path is not None and 公共底座.advance_read_phase(st):
         try:
@@ -450,7 +450,7 @@ def lock_check(target: Path, st: dict, state_path: Path | None = None,
     if target.name in PROTECTED:
         return block(f"受保护文件，不许直写：{target.name}")
     if str(target) in allowed_outputs(st, root):
-        return block("产出只许用 发布代理 正本 写：先写暂存稿，再发布。")
+        return block("产出只许用 发布 命令写：先写暂存稿，再发布。")
     if exempted(target):
         rc = write_gate_check(target, st, root, state_path, step_dir, is_subagent)
         if rc != 0:
@@ -508,7 +508,7 @@ def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -
         return 0
     # 豁免文件只认 37 号实名事件；AI 不得直写，也不得借 Bash 旁路写。
     if target == (ROOT / EXEMPT_FILE).resolve():
-        return deny("豁免文件只认 02-批次管理.py 确认 --kind exemption 的实名事件；AI 不得直写。")
+        return deny("豁免文件只认 GJ-39 命令入口 确认签署 --kind exemption 的实名事件；AI 不得直写。")
     if target.name in STATE_FILES:
         return deny(f"状态与台账由脚本写，不许直写：{target.name}")
     if target.name.startswith("审查台账"):
@@ -526,7 +526,7 @@ def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -
                 f"文档冲突：{target} 落在另一会话的活动任务根内。"
                 f"任务根 {here.get('task_root')}｜批次 {here.get('batch')}｜"
                 f"步 {here.get('current_step')}｜会话 {owner}。"
-                f"先跑 批次管理 查看；由占用方收口，或由确认人释放。")
+                f"先跑 看状态；由占用方收口，或由确认人释放。")
         return lock_check(target, here, sp, is_subagent)
 
     sp, own = active_state(anchor=cwd, session_id=sid, fallback_single=True)
@@ -541,11 +541,11 @@ def check_target(target: Path, sid: str, cwd: Path, is_subagent: bool = False) -
         return 0
     marker_path, _ = marker_state(anchor=target, session_id=sid)
     if marker_path:
-        return deny("作业指南已开工但批次未激活；先跑 批次管理 开工；"
+        return deny("作业指南已开工但批次未激活；先跑 开工；"
                     "要按次豁免，请确认人答同意、好、OK 或继续。")
     root = task_root_of(target)
     if root and not management_target(target, root):
-        return deny("未开工：任务根已有入口文件；先跑 批次管理 开工；"
+        return deny("未开工：任务根已有入口文件；先跑 开工；"
                     "要按次豁免，请确认人答同意、好、OK 或继续。")
     if is_under(target, ROOT) and not is_under(target, ROOT / ".ai-agent"):
         from 提示词模型 import mechanism_enabled, read_approved_list
@@ -604,7 +604,7 @@ def bash_write_gate(cmd: str, cwd: Path, sid: str) -> int:
         return 0
     if first == "sed" and not re.search(r"(?:-i|>|;|&&|\|\|)", c):
         return 0
-    return deny("Bash 写入闸：活动批次期间不许用 Bash 里的任意脚本或写命令改文件；任务根内正式产出用 Write/Edit，前步回写先覆盖登记，整份交付文档用发布代理正本，其他命令只许只读或走官方命令入口")
+    return deny("Bash 写入闸：活动批次期间不许用 Bash 里的任意脚本或写命令改文件；任务根内正式产出用 Write/Edit，前步回写先覆盖登记，整份交付文档用发布命令，其他命令只许只读或走官方命令入口")
 
 
 def main() -> int:
@@ -636,12 +636,12 @@ def main() -> int:
                        or str(data.get("agent_type") or "").strip())
     if tool == "Bash":
         cmd = str(inp.get("command", ""))
-        confirmation = "02-批次管理.py" in cmd and "确认" in cmd
+        confirmation = "命令入口.py" in cmd and "确认签署" in cmd
         if ("闸门豁免" in cmd or EXEMPT_FILE in cmd) and not confirmation:
             writes = bool(bash_targets(cmd)) or bool(re.search(
                 r"(open\s*\([^)]*['\"]w|write_text|json\.dump|\.write\s*\()", cmd))
             if writes:
-                return deny("豁免文件只认 02-批次管理.py 确认 --kind exemption 的实名事件；"
+                return deny("豁免文件只认 GJ-39 命令入口 确认签署 --kind exemption 的实名事件；"
                             "禁止用 Bash 直写或改豁免文件。")
         if "提示词事件" in cmd and "06-提示词前置.py" not in cmd:
             writes = bool(bash_targets(cmd)) or bool(re.search(
