@@ -19,7 +19,7 @@ for _d in ("GJ-36 公共底座程序", "GJ-07 步骤卡与提示渲染件", "GJ-
     _p = _SIB / _d
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
-from _钩子共用 import event_branch, active_state, marker_state, read_payload, run_checks  # noqa: E402
+from _钩子共用 import event_branch, active_state, marker_state, read_payload, run_checks, switched_root  # noqa: E402
 from 脚本底座 import (  # noqa: E402
     exempted, execution_discipline_hash, first_unpassed, new_run_id, read_progress,
     read_text, set_progress,
@@ -389,13 +389,20 @@ def closeout_check(st: dict, state_path: Path, data: dict) -> int:
         nxt = first_unpassed(steps, read_progress(task_root)) if steps else None
         if nxt:
             wi = f"{st.get('batch', '')}-{nxt.get('id', '')}"
-            cmd = [sys.executable,
-                   str(_SIB / "GJ-39 统一命令入口程序" / "命令入口.py"),
-                   "发卡",
-                   "--任务根", str(task_root),
-                   "--角色", "主笔",
-                   "--会话", str(data.get("session_id") or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""),
-                   "--步号", str(nxt.get("id", ""))]
+            if switched_root(task_root):
+                cmd = [sys.executable,
+                       str(_SIB / "GJ-39 统一命令入口程序" / "命令入口.py"),
+                       "发卡",
+                       "--任务根", str(task_root),
+                       "--角色", "主笔",
+                       "--会话", str(data.get("session_id") or os.environ.get("CLAUDE_CODE_SESSION_ID") or ""),
+                       "--步号", str(nxt.get("id", ""))]
+            else:
+                cmd = [sys.executable,
+                       str(_SIB / "GJ-08 开工与批次管理程序" / "02-批次管理.py"),
+                       "发卡",
+                       "--task-root", str(task_root), "--batch", str(st.get("batch", "")),
+                       "--work-item", wi, "--manifest", str(mp)]
             env = dict(os.environ)
             env["CLAUDE_CODE_SESSION_ID"] = str(data.get("session_id") or "")
             try:
